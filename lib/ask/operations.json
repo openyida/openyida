@@ -1,0 +1,270 @@
+{
+  "contract_version": "1",
+  "purpose": "openyida_cli_ask",
+  "operations": [
+    {
+      "operation": "get-yida-ask-initialization-status",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read"
+      ],
+      "may_initialize": false,
+      "mutating": false,
+      "requires_confirmation": false
+    },
+    {
+      "operation": "initialize-yida-app",
+      "required_scope": "yida.ask.initialize",
+      "forward_scopes": [
+        "yida.ask.initialize"
+      ],
+      "may_initialize": false,
+      "mutating": true,
+      "requires_confirmation": false
+    },
+    {
+      "operation": "notify-yida-ask-initialization-admin",
+      "required_scope": "yida.ask.notify",
+      "forward_scopes": [
+        "yida.ask.notify"
+      ],
+      "may_initialize": false,
+      "mutating": true,
+      "requires_confirmation": true
+    },
+    {
+      "operation": "search-yida-platform-objects",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read",
+        "yida.ask.initialize"
+      ],
+      "may_initialize": true,
+      "mutating": true,
+      "requires_confirmation": false
+    },
+    {
+      "operation": "describe-yida-platform-object",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read"
+      ],
+      "may_initialize": false,
+      "mutating": false,
+      "requires_confirmation": false
+    },
+    {
+      "operation": "query-form-data",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read",
+        "yida.ask.initialize"
+      ],
+      "may_initialize": true,
+      "mutating": true,
+      "requires_confirmation": false
+    },
+    {
+      "operation": "query-aibi-data",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read"
+      ],
+      "may_initialize": false,
+      "mutating": false,
+      "requires_confirmation": false
+    },
+    {
+      "operation": "query-subtable-data",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read"
+      ],
+      "may_initialize": false,
+      "mutating": false,
+      "requires_confirmation": false
+    },
+    {
+      "operation": "query-business-relationships",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read",
+        "yida.ask.initialize"
+      ],
+      "may_initialize": true,
+      "mutating": true,
+      "requires_confirmation": false
+    },
+    {
+      "operation": "trace-business-lineage",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read",
+        "yida.ask.initialize"
+      ],
+      "may_initialize": true,
+      "mutating": true,
+      "requires_confirmation": false
+    },
+    {
+      "operation": "describe-process-definition",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read"
+      ],
+      "may_initialize": false,
+      "mutating": false,
+      "requires_confirmation": false
+    },
+    {
+      "operation": "describe-automation-definition",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read"
+      ],
+      "may_initialize": false,
+      "mutating": false,
+      "requires_confirmation": false
+    },
+    {
+      "operation": "describe-process-instance-approval-track",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read"
+      ],
+      "may_initialize": false,
+      "mutating": false,
+      "requires_confirmation": false
+    },
+    {
+      "operation": "explain-approver-reason",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read"
+      ],
+      "may_initialize": false,
+      "mutating": false,
+      "requires_confirmation": false
+    },
+    {
+      "operation": "query-app-managers",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read"
+      ],
+      "may_initialize": false,
+      "mutating": false,
+      "requires_confirmation": false
+    },
+    {
+      "operation": "my-tasks",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read"
+      ],
+      "may_initialize": false,
+      "mutating": false,
+      "requires_confirmation": false
+    },
+    {
+      "operation": "search-contacts",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read"
+      ],
+      "may_initialize": false,
+      "mutating": false,
+      "requires_confirmation": false
+    },
+    {
+      "operation": "calc-form-permission-tool",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read"
+      ],
+      "may_initialize": false,
+      "mutating": false,
+      "requires_confirmation": false
+    },
+    {
+      "operation": "analyze-process-performance",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read"
+      ],
+      "may_initialize": false,
+      "mutating": false,
+      "requires_confirmation": false
+    },
+    {
+      "operation": "search-actions",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read"
+      ],
+      "may_initialize": false,
+      "mutating": false,
+      "requires_confirmation": false
+    },
+    {
+      "operation": "get-action",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read"
+      ],
+      "may_initialize": false,
+      "mutating": false,
+      "requires_confirmation": false
+    },
+    {
+      "operation": "prepare-action",
+      "required_scope": "yida.ask.propose",
+      "forward_scopes": [
+        "yida.ask.propose"
+      ],
+      "may_initialize": false,
+      "mutating": true,
+      "requires_confirmation": false
+    },
+    {
+      "operation": "execute-action",
+      "required_scope": "yida.ask.execute",
+      "forward_scopes": [
+        "yida.ask.execute"
+      ],
+      "may_initialize": false,
+      "mutating": true,
+      "requires_confirmation": true
+    },
+    {
+      "operation": "check-yida-use-and-app-create",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read"
+      ],
+      "may_initialize": false,
+      "mutating": false,
+      "requires_confirmation": false
+    },
+    {
+      "operation": "request-yida-use-or-app-create",
+      "required_scope": "yida.ask.access.request",
+      "forward_scopes": [
+        "yida.ask.access.request"
+      ],
+      "may_initialize": false,
+      "mutating": true,
+      "requires_confirmation": true
+    },
+    {
+      "operation": "check-yida-request-status",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read"
+      ],
+      "may_initialize": false,
+      "mutating": false,
+      "requires_confirmation": false
+    }
+  ]
+}

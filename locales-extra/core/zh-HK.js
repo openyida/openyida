@@ -6,6 +6,18 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  ask: {
+    description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',
+    invalid_arguments: 'Invalid ask arguments. Run openyida ask --help and use capabilities for the operation input schema.',
+    confirmation_required: 'Show the original proposal or notification and obtain explicit user confirmation before using --confirm.',
+    invalid_session: 'The current session identity or business origin changed. Check the active OpenYida session.',
+    invalid_response: 'The ask service returned an incompatible response. Check the service contract version.',
+    forbidden: 'The current identity cannot perform this operation. Do not bypass permissions by logging in or switching identities.',
+    auth_required: 'Ask authentication is unavailable. Restore the OpenYida session without replaying business actions.',
+    request_failed: 'The ask request did not complete. Check service availability and the returned error information.',
+    result_unknown: 'The operation outcome is unknown. Inspect actual business state before retrying.',
+    managed_unsupported: 'Ask requires an ordinary CLI user session; managed task grants cannot be used.',
+  },
   dingtalk_login: {
     select_version: '請選擇登入宜搭海外站的釘釘版本：',
     domestic: '釘釘國內版（宜搭海外，預設）',

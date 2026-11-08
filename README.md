@@ -502,6 +502,7 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | `openyida app-entry set <appType> [--frontend <url>\|--frontend-page <formUuid>] [--management <url>\|--management-page <formUuid>] [--clear-frontend] [--clear-management] [--json]` | Register application entries with partial update and readback |
 | `openyida app-list [--type managed\|created] [--page N] [--size N]` | Page through apps I manage or created |
 | `openyida solution-template <search\|detail\|prepare\|ai-build\|enable\|status> [templateId\|requestId] [options] [--json]` | Solution templates for independent local agents: discovery, cloud AI handoff and direct enable |
+| `openyida ask <capabilities [operation]\|operation> [--input <file.json>\|--data <json>] [--confirm] [--json]` | YiDA ask: queries, analysis, workflow explanations and confirmed business actions |
 | `openyida corp-efficiency [overview\|details\|detail\|groups\|notify] [options] [--open\|--no-open]` | Query enterprise efficiency overview and detail reports |
 | `openyida create-app "<name>"\|--name <name> [options] [--locale zh_CN\|en_US\|ja_JP] [--open\|--no-open] [--json]` | Create a Yida app |
 | `openyida design-plan catalog [--compact] [--json]` | List available planning themes and page patterns |

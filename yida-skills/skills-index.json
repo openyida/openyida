@@ -3,6 +3,41 @@
   "source": "openyida",
   "entry": "openyida",
   "skills": [
+{
+  "name": "yida-ask",
+  "path": "skills/yida-ask/SKILL.md",
+  "display_name": "宜搭问办",
+  "description": "查询分析已有宜搭业务，解释流程、追踪关系血缘，以及预览确认后办理已发布业务动作。",
+  "category": "yida-skills/ask",
+  "tags": [
+    "宜搭问办",
+    "统计分析",
+    "审批解释",
+    "业务关系",
+    "业务动作"
+  ],
+  "aliases": [
+    "app-ask",
+    "问办"
+  ],
+  "positive_signals": [
+    "查宜搭业务数据",
+    "分析销售趋势",
+    "为什么由他审批",
+    "追踪合同回款",
+    "办理已发布动作"
+  ],
+  "negative_signals": [
+    "创建完整应用",
+    "设计表单",
+    "配置流程节点",
+    "搭建时定位资源"
+  ],
+  "command_ids": [
+    "ask"
+  ],
+  "requires_login": true
+},
     {
       "name": "yida-print-template",
       "path": "skills/yida-print-template/SKILL.md",
@@ -1845,6 +1880,20 @@
     }
   ],
   "route_groups": [
+{
+  "name": "yida-skills/ask",
+  "display_name": "宜搭问办",
+  "description": "已有业务查询、统计分析、流程解释、关系血缘与经预览确认的已发布动作办理。",
+  "signals": [
+    "问办",
+    "业务数据查询",
+    "业务分析",
+    "审批解释",
+    "业务关系",
+    "血缘",
+    "已发布动作"
+  ]
+},
     {
       "name": "yida-skills/context",
       "display_name": "环境与结构取证",
