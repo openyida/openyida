@@ -6,6 +6,7 @@
  */
 module.exports = {
   ask: {
+    capability_unavailable: "Máy chủ không hỗ trợ thao tác hoặc tham số cần thiết. Hãy cập nhật máy chủ hoặc sử dụng các khả năng được công bố.",
     description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',
     invalid_arguments: 'Invalid ask arguments. Run openyida ask --help and use capabilities for the operation input schema.',
     confirmation_required: 'Show the original proposal or notification and obtain explicit user confirmation before using --confirm.',

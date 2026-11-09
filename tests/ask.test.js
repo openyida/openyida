@@ -134,3 +134,122 @@ test.each([
 });
 test.each(['UNKNOWN', 'CONFLICTED', 'FAILED', 'EXPIRED', 'STALE', 'NOT_FOUND'])(
   'business outcome %s fails even on HTTP 200', outcome => { expect(isFailure({ outcome })).toBe(true); });
+
+
+function capabilities(operation, properties, extra = {}) {
+  return { contract_version: '1', operations: [{ operation, input_schema: { properties }, ...extra }] };
+}
+test('enhanced AIBI discovers supported fields and preserves arguments and context', async () => {
+  const payload = { question: 'total', app_id: 'APP', dataset_ids: ['FORM', 'FORM2'] };
+  const result = { ...business, ask_context: { version: '1', sources: [{ object_id: 'FORM' }], next_actions: [{ type: 'call', operation: 'execute-action' }] } };
+  global.fetch.mockResolvedValueOnce(response(200, capabilities('query-aibi-data', { question: {}, app_id: {}, dataset_ids: {} })))
+    .mockResolvedValueOnce(response(200, result));
+  expect(await invoke('query-aibi-data', payload)).toEqual(result);
+  expect(global.fetch).toHaveBeenCalledTimes(2);
+  expect(global.fetch.mock.calls[0][1].method).toBe('GET');
+  expect(JSON.parse(global.fetch.mock.calls[1][1].body)).toEqual(payload);
+});
+test.each([
+  { contract_version: '1', operations: [] },
+  capabilities('query-aibi-data', { question: {}, app_id: {}, dataset_id: {} }),
+  capabilities('query-aibi-data', { question: {}, app_id: {}, dataset_ids: {} }, { availability: { status: 'unavailable' } }),
+])('unsupported additive features stop before business dispatch', async catalog => {
+  global.fetch.mockResolvedValue(response(200, catalog));
+  await expect(invoke('query-aibi-data', { question: 'total', app_id: 'APP', dataset_ids: ['FORM'] }))
+    .rejects.toMatchObject({ code: 'ASK_CAPABILITY_UNAVAILABLE', details: { retryable: false } });
+  expect(global.fetch).toHaveBeenCalledTimes(1);
+  expect(global.fetch.mock.calls[0][1].method).toBe('GET');
+});
+test('old single-dataset server remains compatible without new guidance', async () => {
+  expect(await invoke('query-aibi-data', { question: 'total', app_id: 'APP', dataset_id: 'FORM' })).toEqual(business);
+  expect(global.fetch).toHaveBeenCalledTimes(1);
+});
+test.each(['query-organization-directory', 'query-yida-person-instances', 'query-yida-department-instances', 'query-graph-context'])(
+  'new read operation %s is discovered and never becomes an acting identity override', async operation => {
+    global.fetch.mockResolvedValueOnce(response(200, capabilities(operation, { user_ids: {} })))
+      .mockResolvedValueOnce(response(200, business));
+    expect(await invoke(operation, { user_ids: ['target'] })).toEqual(business);
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+    expect(() => parseArgs([operation, '--data', '{"user_id":"other"}'])).toThrow();
+  });
+test('selected capability missing on old server is reported rather than silently empty', async () => {
+  global.fetch.mockResolvedValue(response(200, { contract_version: '1', operations: [] }));
+  await expect(run(['capabilities', 'query-graph-context', '--json']))
+    .rejects.toMatchObject({ code: 'ASK_CAPABILITY_UNAVAILABLE' });
+});
+test('CLI prints enhanced results once without following next_actions', async () => {
+  const result = { ...business, ask_context: { version: '1', next_actions: [{ type: 'call', operation: 'execute-action' }] } };
+  global.fetch.mockResolvedValue(response(200, result));
+  const output = jest.spyOn(console, 'log').mockImplementation(() => {});
+  try {
+    await run(['query-form-data', '--data', '{"form_id":"FORM"}', '--json']);
+    expect(JSON.parse(output.mock.calls[0][0])).toEqual(result);
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+  } finally { output.mockRestore(); }
+});
+test('all fixed operations and new read scopes are exported consistently', () => {
+  const policy = require('../lib/ask/operations.json');
+  expect(policy.operations).toHaveLength(30);
+  for (const operation of policy.operations.filter(item => item.discovery_parameters?.includes('*'))) {
+    expect(operation.required_scope).toBe('yida.ask.read');
+    expect(operation.mutating).toBe(false);
+    expect(operation.may_initialize).toBe(false);
+  }
+});
+
+
+test.each([
+  ['query-subtable-data', { question: 'query', form_id: 'FORM', table_field: 'items', scope: 'all_instances' }],
+  ['query-subtable-data', { question: 'query', form_id: 'FORM', table_field: 'items', scope: 'parent_instance' }],
+  ['get-yida-ask-initialization-status', { scope: 'organization' }],
+  ['get-yida-ask-initialization-status', { scope: 'auto' }],
+])('run forwards business scope for %s with the existing CLI credential', async (operation, payload) => {
+  const output = jest.spyOn(console, 'log').mockImplementation(() => {});
+  try {
+    expect(await run([operation, '--data', JSON.stringify(payload), '--json'])).toBe(false);
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    const [url, request] = global.fetch.mock.calls[0];
+    expect(url).toBe('https://example.test/openapi/cli/v1/ask/' + operation);
+    expect(JSON.parse(request.body)).toEqual(payload);
+    expect(request.headers.Authorization).toBe('Bearer private-cli-token');
+  } finally { output.mockRestore(); }
+});
+
+test('run preserves equivalent group forms through discovery and the subtable POST', async () => {
+  const payload = { question: 'group totals', form_id: 'FORM', table_field: 'items', scope: 'all_instances',
+    aggregations: [
+      { function: 'count', output_alias: 'rows', group_by: 'product' },
+      { function: 'sum', field: 'amount', output_alias: 'total', group_by: { scope: 'child', field: 'product' } },
+    ] };
+  global.fetch.mockResolvedValueOnce(response(200, capabilities('query-subtable-data',
+    Object.fromEntries(Object.keys(payload).map(key => [key, {}])))))
+    .mockResolvedValueOnce(response(200, business));
+  const output = jest.spyOn(console, 'log').mockImplementation(() => {});
+  try {
+    expect(await run(['query-subtable-data', '--data', JSON.stringify(payload), '--json'])).toBe(false);
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+    expect(global.fetch.mock.calls[0][1].method).toBe('GET');
+    expect(JSON.parse(global.fetch.mock.calls[1][1].body)).toEqual(payload);
+  } finally { output.mockRestore(); }
+});
+
+test.each([
+  ['my-tasks', { scope: 'organization' }],
+  ['query-form-data', { scope: 'all_instances' }],
+  ['my-tasks', { scope: 'yida.ask.execute' }],
+  ['query-subtable-data', { scope: 'all_instances', user_id: 'other' }],
+  ['query-subtable-data', { scope: 'all_instances', corp_id: 'other' }],
+  ['get-yida-ask-initialization-status', { scope: 'organization', requested_scopes: ['yida.ask.execute'] }],
+])('run rejects scope or identity override for %s before any request', async (operation, payload) => {
+  await expect(run([operation, '--data', JSON.stringify(payload)]))
+    .rejects.toMatchObject({ code: 'INVALID_ARGUMENTS' });
+  expect(global.fetch).not.toHaveBeenCalled();
+});
+
+test.each(['query-subtable-data', 'get-yida-ask-initialization-status'])(
+  'invalid business scope for %s remains a server validation failure without replay', async operation => {
+    global.fetch.mockResolvedValue(response(422, { detail: [{ loc: ['body', 'scope'], type: 'literal_error' }] }));
+    await expect(run([operation, '--data', '{"scope":"yida.ask.execute"}']))
+      .rejects.toMatchObject({ code: 'ASK_REQUEST_FAILED', details: { httpStatus: 422, retryable: false } });
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+  });

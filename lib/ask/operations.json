@@ -72,7 +72,11 @@
       ],
       "may_initialize": false,
       "mutating": false,
-      "requires_confirmation": false
+      "requires_confirmation": false,
+      "discovery_parameters": [
+        "dataset_ids",
+        "subject_scope"
+      ]
     },
     {
       "operation": "query-subtable-data",
@@ -82,7 +86,65 @@
       ],
       "may_initialize": false,
       "mutating": false,
-      "requires_confirmation": false
+      "requires_confirmation": false,
+      "discovery_parameters": [
+        "parent_fields",
+        "aggregations",
+        "order_by",
+        "include_empty_parents"
+      ]
+    },
+    {
+      "operation": "query-organization-directory",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read"
+      ],
+      "may_initialize": false,
+      "mutating": false,
+      "requires_confirmation": false,
+      "discovery_parameters": [
+        "*"
+      ]
+    },
+    {
+      "operation": "query-yida-person-instances",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read"
+      ],
+      "may_initialize": false,
+      "mutating": false,
+      "requires_confirmation": false,
+      "discovery_parameters": [
+        "*"
+      ]
+    },
+    {
+      "operation": "query-yida-department-instances",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read"
+      ],
+      "may_initialize": false,
+      "mutating": false,
+      "requires_confirmation": false,
+      "discovery_parameters": [
+        "*"
+      ]
+    },
+    {
+      "operation": "query-graph-context",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read"
+      ],
+      "may_initialize": false,
+      "mutating": false,
+      "requires_confirmation": false,
+      "discovery_parameters": [
+        "*"
+      ]
     },
     {
       "operation": "query-business-relationships",

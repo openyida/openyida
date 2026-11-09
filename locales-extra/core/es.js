@@ -6,6 +6,7 @@
  */
 module.exports = {
   ask: {
+    capability_unavailable: "El servidor no admite la operación o los parámetros necesarios. Actualice el servidor o utilice las capacidades anunciadas.",
     description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',
     invalid_arguments: 'Invalid ask arguments. Run openyida ask --help and use capabilities for the operation input schema.',
     confirmation_required: 'Show the original proposal or notification and obtain explicit user confirmation before using --confirm.',

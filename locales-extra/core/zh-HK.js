@@ -7,6 +7,7 @@
  */
 module.exports = {
   ask: {
+    capability_unavailable: "目前伺服器不支援所需操作或參數，請更新伺服器或按實際可用能力處理。",
     description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',
     invalid_arguments: 'Invalid ask arguments. Run openyida ask --help and use capabilities for the operation input schema.',
     confirmation_required: 'Show the original proposal or notification and obtain explicit user confirmation before using --confirm.',
