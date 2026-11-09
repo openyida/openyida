@@ -5,7 +5,7 @@ description: 查询和分析已有宜搭业务、解释流程和审批、查任�
 
 # 宜搭问办
 
-统一使用 `openyida ask`。先遵循根技能的环境与登录规则；桌面和 Web 使用同一命令与技能。不读取、保存或输出宿主凭证，不管理连接器。准备完成后继续用户原始业务任务。
+优先使用 `openyida ask`，必要时按[只读降级规则](references/query-analysis.md#只读降级)完成查询。先遵循根技能的环境与登录规则；桌面和 Web 使用同一命令与技能。不读取、保存或输出宿主凭证，不管理连接器。准备完成后继续用户原始业务任务。
 
 ## 调用入口
 
@@ -13,14 +13,14 @@ description: 查询和分析已有宜搭业务、解释流程和审批、查任�
 
 ```bash
 openyida ask capabilities query-form-data --json
-openyida ask query-form-data --input query.json --json
+openyida ask query-form-data --data '{"app_id":"APP_EXAMPLE","form_id":"FORM-EXAMPLE","limit":20,"page":1}' --json
 ```
 
-`--input` 接收 JSON 对象文件；简单参数也可使用 `--data '<JSON对象>'`。operation 使用连字符，字段名以 capabilities 返回的 `input_schema` 为准，不将字段名改成连字符。不猜字段、操作或 URL。多个候选需用户选择。
+简单查询默认用 `--data '<JSON对象>'`，直接传入参数，不先创建 JSON 文件。上面的 ID 是占位符，执行前替换为真实查询结果。仅长参数、复杂转义或确需复用时使用 `--input` JSON 文件；写入请求参数文件不等于修改业务数据，但普通查询没有这一步的必要。按当前 shell 正确引用 JSON，不为短请求额外写脚本。operation 使用连字符，字段名以 capabilities 返回的 `input_schema` 为准，不将字段名改成连字符。不猜字段、操作或 URL。多个候选需用户选择。
 
-`capabilities` 返回契约版本、操作和参数 Schema，以及服务端支持时的用途、参数来源、示例、前置条件和后续操作说明。优先只读相关操作，同版本内容可在当前上下文复用；实际权限每次执行重新校验。新操作或新参数未被发现时停止依赖该能力的步骤，不猜接口。`availability` 仅表示依赖就绪，`scope_authorized` 只表示本次发现请求内部凭证的 scope，不表示业务权限，不能据此判断用户能执行某条业务动作。Tianshu 按固定操作签发所需 scope 的内部凭证，服务端继续检查权限。
+`capabilities` 返回契约版本、操作和参数 Schema，以及服务端支持时的用途、参数来源、示例、前置条件和后续操作说明。优先只读相关操作，同版本内容可在当前上下文复用，不反复获取完整目录、保存文件再解析；实际权限每次执行重新校验。新操作或新参数未被发现时停止依赖该能力的步骤，不猜接口。`availability` 仅表示依赖就绪，`scope_authorized` 只表示本次发现请求内部凭证的 scope，不表示业务权限，不能据此判断用户能执行某条业务动作。Tianshu 按固定操作签发所需 scope 的内部凭证，服务端继续检查权限。
 
-命令保留原始业务 JSON，服务端支持时另有 `ask_context`。按[结果与后续调用](references/result-contract.md)解释来源、范围、下一步和停止原因；CLI 不自动执行建议，当前 Agent 决定是否再次调用。旧服务端没有 `ask_context` 时仍依据实际业务字段判断。检查 `status/success/error`、分页、warnings 与 proposal；命令完成或 HTTP 成功不代表业务完成。不支持的操作明确说明限制，不拼任意 HTTP、SQL 或底层 CRUD 绕过。
+命令保留原始业务 JSON，服务端支持时另有 `ask_context`。按[结果与后续调用](references/result-contract.md)解释来源、范围、下一步和停止原因；CLI 不自动执行建议，当前 Agent 决定是否再次调用。旧服务端没有 `ask_context` 时仍依据实际业务字段判断。检查 `status/success/error`、分页、warnings 与 proposal；命令完成或 HTTP 成功不代表业务完成。参数错误先按实际 Schema 修正；确实缺少能力时，可按只读降级规则使用已有官方查询命令，不手写 HTTP、SQL 或用底层写入绕过办理。
 
 ## 按场景读取
 
@@ -58,6 +58,8 @@ CLI 后端保持原问办初始化策略：
 需要处理宜搭开通、使用或建应用权限时，调用 `check-yida-use-and-app-create`。展示返回的首个阻断原因和可选管理员；仅在 `self_service=true` 且用户选择候选管理员、明确同意发送申请后，调用 `request-yida-use-or-app-create --confirm`，传 `blocker_type/admin_user_id`。CLI 自动补入确认字段，不手写身份或伪造候选人。`PENDING` 只表示已申请。按返回的 request_id 使用 `check-yida-request-status` 查询结果，不持续轮询，不重复发送。此链路用结构化结果和对话确认完成。
 
 ## 身份和失败处理
+
+参数错误、能力缺失和依赖不可用分别按[错误分类](references/result-contract.md#错误分类)处理，不把所有失败解释为需要升级。
 
 - 操作人、组织来自当前 CLI 登录态。参数不得携带操作人身份、corpId、token、Cookie 或接收地址；`calc-form-permission-tool.user_id` 是被查询对象，不是身份覆盖。
 - CLI 使用已有登录凭证调用 Tianshu 统一入口；内部短期问办凭证只在服务端流转。业务请求不自动重放。

@@ -150,13 +150,13 @@ test('enhanced AIBI discovers supported fields and preserves arguments and conte
   expect(JSON.parse(global.fetch.mock.calls[1][1].body)).toEqual(payload);
 });
 test.each([
-  { contract_version: '1', operations: [] },
-  capabilities('query-aibi-data', { question: {}, app_id: {}, dataset_id: {} }),
-  capabilities('query-aibi-data', { question: {}, app_id: {}, dataset_ids: {} }, { availability: { status: 'unavailable' } }),
-])('unsupported additive features stop before business dispatch', async catalog => {
+  [{ contract_version: '1', operations: [] }, { reason: 'operation_missing' }],
+  [capabilities('query-aibi-data', { question: {}, app_id: {}, dataset_id: {} }),
+    { reason: 'parameters_missing', missing_fields: ['dataset_ids'] }],
+])('unsupported additive features stop before business dispatch', async (catalog, details) => {
   global.fetch.mockResolvedValue(response(200, catalog));
   await expect(invoke('query-aibi-data', { question: 'total', app_id: 'APP', dataset_ids: ['FORM'] }))
-    .rejects.toMatchObject({ code: 'ASK_CAPABILITY_UNAVAILABLE', details: { retryable: false } });
+    .rejects.toMatchObject({ code: 'ASK_CAPABILITY_UNAVAILABLE', details: { ...details, retryable: false } });
   expect(global.fetch).toHaveBeenCalledTimes(1);
   expect(global.fetch.mock.calls[0][1].method).toBe('GET');
 });
@@ -250,6 +250,105 @@ test.each(['query-subtable-data', 'get-yida-ask-initialization-status'])(
   'invalid business scope for %s remains a server validation failure without replay', async operation => {
     global.fetch.mockResolvedValue(response(422, { detail: [{ loc: ['body', 'scope'], type: 'literal_error' }] }));
     await expect(run([operation, '--data', '{"scope":"yida.ask.execute"}']))
-      .rejects.toMatchObject({ code: 'ASK_REQUEST_FAILED', details: { httpStatus: 422, retryable: false } });
+      .rejects.toMatchObject({ code: 'INVALID_ARGUMENTS', details: { httpStatus: 422, retryable: false,
+        validation_errors: [{ field: 'scope', type: 'literal_error' }] } });
     expect(global.fetch).toHaveBeenCalledTimes(1);
   });
+
+test('simple inline query needs no parameter file and is sent unchanged', async () => {
+  const fs = require('fs');
+  const read = jest.spyOn(fs, 'readFileSync');
+  const write = jest.spyOn(fs, 'writeFileSync');
+  const output = jest.spyOn(console, 'log').mockImplementation(() => {});
+  const payload = { app_id: 'APP', form_id: 'FORM', fields: ['价格'], page: 1, limit: 20 };
+  try {
+    await run(['query-form-data', '--data', JSON.stringify(payload), '--json']);
+    expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toEqual(payload);
+    expect(read).not.toHaveBeenCalled();
+    expect(write).not.toHaveBeenCalled();
+  } finally { read.mockRestore(); write.mockRestore(); output.mockRestore(); }
+});
+
+test('subtable page typo is an argument error even when a known additive field is also missing', async () => {
+  const payload = { question: '明细', form_id: 'FORM', table_field: 'items', scope: 'all_instances', parent_fields: ['number'], page: 1 };
+  global.fetch.mockResolvedValue(response(200, capabilities('query-subtable-data', {
+    question: {}, form_id: {}, table_field: {}, scope: {},
+  })));
+  await expect(invoke('query-subtable-data', payload)).rejects.toMatchObject({
+    code: 'INVALID_ARGUMENTS', details: { unsupported_fields: ['page'], retryable: false },
+  });
+  expect(payload.page).toBe(1);
+  expect(global.fetch).toHaveBeenCalledTimes(1);
+  expect(global.fetch.mock.calls[0][1].method).toBe('GET');
+});
+
+test('unsupported field on a new operation is not a missing server capability', async () => {
+  global.fetch.mockResolvedValue(response(200, capabilities('query-graph-context', { app_id: {} })));
+  await expect(invoke('query-graph-context', { app_id: 'APP', page: 1 })).rejects.toMatchObject({
+    code: 'INVALID_ARGUMENTS', details: { unsupported_fields: ['page'] },
+  });
+  expect(global.fetch).toHaveBeenCalledTimes(1);
+});
+
+test('unavailable dependency reports its reason without a business request', async () => {
+  global.fetch.mockResolvedValue(response(200, capabilities('query-graph-context', {}, {
+    availability: { status: 'unavailable', reason: 'GRAPH_STORE_UNAVAILABLE' },
+  })));
+  await expect(invoke('query-graph-context', {})).rejects.toMatchObject({
+    code: 'ASK_DEPENDENCY_UNAVAILABLE', details: { reason: 'GRAPH_STORE_UNAVAILABLE', retryable: false },
+  });
+  expect(global.fetch).toHaveBeenCalledTimes(1);
+});
+
+test.each([undefined, { status: 'unknown' }, { status: 'available' }])(
+  'unknown or absent dependency readiness does not block actual execution', async availability => {
+    global.fetch.mockResolvedValueOnce(response(200, capabilities('query-graph-context', {}, { availability })))
+      .mockResolvedValueOnce(response(200, business));
+    expect(await invoke('query-graph-context', {})).toEqual(business);
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+  });
+
+test.each([null, { operation: 'query-graph-context' },
+  { operation: 'query-graph-context', input_schema: {} },
+  { operation: 'query-graph-context', input_schema: { properties: [] } },
+])('malformed capability schema is an invalid response, not missing capability', async item => {
+  global.fetch.mockResolvedValue(response(200, { contract_version: '1', operations: [item] }));
+  await expect(invoke('query-graph-context', {})).rejects.toMatchObject({ code: 'ASK_INVALID_RESPONSE' });
+  expect(global.fetch).toHaveBeenCalledTimes(1);
+});
+
+test('server validation retains safe nested field paths without rejected input or validator text', async () => {
+  global.fetch.mockResolvedValue(response(422, { detail: [
+    { loc: ['body', 'filters', 0, 'operator'], type: 'literal_error', input: 'private-value', msg: 'private-msg', ctx: { secret: 'private-context' } },
+    { loc: ['limit'], type: 'int_parsing', input: 'private-limit' },
+    { loc: [], type: 'value_error', msg: 'private root validation' },
+  ] }));
+  let error;
+  try { await invoke('query-form-data', {}); } catch (caught) { error = caught; }
+  expect(error).toMatchObject({ code: 'INVALID_ARGUMENTS', details: { validation_errors: [
+    { field: 'filters.0.operator', type: 'literal_error' },
+    { field: 'limit', type: 'int_parsing' }, { field: '', type: 'value_error' },
+  ] } });
+  expect(JSON.stringify(error)).not.toContain('private');
+  expect(global.fetch).toHaveBeenCalledTimes(1);
+});
+
+test.each([
+  [404, { error: { code: 'ASK_OPERATION_UNSUPPORTED' } }, 'ASK_CAPABILITY_UNAVAILABLE'],
+  [400, { error: { code: 'INVALID_ARGUMENTS' } }, 'INVALID_ARGUMENTS'],
+  [404, { detail: 'record missing' }, 'ASK_REQUEST_FAILED'],
+  [400, { error: { code: 'BUSINESS_FAILED' } }, 'ASK_REQUEST_FAILED'],
+  [422, { detail: 'business validation failed' }, 'ASK_REQUEST_FAILED'],
+])('classifies only recognized HTTP errors (%s)', async (status, payload, code) => {
+  global.fetch.mockResolvedValue(response(status, payload, 'preflight'));
+  await expect(invoke('my-tasks', {})).rejects.toMatchObject({ code, details: { retryable: false } });
+  expect(global.fetch).toHaveBeenCalledTimes(1);
+});
+
+test('native parameter combination and no-degrade failures remain business results', async () => {
+  const failure = { execution_status: 'failed', error: 'PARENT_JOIN_NOT_SUPPORTED', degrade_allowed: false };
+  global.fetch.mockResolvedValue(response(200, failure));
+  expect(await invoke('query-subtable-data', {})).toEqual(failure);
+  expect(isFailure(failure)).toBe(true);
+  expect(global.fetch).toHaveBeenCalledTimes(1);
+});

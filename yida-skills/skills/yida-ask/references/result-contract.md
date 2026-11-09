@@ -12,6 +12,18 @@ CLI 每次执行一个操作。当前 Agent 读取结果决定下一步，CLI �
 - READY 提案等待用户确认；PENDING 申请只表示已发送；UNKNOWN、SUCCEEDED_UNVERIFIED 等需核对实际结果，不自动重复写入。
 - 服务端返回澄清候选时向用户确认；有用户可理解的 `user_facing_hint` 时优先使用，不把内部错误码作为完整答复。
 
+## 错误分类
+
+| 返回结果 | 处理方式 |
+|---|---|
+| `INVALID_ARGUMENTS` | 查看 `unsupported_fields` 或 `validation_errors` 的字段路径和类型，按 Schema 修正；不据此认定能力缺失。仅修正有依据的参数，不删业务条件、不扩大范围 |
+| `ASK_CAPABILITY_UNAVAILABLE` | `reason=operation_missing` 表示缺少操作，`parameters_missing` 与 `missing_fields` 表示缺少已知扩展参数；查看实际可用能力，必要时评估只读降级或升级 |
+| `ASK_DEPENDENCY_UNAVAILABLE` | 查看 `reason` 中的功能开关或依赖原因；不是“缺少操作”，不一律建议升级。`availability.status=unknown` 仅表示就绪情况未知，仍可尝试实际调用 |
+| `ASK_INVALID_RESPONSE` | 能力 Schema 或响应契约不完整、不兼容；不能推断操作不存在或业务查询成功 |
+| 其他业务错误 | 保留原错误、初始化、权限及禁止降级语义；不把失败转换成零结果 |
+
+CLI 不自动改参数、不重放请求、不执行降级。`retryable=false` 不阻止 Agent 在有真实依据时提交修正后的合法请求，但不能规避权限、初始化或禁止降级要求。需要替代查询时遵循[只读降级](query-analysis.md#只读降级)。
+
 ## ask_context
 
 增强服务端在原业务字段旁增加版本化的 ask_context；旧服务端没有该字段时，继续使用原有业务结果，不能猜造上下文。
