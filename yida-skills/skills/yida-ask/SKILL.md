@@ -7,41 +7,57 @@ description: 查询和分析已有宜搭业务、解释流程和审批、查任�
 
 优先使用 `openyida ask`，必要时按[只读降级规则](references/query-analysis.md#只读降级)完成查询。先遵循根技能的环境与登录规则；桌面和 Web 使用同一命令与技能。不读取、保存或输出宿主凭证，不管理连接器。准备完成后继续用户原始业务任务。
 
-## 调用入口
+## 默认入口：初始化后委托完整问办 Agent
 
-按用户当前请求选择操作，即使上一轮仍在搭建应用；沿用已确认的资源，但不要把上一轮筛选当作下一次请求的隐式条件。先按[操作选择](references/operations.md)选定操作，再查看该操作的实时参数定义：
+普通自然语言查询、统计、关联分析、根因、文档、办理和报告，读取一次[会话调用](references/conversation.md)后执行；当前上下文已有同包、同版本说明时直接复用。此路径不预读原子操作目录或各场景参考，业务工具选择由 ontology 完成。首次进入应用必须先调用 `initialize-yida-app`，检查真实回执；读取技能不等于完成初始化。多个应用候选先澄清，应用 ID 来自用户输入、URL 或已确认的定位结果。
 
 ```bash
-openyida ask capabilities query-form-data --json
-openyida ask query-form-data --data '{"app_id":"APP_EXAMPLE","form_id":"FORM-EXAMPLE","limit":20,"page":1}' --json
+openyida ask initialize-yida-app --data '{"app_type":"APP_EXAMPLE"}' --json
+openyida ask question '哪些商品库存积压，可能是什么原因？' --app APP_EXAMPLE --json
 ```
 
-简单查询默认用 `--data '<JSON对象>'`，直接传入参数，不先创建 JSON 文件。上面的 ID 是占位符，执行前替换为真实查询结果。仅长参数、复杂转义或确需复用时使用 `--input` JSON 文件；写入请求参数文件不等于修改业务数据，但普通查询没有这一步的必要。按当前 shell 正确引用 JSON，不为短请求额外写脚本。operation 使用连字符，字段名以 capabilities 返回的 `input_schema` 为准，不将字段名改成连字符。不猜字段、操作或 URL。多个候选需用户选择。
+**原样传递用户问题**：`ask question` 的问题参数必须保留用户本轮原话，不润色、概括、翻译或扩写，不自行补充时间范围、分组、指标、去重或统计口径。歧义由 ontology 判断并澄清；应用和会话分别通过 `--app`、`--session` 传递，不拼进问题正文。Shell / JSON 转义仅用于正确传参，解码后的问题内容必须与用户原话一致。
 
-`capabilities` 返回契约版本、操作和参数 Schema，以及服务端支持时的用途、参数来源、示例、前置条件和后续操作说明。优先只读相关操作，同版本内容可在当前上下文复用，不反复获取完整目录、保存文件再解析；实际权限每次执行重新校验。新操作或新参数未被发现时停止依赖该能力的步骤，不猜接口。`availability` 仅表示依赖就绪，`scope_authorized` 只表示本次发现请求内部凭证的 scope，不表示业务权限，不能据此判断用户能执行某条业务动作。Tianshu 按固定操作签发所需 scope 的内部凭证，服务端继续检查权限。
+执行 `ask question` / `ask reply` 时，将宿主命令工具的超时显式设为 **300000 毫秒（5 分钟）**；工具以秒为单位时传 `300`。这是宿主工具参数，不是 OpenYida CLI 选项。超时后按[会话恢复规则](references/conversation.md#等待和超时)读取已有运行，不重新提交。
 
-命令保留原始业务 JSON，服务端支持时另有 `ask_context`。按[结果与后续调用](references/result-contract.md)解释来源、范围、下一步和停止原因；CLI 不自动执行建议，当前 Agent 决定是否再次调用。旧服务端没有 `ask_context` 时仍依据实际业务字段判断。检查 `status/success/error`、分页、warnings 与 proposal；命令完成或 HTTP 成功不代表业务完成。参数错误先按实际 Schema 修正；确实缺少能力时，可按只读降级规则使用已有官方查询命令，不手写 HTTP、SQL 或用底层写入绕过办理。
+确认初始化就绪后才能调用 question。进行中按回执续查；失败或待授权时停止依赖步骤。结构就绪不表示实例入图全部完成。使用本次实际 ID 替换示例占位符。
 
-## 按场景读取
+同一应用、同一会话复用有效回执；连续追问携带返回的 `session_id`。切换应用先初始化并创建新会话。后端也会检查就绪状态，不传 `initialized` 声明绕过。
+
+会话命令内部已检查 `capabilities.conversation.version` 和命令支持情况，不额外运行全量 `capabilities`、版本或 help 查询作为固定前置。诊断能力错误时才读取目录；`conversation` 是目录字段，不是原子操作名，不使用 `capabilities conversation`。服务端不支持时明确说明；如果任务适合，可按原子查询及只读降级规则处理。普通问题直接传参，不写临时文件。
+
+委托后由 ontology 组织业务查询，不同时用原子工具另做分析。千问负责澄清、确认和展示，保留来源、口径和警告；不重新计算或补造结论。办理必须展示服务端提案，等待用户明确同意后才恢复；不能把最初的问题当作后续写入授权。
+
+收到 `status=completed`、无错误或待交互请求且已有可用答案/产物时，直接按[会话结果契约](references/conversation.md#结果与停止条件)回答并结束本轮；不例行调用 `status/result`、写文件或运行脚本复核。会话结果不要求原子操作的 `ask_context`、`execution_status` 或分页字段。
+
+## 原有 30 个原子操作
+
+用于固定脚本、参数明确的单步请求及有依据的降级，读取[原子入口](references/atomic-entry.md)。原子能力和服务端 Agent 复用业务服务，不通过 CLI 相互递归调用。参数错误先修正；权限拒绝不得绕过；办理结果未知不得换用原子执行命令重做。
+
+## 原子操作按场景读取
+
+仅执行原子操作或评估具体降级路径时读取；自然语言会话继续使用会话说明。
 
 - 汇总、去重、排名、多数据集或子表分析：读取[查询与分析](references/query-analysis.md)。
 - 人员、部门、跨表记录集合或血缘：读取[人员部门与业务关系](references/subjects-relations.md)。
 - 流程解释、任务、权限和业务动作：按[操作选择](references/operations.md)定位，下方办理和权限申请规则仍适用。
 
-## 初始化
+## 原子操作的初始化策略
 
 CLI 后端保持原问办初始化策略：
 - 平台对象搜索、主表查询、业务关系和血缘：参数包含明确应用时按应用初始化，否则检查组织就绪。
 - AIBI 聚合和子表查询：检查组织就绪。
 - 结构详情、流程解释、任务、通讯录、权限、流程效率和业务动作：具备参数即可调用，不追加初始化。
 
-用户显式要求初始化一个应用时，用 `initialize-yida-app`，`app_type` 必须来自本次明确输入或其 URL 的唯一标识。普通查询先消费后端初始化回执，不为每个操作重复预检。
+原子操作保持原策略；自然语言会话按上面的强制前置步骤执行。用户显式要求初始化一个应用时，用 `initialize-yida-app`，`app_type` 必须来自本次明确输入或其 URL 的唯一标识。普通查询先消费后端初始化回执，不为每个操作重复预检。
 
 `initializing` 时不继续依赖查询；单应用明确给出 `retry_after_seconds` 时按指引续查；组织初始化展示返回看板链接，不持续轮询。权限不足时展示返回的操作入口；通知管理员必须先让用户选择返回的候选人并明确确认，再调用 `notify-yida-ask-initialization-admin --confirm`，成功只表示通知投递。
 
 `gray_not_enabled` 或 `YIDA_ASK_GRAY_NOT_ENABLED` 时停止并展示服务端申请链接；没有链接时使用[灰度申请](https://ding.aliwork.com/o/ai-yidaone)。`YIDA_ASK_GRAY_CHECK_FAILED` 是检查失败，不等于未开放。
 
-## 办理链路
+## 原子操作办理链路
+
+完整会话的办理使用 `interaction` 和 `ask reply`，不再自行启动下面这套原子操作链路。
 
 `search-actions → get-action → prepare-action → 展示原始 reviewMarkdown → 用户明确确认 → execute-action`。
 

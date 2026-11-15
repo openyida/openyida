@@ -886,3 +886,9 @@ Latest contributors: [DDlixin1](https://github.com/DDlixin1), [fcloud](https://g
 ## License
 
 [MIT](./LICENSE) © 2026 Alibaba Group Holding Limited
+
+### 完整问办会话
+
+先执行 `openyida ask initialize-yida-app --data '{"app_type":"APP_xxx"}' --json` 并确认就绪，随后使用 `openyida ask question "业务问题" --app APP_xxx --json`。连续追问使用 `--session`。
+
+`ask status/result/cancel` 管理已有运行；`ask reply` 恢复用户澄清或明确确认；`ask upload --file` 上传附件（最大 12 MiB）；`ask report-link --resource` 获取 HTML 报告授权链接。命令进度输出 stderr，结果 JSON 输出 stdout。现有 30 个原子操作保持兼容。
