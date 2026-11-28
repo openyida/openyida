@@ -4,8 +4,9 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const vm = require('vm');
+const { zipSync } = require('fflate');
 const { execute, parseArgs } = require('../lib/code-workspace');
-const { collectFiles, describe, readRecipe, writeState } = require('../lib/code-workspace/files');
+const { collectFiles, describe, readRecipe, writeState, sha256 } = require('../lib/code-workspace/files');
 const { compileCodeApp, testUrl } = require('../lib/code-workspace/code-app');
 const { readCodeAppTemplate } = require('../lib/code-workspace/code-app-template');
 
@@ -60,9 +61,15 @@ test('initialization refuses a regular app and otherwise pulls a source created 
     code: 'CODE_WORKSPACE_WRONG_APP_TAG',
   });
   const bytes = Buffer.from('already saved');
-  const snapshot = { ...localBase, files: describe({ 'README.md': bytes }) };
+  const { files } = readCodeAppTemplate();
+  files['README.md'] = bytes;
+  const recipe = readRecipe('', files);
+  const { entries, ...buildRecipe } = recipe;
+  const snapshot = { ...localBase, files: describe(files), buildRecipeSha256: sha256(JSON.stringify(buildRecipe)) };
+  const archive = zipSync({ 'workspace.json': Buffer.from(JSON.stringify({ ...snapshot, formatVersion: 1, buildRecipe, entries })),
+    ...Object.fromEntries(Object.entries(files).map(([name, content]) => ['files/' + name, content])) });
   const api = { app: jest.fn(getAppTag), get: jest.fn().mockResolvedValueOnce(null).mockResolvedValue(snapshot),
-    download: jest.fn().mockResolvedValue(bytes) };
+    downloadArchive: jest.fn().mockResolvedValue(archive) };
   await expect(execute(options, api)).resolves.toMatchObject({ sourceSnapshotId: localBase.sourceSnapshotId, revision: 2 });
   expect(fs.readFileSync(path.join(destination, 'README.md'))).toEqual(bytes);
 });
