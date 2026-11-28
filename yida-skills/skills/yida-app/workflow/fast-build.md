@@ -36,7 +36,7 @@ openyida sample yida-app fast-theme --style-id <本轮选定themeId> --primary-c
 
 命名主题如需覆盖主题变量，可用 `--tokens-file` 传入含 `tokens` 对象的主题 JSON。有明确自由创意需求时使用 `free-creative`，在同一输入中提供 `creativeDirection`，并传 `--nav-theme light|dark`。app-pop 沿用明确风格/展示任务依据，不因 Fast 自动选择。主题 token 与 CSS 消费、旧主题全局作用域确认等规则仍适用。主题失败只暂缓主题应用，主流程继续已授权且独立的资源/页面工作。
 
-appType 和 CSS 各自就绪后，按 `yida-create-app` 的 update-app 参数上传主题并设置布局/导航，回读核对。将 applicationTheme 存入逐步积累的 build-manifest。页面直接编写 Canvas 源码并消费共享变量，不补造设计文件或 page-spec。
+appType 和 CSS 各自就绪后，按 `yida-create-app` 的 `update-app` 示例上传主题并设置布局/导航。调用时省略 `--json`，直接从默认回执核对主题和导航。将 applicationTheme 存入逐步积累的 build-manifest。页面直接编写 Canvas 源码并消费共享变量，不补造设计文件或 page-spec。
 
 范围内包含数字大屏时，先消费本轮应用实际落地的主题，默认与应用品牌色和明暗搭配。普通大屏用自定义页面消费主题变量；用户明确选择原生 DataV 时加载 `yida-datav`，创建、复制或编辑前读取主题快照，再按组件版本调整画布、图表、地图、控件与浮层。浅色应用不照搬深色模板；保存值回读与应用工作台中的视觉检查分别留证，不以应用主题上传成功代替大屏适配完成。
 
@@ -46,7 +46,7 @@ appType 和 CSS 各自就绪后，按 `yida-create-app` 的 update-app 参数上
 - 有数据库、角色隔离、审批或自动化要求：保留全部范围；创建/更新表单前核对当前表的字段契约，配置权限时核对真实成员和服务端数据范围，审批按真实流程执行。失败只阻塞依赖该资源的工作，独立页面继续。前端隐藏和角色文字不算权限落地。
 - 本轮新建表单由 CLI 自动保存服务端默认数据视图并将实例标题置于最后一个数据列；核对创建回执 `defaultView.readbackVerified=true`。失败时用原表单 ID 恢复，见[新建表单的默认列顺序](../../yida-form-view/SKILL.md#新建表单的默认列顺序)。用户指定列配置时，创建后按用户要求保存并回读。
 - 用户要求重命名原生视图或向表格操作列添加按钮时，表单和目标资源就绪后用 `use_skill("yida-form-view", "配置视图名称或操作列按钮")` 执行并回读。
-- 普通表单执行 `data seed form --json`；流程示例按[流程 seed 编排](../../yida-data-management/references/process-seed-workflow.md)直接创建本人审批临时流程、seed 核验、编辑并发布最终流程。先被关联表、后依赖表，按 recordIndex 复用已核验 ID，按需业务抽查；字段与恢复规则见[数据技能](../../yida-data-management/SKILL.md#一次写入普通表单示例记录)。
+- 普通表单执行 `data seed form --json`；流程示例按[流程 seed 编排](../../yida-data-management/references/process-seed-workflow.md)，用 `create-process --seed-template` 发布本人审批临时流程，seed 核验后编辑并发布最终流程。先被关联表、后依赖表，按 recordIndex 复用已核验 ID，按需业务抽查；字段与恢复规则见[数据技能](../../yida-data-management/SKILL.md#一次写入普通表单示例记录)。
 - 并行按下节依赖与调度规则执行，沿用 batch、资源锁和失败回读保护。
 - 缺图使用设计允许的明确状态，先发布已有授权的可用首版；素材独立运行，整次共享60秒、单请求15秒，不 sleep 重试。只有某页需要素材时写该页 asset draft（assets 和 assetStrategy），`asset resolve --input <绝对草稿路径> --manifest <绝对清单路径> --page-id <pageId>` 即可；无需 business context 或 design.md。来源与最终缺口按素材技能处理。
 - 使用固定工作根及绝对文件路径，不在 cd 后重复拼接相对路径。校验错误先读完整 issues，按实际值和允许类型一次修正；本地无写入错误不触发安装目录或 CLI 源码搜索。相同输入不重复调用。fast-build --help 可查询旧上下文的字段契约，但 fast-build/fast-spec 仅为已有文件兼容工具，默认 Fast 不运行它们。

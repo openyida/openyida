@@ -108,7 +108,16 @@ const path = require('path');
 // Mobile defaults update 34 shipped CSS files; measured 2,891,517 bytes, with no new entries.
 // Keep the next 16 KiB boundary; entry and per-file limits remain unchanged.
 // main integration on Node 22 measured 2902037 compressed bytes; next 16 KiB boundary.
-const MAX_TARBALL_BYTES = 2848 * 1024;
+// Native DataV lifecycle CLI and its dedicated skill: Node 20.18.1 measures
+// 2,836,272 compressed / 10,363,078 unpacked bytes, 820 files.
+// Advance to the next 16 KiB boundaries; keep the per-file cap unchanged.
+// DataV component/interaction and application-theme guidance: Node 20.18.1
+// measures 2,852,227 compressed bytes; retain the next 16 KiB boundary.
+// Process sample guards and sandbox refresh together measure 2,867,335 packed bytes on Node 23.
+// Digital employee approval adds five public skill documents: Node 20.18.1
+// measures 2,890,220 packed bytes, about 10 KiB above main. Advance one 16 KiB step.
+// Main integration on Node 22.22.3: 2,931,121 packed bytes; next 16 KiB boundary.
+const MAX_TARBALL_BYTES = 2864 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -276,7 +285,15 @@ const MAX_TARBALL_BYTES = 2848 * 1024;
 // Round to the next 16 KiB boundary.
 // The native report/DataV orchestration skill and its routing metadata add ~8 KiB.
 // Integrated package measured 10470943 unpacked bytes; next 16 KiB boundary.
-const MAX_UNPACKED_BYTES = 10240 * 1024;
+// Process sample safeguards and default-view readback together measure 10,461,568 unpacked bytes.
+// The bounded feedback command log and its exporter need the next 16 KiB step.
+// Safe date clearing adds one runtime module and focused Skill/locale guidance.
+// Node 20.18.1: baseline 10,485,069 bytes / 828 files; candidate 10,497,922 / 829.
+// Advance exactly one 16 KiB unpacked step; compressed and per-file caps stay fixed.
+// Digital employee guidance measures 10,521,531 unpacked bytes (+23,438 vs main).
+// Round to the next 16 KiB boundary; the per-file cap remains unchanged.
+// Main integration measures 10,552,252 unpacked bytes; next 16 KiB boundary.
+const MAX_UNPACKED_BYTES = 10320 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -329,10 +346,19 @@ const MAX_UNPACKED_BYTES = 10240 * 1024;
 // Byte and per-file budgets remain unchanged; account only for these two shipped files.
 // The report-to-native-datav orchestration skill adds one packaged entry.
 // Integrated package contains 827 required entries.
-const MAX_ENTRY_COUNT = 827;
+// Feedback submission and attachment handling add two runtime modules.
+// Local feedback diagnostics add one runtime module.
+// The single-record date-clear helper adds exactly one packaged file.
+// Digital employee approval adds its entry and four focused references.
+// Main adds nine packaged files to the existing 827-file feature package.
+const MAX_ENTRY_COUNT = 836;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
+  'yida-skills/skills/yida-digital-employee-approval/SKILL.md',
+  ...['access', 'data-and-privacy', 'operations', 'workbench']
+    .map(name => `yida-skills/skills/yida-digital-employee-approval/references/${name}.md`),
+  'lib/core/form-date-clear.js',
   'yida-skills/skills/report-to-native-datav/SKILL.md',
   'lib/app/datav.js',
   'lib/app/datav-designer.js',
@@ -393,6 +419,7 @@ const REQUIRED_PACKAGE_FILES = [
   'yida-skills/skills/yida-cool-card/references/configuration.md',
   'yida-skills/skills/yida-cool-card/references/design.md',
   'lib/feedback/report.js',
+  'lib/feedback/command-log.js',
   'yida-skills/skills/yida-feedback/references/user-interaction.md',
   'yida-skills/skills/yida-feedback/SKILL.md',
   'yida-skills/skills/yida-feedback/references/report-input.md',

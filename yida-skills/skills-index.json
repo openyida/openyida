@@ -4,6 +4,19 @@
   "entry": "openyida",
   "skills": [
     {
+      "name": "yida-digital-employee-approval",
+      "path": "skills/yida-digital-employee-approval/SKILL.md",
+      "display_name": "数字员工审批",
+      "description": "将钉钉数字员工接入宜搭流程，按确认规则预审、补件并跟进跨应用受理记录；新建完整应用由 yida-app 编排。",
+      "category": "yida-skills/process",
+      "tags": ["钉钉数字员工", "数字员工审批", "材料预审", "补件", "审批跟进"],
+      "aliases": ["数字人审批", "AI预审", "digital-employee-approval"],
+      "positive_signals": ["把钉钉数字员工接入已有宜搭审批", "数字员工检查材料并补件", "运行数字员工预审", "排查数字员工审批与台账不同步", "汇总提交给数字员工的跨应用审批"],
+      "negative_signals": ["从零创建完整应用由yida-app编排", "普通个人待办查询", "流程代理人", "机器人群通知", "宜搭内置AI助理", "虚拟人形象或视频"],
+      "command_ids": ["get-schema", "data", "form-view", "custom-button"],
+      "requires_login": true
+    },
+    {
       "name": "yida-print-template",
       "path": "skills/yida-print-template/SKILL.md",
       "display_name": "原生打印模板",
@@ -1839,7 +1852,7 @@
       "name": "yida-feedback",
       "path": "skills/yida-feedback/SKILL.md",
       "display_name": "OpenYida 问题反馈与修复贡献",
-      "description": "本地使用故障根因分析和脱敏报告，无 GitHub 账号/源码也可整理；按授权提交 Issue 或从个人 Fork 贡献公开修复。",
+      "description": "OpenYida 故障与建议默认提交宜搭，无需 GitHub 账号。用户明确选择公开贡献时走 Issue 或个人 Fork PR。",
       "category": "yida-skills/ops",
       "tags": [
         "OpenYida故障",
@@ -2011,8 +2024,12 @@
     {
       "name": "yida-skills/process",
       "display_name": "流程审批",
-      "description": "流程表单创建、已有流程规则配置、审批节点/分支/字段权限和流程代理。",
+      "description": "流程表单创建、已有流程规则配置、审批节点/分支/字段权限、流程代理及钉钉数字员工预审接入。",
       "signals": [
+        "数字员工",
+        "数字人审批",
+        "AI预审",
+        "补件",
         "审批",
         "流程表单",
         "流程规则",
