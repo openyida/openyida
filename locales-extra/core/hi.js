@@ -5,7 +5,12 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
-  code_workspace: { description: 'बहु-फ़ाइल कोड कार्यक्षेत्र पढ़ें और एक साथ सहेजें, बिल्ड पंजीकृत करें और ऐप संस्करण प्रकाशित करें।' },
+  code_workspace: {
+    description: "ऐप स्रोत को असिंक्रोनस रूप से तैयार करें, साझा घटक प्रबंधित करें, कोड सहेजें और ऐप संस्करण प्रकाशित करें।",
+    invalid_module: "साझा घटक का मेटाडेटा या स्रोत को दोबारा पढ़ने का परिणाम अमान्य है। फिर कोशिश करने से पहले विवरण जाँचें।",
+    prepare_failed: "ऐप कोड तैयार नहीं हो सका। स्थानीय फ़ाइलें सुरक्षित हैं; कार्य की स्थिति और पहुँच अनुमति जाँचें।",
+    local_receipt_changed: "स्थानीय कार्यक्षेत्र की स्थिति बदल गई है। फ़ाइलें सुरक्षित हैं; फिर कोशिश करने से पहले जाँचें।",
+  },
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
   connector_account: require('../../lib/core/locales/en').connector_account,
   data_upgrade: require('../../lib/core/locales/en').data_upgrade,

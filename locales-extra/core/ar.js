@@ -5,7 +5,12 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
-  code_workspace: { description: 'قراءة مساحات عمل الشيفرة متعددة الملفات وحفظها دفعة واحدة وتسجيل البنيات ونشر إصدارات التطبيق.' },
+  code_workspace: {
+    description: "إعداد مصدر التطبيق بشكل غير متزامن وإدارة المكونات المشتركة وحفظ الشيفرة ونشر إصدارات التطبيق.",
+    invalid_module: "بيانات المكون المشترك أو نتيجة التحقق من المصدر غير صالحة. راجع التفاصيل قبل إعادة المحاولة.",
+    prepare_failed: "تعذر إعداد شيفرة التطبيق. تم الاحتفاظ بالملفات المحلية؛ تحقق من حالة المهمة وصلاحيات الوصول.",
+    local_receipt_changed: "تغيرت حالة مساحة العمل المحلية. تم الاحتفاظ بالملفات؛ راجع الحالة قبل إعادة المحاولة.",
+  },
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
   connector_account: require('../../lib/core/locales/en').connector_account,
   data_upgrade: require('../../lib/core/locales/en').data_upgrade,

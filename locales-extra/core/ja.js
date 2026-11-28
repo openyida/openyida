@@ -5,7 +5,12 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
-  code_workspace: { description: '複数ファイルのコードワークスペースを読み取り、一括保存し、ビルドを登録してアプリのバージョンを公開します。' },
+  code_workspace: {
+    description: "アプリのソースを非同期で準備し、共有コンポーネントを管理してコードを保存・公開します。",
+    invalid_module: "共有コンポーネントのメタデータまたはソースの読み戻しが不正です。詳細を確認して再試行してください。",
+    prepare_failed: "アプリのコードを準備できませんでした。ローカルファイルは保持されています。タスクの状態と権限を確認してください。",
+    local_receipt_changed: "ローカルのワークスペース状態が変更されました。ファイルは保持されています。確認して再試行してください。",
+  },
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
   connector_account: require('../../lib/core/locales/en').connector_account,
   data_upgrade: require('../../lib/core/locales/en').data_upgrade,

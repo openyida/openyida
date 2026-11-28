@@ -72,6 +72,15 @@ test('local check routes through the real command without initializing auth or m
   expect(result).toMatchObject({ valid: true, compilationVerified: false, fileCount: 3 });
   expect(createWorkspaceApi).not.toHaveBeenCalled();
 });
+test('prepare and prepare-status route without waiting for source or initializing foreground auth', async () => {
+  const preparation = require('../lib/code-workspace/prepare');
+  jest.spyOn(preparation, 'startPreparation').mockReturnValue({ status: 'RUNNING', jobId: 'job' });
+  jest.spyOn(preparation, 'readJob').mockReturnValue({ status: 'READY', jobId: 'job' });
+  jest.spyOn(console, 'log').mockImplementation(() => {});
+  expect(await run(['prepare', 'APP_A', root, '--json'])).toMatchObject({ status: 'RUNNING' });
+  expect(await run(['prepare-status', 'APP_A', root, '--json'])).toMatchObject({ status: 'READY' });
+  expect(createWorkspaceApi).not.toHaveBeenCalled();
+});
 test('a whole editing round produces one patch request and verifies the saved snapshot', async () => {
   project();
   const before = describe(collectFiles(root));
@@ -232,11 +241,16 @@ test('pull retains the server recipe when source has no invented project.json', 
   expect(fs.existsSync(path.join(target, 'project.json'))).toBe(false);
   expect(await execute({ action: 'check', appType: 'APP_A', directory: target }, null)).toMatchObject({ valid: true, entries: recipe.entries });
   fs.writeFileSync(path.join(target, 'lock.json'), '{}\n');
-  const savedFiles = describe(collectFiles(target));
-  const saved = { ...snapshot, revision: snapshot.revision + 1, sourceSnapshotId: 'new-snapshot', files: savedFiles };
+  const savedBytes = collectFiles(target);
+  const savedFiles = describe(savedBytes);
+  const savedRecipe = { ...recipe, lockfileHash: sha256(savedBytes['lock.json']) };
+  const frozenRecipe = { ...savedRecipe }; delete frozenRecipe.entries;
+  const saved = { ...snapshot, revision: snapshot.revision + 1, sourceSnapshotId: 'new-snapshot', files: savedFiles,
+    buildRecipeSha256: sha256(Buffer.from(JSON.stringify(frozenRecipe))) };
   api.get.mockImplementation(async action => action === 'limits'
     ? { maxSourceFileCount: 1000, maxSourceSnapshotBytes: 10485760 } : action === 'current' ? snapshot : saved);
   api.multipart = jest.fn().mockResolvedValue(saved);
+  api.downloadArchive.mockResolvedValue(archive(saved, savedBytes, savedRecipe));
   await execute({ action: 'push', appType: 'APP_A', directory: target }, api);
   expect(api.multipart.mock.calls[0][1].lockfileHash).toBe(sha256(Buffer.from('{}\n')));
   expect(await execute({ action: 'check', appType: 'APP_A', directory: target }, null)).toMatchObject({ valid: true });

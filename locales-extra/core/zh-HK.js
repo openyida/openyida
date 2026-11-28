@@ -6,7 +6,12 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
-  code_workspace: { description: '讀取和批次儲存多檔案程式碼工作區，登記固定建置並發佈應用程式版本' },
+  code_workspace: {
+    description: "非同步準備應用程式碼，管理共用元件，批次儲存程式碼並發佈應用程式版本。",
+    invalid_module: "共用元件中繼資料或原始碼回讀不符合要求，請核對後重試。",
+    prepare_failed: "無法準備應用程式碼，已保留本機檔案，請檢查任務狀態和存取權限。",
+    local_receipt_changed: "本機工作區狀態已變更，已保留檔案，請核對後重試。",
+  },
   connector_runtime: require('../../lib/core/locales/zh').connector_runtime,
   connector_account: require('../../lib/core/locales/zh').connector_account,
   data_upgrade: {

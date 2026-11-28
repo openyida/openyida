@@ -109,7 +109,11 @@ const path = require('path');
 // DataV component/interaction and application-theme guidance: Node 20.18.1
 // measures 2,852,227 compressed bytes; retain the next 16 KiB boundary.
 // Process sample guards and sandbox refresh together measure 2,867,335 packed bytes on Node 23.
-const MAX_TARBALL_BYTES = 2816 * 1024;
+// Shared module protocol, asynchronous source preparation and their agent guidance:
+// Node 20 baseline: 2,883,377 packed / 10,509,705 unpacked bytes, 833 files.
+// New runtime modules and guidance: about 2,894,000 packed / 10,540,000 unpacked, 835 files.
+// Advance to the next 16 KiB boundaries; retain the fixed 512 KiB per-file cap.
+const MAX_TARBALL_BYTES = 2832 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -281,7 +285,7 @@ const MAX_TARBALL_BYTES = 2816 * 1024;
 // Advance only unpacked and entry ratchets; compressed and single-file caps stay fixed.
 // Two workspace navigation/layout samples plus upload reconciliation: measured
 // 10,502,808 bytes / 832 files on Node 26; retain the next 16 KiB boundary.
-const MAX_UNPACKED_BYTES = 10272 * 1024;
+const MAX_UNPACKED_BYTES = 10304 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -334,7 +338,8 @@ const MAX_UNPACKED_BYTES = 10272 * 1024;
 // The report-to-native-datav orchestration skill adds one packaged entry.
 // Workspace V2 page binding adds one schema transformation module. CI measured
 // 830 shipped files; keep compressed, unpacked and per-file byte budgets unchanged.
-const MAX_ENTRY_COUNT = 832;
+// Account for the frozen archive reader plus the module and preparation runtimes.
+const MAX_ENTRY_COUNT = 835;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [

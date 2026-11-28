@@ -5,7 +5,12 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
-  code_workspace: { description: 'Ler e salvar espaços de código com vários arquivos, registrar builds e publicar versões do aplicativo.' },
+  code_workspace: {
+    description: "Preparar código de forma assíncrona, gerenciar componentes compartilhados, salvar código e publicar versões.",
+    invalid_module: "Os metadados do componente compartilhado ou a verificação do código são inválidos. Confira os detalhes antes de tentar novamente.",
+    prepare_failed: "Não foi possível preparar o código. Os arquivos locais foram preservados; confira a tarefa e as permissões de acesso.",
+    local_receipt_changed: "O estado do espaço de trabalho local mudou. Os arquivos foram preservados; confira antes de tentar novamente.",
+  },
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
   connector_account: require('../../lib/core/locales/en').connector_account,
   data_upgrade: require('../../lib/core/locales/en').data_upgrade,

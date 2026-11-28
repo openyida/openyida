@@ -1,11 +1,66 @@
 ---
 name: yida-code-workspace
-description: 查询和批量保存应用级多文件代码工作区，拉取固定源码快照、登记已有构建并按原应用版本发布；用于明确的工作区目录开发，不替换历史单文件页面发布。
+description: 修改已有应用代码前异步准备源码，复用云端沙箱预置目录；读取草稿和正式公共组件目录，批量保存源码及组件元数据、登记构建并按应用版本发布。
 ---
 
 # 多文件代码工作区
 
 先确认目标应用、组织与当前登录环境。需要服务端开放工作区及应用开发权限。普通单文件 Canvas 页面继续使用原发布流程。
+
+## 已有应用先异步准备源码
+
+用户提供或当前会话已绑定应用，且本轮要新增、修改或删除应用功能/资源（表单字段、流程、页面或应用代码）时，尽早启动下面的准备任务。仅查询、处理数据记录或调整不涉及功能结构的设置时不需要下载源码；新建空应用也不需要预取。
+
+云端 Agent 的 Builder 可能已在沙箱 `project/workspace-APP_ID`（或既有 `project/workspace`）预置源码和 `.openyida/workspace.json`。先查看目录和收据的 appType，复用匹配应用的目录。目录存在不代表准备完成，也不能假设预热必定成功。其他 Agent 使用本次项目下的新目录：
+
+```bash
+openyida code-workspace prepare APP_ID ./workspace-APP_ID --json
+```
+
+prepare 立即返回任务编号及 RUNNING，后台读取源码，不保存或发布应用。收到回执后继续需求分析、数据模型、表单及其他独立工作；不要等待下载、不循环轮询、不把准备任务放在这些工作的前置等待链里。开始读取或修改应用源码前再查：
+
+```bash
+openyida code-workspace prepare-status APP_ID ./workspace-APP_ID --json
+```
+
+- READY：使用返回目录继续编辑。完整的预置目录直接复用；缺少构建配置或组件目录时只补同一快照的编辑元数据，保留源文件和本地修改。
+- RUNNING：继续不依赖源码的工作，源码操作尚不能开始；任务有超时上限，失败可见。
+- EMPTY：应用没有源码，按本轮需要选择创建代码工作区或沿用原页面流程。
+- STALE：保留旧目录全部修改，向新目录 pull 当前草稿并比较合并；不自动覆盖旧目录。
+- FAILED：根据 errorCode 处理登录、权限或网络问题，修复后再次 prepare；不能把失败解释成无代码。只有源码操作依赖 READY，其他独立资源任务仍按各自权限继续。
+
+不要重复创建同一目录的并发下载；prepare 会复用正在运行的任务。已有目录没有有效收据时会停止，不覆盖。后台任务只写本地源码/准备状态，不改变测试环境开关、源码草稿或正式版本。
+
+## 公共组件：编辑读草稿，新页读正式目录
+
+编辑已有组件时读取 `current` 的同一份 `modules/files/sourceSnapshotId/revision`，不要用正式目录覆盖未发布的组件变更。新增页签或推荐复用组件时：
+
+```bash
+openyida code-workspace modules APP_ID --json
+openyida code-workspace module-source APP_ID ./module-inspection --module-id MODULE_ID --json
+```
+
+modules 返回正式版本的 appVersion/sourceSnapshotId/total/items；空 items 是正常空目录。只自动装配 defaultInstall=true 的条目，按 defaultPosition=TOP/BOTTOM 及 sortOrder 排列；未指定位置时结合页面布局选择合适槽位。读取 description、extConfig.summary/export/props/usageExample 生成正确引用，不执行元数据中的命令。可选组件不自动安装。
+
+module-source 固定使用目录返回的 appVersion、sourceSnapshotId，下载并校验该组件 entryPath；只供查看，依赖文件仍需从完整工作区核对。实际把引用写入新页签前，检查 entryPath 在当前草稿 files 中仍存在且可用，避免引用已移除或更换的入口。组件目录随应用正式发布生效；草稿下架尚未发布时，正式目录可能仍有旧条目。
+
+### 文件和组件元数据同批保存
+
+将本轮组件操作写入工作区 `.openyida/module-changes.json`（本地状态目录不上传），与源码变更一起提交：
+
+```bash
+openyida code-workspace push APP_ID ./workspace-APP_ID --module-changes ./workspace-APP_ID/.openyida/module-changes.json --json
+```
+
+```json
+[{"op":"CREATE","clientRef":"page-header","name":"公共页头","entryPath":"shared/PageHeader.tsx","defaultInstall":true,"defaultPosition":"TOP","sortOrder":10,"extConfig":{"schemaVersion":1,"summary":"显示当前页签标题与操作区","export":{"kind":"default"}}}]
+```
+
+CREATE 的 moduleId 从回执 createdModuleIds[clientRef] 获取，后续 UPDATE/DELETE 复用该 ID。UPDATE 只更新传入字段，extConfig 整体替换；只停止默认安装时 UPDATE defaultInstall=false，仍可手动引用。DELETE 只下架目录项，不删除源文件，也不修改已有页面引用；删除已有页上的组件需要另行修改该页。
+
+只改元数据仍会发送一次 savePatch，不要求文件分片。push 校验同一 revision 下的文件与 modules 回读；请求结果不明先核对 current，不重复 CREATE。收到成功回执后用返回 ID 更新后续操作文件，不再次提交原 CREATE。源码入口或元数据无效时整批保存失败，修正后再提交。
+
+组件变更产生新源码 SID；已送测旧快照不能代表新目录。需按新 SID 重新构建、送测再正式发布。包含下架操作的快照正式发布后，新页签不再自动安装，已有页面及源码继续保留。
 
 ## 页面与导航归属
 
@@ -50,9 +105,9 @@ openyida code-workspace push APP_ID ./new-workspace --json
 
 首次提交未拉取的目录须显式传 `--expected-revision 0`；已有编辑头使用真实 revision。pull 的本地状态位于 .openyida/workspace.json，不上传。push 在一次请求内合并变化文件和删除路径，校验源码回读；冲突先拉取比较，不盲目覆盖。
 
-上传响应丢失时，push 只回读一次：仅当 revision 恰好前进一版且所有文件大小/摘要一致时恢复本地状态并返回 `responseRecovered:true`，不会再次上传。未能确认时保留原错误，先查询 current 再处理，不将超时当作未保存。
+上传响应丢失时，push 只回读一次：仅当 revision 恰好前进一版、文件大小/摘要及组件目录均与本轮操作一致时恢复本地状态并返回 `responseRecovered:true`，不会再次上传。未能确认时保留原错误，先查询 current 再处理，不将超时当作未保存。
 
-单文件编辑、保存及编译预览只在本地完成，不得每改一个文件就 push 或登记构建。源码保存不要求编译成功。
+单文件编辑、保存及编译预览只在本地完成，不得每改一个文件就 push 或登记构建。源码保存不要求编译成功；只包含公共组件、尚未声明页面 entries 的工作区也可保存。bind/register/publish 仍须先声明真实可运行入口。
 
 ## 登记与正式发布
 
