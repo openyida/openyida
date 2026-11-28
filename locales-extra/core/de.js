@@ -5,7 +5,12 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
-  code_workspace: { description: 'Mehrdatei-Codearbeitsbereiche lesen und gesammelt speichern, Builds registrieren und Anwendungsversionen veröffentlichen.' },
+  code_workspace: {
+    description: "App-Quellcode asynchron vorbereiten, gemeinsame Komponenten verwalten, Code speichern und App-Versionen veröffentlichen.",
+    invalid_module: "Die Metadaten der gemeinsamen Komponente oder die Quellcode-Rückprüfung sind ungültig. Vor dem erneuten Versuch prüfen.",
+    prepare_failed: "Der App-Code konnte nicht vorbereitet werden. Lokale Dateien bleiben erhalten. Aufgabenstatus und Zugriffsrechte prüfen.",
+    local_receipt_changed: "Der lokale Arbeitsbereich hat sich geändert. Dateien bleiben erhalten. Vor dem erneuten Versuch prüfen.",
+  },
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
   connector_account: require('../../lib/core/locales/en').connector_account,
   data_upgrade: require('../../lib/core/locales/en').data_upgrade,

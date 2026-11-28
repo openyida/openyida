@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 const { zipSync } = require('fflate');
 const { execute, parseArgs } = require('../lib/code-workspace');
-const { collectFiles, describe, readRecipe, writeState, sha256 } = require('../lib/code-workspace/files');
+const { collectFiles, describe, readRecipe, writeState, sha256, readState } = require('../lib/code-workspace/files');
 const { compileCodeApp, testUrl } = require('../lib/code-workspace/code-app');
 const { readCodeAppTemplate } = require('../lib/code-workspace/code-app-template');
 
@@ -193,6 +193,83 @@ test('confirmed publication is bound to the exact active test and never writes a
 function syncOptions() {
   return parseArgs(['sync-test', appType, folder, '--json']);
 }
+
+test('normal workspace empty-entry support does not relax the CodeApp single-main contract', async () => {
+  saveFixtureProject();
+  const file = path.join(folder, 'project.json');
+  const recipe = JSON.parse(fs.readFileSync(file));
+  recipe.entries = {};
+  fs.writeFileSync(file, JSON.stringify(recipe));
+  await expect(execute(parseArgs(['check', appType, folder]), null)).rejects.toMatchObject({ code: 'CODE_WORKSPACE_INVALID_INPUT' });
+});
+
+test.each([false, true])('CodeApp metadata-only save verifies catalog and reconciles a lost response without repeating CREATE: %s', async lost => {
+  saveFixtureProject();
+  const { createdId, applyModuleChanges } = require('../lib/code-workspace/modules');
+  const files = collectFiles(folder);
+  const recipe = readRecipe(folder, files);
+  const { entries: _entries, ...buildRecipe } = recipe;
+  const head = { ...localBase, buildRecipeSha256: sha256(JSON.stringify(buildRecipe)), files: describe(files), modules: [] };
+  const changes = [{ op: 'CREATE', clientRef: 'shared-app', name: 'Shared application view', entryPath: 'src/App.tsx' }];
+  const id = createdId(head.workspaceId, head.revision, changes[0].clientRef);
+  const modules = applyModuleChanges([], changes, head.workspaceId, head.revision, files).modules;
+  const saved = { ...head, sourceSnapshotId: 'f'.repeat(16), revision: 3, modules, createdModuleIds: { 'shared-app': id } };
+  const changeFile = path.join(folder, '.openyida/module-changes.json');
+  fs.writeFileSync(changeFile, JSON.stringify(changes));
+  let current = 0;
+  const api = { app: jest.fn(getAppTag),
+    get: jest.fn(async action => action === 'limits' ? { maxSourceFileCount: 100, maxSourceSnapshotBytes: 1024 * 1024 }
+      : action === 'current' ? (current++ ? saved : head) : saved),
+    multipart: lost ? jest.fn().mockRejectedValue(new Error('response lost')) : jest.fn().mockResolvedValue(saved),
+  };
+  const options = parseArgs(['push', appType, folder, '--module-changes', changeFile]);
+  await expect(execute(options, api)).resolves.toMatchObject({ sourceSnapshotId: saved.sourceSnapshotId, appliedFiles: 0,
+    createdModuleIds: saved.createdModuleIds, modulesReadbackVerified: true, ...(lost ? { responseRecovered: true } : {}) });
+  expect(api.multipart).toHaveBeenCalledTimes(1);
+  expect(api.multipart.mock.calls[0][0]).toBe('savePatch');
+  expect(api.multipart.mock.calls[0][2].files).toEqual([]);
+  expect(readState(folder, appType).modules).toEqual(modules);
+});
+
+test('CodeApp sync-test carries a metadata-only revision into the exact new test binding', async () => {
+  saveFixtureProject();
+  const files = collectFiles(folder);
+  const head = { ...localBase, files: describe(files), modules: [] };
+  const { applyModuleChanges } = require('../lib/code-workspace/modules');
+  const change = [{ op: 'CREATE', clientRef: 'shared', name: 'Shared view', entryPath: 'src/App.tsx' }];
+  const catalog = applyModuleChanges([], change, head.workspaceId, head.revision, files);
+  const saved = { ...head, revision: 3, sourceSnapshotId: 'f'.repeat(16), ...catalog };
+  const changeFile = path.join(folder, '.openyida/module-changes.json');
+  fs.writeFileSync(changeFile, JSON.stringify(change));
+  let sourceSaved = false;
+  let binding = testSelection;
+  const newBuild = { ...saved, buildId: 'e'.repeat(32) };
+  const api = { app: jest.fn(getAppTag), baseUrl: 'https://example.test',
+    get: jest.fn(async action => action === 'limits' ? { maxSourceFileCount: 100, maxSourceSnapshotBytes: 1024 * 1024 }
+      : sourceSaved ? saved : head),
+    codeApp: jest.fn().mockResolvedValue({ ...head, buildId: testSelection.codeWorkspaceBuildId }),
+    multipart: jest.fn(async (action, _fields, parts) => {
+      if (action === 'registerBuild') {
+        const manifest = JSON.parse(parts.runtimeManifest.content);
+        expect(manifest.sourceSnapshotId).toBe(saved.sourceSnapshotId);
+        newBuild.buildId = manifest.buildId; return newBuild;
+      }
+      expect(action).toBe('savePatch'); sourceSaved = true; return saved;
+    }),
+    version: jest.fn(async (action, values) => {
+      if (action === 'getWorkspaceDraft') {return binding;}
+      if (action === 'saveWorkspaceDraft') {binding = { ...binding, ...values }; return binding;}
+      if (action === 'getPreviewUrl') {return '/APP_CODE_APP/preview';}
+      throw new Error('Unexpected operation: ' + action);
+    }),
+  };
+  const result = await execute(parseArgs(['sync-test', appType, folder, '--module-changes', changeFile]), api);
+  expect(result).toMatchObject({ sourceSnapshotId: saved.sourceSnapshotId, createdModuleIds: catalog.createdModuleIds,
+    modulesReadbackVerified: true, testBindingUpdated: true, buildUploaded: true, codeWorkspaceBuildId: newBuild.buildId, published: false });
+  expect(api.version).toHaveBeenCalledWith('saveWorkspaceDraft', expect.objectContaining({ sourceSnapshotId: saved.sourceSnapshotId,
+    codeWorkspaceBuildId: newBuild.buildId }));
+  expect(api.multipart).toHaveBeenCalledTimes(2);
+}, 15000);
 
 function unboundWorkspaceApi(versions) {
   const head = { ...localBase, files: describe(collectFiles(folder)) };

@@ -5,7 +5,12 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
-  code_workspace: { description: 'Đọc và lưu hàng loạt không gian mã nhiều tệp, đăng ký bản dựng và phát hành phiên bản ứng dụng.' },
+  code_workspace: {
+    description: "Chuẩn bị mã nguồn bất đồng bộ, quản lý thành phần dùng chung, lưu mã và phát hành phiên bản ứng dụng.",
+    invalid_module: "Siêu dữ liệu thành phần dùng chung hoặc kết quả đọc lại mã nguồn không hợp lệ. Kiểm tra trước khi thử lại.",
+    prepare_failed: "Không thể chuẩn bị mã ứng dụng. Các tệp cục bộ được giữ nguyên; hãy kiểm tra trạng thái tác vụ và quyền truy cập.",
+    local_receipt_changed: "Trạng thái không gian làm việc cục bộ đã thay đổi. Các tệp được giữ nguyên; hãy kiểm tra trước khi thử lại.",
+  },
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
   connector_account: require('../../lib/core/locales/en').connector_account,
   data_upgrade: require('../../lib/core/locales/en').data_upgrade,

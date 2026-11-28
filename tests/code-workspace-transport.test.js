@@ -44,6 +44,20 @@ test('test resource APIs reuse the issued version header and GET readback withou
   await other.version('listVersions');
   expect(mockClient.postForm.mock.calls.at(-1)[2]).toEqual({ previewVersion: undefined });
 });
+
+test('published module download pins appVersion and refuses an account change during refresh', async () => {
+  const { requestWithAutoLogin } = require('../lib/core/utils');
+  requestWithAutoLogin.mockImplementation(fn => fn({ baseUrl: 'https://example.test', userId: 'user' }));
+  httpGetCodeBundleText.mockResolvedValue(Buffer.from('source'));
+  const api = createWorkspaceApi('APP_TEST');
+  await api.download('frozen-snapshot', 'src/Header.tsx', 6, 'published-version');
+  expect(httpGetCodeBundleText).toHaveBeenCalledWith('https://example.test',
+    expect.stringContaining('downloadSource.json'), { targetSnapshotId: 'frozen-snapshot', path: 'src/Header.tsx', appVersion: 'published-version' },
+    expect.objectContaining({ rawBytes: true, maxBytes: 6 }));
+  requestWithAutoLogin.mockImplementation(fn => fn({ baseUrl: 'https://example.test', userId: 'different-user' }));
+  await expect(api.downloadArchive('frozen-snapshot')).rejects.toMatchObject({ code: 'CODE_WORKSPACE_AUTH_CHANGED' });
+  expect(httpGetCodeBundleText).toHaveBeenCalledTimes(1);
+});
 test('missing test identity does not silently switch to an ONLINE write', async () => {
   mockClient.postForm.mockResolvedValue({ success: true, content: { inTestEnvironment: false } });
   mockClient.get.mockResolvedValue({ success: true, content: '/APP_TEST/workbench' });
