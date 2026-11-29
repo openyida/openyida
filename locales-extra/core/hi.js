@@ -202,6 +202,7 @@ module.exports = {
     cmd_create_form_batch: 'निर्भरताओं के अनुसार फ़ॉर्म समानांतर बनाएँ',
     cmd_create_form: 'फॉर्म पेज बनाएं',
     cmd_list_form_icons: 'उपलब्ध फ़ॉर्म नेविगेशन आइकन सूचीबद्ध करें',
+    cmd_draft_form: 'stdin से फ़ॉर्म का ड्राफ़्ट पढ़ें, बदलाव लागू करें और नतीजा JSON में दें',
     cmd_validate_form: 'Validate form field JSON locally',
     cmd_update_form: 'फॉर्म पेज अपडेट करें',
     cmd_list_forms: 'List forms/pages in an app',

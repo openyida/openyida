@@ -202,6 +202,7 @@ module.exports = {
     cmd_create_form_batch: 'إنشاء النماذج بالتوازي حسب التبعيات',
     cmd_create_form: 'إنشاء صفحة نموذج',
     cmd_list_form_icons: 'عرض رموز تنقل النماذج المتاحة',
+    cmd_draft_form: 'تطبيق التعديلات على مسودة نموذج من stdin وإخراج النتيجة بصيغة JSON',
     cmd_validate_form: 'Validate form field JSON locally',
     cmd_update_form: 'تحديث صفحة نموذج',
     cmd_list_forms: 'List forms/pages in an app',

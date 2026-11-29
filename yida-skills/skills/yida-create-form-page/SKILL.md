@@ -9,6 +9,13 @@ description: 表单页面创建与更新；可创建 19 种业务字段、Divide
 
 已有表单仅美化时，先进入 [ui-improve](../yida-design/sub_skill/ui-improve/SKILL.md)，确认视觉方案并完成可恢复备份后才改视觉属性；保留字段、校验、规则、数据源和动作，不用重新创建或重建组件树实现美化。自定义页 UI 优化也先走该流程，再按原运行时交接页面开发与发布。
 
+## 从本地草稿生成候选
+
+已有设计器导出的原生 `superform 5.0` 草稿、且只需生成候选时，使用
+`openyida create-form draft < request.json`。输入是含 `draft` 和 `changes` 的 JSON 对象。
+`changes` 沿用 `update` 的字段变更格式。命令在 stdout 输出 `{ "draft": ..., "changes": [...] }`，
+分别表示完整候选和实际应用的变更。用此命令无需登录，候选由调用方应用和保存。
+
 ## Resource-First create/update 判定
 
 执行本技能前必须先解析 app/form resource context：

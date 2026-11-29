@@ -24,6 +24,7 @@ const { COMMAND_GROUPS, buildCommandManifest, findCommandSuggestion } = require(
 const command = process.argv[2];
 const args = process.argv.slice(3);
 const rawArgs = process.argv.slice(3);
+const isOfflineFormDraft = command === 'create-form' && rawArgs[0] === 'draft';
 const { beginCommandReceipt } = require('../lib/agent/command-receipt');
 let commandReceipt;
 
@@ -505,6 +506,7 @@ function printCommandUsage(...lines) {
 
 const MANIFEST_HELP_PATHS = Object.freeze({
   'get-schema': ['get-schema'],
+  'create-form draft': ['create-form', 'draft'],
   'query-data': ['data'],
   'data-manage': ['data'],
   data: ['data'],
@@ -631,6 +633,16 @@ async function main() {
     if (hasHelpFlag(loginArgs)) { printLoginHelp(); return; }
     assertNoUnsupportedLegacyLoginFlags(rawArgs, loginArgs);
     await require('../lib/auth/qwenwork-login').run(loginArgs, buildTokenLoginOptions(loginArgs));
+    return;
+  }
+
+  // This command only transforms stdin and must work offline.
+  if (isOfflineFormDraft) {
+    if (hasHelpFlag(args)) {
+      printManifestCommandHelp('create-form draft');
+      return;
+    }
+    await require('../lib/app/create-form').run(args);
     return;
   }
 
@@ -1432,7 +1444,11 @@ async function dispatchCommand() {
   }
 }
 
-require('../lib/core/command-context').trackCommand(command, main)
+const execution = isOfflineFormDraft
+  ? main()
+  : require('../lib/core/command-context').trackCommand(command, main);
+
+execution
   .then(() => { commandReceipt.finish(process.exitCode || 0); })
   .catch((err) => {
     try {commandReceipt?.finish(err && err.exitCode ? err.exitCode : 1);} catch { /* Intent remains recoverable. */ }

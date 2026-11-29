@@ -278,7 +278,8 @@ const MAX_TARBALL_BYTES = 2816 * 1024;
 // Process sample safeguards and default-view readback together measure 10,461,568 unpacked bytes.
 // The bounded feedback command log and its exporter need the next 16 KiB step.
 // Include the offline form draft module and release notes.
-const MAX_UNPACKED_BYTES = 10242 * 1024;
+// The draft CLI, help and usage bring the unpacked size to 10,488,538 bytes.
+const MAX_UNPACKED_BYTES = 10243 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.

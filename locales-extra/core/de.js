@@ -202,6 +202,7 @@ module.exports = {
     cmd_create_form_batch: 'Formulare nach Abhängigkeiten parallel erstellen',
     cmd_create_form: 'Formularseite erstellen',
     cmd_list_form_icons: 'Verfügbare Formular-Navigationssymbole auflisten',
+    cmd_draft_form: 'Änderungen auf einen Formularentwurf aus stdin anwenden und das Ergebnis als JSON ausgeben',
     cmd_validate_form: 'Validate form field JSON locally',
     cmd_update_form: 'Formularseite aktualisieren',
     cmd_list_forms: 'Formulare/Seiten einer App auflisten',

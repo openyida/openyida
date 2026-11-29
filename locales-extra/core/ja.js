@@ -202,6 +202,7 @@ module.exports = {
     cmd_create_form_batch: '依存関係に従ってフォームを並列作成',
     cmd_create_form: 'フォームページを作成',
     cmd_list_form_icons: '利用可能なフォームナビゲーションアイコンを一覧表示',
+    cmd_draft_form: '標準入力のフォーム下書きに変更を適用し、結果を JSON で出力',
     cmd_validate_form: 'フォームフィールド JSON をローカル検証',
     cmd_update_form: 'フォームページを更新',
     cmd_list_forms: 'アプリ内のフォーム/ページを一覧表示',
