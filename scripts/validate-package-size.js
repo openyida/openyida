@@ -113,7 +113,11 @@ const path = require('path');
 // Node 20 baseline: 2,883,377 packed / 10,509,705 unpacked bytes, 833 files.
 // New runtime modules and guidance: about 2,894,000 packed / 10,540,000 unpacked, 835 files.
 // Advance to the next 16 KiB boundaries; retain the fixed 512 KiB per-file cap.
-const MAX_TARBALL_BYTES = 2832 * 1024;
+// Digital employee approval adds five public skill documents: Node 20.18.1
+// measures 2,890,220 packed bytes, about 10 KiB above main. Advance one 16 KiB step.
+// Combined main and workspace (Node 20.18.1): 2,916,816 packed bytes.
+// Round to the next 16 KiB boundary; the single-file cap stays unchanged.
+const MAX_TARBALL_BYTES = 2864 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -285,7 +289,14 @@ const MAX_TARBALL_BYTES = 2832 * 1024;
 // Advance only unpacked and entry ratchets; compressed and single-file caps stay fixed.
 // Two workspace navigation/layout samples plus upload reconciliation: measured
 // 10,502,808 bytes / 832 files on Node 26; retain the next 16 KiB boundary.
-const MAX_UNPACKED_BYTES = 10304 * 1024;
+// The bounded feedback command log and its exporter need the next 16 KiB step.
+// Safe date clearing adds one runtime module and focused Skill/locale guidance.
+// Node 20.18.1: baseline 10,485,069 bytes / 828 files; candidate 10,497,922 / 829.
+// Advance exactly one 16 KiB unpacked step; compressed and per-file caps stay fixed.
+// Digital employee guidance measures 10,521,531 unpacked bytes (+23,438 vs main).
+// Round to the next 16 KiB boundary; the per-file cap remains unchanged.
+// Combined main and workspace: 10,605,388 unpacked bytes (Node 20.18.1).
+const MAX_UNPACKED_BYTES = 10368 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -339,10 +350,19 @@ const MAX_UNPACKED_BYTES = 10304 * 1024;
 // Workspace V2 page binding adds one schema transformation module. CI measured
 // 830 shipped files; keep compressed, unpacked and per-file byte budgets unchanged.
 // Account for the frozen archive reader plus the module and preparation runtimes.
-const MAX_ENTRY_COUNT = 835;
+// Feedback submission and attachment handling add two runtime modules.
+// Local feedback diagnostics add one runtime module.
+// The single-record date-clear helper adds exactly one packaged file.
+// Digital employee approval adds its entry and four focused references.
+// Combined package contains 844 shipped files; preserve the fixed per-file cap.
+const MAX_ENTRY_COUNT = 844;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
+  'yida-skills/skills/yida-digital-employee-approval/SKILL.md',
+  ...['access', 'data-and-privacy', 'operations', 'workbench']
+    .map(name => `yida-skills/skills/yida-digital-employee-approval/references/${name}.md`),
+  'lib/core/form-date-clear.js',
   'yida-skills/skills/report-to-native-datav/SKILL.md',
   'lib/app/datav.js',
   'lib/app/datav-designer.js',
@@ -403,6 +423,7 @@ const REQUIRED_PACKAGE_FILES = [
   'yida-skills/skills/yida-cool-card/references/configuration.md',
   'yida-skills/skills/yida-cool-card/references/design.md',
   'lib/feedback/report.js',
+  'lib/feedback/command-log.js',
   'yida-skills/skills/yida-feedback/references/user-interaction.md',
   'yida-skills/skills/yida-feedback/SKILL.md',
   'yida-skills/skills/yida-feedback/references/report-input.md',
