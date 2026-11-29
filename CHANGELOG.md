@@ -12,6 +12,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [2026.11.27-beta.3] - 2026-11-29
+
+- 新增 `openyida create-form draft`，根据未保存的表单草稿和字段变更生成完整候选，供预览后手动保存。
+
 ## [2026.11.27-beta.2] - 2026-11-27
 
 - 支持对未保存的表单草稿生成修改候选，供用户预览后自行保存。
