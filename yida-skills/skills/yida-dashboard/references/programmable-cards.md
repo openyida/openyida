@@ -225,7 +225,7 @@ grid: { left: 56, right: 24, top: 36, bottom: 88 }
 宿主提供 `analysis.appearance` 时，可传给复用组件的 `cardAppearance`。独立渲染整卡时传完整外观；报表宿主已为外层应用 `cardStyle`，内层只传图例外观：
 
 ```jsx
-<AdvancedChart option={option} cardAppearance={{ echartsLegend: analysis.appearance?.echartsLegend }} />
+<AdvancedChart embedded option={option} cardAppearance={{ echartsLegend: analysis.appearance?.echartsLegend }} />
 ```
 
 `cardAppearance` 与组件原有 `appearance="light|dark"` 风格参数分开。自写 HTML 图例使用 `legendMarkerStyle` 和 `legendTextStyle`；ECharts 图例使用 `echartsLegend`，保留原来的位置、选择状态及联动事件。独立整卡的 `style` 可显式覆盖设置器。

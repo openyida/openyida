@@ -142,7 +142,7 @@ test.each([
   [{ '--color-group': '#123456, rgba(8, 9, 10, 0.5)' }, ['#123456', 'rgba(8, 9, 10, 0.5)']],
   [{ '--color-brand1-6': '#123456' }, ['#123456', '#3471ea', '#a55bf5', '#da66c3', '#fc7d29', '#ffbc20']],
 ])('CLI ECharts source follows theme palette %j, original-row actions and cleanup', async (tokens, palette) => {
-  const button = (tree, label) => find(tree, 'button').find(node => node.children.includes(label));
+  const button = (tree, label) => find(tree, 'button').find(node => node.props?.['aria-label'] === label || node.children.includes(label));
   const os = require('os');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'openyida-analysis-card-'));
   try {
@@ -158,7 +158,9 @@ test.each([
     const effects = [];
     const state = [];
     let cursor = 0;
-    const react = { ...React, useRef: () => ({ current: {} }), useEffect: fn => effects.push(fn),
+    const canvasView = { getComputedStyle: () => ({ getPropertyValue: name => tokens[name] || '' }),
+      addEventListener: jest.fn(), removeEventListener: jest.fn() };
+    const react = { ...React, useRef: () => ({ current: { ownerDocument: { defaultView: canvasView } } }), useEffect: fn => effects.push(fn),
       useState: initial => { const i = cursor++; if (!(i in state)) { state[i] = initial; }
         return [state[i], value => { state[i] = value; }]; } };
     const instance = { setOption: jest.fn(), on: jest.fn(), resize: jest.fn(), dispose: jest.fn() };
@@ -171,12 +173,12 @@ test.each([
       columns: [{ key: 'label' }, { key: 'value', numeric: true }, { key: 'cost', numeric: true }],
       appearance: { echartsLegend: { itemWidth: 22 } }, canDrill: true, select: jest.fn(), details: jest.fn(), refresh: jest.fn() };
     const card = Component({ analysis });
-    button(card, '刷新').props.onClick();
+    button(card, '刷新数据').props.onClick();
     expect(analysis.refresh).toHaveBeenCalledTimes(1);
     const child = card.children.find(node => typeof node?.type === 'function');
     cursor = 0;
     let content = child.type(child.props);
-    expect(button(content, '下钻').props.disabled).toBe(true);
+    expect(button(content, '下钻所选分组').props.disabled).toBe(true);
     const priorStyle = global.getComputedStyle;
     const priorWindow = global.window;
     global.getComputedStyle = () => ({ getPropertyValue: name => tokens[name] || '' });
@@ -188,13 +190,13 @@ test.each([
       instance.on.mock.calls[0][1]({ componentType: 'series', dataIndex: 0 });
       cursor = 0;
       content = child.type(child.props);
-      button(content, '下钻').props.onClick();
+      button(content, '下钻所选分组').props.onClick();
       button(content, '查看明细').props.onClick();
       expect(analysis.select).toHaveBeenCalledWith(row);
       expect(analysis.details).toHaveBeenCalledWith(row);
       cleanup();
       expect(instance.dispose).toHaveBeenCalledTimes(1);
-      expect(global.window.removeEventListener).toHaveBeenCalledWith('resize', expect.any(Function));
+      expect(canvasView.removeEventListener).toHaveBeenCalledWith('resize', expect.any(Function));
     } finally {
       if (priorStyle === undefined) { delete global.getComputedStyle; } else { global.getComputedStyle = priorStyle; }
       if (priorWindow === undefined) { delete global.window; } else { global.window = priorWindow; }
