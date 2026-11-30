@@ -50,7 +50,6 @@ export default function YidaComp({
     refresh,
     select,
     canDrill = !!select,
-    details,
     back,
     drillPath = [],
   } = analysis;
@@ -352,9 +351,6 @@ export default function YidaComp({
                 >
                   清除选择
                 </button>
-              )}
-              {chosen && details && (
-                <button onClick={() => details(chosen.raw)}>查看明细</button>
               )}
             </div>
           </div>

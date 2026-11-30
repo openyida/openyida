@@ -6,7 +6,6 @@ function AnalysisIcon({ kind }) {
   return <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
     <path d={kind === 'refresh' ? 'M4 4v6h6M20 20v-6h-6M20 10A8 8 0 0 0 6.34 6.34M4 14a8 8 0 0 0 13.66 3.66'
       : kind === 'drill' ? 'M12 2v8M2 10l10-4 10 4-10 4zM12 16v6m-3-3 3 3 3-3'
-      : kind === 'details' ? 'M4 4h16v16H4zM8 8h8M8 12h8M8 16h5'
       : 'M12 3v12m-4-4 4 4 4-4M4 17v4h16v-4'} />
   </svg>;
 }
@@ -51,7 +50,7 @@ function chartColors(tokens) {
 function AnalysisChart({ analysis }) {
   const element = useRef(null);
   const [selectedRow, setSelectedRow] = useState(null);
-  const { rows, columns, displayRows = rows, appearance, select, canDrill, details } = analysis;
+  const { rows, columns, displayRows = rows, appearance, select, canDrill } = analysis;
   useEffect(() => {
     const chart = echarts.init(element.current);
     const dimension = columns.find(column => !column.numeric);
@@ -90,9 +89,8 @@ function AnalysisChart({ analysis }) {
   }, [rows, columns, displayRows, appearance]);
   return <>
     <div ref={element} style={{ width: '100%', height: 280 }} aria-label="当前查询结果柱图" />
-    {(canDrill || details) && <div>
+    {canDrill && <div>
       {canDrill && <button type="button" className="oy-card-action" aria-label="下钻所选分组" title="下钻所选分组" disabled={!selectedRow} onClick={() => select(selectedRow)}><AnalysisIcon kind="drill" /></button>}
-      {details && <button type="button" className="oy-card-action" aria-label="查看明细" title="查看明细" disabled={!selectedRow} onClick={() => details(selectedRow)}><AnalysisIcon kind="details" /></button>}
     </div>}
   </>;
 }

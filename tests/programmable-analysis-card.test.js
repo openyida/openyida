@@ -71,7 +71,8 @@ test('explorer links selection, tabs, brush scope and safe CSV to the same raw r
   const Component = new Function('window', 'document', runtimeCode + '; return YidaComp;')(win, doc);
   const raw = [{ label: '=SUM(A1)', value: 10 }, { label: 'B', value: -20 }];
   const select = jest.fn();
-  const analysis = { rows: raw, columns: [{ key: 'label' }, { key: 'value', numeric: true }], select };
+  const details = jest.fn();
+  const analysis = { rows: raw, columns: [{ key: 'label' }, { key: 'value', numeric: true }], select, details };
   const render = () => { cursor = 0; memoCursor = 0; return Component({ analysis, temporal: true }); };
   const button = (tree, label) => {
     const native = find(tree, 'button').find(node => node.children.includes(label));
@@ -91,6 +92,8 @@ test('explorer links selection, tabs, brush scope and safe CSV to the same raw r
   button(tree, '=SUM(A1)').props.onClick();
   tree = render();
   const drill = button(tree, '下钻：=SUM(A1)');
+  expect(find(tree, 'button').some(node => node.children.includes('查看明细'))).toBe(false);
+  expect(details).not.toHaveBeenCalled();
   expect(drill.props.disabled).toBe(false);
   expect(find(drill, 'svg')).toHaveLength(1);
   drill.props.onClick();
@@ -129,8 +132,9 @@ test('live Canvas template delegates queries and native card references to the i
   const canvasWindow = { React, antd: {}, Recharts: {}, __VcDeepYidaUtils__: { YidaAnalysisCard: host } };
   const Component = new Function('window', runtimeCode + '; return YidaComp;')(canvasWindow);
   const query = { version: 2, cubeCode: 'FORM_TEST' };
-  const element = Component({ nativeCardCode: 'CARD-test', query });
+  const element = Component({ nativeCardCode: 'CARD-test', query, detailSource: { formUuid: 'FORM-OLD' } });
   expect(element.type).toBe(host); expect(element.props.cardCode).toBe('CARD-test'); expect(element.props.query).toBe(query);
+  expect(element.props).not.toHaveProperty('detailSource');
   canvasWindow.__VcDeepYidaUtils__ = undefined;
   expect(Component({ query }).props.role).toBe('alert');
 });
@@ -191,9 +195,9 @@ test.each([
       cursor = 0;
       content = child.type(child.props);
       button(content, '下钻所选分组').props.onClick();
-      button(content, '查看明细').props.onClick();
+      expect(button(content, '查看明细')).toBeUndefined();
       expect(analysis.select).toHaveBeenCalledWith(row);
-      expect(analysis.details).toHaveBeenCalledWith(row);
+      expect(analysis.details).not.toHaveBeenCalled();
       cleanup();
       expect(instance.dispose).toHaveBeenCalledTimes(1);
       expect(canvasView.removeEventListener).toHaveBeenCalledWith('resize', expect.any(Function));
