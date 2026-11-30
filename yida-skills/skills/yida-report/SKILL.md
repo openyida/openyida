@@ -346,15 +346,15 @@ cubeCode:  FORM_AB4ACB9DD12C470D82047E05CDC19166CJSU  ← 连字符替换为下�
 
 ### 可编程数据卡片
 
-本期生成模板不添加原始记录明细按钮，不调用独立卡片的 `queryDetails` 接口；分组下钻和原生报表数据链接沿用原生配置。模板调整不改变宿主接口，也不会自动覆盖既有卡片源码。
+本期独立卡片模板不添加原始记录明细入口，不调用 `queryDetails`；原生报表模板保留宿主已配置的原生数据链接和分组下钻。两种入口不能混用；模板调整不改变宿主接口，也不会自动覆盖既有卡片源码。
 
-富交互与多图组合先读 [可编程卡片设计与交互](../yida-dashboard/references/programmable-cards.md)，提取 `analysis-card-explorer` 源码。图表、表格、联动、导出与装饰均由源码编写，不要求在 yida-ui 内添加新预设。 发布前按[视觉与交互验收](../yida-dashboard/references/programmable-cards.md#视觉与交互验收)检查首屏和真实操作。
+富交互与多图组合先读 [可编程卡片设计与交互](../yida-dashboard/references/programmable-cards.md)，原生报表提取 `analysis-card-report-explorer` 源码。图表、表格、联动、导出与装饰均由源码编写，不要求在 yida-ui 内添加新预设。 发布前按[视觉与交互验收](../yida-dashboard/references/programmable-cards.md#视觉与交互验收)检查首屏和真实操作。
 
 单组件复用使用 `analysis-metric`、`analysis-chart`；雷达、词云、箱型、热力、桑基等使用 `analysis-echarts`，按参考文档的数据契约生成 option。高级组件与本卡的 analysis 适配层一起放进 `renderCard.source`，不要把整页复制到单卡；每卡保留自己的数据集、字段别名和刷新/下钻状态。
 
 目标环境加载新版 `YoushuAnalysisCard` 后，可使用 `type: "analysis"`。数据配置沿用原生 `xField`、`yField` 和日期粒度。卡片用源码设计展示；无源码时显示“暂无数据分析编码”。创建配置使用 `renderCard.source`，不传 `view` 预设；已有源码中的图形和交互保持不变。
 
-使用 `openyida sample openyida-page-template analysis-card-config` 获取含 JSX 源码的报表配置；仅需内容源码时用 `openyida sample openyida-page-template analysis-card-content`。默认源码使用 ECharts 展示分组指标，跟随主题图表套色，可完全改写。将源码写入 `renderCard.source`，用 `export default` 导出 React 组件，从 `react`、`echarts` 及按需使用的 `antd`、`recharts` 导入。源码拥有完整展示，包括标题、加载、错误、空态及刷新按钮。
+通过 CLI 创建和配置：使用 `openyida sample openyida-page-template analysis-card-config --output analysis-card.json` 获取含原生链接兼容源码的报表配置，替换真实表单和字段后执行前文 `openyida create-report`；已有报表追加新卡片使用 `report append` 并回读，已有卡片源码先备份、不自动覆盖，不引导手动拖入。仅需原生报表内容源码时用 `analysis-card-report-content`，富交互用 `analysis-card-report-explorer`；独立自定义页使用不带原始明细动作的 `analysis-card-content`/`analysis-card-explorer`。默认源码使用 ECharts 展示分组指标，跟随主题图表套色，可完全改写。将源码写入 `renderCard.source`，用 `export default` 导出 React 组件，从 `react`、`echarts` 及按需使用的 `antd`、`recharts` 导入。源码拥有完整展示，包括标题、加载、错误、空态及刷新按钮。
 
 组件通过 `analysis` prop 读取 `rows`、`displayRows`、`columns`、`loading`、`error`、`select`、`refresh`、`drillPath`、`back`。点击时将原始行传给 select，保留原生联动和下钻。`analysis.api` 另提供 query(config) 和 useQuery(config, drillDimensions)，用于独立聚合查询；它们使用当前应用上下文和服务端权限，不自动继承报表筛选，需显式传入配置。多次 useQuery 在函数组件顶层调用，各自维护状态。
 

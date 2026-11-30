@@ -195,9 +195,9 @@ test.each([
       cursor = 0;
       content = child.type(child.props);
       button(content, '下钻所选分组').props.onClick();
-      expect(button(content, '查看明细')).toBeUndefined();
+      button(content, '查看明细').props.onClick();
       expect(analysis.select).toHaveBeenCalledWith(row);
-      expect(analysis.details).not.toHaveBeenCalled();
+      expect(analysis.details).toHaveBeenCalledWith(row);
       cleanup();
       expect(instance.dispose).toHaveBeenCalledTimes(1);
       expect(canvasView.removeEventListener).toHaveBeenCalledWith('resize', expect.any(Function));
@@ -205,7 +205,50 @@ test.each([
       if (priorStyle === undefined) { delete global.getComputedStyle; } else { global.getComputedStyle = priorStyle; }
       if (priorWindow === undefined) { delete global.window; } else { global.window = priorWindow; }
     }
-    expect(chart.renderCard.source).toBe(fs.readFileSync(path.join(__dirname, '../lib/samples/openyida-scaffold/analysis-card-content.canvas.jsx'), 'utf8'));
+    const nativeOutput = path.join(dir, 'native-content.jsx');
+    await require('../lib/core/sample').run(['openyida-page-template', 'analysis-card-report-content', '--output', nativeOutput]);
+    expect(chart.renderCard.source).toBe(fs.readFileSync(nativeOutput, 'utf8'));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test.each([
+  ['analysis-card-content', false], ['analysis-card-explorer', false],
+  ['analysis-card-report-content', true], ['analysis-card-report-explorer', true],
+])('CLI sample %s separates native links from standalone details without drill dimensions', async (name, native) => {
+  const os = require('os');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'analysis-host-links-'));
+  try {
+    const output = path.join(dir, 'content.jsx');
+    await require('../lib/core/sample').run(['openyida-page-template', name, '--output', output]);
+    const { runtimeCode } = compileCanvasLocal(fs.readFileSync(output, 'utf8'));
+    const row = { region: 'A', total: 0 };
+    let cursor = 0;
+    const react = { ...React, useMemo: fn => fn(), useEffect() {}, useRef: () => ({ current: null }),
+      useState: initial => [name.endsWith('content') ? row : cursor++ === 1 ? 0 : initial, () => {}] };
+    const Component = new Function('window', runtimeCode + '; return YidaComp;')({ React: react, echarts: {}, Recharts: {} });
+    const queryDetails = jest.fn(); const details = jest.fn();
+    const analysis = { rows: [row], columns: [{ key: 'region' }, { key: 'total', numeric: true }],
+      canDrill: false, select: jest.fn(), details, api: { queryDetails } };
+    const content = () => {
+      cursor = 0;
+      const card = Component({ analysis });
+      const chart = name.endsWith('content') && card.children.find(node => typeof node?.type === 'function');
+      return chart ? chart.type(chart.props) : card;
+    };
+    const buttons = find(content(), 'button');
+    const detail = buttons.find(node => node.props?.['aria-label'] === '查看明细' || node.children.includes('查看明细'));
+    expect(!!detail).toBe(native);
+    if (detail) {
+      expect(detail.props.disabled).not.toBe(true);
+      detail.props.onClick();
+      expect(details).toHaveBeenCalledWith(row);
+    } else {
+      expect(details).not.toHaveBeenCalled();
+    }
+    expect(queryDetails).not.toHaveBeenCalled();
+    expect(analysis.select).not.toHaveBeenCalled();
+    analysis.details = undefined;
+    expect(find(content(), 'button').some(node => node.props?.['aria-label'] === '查看明细' || node.children.includes('查看明细'))).toBe(false);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 

@@ -246,6 +246,6 @@ openyida get-schema <appType> <formUuid> --field-map-json
 
 本期独立可编程卡片只生成聚合查询和分组下钻，不生成原始记录明细按钮，不传 `detailSource`，不调用 `analysis.details`、`analysis.api.queryDetails` 或原始明细接口。宿主暴露了方法或 `capabilities` 返回了路径，也不能视为接口已开放。原生报表已有数据链接继续使用原生配置，不转换成独立明细查询。模板更新只影响重新生成的源码，不自动改写已保存卡片。
 
-普通自定义页面也可直接拖入“可编程数据卡片”，不需要 AI 画布。在源码编辑器使用 `openyida sample openyida-page-template analysis-card-content --output pages/src/card-content.jsx` 生成的内容源码。此入口要求设计器支持 YidaAnalysisCard 的组件列表、编辑、应用及保存。画布内通过 `window.__VcDeepYidaUtils__.YidaAnalysisCard` 使用同一组件；平台同时导出 `analysisApi`。
+可编程卡片通过 CLI 创建和配置，不引导用户去设计器手动拖入。自定义页先用 `openyida sample openyida-page-template canvas-analysis-card --output pages/src/card.canvas.jsx` 获取页面模板，填写查询确认的真实 `query` 或 `nativeCardCode`，再按本技能的创建/复用页面与 `openyida publish` 流程发布；已有页面沿用原 formUuid。单卡内容使用 `analysis-card-content` 或 `analysis-card-explorer`。画布内通过 `window.__VcDeepYidaUtils__.YidaAnalysisCard` 使用组件，平台须已集成对应资源。已保存卡片继续展示；设计器中的源码编辑只在支持该入口的 Agent 应用中使用，不能把它当作普通应用的创建前提。原生报表改用报表技能的 CLI 配置流程。
 
 源码通过 `analysis.api.query(config)` 查询聚合结果，`analysis.api.useQuery(config, drillDimensions)` 管理独立加载、错误、下钻及刷新状态。每个图表可在函数组件顶层调用一次 useQuery；不要在条件或循环中调用。筛选通过 state 更新 config，排序及聚合交给服务器。用真实字段与数据源 ID，不在源码写登录凭据或伪造应用身份。设计时保留主题 token、窄屏堆叠、数值格式、原始行回调和完整状态；占比与最高值标明“当前结果”，不要把 Top N 结果当作全量。
