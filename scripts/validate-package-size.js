@@ -119,7 +119,9 @@ const path = require('path');
 // Main integration on Node 22.22.3: 2,931,121 packed bytes; next 16 KiB boundary.
 // Divider migration adds three runtime modules and one Skill. Node 22 measures
 // 2,938,095 compressed / 10,579,236 unpacked bytes across 840 files.
-const MAX_TARBALL_BYTES = 2880 * 1024;
+// Designer token preservation and scoped fallbacks measure 2,949,269 compressed
+// bytes on Node 22; retain the next 16 KiB step across supported gzip runtimes.
+const MAX_TARBALL_BYTES = 2896 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -295,7 +297,8 @@ const MAX_TARBALL_BYTES = 2880 * 1024;
 // Digital employee guidance measures 10,521,531 unpacked bytes (+23,438 vs main).
 // Round to the next 16 KiB boundary; the per-file cap remains unchanged.
 // Main integration measures 10,552,252 unpacked bytes; next 16 KiB boundary.
-const MAX_UNPACKED_BYTES = 10336 * 1024;
+// The same package measures 10,584,334 unpacked bytes; advance one 16 KiB step.
+const MAX_UNPACKED_BYTES = 10352 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.

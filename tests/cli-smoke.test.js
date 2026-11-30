@@ -2940,13 +2940,13 @@ test('Plan CLI and design-file sample work locally without a login', () => {
     expect(readDesignTokens(patchedDesign)['--pod-nav-menu-item-selected-shadow']).toBe(selectedShadow);
     expect(patchedDesign).toContain(`| 选中项阴影 | --pod-nav-menu-item-selected-shadow | ${selectedShadow} |`);
     expect(css).toContain(`--pod-nav-menu-item-selected-shadow: ${selectedShadow};`);
-    // Named themes retain their authored scopes in order, followed by the
-    // generated app-wide defaults and report-card table defaults.
+    // Defaults precede the authored rules so conditional declarations retain
+    // priority; the authored selector sequence itself remains unchanged.
     const sourceId = metadata.themeProfile.sourceThemeId;
     const paired = fs.readFileSync(path.join(ROOT,
       `yida-skills/skills/yida-design/templates/design-themes/${sourceId}/app_theme.css`), 'utf8');
     const selectors = text => topLevelRules(text).map(rule => rule.selector.replace(/\s+/g, ' ').trim());
-    expect(selectors(css)).toEqual([...selectors(paired), ':root', '.report-theme-card']);
+    expect(selectors(css)).toEqual([':root', '.report-theme-card', ...selectors(paired)]);
     expect(css).toContain(`openyida-theme-source: ${sourceId}`);
     runOk(['sample', 'yida-design', 'app-theme', '--design-file', path.join(dir, 'design.md'), '--output', cssPath]);
     expect(fs.readFileSync(cssPath, 'utf8')).toBe(css);

@@ -14,12 +14,13 @@ const { resolveThemeColors } = require('../lib/design-plan/themes');
 const { topLevelRules } = require('../lib/app/theme-scope');
 const rules = '\n.template-floating-rail { border-radius: 16px; box-shadow: 0 2px 8px #0003; }\n.template-divider::before { display: none; }\n';
 const projectRule = '\n.project-help { padding: 17px; }\n';
+const withoutFallbacks = css => css.replace(/\/\* openyida-theme-fallbacks:start \*\/[\s\S]*?\/\* openyida-theme-fallbacks:end \*\/\n\n/g, '');
 
 test('missing radius defaults follow the shared scale and retain authored overrides', () => {
   const { applyReportThemeTokens } = require('../lib/app/report-theme-tokens');
   const { rootDeclarations } = require('../lib/core/theme-brand-scale');
   const css = applyReportThemeTokens(':root { --corner-1: 6px; --corner-3: 9px; --pod-card-border-radius: 0px; }');
-  const tokens = rootDeclarations(css);
+  const tokens = rootDeclarations(css.replace(/\/\*[\s\S]*?\*\//g, ''));
   expect(tokens['--corner-1']).toBe('6px');
   expect(tokens['--corner-3']).toBe('9px');
   for (const step of [2, 4, 5, 6]) {
@@ -173,8 +174,9 @@ test.each(loadThemeIndex().themes.filter(theme => theme.mode === 'template'))('$
   const instantiated = paired.replace(/^([ \t]*)(--[\w-]+)(\s*:\s*)([^;\n]+);/gm,
     (line, indent, name, separator, value) => /\{\{|<生成实际色值：/.test(value)
       ? `${indent}${name}${separator}${tokens[name]};` : line);
-  const bridged = require('../lib/app/mobile-brand-tokens').bridgePrimaryBrand(instantiated);
-  expect(css.startsWith(`/* openyida-theme-source: ${theme.themeId} */\n${bridged.trimEnd()}`)).toBe(true);
+  // All authored declarations (including radii and mobile brand colors) remain
+  // byte-for-byte intact; adapters may only insert missing consumer tokens.
+  expect(withoutFallbacks(css).startsWith(`/* openyida-theme-source: ${theme.themeId} */\n${instantiated.trimEnd()}`)).toBe(true);
   expect(css).toContain('--pod-chart-axis-line-color:');
   expect(css).toMatch(/\.report-theme-card\s*\{[^}]*--table-th-bg: var\(--color-fill1-2, #f6f7f9\);/);
   const rules = topLevelRules(css);
@@ -224,10 +226,10 @@ test('report and portal theme defaults preserve authored values and stay idempot
   const { applyReportThemeTokens } = require('../lib/app/report-theme-tokens');
   const existing = ':root { --pod-card-padding: 0px; --pod-chart-font-size: 17px; --pod-page-bg-image: linear-gradient(#eef8f2, #fff); --pod-page-bg-color: #fff; }\n.custom { --table-th-bg: #fff; }';
   const css = applyReportThemeTokens(existing);
-  expect(css.startsWith(existing)).toBe(true);
+  expect(withoutFallbacks(css)).toBe(existing);
   expect(css.match(/--pod-card-padding:/g)).toHaveLength(1);
   expect(css.match(/--pod-chart-font-size:/g)).toHaveLength(1);
-  expect(css.match(/--table-th-bg:/g)).toHaveLength(1);
+  expect(css.match(/--table-th-bg:/g)).toHaveLength(2); // A local override does not supply other cards.
   expect(css).toContain('--pod-chart-grid-line-color:');
   expect(css.match(/--pod-page-bg-image:/g)).toHaveLength(1);
   expect(css.match(/--pod-page-bg-color:/g)).toHaveLength(1);
@@ -242,7 +244,7 @@ test('report and portal theme defaults preserve authored values and stay idempot
   expect(applyReportThemeTokens(css)).toBe(css);
   const overrides = ':root { --pod-page-mobile-margin: 24px; --pod-card-mobile-padding: 0px; --pod-card-mobile-spacing: 6px; --pod-form-mobile-row-gap: 0px; --pod-table-border-radius: 0px; }';
   const custom = applyReportThemeTokens(overrides);
-  expect(custom.startsWith(overrides)).toBe(true);
+  expect(withoutFallbacks(custom)).toBe(overrides);
   expect(custom.match(/--pod-page-mobile-margin:/g)).toHaveLength(1);
   expect(custom.match(/--pod-table-border-radius:/g)).toHaveLength(1);
   for (const name of ['--pod-card-mobile-padding', '--pod-card-mobile-spacing', '--pod-form-mobile-row-gap']) {
@@ -251,13 +253,13 @@ test('report and portal theme defaults preserve authored values and stay idempot
   expect(applyReportThemeTokens(custom)).toBe(custom);
 });
 
-test('all paired themes generate current mobile spacing while retaining authored overrides', () => {
+test('paired themes preserve designer mobile margins and allow explicit project overrides', () => {
   for (const theme of loadThemeIndex().themes.filter(item => item.mode === 'template')) {
     const markdown = resolveThemeColors(fs.readFileSync(path.join(DESIGN_SKILL_ROOT, theme.templatePath), 'utf8')
       .replaceAll('{{PRIMARY_COLOR}}', '#245B57'));
     const css = generateThemeCss(markdown);
     for (const [name, value] of Object.entries({
-      '--pod-page-mobile-margin': '16px', '--pod-card-mobile-padding': '16px',
+      '--pod-page-mobile-margin': '12px', '--pod-card-mobile-padding': '16px',
       '--pod-card-mobile-spacing': '10px', '--pod-form-mobile-row-gap': '16px',
       '--pod-card-mobile-border-radius': '16px',
     })) {
@@ -288,19 +290,71 @@ test('generated themes fill mobile aliases and keep authored categorical palette
   expect(applyReportThemeTokens(css)).toBe(css);
 });
 
-test('generated primary bridge repairs stale mobile colors and preserves local palettes', () => {
+test('defaults respect unconditional scope and preserve root table overrides', () => {
+  const { applyReportThemeTokens } = require('../lib/app/report-theme-tokens');
+  const { customPropertyNames } = require('../lib/app/theme-scope');
+  const input = `@charset "UTF-8";
+@import url("base.css");
+/* --pod-chart-font-size: 99px; */
+@media (max-width: 600px) { :root { --pod-card-padding: 0; --table-row-hover-bg: red; } }
+.local { --pod-chart-colors: red; --table-th-bg: green; }
+:root /* authored design */, .application {
+  --pod-card-border-radius: 0 !important;
+  --table-row-color: var(--my-ink, rgb(1, 2, 3)) !important;
+  --quoted: "value;{--pod-chart-font-size:99px;}";
+  @media (width > 100px) { --pod-chart-font-size: 99px; }
+}
+.report-theme-card, .table { --table-th-color: orange !important; }
+.report-theme-card:hover { --table-row-bg: pink; }`;
+  const css = applyReportThemeTokens(input);
+  expect(withoutFallbacks(css)).toBe(input);
+  expect(css.indexOf('@import')).toBeLessThan(css.indexOf('openyida-theme-fallbacks:start'));
+  expect(css.indexOf('openyida-theme-fallbacks:end')).toBeLessThan(css.indexOf('@media'));
+  const root = customPropertyNames(css, [':root']);
+  expect(root.has('--table-row-hover-bg')).toBe(true);
+  expect(customPropertyNames(css, ['.report-theme-card']).has('--table-row-hover-bg')).toBe(false);
+  for (const name of ['--pod-card-padding', '--pod-chart-font-size', '--pod-chart-colors', '--pod-chart-gauge-single-color']) {
+    expect(root.has(name)).toBe(true);
+  }
+  const appended = css.match(/\/\* openyida-theme-fallbacks:start \*\/[\s\S]*?\/\* openyida-theme-fallbacks:end \*\//)[0];
+  expect(appended).toContain('--pod-card-padding: 20px;');
+  expect(appended).toContain('--table-th-bg:');
+  expect(appended).toContain('--table-row-bg:');
+  expect(appended).not.toMatch(/--(?:pod-card-border-radius|table-row-color|table-th-color)\s*:/);
+  expect(applyReportThemeTokens(css)).toBe(css);
+});
+
+test('token adapters preserve every declaration in all 33 designer CSS sources', () => {
+  const { applyReportThemeTokens } = require('../lib/app/report-theme-tokens');
+  const { rootDeclarations } = require('../lib/core/theme-brand-scale');
+  const root = path.join(DESIGN_SKILL_ROOT, 'templates/design-themes');
+  const files = fs.readdirSync(root, { recursive: true }).filter(file => file.endsWith('app_theme.css'));
+  expect(files).toHaveLength(33);
+  for (const file of files) {
+    const original = fs.readFileSync(path.join(root, file), 'utf8');
+    const css = applyReportThemeTokens(original);
+    expect(withoutFallbacks(css)).toBe(original);
+    const tokens = rootDeclarations(css.replace(/\/\*[\s\S]*?\*\//g, ''));
+    expect(tokens['--pod-page-mobile-margin']).toBe('12px');
+    expect(tokens['--pod-card-border-radius']).toBe('var(--pod-xl-border-radius, 20px)');
+    expect(tokens['--pod-drawer-border-radius']).toBe('var(--pod-xl-border-radius, 20px)');
+    expect(applyReportThemeTokens(css)).toBe(css);
+  }
+});
+
+test('supplementation preserves designer primary, mobile and local colors', () => {
   const { applyReportThemeTokens } = require('../lib/app/report-theme-tokens');
   const input = ':root { --color-brand1-6: #897253; --color-brand-3: #2563EB; }\n'
     + '.component { --color-brand-3: #FF0000; }';
   const css = applyReportThemeTokens(input);
-  expect(css).toContain('--color-brand1-6: #897253; --color-brand-3: var(--color-brand1-6);');
+  expect(withoutFallbacks(css)).toBe(input);
   expect(css).toContain('.component { --color-brand-3: #FF0000; }');
   expect(applyReportThemeTokens(css)).toBe(css);
   const updated = applyReportThemeTokens(css.replace('#897253', '#245B57'));
-  expect(updated).toContain('--color-brand1-6: #245B57; --color-brand-3: var(--color-brand1-6);');
+  expect(updated).toContain('--color-brand1-6: #245B57; --color-brand-3: #2563EB;');
 });
 
-test('changing a paired template primary keeps mobile colors linked across regeneration', () => {
+test('an explicit project primary override preserves independently authored mobile colors', () => {
   const theme = loadThemeIndex().themes.find(item => item.themeId === 'app-platinum');
   const original = fs.readFileSync(path.join(DESIGN_SKILL_ROOT, theme.templatePath), 'utf8');
   const design = original.replace('"--color-brand1-6": "#897253"', '"--color-brand1-6": "#2563EB"');
@@ -308,6 +362,6 @@ test('changing a paired template primary keeps mobile colors linked across regen
   const { rootDeclarations } = require('../lib/core/theme-brand-scale');
   const tokens = rootDeclarations(css.replace(/\/\*[\s\S]*?\*\//g, ''));
   expect(tokens['--color-brand1-6']).toBe('#2563EB');
-  expect(tokens['--color-brand-3']).toBe('var(--color-brand1-6)');
+  expect(tokens['--color-brand-3']).toBe('#897253');
   expect(generateThemeCss(design, css, design)).toBe(css);
 });
