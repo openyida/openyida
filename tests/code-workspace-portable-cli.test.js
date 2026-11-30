@@ -5,6 +5,8 @@ const os = require('os');
 const path = require('path');
 const qs = require('querystring');
 const { zipSync } = require('fflate');
+// esbuild caches its service cwd at module load; capture the real worker cwd before per-test mocks.
+const compiler = require('esbuild');
 
 jest.mock('../lib/core/utils', () => ({ httpGet: jest.fn(), httpPost: jest.fn(), requestWithAutoLogin: jest.fn((fn, auth) => fn(auth)) }));
 jest.mock('../lib/core/yida-client', () => ({ createAuthRef: jest.fn(() => ({ baseUrl: 'https://example.test', authMode: 'token' })),
@@ -68,7 +70,11 @@ beforeEach(() => {
     },
   });
 });
-afterEach(() => { cwd.mockRestore(); log.mockRestore(); fs.rmSync(root, { recursive: true, force: true }); });
+afterEach(async () => {
+  cwd.mockRestore(); log.mockRestore();
+  await compiler.stop();
+  await fs.promises.rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+});
 
 test('export/import round trip recreates source/build and binds new IDs through the real command paths', async () => {
   await exportApp(['APP_OLD', file]);
