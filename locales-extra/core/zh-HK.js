@@ -7,6 +7,9 @@
  */
 module.exports = {
   code_workspace: {
+    sync_conflict: '存在衝突，請先檢查差異並處理衝突檔案，再同步至新目錄。',
+    selection_conflict: '程式碼選取與目前檔案不符或位置不唯一，請檢查本機草稿或重新選取。',
+    portable_failed: '工程套件驗證或遷移未完成，請查看詳情並保留遷移報告，再繼續處理。',
     single_page_blocked: "此頁面由應用程式代碼工作區管理，請使用 code-workspace 或應用程式代碼入口編輯。",
     import_package_blocked: "一般匯入暫不支援此套件中的應用程式代碼綁定，已在建立資源前停止。請在目標應用程式重建工作區並單獨綁定頁面。",
     description: "非同步準備應用程式碼，管理共用元件，批次儲存程式碼並發佈應用程式版本。",

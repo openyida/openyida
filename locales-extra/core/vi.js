@@ -6,6 +6,9 @@
  */
 module.exports = {
   code_workspace: {
+    sync_conflict: 'Có xung đột. Kiểm tra khác biệt và xử lý tệp xung đột trước khi đồng bộ sang thư mục mới.',
+    selection_conflict: 'Đoạn mã đã chọn khác tệp hiện tại hoặc khớp nhiều vị trí. Kiểm tra bản nháp cục bộ hoặc chọn lại mã.',
+    portable_failed: 'Việc xác thực hoặc di chuyển dự án chưa hoàn tất. Xem chi tiết và giữ báo cáo di chuyển trước khi tiếp tục.',
     single_page_blocked: "Trang này được quản lý bằng không gian mã ứng dụng. Hãy dùng code-workspace hoặc trình sửa mã ứng dụng.",
     import_package_blocked: "Nhập thông thường chưa hỗ trợ liên kết mã ứng dụng trong gói này. Chưa tạo tài nguyên. Hãy dựng lại không gian mã trong ứng dụng đích rồi liên kết từng trang.",
     description: "Chuẩn bị mã nguồn bất đồng bộ, quản lý thành phần dùng chung, lưu mã và phát hành phiên bản ứng dụng.",

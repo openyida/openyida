@@ -6,6 +6,9 @@
  */
 module.exports = {
   code_workspace: {
+    sync_conflict: 'Existem conflitos. Revise as diferenças e resolva os arquivos em conflito antes de sincronizar para um novo diretório.',
+    selection_conflict: 'A seleção difere do arquivo atual ou corresponde a vários locais. Revise o rascunho local ou selecione o código novamente.',
+    portable_failed: 'A validação ou migração do projeto está incompleta. Revise os detalhes e preserve o relatório de migração antes de continuar.',
     single_page_blocked: "Esta página é gerenciada pelo código do aplicativo. Use code-workspace ou o editor de código do aplicativo.",
     import_package_blocked: "A importação geral não admite as referências de código de aplicativo deste pacote. Nenhum recurso foi criado. Reconstrua o espaço de trabalho no aplicativo de destino e vincule as páginas separadamente.",
     description: "Preparar código de forma assíncrona, gerenciar componentes compartilhados, salvar código e publicar versões.",

@@ -24,6 +24,32 @@ openyida code-workspace register APP_ID ./workspace --build-dir ./workspace/.ope
 
 preview 启动仅监听 127.0.0.1 的临时服务，返回真实 URL，只提供本次编译资源，Ctrl+C 停止。本地预览使用固定资源版本的新浏览器上下文，不与平台宿主混入第二份 React。原生卡片宿主、宜搭数据请求和权限需在真实应用代码 Tab 验证，本地预览不会模拟它们。测试保存、正式发布继续使用原有独立步骤。
 
+## 并发比较与同步
+
+```bash
+openyida code-workspace diff APP_ID ./workspace --json
+openyida code-workspace sync APP_ID ./workspace --output ./workspace-synced --json
+```
+
+diff 比较本地收据、当前文件与服务端最新草稿，列出新增、修改、删除、双方冲突和构建配方变化。affectedEntries 是所有声明入口的保守影响范围，不代表已完成精确依赖分析。它不修改本地或远端。
+
+sync 将服务端最新文件与本地无冲突改动写入新的外部目录，保留原目录。两端修改同一文件且正文不同、修改与删除相撞、配方或组件目录冲突时停止，返回 conflicts，不猜测合并结果。命令在写目录前再次核对本地与服务端版本；同步完成不保存远端、不送测或发布。后续在新目录检查、构建后再 push；原有 module-changes.json 会保留，保存组件操作时仍显式传 --module-changes。
+
+## 完整源码工程的应用迁移
+
+```bash
+openyida export SOURCE_APP ./application.json
+openyida import ./application.json 新应用名称
+```
+
+包含 V2 页面时，export 自动把当前源码草稿的完整文件、CSS、构建配方、锁文件和组件目录装入校验包。仅有源码或公共组件、尚无绑定页面时，使用 `export SOURCE_APP ./application.json --with-workspace`。导出的是可编辑草稿，不代表线上版本。
+
+import 在创建资源前校验包、路径、摘要、页面入口、组件元数据，并对有入口的工程执行本地编译。随后重建应用和页面，映射显式应用/页面标识字面量，保存新工作区和组件目录，按新源码重新构建并登记，将页面绑定到新 workspaceId/entryId。结果报告包含组件 ID 映射及构建身份；源应用的构建和发布指针不复用。只有源码的工程只保存源码，不虚构构建。
+
+此流程迁移源码与页面结构，不复制业务记录、权限、连接器、外部 CARD 或其他应用的资源；动态拼接标识及外部依赖须逐项核对。它不发布新应用。完成后分别准备测试版本、验证数据与页面、再按用户要求正式发布。失败时保留 yida-migration-report.json 中的应用、页面和工作区进度，先核对远端结果再处理，不直接重跑创建。
+
+缺少完整工程内容的旧 V2 包仍在创建前拒绝。不要手工修改包摘要绕过预检；从源应用重新导出。
+
 ## 依赖契约
 
 支持 react、react-dom、antd、dayjs、recharts、echarts、echarts-wordcloud 及 React JSX runtime 别名。浏览器和 CLI 共用版本、窗口映射、前置依赖与 ABI；库保持 external，按实际 import 写入每个 entry 的 importedModules，公共模块依赖也进入消费页的清单和预览消息。未收录依赖明确报错，不使用自动 CDN 猜测。

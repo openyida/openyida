@@ -6,6 +6,9 @@
  */
 module.exports = {
   code_workspace: {
+    sync_conflict: 'Es bestehen Konflikte. Prüfen Sie die Unterschiede und lösen Sie Dateikonflikte vor der Synchronisierung in ein neues Verzeichnis.',
+    selection_conflict: 'Die Codeauswahl weicht von der aktuellen Datei ab oder passt an mehrere Stellen. Prüfen Sie den lokalen Entwurf oder wählen Sie erneut aus.',
+    portable_failed: 'Die Prüfung oder Migration des Projekts ist unvollständig. Prüfen Sie die Details und bewahren Sie den Migrationsbericht auf.',
     single_page_blocked: "Diese Seite wird vom Anwendungscode verwaltet. Verwenden Sie code-workspace oder den Anwendungscode-Editor.",
     import_package_blocked: "Der allgemeine Import unterstützt die Anwendungscode-Verknüpfungen in diesem Paket nicht. Es wurden keine Ressourcen erstellt. Erstellen Sie den Workspace in der Zielanwendung neu und verknüpfen Sie die Seiten separat.",
     description: "App-Quellcode asynchron vorbereiten, gemeinsame Komponenten verwalten, Code speichern und App-Versionen veröffentlichen.",

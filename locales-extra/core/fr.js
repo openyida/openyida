@@ -6,6 +6,9 @@
  */
 module.exports = {
   code_workspace: {
+    sync_conflict: 'Des conflits existent. Examinez les différences et résolvez les fichiers en conflit avant la synchronisation vers un nouveau dossier.',
+    selection_conflict: 'La sélection diffère du fichier actuel ou correspond à plusieurs emplacements. Vérifiez le brouillon local ou sélectionnez à nouveau le code.',
+    portable_failed: 'La validation ou la migration du projet est incomplète. Consultez les détails et conservez le rapport de migration avant de continuer.',
     single_page_blocked: "Cette page est gérée par le code de l’application. Utilisez code-workspace ou l’éditeur de code de l’application.",
     import_package_blocked: "L’importation générale ne prend pas en charge les liens de code d’application de ce paquet. Aucune ressource n’a été créée. Reconstruisez l’espace de travail dans l’application cible et liez les pages séparément.",
     description: "Préparer le code de manière asynchrone, gérer les composants partagés, enregistrer le code et publier les versions.",

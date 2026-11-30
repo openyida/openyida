@@ -502,7 +502,7 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 
 | Command | Description |
 |---------|-------------|
-| `openyida code-workspace <limits\|current\|modules\|module-source\|prepare\|prepare-status\|pull\|check\|push\|register\|save-test-draft\|publish\|restore\|bind\|start-test\|migrate\|migrate-bind\|init\|build\|preview\|guide\|lint\|doctor\|status\|verify> <appType> [directory] [--expected-revision N] [--snapshot ID] [--build-dir directory] [--draft-version version] [--publish-id ID] [--module-changes file] [--module-id ID] [--template directory] [--jsx-review file] [--port N] [--entry ID] [--host-report file] [--form-uuid ID] [--canvas-node-id ID] [--json]` | Prepare app source asynchronously, manage shared modules, save code and publish app versions. |
+| `openyida code-workspace <limits\|current\|modules\|module-source\|prepare\|prepare-status\|pull\|check\|push\|register\|save-test-draft\|publish\|restore\|bind\|start-test\|migrate\|migrate-bind\|init\|build\|preview\|guide\|lint\|doctor\|status\|verify\|diff\|sync\|resolve-selection> <appType> [directory] [--expected-revision N] [--snapshot ID] [--build-dir directory] [--draft-version version] [--publish-id ID] [--module-changes file] [--module-id ID] [--template directory] [--jsx-review file] [--port N] [--entry ID] [--host-report file] [--form-uuid ID] [--canvas-node-id ID] [--output directory] [--reference-file file] [--json]` | Prepare app source asynchronously, manage shared modules, save code and publish app versions. |
 | `openyida app-settings <appType> [--section theme\|basic\|data-card\|cool-card] [--json]` | Read theme, frontend/backend, native data card and cool card management links |
 | `openyida form-layout-upgrade <prepare\|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> \| --plan <plan.json> --plan-hash <sha256> --confirm] [--json]` | Prepare or apply a historical form Divider and field-permission migration |
 | `openyida chart-colors <appType> --primary-color <color> [--mode analogous\|contrast\|sequential] [--count 1-12] [--background-color <color>] [--output <file>] [--json]` | Generate chart palettes or sequential scales using the server API |
@@ -532,7 +532,7 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | `openyida nav-group <list\|create\|rename\|delete\|move\|order\|auto-order\|hide\|show> <appType> ...` | Manage app sidebar navigation groups |
 | `openyida app-permission <get\|set\|add\|remove\|search-user> ...` | Manage app primary, data, and developer admins |
 | `openyida i18n <overview\|config\|languages\|list\|upsert\|delete\|translate\|translate-all\|upgrade> <appType> ...` | Manage app multilingual copy and language config |
-| `openyida export <appType> [output]` | Export app (generate migration package) |
+| `openyida export <appType> [output] [--with-workspace]` | Export app (generate migration package) |
 | `openyida import <file> [name]` | Import migration package, rebuild app |
 
 ### Forms & Pages
