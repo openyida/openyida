@@ -11,6 +11,8 @@ description: 将基于 JSX 组件 的自定义页面升级/迁移为使用 `Yida
 
 本技能用于迁移存量页面：把已有的 JSX 组件页面转换为使用 `YidaCodeCanvas` 组件实现的页面，产出等价的 React18 函数组件源码并承载到 `YidaCodeCanvas`。
 
+若目标是“应用代码/多文件工作区”，先加载 yida-code-workspace 的历史应用迁移指引，使用 migrate 的原源码与 Schema 备份，将等价 React 源码写入指定入口；之后统一 push/register/migrate-bind。下文单页 publish 仅用于迁成传统单文件 Canvas，不用于应用代码迁移。
+
 - 迁移前页面：OpenYida 平台 JSX 组件页面，通常是 `project/pages/src/*.oyd.jsx`、`export function renderJsx()`、`_customState`、`this.utils.yida.*`，`openyida publish` 发布为 `Jsx` 组件；用户称 `.oyb.jsx` 时先按平台 JSX 组件页面需求识别，再确认实际源码后缀。
 - 目标实现：页面 Schema 中承载 `YidaCodeCanvas` 组件，组件属性包含 `code`、`runtimeCode`、`importedModules`，运行时执行 `YidaComp`。
 

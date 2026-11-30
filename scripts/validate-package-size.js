@@ -296,7 +296,9 @@ const MAX_TARBALL_BYTES = 2864 * 1024;
 // Digital employee guidance measures 10,521,531 unpacked bytes (+23,438 vs main).
 // Round to the next 16 KiB boundary; the per-file cap remains unchanged.
 // Combined main and workspace: 10,605,388 unpacked bytes (Node 20.18.1).
-const MAX_UNPACKED_BYTES = 10368 * 1024;
+// Legacy app migration adds one runtime module and one self-contained workflow
+// reference: Node 26 measures 10,626,316 unpacked bytes, within the next 16 KiB step.
+const MAX_UNPACKED_BYTES = 10384 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -355,7 +357,8 @@ const MAX_UNPACKED_BYTES = 10368 * 1024;
 // The single-record date-clear helper adds exactly one packaged file.
 // Digital employee approval adds its entry and four focused references.
 // Combined package contains 844 shipped files; preserve the fixed per-file cap.
-const MAX_ENTRY_COUNT = 844;
+// Legacy migration runtime and reference add exactly two shipped files.
+const MAX_ENTRY_COUNT = 846;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
