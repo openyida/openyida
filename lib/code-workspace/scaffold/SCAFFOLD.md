@@ -37,3 +37,23 @@ compact/comfortable/spacious 分别为 12/14/16px 正文字号、28/34/40px 控�
 使用 `.ca-grid` 搭配 `.ca-col-4/6/12`；在 1024/768px 容器断点降列。文本允许换行，宽表格只在自身滚动区域横向滚动。页面壳有一个主内容滚动区，可用 style.height 适配承载区域；导航只接受实际 href 或 onSelect，标准宜搭应用使用真实 href 整页跳转，不做 SPA 内嵌。
 
 组件参考 dingtalk-ai-app 的固定版本并完成最小适配：移除 next-themes、专有鉴权、SvgIcon、HoverActionBar 和后端依赖。未迁入整套 Vite、图表或上传框架；按页面需求组合，不生成固定 KPI、假菜单或演示业务数据。
+
+## 报表与独立分析卡片
+
+从 `@/components/analysis` 使用 AnalysisCard、AnalysisChart、AnalysisMetric、AnalysisDetails；从 `@/code-app/report` 使用 useAnalysisQuery、筛选/下钻转换、CSV 与固定 CDN 加载器。平台请求由 `useCodeApp().utils.report` 委托宿主，脚手架不包含会话/CSRF 或任意 URL 请求代理。
+
+AnalysisCard 接受 title、source（appType、config、drillDimensions、可选 mode）、可选 detailSource（formUuid、viewUuid、columns），以及可选 option(result,config) 或 children(query)。config 为真实 V2 数据源、维度、指标、筛选、排序和分页。默认柱图是起始源码，可改成任何 ECharts option；AnalysisMetric 只显示调用者提供的真实统计，不自行汇总截断分页。
+
+queryResult 保留 offset/limit/totalCount，query 仅返回 rows。报表方法还包括 capabilities、validate、startQuery、poll、export、queryDetails，均显式传源 appType。只读访问者按服务端权限查询；配置缺失、宿主未提供方法、服务端能力未开放、无权限和错误分别反馈。不将失败改成零条，不使用演示数据回退。
+
+每卡独立刷新、分页和下钻；条件变化取消旧请求并清除旧路径。跨卡联动由页面通过显式字段映射修改 config.filters；不要按不同数据集字段同名而隐式关联。多卡同页不创建多个 Provider。
+
+默认不轮询。mode:'async' 显式发起任务，pending 时调用 checkTask() 手动读取任务；普通查询只在加载、条件变化或刷新时请求。用户要求实时/周期更新或自动跟进时，可在业务模块基于 refresh()/checkTask()/utils.report 编写相应调度，处理请求重叠、可见性、失败及卸载清理；这属于业务源码能力，不受卡片预设限制。
+
+ECharts 5.6.0 从已核实的 g.alicdn.com 固定资源加载，按窗口复用，失败及超时后清理并允许重试。wordcloud=true 时在 ECharts 就绪后从同一公司 CDN 加载 echarts-wordcloud 2.1.0；其他图表资源也须先确认公司 CDN 地址，不添加外部回退。React19 继续来自宿主；不复制普通 Canvas 的 echarts/recharts/antd bare import 或 CodeCanvas 动态执行器。图表组件支持任意 option 对象，提供当前所用加载器/图表交互接口类型；不声称对全部 ECharts option 做完整类型校验。主题颜色来自本实例 token，显式 option 覆盖保留，resize/dispose 随生命周期清理。
+
+“导出当前页结果”只导出眼前这一页，独立标识 current-page；“导出筛选范围汇总”调用服务端完整筛选导出，仅按实际能力开放，受权限和行数/体积上限约束。源明细需要真实 formUuid 与完整下钻条件，列名称来自真实 schema；接口未部署时展示缺能力，不能静默改走普通数据查询。
+
+已有原生 cardCode 仍依赖标准应用 RenderEngine；使用源报表真实链接整页跳转。这里接入独立 V2 查询卡，不宣称支持原生卡片嵌入。
+
+真实页面通过 columnTitles 为输出别名提供业务名称。默认图表 data 项保留 raw 源聚合行供选择/下钻；自定义 ECharts option 也应保留 raw，或在自绘内容中直接调用 query.select(row)。数据表提供可键盘操作的下钻/选择按钮，零值图形不可点击时仍可到达同一分析路径。

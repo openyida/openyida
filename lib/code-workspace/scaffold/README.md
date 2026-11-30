@@ -37,3 +37,5 @@ function Orders() {
 使用 `openyida code-workspace sync-test APP_ID 当前目录 --json` 保存、编译和送测，成功后按 testUrl 做浏览器验收。正式发布仍需管理页确认。不要改宿主类型、project.json、workspace.lock.json 或受控依赖版本；工程不必 npm install。组件、能力及 CSS 源码随快照构建，不执行项目自定义构建配置，不创建新的 ReactDOM root。
 
 页面组件、主题、密度、容器布局和受控表格请按需阅读 [SCAFFOLD.md](./SCAFFOLD.md)。保持最小启动页，按业务需求组合组件。
+
+报表与卡片：从 codeApp.utils.report 使用有限宿主接口，从 @/components/analysis 组合独立卡片。按需阅读 SCAFFOLD.md 的报表章节。默认不主动轮询；用户要求持续更新时在业务源码中按需求实现调度。

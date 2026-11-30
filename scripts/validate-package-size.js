@@ -351,7 +351,9 @@ const MAX_UNPACKED_BYTES = 115968 * 1024;
 // 830 shipped files; keep compressed, unpacked and per-file byte budgets unchanged.
 // WORKSPACE adds the compiler, template reader and a pinned starter JSON.
 // Clean npm ci packaging also retains eight dependency release-note files.
-const MAX_ENTRY_COUNT = 8540;
+// T4.1 ships the report facade/hooks, chart/card source, shared contracts and carrier reference.
+// Measured 8549 files; retain the existing byte caps and advance the entry allowance by 16.
+const MAX_ENTRY_COUNT = 8556;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 const MAX_CODE_APP_DEPENDENCY_FILE_BYTES = 12 * 1024 * 1024;
 

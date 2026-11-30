@@ -1,6 +1,7 @@
 import type { CodeAppHostRuntime, CodeApp, Feedback } from './types';
 import { CodeAppError, type Lifetime } from './lifecycle';
 import { createYida } from './yida';
+import { createReport } from './report/client';
 import { createConnector } from './connector';
 
 export function createCodeApp(runtime: CodeAppHostRuntime, feedback: Feedback, lifetime: Lifetime): CodeApp {
@@ -15,6 +16,7 @@ export function createCodeApp(runtime: CodeAppHostRuntime, feedback: Feedback, l
       getLoginUserName: () => context.user.name,
       getLocale: () => context.locale,
       yida: createYida(runtime, lifetime),
+      report: createReport(runtime, lifetime),
       toast: feedback.toast,
       dialog: feedback.dialog,
     }),

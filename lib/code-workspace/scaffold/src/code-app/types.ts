@@ -1,3 +1,5 @@
+import type { CodeAppReportAdapter, ReportRequest } from '../report-contract';
+export type * from '../report-contract';
 import type { ReactNode } from 'react';
 import type { CodeAppContext, ConnectorBinding, ConnectorInputs, YidaQuery } from '../host-contract';
 export type { CodeAppHostRuntime, CodeAppContext, ConnectorBinding, ConnectorInputs } from '../host-contract';
@@ -56,6 +58,7 @@ export interface Feedback {
 export interface CodeApp {
   readonly context: CodeAppContext;
   readonly utils: Feedback & {
+    readonly report: CodeAppReportAdapter & { query(params: ReportRequest): Promise<Record<string, unknown>[]> };
     getLoginUserId(): string;
     getLoginUserName(): string;
     getLocale(): string;

@@ -141,7 +141,14 @@ test('dialog keeps its close handle, callbacks run once, and disposal does not r
 
 test('the embedded template contains the exact editable ability source, with one business entry', () => {
   const { files } = readCodeAppTemplate();
-  for (const name of fs.readdirSync(source)) {expect(files['src/code-app/' + name].toString()).toBe(fs.readFileSync(path.join(source, name), 'utf8'));}
+  function compare(relative = '') {
+    for (const entry of fs.readdirSync(path.join(source, relative), { withFileTypes: true })) {
+      const name = relative ? relative + '/' + entry.name : entry.name;
+      if (entry.isDirectory()) {compare(name);}
+      else {expect(files['src/code-app/' + name].toString()).toBe(fs.readFileSync(path.join(source, name), 'utf8'));}
+    }
+  }
+  compare();
   expect(files['src/main.tsx'].toString()).toContain('CodeAppProvider');
   expect(files['src/App.tsx'].toString()).toContain('useCodeApp');
 });
