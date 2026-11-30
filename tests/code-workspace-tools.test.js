@@ -6,7 +6,7 @@ const path = require('path');
 const http = require('http');
 const vm = require('vm');
 const { initWorkspace, previewWorkspace } = require('../lib/code-workspace/local');
-const { buildWorkspace, runtimeModules, runtimeOutputPath } = require('../lib/code-workspace/build');
+const { buildWorkspace, buildOptions, runtimeModules, runtimeOutputPath } = require('../lib/code-workspace/build');
 const { collectFiles, describe, writeState, sha256 } = require('../lib/code-workspace/files');
 const { inspectWorkspace, verifyWorkspace } = require('../lib/code-workspace/inspect');
 const { diagnoseWorkspace } = require('../lib/code-workspace/authoring');
@@ -84,6 +84,12 @@ test('unknown imports, missing files and frozen compiler mismatch fail without r
   expect(runtimeModules(['echarts-wordcloud'])).toEqual(['echarts', 'echarts-wordcloud']);
   expect(runtimeOutputPath('C:\\application\\entries\\home.js', 'C:\\application', path.win32)).toBe('entries/home.js');
   expect(() => runtimeOutputPath('C:\\other\\escape.js', 'C:\\application', path.win32)).toThrow('Invalid runtime output');
+});
+test('compiler output uses a native absolute path for the manifest root', () => {
+  const { outfile } = buildOptions({}, 'src/pages/home.jsx', 'entries/home.js', 'YidaComp', false);
+  expect(path.isAbsolute(outfile)).toBe(true);
+  if (process.platform === 'win32') { expect(outfile).toMatch(/^[A-Za-z]:\\/); }
+  expect(runtimeOutputPath(outfile)).toBe('entries/home.js');
 });
 test('loopback preview exposes only compiled resources and validates HTTP host', async () => {
   const { server, result } = await previewWorkspace(options);
