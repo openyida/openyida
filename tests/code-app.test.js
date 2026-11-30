@@ -30,14 +30,16 @@ function saveFixtureProject() {
   writeState(folder, { ...localBase, appType, files: describe(files) });
 }
 
-test('initializes only a verified empty CODE_APP, writes eight files and preserves remote zero revision', async () => {
+test('initializes only a verified empty CODE_APP, includes capability source and preserves remote zero revision', async () => {
+  const fileCount = Object.keys(readCodeAppTemplate().files).length;
   const destination = path.join(folder, 'new');
   const api = { app: jest.fn(getAppTag), get: jest.fn().mockResolvedValue(null), multipart: jest.fn() };
   const options = parseArgs(['pull', appType, destination, '--init-if-empty']);
   await expect(execute(options, api)).resolves.toEqual({
-    appType, initialized: true, expectedRevision: 0, fileCount: 8, templateVersion: 'yida-code-app-v1',
+    appType, initialized: true, expectedRevision: 0, fileCount, templateVersion: 'yida-code-app-v1',
   });
-  expect(Object.keys(collectFiles(destination))).toHaveLength(8);
+  expect(Object.keys(collectFiles(destination))).toHaveLength(fileCount);
+  expect(fs.existsSync(path.join(destination, 'src/code-app/index.ts'))).toBe(true);
   expect(fs.existsSync(path.join(destination, '.openyida'))).toBe(false);
   expect(api.get.mock.calls).toEqual([['current'], ['current']]);
   expect(api.multipart).not.toHaveBeenCalled();
@@ -71,7 +73,7 @@ test('an older working copy is preserved after rollback even if given the newer 
   fs.appendFileSync(localSource, '\n// unsaved changes\n');
   const head = { ...localBase, sourceSnapshotId: 'f'.repeat(16), revision: 3 };
   const api = { app: jest.fn(getAppTag), get: jest.fn(async action => action === 'current' ? head : {
-    maxSourceFileCount: 100, maxSourceSnapshotBytes: 65536,
+    maxSourceFileCount: 100, maxSourceSnapshotBytes: 1024 * 1024,
   }), multipart: jest.fn() };
   for (const extra of [[], ['--expected-revision', '3']]) {
     await expect(execute(parseArgs(['push', appType, folder, ...extra]), api))
@@ -86,7 +88,7 @@ test('a definitive server conflict after rollback keeps the existing local base'
   fs.appendFileSync(path.join(folder, 'src/main.tsx'), '\n// pending edits\n');
   const conflict = Object.assign(new Error('Server source draft changed'), { code: 'CODE_WORKSPACE_DRAFT_CONFLICT' });
   const api = { app: jest.fn(getAppTag), get: jest.fn(async action => action === 'current' ? localBase : {
-    maxSourceFileCount: 100, maxSourceSnapshotBytes: 65536,
+    maxSourceFileCount: 100, maxSourceSnapshotBytes: 1024 * 1024,
   }), multipart: jest.fn().mockRejectedValue(conflict) };
   await expect(execute(parseArgs(['push', appType, folder]), api)).rejects.toBe(conflict);
   expect(api.get.mock.calls).toEqual([['limits'], ['current']]);
@@ -100,7 +102,8 @@ test('compiles the frozen scaffold into repeatable IIFE and stylesheet bytes and
     baseUrl: 'https://example.test',
     multipart: jest.fn(async (_action, fields, parts) => {
       const manifest = JSON.parse(parts.runtimeManifest.content);
-      const sandbox = { window: { __YIDA_CODE_APP_RUNTIME__: { abi: 'yida-code-app/react19-iife-v1', reactVersion: '19.2.7', React: {}, ReactDOM: {}, jsxRuntime: {} } } };
+      const sandbox = { window: { __YIDA_CODE_APP_RUNTIME__: { abi: 'yida-code-app/react19-iife-v1', reactVersion: '19.2.7',
+        React: require('react'), ReactDOM: require('react-dom'), jsxRuntime: require('react/jsx-runtime') } }, console, setTimeout, clearTimeout };
       vm.runInNewContext(parts.files.find(file => file.fileName === 'main.js').content.toString(), sandbox);
       expect(typeof sandbox.YidaCodeApp.default).toBe('function');
       expect(manifest).toMatchObject({
@@ -190,7 +193,7 @@ function unboundWorkspaceApi(versions) {
   return {
     app: jest.fn(getAppTag), baseUrl: 'https://example.test', multipart: jest.fn(),
     get: jest.fn(async action => {
-      if (action === 'limits') { return { maxSourceFileCount: 100, maxSourceSnapshotBytes: 65536 }; }
+      if (action === 'limits') { return { maxSourceFileCount: 100, maxSourceSnapshotBytes: 1024 * 1024 }; }
       if (action === 'currentBuild') { return { ...head, buildId: testSelection.codeWorkspaceBuildId }; }
       return head;
     }),
@@ -248,7 +251,7 @@ test.each([
 test('an empty CODE_APP saves, compiles, uploads and binds once, and every completed round returns one stable URL', async () => {
   saveFixtureProject();
   fs.rmSync(path.join(folder, '.openyida'), { recursive: true });
-  const limits = { maxSourceFileCount: 100, maxSourceSnapshotBytes: 65536 };
+  const limits = { maxSourceFileCount: 100, maxSourceSnapshotBytes: 1024 * 1024 };
   let head = null;
   let registered = null;
   let test = null;
@@ -270,7 +273,7 @@ test('an empty CODE_APP saves, compiles, uploads and binds once, and every compl
       const revision = (head?.revision ?? 0) + 1;
       expect(fields.expectedRevision).toBe(revision - 1);
       expect(action).toBe(revision === 1 ? 'saveDraft' : 'savePatch');
-      expect(parts.files).toHaveLength(revision === 1 ? 8 : 1);
+      expect(parts.files).toHaveLength(revision === 1 ? Object.keys(readCodeAppTemplate().files).length : 1);
       head = { ...localBase, revision, sourceSnapshotId: String(revision).repeat(16), files: describe(collectFiles(folder)) };
       return head;
     }),
@@ -319,7 +322,7 @@ test('an already uploaded build resumes binding with its exact identity even whe
   const api = {
     app: jest.fn(getAppTag), baseUrl: 'https://example.test', multipart: jest.fn(),
     get: jest.fn(async action => {
-      if (action === 'limits') { return { maxSourceFileCount: 100, maxSourceSnapshotBytes: 65536 }; }
+      if (action === 'limits') { return { maxSourceFileCount: 100, maxSourceSnapshotBytes: 1024 * 1024 }; }
       if (action === 'currentBuild') { return { sourceSnapshotId: head.sourceSnapshotId, buildId: testSelection.codeWorkspaceBuildId }; }
       return head;
     }),
@@ -346,7 +349,7 @@ test('a compile failure leaves the previous successful test candidate available'
   const api = {
     app: jest.fn(getAppTag), baseUrl: 'https://example.test', multipart: jest.fn(),
     get: jest.fn(async action => {
-      if (action === 'limits') { return { maxSourceFileCount: 100, maxSourceSnapshotBytes: 65536 }; }
+      if (action === 'limits') { return { maxSourceFileCount: 100, maxSourceSnapshotBytes: 1024 * 1024 }; }
       return action === 'currentBuild' ? null : head;
     }),
     version: jest.fn().mockResolvedValue({ ...testSelection, sourceSnapshotId: 'b'.repeat(16) }),
@@ -364,7 +367,7 @@ test.each([false, true])('already published sources avoid opening an empty test 
     codeWorkspaceBuildId: testSelection.codeWorkspaceBuildId };
   const api = {
     app: jest.fn(getAppTag), baseUrl: 'https://example.test', multipart: jest.fn(),
-    get: jest.fn().mockResolvedValueOnce({ maxSourceFileCount: 100, maxSourceSnapshotBytes: 65536 }).mockResolvedValueOnce(head),
+    get: jest.fn().mockResolvedValueOnce({ maxSourceFileCount: 100, maxSourceSnapshotBytes: 1024 * 1024 }).mockResolvedValueOnce(head),
     version: jest.fn().mockRejectedValueOnce(Object.assign(new Error('Test not saved'), { code: 'CODE_WORKSPACE_TEST_BUILD_REQUIRED' }))
       .mockResolvedValueOnce([online]),
   };

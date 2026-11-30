@@ -1,0 +1,29 @@
+.code-app-root { min-height: 100%; color: hsl(var(--foreground)); }
+.code-app-root [data-sonner-toast].ca-toast {
+  display: flex; align-items: center; gap: 10px; padding: 14px 18px; width: 100%;
+  color: hsl(var(--foreground)); background: hsl(var(--background));
+  border: 1px solid hsl(var(--border)); border-radius: 10px; box-shadow: 0 8px 24px #0002;
+  font-size: 14px; overflow-wrap: anywhere;
+}
+.code-app-root [data-sonner-toast].ca-toast-error { border-left: 4px solid #dc2626; }
+.code-app-root [data-sonner-toast].ca-toast-warning { border-left: 4px solid #b45309; }
+.code-app-root [data-sonner-toast].ca-toast-success { border-left: 4px solid #15803d; }
+.code-app-root .ca-dialog-overlay { position: fixed; inset: 0; background: #0007; z-index: 1000; }
+.code-app-root .ca-dialog {
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1001;
+  width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow: auto;
+  padding: 24px; background: hsl(var(--background)); color: hsl(var(--foreground));
+  border: 1px solid hsl(var(--border)); border-radius: 14px; box-shadow: 0 20px 60px #0003;
+}
+.code-app-root .ca-dialog-title { margin: 0 24px 14px 0; font-size: 18px; font-weight: 600; }
+.code-app-root .ca-dialog-content { font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.code-app-root .ca-dialog-close { position: absolute; right: 14px; top: 10px; font-size: 24px; padding: 2px 8px; }
+.code-app-root .ca-dialog-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; flex-wrap: wrap; }
+.code-app-root .ca-dialog-footer button {
+  padding: 8px 18px; border: 1px solid hsl(var(--border)); border-radius: 7px;
+  background: hsl(var(--background)); color: hsl(var(--foreground)); cursor: pointer;
+}
+.code-app-root .ca-dialog-footer .ca-dialog-primary { color: hsl(var(--primary-foreground)); background: hsl(var(--primary)); }
+.code-app-root button:disabled { opacity: .55; cursor: default; }
+.code-app-root .ca-feedback-error { color: #b91c1c; font-size: 14px; }
+.code-app-root .ca-dialog button:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 3px; }

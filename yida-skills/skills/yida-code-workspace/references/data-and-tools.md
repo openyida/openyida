@@ -25,22 +25,38 @@ openyida connector list-connections <connector-id> --json
 
 参数和响应语义参考 [Canvas 连接器调用](../../yida-canvas-custom-page/references/data-bridge-guide.md#在组件里调用平台连接器)。只复用调用契约；Canvas 发布层的自动注入不适用于 CODE_APP。
 
-仅当全码宿主已注册并核验 `window.__OPENYIDA_CONNECTOR_API__.invoke` 时，使用如下调用形式，标识和 inputs 均来自真实配置：
+CodeApp 的运行时接入统一从内置源码取得：
 
-```js
-const bridge = window.__OPENYIDA_CONNECTOR_API__;
-if (!bridge || typeof bridge.invoke !== 'function') {
-  throw new Error('当前工作台未提供连接器运行时能力');
+```tsx
+import { useState } from 'react';
+import { useCodeApp, type ConnectorBinding, type ConnectorInputs } from '@/code-app';
+
+function StatusModule({ binding, inputs }: { binding: ConnectorBinding; inputs: ConnectorInputs }) {
+  const codeApp = useCodeApp();
+  const [status, setStatus] = useState('尚未读取');
+  async function loadStatus() {
+    setStatus('读取中');
+    try {
+      const result = await codeApp.connector.invoke(binding, inputs);
+      // 按实际返回 Schema 映射 result 到业务内容。
+      setStatus(result === undefined ? '未返回内容' : '读取成功');
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : '读取失败');
+    }
+  }
+  return <><button onClick={() => { void loadStatus(); }}>读取状态</button><p role="status">{status}</p></>;
 }
-const result = await bridge.invoke(
-  { connectorName, operationId, connectionId },
-  { path: pathValues, query: queryValues, header: headerValues, body: bodyValues }
-);
 ```
 
-`body` 传对象；query、path、header 按动作 Schema 传值。处理 HTTP 失败、业务失败和未识别响应，不能统一转换成空列表。鉴权与当前访问者权限以服务端执行结果为准，配置了 connectionId 不等于页面或所有访问者已获授权。
+标识、Schema 与输入来自真实回执；业务文件不另建 Provider，保留启动文件已装配的 CodeAppProvider。body/path/query/header 使用对象，宿主负责当前访问者会话与连接器凭据；connectionId 不等于访问授权。宿主的 HTTP/业务错误原样保留，缺能力时得到 CODE_APP_CAPABILITY_UNAVAILABLE，不回退 Canvas window 桥或任意 URL 请求。
 
-桥未提供时报告运行时缺口，不直接复制 Canvas 的请求代理或拼接调用 URL 绕过宿主接入。宿主实际提供其他正式接口时，按其文档和真实签名适配。
+## 宜搭数据与基础 utils
+
+业务统一先取得 `const codeApp = useCodeApp()`。用户/语言使用 `codeApp.utils.getLoginUserId/getLoginUserName/getLocale()`；反馈使用 `codeApp.utils.toast/dialog`。可调用的数据方法为 `codeApp.utils.yida.searchFormDatas/getFormDataById/getProcessInstances/getProcessInstanceById`。
+
+复用共享 [宜搭 API 参数参考](../../../references/yida-api.md) 的相应方法段落，只取参数和返回事实。那里的 this.utils 示例属于普通宜搭页面；CodeApp 使用上述门面，且四个方法均显式传入数据所在的源 appType。列表传原 currentPage/pageSize/searchFieldJson/dynamicOrder，详情使用真实 formInstId 或 processInstanceId；不改写响应、不把失败当作零条，也不自动拉全量。
+
+能力、类型、反馈和调用细节见初始化工程 README.md 与 src/code-app。toast 返回关闭函数，dialog 返回 hide/destroy 句柄；不要把 dialog 当 Promise<boolean>。脚手架只实现选定的反馈参数，不透传旧组件库全部选项。已生成工程的能力源码随自身快照保留，升级 CLI 不会自动覆盖它。
 
 ## 千问办公 MCP
 

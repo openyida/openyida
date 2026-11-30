@@ -31,7 +31,7 @@ openyida code-workspace sync-test APP_ID ./workspace --json
 
 `sync-test` 保存源码、编译上传，创建或复用测试版本，从版本接口确认 DRAFT 标识，保存并回读测试构建绑定。成功后返回服务端实际测试地址，当前为 `/{APP_ID}/preview`。源码已在测试生效时直接返回测试地址；已正式发布的同一源码返回正式 `/code-app` 地址及 `testSource=online`。失败时保留源码目录，核实已保存状态，修复后在同一个目录重跑；匹配的已上传构建可复用。收到修订冲突时保留本地改动，将当前源码拉到新目录再比较。成功后把回执中的 `testUrl` 交给用户，并用这个地址验证挂载。仅构建成功不代表已送测或可预览；正式 `/code-app` 加载已发布的构建。
 
-在 `src/main.tsx` 默认导出 React 组件，宿主负责挂载并通过 `runtime` 属性传入真实上下文和平台能力。使用模板中的 React 19 类型；不要创建 ReactDOM root、读取旧 window.React 或使用普通 Canvas 的 this 上下文。保留 project.json、workspace.lock.json 与受控依赖版本，工程不需要 npm install。通过相对路径或 `@/` 导入工程源码，第三方包仅限模板列出的固定集合。编译会检查全部 TS/TSX、合并 CSS，并按固定 Tailwind preset 生成静态类名样式；不执行工程自定义构建配置。类型检查或依赖校验失败时修复同一工程后重试，不降级 React 版本。
+保留 `src/main.tsx` 的 CodeAppProvider 启动装配，在 `src/App.tsx` 和业务模块中编写内容，通过 `@/code-app` 的 `useCodeApp()` 取得统一能力对象。宿主负责挂载并通过 `runtime` 属性传入真实上下文和平台能力。使用模板中的 React 19 类型；不要创建 ReactDOM root、读取旧 window.React 或使用普通 Canvas 的 this 上下文。保留 project.json、workspace.lock.json 与受控依赖版本，工程不需要 npm install。通过相对路径或 `@/` 导入工程源码，第三方包仅限模板列出的固定集合。编译会检查全部 TS/TSX、合并 CSS，并按固定 Tailwind preset 生成静态类名样式；不执行工程自定义构建配置。类型检查或依赖校验失败时修复同一工程后重试，不降级 React 版本。
 
 ### 数据与工具接入
 

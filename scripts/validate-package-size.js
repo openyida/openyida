@@ -287,7 +287,8 @@ const MAX_TARBALL_BYTES = 19504 * 1024;
 // The WORKSPACE flow and starter measure about 10,529,000 unpacked bytes on Node 20.
 // WORKSPACE connector/MCP guidance adds one reference: 10,540,459 bytes / 836 files.
 // Keep the compressed and single-file caps; round unpacked content to the next 16 KiB.
-const MAX_UNPACKED_BYTES = 110448 * 1024;
+// T3 adds twelve editable capability source files alongside the generated template.
+const MAX_UNPACKED_BYTES = 110496 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -341,7 +342,8 @@ const MAX_UNPACKED_BYTES = 110448 * 1024;
 // Workspace V2 page binding adds one schema transformation module. CI measured
 // 830 shipped files; keep compressed, unpacked and per-file byte budgets unchanged.
 // WORKSPACE adds the compiler, template reader and a pinned starter JSON.
-const MAX_ENTRY_COUNT = 8024;
+// Clean npm ci packaging also retains eight dependency release-note files.
+const MAX_ENTRY_COUNT = 8036;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 const MAX_CODE_APP_DEPENDENCY_FILE_BYTES = 12 * 1024 * 1024;
 
