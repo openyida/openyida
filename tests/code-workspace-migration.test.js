@@ -157,3 +157,31 @@ test('migration arguments require a template and reject flags from unrelated act
   expect(() => parseArgs(['push', 'APP_A', directory, '--jsx-review', 'review.json'])).toThrow('only supported');
   expect(() => parseArgs(['migrate', 'APP_A', directory, '--template', template, '--entry', 'home'])).toThrow('Unsupported');
 });
+
+test('Canvas migration preserves sibling analysis cards, query identity, appearance and page data sources', async () => {
+  delete schemas['FORM-B'];
+  const card = { componentName: 'YidaAnalysisCard', id: 'native-card', props: {
+    cardCode: 'CARD_A', query: { version: 2, cubeCode: 'FORM_CUBE', metrics: [{ field: 'amount', as: 'total' }] },
+    appearance: { cardStyle: { borderRadius: 12 }, echartsLegend: { textStyle: { color: '#345' } } },
+  } };
+  schemas['FORM-A'].pages[0].componentsTree.push(card);
+  schemas['FORM-A'].pages[0].dataSource = { list: [{ id: 'existing-source' }] };
+  const original = JSON.parse(JSON.stringify(schemas['FORM-A']));
+  await prepareMigration(options, api);
+  register();
+  await bindMigration(options, api);
+  expect(schemas['FORM-A'].pages[0].componentsTree[1]).toEqual(original.pages[0].componentsTree[1]);
+  expect(schemas['FORM-A'].pages[0].dataSource).toEqual(original.pages[0].dataSource);
+  expect(schemas['FORM-A'].pages[0].componentsTree[0].props.codeBundle).toEqual({ version: '2', workspaceId: 'W1', entryId: 'page1_1' });
+});
+
+test('standalone analysis pages are inventoried as preserved; JSX mixed with a native card cannot replace shared actions', async () => {
+  const card = { componentName: 'YidaAnalysisCard', id: 'card', props: { cardCode: 'CARD_A' } };
+  schemas['FORM-C'] = { pages: [{ componentsTree: [card] }] };
+  const result = await prepareMigration(options, api);
+  expect(result.skipped).toEqual([{ formUuid: 'FORM-C', reason: 'NO_CODE_COMPONENT' }]);
+  const mixed = JSON.parse(JSON.stringify(schemas['FORM-B']));
+  mixed.pages[0].componentsTree[0].children.push(card);
+  expect(() => convertJsxSchema(mixed, plan().pages[1], 'W1')).toThrow('dedicated single-JSX');
+  expect(api.savePage).not.toHaveBeenCalled();
+});

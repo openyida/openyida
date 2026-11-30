@@ -18,6 +18,8 @@ openyida code-workspace migrate APP_ID ./migrated-app --template ./verified-temp
 
 目标文件按 src/migrated/pageN_M/index.jsx 组织，每个 Canvas/JSX 节点各有独立入口。保持平台多页或单页自绘导航的原有归属；共享代码再按实际需要抽到 shared/。不要把每页重复改成完整应用。
 
+已有 YidaAnalysisCard 节点、原生 CARD 引用、query 和单卡外观继续归原页面/资源，迁移不能把这些配置改写为工作区 moduleId 或 V2 绑定。仅包含原生卡片而没有 Canvas/Jsx 的展示页会列入 skipped 并保持原样；混合原生卡片的复杂 JSX 页面需要人工等价改写。源码中的宿主调用和原生卡片 ID 保持原语义，按 [多文件卡片与主题](analysis-cards.md) 核对依赖与样式。
+
 ## 2. 等价转换 JSX
 
 加载 yida-canvas-upgrade，读取本地源码与 Schema 备份，完成源码等价改写；此时直接写迁移清单中的目标入口文件，不执行该技能的单页 publish。
