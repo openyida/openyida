@@ -162,6 +162,8 @@ function BudgetCard({ analysis }) {
 
 ### 颜色与圆角基线
 
+需要生成缺失套色或用户明确要求重新搭配时，使用 [图表配色 Skill](../../yida-chart-colors/SKILL.md) 的 `openyida chart-colors` 服务端接口。生成一次后将返回的真实色组作为卡片源码常量；`palette.recipe` 可直接传入 `analysisChartOption`。保留已有设计师套色及显式业务配色，不在渲染/取数时反复调用，也不自动重写应用主题。分类套色与热力等连续色阶分别使用对应模式。
+
 - 浅色经营分析：应用主题画布与卡片表面、品牌主系列、同系弱对照、语义色提示异常，见[配色与分区示例](theme-presets.md#绿色应用的配色与分区示例)；深色趋势分析：藏蓝画布、稍亮藏蓝面、青蓝主色、琥珀辅助色。主指标可用低跨度渐变与原创低透明度几何 SVG，不复制参考站点图片。
 - 层级用背景和留白形成：卡片 12px、组合区 16px、控件 6–8px、柱端 4px；卡间 16px、内边距 22–24px。避免整页大白框内再嵌多层边框；圆角不随卡片尺寸无限放大。
 - 每个组件可通过 `--analysis-accent/surface/ink/muted/line/radius` 覆盖，主指标还可设 `--analysis-hero-start/end`。默认浅色继承平台 token，深色是显式选择；不得覆盖应用全局变量。系列按原始分组保持颜色，图、图例、选中态一致。
@@ -225,7 +227,7 @@ grid: { left: 56, right: 24, top: 36, bottom: 88 }
 宿主提供 `analysis.appearance` 时，可传给复用组件的 `cardAppearance`。独立渲染整卡时传完整外观；报表宿主已为外层应用 `cardStyle`，内层只传图例外观：
 
 ```jsx
-<AdvancedChart option={option} cardAppearance={{ echartsLegend: analysis.appearance?.echartsLegend }} />
+<AdvancedChart embedded option={option} cardAppearance={{ echartsLegend: analysis.appearance?.echartsLegend }} />
 ```
 
 `cardAppearance` 与组件原有 `appearance="light|dark"` 风格参数分开。自写 HTML 图例使用 `legendMarkerStyle` 和 `legendTextStyle`；ECharts 图例使用 `echartsLegend`，保留原来的位置、选择状态及联动事件。独立整卡的 `style` 可显式覆盖设置器。
