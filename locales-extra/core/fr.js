@@ -844,11 +844,12 @@ module.exports = {
     unknown: 'unknown'
   },
   create_app: {
-    workspace_unverified: 'L’application a été créée. Son type WORKSPACE reste à vérifier. Consultez l’identifiant renvoyé avant de créer une autre application.',
+    invalid_response: 'La réponse de création ne permet pas de confirmer l’identifiant de l’application. Vérifiez la liste des applications avant de réessayer pour éviter les doublons.',
+    code_app_unverified: 'L’application a été créée. Son type CODE_APP reste à vérifier. Consultez l’identifiant renvoyé avant de créer une autre application.',
     modern_theme_unverified: "L’application a été créée, mais sa configuration de thème moderne n’a pas pu être vérifiée. Examinez l’ID renvoyé ; ne recréez pas l’application et ne passez pas à un ancien thème.",
     update_only_option: '{0} sert uniquement à la mise à jour. Créez l’application puis utilisez openyida update-app <appType>.',
     title: "  create-app - Outil de création d'application Yida",
-    usage: 'Utilisation : openyida create-app "<nom app>" [--workspace] [--json] ou openyida create-app --name "<nom app>" [--desc "..."] [--workspace] [--json]',
+    usage: 'Utilisation : openyida create-app "<nom app>" [--code-app] [--json] ou openyida create-app --name "<nom app>" [--desc "..."] [--code-app] [--json]',
     example: 'Exemple : openyida create-app --name "Mon App" --desc "Description app"',
     available_icons: '\nAvailable icons:',
     icons_list: '  xian-xinwen, xian-zhengfu, xian-yingyong, xian-xueshimao, xian-qiye,\n' +

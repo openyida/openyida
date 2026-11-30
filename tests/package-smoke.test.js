@@ -125,6 +125,7 @@ describe('npm package smoke', () => {
       const result = spawnSync(NPM_BIN, ['pack', '--dry-run', '--json'], {
         cwd: ROOT,
         encoding: 'utf8',
+        maxBuffer: 16 * 1024 * 1024,
         env: { ...process.env, npm_config_cache: npmCache },
         shell: process.platform === 'win32',
         timeout: 120000,
@@ -174,7 +175,11 @@ describe('npm package smoke', () => {
       ]);
       expect(files).not.toContain('.env.local');
       expect(files.some((file) => file.startsWith('tests/'))).toBe(false);
-      expect(files.some((file) => file.startsWith('node_modules/'))).toBe(false);
+      const { isCodeAppDependencyPath } = require('../scripts/validate-package-size');
+      const bundled = files.filter(file => file.startsWith('node_modules/'));
+      expect(bundled.length).toBeGreaterThan(0);
+      expect(bundled.every(isCodeAppDependencyPath)).toBe(true);
+      expect(isCodeAppDependencyPath('node_modules/unrelated-private-package/index.js')).toBe(false);
     } finally {
       fs.rmSync(npmCache, { recursive: true, force: true });
     }

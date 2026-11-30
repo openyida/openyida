@@ -1,23 +1,23 @@
 ---
 name: yida-code-workspace
-description: 开发宜搭全码工作台（WORKSPACE）或维护普通应用的多文件代码工作区。支持初始化、批量保存、构建、测试和指定版本发布。
+description: 开发宜搭全码工作台（CODE_APP）或维护普通应用的多文件代码工作区。支持初始化、批量保存、构建、测试和指定版本发布。
 ---
 
 # 多文件代码工作区
 
-全码工作台与普通宜搭应用是平行路径。新建全码工作台或指定本技能搭建时，直接执行下方全码流程。已有应用先核实 `appTag`；WORKSPACE 使用应用级源码，不另建普通页面或 Canvas。普通应用由 `yida-app` 编排；维护其多文件代码工作区时使用本文普通应用章节。
+全码工作台与普通宜搭应用是平行路径。新建全码工作台或指定本技能搭建时，直接执行下方全码流程。已有应用先核实 `appTag`；CODE_APP 使用应用级源码，不另建普通页面或 Canvas。普通应用由 `yida-app` 编排；维护其多文件代码工作区时使用本文普通应用章节。
 
 先确认目标应用、组织与当前登录环境。需要服务端开放工作区及应用开发权限。普通单文件 Canvas 页面继续使用原发布流程。
 
-## 全码工作台（WORKSPACE）
+## 全码工作台（CODE_APP）
 
 当用户明确要求全码工作台时使用以下流程。确认目标应用、组织和已登录账号。已有应用直接使用其应用 ID。仅在用户要求创建新全码应用时执行：
 
 ```bash
-openyida create-app --workspace --name "我的待办工作台" --json
+openyida create-app --code-app --name "我的待办工作台" --json
 ```
 
-核对回执 `appTag=WORKSPACE`。正式地址为 `workspaceUrl`。用 `adminUrl` 查看代码和版本。全码应用以应用级源码和产物为入口。
+核对回执 `appTag=CODE_APP`。正式地址为 `codeAppUrl`。用 `adminUrl` 查看代码和版本。全码应用以应用级源码和产物为入口。
 
 ### 每轮开发与测试
 
@@ -29,11 +29,13 @@ openyida code-workspace pull APP_ID ./workspace --init-if-empty --json
 openyida code-workspace sync-test APP_ID ./workspace --json
 ```
 
-`sync-test` 保存源码、编译上传，创建或复用测试版本，从版本接口确认 DRAFT 标识，保存并回读测试构建绑定。成功后返回服务端实际测试地址，当前为 `/{APP_ID}/preview`。源码已在测试生效时直接返回测试地址；已正式发布的同一源码返回正式 `/workspace` 地址及 `testSource=online`。失败时保留源码目录，核实已保存状态，修复后在同一个目录重跑；匹配的已上传构建可复用。收到修订冲突时保留本地改动，将当前源码拉到新目录再比较。成功后把回执中的 `testUrl` 交给用户，并用这个地址验证挂载。仅构建成功不代表已送测或可预览；正式 `/workspace` 加载已发布的构建。
+`sync-test` 保存源码、编译上传，创建或复用测试版本，从版本接口确认 DRAFT 标识，保存并回读测试构建绑定。成功后返回服务端实际测试地址，当前为 `/{APP_ID}/preview`。源码已在测试生效时直接返回测试地址；已正式发布的同一源码返回正式 `/code-app` 地址及 `testSource=online`。失败时保留源码目录，核实已保存状态，修复后在同一个目录重跑；匹配的已上传构建可复用。收到修订冲突时保留本地改动，将当前源码拉到新目录再比较。成功后把回执中的 `testUrl` 交给用户，并用这个地址验证挂载。仅构建成功不代表已送测或可预览；正式 `/code-app` 加载已发布的构建。
 
-在 `src/main.tsx` 默认导出 React 根组件。保留模板的工具链和锁文件。通过相对路径或 `@/` 导入工程内 JavaScript、TypeScript、JSON 和 CSS。运行时提供 React 和 ReactDOM 16.13.1。
+在 `src/main.tsx` 默认导出 React 组件，宿主负责挂载并通过 `runtime` 属性传入真实上下文和平台能力。使用模板中的 React 19 类型；不要创建 ReactDOM root、读取旧 window.React 或使用普通 Canvas 的 this 上下文。保留 project.json、workspace.lock.json 与受控依赖版本，工程不需要 npm install。通过相对路径或 `@/` 导入工程源码，第三方包仅限模板列出的固定集合。编译会检查全部 TS/TSX、合并 CSS，并按固定 Tailwind preset 生成静态类名样式；不执行工程自定义构建配置。类型检查或依赖校验失败时修复同一工程后重试，不降级 React 版本。
 
-“我的宜搭待办”用 `window.YidaWorkspace.getMyTodos({ page: 1, pageSize: 20, keyword })` 读取当前访问人在当前组织的待处理任务。成功回执包含 `items`（每项为 `id`、`title`、`appName`、`createdAt`）和 `total`。在组件中分别处理加载中、空列表和错误。测试时用真实环境对照本人待办。操作范围为读取任务列表。
+### 数据与工具接入
+
+接入宜搭数据、自定义连接器或千问办公 MCP 前，读取[数据与工具接入](references/data-and-tools.md)。区分 Agent 构建时调用与普通使用者打开页面后的运行时调用，按当前宿主实际暴露的能力、参数和权限执行。已有 Canvas 的 `this.utils`、window 桥和 Agent 的 MCP 工具不会自动注入 CODE_APP；包括 `window.YidaWorkspace.getMyTodos` 在内，须取得当前运行时实现与可调用证据后才能使用。缺失能力明确报告，不生成猜测 API 或以演示数据冒充真实结果。
 
 发布前检查回执 `testSource`。值为 `online` 时告知用户当前版本已正式发布。值为 `draft` 时，向发布人展示测试版本、构建 ID 和发布标识，并在管理页确认发布。若发布人通过管理页签发代发布确认，把服务器返回的确认令牌保存在源码目录外的本地临时文件中交给 Agent，然后执行：
 

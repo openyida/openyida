@@ -6,22 +6,22 @@ const path = require('path');
 const vm = require('vm');
 const { execute, parseArgs } = require('../lib/code-workspace');
 const { collectFiles, describe, readRecipe, writeState } = require('../lib/code-workspace/files');
-const { compileWorkspace, testUrl } = require('../lib/code-workspace/workspace-app');
-const { readWorkspaceTemplate } = require('../lib/code-workspace/workspace-template');
+const { compileCodeApp, testUrl } = require('../lib/code-workspace/code-app');
+const { readCodeAppTemplate } = require('../lib/code-workspace/code-app-template');
 
-const appType = 'APP_WORKSPACE';
+const appType = 'APP_CODE_APP';
 const localBase = { workspaceId: '1'.repeat(32), sourceSnapshotId: 'a'.repeat(16), revision: 2,
   sourceManifestSha256: 'b'.repeat(64), buildRecipeSha256: 'c'.repeat(64) };
 const testSelection = { workspaceId: localBase.workspaceId, sourceSnapshotId: localBase.sourceSnapshotId,
   codeWorkspaceDraftVersion: '2.0.0', codeWorkspaceBuildId: 'd'.repeat(32), codeWorkspacePublishId: 'draft-release-one' };
-const getAppTag = () => ({ appTag: 'WORKSPACE', appType });
+const getAppTag = () => ({ appTag: 'CODE_APP', appType });
 
 let folder;
-beforeEach(() => { folder = fs.mkdtempSync(path.join(os.tmpdir(), 'workspace-app-')); });
+beforeEach(() => { folder = fs.mkdtempSync(path.join(os.tmpdir(), 'code-app-')); });
 afterEach(() => { fs.rmSync(folder, { recursive: true, force: true }); });
 
 function saveFixtureProject() {
-  const { files } = readWorkspaceTemplate();
+  const { files } = readCodeAppTemplate();
   for (const [name, bytes] of Object.entries(files)) {
     const target = path.join(folder, name);
     fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -30,14 +30,14 @@ function saveFixtureProject() {
   writeState(folder, { ...localBase, appType, files: describe(files) });
 }
 
-test('initializes only a verified empty WORKSPACE, writes five files and preserves remote zero revision', async () => {
+test('initializes only a verified empty CODE_APP, writes eight files and preserves remote zero revision', async () => {
   const destination = path.join(folder, 'new');
   const api = { app: jest.fn(getAppTag), get: jest.fn().mockResolvedValue(null), multipart: jest.fn() };
   const options = parseArgs(['pull', appType, destination, '--init-if-empty']);
   await expect(execute(options, api)).resolves.toEqual({
-    appType, initialized: true, expectedRevision: 0, fileCount: 5, templateVersion: 'yida-workspace-v1',
+    appType, initialized: true, expectedRevision: 0, fileCount: 8, templateVersion: 'yida-code-app-v1',
   });
-  expect(Object.keys(collectFiles(destination))).toHaveLength(5);
+  expect(Object.keys(collectFiles(destination))).toHaveLength(8);
   expect(fs.existsSync(path.join(destination, '.openyida'))).toBe(false);
   expect(api.get.mock.calls).toEqual([['current'], ['current']]);
   expect(api.multipart).not.toHaveBeenCalled();
@@ -100,9 +100,9 @@ test('compiles the frozen scaffold into repeatable IIFE and stylesheet bytes and
     baseUrl: 'https://example.test',
     multipart: jest.fn(async (_action, fields, parts) => {
       const manifest = JSON.parse(parts.runtimeManifest.content);
-      const sandbox = { window: { React: {}, ReactDOM: {} } };
+      const sandbox = { window: { __YIDA_CODE_APP_RUNTIME__: { abi: 'yida-code-app/react19-iife-v1', reactVersion: '19.2.7', React: {}, ReactDOM: {}, jsxRuntime: {} } } };
       vm.runInNewContext(parts.files.find(file => file.fileName === 'main.js').content.toString(), sandbox);
-      expect(typeof sandbox.YidaWorkspaceApp.default).toBe('function');
+      expect(typeof sandbox.YidaCodeApp.default).toBe('function');
       expect(manifest).toMatchObject({
         buildId: fields.uploadAttempt, sourceSnapshotId: localBase.sourceSnapshotId,
         entries: { main: { runtimeFiles: ['main.js'], cssFiles: ['main.css'], assetFiles: [], importedModules: [] } },
@@ -122,11 +122,11 @@ test('compiles the frozen scaffold into repeatable IIFE and stylesheet bytes and
 }, 15000);
 
 test('compilation rejects unsupported dependencies and a missing default export', async () => {
-  const { files } = readWorkspaceTemplate();
+  const { files } = readCodeAppTemplate();
   const recipe = readRecipe(folder, files);
   for (const source of ['export const App = () => null', 'import X from "antd"; export default X']) {
     files['src/main.tsx'] = Buffer.from(source);
-    await expect(compileWorkspace(files, recipe, localBase)).rejects.toThrow();
+    await expect(compileCodeApp(files, recipe, localBase)).rejects.toThrow();
   }
 }, 15000);
 
@@ -137,20 +137,20 @@ test('start-test identifies the draft independently of the preview URL and save-
   const api = { app: jest.fn(getAppTag), currentUserId: 'user',
     baseUrl: 'https://example.test', enterTest: jest.fn(), get: jest.fn().mockResolvedValue({ ...localBase, files: describe(collectFiles(folder)) }),
     version: jest.fn(async action => {
-      if (action === 'getPreviewUrl') { return '/APP_WORKSPACE/preview'; }
+      if (action === 'getPreviewUrl') { return '/APP_CODE_APP/preview'; }
       if (action === 'listVersions') { return [{ version: '2.0.0', status: 'DRAFT' }]; }
       if (action === 'hasActiveTestVersion') { return true; }
       if (action === 'getTestEnvironmentStatus') { return { inTestEnvironment: true }; }
       if (action === 'getWorkspaceDraft') { return testSelection; }
       return null;
     }) };
-  await expect(execute(parseArgs(['start-test', appType, '--workspace']), api)).resolves.toMatchObject({
-    draftVersion: '2.0.0', previewUrl: 'https://example.test/APP_WORKSPACE/preview',
+  await expect(execute(parseArgs(['start-test', appType, '--code-app']), api)).resolves.toMatchObject({
+    draftVersion: '2.0.0', previewUrl: 'https://example.test/APP_CODE_APP/preview',
   });
   api.version.mockClear();
   await expect(execute(parseArgs(['save-test', appType, folder, '--draft-version', '2.0.0',
     '--publish-id', testSelection.codeWorkspacePublishId]), api)).resolves.toMatchObject({
-    testUrl: 'https://example.test/APP_WORKSPACE/preview',
+    testUrl: 'https://example.test/APP_CODE_APP/preview',
     testReadbackVerified: true, published: false,
   });
   expect(api.version.mock.calls.map(([action]) => action)).toEqual(['saveWorkspaceDraft', 'getWorkspaceDraft', 'getPreviewUrl']);
@@ -173,7 +173,7 @@ test('confirmed publication is bound to the exact active test and never writes a
   expect(api.enterTest).not.toHaveBeenCalled();
   expect(api.version.mock.calls[1][1]).toEqual({
     codeWorkspaceBuildId: testSelection.codeWorkspaceBuildId, codeWorkspacePublishId: testSelection.codeWorkspacePublishId,
-    codeWorkspaceDraftVersion: testSelection.codeWorkspaceDraftVersion, codeWorkspaceConfirmationToken: 'fixture.receipt',
+    codeWorkspaceDraftVersion: testSelection.codeWorkspaceDraftVersion, codeAppConfirmationToken: 'fixture.receipt',
   });
   api.version.mockReset().mockResolvedValue({ ...testSelection, codeWorkspaceBuildId: '9'.repeat(32) });
   await expect(execute(options, api)).rejects.toMatchObject({ code: 'CODE_WORKSPACE_READBACK_FAILED' });
@@ -201,7 +201,7 @@ function unboundWorkspaceApi(versions) {
       }
       if (action === 'hasActiveTestVersion') { return true; }
       if (action === 'listVersions') { return versions; }
-      if (action === 'getPreviewUrl') { return '/APP_WORKSPACE/preview'; }
+      if (action === 'getPreviewUrl') { return '/APP_CODE_APP/preview'; }
       if (action === 'saveWorkspaceDraft') {
         saved = { ...testSelection, ...params };
         return saved;
@@ -214,8 +214,8 @@ function unboundWorkspaceApi(versions) {
 test('resumes the unbound uploaded build left by beta without creating another draft or rebuilding', async () => {
   saveFixtureProject();
   const api = unboundWorkspaceApi([{ status: 'ONLINE', version: '1.0' }, { status: 'DRAFT', version: '2.0.0' }]);
-  await expect(execute(syncOptions(), api)).resolves.toMatchObject({
-    testUrl: 'https://example.test/APP_WORKSPACE/preview', ...testSelection,
+  await expect(execute(syncOptions(), { ...api, codeApp: api.get })).resolves.toMatchObject({
+    testUrl: 'https://example.test/APP_CODE_APP/preview', ...testSelection,
     buildUploaded: false, testBindingUpdated: true, testReadbackVerified: true, published: false,
   });
   expect(api.multipart).not.toHaveBeenCalled();
@@ -232,34 +232,20 @@ test.each([
 ])('missing or ambiguous DRAFT stops before binding: $versions', async ({ versions }) => {
   saveFixtureProject();
   const api = unboundWorkspaceApi(versions);
-  await expect(execute(syncOptions(), api)).rejects.toMatchObject({ code: 'CODE_WORKSPACE_TEST_CONTEXT_UNAVAILABLE' });
+  await expect(execute(syncOptions(), { ...api, codeApp: api.get })).rejects.toMatchObject({ code: 'CODE_WORKSPACE_TEST_CONTEXT_UNAVAILABLE' });
   expect(api.version.mock.calls.some(([action]) => action === 'saveWorkspaceDraft' || action === 'createTestVersion')).toBe(false);
   expect(api.multipart).not.toHaveBeenCalled();
 });
 
-test('workspace start-test accepts a legacy server URL without deriving draft identity from it', async () => {
-  const url = '/APP_WORKSPACE/workspace?workspaceEnv=test&workspaceVersion=actual-version';
-  const api = { app: jest.fn(getAppTag), baseUrl: 'https://example.test', currentUserId: 'user',
-    version: jest.fn(async action => {
-      if (action === 'hasActiveTestVersion') { return true; }
-      if (action === 'listVersions') { return [{ status: 'DRAFT', version: 'actual-version' }]; }
-      if (action === 'getPreviewUrl') { return url; }
-      return null;
-    }) };
-  await expect(execute(parseArgs(['start-test', appType, '--workspace']), api)).resolves.toMatchObject({
-    draftVersion: 'actual-version', previewUrl: 'https://example.test' + url,
-  });
-});
-
 test.each([
-  '/OTHER_APP/preview', 'https://other.test/APP_WORKSPACE/preview',
-  '/APP_WORKSPACE/workspace?workspaceEnv=test&workspaceVersion=changed-version',
+  '/OTHER_APP/preview', 'https://other.test/APP_CODE_APP/preview',
+  '/APP_CODE_APP/code-app?workspaceEnv=test&workspaceVersion=changed-version',
 ])('rejects a preview for another app, host or draft: %s', async link => {
   const api = { baseUrl: 'https://example.test', version: jest.fn().mockResolvedValue(link) };
   await expect(testUrl(api, appType, 'actual-version')).rejects.toMatchObject({ code: 'CODE_WORKSPACE_TEST_CONTEXT_UNAVAILABLE' });
 });
 
-test('an empty WORKSPACE saves, compiles, uploads and binds once, and every completed round returns one stable URL', async () => {
+test('an empty CODE_APP saves, compiles, uploads and binds once, and every completed round returns one stable URL', async () => {
   saveFixtureProject();
   fs.rmSync(path.join(folder, '.openyida'), { recursive: true });
   const limits = { maxSourceFileCount: 100, maxSourceSnapshotBytes: 65536 };
@@ -284,7 +270,7 @@ test('an empty WORKSPACE saves, compiles, uploads and binds once, and every comp
       const revision = (head?.revision ?? 0) + 1;
       expect(fields.expectedRevision).toBe(revision - 1);
       expect(action).toBe(revision === 1 ? 'saveDraft' : 'savePatch');
-      expect(parts.files).toHaveLength(revision === 1 ? 5 : 1);
+      expect(parts.files).toHaveLength(revision === 1 ? 8 : 1);
       head = { ...localBase, revision, sourceSnapshotId: String(revision).repeat(16), files: describe(collectFiles(folder)) };
       return head;
     }),
@@ -293,7 +279,7 @@ test('an empty WORKSPACE saves, compiles, uploads and binds once, and every comp
         if (test) { return test; }
         throw Object.assign(new Error('Test not saved'), { code: 'CODE_WORKSPACE_TEST_BUILD_REQUIRED' });
       }
-      if (action === 'createTestVersion' || action === 'getPreviewUrl') { return '/APP_WORKSPACE/preview'; }
+      if (action === 'createTestVersion' || action === 'getPreviewUrl') { return '/APP_CODE_APP/preview'; }
       if (action === 'hasActiveTestVersion') { return false; }
       if (action === 'listVersions') { return [{ version: '2.0.0', status: 'DRAFT' }]; }
       if (action !== 'saveWorkspaceDraft') { throw new Error(`Unexpected version operation ${action}`); }
@@ -303,21 +289,21 @@ test('an empty WORKSPACE saves, compiles, uploads and binds once, and every comp
       return test;
     }),
   };
-  const testUrl = 'https://example.test/APP_WORKSPACE/preview';
-  const first = await execute(syncOptions(), api);
+  const testUrl = 'https://example.test/APP_CODE_APP/preview';
+  const first = await execute(syncOptions(), { ...api, codeApp: api.get });
   expect(first).toMatchObject({ sourceChanged: true, buildUploaded: true, testBindingUpdated: true,
     testReadbackVerified: true, published: false, revision: 1, testUrl });
   expect(api.multipart.mock.calls.map(([action]) => action)).toEqual(['saveDraft', 'registerBuild']);
 
   api.multipart.mockClear();
   api.version.mockClear();
-  await expect(execute(syncOptions(), api)).resolves.toMatchObject({ sourceChanged: false, testBindingUpdated: false,
+  await expect(execute(syncOptions(), { ...api, codeApp: api.get })).resolves.toMatchObject({ sourceChanged: false, testBindingUpdated: false,
     buildUploaded: false, codeWorkspaceBuildId: first.codeWorkspaceBuildId, testUrl });
   expect(api.multipart).not.toHaveBeenCalled();
   expect(api.version.mock.calls).toEqual([['getWorkspaceDraft'], ['getPreviewUrl']]);
 
   fs.writeFileSync(path.join(folder, 'src/main.tsx'), "export default function App() { return 'revised'; }\n");
-  const second = await execute(syncOptions(), api);
+  const second = await execute(syncOptions(), { ...api, codeApp: api.get });
   expect(second).toMatchObject({ sourceChanged: true, buildUploaded: true, testBindingUpdated: true, revision: 2, testUrl,
     codeWorkspaceDraftVersion: first.codeWorkspaceDraftVersion });
   expect(second.codeWorkspaceBuildId).not.toBe(first.codeWorkspaceBuildId);
@@ -339,10 +325,10 @@ test('an already uploaded build resumes binding with its exact identity even whe
     }),
     version: jest.fn().mockResolvedValueOnce(previous).mockRejectedValueOnce(lostResponse).mockResolvedValueOnce(previous),
   };
-  await expect(execute(syncOptions(), api)).rejects.toBe(lostResponse);
+  await expect(execute(syncOptions(), { ...api, codeApp: api.get })).rejects.toBe(lostResponse);
   api.version.mockReset().mockResolvedValueOnce(previous).mockRejectedValueOnce(lostResponse).mockResolvedValueOnce(testSelection)
-    .mockResolvedValueOnce('/APP_WORKSPACE/preview');
-  await expect(execute(syncOptions(), api)).resolves.toMatchObject({ ...testSelection, sourceChanged: false,
+    .mockResolvedValueOnce('/APP_CODE_APP/preview');
+  await expect(execute(syncOptions(), { ...api, codeApp: api.get })).resolves.toMatchObject({ ...testSelection, sourceChanged: false,
     buildUploaded: false, testBindingUpdated: true, published: false });
   expect(api.multipart).not.toHaveBeenCalled();
   expect(api.version.mock.calls).toEqual([['getWorkspaceDraft'], ['saveWorkspaceDraft', {
@@ -365,7 +351,7 @@ test('a compile failure leaves the previous successful test candidate available'
     }),
     version: jest.fn().mockResolvedValue({ ...testSelection, sourceSnapshotId: 'b'.repeat(16) }),
   };
-  await expect(execute(syncOptions(), api)).rejects.toThrow();
+  await expect(execute(syncOptions(), { ...api, codeApp: api.get })).rejects.toThrow();
   expect(api.version.mock.calls).toEqual([['getWorkspaceDraft']]);
   expect(api.multipart).not.toHaveBeenCalled();
 }, 15000);
@@ -382,9 +368,9 @@ test.each([false, true])('already published sources avoid opening an empty test 
     version: jest.fn().mockRejectedValueOnce(Object.assign(new Error('Test not saved'), { code: 'CODE_WORKSPACE_TEST_BUILD_REQUIRED' }))
       .mockResolvedValueOnce([online]),
   };
-  await expect(execute(syncOptions(), api)).resolves.toMatchObject({ appVersion: online.version, testSource: 'online',
+  await expect(execute(syncOptions(), { ...api, codeApp: api.get })).resolves.toMatchObject({ appVersion: online.version, testSource: 'online',
     sourceChanged: false, buildUploaded: false, testBindingUpdated: false, published: false,
-    testUrl: 'https://example.test/APP_WORKSPACE/workspace' });
+    testUrl: 'https://example.test/APP_CODE_APP/code-app' });
   expect(api.version.mock.calls).toEqual([['getWorkspaceDraft'], ['listVersions']]);
   expect(api.multipart).not.toHaveBeenCalled();
 });

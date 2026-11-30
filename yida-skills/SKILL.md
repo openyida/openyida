@@ -1,7 +1,7 @@
 ---
 name: openyida
 description: >
-  宜搭应用开发总入口，支持普通宜搭应用与全码工作台（WORKSPACE）的搭建和维护，
+  宜搭应用开发总入口，支持普通宜搭应用与全码工作台（CODE_APP）的搭建和维护，
   以及表单、流程、自定义页面、数据和权限等宜搭资源操作。
   用户要求使用宜搭、Yida、OpenYida 或明确指定其子技能时使用；
   仅讨论通用代码或概念、不操作宜搭资源时不触发。
@@ -9,7 +9,7 @@ description: >
 
 # 宜搭应用开发指南
 
-新建或继续应用时，先区分两条平行路径：全码工作台（`appTag=WORKSPACE`）直接加载 `yida-code-workspace`；普通宜搭应用加载 `yida-app`，按「本次搭建依据」判断范围与执行方式。明确指定 `yida-code-workspace` 的搭建请求直接进入全码路径，不先经过 `yida-app`。
+新建或继续应用时，先区分两条平行路径：全码工作台（`appTag=CODE_APP`）直接加载 `yida-code-workspace`；普通宜搭应用加载 `yida-app`，按「本次搭建依据」判断范围与执行方式。明确指定 `yida-code-workspace` 的搭建请求直接进入全码路径，不先经过 `yida-app`。
 
 本文 Fast/Plan、普通页面补齐和默认发布收尾规则适用于普通宜搭应用。全码工作台按 `yida-code-workspace` 完成拉取、修改、送测和验收，正式发布仍需确认。
 
@@ -134,7 +134,7 @@ Fast / Plan 选定的主题和主色属于整个应用：导航、原生页、�
 
 任何写操作前先解析目标 app/page/form/process。按本轮显式资源、外部绑定资源、workspace cache/config、会话历史的顺序选择目标；同级冲突或目标不明才询问用户。
 
-执行 Step 2 时必须读取 [资源上下文与补齐判定](references/resource-context.md)，并按其中规则解析目标资源。已有 app 默认复用，不执行 `yida-create-app`；已有普通 app 但没有任何页面时，进入完整应用补齐；WORKSPACE 进入全码工作台流程；PRD 不需要页面时，不强制创建自定义页面。
+执行 Step 2 时必须读取 [资源上下文与补齐判定](references/resource-context.md)，并按其中规则解析目标资源。已有 app 默认复用，不执行 `yida-create-app`；已有普通 app 但没有任何页面时，进入完整应用补齐；CODE_APP 进入全码工作台流程；PRD 不需要页面时，不强制创建自定义页面。
 
 核心判断：
 
@@ -150,11 +150,11 @@ Fast / Plan 选定的主题和主色属于整个应用：导航、原生页、�
 
 | 判定 | 用户诉求信号 | 下一步 |
 | --- | --- | --- |
-| 全码工作台 | 明确指定全码工作台、WORKSPACE、`yida-code-workspace`，或继续已确认的全码上下文 | 直接加载 `yida-code-workspace`，创建或复用 WORKSPACE 应用 |
+| 全码工作台 | 明确指定全码工作台、CODE_APP、`yida-code-workspace`，或继续已确认的全码上下文 | 直接加载 `yida-code-workspace`，创建或复用 CODE_APP 应用 |
 | 普通应用完整搭建 / 补齐 | 创建/搭建/做一个普通宜搭应用或系统；普通 app 没有任何页面；或普通 app/page 需要补成完整系统 | 加载 `yida-app` |
 | 单一 / 增量任务 | 对已有应用/表单/页面做单点操作：加字段、查改数据、配公式、建报表、改权限、发布、美化等 | 从下方技能路由表选 1 个子技能 |
 
-已有应用先核实应用类型；WORKSPACE 没有普通页面不代表需要转入普通应用补齐。只说“工作台”“门户”“首页”时，结合明确的技能、应用类型和当前上下文判断；承载方式仍不明确再询问用户。已确认的路径在后续轮次持续有效。
+已有应用先核实应用类型；CODE_APP 没有普通页面不代表需要转入普通应用补齐。只说“工作台”“门户”“首页”时，结合明确的技能、应用类型和当前上下文判断；承载方式仍不明确再询问用户。已确认的路径在后续轮次持续有效。
 
 意图识别只决定入口，不展开执行细节。两条应用路径各自按所选技能执行：全码使用应用级源码和构建，不额外创建普通自定义页面或 Canvas；普通应用继续按 `yida-app` workflow 执行。单点任务只选 1 个主技能，不升级成完整搭建。
 
@@ -190,7 +190,7 @@ Fast / Plan 选定的主题和主色属于整个应用：导航、原生页、�
 | `yida-skills/ops` | Sequence、主键冲突、VOC、OpenYida 本地故障、Issue/Fork PR | `yida-db-seq-fix`、`yida-voc`、`yida-feedback` |
 | `yida-skills/agent` | 导出对话、读取钉钉文档/听记、会议纪要/闪记转 PRD | `yida-export-conversation`、`yida-document-markdown`、`yida-tingji`、`yida-flash-note-to-prd` |
 
-明确创建或开发宜搭全码工作台（WORKSPACE）时，通过 use_skill 加载 `yida-code-workspace`，按应用级源码流程初始化，每轮用 `sync-test` 更新固定测试地址。明确操作普通应用的多文件代码工作区时也加载该技能，普通单文件页面继续原 Canvas 发布流程。
+明确创建或开发宜搭全码工作台（CODE_APP）时，通过 use_skill 加载 `yida-code-workspace`，按应用级源码流程初始化，每轮用 `sync-test` 更新固定测试地址。明确操作普通应用的多文件代码工作区时也加载该技能，普通单文件页面继续原 Canvas 发布流程。
 
 ### 高频分歧
 

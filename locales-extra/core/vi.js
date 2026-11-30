@@ -844,11 +844,12 @@ module.exports = {
     unknown: 'unknown'
   },
   create_app: {
-    workspace_unverified: 'Ứng dụng đã được tạo nhưng chưa xác minh được loại WORKSPACE. Hãy kiểm tra mã ứng dụng được trả về trước khi tạo lại.',
+    invalid_response: 'Phản hồi tạo chưa xác nhận được ID ứng dụng. Hãy kiểm tra danh sách ứng dụng trước khi tạo lại để tránh trùng lặp.',
+    code_app_unverified: 'Ứng dụng đã được tạo nhưng chưa xác minh được loại CODE_APP. Hãy kiểm tra mã ứng dụng được trả về trước khi tạo lại.',
     modern_theme_unverified: "Ứng dụng đã được tạo nhưng chưa xác minh được cấu hình giao diện mới. Hãy kiểm tra ID ứng dụng được trả về; không tạo lại ứng dụng hoặc chuyển về giao diện cũ.",
     update_only_option: '{0} chỉ dùng để cập nhật. Hãy tạo ứng dụng trước rồi dùng openyida update-app <appType>.',
     title: '  create-app - Công cụ tạo ứng dụng Yida',
-    usage: 'Cách dùng: openyida create-app "<tên ứng dụng>" [--workspace] [--json] hoặc openyida create-app --name "<tên ứng dụng>" [--desc "..."] [--workspace] [--json]',
+    usage: 'Cách dùng: openyida create-app "<tên ứng dụng>" [--code-app] [--json] hoặc openyida create-app --name "<tên ứng dụng>" [--desc "..."] [--code-app] [--json]',
     example: 'Ví dụ: openyida create-app --name "Ứng dụng của tôi" --desc "Mô tả ứng dụng"',
     available_icons: '\nAvailable icons:',
     icons_list: '  xian-xinwen, xian-zhengfu, xian-yingyong, xian-xueshimao, xian-qiye,\n' +

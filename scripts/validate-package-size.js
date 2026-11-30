@@ -110,7 +110,9 @@ const path = require('path');
 // measures 2,852,227 compressed bytes; retain the next 16 KiB boundary.
 // Process sample guards and sandbox refresh together measure 2,867,335 packed bytes on Node 23.
 // WORKSPACE compiler and starter measure about 2,889,000 compressed bytes on Node 20.
-const MAX_TARBALL_BYTES = 2832 * 1024;
+// CodeApp bundles the pinned build dependencies so installs cannot float the transitive graph.
+// Node 23: 19,939,796 packed / 113,079,929 unpacked bytes, 8,024 files.
+const MAX_TARBALL_BYTES = 19504 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -283,7 +285,9 @@ const MAX_TARBALL_BYTES = 2832 * 1024;
 // Two workspace navigation/layout samples plus upload reconciliation: measured
 // 10,502,808 bytes / 832 files on Node 26; retain the next 16 KiB boundary.
 // The WORKSPACE flow and starter measure about 10,529,000 unpacked bytes on Node 20.
-const MAX_UNPACKED_BYTES = 10288 * 1024;
+// WORKSPACE connector/MCP guidance adds one reference: 10,540,459 bytes / 836 files.
+// Keep the compressed and single-file caps; round unpacked content to the next 16 KiB.
+const MAX_UNPACKED_BYTES = 110448 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -337,13 +341,26 @@ const MAX_UNPACKED_BYTES = 10288 * 1024;
 // Workspace V2 page binding adds one schema transformation module. CI measured
 // 830 shipped files; keep compressed, unpacked and per-file byte budgets unchanged.
 // WORKSPACE adds the compiler, template reader and a pinned starter JSON.
-const MAX_ENTRY_COUNT = 835;
+const MAX_ENTRY_COUNT = 8024;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
+const MAX_CODE_APP_DEPENDENCY_FILE_BYTES = 12 * 1024 * 1024;
+
+function isCodeAppDependencyPath(filePath) {
+  const lock = require('../lib/code-workspace/code-app-dependencies.json');
+  const parts = filePath.split('/');
+  const root = parts.slice(0, parts[1]?.startsWith('@') ? 3 : 2).join('/');
+  // fsevents is npm's macOS-only optional watcher dependency, never used by non-watch builds.
+  return root === 'node_modules/fsevents' || Object.hasOwn(lock.packages, root);
+}
 
 const REQUIRED_PACKAGE_FILES = [
-  'lib/code-workspace/workspace-app.js',
-  'lib/code-workspace/workspace-template.js',
-  'lib/code-workspace/templates/yida-workspace-v1.json',
+  'lib/code-workspace/code-app-dependencies.json',
+  'lib/code-workspace/code-app-dependencies.js',
+  'lib/code-workspace/code-app-typecheck.js',
+  'lib/code-workspace/code-app-css.js',
+  'lib/code-workspace/code-app.js',
+  'lib/code-workspace/code-app-template.js',
+  'lib/code-workspace/templates/yida-code-app-v1.json',
   'yida-skills/skills/report-to-native-datav/SKILL.md',
   'lib/app/datav.js',
   'lib/app/datav-designer.js',
@@ -577,6 +594,7 @@ function runNpmPackDryRun() {
   const npmBin = resolveNpmBin();
   const result = spawnSync(npmBin, ['pack', '--dry-run', '--json'], {
     encoding: 'utf8',
+    maxBuffer: 16 * 1024 * 1024,
     env: { ...process.env, npm_config_cache: npmCache, NPM_CONFIG_CACHE: npmCache },
     stdio: 'pipe',
   });
@@ -609,9 +627,10 @@ function runNpmPackDryRun() {
 
 function validateLargestFiles(files) {
   const sorted = [...files].sort((a, b) => b.size - a.size);
-  const oversized = sorted.find(file => file.size > MAX_SINGLE_FILE_BYTES);
+  const fileLimit = file => isCodeAppDependencyPath(file.path) ? MAX_CODE_APP_DEPENDENCY_FILE_BYTES : MAX_SINGLE_FILE_BYTES;
+  const oversized = sorted.find(file => file.size > fileLimit(file));
   if (oversized) {
-    fail(sizeLimitMessage(oversized.path, oversized.size, MAX_SINGLE_FILE_BYTES));
+    fail(sizeLimitMessage(oversized.path, oversized.size, fileLimit(oversized)));
   }
 
   return sorted.slice(0, 5).map(file => `${file.path} (${formatBytes(file.size)})`);
@@ -635,6 +654,9 @@ function validatePackageContents(files) {
   }
 
   for (const filePath of packagePaths) {
+    if (filePath.startsWith('node_modules/') && !isCodeAppDependencyPath(filePath)) {
+      fail(`dependency is outside the frozen CodeApp toolchain: ${filePath}`);
+    }
     const forbiddenPrefix = FORBIDDEN_PACKAGE_PREFIXES.find(prefix => filePath.startsWith(prefix));
     if (forbiddenPrefix) {
       fail(`local-only path was included: ${filePath}`);
@@ -691,4 +713,4 @@ function run() {
 
 if (require.main === module) {run();}
 
-module.exports = { getPackageBudgetErrors, MAX_TARBALL_BYTES, MAX_UNPACKED_BYTES, MAX_ENTRY_COUNT };
+module.exports = { getPackageBudgetErrors, MAX_TARBALL_BYTES, MAX_UNPACKED_BYTES, MAX_ENTRY_COUNT, isCodeAppDependencyPath };

@@ -171,24 +171,35 @@ test('immediate Fast creation accepts --json and reaches the platform without a 
   expect(JSON.parse(outputs[0][0])).toMatchObject({ success: true, appType: 'APP_TEST' });
 });
 
-test('workspace creation preserves the Builder AI inputs and verifies the WORKSPACE tag', async () => {
+test('CodeApp creation preserves the Builder AI inputs and verifies the CODE_APP tag', async () => {
   const postFormOnce = jest.fn(async (_url, payload) => {
     expect(payload(auth)).toMatchObject({ fromBuilderAi: 'y', createWithModernTheme: 'y' });
     return { success: true, content: app.appType };
   });
   createYidaClient.mockReturnValue({ postFormOnce });
-  httpGet.mockResolvedValue({ success: true, content: { ...app, appTag: 'WORKSPACE', config: {} } });
-  await run(['--workspace', '--name', 'My workbench', '--json']);
+  httpGet.mockResolvedValue({ success: true, content: { ...app, appTag: 'CODE_APP', config: {} } });
+  await run(['--code-app', '--name', 'My workbench', '--json']);
   expect(postFormOnce).toHaveBeenCalledTimes(1);
-  expect(postFormOnce).toHaveBeenCalledWith('/query/app/registerFullCodeApp.json', expect.any(Function));
+  expect(postFormOnce).toHaveBeenCalledWith('/query/app/registerCodeApp.json', expect.any(Function));
   const result = JSON.parse(console.log.mock.calls[0][0]);
-  expect(result).toMatchObject({ success: true, appTag: 'WORKSPACE', appType: app.appType,
-    workspaceUrl: 'https://example.com/APP_TEST/workspace', adminUrl: 'https://example.com/APP_TEST/admin' });
+  expect(result).toMatchObject({ success: true, appTag: 'CODE_APP', appType: app.appType,
+    codeAppUrl: 'https://example.com/APP_TEST/code-app', adminUrl: 'https://example.com/APP_TEST/admin' });
   expect(result).not.toHaveProperty('workbenchUrl');
 
   httpGet.mockResolvedValue({ success: true, content: { ...app, appTag: 'NORMAL' } });
-  await expect(run(['--workspace', '--name', 'Other workbench', '--json'])).rejects.toMatchObject({
-    code: 'APP_CREATED_WORKSPACE_UNVERIFIED', details: { appType: app.appType, appCreated: true, retryCreate: false },
+  await expect(run(['--code-app', '--name', 'Other workbench', '--json'])).rejects.toMatchObject({
+    code: 'APP_CREATED_CODE_APP_UNVERIFIED', details: { appType: app.appType, appCreated: true, retryCreate: false },
   });
   expect(postFormOnce).toHaveBeenCalledTimes(2);
+});
+
+test.each([{}, null, '', 'not-an-app-id'])('invalid CodeApp creation content %p is not reported as a created app', async content => {
+  const postFormOnce = jest.fn().mockResolvedValue({ success: true, errorCode: 404, content });
+  createYidaClient.mockReturnValue({ postFormOnce });
+  await expect(run(['--code-app', '--name', 'Test', '--json'])).rejects.toMatchObject({
+    code: 'APP_CREATE_RESPONSE_UNVERIFIED', details: { retryCreate: false, sideEffectState: 'unknown' },
+  });
+  expect(postFormOnce).toHaveBeenCalledTimes(1);
+  expect(httpGet).not.toHaveBeenCalled();
+  expect(console.log).not.toHaveBeenCalled();
 });

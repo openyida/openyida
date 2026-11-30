@@ -30,7 +30,16 @@ test('missing test identity does not silently switch to an ONLINE write', async 
   await expect(createWorkspaceApi('APP_TEST').enterTest()).rejects.toThrow('test-version context');
 });
 
-test('WORKSPACE readback uses the populated wrapper field and keeps the confirmation write one-shot', async () => {
+test('CodeApp current build uses its runtime RPC while source reads keep the CodeWorkspace RPC', async () => {
+  const api = createWorkspaceApi('APP_TEST');
+  mockClient.get.mockResolvedValue({ success: true, content: null });
+  await api.codeApp('currentBuild');
+  expect(mockClient.get.mock.calls.at(-1)[0]).toBe('/dingtalk/web/APP_TEST/query/codeApp/currentBuild.json');
+  await api.get('current');
+  expect(mockClient.get.mock.calls.at(-1)[0]).toBe('/dingtalk/web/APP_TEST/query/codeWorkspace/current.json');
+});
+
+test('CodeApp readback uses the populated wrapper field and keeps the confirmation write one-shot', async () => {
   const api = createWorkspaceApi('APP_WORKSPACE');
   mockClient.get.mockResolvedValue({ success: true, result: null, content: { success: true, result: 'readback' } });
   expect(await api.version('getWorkspaceDraft')).toBe('readback');
@@ -41,7 +50,7 @@ test('WORKSPACE readback uses the populated wrapper field and keeps the confirma
   mockClient.get.mockResolvedValue({ success: true, content: null, errorCode: 404 });
   await expect(api.get('current')).rejects.toMatchObject({ code: 404 });
   mockClient.postFormOnce.mockResolvedValue({ success: true, result: '1.0' });
-  const fields = { codeWorkspaceConfirmationToken: 'fixture' };
+  const fields = { codeAppConfirmationToken: 'fixture' };
   expect(await api.version('publishDraft', fields)).toBe('1.0');
   expect(mockClient.postFormOnce).toHaveBeenCalledWith(expect.stringContaining('/publishDraft.json'),
     expect.any(Function), { previewVersion: undefined });
