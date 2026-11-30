@@ -3,11 +3,11 @@
   "sourceCommit": "9c33e492c30d5cd1b7550e5864ae94f2b3f4c5db",
   "brandSeed": "#2C73A9",
   "minimum": 4.5,
-  "reviewNote": "Approved palette findings retained after integrating mobile defaults and preserving authored radius aliases. Reviewed source hashes only; existing issue pairs, ratios, unresolved findings, thresholds and exceptions remain unchanged. This is not runtime acceptance.",
+  "reviewNote": "Original palette findings and thresholds retained. Reviewed restoration of designer mobile margins and card/drawer radius references; complete contrast audits (all checks, issues, ratios and unresolved findings) are identical for all 19 catalog themes. Only source hashes changed; no new exception. Runtime acceptance is separate.",
   "templates": [
     {
       "themeId": "ink-glow-soft-panels",
-      "sourceHash": "5c2acc64843b56713c73044c981ab54fd5aec8f2fc262b7d3ac9e2c50107f25e",
+      "sourceHash": "9942c1d0315867060e30c991a219236316ef9472623ab8e61fde30644d6779bc",
       "issues": [],
       "unresolved": [
         {
@@ -21,7 +21,7 @@
     },
     {
       "themeId": "inset-frame-pixel-rhythm",
-      "sourceHash": "127e13892aa69485e061d8a15318fde7c89dc790097c0aa02774f453e60799d7",
+      "sourceHash": "438541bcf9d01027468efe712d82b026bf6b580047f4962fcff728f7204e5b1b",
       "issues": [],
       "unresolved": [
         {
@@ -49,7 +49,7 @@
     },
     {
       "themeId": "outlined-texture-duotone",
-      "sourceHash": "fe123d91b5e49215b802319f6a712f9b2a510cd4841b73cba1dc37bfbca9a904",
+      "sourceHash": "cfd96341d14cb0feba97cfc3b89701df6dfc1c7ede5d05f39dcc66f74fb51341",
       "issues": [
         {
           "role": "page.secondary",
@@ -70,7 +70,7 @@
     },
     {
       "themeId": "soft-inset-surfaces",
-      "sourceHash": "0a229446eb536df96743552f8595d817aff148c9dbfb7bc90b6088b532c3df97",
+      "sourceHash": "05d84dacb3ea46b7864dcec8f1a7c162b2c7d57aef3308de9151c149e8990aa0",
       "issues": [
         {
           "role": "nav.selected",
@@ -202,7 +202,7 @@
     },
     {
       "themeId": "soft-rail-bold-band",
-      "sourceHash": "730bdf827ce928ca649a02f029ecf2930cef77d4587c85f268b392feaf034068",
+      "sourceHash": "878e4b665f9fb90d91c6cd744252a19cd919403db9569c0b2c5e2d61114109b0",
       "issues": [
         {
           "role": "search.placeholder",
@@ -230,7 +230,7 @@
     },
     {
       "themeId": "warm-canvas-contrast-panels",
-      "sourceHash": "f55c600d214336c14b265750b9c17b6ea9e460245c405f11bc18e2eb80e5aebb",
+      "sourceHash": "fcc1132f13249b5dd359028f8719de93fc798d73e4d4c9cf46826a3d64e87bcd",
       "issues": [
         {
           "role": "search.value",
