@@ -208,7 +208,8 @@ test.each([false, true])('CodeApp metadata-only save verifies catalog and reconc
   const { createdId, applyModuleChanges } = require('../lib/code-workspace/modules');
   const files = collectFiles(folder);
   const recipe = readRecipe(folder, files);
-  const { entries: _entries, ...buildRecipe } = recipe;
+  const buildRecipe = { ...recipe };
+  delete buildRecipe.entries;
   const head = { ...localBase, buildRecipeSha256: sha256(JSON.stringify(buildRecipe)), files: describe(files), modules: [] };
   const changes = [{ op: 'CREATE', clientRef: 'shared-app', name: 'Shared application view', entryPath: 'src/App.tsx' }];
   const id = createdId(head.workspaceId, head.revision, changes[0].clientRef);

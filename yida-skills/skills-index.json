@@ -7,11 +7,11 @@
       "name": "yida-code-workspace",
       "path": "skills/yida-code-workspace/SKILL.md",
       "display_name": "全码工作台与代码工作区",
-      "description": "创建或开发全码工作台，以及维护普通应用的多文件代码工作区。支持初始化、批量保存、构建、测试和指定版本发布。",
+      "description": "开发全码应用或维护普通应用的多文件代码工作区。支持初始化、源码准备、公共组件目录、批量保存、构建与送测。",
       "category": "yida-skills/page",
       "tags": ["多文件", "代码目录", "全码应用", "全码工作台", "工作区"],
       "aliases": ["code-workspace"],
-      "positive_signals": ["全码工作台", "创建 WORKSPACE 应用", "yida-code-workspace", "多文件代码工作区", "批量保存代码目录"],
+      "positive_signals": ["全码工作台", "创建 CODE_APP 应用", "yida-code-workspace", "多文件代码工作区", "批量保存代码目录", "准备已有应用源码", "公共组件目录"],
       "negative_signals": ["单文件Canvas发布", "普通宜搭应用完整搭建"],
       "command_ids": ["code-workspace", "create-app"],
       "requires_login": true
