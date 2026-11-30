@@ -6,11 +6,13 @@
     "@radix-ui/react-separator",
     "@radix-ui/react-slot",
     "@radix-ui/react-tabs",
+    "@tanstack/react-table",
     "class-variance-authority",
     "clsx",
     "lucide-react",
     "react",
     "react-dom",
+    "react-error-boundary",
     "react-router-dom",
     "sonner",
     "tailwind-merge"
@@ -22,7 +24,8 @@
     "esbuild-wasm",
     "tailwindcss",
     "postcss",
-    "autoprefixer"
+    "autoprefixer",
+    "tailwindcss-animate"
   ],
   "roots": {
     "@radix-ui/react-dialog": "node_modules/@radix-ui/react-dialog",
@@ -30,11 +33,13 @@
     "@radix-ui/react-separator": "node_modules/@radix-ui/react-separator",
     "@radix-ui/react-slot": "node_modules/@radix-ui/react-slot",
     "@radix-ui/react-tabs": "node_modules/@radix-ui/react-tabs",
+    "@tanstack/react-table": "node_modules/@tanstack/react-table",
     "class-variance-authority": "node_modules/class-variance-authority",
     "clsx": "node_modules/clsx",
     "lucide-react": "node_modules/lucide-react",
     "react": "node_modules/react",
     "react-dom": "node_modules/react-dom",
+    "react-error-boundary": "node_modules/react-error-boundary",
     "react-router-dom": "node_modules/react-router-dom",
     "sonner": "node_modules/sonner",
     "tailwind-merge": "node_modules/tailwind-merge",
@@ -44,7 +49,8 @@
     "esbuild-wasm": "node_modules/esbuild-wasm",
     "tailwindcss": "node_modules/tailwindcss",
     "postcss": "node_modules/postcss",
-    "autoprefixer": "node_modules/autoprefixer"
+    "autoprefixer": "node_modules/autoprefixer",
+    "tailwindcss-animate": "node_modules/tailwindcss-animate"
   },
   "packages": {
     "node_modules/@alloc/quick-lru": {
@@ -52,6 +58,13 @@
       "version": "5.3.0",
       "integrity": "sha512-U4+70Pc5ZS9osnCBCE5Jha/ciHM+Yp+CNMNC/7HvYbNRk1Ldd+f7qO65W5qfhu/TCv+/ozljlXXe9Nj8419DMA==",
       "sha256": "378bdd6c01448659060390ffadf430528a0a0721f493a99652bc0f87d5bbcdae",
+      "dependencies": {}
+    },
+    "node_modules/@babel/runtime": {
+      "name": "@babel/runtime",
+      "version": "7.29.16",
+      "integrity": "sha512-LKBjGopxrQE0aFucNL69OyyyF143MOWUULEOftU3oCgyD35Sy84UUpVnt/sNvTb7ZmCyALSt7om+fojlW35zYQ==",
+      "sha256": "f250c9577456ff30fab51eb8d407376287ca025c3f59a72bdacd515f0cde4b1d",
       "dependencies": {}
     },
     "node_modules/@jridgewell/gen-mapping": {
@@ -392,6 +405,24 @@
       "version": "1.23.4",
       "integrity": "sha512-q7j5geK7xs3UJSdm9/iytUNclBnLmYx1EnSeCFXHPeutdqgIMeFeHtUZgS3EhlKxdBEAu8OwtJCwmLrEzpSs7Q==",
       "sha256": "09ae5bf7d72d109703f0561bda1d4d866c89667148a6d4d901512a93cbf87407",
+      "dependencies": {}
+    },
+    "node_modules/@tanstack/react-table": {
+      "name": "@tanstack/react-table",
+      "version": "8.21.3",
+      "integrity": "sha512-5nNMTSETP4ykGegmVkhjcS8tTLW6Vl4axfEGQN3v0zdHYbK4UfoqfPChclTrJ4EoK9QynqAu9oUf8VEmrpZ5Ww==",
+      "sha256": "ea6f1f584647f5c54fb79a9376a254859baad1da8e8587704ed52901167d9033",
+      "dependencies": {
+        "@tanstack/table-core": "node_modules/@tanstack/table-core",
+        "react": "node_modules/react",
+        "react-dom": "node_modules/react-dom"
+      }
+    },
+    "node_modules/@tanstack/table-core": {
+      "name": "@tanstack/table-core",
+      "version": "8.21.3",
+      "integrity": "sha512-ldZXEhOBb8Is7xLs01fR3YEc3DERiz5silj8tnGkFZytt1abEvl/GhUmCE0PMLaMPTa3Jk4HbKmRlHmu+gCftg==",
+      "sha256": "0553a3d4fc4a03a14cde47184f91585de0b87bef0a82c3acfe327634f9b0ffce",
       "dependencies": {}
     },
     "node_modules/@types/react": {
@@ -947,6 +978,16 @@
         "scheduler": "node_modules/scheduler"
       }
     },
+    "node_modules/react-error-boundary": {
+      "name": "react-error-boundary",
+      "version": "6.0.0",
+      "integrity": "sha512-gdlJjD7NWr0IfkPlaREN2d9uUZUlksrfOx7SX62VRerwXbMY6ftGCIZua1VG1aXFNOimhISsTq+Owp725b9SiA==",
+      "sha256": "1acdebc9084807fdca8fe5f4b06ba26d9fd3c3194ba170b86fb0c8aefc9769a8",
+      "dependencies": {
+        "@babel/runtime": "node_modules/@babel/runtime",
+        "react": "node_modules/react"
+      }
+    },
     "node_modules/react-remove-scroll": {
       "name": "react-remove-scroll",
       "version": "2.7.2",
@@ -1131,6 +1172,15 @@
         "sucrase": "node_modules/sucrase"
       }
     },
+    "node_modules/tailwindcss-animate": {
+      "name": "tailwindcss-animate",
+      "version": "1.0.7",
+      "integrity": "sha512-bl6mpH3T7I3UFxuvDEXLxy/VuFxBk5bbzplh7tXI68mwMokNYd1t9qPBHlnyTwfa4JGC4zP516I1hYYtQ/vspA==",
+      "sha256": "a6b2e1e99b5c2790a640f3f239b5c1779130d775ea20d6f7b89507f906c06474",
+      "dependencies": {
+        "tailwindcss": "node_modules/tailwindcss"
+      }
+    },
     "node_modules/thenify": {
       "name": "thenify",
       "version": "3.3.1",
@@ -1251,9 +1301,9 @@
     }
   },
   "compilerFiles": {
-    "code-app.js": "ac06106185ca906ceae67c5bce34ff3db38aed18c7d22d36e8df3ba82e4695b3",
+    "code-app.js": "37eadf8fdd2a156f173d39a694cee8c0d5c55ecb023fc1b4a0ac8721bde0d8ae",
     "code-app-dependencies.js": "476f99339d035865ec22698f4e06204828e26bba3f7f9a4832e04e485d84bb68",
     "code-app-typecheck.js": "ea9eb915ff51c87d94751c70f0dedd35bb3dbf43baafa8f6a550659e1bbf0bdb",
-    "code-app-css.js": "12bf0aa712e04b8e451b47eb037435f3a19c7bed06f49fd85f1c6954e0b19b01"
+    "code-app-css.js": "8f92bc56091465f0b7b783742b6d975c7581d11e6095b0b06ca58919d916c4e6"
   }
 }

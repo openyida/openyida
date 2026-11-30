@@ -55,6 +55,14 @@ test('typechecks all components, including currently unmounted files', async () 
   await expect(compileCodeApp(files, recipe, state)).rejects.toMatchObject({ code: 'CODE_APP_TYPECHECK_FAILED' });
 }, 15000);
 
+test('a selected UI icon uses the frozen ESM entry without bundling the whole icon catalog', async () => {
+  const { files, recipe } = project(`import { LoaderCircle } from 'lucide-react';
+    export default function Icon() { return <LoaderCircle />; }`);
+  const output = await compileCodeApp(files, recipe, state);
+  expect(output['files/main.js'].length).toBeLessThan(40000);
+  expect(output['files/main.js'].toString()).not.toContain('createRoot(');
+}, 15000);
+
 test('rejects a changed runtime version even when the author rehashes their lock', async () => {
   const { files } = project();
   const lock = JSON.parse(files['workspace.lock.json']);

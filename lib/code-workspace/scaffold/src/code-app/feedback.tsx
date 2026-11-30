@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Toaster, toast as sonner } from 'sonner';
-import * as Dialog from '@radix-ui/react-dialog';
+import { toast as sonner } from 'sonner';
+import { Toaster } from '@/components/ui/sonner';
+import { Button } from '@/components/ui/button';
+import * as Dialog from '@/components/ui/dialog';
 import type { DialogOptions, Feedback, ToastOptions } from './types';
 import type { Lifetime } from './lifecycle';
 import './feedback.css';
@@ -112,10 +114,9 @@ function FeedbackDialog({ entry, controller, container, english }: {
       setError(failure instanceof Error ? failure.message : String(failure));
     } finally { pending.current = false; setBusy(false); }
   }
-  return <Dialog.Root open onOpenChange={open => { if (!open) void act(false); }}>
-    <Dialog.Portal container={container}>
-      <Dialog.Overlay className="ca-dialog-overlay" />
-      <Dialog.Content className="ca-dialog" aria-busy={busy}
+  return <Dialog.Dialog open onOpenChange={open => { if (!open) void act(false); }}>
+    <Dialog.DialogContent container={container} showCloseButton={false}
+        overlayClassName="ca-dialog-overlay" className="ca-dialog" aria-busy={busy}
         onEscapeKeyDown={event => { event.preventDefault(); if (options.closeOnEsc !== false) void act(false); }}
         onPointerDownOutside={event => { event.preventDefault(); if (options.closeOnMaskClick) void act(false); }}
         onCloseAutoFocus={event => {
@@ -123,20 +124,19 @@ function FeedbackDialog({ entry, controller, container, english }: {
           const opener = entry.opener as HTMLElement | undefined;
           if (!controller.snapshot().length && opener?.isConnected && typeof opener.focus === 'function') opener.focus();
         }}>
-        <Dialog.Title className="ca-dialog-title">{options.title || (english ? 'Message' : '提示')}</Dialog.Title>
-        <Dialog.Description asChild><div className="ca-dialog-content">{options.content}</div></Dialog.Description>
+        <Dialog.DialogTitle className="ca-dialog-title">{options.title || (english ? 'Message' : '提示')}</Dialog.DialogTitle>
+        <Dialog.DialogDescription asChild><div className="ca-dialog-content">{options.content}</div></Dialog.DialogDescription>
         {options.closeable !== false && <button type="button" className="ca-dialog-close"
           aria-label={english ? 'Close' : '关闭'} disabled={busy} onClick={() => { void act(false); }}>×</button>}
         {error && <p role="alert" className="ca-feedback-error">{error}</p>}
         <div className="ca-dialog-footer">{options.footer !== undefined ? options.footer : <>
-          {confirm && <button type="button" disabled={busy || options.cancelProps?.disabled}
-            onClick={() => { void act(false); }}>{options.cancelProps?.children || (english ? 'Cancel' : '取消')}</button>}
-          <button type="button" className="ca-dialog-primary" disabled={busy || options.okProps?.disabled}
-            onClick={() => { void act(true); }}>{options.okProps?.children || (english ? 'OK' : '确定')}</button>
+          {confirm && <Button variant="outline" disabled={busy || options.cancelProps?.disabled}
+            onClick={() => { void act(false); }}>{options.cancelProps?.children || (english ? 'Cancel' : '取消')}</Button>}
+          <Button disabled={busy || options.okProps?.disabled}
+            onClick={() => { void act(true); }}>{options.okProps?.children || (english ? 'OK' : '确定')}</Button>
         </>}</div>
-      </Dialog.Content>
-    </Dialog.Portal>
-  </Dialog.Root>;
+      </Dialog.DialogContent>
+  </Dialog.Dialog>;
 }
 
 export function FeedbackLayer({ controller, container, locale }: {

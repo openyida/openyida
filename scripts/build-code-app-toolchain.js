@@ -8,8 +8,8 @@ const { sha256 } = require('../lib/code-workspace/files');
 
 const imports = ['react', 'react-dom', 'react-router-dom', 'clsx', 'tailwind-merge', 'class-variance-authority',
   '@radix-ui/react-dialog', '@radix-ui/react-slot', '@radix-ui/react-label', '@radix-ui/react-tabs',
-  '@radix-ui/react-separator', 'lucide-react', 'sonner'].sort();
-const tools = ['typescript', '@types/react', '@types/react-dom', 'esbuild-wasm', 'tailwindcss', 'postcss', 'autoprefixer'];
+  '@radix-ui/react-separator', 'lucide-react', 'sonner', '@tanstack/react-table', 'react-error-boundary'].sort();
+const tools = ['typescript', '@types/react', '@types/react-dom', 'esbuild-wasm', 'tailwindcss', 'postcss', 'autoprefixer', 'tailwindcss-animate'];
 const npmLock = JSON.parse(fs.readFileSync(path.join(ROOT, 'package-lock.json'), 'utf8'));
 const packages = {};
 function visit(name, from) {

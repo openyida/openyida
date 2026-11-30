@@ -35,3 +35,5 @@ function Orders() {
 接入数据前通过 CLI/技能查询真实资源、字段和连接器动作，查看源接口参数与响应；这些管理工具不在普通访问者页面内执行。页面请求必须在 effect 或事件中触发，并分别展示加载、空、无权限、缺能力和失败。不把演示数据自动当成真实结果。
 
 使用 `openyida code-workspace sync-test APP_ID 当前目录 --json` 保存、编译和送测，成功后按 testUrl 做浏览器验收。正式发布仍需管理页确认。不要改宿主类型、project.json、workspace.lock.json 或受控依赖版本；工程不必 npm install。组件、能力及 CSS 源码随快照构建，不执行项目自定义构建配置，不创建新的 ReactDOM root。
+
+页面组件、主题、密度、容器布局和受控表格请按需阅读 [SCAFFOLD.md](./SCAFFOLD.md)。保持最小启动页，按业务需求组合组件。

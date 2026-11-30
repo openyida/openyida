@@ -112,7 +112,8 @@ const path = require('path');
 // WORKSPACE compiler and starter measure about 2,889,000 compressed bytes on Node 20.
 // CodeApp bundles the pinned build dependencies so installs cannot float the transitive graph.
 // Node 23: 19,939,796 packed / 113,079,929 unpacked bytes, 8,024 files.
-const MAX_TARBALL_BYTES = 19504 * 1024;
+// T4 selected UI/table/error-boundary/animation packages: ~20.84 MB gzip, ~117.61 MB unpacked / 8505 files.
+const MAX_TARBALL_BYTES = 20544 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -288,7 +289,7 @@ const MAX_TARBALL_BYTES = 19504 * 1024;
 // WORKSPACE connector/MCP guidance adds one reference: 10,540,459 bytes / 836 files.
 // Keep the compressed and single-file caps; round unpacked content to the next 16 KiB.
 // T3 adds twelve editable capability source files alongside the generated template.
-const MAX_UNPACKED_BYTES = 110496 * 1024;
+const MAX_UNPACKED_BYTES = 115968 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -343,7 +344,7 @@ const MAX_UNPACKED_BYTES = 110496 * 1024;
 // 830 shipped files; keep compressed, unpacked and per-file byte budgets unchanged.
 // WORKSPACE adds the compiler, template reader and a pinned starter JSON.
 // Clean npm ci packaging also retains eight dependency release-note files.
-const MAX_ENTRY_COUNT = 8036;
+const MAX_ENTRY_COUNT = 8540;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 const MAX_CODE_APP_DEPENDENCY_FILE_BYTES = 12 * 1024 * 1024;
 

@@ -13,17 +13,20 @@ function loadModules() {
   for (const type of ['loading', 'error', 'warning', 'success']) {toast[type] = jest.fn(() => ++sequence);}
   const cache = new Map();
   function load(name) {
+    name = path.isAbsolute(name) ? name : path.join(source, name);
+    const filename = ['.ts', '.tsx', '/index.ts', '/index.tsx'].map(extension => name + extension).find(candidate => fs.existsSync(candidate));
+    if (!filename) {throw new Error('Missing source: ' + name);}
     if (cache.has(name)) {return cache.get(name).exports;}
     const module = { exports: {} };
     cache.set(name, module);
-    const filename = path.join(source, name + (name === 'feedback' ? '.tsx' : '.ts'));
     const contents = ts.transpileModule(fs.readFileSync(filename, 'utf8'), { compilerOptions: {
       module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2020,
     } }).outputText;
     vm.runInNewContext(contents, { module, exports: module.exports, DOMException, console,
       require(request) {
         if (request.endsWith('.css')) {return {};}
-        if (request.startsWith('./')) {return load(request.slice(2));}
+        if (request.startsWith('./') || request.startsWith('../')) {return load(path.resolve(path.dirname(filename), request));}
+        if (request.startsWith('@/')) {return load(path.join(source, '..', request.slice(2)));}
         if (request === 'sonner') {return { toast };}
         return require(request);
       },

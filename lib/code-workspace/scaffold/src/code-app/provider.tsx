@@ -3,12 +3,13 @@ import type { CodeApp, CodeAppHostRuntime } from './types';
 import { createCodeApp } from './utils';
 import { createLifetime } from './lifecycle';
 import { createFeedback, FeedbackLayer } from './feedback';
+import { UiProvider, type UiProviderProps } from '@/components/providers/ui-provider';
 
 const Context = createContext<CodeApp | null>(null);
 
-export function CodeAppProvider({ runtime, children, className = '' }: {
+export function CodeAppProvider({ runtime, children, className = '', theme, density, tokens }: {
   runtime: CodeAppHostRuntime; children: ReactNode; className?: string;
-}) {
+} & Pick<UiProviderProps, 'theme' | 'density' | 'tokens'>) {
   const id = useId();
   const root = useRef<HTMLDivElement | null>(null);
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
@@ -23,10 +24,10 @@ export function CodeAppProvider({ runtime, children, className = '' }: {
     return () => { instance.lifetime.deactivate(); instance.feedback.dispose(); };
   }, [instance]);
   return <Context.Provider key={instance.feedback.id} value={instance.codeApp}>
-    <div className={'code-app-root ' + className} ref={bindRoot}>
+    <UiProvider className={className} ref={bindRoot} theme={theme} density={density} tokens={tokens} locale={instance.codeApp.context.locale}>
       {children}
       <FeedbackLayer controller={instance.feedback} container={container} locale={instance.codeApp.context.locale} />
-    </div>
+    </UiProvider>
   </Context.Provider>;
 }
 

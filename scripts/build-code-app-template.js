@@ -23,6 +23,10 @@ project.lockfileHash = sha256(template.files['workspace.lock.json']);
 template.files['project.json'] = JSON.stringify(project, null, 2) + '\n';
 const packageJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 const projectPackage = JSON.parse(template.files['package.json']);
+const toolchain = JSON.parse(fs.readFileSync(path.join(directory, 'code-app-dependencies.json'), 'utf8'));
+for (const name of toolchain.imports) {
+  projectPackage.dependencies[name] = packageJson.dependencies[name];
+}
 for (const section of ['dependencies', 'devDependencies']) {
   for (const name of Object.keys(projectPackage[section] || {})) {
     projectPackage[section][name] = packageJson.dependencies[name];
