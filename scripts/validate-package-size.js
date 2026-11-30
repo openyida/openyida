@@ -124,6 +124,7 @@ const path = require('path');
 // Display integration and multi-file card samples: Node 20.18.1 measures
 // 3,022,116 packed bytes; retain the next 16 KiB boundary.
 // Offline workspace tools and authoring protocol: Node 20 measures about 3,034,438 packed bytes.
+// Workspace plus Divider integration measured 3,044,752 bytes on Node 20.18.1.
 const MAX_TARBALL_BYTES = 2976 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
@@ -311,7 +312,9 @@ const MAX_TARBALL_BYTES = 2976 * 1024;
 // Main integration measures 10,678,375 unpacked bytes; next 16 KiB boundary.
 // Combined workspace/display content measures 10,792,269 unpacked bytes.
 // Workspace tools add about 44 KiB of runtime/skill content; next 16 KiB boundary.
-const MAX_UNPACKED_BYTES = 10592 * 1024;
+// Workspace plus Divider integration measured 10,867,126 bytes on Node 20.18.1.
+const MAX_UNPACKED_BYTES = 10624 * 1024;
+// Divider migration adds three runtime modules and one Skill; retain 16 KiB steps.
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -376,7 +379,8 @@ const MAX_UNPACKED_BYTES = 10592 * 1024;
 // Main adds nine packaged files to the existing 837-file feature package.
 // Display integration adds 12 files; workspace card samples and guidance add four.
 // Guard, four tools/protocol modules, two contracts and one guide add eight shipped files.
-const MAX_ENTRY_COUNT = 870;
+const MAX_ENTRY_COUNT = 874;
+// Divider migration adds exactly four shipped files.
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
@@ -497,6 +501,10 @@ const REQUIRED_PACKAGE_FILES = [
   'lib/app/upgrade-app-theme.js',
   'lib/app/agent-app-type.js',
   'lib/app/prepare-app-theme-upgrade.js',
+  'lib/app/form-layout-upgrade.js',
+  'lib/app/form-layout-migration.js',
+  'lib/app/services/form-dividers.js',
+  'yida-skills/skills/yida-form-layout-upgrade/SKILL.md',
   'yida-skills/skills/yida-upgrade-app-theme/SKILL.md',
   'yida-skills/skills/yida-upgrade-app-theme/references/page-migration.md',
   'bin/yida.js',

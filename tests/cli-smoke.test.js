@@ -646,6 +646,7 @@ describe('CLI offline smoke', () => {
       'formula.evaluate',
     ]));
     expect(parsed.summary.ask_command_ids).toEqual([
+      'form-layout-upgrade',
       'app-theme.restore',
       'upgrade-app-theme',
       'app-offline',
@@ -834,7 +835,7 @@ describe('CLI offline smoke', () => {
           source: 'option',
           builder_options: ['--layout'],
           default: 'single',
-          values: ['single', 'double', 'card', 'section'],
+          values: ['single', 'double'],
         }),
         expect.objectContaining({
           name: 'theme',
@@ -1752,6 +1753,7 @@ describe('CLI offline smoke', () => {
     ]));
     expect(parsed.commands.allow_command_ids).toContain('create-app');
     expect(parsed.commands.ask_command_ids).toEqual([
+      'form-layout-upgrade',
       'app-theme.restore',
       'upgrade-app-theme',
       'app-offline',

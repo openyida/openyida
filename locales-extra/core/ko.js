@@ -13,6 +13,7 @@ module.exports = {
     prepare_failed: "앱 코드를 준비하지 못했습니다. 로컬 파일은 보존되었습니다. 작업 상태와 접근 권한을 확인하세요.",
     local_receipt_changed: "로컬 작업 공간 상태가 변경되었습니다. 파일은 보존되었습니다. 확인 후 다시 시도하세요.",
   },
+  form_layout_upgrade: {'description':'기존 양식의 구분선 및 필드 권한 이전 준비 또는 실행','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'양식 이전이 완료되지 않았습니다({0}). 계획과 현재 설정을 확인하세요.'},
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
   connector_account: require('../../lib/core/locales/en').connector_account,
   data_upgrade: require('../../lib/core/locales/en').data_upgrade,
