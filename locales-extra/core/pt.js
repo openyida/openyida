@@ -300,7 +300,7 @@ module.exports = {
     cmd_formula_evaluate: 'Static-check Yida formula syntax and field refs',
     cmd_update: 'Verificar e atualizar para a versão mais recente',
     cmd_export_conversation: 'Exportar registros de conversa IA',
-    cmd_feedback: 'Preparar relatos locais, formulários de feedback e lembretes',
+    cmd_feedback: 'Enviar feedback, preparar relatórios locais e gerenciar lembretes',
     cmd_batch: 'Executar comandos OpenYida em lote',
     cmd_ai: 'Call Yida AI text and image recognition APIs',
     cmd_asset: 'Detectar capacidade de materiais / verificar URLs de imagens / resolver assets',
@@ -2391,6 +2391,31 @@ Object.assign(module.exports.formula_v2, {"parallel_formula": "Use conditions/ru
 
 Object.assign(module.exports.formula_v2, {"conversion_empty":"A conversão para o campo de destino produziu um valor vazio. Para datas, use TIMESTAMP(fórmula de data) e confira o valor original e o tipo.","result_missing":"A solicitação terminou sem valor para o campo de destino. Datas geralmente precisam de TIMESTAMP(fórmula de data).","conversion_partial":"O valor foi convertido parcialmente ou não é finito. Retorne um número completo ou milissegundos.","target_branches":"Alguns tipos de resultado {0} não correspondem a {1}. Teste cada ramo.","date_timestamp":"Um objeto de data difere do valor salvo. Use normalmente TIMESTAMP(fórmula de data) para milissegundos.","numeric_result_text":"O resultado pode ser texto. Teste cada ramo com --field para detectar conversões vazias ou parciais."});
 
+module.exports.feedback_intake = {
+  confirmation_required: 'Revise o conteúdo e use --confirm. Para incluir arquivos ou dados do ambiente, use --preview primeiro.',
+  setup_retired: 'A configuração de formulários públicos foi desativada. Execute openyida feedback url para consultar o canal atual.',
+  endpoint_invalid: 'O feedback requer um ambiente HTTPS válido do YiDA.',
+  submitted: 'Feedback enviado. Referência {0}.',
+  pending: 'Feedback is pending. Keep request ID {0} and check its receipt before submitting again.',
+  outcome_unknown: 'The submission result is unknown. Keep request ID {0} and the original content, then check its receipt before submitting again.',
+  invalid_request: 'Tipo e descrição são obrigatórios. Use ISO 8601 com fuso horário para a data e UUID para o diagnóstico.',
+  unauthenticated: 'Execute openyida login com a conta e a organização originais e use o mesmo ID da solicitação.',
+  feedback_blocked: 'Esta conta não pode enviar feedback.',
+  feedback_not_enabled: 'O feedback ainda não está disponível para esta organização.',
+  idempotency_conflict: 'Este ID foi usado para outro conteúdo. Confira o conteúdo original ou use um novo ID.',
+  request_too_large: 'Feedback text can be up to 16 KiB and the complete JSON request up to 6 MiB.',
+  rate_limited: 'O envio de feedback é muito frequente. Tente mais tarde com o ID {0} e o mesmo conteúdo.',
+  feedback_unavailable: 'O serviço de feedback está temporariamente indisponível. Tente mais tarde com o ID {0} e o mesmo conteúdo.',
+  review_required: 'Revise com --preview e use --confirm --review-digest <código>. Faça uma nova revisão se o conteúdo mudar.',
+  attachment_limit: 'Select up to three screenshots and one log. Each screenshot can be up to 2 MiB, the log up to 512 KiB, and all evidence up to 4 MiB. Gzip logs must also decompress to at most 512 KiB.',
+  attachment_file: 'Escolha um arquivo comum que possa ser lido.',
+  attachment_sensitive: 'Foram encontrados indícios de credenciais. Remova-as ou use uma cópia com esses dados ocultados.',
+  attachment_image: 'Escolha uma captura PNG ou JPEG.',
+  attachment_log: 'Escolha um trecho relevante de registro de texto UTF-8 não vazio.',
+  invalid_attachment: 'O servidor rejeitou um anexo. Verifique o tipo e o conteúdo.',
+  feedback_attachments_unavailable: 'Anexos indisponíveis neste ambiente. Tente mais tarde com a mesma solicitação e conteúdo.',
+};
+
 module.exports.feedback_report = {
   body: {
     summary: 'Seu objetivo',
@@ -2541,4 +2566,10 @@ module.exports.data_verify = {
   "preflight_failed": "Falha na validação prévia dos dados ({0} problemas).",
   "readback_failed": "Gravação aceita, mas a leitura não foi verificada. Confira o registro existente; não repita a gravação.",
   "mismatch": "Gravação aceita, mas os campos lidos diferem dos dados enviados."
+};
+
+module.exports.data_clear = {
+  preflight_failed: "Não é possível limpar as datas com segurança. Verifique a validação, a versão original e o registro. Limpe as datas principais separadamente de outras alterações e atualizações de versão.",
+  write_unverified: "O resultado da limpeza das datas não foi confirmado. Leia o registro existente antes de tentar outra gravação.",
+  readback_mismatch: "Não foi possível verificar a limpeza, ou outro campo legível ou a versão do formulário mudou. Confira o registro existente; não repita a gravação.",
 };

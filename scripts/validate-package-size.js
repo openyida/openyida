@@ -364,6 +364,10 @@ const REQUIRED_PACKAGE_FILES = [
   'lib/code-workspace/code-app.js',
   'lib/code-workspace/code-app-template.js',
   'lib/code-workspace/templates/yida-code-app-v1.json',
+  'yida-skills/skills/yida-digital-employee-approval/SKILL.md',
+  ...['access', 'data-and-privacy', 'operations', 'workbench']
+    .map(name => `yida-skills/skills/yida-digital-employee-approval/references/${name}.md`),
+  'lib/core/form-date-clear.js',
   'yida-skills/skills/report-to-native-datav/SKILL.md',
   'lib/app/datav.js',
   'lib/app/datav-designer.js',
@@ -424,6 +428,7 @@ const REQUIRED_PACKAGE_FILES = [
   'yida-skills/skills/yida-cool-card/references/configuration.md',
   'yida-skills/skills/yida-cool-card/references/design.md',
   'lib/feedback/report.js',
+  'lib/feedback/command-log.js',
   'yida-skills/skills/yida-feedback/references/user-interaction.md',
   'yida-skills/skills/yida-feedback/SKILL.md',
   'yida-skills/skills/yida-feedback/references/report-input.md',
