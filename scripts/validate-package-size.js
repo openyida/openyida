@@ -292,7 +292,8 @@ const MAX_TARBALL_BYTES = 2928 * 1024;
 // Digital employee guidance measures 10,521,531 unpacked bytes (+23,438 vs main).
 // Round to the next 16 KiB boundary; the per-file cap remains unchanged.
 // Main integration measures 10,678,375 unpacked bytes; next 16 KiB boundary.
-const MAX_UNPACKED_BYTES = 10432 * 1024;
+// Divider migration adds three runtime modules and one Skill; retain 16 KiB steps.
+const MAX_UNPACKED_BYTES = 10464 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -350,7 +351,8 @@ const MAX_UNPACKED_BYTES = 10432 * 1024;
 // The single-record date-clear helper adds exactly one packaged file.
 // Digital employee approval adds its entry and four focused references.
 // Main adds nine packaged files to the existing 837-file feature package.
-const MAX_ENTRY_COUNT = 846;
+// Divider migration adds exactly four shipped files.
+const MAX_ENTRY_COUNT = 850;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
@@ -466,6 +468,10 @@ const REQUIRED_PACKAGE_FILES = [
   'lib/app/upgrade-app-theme.js',
   'lib/app/agent-app-type.js',
   'lib/app/prepare-app-theme-upgrade.js',
+  'lib/app/form-layout-upgrade.js',
+  'lib/app/form-layout-migration.js',
+  'lib/app/services/form-dividers.js',
+  'yida-skills/skills/yida-form-layout-upgrade/SKILL.md',
   'yida-skills/skills/yida-upgrade-app-theme/SKILL.md',
   'yida-skills/skills/yida-upgrade-app-theme/references/page-migration.md',
   'bin/yida.js',

@@ -16,9 +16,9 @@ test.each([['legacy create', legacy]])('%s generates three groups from visible D
     { type: 'Divider', title: '其他' }, { type: 'TextareaField', label: '备注' },
   ];
   const form = findForm(api.buildFormSchema('分组测试', fields, 'FORM_TEST', 'corp', 'APP_TEST', 'section'));
-  expect(form.children.map(group => group.props.title.zh_CN)).toEqual(['基本信息', '跟进', '其他']);
-  expect(form.children.map(group => group.children.map(child => child.componentName)))
-    .toEqual([['Divider', 'TextField'], ['Divider', 'TextField'], ['Divider', 'TextareaField']]);
+  expect(form.children.map(node => node.componentName)).toEqual(['Divider', 'TextField', 'Divider', 'TextField', 'Divider', 'TextareaField']);
+  expect(form.children.filter(node => node.componentName === 'Divider').map(node => node.props.title.zh_CN))
+    .toEqual(['基本信息', '跟进', '其他']);
 });
 
 test('explicit groups, hidden dividers and table contents retain their existing boundaries', () => {
