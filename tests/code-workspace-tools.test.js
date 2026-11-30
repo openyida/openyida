@@ -6,7 +6,7 @@ const path = require('path');
 const http = require('http');
 const vm = require('vm');
 const { initWorkspace, previewWorkspace } = require('../lib/code-workspace/local');
-const { buildWorkspace, runtimeModules } = require('../lib/code-workspace/build');
+const { buildWorkspace, runtimeModules, runtimeOutputPath } = require('../lib/code-workspace/build');
 const { collectFiles, describe, writeState, sha256 } = require('../lib/code-workspace/files');
 const { inspectWorkspace, verifyWorkspace } = require('../lib/code-workspace/inspect');
 const { diagnoseWorkspace } = require('../lib/code-workspace/authoring');
@@ -82,6 +82,8 @@ test('unknown imports, missing files and frozen compiler mismatch fail without r
   const recipe = JSON.parse(fs.readFileSync(file)); recipe.toolchainRef = 'unknown'; fs.writeFileSync(file, JSON.stringify(recipe));
   await expect(buildWorkspace(options)).rejects.toThrow('compiler/ABI');
   expect(runtimeModules(['echarts-wordcloud'])).toEqual(['echarts', 'echarts-wordcloud']);
+  expect(runtimeOutputPath('C:\\application\\entries\\home.js', 'C:\\application', path.win32)).toBe('entries/home.js');
+  expect(() => runtimeOutputPath('C:\\other\\escape.js', 'C:\\application', path.win32)).toThrow('Invalid runtime output');
 });
 test('loopback preview exposes only compiled resources and validates HTTP host', async () => {
   const { server, result } = await previewWorkspace(options);
