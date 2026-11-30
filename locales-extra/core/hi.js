@@ -5,6 +5,7 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  form_layout_upgrade: {'description':'मौजूदा फ़ॉर्म के विभाजक और फ़ील्ड अनुमतियों का माइग्रेशन तैयार या लागू करें','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'फ़ॉर्म माइग्रेशन अधूरा है ({0})। योजना और वर्तमान कॉन्फ़िगरेशन जाँचें।'},
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
   connector_account: require('../../lib/core/locales/en').connector_account,
   data_upgrade: require('../../lib/core/locales/en').data_upgrade,

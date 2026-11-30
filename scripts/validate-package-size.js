@@ -117,7 +117,9 @@ const path = require('path');
 // Digital employee approval adds five public skill documents: Node 20.18.1
 // measures 2,890,220 packed bytes, about 10 KiB above main. Advance one 16 KiB step.
 // Main integration on Node 22.22.3: 2,931,121 packed bytes; next 16 KiB boundary.
-const MAX_TARBALL_BYTES = 2864 * 1024;
+// Divider migration adds three runtime modules and one Skill. Node 22 measures
+// 2,938,095 compressed / 10,579,236 unpacked bytes across 840 files.
+const MAX_TARBALL_BYTES = 2880 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -293,7 +295,7 @@ const MAX_TARBALL_BYTES = 2864 * 1024;
 // Digital employee guidance measures 10,521,531 unpacked bytes (+23,438 vs main).
 // Round to the next 16 KiB boundary; the per-file cap remains unchanged.
 // Main integration measures 10,552,252 unpacked bytes; next 16 KiB boundary.
-const MAX_UNPACKED_BYTES = 10320 * 1024;
+const MAX_UNPACKED_BYTES = 10336 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -351,7 +353,7 @@ const MAX_UNPACKED_BYTES = 10320 * 1024;
 // The single-record date-clear helper adds exactly one packaged file.
 // Digital employee approval adds its entry and four focused references.
 // Main adds nine packaged files to the existing 827-file feature package.
-const MAX_ENTRY_COUNT = 836;
+const MAX_ENTRY_COUNT = 840;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
@@ -455,6 +457,10 @@ const REQUIRED_PACKAGE_FILES = [
   'lib/app/upgrade-app-theme.js',
   'lib/app/agent-app-type.js',
   'lib/app/prepare-app-theme-upgrade.js',
+  'lib/app/form-layout-upgrade.js',
+  'lib/app/form-layout-migration.js',
+  'lib/app/services/form-dividers.js',
+  'yida-skills/skills/yida-form-layout-upgrade/SKILL.md',
   'yida-skills/skills/yida-upgrade-app-theme/SKILL.md',
   'yida-skills/skills/yida-upgrade-app-theme/references/page-migration.md',
   'bin/yida.js',

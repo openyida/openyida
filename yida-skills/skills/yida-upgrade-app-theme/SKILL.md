@@ -35,6 +35,7 @@ openyida upgrade-app-theme <appType> --explicit-request --prepare --output-dir <
 - 拟采用的主色和风格，以及它与原页面的关系。
 - 将升级主题、迁移旧自定义页面、统一样式并重新发布。
 - 保留业务逻辑和主要布局。
+- 备份清单含 `groups` 时，先通过 `use_skill` 加载 `yida-form-layout-upgrade` 并准备方案，在本次确认中一起说明分组替换、子字段显隐和权限变化。同一份方案已明确确认时复用该回复。
 
 提供“确认升级”和“取消”，收到明确确认后继续。无回复、拒绝或工具不可用时停止写入，“直接做”不能替代确认。范围变更时只确认新增部分。
 
@@ -45,6 +46,8 @@ openyida upgrade-app-theme <appType> --explicit-request --prepare --output-dir <
 - JSX 页面转为 CodeCanvas。
 - 已有 CodeCanvas 页面更新主题样式。
 - 表单和详情页移除旧主题注入，保留业务代码。
+
+- 表单含历史分组时，通过 `use_skill` 加载 `yida-form-layout-upgrade`，准备分割线替换及子字段权限方案，取得用户对具体方案的确认后迁移。未确认或存在动态引用、流程权限等阻塞时保留分组，并将该项记为未完成。
 
 保留原应用和页面 ID。任一必要页面无法保留业务或结构时，停止升级并说明原因。
 
