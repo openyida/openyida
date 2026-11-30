@@ -1,5 +1,13 @@
 # Changelog
 
+## [2026.11.27-beta.4] - 2026-11-30
+
+- 全码应用创建、入口与送测适配 CodeApp，使用 React 19 单实例运行时。
+- 内置 TypeScript、现代 JSX 和固定 CSS 编译，校验受控依赖与构建产物。
+- 修复当前测试构建读取路径，保留普通宜搭应用与 Canvas 的原有搭建流程。
+- 本测试包默认连接 davidtest.aliwork.com；只包含已验收的 T2 链路，不包含后续能力封装。
+
+
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
