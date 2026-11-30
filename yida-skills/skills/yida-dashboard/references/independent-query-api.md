@@ -4,6 +4,8 @@
 
 ## 先核对环境
 
+本期不生成原始记录明细入口：不配置 `detailSource`，不调用 `analysis.details`、`analysis.api.queryDetails` 或 `getAnalysisCardDetails.json`。这些符号或路径出现在宿主、旧源码、能力响应中，不代表目标环境已开放。分组下钻仍通过聚合查询执行；CSV 仍只导出聚合结果。更新既有卡片时先保留原源码并核对差异，不自动删除用户自定义逻辑。
+
 调用 `await analysis.api.capabilities()`，核对 supportedVersions、filterOperators、nativeQuery 和 export 限制。宿主缺少该方法或服务端未开放版本时，说明部署缺口并停止使用对应能力；不要吞掉接口错误展示模拟数据。包、服务端、消费端需要分别部署，源码存在不代表目标环境可用。
 
 | 需求 | API | 返回与边界 |

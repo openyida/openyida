@@ -211,7 +211,7 @@ grid: { left: 56, right: 24, top: 36, bottom: 88 }
 
 先按[多卡页面排布](structure-and-layout.md#多卡页面排布)安排指标、趋势、结构、异常和聚合数据表，再分配原生与可编程组件。报表宿主已有整卡外框，内层只设计内容。零值保留类别和数值标签，缺失数据独立呈现。
 
-基础内容：`openyida sample openyida-page-template analysis-card-content`。富交互内容：`openyida sample openyida-page-template analysis-card-explorer`。内容可放入报表 `renderCard.source`；Canvas 使用 `YidaAnalysisCard` 的 `renderContent`，独立组件保存 source/runtimeCode，均保留完整源码自由。
+通过 CLI 创建和配置卡片，不以设计器手动拖入为入口。独立卡片基础内容用 `openyida sample openyida-page-template analysis-card-content`，富交互用 `analysis-card-explorer`；Canvas 页面使用 `canvas-analysis-card` 并按页面技能发布。原生报表配置用 `analysis-card-config`，仅需内容源码时分别使用 `analysis-card-report-content`、`analysis-card-report-explorer`，写入 `renderCard.source`。原生专用模板只消费宿主已配置的数据链接，保留无下钻维度时的原生跳转；独立模板即使收到 details 回调也不生成原始明细入口。不要将原生专用源码用于独立查询。均保留源码自由，已有资源先备份和回读，不自动覆盖用户代码。
 
 交付至少检查正常、加载、空、错误、负值、零值、长名称；操作用真实事件验证。外部浏览器宽屏检查完整内容，再检查窄屏。发布读回、浏览器渲染、交互成功是三项独立证据。示例数据必须显著标注，不能展示为实际经营数据。
 

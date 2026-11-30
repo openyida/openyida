@@ -15,6 +15,9 @@ import {
   YAxis,
 } from 'recharts';
 
+// The CLI enables this only in the native-report sample; standalone queries keep it off.
+const NATIVE_REPORT_LINKS = false;
+
 // Editable content, shared by report renderCard.source and YidaAnalysisCard renderContent.
 // Set temporal only after binding a chronological date dimension. Export scope is explicit.
 // Common icons based on Lucide (ISC). Drilldown follows the dashboard layer-arrow icon.
@@ -50,10 +53,10 @@ export default function YidaComp({
     refresh,
     select,
     canDrill = !!select,
-    details,
     back,
     drillPath = [],
   } = analysis;
+  const details = NATIVE_REPORT_LINKS && typeof analysis.details === 'function' ? analysis.details : undefined;
   const [tab, setTab] = useState('chart');
   const [selected, setSelected] = useState(null);
   const [range, setRange] = useState(null);

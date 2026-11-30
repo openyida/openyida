@@ -71,7 +71,8 @@ test('explorer links selection, tabs, brush scope and safe CSV to the same raw r
   const Component = new Function('window', 'document', runtimeCode + '; return YidaComp;')(win, doc);
   const raw = [{ label: '=SUM(A1)', value: 10 }, { label: 'B', value: -20 }];
   const select = jest.fn();
-  const analysis = { rows: raw, columns: [{ key: 'label' }, { key: 'value', numeric: true }], select };
+  const details = jest.fn();
+  const analysis = { rows: raw, columns: [{ key: 'label' }, { key: 'value', numeric: true }], select, details };
   const render = () => { cursor = 0; memoCursor = 0; return Component({ analysis, temporal: true }); };
   const button = (tree, label) => {
     const native = find(tree, 'button').find(node => node.children.includes(label));
@@ -91,6 +92,8 @@ test('explorer links selection, tabs, brush scope and safe CSV to the same raw r
   button(tree, '=SUM(A1)').props.onClick();
   tree = render();
   const drill = button(tree, '下钻：=SUM(A1)');
+  expect(find(tree, 'button').some(node => node.children.includes('查看明细'))).toBe(false);
+  expect(details).not.toHaveBeenCalled();
   expect(drill.props.disabled).toBe(false);
   expect(find(drill, 'svg')).toHaveLength(1);
   drill.props.onClick();
@@ -129,8 +132,9 @@ test('live Canvas template delegates queries and native card references to the i
   const canvasWindow = { React, antd: {}, Recharts: {}, __VcDeepYidaUtils__: { YidaAnalysisCard: host } };
   const Component = new Function('window', runtimeCode + '; return YidaComp;')(canvasWindow);
   const query = { version: 2, cubeCode: 'FORM_TEST' };
-  const element = Component({ nativeCardCode: 'CARD-test', query });
+  const element = Component({ nativeCardCode: 'CARD-test', query, detailSource: { formUuid: 'FORM-OLD' } });
   expect(element.type).toBe(host); expect(element.props.cardCode).toBe('CARD-test'); expect(element.props.query).toBe(query);
+  expect(element.props).not.toHaveProperty('detailSource');
   canvasWindow.__VcDeepYidaUtils__ = undefined;
   expect(Component({ query }).props.role).toBe('alert');
 });
@@ -200,7 +204,50 @@ test.each([
       if (priorStyle === undefined) { delete global.getComputedStyle; } else { global.getComputedStyle = priorStyle; }
       if (priorWindow === undefined) { delete global.window; } else { global.window = priorWindow; }
     }
-    expect(chart.renderCard.source).toBe(fs.readFileSync(path.join(__dirname, '../lib/samples/openyida-scaffold/analysis-card-content.canvas.jsx'), 'utf8'));
+    const nativeOutput = path.join(dir, 'native-content.jsx');
+    await require('../lib/core/sample').run(['openyida-page-template', 'analysis-card-report-content', '--output', nativeOutput]);
+    expect(chart.renderCard.source).toBe(fs.readFileSync(nativeOutput, 'utf8'));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test.each([
+  ['analysis-card-content', false], ['analysis-card-explorer', false],
+  ['analysis-card-report-content', true], ['analysis-card-report-explorer', true],
+])('CLI sample %s separates native links from standalone details without drill dimensions', async (name, native) => {
+  const os = require('os');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'analysis-host-links-'));
+  try {
+    const output = path.join(dir, 'content.jsx');
+    await require('../lib/core/sample').run(['openyida-page-template', name, '--output', output]);
+    const { runtimeCode } = compileCanvasLocal(fs.readFileSync(output, 'utf8'));
+    const row = { region: 'A', total: 0 };
+    let cursor = 0;
+    const react = { ...React, useMemo: fn => fn(), useEffect() {}, useRef: () => ({ current: null }),
+      useState: initial => [name.endsWith('content') ? row : cursor++ === 1 ? 0 : initial, () => {}] };
+    const Component = new Function('window', runtimeCode + '; return YidaComp;')({ React: react, echarts: {}, Recharts: {} });
+    const queryDetails = jest.fn(); const details = jest.fn();
+    const analysis = { rows: [row], columns: [{ key: 'region' }, { key: 'total', numeric: true }],
+      canDrill: false, select: jest.fn(), details, api: { queryDetails } };
+    const content = () => {
+      cursor = 0;
+      const card = Component({ analysis });
+      const chart = name.endsWith('content') && card.children.find(node => typeof node?.type === 'function');
+      return chart ? chart.type(chart.props) : card;
+    };
+    const buttons = find(content(), 'button');
+    const detail = buttons.find(node => node.props?.['aria-label'] === '查看明细' || node.children.includes('查看明细'));
+    expect(!!detail).toBe(native);
+    if (detail) {
+      expect(detail.props.disabled).not.toBe(true);
+      detail.props.onClick();
+      expect(details).toHaveBeenCalledWith(row);
+    } else {
+      expect(details).not.toHaveBeenCalled();
+    }
+    expect(queryDetails).not.toHaveBeenCalled();
+    expect(analysis.select).not.toHaveBeenCalled();
+    analysis.details = undefined;
+    expect(find(content(), 'button').some(node => node.props?.['aria-label'] === '查看明细' || node.children.includes('查看明细'))).toBe(false);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 

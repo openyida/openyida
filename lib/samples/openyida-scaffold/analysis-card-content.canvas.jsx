@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as echarts from 'echarts';
 
+// The CLI enables this only in the native-report sample; standalone queries keep it off.
+const NATIVE_REPORT_LINKS = false;
+
 function chartColors(tokens) {
   const palette = tokens.getPropertyValue('--pod-chart-colors').trim()
     || tokens.getPropertyValue('--color-group').trim();
@@ -24,7 +27,8 @@ function chartColors(tokens) {
 function AnalysisChart({ analysis }) {
   const element = useRef(null);
   const [selectedRow, setSelectedRow] = useState(null);
-  const { rows, columns, displayRows = rows, appearance, select, canDrill, details } = analysis;
+  const { rows, columns, displayRows = rows, appearance, select, canDrill } = analysis;
+  const details = NATIVE_REPORT_LINKS && typeof analysis.details === 'function' ? analysis.details : undefined;
   useEffect(() => {
     const chart = echarts.init(element.current);
     const dimension = columns.find(column => !column.numeric);
