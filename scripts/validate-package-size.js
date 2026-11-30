@@ -290,7 +290,9 @@ const MAX_TARBALL_BYTES = 2880 * 1024;
 // Digital employee guidance measures 10,521,531 unpacked bytes (+23,438 vs main).
 // Round to the next 16 KiB boundary; the per-file cap remains unchanged.
 // Main integration measures 10,650,373 unpacked bytes; next 16 KiB boundary.
-const MAX_UNPACKED_BYTES = 10416 * 1024;
+// Server chart palettes and their dedicated Skill measure 10,675,112 unpacked
+// bytes on Node 22; advance one 16 KiB step, keeping the gzip cap unchanged.
+const MAX_UNPACKED_BYTES = 10432 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -348,7 +350,8 @@ const MAX_UNPACKED_BYTES = 10416 * 1024;
 // The single-record date-clear helper adds exactly one packaged file.
 // Digital employee approval adds its entry and four focused references.
 // Main adds nine packaged files to the existing 835-file feature package.
-const MAX_ENTRY_COUNT = 844;
+// One CLI module and one chart-color Skill; no extra generated palette assets.
+const MAX_ENTRY_COUNT = 846;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
