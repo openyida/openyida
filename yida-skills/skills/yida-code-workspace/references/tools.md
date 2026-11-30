@@ -1,0 +1,56 @@
+# 应用代码工程工具
+
+命令中的 APP_ID 使用真实目标应用编码。本地操作不登录、不安装项目依赖、不保存或发布应用，不创建模拟业务数据。
+
+## 创建、构建与本地预览
+
+```bash
+openyida code-workspace init APP_ID ./workspace --json
+openyida code-workspace build APP_ID ./workspace --json
+openyida code-workspace preview APP_ID ./workspace --entry home --port 0 --json
+```
+
+init 创建新目录，声明固定 esbuild 0.25.12 / iife-v1 配方、lockfile、页面入口、作用域 CSS 和宿主类型，不覆盖已有目录。配方是否被实际环境接受仍需核对。已有应用继续 prepare/pull，不用 init 替换已有工程。
+
+build 校验本地文件、配方和锁摘要，按每个 entry 编译整个 import 图，共享配方先编译公共入口；只使用受支持宿主库，不打入另一份 React。构建默认进入 .openyida/build-构建编码，返回 buildDirectory。未保存源码也能本地编译，但 registerable=false，不产生可登记清单。
+
+源码通过 push 回读后再 build，本地文件与保存收据完全一致时返回 registerable=true，并生成 runtime.manifest.json 和 files/。register 使用真实返回目录，不猜目录名：
+
+```bash
+openyida code-workspace push APP_ID ./workspace --json
+openyida code-workspace build APP_ID ./workspace --json
+openyida code-workspace register APP_ID ./workspace --build-dir ./workspace/.openyida/实际返回目录 --json
+```
+
+preview 启动仅监听 127.0.0.1 的临时服务，返回真实 URL，只提供本次编译资源，Ctrl+C 停止。本地预览使用固定资源版本的新浏览器上下文，不与平台宿主混入第二份 React。原生卡片宿主、宜搭数据请求和权限需在真实应用代码 Tab 验证，本地预览不会模拟它们。测试保存、正式发布继续使用原有独立步骤。
+
+## 依赖契约
+
+支持 react、react-dom、antd、dayjs、recharts、echarts、echarts-wordcloud 及 React JSX runtime 别名。浏览器和 CLI 共用版本、窗口映射、前置依赖与 ABI；库保持 external，按实际 import 写入每个 entry 的 importedModules，公共模块依赖也进入消费页的清单和预览消息。未收录依赖明确报错，不使用自动 CDN 猜测。
+
+共享包和宿主需要一起更新：yc-utils → yida-ui/yida-next → yida-app/运行宿主。代码提交不等于包已发布或环境已部署。混用旧包时先解决缺少导出或能力问题，不删除业务 import 掩盖不兼容。
+
+## 只读状态与资源校验
+
+```bash
+openyida code-workspace doctor APP_ID ./workspace --form-uuid FORM-真实页面 --json
+openyida code-workspace status APP_ID --json
+openyida code-workspace verify APP_ID --form-uuid FORM-真实页面 --canvas-node-id 真实节点ID --json
+```
+
+doctor/status 聚合当前源码、正式组件目录/快照、测试版本构建、发布状态、应用资格及可选页面绑定；有本地目录时检查草稿差异和配方兼容。各项失败分别呈现，不吞掉权限或未部署信息。不会调用 enterTest、恢复构建或发布，不改变测试参与状态。
+
+verify 解析指定页面和节点的批准上下文，检查 ABI、身份、资源清单、大小和 SHA。resourcesVerified=true 只表示批准资源字节通过校验，runtimeVerified=false 表示尚未完成浏览器运行验收，不以下载成功代替渲染成功。
+
+目标宿主调用共享 workspaceRuntimeCapabilities(window) 获得的 JSON，可通过 doctor/status --host-report ./host.json 补充模块全局、React 版本和分析卡片能力。该文件是诊断观察，不是经过认证的运行证明。
+
+## 类型、token 与诊断
+
+```bash
+openyida code-workspace guide APP_ID --json
+openyida code-workspace lint APP_ID ./workspace --json
+```
+
+guide 返回宿主声明、V2 query 字段形态、样式 token 和运行依赖契约。init 已生成 workspace-host.d.ts；已有项目按需采用返回的 types。Monaco 使用同源声明提供卡片 API 类型，在工作区 CSS 模型提示 token 名称和分组。真实字段与查询权限仍从目标应用读取，类型不能代替 capabilities。
+
+lint 返回文件、行号和 warning：页面 CSS 全局 :root 覆盖、未知且无 fallback 的 token，以及将 CSS var 字符串直接传给 ECharts 的明确写法。不会改源码，动态样式仍需主题切换验证。app_theme.css 继续由应用主题流程维护，局部 CSS 保留用户 token 和兼容 fallback。

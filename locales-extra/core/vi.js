@@ -6,6 +6,8 @@
  */
 module.exports = {
   code_workspace: {
+    single_page_blocked: "Trang này được quản lý bằng không gian mã ứng dụng. Hãy dùng code-workspace hoặc trình sửa mã ứng dụng.",
+    import_package_blocked: "Nhập thông thường chưa hỗ trợ liên kết mã ứng dụng trong gói này. Chưa tạo tài nguyên. Hãy dựng lại không gian mã trong ứng dụng đích rồi liên kết từng trang.",
     description: "Chuẩn bị mã nguồn bất đồng bộ, quản lý thành phần dùng chung, lưu mã và phát hành phiên bản ứng dụng.",
     invalid_module: "Siêu dữ liệu thành phần dùng chung hoặc kết quả đọc lại mã nguồn không hợp lệ. Kiểm tra trước khi thử lại.",
     prepare_failed: "Không thể chuẩn bị mã ứng dụng. Các tệp cục bộ được giữ nguyên; hãy kiểm tra trạng thái tác vụ và quyền truy cập.",

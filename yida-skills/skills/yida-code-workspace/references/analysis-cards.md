@@ -37,7 +37,7 @@ query 必须来自真实数据源/字段，按 [独立查询 API](../../yida-das
 
 ## 依赖与预览边界
 
-当前代码 Tab 的浏览器工作区编译器仅映射 React、ReactDOM 和 JSX runtime；直接 import antd、recharts、echarts 等裸包会被拒绝。上述示例仅依赖 React，使用已有全局 YidaAnalysisCard 提供数据能力。原生卡片内已保存的图表依赖继续由该卡片宿主按批准资源加载。
+代码 Tab 与 CLI 使用同一份依赖契约，支持 React/ReactDOM、antd、dayjs、recharts、echarts、echarts-wordcloud 和 JSX runtime 别名，按实际 import 写入运行与预览清单。需要本次共享包和宿主一起更新，旧环境可能仍不支持这些工作区导入。上述示例仅依赖 React，通过已有全局 YidaAnalysisCard 提供数据能力。版本及本地构建见 [工程工具](tools.md)。
 
 需要在工作区中直接导入其他库时，先核实构建器、浏览器预览与运行宿主三方的支持和版本映射；存在外部构建产物不能证明浏览器可编辑。未支持时保留源码并说明缺口，不去掉 import、复制 CDN 脚本或混入另一份 React 来伪造通过。历史迁移也遵守此限制，提取原始源码不代表已通过新工作区编译。
 

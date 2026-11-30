@@ -6,6 +6,8 @@
  */
 module.exports = {
   code_workspace: {
+    single_page_blocked: "Cette page est gérée par le code de l’application. Utilisez code-workspace ou l’éditeur de code de l’application.",
+    import_package_blocked: "L’importation générale ne prend pas en charge les liens de code d’application de ce paquet. Aucune ressource n’a été créée. Reconstruisez l’espace de travail dans l’application cible et liez les pages séparément.",
     description: "Préparer le code de manière asynchrone, gérer les composants partagés, enregistrer le code et publier les versions.",
     invalid_module: "Les métadonnées du composant partagé ou la relecture du code sont invalides. Vérifiez les détails avant de réessayer.",
     prepare_failed: "La préparation du code a échoué. Les fichiers locaux sont conservés ; vérifiez la tâche et les droits d’accès.",

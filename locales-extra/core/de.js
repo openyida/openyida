@@ -6,6 +6,8 @@
  */
 module.exports = {
   code_workspace: {
+    single_page_blocked: "Diese Seite wird vom Anwendungscode verwaltet. Verwenden Sie code-workspace oder den Anwendungscode-Editor.",
+    import_package_blocked: "Der allgemeine Import unterstützt die Anwendungscode-Verknüpfungen in diesem Paket nicht. Es wurden keine Ressourcen erstellt. Erstellen Sie den Workspace in der Zielanwendung neu und verknüpfen Sie die Seiten separat.",
     description: "App-Quellcode asynchron vorbereiten, gemeinsame Komponenten verwalten, Code speichern und App-Versionen veröffentlichen.",
     invalid_module: "Die Metadaten der gemeinsamen Komponente oder die Quellcode-Rückprüfung sind ungültig. Vor dem erneuten Versuch prüfen.",
     prepare_failed: "Der App-Code konnte nicht vorbereitet werden. Lokale Dateien bleiben erhalten. Aufgabenstatus und Zugriffsrechte prüfen.",

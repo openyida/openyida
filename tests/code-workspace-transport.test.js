@@ -49,3 +49,18 @@ test('missing test identity does not silently switch to an ONLINE write', async 
   mockClient.get.mockResolvedValue({ success: true, content: '/APP_TEST/workbench' });
   await expect(createWorkspaceApi('APP_TEST').enterTest()).rejects.toThrow('test-version context');
 });
+
+test('runtime downloads validate origin context and expiry before downloading approved bytes', async () => {
+  require('../lib/core/utils').requestWithAutoLogin.mockImplementation(fn => fn({ baseUrl: 'https://example.test' }));
+  const api = createWorkspaceApi('APP_TEST');
+  const id = 'a'.repeat(32);
+  const runtime = { runtimeContextId: id, runtimeBasePath: `/alibaba/web/APP_TEST/query/codeWorkspace/downloadRuntime/${id}/`, expiresAt: Date.now() + 60000 };
+  const file = { path: 'entries/home.js', mediaType: 'application/javascript', size: 10 };
+  httpGetCodeBundleText.mockResolvedValue(Buffer.alloc(10));
+  await api.downloadRuntime(runtime, file);
+  expect(httpGetCodeBundleText).toHaveBeenCalledWith('https://example.test', runtime.runtimeBasePath + file.path, {},
+    { rawBytes: true, maxBytes: 10, expectedContentTypes: ['application/javascript'] });
+  await expect(api.downloadRuntime({ ...runtime, runtimeBasePath: 'https://other.example/' }, file)).rejects.toThrow('runtime context');
+  await expect(api.downloadRuntime({ ...runtime, expiresAt: 0 }, file)).rejects.toThrow('runtime context');
+  expect(httpGetCodeBundleText).toHaveBeenCalledTimes(1);
+});

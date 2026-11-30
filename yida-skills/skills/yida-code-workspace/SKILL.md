@@ -13,6 +13,8 @@ description: 修改已有应用代码前异步准备源码，复用云端沙箱�
 
 ## 已有应用先异步准备源码
 
+本地建工程、编译、预览、状态排查和 API/token 编写辅助见 [工程工具](references/tools.md)。使用 init/build/preview 完成兼容构建，guide 获取宿主类型与 token，lint 读取静态诊断；doctor/status 和 verify 保持只读。check 只检查结构，不能替代 build。传统 publish 不会覆盖已绑定 V2 的页面。
+
 用户提供或当前会话已绑定应用，且本轮要新增、修改或删除应用功能/资源（表单字段、流程、页面或应用代码）时，尽早启动下面的准备任务。仅查询、处理数据记录或调整不涉及功能结构的设置时不需要下载源码；新建空应用也不需要预取。
 
 云端 Agent 的 Builder 可能已在沙箱 `project/workspace-APP_ID`（或既有 `project/workspace`）预置源码和 `.openyida/workspace.json`。先查看目录和收据的 appType，复用匹配应用的目录。目录存在不代表准备完成，也不能假设预热必定成功。其他 Agent 使用本次项目下的新目录：
@@ -139,7 +141,7 @@ openyida code-workspace register APP_ID ./new-workspace --build-dir ./frozen-out
 openyida code-workspace publish APP_ID ./new-workspace --draft-version ACTUAL_DRAFT --publish-id STABLE_PUBLISH_ID --json
 ```
 
-register 接收与冻结配方一致的外部构建器输出：runtime.manifest.json 及 files/ 下的运行文件。CLI 校验工作区、源码、ABI 和文件摘要后上传，不内置多文件编译器，不保证任意外部产物能由 FC 重建。缺少兼容构建器时止于源码保存。
+优先使用 build 按受支持的冻结配方生成 runtime.manifest.json 和 files/，register 使用返回的 buildDirectory。也可接收与冻结配方一致的外部构建器产物，CLI 校验工作区、源码、ABI 和文件摘要后上传。其他配方、静态资源或 ABI 尚未支持时止于源码保存，不保证任意外部产物能由 FC 重建。
 
 publish 使用本地已登记且匹配源码的 buildId，先取得测试版本身份，将固定构建保存到指定 DRAFT 并回读，再通过现有版本接口发布同一构建；不会在发布时重新编译，也不批量改写页面 Schema。测试环境关闭、DRAFT 已变化或回读不一致时停止发布。保存、登记、正式发布分别报告；返回发布状态不代表真实浏览器运行已验收。超时或结果不明先查原应用发布状态，重试保留原 publish-id，不自动另发一版。
 

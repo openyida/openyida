@@ -1,0 +1,294 @@
+{
+  "formatVersion": 1,
+  "types": "/** Application-code host contracts. Queries must use real fields and server capabilities. */\ndeclare namespace OpenYida {\n  interface Dimension { field: string; as: string; timeGrain?: 'YEAR'|'MONTH'|'DAY'|'HOUR'|'MINUTE'|'SECOND'; }\n  interface ScalarFilter {field:string;op:'eq'|'ne'|'in'|'notIn'|'gt'|'gte'|'lt'|'lte'|'between'|'isNull'|'isNotNull'|'like';values:Array<string|number|boolean>;}\n  interface FilterGroup {logicalOperator:'AND'|'OR';children:Array<ScalarFilter|FilterGroup>;}\n  interface Query { version:2;cubeCode:string;dimensions:Dimension[];\n    metrics:Array<{field:string;as:string;aggregation:'SUM'|'COUNT'|'COUNT_DISTINCT'|'AVG'|'MIN'|'MAX'}|{as:string;expression:string}>;\n    filters?:Array<ScalarFilter|FilterGroup>;orderBy?:Array<{by:string;direction:'ASC'|'DESC'}>;limit?:number;offset?:number;enabledCache?:boolean; }\n  interface Analysis {title?:string;configured?:boolean;loading:boolean;error?:string;rows:Record<string,unknown>[];\n    displayRows?:Record<string,unknown>[];columns:Array<{key:string;title:string;numeric:boolean}>;\n    refresh:()=>void;select?:(row:Record<string,unknown>)=>void;canDrill?:boolean;back?:(depth:number)=>void;\n    drillPath?:unknown[];appearance?:{cardStyle?:Record<string,unknown>;legendMarkerStyle?:Record<string,unknown>;\n    legendTextStyle?:Record<string,unknown>;echartsLegend?:Record<string,unknown>};}\n  interface CardProps {cardCode?:string;query?:Query;title?:string;drillDimensions?:Dimension[];detailSource?:{formUuid:string;viewUuid?:string};containerHeight?:number;appearance?:Record<string,unknown>;\n    renderContent?:(analysis:Analysis)=>any;}\n}\ninterface Window {__VcDeepYidaUtils__?:{\n  YidaAnalysisCard:(props:OpenYida.CardProps)=>any;\n  analysisApi:{capabilities:()=>Promise<unknown>;validate:(query:OpenYida.Query)=>Promise<unknown>;\n    query:(query:OpenYida.Query)=>Promise<unknown>;queryResult:(query:OpenYida.Query)=>Promise<unknown>};\n};}\n",
+  "tokens": {
+    "--analysis-accent": {
+      "group": "analysis",
+      "description": "Theme variable --analysis-accent"
+    },
+    "--color-brand1-1": {
+      "group": "colors",
+      "description": "Theme variable --color-brand1-1"
+    },
+    "--color-brand1-10": {
+      "group": "colors",
+      "description": "Theme variable --color-brand1-10"
+    },
+    "--color-brand1-2": {
+      "group": "colors",
+      "description": "Theme variable --color-brand1-2"
+    },
+    "--color-brand1-3": {
+      "group": "colors",
+      "description": "Theme variable --color-brand1-3"
+    },
+    "--color-brand1-5": {
+      "group": "colors",
+      "description": "Theme variable --color-brand1-5"
+    },
+    "--color-brand1-6": {
+      "group": "colors",
+      "description": "Theme variable --color-brand1-6"
+    },
+    "--color-brand1-9": {
+      "group": "colors",
+      "description": "Theme variable --color-brand1-9"
+    },
+    "--color-fill1-1": {
+      "group": "colors",
+      "description": "Theme variable --color-fill1-1"
+    },
+    "--color-fill1-10": {
+      "group": "colors",
+      "description": "Theme variable --color-fill1-10"
+    },
+    "--color-fill1-2": {
+      "group": "colors",
+      "description": "Theme variable --color-fill1-2"
+    },
+    "--color-fill1-3": {
+      "group": "colors",
+      "description": "Theme variable --color-fill1-3"
+    },
+    "--color-fill1-5": {
+      "group": "colors",
+      "description": "Theme variable --color-fill1-5"
+    },
+    "--color-fill1-6": {
+      "group": "colors",
+      "description": "Theme variable --color-fill1-6"
+    },
+    "--color-line1-1": {
+      "group": "colors",
+      "description": "Theme variable --color-line1-1"
+    },
+    "--color-line1-2": {
+      "group": "colors",
+      "description": "Theme variable --color-line1-2"
+    },
+    "--color-text1-1": {
+      "group": "colors",
+      "description": "Theme variable --color-text1-1"
+    },
+    "--color-text1-10": {
+      "group": "colors",
+      "description": "Theme variable --color-text1-10"
+    },
+    "--color-text1-2": {
+      "group": "colors",
+      "description": "Theme variable --color-text1-2"
+    },
+    "--color-text1-3": {
+      "group": "colors",
+      "description": "Theme variable --color-text1-3"
+    },
+    "--color-text1-4": {
+      "group": "colors",
+      "description": "Theme variable --color-text1-4"
+    },
+    "--color-text1-5": {
+      "group": "colors",
+      "description": "Theme variable --color-text1-5"
+    },
+    "--color-white": {
+      "group": "colors",
+      "description": "Theme variable --color-white"
+    },
+    "--corner-1": {
+      "group": "rounded",
+      "description": "Theme variable --corner-1"
+    },
+    "--corner-2": {
+      "group": "rounded",
+      "description": "Theme variable --corner-2"
+    },
+    "--corner-3": {
+      "group": "rounded",
+      "description": "Theme variable --corner-3"
+    },
+    "--corner-4": {
+      "group": "rounded",
+      "description": "Theme variable --corner-4"
+    },
+    "--corner-5": {
+      "group": "rounded",
+      "description": "Theme variable --corner-5"
+    },
+    "--corner-circle": {
+      "group": "rounded",
+      "description": "Theme variable --corner-circle"
+    },
+    "--corner-semicircle": {
+      "group": "rounded",
+      "description": "Theme variable --corner-semicircle"
+    },
+    "--corner-zero": {
+      "group": "rounded",
+      "description": "Theme variable --corner-zero"
+    },
+    "--font-family-base": {
+      "group": "typography",
+      "description": "Theme variable --font-family-base"
+    },
+    "--font-lineheight-body-1": {
+      "group": "typography",
+      "description": "Theme variable --font-lineheight-body-1"
+    },
+    "--font-lineheight-body-2": {
+      "group": "typography",
+      "description": "Theme variable --font-lineheight-body-2"
+    },
+    "--font-lineheight-caption": {
+      "group": "typography",
+      "description": "Theme variable --font-lineheight-caption"
+    },
+    "--font-lineheight-subhead": {
+      "group": "typography",
+      "description": "Theme variable --font-lineheight-subhead"
+    },
+    "--font-lineheight-table": {
+      "group": "typography",
+      "description": "Theme variable --font-lineheight-table"
+    },
+    "--font-size-body-1": {
+      "group": "typography",
+      "description": "Theme variable --font-size-body-1"
+    },
+    "--font-size-body-2": {
+      "group": "typography",
+      "description": "Theme variable --font-size-body-2"
+    },
+    "--font-size-caption": {
+      "group": "typography",
+      "description": "Theme variable --font-size-caption"
+    },
+    "--font-size-subhead": {
+      "group": "typography",
+      "description": "Theme variable --font-size-subhead"
+    },
+    "--font-size-table": {
+      "group": "typography",
+      "description": "Theme variable --font-size-table"
+    },
+    "--font-weight-body-1": {
+      "group": "typography",
+      "description": "Theme variable --font-weight-body-1"
+    },
+    "--font-weight-body-2": {
+      "group": "typography",
+      "description": "Theme variable --font-weight-body-2"
+    },
+    "--font-weight-caption": {
+      "group": "typography",
+      "description": "Theme variable --font-weight-caption"
+    },
+    "--font-weight-subhead": {
+      "group": "typography",
+      "description": "Theme variable --font-weight-subhead"
+    },
+    "--font-weight-table": {
+      "group": "typography",
+      "description": "Theme variable --font-weight-table"
+    },
+    "--pod-app-root-bg-color": {
+      "group": "appearance",
+      "description": "Theme variable --pod-app-root-bg-color"
+    },
+    "--pod-app-root-bg-image": {
+      "group": "appearance",
+      "description": "Theme variable --pod-app-root-bg-image"
+    },
+    "--pod-card-bg-color": {
+      "group": "appearance",
+      "description": "Theme variable --pod-card-bg-color"
+    },
+    "--pod-card-border-radius": {
+      "group": "analysis",
+      "description": "Theme variable --pod-card-border-radius"
+    },
+    "--pod-card-mobile-border-radius": {
+      "group": "analysis",
+      "description": "Theme variable --pod-card-mobile-border-radius"
+    },
+    "--pod-card-padding": {
+      "group": "analysis",
+      "description": "Theme variable --pod-card-padding"
+    },
+    "--pod-chart-axis-label-color": {
+      "group": "analysis",
+      "description": "Theme variable --pod-chart-axis-label-color"
+    },
+    "--pod-chart-colors": {
+      "group": "analysis",
+      "description": "Theme variable --pod-chart-colors"
+    },
+    "--pod-chart-label-color": {
+      "group": "analysis",
+      "description": "Theme variable --pod-chart-label-color"
+    },
+    "--pod-element-card-gap": {
+      "group": "analysis",
+      "description": "Theme variable --pod-element-card-gap"
+    },
+    "--pod-page-bg-color": {
+      "group": "appearance",
+      "description": "Theme variable --pod-page-bg-color"
+    },
+    "--pod-table-cell-color": {
+      "group": "appearance",
+      "description": "Theme variable --pod-table-cell-color"
+    },
+    "--s-1": {
+      "group": "spacing",
+      "description": "Theme variable --s-1"
+    },
+    "--s-10": {
+      "group": "spacing",
+      "description": "Theme variable --s-10"
+    },
+    "--s-2": {
+      "group": "spacing",
+      "description": "Theme variable --s-2"
+    },
+    "--s-3": {
+      "group": "spacing",
+      "description": "Theme variable --s-3"
+    },
+    "--s-4": {
+      "group": "spacing",
+      "description": "Theme variable --s-4"
+    },
+    "--s-5": {
+      "group": "spacing",
+      "description": "Theme variable --s-5"
+    },
+    "--s-6": {
+      "group": "spacing",
+      "description": "Theme variable --s-6"
+    },
+    "--s-7": {
+      "group": "spacing",
+      "description": "Theme variable --s-7"
+    },
+    "--s-8": {
+      "group": "spacing",
+      "description": "Theme variable --s-8"
+    },
+    "--s-9": {
+      "group": "spacing",
+      "description": "Theme variable --s-9"
+    },
+    "--shadow-1": {
+      "group": "shadow",
+      "description": "Theme variable --shadow-1"
+    },
+    "--shadow-2": {
+      "group": "shadow",
+      "description": "Theme variable --shadow-2"
+    },
+    "--shadow-3": {
+      "group": "shadow",
+      "description": "Theme variable --shadow-3"
+    }
+  }
+}

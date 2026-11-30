@@ -7,6 +7,8 @@
  */
 module.exports = {
   code_workspace: {
+    single_page_blocked: "此頁面由應用程式代碼工作區管理，請使用 code-workspace 或應用程式代碼入口編輯。",
+    import_package_blocked: "一般匯入暫不支援此套件中的應用程式代碼綁定，已在建立資源前停止。請在目標應用程式重建工作區並單獨綁定頁面。",
     description: "非同步準備應用程式碼，管理共用元件，批次儲存程式碼並發佈應用程式版本。",
     invalid_module: "共用元件中繼資料或原始碼回讀不符合要求，請核對後重試。",
     prepare_failed: "無法準備應用程式碼，已保留本機檔案，請檢查任務狀態和存取權限。",

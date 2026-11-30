@@ -123,7 +123,8 @@ const path = require('path');
 // Main integration on Node 22.22.3: 2,984,663 packed bytes; next 16 KiB boundary.
 // Display integration and multi-file card samples: Node 20.18.1 measures
 // 3,022,116 packed bytes; retain the next 16 KiB boundary.
-const MAX_TARBALL_BYTES = 2960 * 1024;
+// Offline workspace tools and authoring protocol: Node 20 measures about 3,034,438 packed bytes.
+const MAX_TARBALL_BYTES = 2976 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -309,7 +310,8 @@ const MAX_TARBALL_BYTES = 2960 * 1024;
 // reference: Node 26 measures 10,626,316 unpacked bytes, within the next 16 KiB step.
 // Main integration measures 10,678,375 unpacked bytes; next 16 KiB boundary.
 // Combined workspace/display content measures 10,792,269 unpacked bytes.
-const MAX_UNPACKED_BYTES = 10544 * 1024;
+// Workspace tools add about 44 KiB of runtime/skill content; next 16 KiB boundary.
+const MAX_UNPACKED_BYTES = 10592 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -373,10 +375,15 @@ const MAX_UNPACKED_BYTES = 10544 * 1024;
 // Legacy migration runtime and reference add exactly two shipped files.
 // Main adds nine packaged files to the existing 837-file feature package.
 // Display integration adds 12 files; workspace card samples and guidance add four.
-const MAX_ENTRY_COUNT = 862;
+// Guard, four tools/protocol modules, two contracts and one guide add eight shipped files.
+const MAX_ENTRY_COUNT = 870;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
+  'lib/app/workspace-page-guard.js',
+  ...['build.js', 'local.js', 'inspect.js', 'authoring.js', 'runtime-contract.json', 'authoring-contract.json']
+    .map(name => `lib/code-workspace/${name}`),
+  'yida-skills/skills/yida-code-workspace/references/tools.md',
   'yida-skills/skills/yida-digital-employee-approval/SKILL.md',
   ...['access', 'data-and-privacy', 'operations', 'workbench']
     .map(name => `yida-skills/skills/yida-digital-employee-approval/references/${name}.md`),

@@ -73,7 +73,7 @@ test('content preserves raw-row drill events, formatted labels and host refresh/
   const select = jest.fn(), refresh = jest.fn(), back = jest.fn();
   const analysis = { title: 'Actual', rows: [row], displayRows: [{ region: '区域一', amount: '0.00' }],
     columns: [{ key: 'region', title: '区域' }, { key: 'amount', title: '金额', numeric: true }],
-    canDrill: true, select, refresh, back, drillPath: ['region'] };
+    canDrill: true, select, refresh, back, drillPath: ['region', 'city'] };
   const child = Card({ query: {} }).props.renderContent(analysis);
   const result = child.type(child.props);
   expect(text(result)).toContain('区域一0.00');
@@ -84,6 +84,7 @@ test('content preserves raw-row drill events, formatted labels and host refresh/
   expect(select).toHaveBeenCalledWith(row);
   expect(refresh).toHaveBeenCalledTimes(1);
   expect(back).toHaveBeenCalledTimes(1);
+  expect(back).toHaveBeenCalledWith(1);
 });
 test.each([
   [{ configured: false }, '请先配置'], [{ loading: true }, '正在读取数据'], [{ error: 'Denied' }, 'Denied'],

@@ -10,7 +10,7 @@ export default function AnalysisContent({ analysis }) {
     <header>
       <h2>{title || '数据分析'}</h2>
       <div className="workspace-analysis-actions">
-        {drillPath.length > 0 && typeof back === 'function' && <button type="button" onClick={back} disabled={loading}>返回上层</button>}
+        {drillPath.length > 0 && typeof back === 'function' && <button type="button" onClick={() => back(Math.max(0, drillPath.length - 1))} disabled={loading}>返回上层</button>}
         {typeof refresh === 'function' && <button type="button" onClick={refresh} disabled={loading}>刷新</button>}
       </div>
     </header>
