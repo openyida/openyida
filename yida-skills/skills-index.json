@@ -17,6 +17,19 @@
       "requires_login": true
     },
     {
+      "name": "yida-form-layout-upgrade",
+      "path": "skills/yida-form-layout-upgrade/SKILL.md",
+      "display_name": "历史表单分组迁移",
+      "description": "将历史普通表单分组替换为分割线，确认方案并迁移字段权限。",
+      "category": "yida-skills/form",
+      "tags": ["表单分组迁移", "分组换分割线", "字段权限迁移"],
+      "aliases": ["form-layout-upgrade"],
+      "positive_signals": ["历史表单分组替换为分割线", "升级表单布局并保留隐藏权限"],
+      "negative_signals": ["新建表单", "普通主题换色", "原生报表分组"],
+      "command_ids": ["form-layout-upgrade"],
+      "requires_login": true
+    },
+    {
       "name": "yida-digital-employee-approval",
       "path": "skills/yida-digital-employee-approval/SKILL.md",
       "display_name": "数字员工审批",

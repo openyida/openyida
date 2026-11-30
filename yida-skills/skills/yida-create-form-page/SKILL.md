@@ -5,6 +5,8 @@ description: 表单页面创建与更新；可创建 19 种业务字段、Divide
 
 # 表单页面创建与更新
 
+新建表单用 `Divider` 组织章节，横向排布用 `ColumnContainer`。已有分组的结构升级通过 `use_skill` 加载 `yida-form-layout-upgrade`，先确认替换和权限迁移方案。
+
 > 资源边界：本技能处理普通表单创建与更新。目标不明时先只读确认或询问用户。
 
 已有表单仅美化时，先进入 [ui-improve](../yida-design/sub_skill/ui-improve/SKILL.md)，确认视觉方案并完成可恢复备份后才改视觉属性；保留字段、校验、规则、数据源和动作，不用重新创建或重建组件树实现美化。自定义页 UI 优化也先走该流程，再按原运行时交接页面开发与发布。
@@ -169,7 +171,7 @@ CLI 在同一次 batch 内对已取得真实 `formUuid` 的空壳表单执行一
 ## create 模式
 
 ```bash
-openyida create-form create <appType> <formTitle> <fieldsJsonOrFile> [--layout single|double|card|section] [--theme default|compact|comfortable] [--label-align top|left|right] [--icon auto|<iconName>] [--locale zh_CN|en_US|ja_JP] [--open|--no-open]
+openyida create-form create <appType> <formTitle> <fieldsJsonOrFile> [--layout single|double] [--theme default|compact|comfortable] [--label-align top|left|right] [--icon auto|<iconName>] [--locale zh_CN|en_US|ja_JP] [--open|--no-open]
 # 文件路径示例：.cache/openyida/<项目名或任务名>/<表单名>-fields.json
 ```
 

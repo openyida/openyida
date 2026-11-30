@@ -11,6 +11,7 @@ module.exports = {
     prepare_failed: "アプリのコードを準備できませんでした。ローカルファイルは保持されています。タスクの状態と権限を確認してください。",
     local_receipt_changed: "ローカルのワークスペース状態が変更されました。ファイルは保持されています。確認して再試行してください。",
   },
+  form_layout_upgrade: {'description':'既存フォームの区切り線とフィールド権限の移行を準備・実行','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'フォームの移行が完了していません（{0}）。計画と現在の設定を確認してください。'},
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
   connector_account: require('../../lib/core/locales/en').connector_account,
   data_upgrade: require('../../lib/core/locales/en').data_upgrade,

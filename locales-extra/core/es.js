@@ -11,6 +11,7 @@ module.exports = {
     prepare_failed: "No se pudo preparar el código. Los archivos locales se conservaron; revisa el estado de la tarea y los permisos.",
     local_receipt_changed: "El estado del espacio de trabajo local cambió. Los archivos se conservaron; revisa antes de reintentar.",
   },
+  form_layout_upgrade: {'description':'Preparar o aplicar la migración de separadores y permisos de campos','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'La migración del formulario está incompleta ({0}). Revise el plan y la configuración actual.'},
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
   connector_account: require('../../lib/core/locales/en').connector_account,
   data_upgrade: require('../../lib/core/locales/en').data_upgrade,

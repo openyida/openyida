@@ -1061,6 +1061,11 @@ async function dispatchCommand() {
       break;
     }
 
+    case 'form-layout-upgrade': {
+      await require('../lib/app/form-layout-upgrade').run(args);
+      break;
+    }
+
     case 'app-online':
     case 'app-offline': {
       const { run: runAppLifecycle } = require('../lib/app/app-lifecycle');

@@ -11,6 +11,7 @@ module.exports = {
     prepare_failed: "تعذر إعداد شيفرة التطبيق. تم الاحتفاظ بالملفات المحلية؛ تحقق من حالة المهمة وصلاحيات الوصول.",
     local_receipt_changed: "تغيرت حالة مساحة العمل المحلية. تم الاحتفاظ بالملفات؛ راجع الحالة قبل إعادة المحاولة.",
   },
+  form_layout_upgrade: {'description':'إعداد أو تنفيذ ترحيل فواصل النماذج وأذونات الحقول','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'لم يكتمل ترحيل النموذج ({0}). راجع الخطة والإعدادات الحالية.'},
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
   connector_account: require('../../lib/core/locales/en').connector_account,
   data_upgrade: require('../../lib/core/locales/en').data_upgrade,
