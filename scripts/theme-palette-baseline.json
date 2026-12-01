@@ -7,7 +7,7 @@
   "templates": [
     {
       "themeId": "ink-glow-soft-panels",
-      "sourceHash": "9942c1d0315867060e30c991a219236316ef9472623ab8e61fde30644d6779bc",
+      "sourceHash": "3627715e288cd9b2a8338b018c1d9cec0e7d42b05c6aecf6f52b1d66815ba34e",
       "issues": [],
       "unresolved": [
         {
@@ -21,7 +21,7 @@
     },
     {
       "themeId": "inset-frame-pixel-rhythm",
-      "sourceHash": "438541bcf9d01027468efe712d82b026bf6b580047f4962fcff728f7204e5b1b",
+      "sourceHash": "935ab210f9634403b32e9d32f4880aa08c7c01e7203ed4817584ff392e004607",
       "issues": [],
       "unresolved": [
         {
@@ -49,7 +49,7 @@
     },
     {
       "themeId": "outlined-texture-duotone",
-      "sourceHash": "cfd96341d14cb0feba97cfc3b89701df6dfc1c7ede5d05f39dcc66f74fb51341",
+      "sourceHash": "bcfd633a66c1b1fa71cfcb686f5ffcdf88a42f2d7450eb4895f41a4a49e48281",
       "issues": [
         {
           "role": "page.secondary",
@@ -70,7 +70,7 @@
     },
     {
       "themeId": "soft-inset-surfaces",
-      "sourceHash": "05d84dacb3ea46b7864dcec8f1a7c162b2c7d57aef3308de9151c149e8990aa0",
+      "sourceHash": "37f921802300f9c0ab3a23d3dfee52ed4584e57b0ba17ba72e549d8b6e084d16",
       "issues": [
         {
           "role": "nav.selected",
@@ -202,7 +202,7 @@
     },
     {
       "themeId": "soft-rail-bold-band",
-      "sourceHash": "878e4b665f9fb90d91c6cd744252a19cd919403db9569c0b2c5e2d61114109b0",
+      "sourceHash": "4d1c5b9413429c807cc0a26d00b285b0d7166503aff289fa79835fe67d3c2007",
       "issues": [
         {
           "role": "search.placeholder",
@@ -230,7 +230,7 @@
     },
     {
       "themeId": "warm-canvas-contrast-panels",
-      "sourceHash": "fcc1132f13249b5dd359028f8719de93fc798d73e4d4c9cf46826a3d64e87bcd",
+      "sourceHash": "210113566fb69dcda71b9af238de6955dcd075b925274f3c26d1e15e53137ffc",
       "issues": [
         {
           "role": "search.value",

@@ -23,7 +23,7 @@ description: "创建或配置宜搭原生报表，支持图表、表格、指标
 - 不得把不支持、冲突或状态不确定的任务改走 `create-report` 写入，不得按标题、组件类型或数组位置 adopt、猜 report/chart/filter ID。
 - 只有报表目标明确属于当前普通 OpenYida 资源时，以下示例、stdout/stderr 和返回行为才按本技能契约使用；所有权不明确时零远端写。
 
-新版主题的页面与图表外观按 [主题外观配置](references/schema-builder-details.md#新版主题的页面与图表外观) 操作，核对默认风格、CSS 作用域和旧主题兼容。
+应用主题的页面与图表外观按 [主题外观配置](references/schema-builder-details.md#应用主题的页面与图表外观) 操作，核对默认风格、CSS 作用域和旧主题兼容。
 
 ## 严格禁止 (NEVER DO)
 
@@ -344,7 +344,7 @@ cubeCode:  FORM_AB4ACB9DD12C470D82047E05CDC19166CJSU  ← 连字符替换为下�
 
 单组件复用使用 `analysis-metric`、`analysis-chart`；雷达、词云、箱型、热力、桑基等使用 `analysis-echarts`，按参考文档的数据契约生成 option。高级组件与本卡的 analysis 适配层一起放进 `renderCard.source`，不要把整页复制到单卡；每卡保留自己的数据集、字段别名和刷新/下钻状态。
 
-目标环境加载新版 `YoushuAnalysisCard` 后，可使用 `type: "analysis"`。数据配置沿用原生 `xField`、`yField` 和日期粒度。卡片用源码设计展示；无源码时显示“暂无数据分析编码”。创建配置使用 `renderCard.source`，不传 `view` 预设；已有源码中的图形和交互保持不变。
+目标环境加载支持源码渲染的 `YoushuAnalysisCard` 后，可使用 `type: "analysis"`。数据配置沿用原生 `xField`、`yField` 和日期粒度。卡片用源码设计展示；无源码时显示“暂无数据分析编码”。创建配置使用 `renderCard.source`，不传 `view` 预设；已有源码中的图形和交互保持不变。
 
 通过 CLI 创建原生报表：执行 `openyida sample openyida-page-template analysis-card-config --output analysis-card.json` 生成报表配置，替换真实表单和字段后执行前文 `openyida create-report`。
 

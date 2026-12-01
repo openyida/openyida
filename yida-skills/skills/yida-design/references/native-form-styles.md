@@ -150,7 +150,7 @@
 
 底栏变量按实际渲染场景选择，**导航显隐与底栏类型是两个独立维度**。不能用 `isRenderNav=false`、URL 名称或是否在 iframe 中代替运行态判定。变量名保留平台实际大小写 `--pod-formView-stickyFooter-*`，不另造 `form-view-*` 别名。
 
-`factory.js` 根据 `__formRenderEnv__ === 'DATA_MANAGE'` 添加 `.is-data-manage-footer`；新版提交页且在 iframe 抽屉中另加 `.is-in-drawer-submit-footer`。两者可能同时出现，后者在提交页按钮容器样式中有显式适配。`.is-sticky-v2` 是容器内定位，不能套用固定栏的视口偏移和占位规则。
+`factory.js` 根据 `__formRenderEnv__ === 'DATA_MANAGE'` 添加 `.is-data-manage-footer`；`AppThemePage` 提交页且在 iframe 抽屉中另加 `.is-in-drawer-submit-footer`。两者可能同时出现，后者在提交页按钮容器样式中有显式适配。`.is-sticky-v2` 是容器内定位，不能套用固定栏的视口偏移和占位规则。
 
 | 场景 | 背景与阴影 | 其他消费项 |
 | --- | --- | --- |
@@ -170,15 +170,15 @@
 | 层级 | 既有配置 | 作用范围 |
 | --- | --- | --- |
 | 应用外衬、无导航壳层 | `--pod-app-root-bg-color`、`--pod-app-root-bg-image` | 颜色与图片分开；图片值可为 `none`、渐变或真实 `url(...)` |
-| 页面画布、表单内容区 | `--pod-page-bg-color` | 只接受颜色；新版表单可通过 `--yida-form-content-bgcolor` 消费它 |
+| 页面画布、表单内容区 | `--pod-page-bg-color` | 只接受颜色；`AppThemePage` 表单可通过 `--yida-form-content-bgcolor` 消费它 |
 | 卡片表面 | `--pod-card-bg-color` | 控制卡片及引用它的控件，不替代页面背景 |
 | 输入控件内部 | `--input-bg-color` | 独立于外层背景，保证填写内容可读 |
 
-模板通过 `body.pod-premium.page-type-submit .vc-shell-without-nav.pod-premium` 将外衬变量用于新版无导航提交页；平台默认壳层取导航背景，单独声明根背景图变量并不足以显示图片。该规则不修改有导航页面、旧主题或表单字段。渐变或背景图放在外层，内容表面保留可读底色。背景素材必须来自已确定的真实资源，不能让图像妨碍字段阅读；长表单、窄屏和滚动到底部时均应保持连续背景。默认居中靠上、cover、不重复，需要其他铺放方式时在已核实的作用范围调整。
+模板通过 `body.pod-premium.page-type-submit .vc-shell-without-nav.pod-premium` 将外衬变量用于启用应用主题的无导航提交页；平台默认壳层取导航背景，单独声明根背景图变量并不足以显示图片。该规则不修改有导航页面、旧主题或表单字段。渐变或背景图放在外层，内容表面保留可读底色。背景素材必须来自已确定的真实资源，不能让图像妨碍字段阅读；长表单、窄屏和滚动到底部时均应保持连续背景。默认居中靠上、cover、不重复，需要其他铺放方式时在已核实的作用范围调整。
 
 已有表单的 `Page.props.pageStyle`、`contentBgColor` 和 `contentBgColorMobile` 可能保留历史底色；不同运行版本的优先级也可能不同。先查看实际 body、壳层、`.vc-rootcontent` 和控件的计算样式，再通过应用主题或结构化页面属性调整。新表单的透明 `pageStyle` 只是一层默认值，不会自动改变已有表单；表单与详情页视觉统一由应用全局样式管理。
 
-模板显式将 `--yida-form-content-bgcolor` 接到 `--pod-page-bg-color`，避免 DeepContainer 的 inline 变量消费回退到白色。新版 AppThemePage 会过滤 `props.style` 中的自定义属性；因此不能把主题变量写进页面 style 代替应用主题。旧版 LegacyPage 则会在页面局部声明变量，根部设置不保证覆盖它。旧 `.vc-yida-shell-new` 还使用局部 `--vc-form-top-label-margin-b`，并非同名的 `--form-top-label-margin-b`；不要承诺一套 token 改遍所有历史布局。
+模板显式将 `--yida-form-content-bgcolor` 接到 `--pod-page-bg-color`，避免 DeepContainer 的 inline 变量消费回退到白色。`AppThemePage` 会过滤 `props.style` 中的自定义属性；因此不能把主题变量写进页面 style 代替应用主题。旧版 LegacyPage 则会在页面局部声明变量，根部设置不保证覆盖它。旧 `.vc-yida-shell-new` 还使用局部 `--vc-form-top-label-margin-b`，并非同名的 `--form-top-label-margin-b`；不要承诺一套 token 改遍所有历史布局。
 
 模板的 hover/focus 边框和 focus 底色已有源码消费者。富文本编辑器使用白色普通背景和固定蓝色焦点阴影时，先核实实际控件，再添加作用域明确的应用级适配，并在验收清单中检查默认、hover 和 focus 状态。
 
@@ -223,36 +223,36 @@ Fast 将以下变量合并到主题输入 JSON 的 `tokens`；Plan 合并到 `bu
 
 Fast 按[独立主题流程](../../yida-app/workflow/fast-build.md#2-同时准备主题与独立页面)更新。已有设计文档使用 `openyida sample yida-design app-theme --design-file <design.md> --output <app-theme.css>`。Plan 使用物化结果中的 `outputs.theme`。这些路径复用现有主题生成器，不新增表单专属主题文件、CLI 参数或一套 preset。已有主题增量更新时保留未修改的变量和定制 CSS。
 
-增量更新不会将新版模板的所有选择器自动合并到旧 CSS。已有主题缺少上述提交页背景规则时，先确认实际 DOM，再将模板中的这一小段规则补入原主题文件；不能省略 `--design-file` 重置整份主题。新建主题已包含该规则。
+增量更新不会将当前模板的所有选择器自动合并到旧 CSS。已有主题缺少上述提交页背景规则时，先确认实际 DOM，再将模板中的这一小段规则补入原主题文件；不能省略 `--design-file` 重置整份主题。新建主题已包含该规则。
 
 通过 `openyida update-app <appType> --theme-file <app-theme.css>` 上传并绑定后，读回资源并检查实际页面；本地生成不代表线上生效。已有表单的字段更新不需要重新建表。
 
 ## 验证
 
-### 新主题页面消费清单
+### 应用主题页面消费清单
 
-以下按 `vc-deep-yida` 中的实际消费分组；已有模板变量优先配置，不重复添加同名声明，也不把旧分支或注释里的变量算作新主题能力。
+以下按 `vc-deep-yida` 中的实际消费分组；已有模板变量优先配置，不重复添加同名声明，也不把旧分支或注释里的变量算作应用主题能力。
 
 | 页面 / 区域 | 已确认消费的 token | 检查范围 |
 | --- | --- | --- |
-| 提交 / 编辑原生表单 | `--pod-form-label-color`、`--yida-form-content-bgcolor`、控件自身的 `--form-element-medium-*` / `--input-*` | 新版 AppThemePage 不接收页面 style 中的变量；控件逐项核对，不能沿用 LegacyPage 密度映射的假设 |
+| 提交 / 编辑原生表单 | `--pod-form-label-color`、`--yida-form-content-bgcolor`、控件自身的 `--form-element-medium-*` / `--input-*` | `AppThemePage` 不接收页面 style 中的变量；控件逐项核对，不能沿用 LegacyPage 密度映射的假设 |
 | 管理页标题及内容 | `--pod-data-manager-title-padding`、`--pod-page-data-manage-top-padding`、`--pod-page-padding` | 消费在管理页容器，Shell 也有覆盖；不是单张表单字段间距 |
 | 管理页表单视图底栏 | `--pod-formView-stickyFooter-*` | 核对 DATA_MANAGE、抽屉提交标记，以及 fixed / sticky-v2 模式 |
 | 详情页只读字段数据框 | `--pod-field-preview-bg-color`、`--pod-field-preview-border-radius`、`--pod-field-preview-indicator-color`、`--pod-field-preview-shadow`、`--pod-field-preview-text-color`、`--form-element-medium-font-size`、`--pod-field-preview-gap`、`--pod-field-preview-line-height`、`--pod-field-preview-min-height`、`--pod-field-preview-padding` | 核对数据框与卡片、编辑态控件的色彩、形状、排版和密度关系，并检查长文本与空值 |
 | 详情卡片 / 自定义详情 | `--pod-card-bg-color`、`--pod-card-border`、`--pod-card-border-radius`、`--pod-page-inner-group-spacing`、`--pod-page-auto-width-margin` | PC 详情仍有固定最小宽度，不把提交页断点视为详情已支持移动布局 |
 | 详情记录历史 | `--pod-card-padding`、`--pod-card-bg-color`、`--pod-card-border`、`--pod-card-border-radius` | 历史面板仍有固定 max-width，源码中注释掉的内容宽度 token 不算有效消费 |
 | 门户 / 展示页卡片 | `--pod-card-*`、`--pod-page-inner-group-spacing` | 门户会在特定场景局部重新声明卡片边框，需检查实际作用域 |
-| 移动表单 / 移动详情 | `--pod-form-label-color`、`--pod-page-mobile-margin`（默认 16px）、`--pod-card-mobile-padding`（默认 16px）、`--pod-card-mobile-spacing`（默认 10px）、`--pod-form-mobile-row-gap`（默认 16px）、`--pod-card-mobile-border-radius`（默认 16px）；详情还用页面背景、组间距和外边距 | 新版移动表单由卡片统一 padding、容器统一字段 gap，保留显式 0 和自定义值；移动圆角独立于桌面 `--pod-card-border-radius`。`--pod-page-mobile-padding` 是独立的页面内距，不代替卡片内距。Meet 控件与安全区有自己的消费路径，不把 PC StickyFooter 规则复制过去 |
+| 移动表单 / 移动详情 | `--pod-form-label-color`、`--pod-page-mobile-margin`（默认 16px）、`--pod-card-mobile-padding`（默认 16px）、`--pod-card-mobile-spacing`（默认 10px）、`--pod-form-mobile-row-gap`（默认 16px）、`--pod-card-mobile-border-radius`（默认 16px）；详情还用页面背景、组间距和外边距 | 移动表单由卡片统一 padding、容器统一字段 gap，保留显式 0 和自定义值；移动圆角独立于桌面 `--pod-card-border-radius`。`--pod-page-mobile-padding` 是独立的页面内距，不代替卡片内距。Meet 控件与安全区有自己的消费路径，不把 PC StickyFooter 规则复制过去 |
 
-公共定义中的 `--pod-detail-*`、`--pod-field-preview-*` 继续保留，但完整只读详情还涉及访问态 owner；不能仅凭本仓库的卡片样式就宣布所有详情字段已覆盖。同样，`--form-element-table-padding`、`--form-icon-scale` 等在本次页面扫描中落在 legacy 路径，不为“补齐 token”而迁到全局新主题。
+公共定义中的 `--pod-detail-*`、`--pod-field-preview-*` 继续保留，但完整只读详情还涉及访问态 owner；不能仅凭本仓库的卡片样式就宣布所有详情字段已覆盖。同样，`--form-element-table-padding`、`--form-icon-scale` 等在本次页面扫描中落在 legacy 路径，不为“补齐 token”而迁到应用主题的全局规则。
 
 ### 移动端卡片边界
 
-新版移动端使用 `--pod-card-mobile-border` 独立控制边框，默认 `none`。页面灰底使用 `--color-fill1-1`，以底色和间距区分卡片；不按白底自动增加边框。保留显式移动边框和已配置的卡片边框。
+新建 `app_theme.css` 已包含移动端样式。移动端使用 `--pod-card-mobile-border` 独立控制边框，默认 `none`。页面灰底使用 `--color-fill1-1`，以底色和间距区分卡片；不按白底自动增加边框。保留显式移动边框和已配置的卡片边框。
 
 生成 `app_theme.css` 时更新 CLI 管理的默认块，已有显式移动边框优先保留。移动页面背景与 PC 应用外衬分别配置，不把移动灰底写入 PC 壳层。
 
-新版移动底栏使用 `--pod-page-footer-mobile-border`（默认 `none`）、`--pod-sticky-footer-box-shadow`、`--pod-page-footer-bg-opacity`（默认 `90%`）与 `--pod-page-footer-backdrop-filter`（默认 `blur(16px)`），保留显式主题覆盖。
+移动底栏使用 `--pod-page-footer-mobile-border`（默认 `none`）、`--pod-sticky-footer-box-shadow`、`--pod-page-footer-bg-opacity`（默认 `90%`）与 `--pod-page-footer-backdrop-filter`（默认 `blur(16px)`），保留显式主题覆盖。
 
 ### 场景验收
 
@@ -262,7 +262,7 @@ Fast 按[独立主题流程](../../yida-app/workflow/fast-build.md#2-同时准�
 - 检查设计源与生成的应用 CSS 均含显式的 `--pod-page-footer-bg-color`、`--pod-sticky-footer-box-shadow`；再检查底栏实际计算的背景和阴影，排除组件局部变量或旧 CSS 覆盖，不能只检查根变量存在。
 - 检查独立提交页、PC 抽屉 iframe、移动端及底部操作区；固定提交按钮不能遮挡最后一个字段。移动端按其实际组件能力验证，不声称 PC token 全部等效。
 - PC 分别检查有导航提交、无导航提交、数据管理表单视图、iframe 抽屉提交和详情；有导航时检查侧栏展开/折叠，不手写固定 left 补偿；管理页分别检查 fixed 与 sticky-v2。模板底部 padding 适配按实际固定底栏标记命中，不再依赖无导航 Shell。
-- 新版主题、旧版主题与已保存页面分别验证。没有运行态证据时，交付注明“主题已生成/绑定，视觉待验证”。
+- 按实际主题模式（`modern` / `legacy`）及已保存页面分别验证。没有运行态证据时，交付注明“主题已生成/绑定，视觉待验证”。
 
 ### 本轮源码核对依据
 
@@ -274,4 +274,4 @@ Fast 按[独立主题流程](../../yida-app/workflow/fast-build.md#2-同时准�
 - `vc-deep-yida/src/components/deep-container/index.tsx`、`src/vc-page-yida/component/container/{appTheme,legacy}/page.jsx`：内容背景与变量来源；`src/components/deep-editor-field/main.scss`：富文本状态及硬编码边界。
 
 
-应用级主题上传仅在确认新版主题能力时自动执行。旧主题或能力未知时，先按 [旧主题注入与停用规则](application-style-library.md#旧主题应用的样式作用域与确认) 设计页面局部样式；应用层注入必须取得目标应用的明确用户确认，不得自动追加确认参数。用户要求去掉应用中的 appCustomTheme 时使用 `update-app --disable-custom-theme`，保留资源配置和品牌色并回读核验布尔值 false。
+应用级主题上传仅在运行态确认主题能力生效时自动执行。旧主题或能力未知时，先按 [旧主题注入与停用规则](application-style-library.md#旧主题应用的样式作用域与确认) 设计页面局部样式；应用层注入必须取得目标应用的明确用户确认，不得自动追加确认参数。用户要求去掉应用中的 appCustomTheme 时使用 `update-app --disable-custom-theme`，保留资源配置和品牌色并回读核验布尔值 false。
