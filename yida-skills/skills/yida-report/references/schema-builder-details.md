@@ -243,21 +243,13 @@ console.log(JSON.stringify(reportPageSchema, null, 2));
 
 ## 应用主题的页面与图表外观
 
-先读取目标应用的主题设置，确认 `newThemeStyle` 是否启用。下列设计器入口用于启用应用主题的页面；旧主题保留原有配置位置和编辑方式。OpenYida 负责生成和保存原生资源，编辑器控件由平台提供，需要在目标环境确认组件版本。
+先用 `openyida app-theme runtime <appType> --json` 核对目标应用实际生效的主题。原生报表跟随已绑定的应用主题，生成与上传步骤见[应用风格模板与自由创意](../../yida-design/references/application-style-library.md)。
 
-### 设计器入口
+### CLI 配置
 
-- 页面属性的「样式」中，「默认风格」切换「跟随主题 / 自定义」。切换到自定义后，第一行为「页面样式 / 编辑 CSS」。表单和门户页面沿用相同入口。
-- 图表的「样式」页最后一组为「图表卡片样式」。「默认风格」切换到自定义后，仅展示「卡片样式 / 编辑 CSS」；图表颜色、点大小、线宽、轴标签和图例字号等其余外观项隐藏。常用配置、坐标轴等功能设置继续使用原有入口。隐藏不会删除已保存的值。
-- 「编辑 CSS」使用 CSS 模式，`:root` 指代当前页面或当前图表卡片。卡片外框、背景、边距和标题等 DOM 样式可按实际结构配置。Canvas 内的点形状、曲线等由图表设置控制，不能以卡片 CSS 替代图表引擎参数。
-
-### 保存协议与兼容
-
-- 页面沿用根组件 `props.containerStyle`；图表卡片沿用根 `props.__style__`。不要改写为 `settings.__style__`，也不要把 CSS 拼入返回数据处理代码。
-- 页面默认风格保存在 `props.themeAppearanceMode`（`theme` / `custom`），图表默认风格保存在 `props.settings.customChartStyle`（`theme` / `custom`）。迁移已有页面时保留缺省模式及原配置，不批量补写模式或用当前主题值覆盖用户自定义。
-- 主题变量可能解析为渐变、透明色或变量引用。不要按逗号拆分 `rgb()` 或渐变，也不要把渐变当单一 HEX 色写入只支持纯色的字段。保持主题引用；确需自定义时使用目标控件支持的类型，不支持的值采用有效回退。
-- CSS 清空需要覆盖旧样式时，使用有效空规则 `:root {}`，避免旧渲染器跳过空字符串后残留此前声明。非法颜色、非有限数字及不支持的模式不得强行保存；遇到编辑器错误先保留原值，核对实际控件支持范围。
-- 当前 `create-report` 和 `report configure` 不提供上述外观字段的独立 CLI 参数；不要编造 `--css` 或外观配置命令。需要修改已有报表外观时使用目标设计器，保存后以 `report inspect` 回读实际 Schema，并核对工作台渲染。CLI 回读成功不代表浏览器样式验收通过。
+- 将主题颜色、图表配色、卡片间距和圆角写入项目主题 CSS，通过 `openyida update-app <appType> --theme-file <CSS文件>` 上传并绑定。
+- 可编程卡片的展示代码写入图表配置的 `renderCard.source`，使用 `create-report` 创建或 `append-chart` 追加；数据集、分组、指标和筛选写入同一图表的数据配置。步骤见[可编程数据卡片](../SKILL.md#可编程数据卡片)。
+- 用 `openyida report inspect <appType> <reportId> --json` 核对组件和数据绑定；需核对源码时，执行 `openyida get-schema <appType> <reportId>`，按目标 `cid` 检查 `props.settings.renderCard.source`。配置保存结果和实际页面样式分别验收。
 
 ### 门户消费数据卡片
 

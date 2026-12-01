@@ -346,7 +346,18 @@ cubeCode:  FORM_AB4ACB9DD12C470D82047E05CDC19166CJSU  ← 连字符替换为下�
 
 目标环境加载支持源码渲染的 `YoushuAnalysisCard` 后，可使用 `type: "analysis"`。数据配置沿用原生 `xField`、`yField` 和日期粒度。卡片用源码设计展示；无源码时显示“暂无数据分析编码”。创建配置使用 `renderCard.source`，不传 `view` 预设；已有源码中的图形和交互保持不变。
 
-通过 CLI 创建原生报表：执行 `openyida sample openyida-page-template analysis-card-config --output analysis-card.json` 生成报表配置，替换真实表单和字段后执行前文 `openyida create-report`。
+通过 CLI 创建原生报表卡片：
+
+1. 执行下面的 `sample` 命令生成配置文件，按真实查询元数据替换 `cubeCode` 和字段编码。
+2. 使用结构化文件工具编辑配置；JSX 源码写入该图表的 `renderCard.source`，查询字段、分组和筛选分别保留在图表数据配置中。
+3. 按本技能的配置确认步骤提交，再用 `report inspect` 核对卡片标识和数据绑定。需检查源码时，用 `get-schema` 获取完整 Schema，按目标 `cid` 核对 `props.settings.renderCard.source`。
+
+```bash
+openyida sample openyida-page-template analysis-card-config --output .cache/openyida/<任务名>/analysis-card.json
+openyida create-report <appType> "<报表名称>" .cache/openyida/<任务名>/analysis-card.json --json
+openyida report inspect <appType> <reportId> --json
+openyida get-schema <appType> <reportId>
+```
 
 向已有原生报表追加卡片：执行 `openyida append-chart <appType> <reportId> <charts.json>`，文件内容为新增图表定义数组；命令会保存并回读。已有卡片源码先备份，不自动覆盖。
 
@@ -356,6 +367,6 @@ cubeCode:  FORM_AB4ACB9DD12C470D82047E05CDC19166CJSU  ← 连字符替换为下�
 
 默认用 `analysis.columns` 的 `key`、`numeric`、`title` 从 `rows` 构造图表；分组或指标变化时重算系列，图例、单位和提示同步更新。雷达等多指标图也不固定字段名。需要脱离本卡数据配置查询时，按 [独立查询 API](../yida-dashboard/references/independent-query-api.md) 核对宿主与服务端 V2 能力。
 
-已有函数格式仍可使用 `renderCard` 字符串。函数参数同时提供 `React`、`antd`、`Recharts` 和上述数据及操作，适用于原生报表的函数编辑器。字段公式、筛选、排序和下钻继续在报表数据配置中管理。
+已有函数格式仍可使用 `renderCard` 字符串。配置文件中的函数字符串可使用参数提供的 `React`、`antd`、`Recharts` 及上述数据和操作。字段公式、筛选、排序和下钻继续在报表数据配置中管理。
 
 原生数据卡片可用 `openyida sample openyida-page-template analysis-card-config --output analysis-card.json` 生成配置模板；先将表单、字段替换为查询确认的真实 ID，再按原生数据卡片技能的 hash、备份和读回步骤保存。保存前确认目标组件资源已经集成。

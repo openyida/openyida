@@ -225,9 +225,9 @@ grid: { left: 56, right: 24, top: 36, bottom: 88 }
 设计依据：吸收 dingtalk-ai-app 的 web-app-dashboard-ui-design / frontend-design 中 DashboardCard 动作槽、MetricTrendCard、Brush、四态与组合联动，以及 ai-app-skills 的 dashboard-layout/warm-dashboard 的层级与材质经验；这里只迁移设计原则，不能引用那些项目私有组件或未经 OpenYida 验证的 Hook/Props。
 
 
-### 统一主题样式与设置器
+### 源码中的数据与主题样式
 
-每张卡片保留自己的数据配置。自定义页面通过数据集、字段选择器配置查询；报表继续使用原生分组、指标、筛选和公式设置器。新版报表选中卡片后，点击配置面板顶部的「编辑代码」。编辑源码不改变数据集配置。
+每张卡片在配置文件中分别保存查询和展示源码。自定义页面用 `analysis sources`、`analysis fields` 查询真实数据源与字段，将查询配置和卡片源码写入页面后按页面技能发布。原生报表在图表配置中填写 `cubeCode`、`xField`、`yField`、筛选和 `renderCard.source`，通过 `create-report` 创建或 `append-chart` 追加。用 `report inspect <appType> <reportId> --json` 核对组件与数据绑定；需检查保存的源码时，用 `get-schema <appType> <reportId>` 获取完整 Schema，检查目标组件的 `props.settings.renderCard.source`。修改源码时保留已核对的数据集、字段和筛选，完整步骤见[原生报表卡片配置](../../yida-report/SKILL.md#可编程数据卡片)。
 
 宿主提供 `analysis.appearance` 时，可传给复用组件的 `cardAppearance`。独立渲染整卡时传完整外观；报表宿主已为外层应用 `cardStyle`，内层只传图例外观：
 
@@ -235,8 +235,8 @@ grid: { left: 56, right: 24, top: 36, bottom: 88 }
 <AdvancedChart embedded option={option} cardAppearance={{ echartsLegend: analysis.appearance?.echartsLegend }} />
 ```
 
-`cardAppearance` 与组件原有 `appearance="light|dark"` 风格参数分开。自写 HTML 图例使用 `legendMarkerStyle` 和 `legendTextStyle`；ECharts 图例使用 `echartsLegend`，保留原来的位置、选择状态及联动事件。独立整卡的 `style` 可显式覆盖设置器。
+`cardAppearance` 与组件原有 `appearance="light|dark"` 风格参数分开。自写 HTML 图例使用 `legendMarkerStyle` 和 `legendTextStyle`；ECharts 图例使用 `echartsLegend`，保留原来的位置、选择状态及联动事件。独立整卡的 `style` 可显式覆盖当前卡片样式。
 
-样式设置包含卡片背景、卡片圆角、图例字号、标记大小与标记圆角。每项复用设计器的 `ThemeTokenSetter`，提供「跟随主题 / 自定义」切换。`null` 或未设置表示跟随主题；切到自定义时读取当前主题值作为初值，之后保存字面值；切回主题保存 `null`。不要另造模式字段或用“清空输入框”替代模式切换。图例配置只影响实际存在的图例，不替代图表内的数据标记或整张卡片圆角。
+源码通过宿主提供的 `analysis.appearance` 读取卡片和图例样式，并传给对应组件。背景和圆角作用于卡片，图例配置作用于实际图例；图表内的数据标记由图表源码配置。
 
-旧宿主没有 `analysis.appearance` 时保留原有样式。更新既有源码时接入上述参数并验证效果，不只添加设置器入口。验收主题切换、卡片覆盖与恢复，以及实际配置的图例和下钻；存在多卡时检查设置互不影响，更换数据集后核对分组和指标。
+宿主提供 `analysis.appearance` 时复用上述样式参数，并核对实际渲染结果；已有卡片保持原有样式配置。验收主题切换、卡片覆盖与恢复，以及实际配置的图例和下钻；存在多卡时检查设置互不影响，更换数据集后核对分组和指标。
