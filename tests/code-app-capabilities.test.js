@@ -153,6 +153,24 @@ test('the embedded template contains the exact editable ability source, with one
   expect(files['src/App.tsx'].toString()).toContain('useCodeApp');
 });
 
+test('the embedded source inventory has no deleted scaffold files', () => {
+  const { files } = readCodeAppTemplate();
+  const scaffold = path.resolve(source, '..');
+  const expected = [];
+  function visit(relative = '') {
+    for (const entry of fs.readdirSync(path.join(scaffold, relative), { withFileTypes: true })) {
+      const name = relative ? relative + '/' + entry.name : entry.name;
+      if (entry.isDirectory()) {visit(name);}
+      else {
+        expected.push('src/' + name);
+        expect(files['src/' + name].toString()).toBe(fs.readFileSync(path.join(scaffold, name), 'utf8'));
+      }
+    }
+  }
+  visit();
+  expect(Object.keys(files).filter(name => name.startsWith('src/')).sort()).toEqual(expected.sort());
+});
+
 test('dialog afterClose waits for a rendered dialog to leave the DOM, without firing on StrictMode cleanup', () => {
   const f = fixture();
   const afterClose = jest.fn();

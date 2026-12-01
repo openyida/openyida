@@ -9,6 +9,10 @@ const directory = path.join(ROOT, 'lib/code-workspace');
 const target = path.join(directory, 'templates/yida-code-app-v1.json');
 const template = JSON.parse(fs.readFileSync(target, 'utf8'));
 const scaffold = path.join(directory, 'scaffold');
+// src is owned by the editable scaffold; removed sources must not survive in new projects.
+for (const name of Object.keys(template.files)) {
+  if (name.startsWith('src/') && !fs.existsSync(path.join(scaffold, name))) {delete template.files[name];}
+}
 function includeSource(relative = '') {
   for (const entry of fs.readdirSync(path.join(scaffold, relative), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name, 'en'))) {
     const name = relative ? relative + '/' + entry.name : entry.name;

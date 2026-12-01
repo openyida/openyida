@@ -5,7 +5,7 @@ description: 创建完整宜搭应用，或补齐已有应用时使用。先确�
 
 # yida-app
 
-本技能编排普通宜搭应用。明确要求全码工作台、WORKSPACE 或 `yida-code-workspace` 时直接交给 `yida-code-workspace`；已有 WORKSPACE 不因没有普通页面而进入本技能补齐。普通应用的表单、流程和自定义页面继续按下方流程执行。
+本技能编排普通宜搭应用。已有应用先按已核实 appTag 判断；已核实 CODE_APP，或目标缺失且明确新建全码应用时，通过 use_skill("yida-code-app", "生成与验收全码应用") 加载对应技能；仅指定 `yida-code-workspace` 不改变普通应用载体。已有 CODE_APP 不因没有普通页面而进入本技能补齐。仅操作源码目录时使用 yida-code-workspace。普通应用的表单、流程和自定义页面继续按下方流程执行。
 
 完整应用编排技能。它负责把一次“创建/搭建/补齐应用”的需求拆成资源解析、产品设计、资源落地、页面发布和结果输出。全局 CLI、ID、存储、发布和输出规则以主入口 `SKILL.md` 为准；按步骤执行该步骤所需 `use_skill(...)`。
 

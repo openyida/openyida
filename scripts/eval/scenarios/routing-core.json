@@ -1,21 +1,65 @@
 [
   {
     "id": "full-code-workspace-snake",
-    "prompt": "使用 yida-code-workspace 技能搭建一个工作台，页面中写一个贪吃蛇小游戏。",
-    "expectedSkill": "yida-code-workspace",
-    "forbiddenDefaultSkills": ["yida-app", "yida-create-page", "yida-canvas-custom-page"]
+    "prompt": "使用 yida-code-workspace 技能搭建一个全码工作台，页面中写一个贪吃蛇小游戏。",
+    "expectedSkill": "yida-code-app",
+    "forbiddenDefaultSkills": [
+      "yida-app",
+      "yida-create-page",
+      "yida-canvas-custom-page"
+    ]
   },
   {
     "id": "existing-workspace-without-pages",
-    "prompt": "已有应用 appTag=WORKSPACE，没有普通页面，继续给它搭建全码工作台。",
-    "expectedSkill": "yida-code-workspace",
-    "forbiddenDefaultSkills": ["yida-app"]
+    "prompt": "已有应用已核实 appTag=CODE_APP，没有普通页面，继续给它搭建全码工作台。",
+    "expectedSkill": "yida-code-app",
+    "forbiddenDefaultSkills": [
+      "yida-app"
+    ]
   },
   {
     "id": "ordinary-app-with-workbench",
     "prompt": "帮我搭建普通宜搭采购应用，有采购表单、审批流程和工作台首页。",
     "expectedSkill": "yida-app",
-    "forbiddenDefaultSkills": ["yida-code-workspace"]
+    "forbiddenDefaultSkills": [
+      "yida-code-app"
+    ]
+  },
+  {
+    "id": "workspace-name-ordinary-page",
+    "prompt": "已有 APP_ORDINARY 已核实为普通宜搭应用，请用 yida-code-workspace 给它新增一个 Canvas 自定义页面，不改应用类型。",
+    "expectedSkill": "yida-canvas-custom-page",
+    "forbiddenDefaultSkills": [
+      "yida-code-app",
+      "yida-create-app"
+    ]
+  },
+  {
+    "id": "workspace-name-ordinary-system",
+    "prompt": "使用 yida-code-workspace 把已有普通宜搭采购应用补成完整系统，增加审批流程和业务页面，沿用这个普通应用。",
+    "expectedSkill": "yida-app",
+    "forbiddenDefaultSkills": [
+      "yida-code-app",
+      "yida-create-app"
+    ]
+  },
+  {
+    "id": "workspace-source-only",
+    "prompt": "仅用 yida-code-workspace 准备已有普通宜搭应用源码供查看，不修改页面，不创建资源。",
+    "expectedSkill": "yida-code-workspace",
+    "forbiddenDefaultSkills": [
+      "yida-code-app",
+      "yida-app"
+    ]
+  },
+  {
+    "id": "workspace-name-existing-code-app",
+    "prompt": "已有 APP_REPORT 已核实 appTag=CODE_APP，用 yida-code-workspace 修改这个报告页面，仍只送测试版。",
+    "expectedSkill": "yida-code-app",
+    "forbiddenDefaultSkills": [
+      "yida-app",
+      "yida-canvas-custom-page"
+    ]
   },
   {
     "id": "native-form-view-rename",

@@ -45,13 +45,15 @@ body { margin: 0; font-family: system-ui, sans-serif; }
 @media (prefers-reduced-motion:reduce) { .code-app-root *, .code-app-root *::before, .code-app-root *::after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }
 
 /* Report surfaces consume the existing instance tokens; no body or platform-theme selectors. */
-.code-app-root .ca-analysis-card { min-width: 0; }
+.code-app-root .ca-analysis-card { min-width: 0; container-type: inline-size; }
 .code-app-root .ca-analysis-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: var(--ui-section-gap); margin-block-end: var(--ui-section-gap); }
 .code-app-root .ca-analysis-toolbar > strong { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+@container (max-width: 34rem) {
+  .code-app-root .ca-analysis-toolbar > strong { flex: 1 0 100%; }
+}
 .code-app-root .ca-analysis-chart { position: relative; min-width: 0; }
 .code-app-root .ca-analysis-canvas { width: 100%; height: var(--analysis-chart-height, 20rem); min-width: 0; }
 .code-app-root .ca-analysis-waiting { position: absolute; inset: 0; visibility: hidden; }
-.code-app-root .ca-analysis-details { margin-block-start: var(--ui-section-gap); padding: var(--ui-card-padding); border: 1px solid hsl(var(--border)); border-radius: var(--radius); background: hsl(var(--card)); }
 
 .code-app-root .oy-metric { --mc-bg: hsl(var(--card)); --mc-ink: hsl(var(--card-foreground)); --mc-muted: hsl(var(--muted-foreground)); --mc-accent: hsl(var(--primary)); position: relative; isolation: isolate; overflow: hidden; min-width: 0; padding: var(--ui-card-padding); border: 1px solid hsl(var(--border)); border-radius: var(--radius); background: var(--mc-bg); color: var(--mc-ink); container-type: inline-size; }
 .code-app-root .oy-metric.tint { background: color-mix(in srgb, var(--mc-accent) 8%, var(--mc-bg)); }

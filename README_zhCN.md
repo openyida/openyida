@@ -540,6 +540,8 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida create-report <appType> "<name>" ... [--json] [--open\|--no-open]` | 创建宜搭报表 |
 | `openyida append-chart <appType> <reportId> ... [--json] [--open\|--no-open]` | 向已有报表追加图表 |
 | `openyida report inspect <appType> <reportId> --json` | 只读检查报表运行时绑定摘要 |
+| `openyida report datasets <appType> [--keyword <text>] [--page <n>] [--page-size <n>] [--json]` | 分页读取源应用可用的表单数据集 |
+| `openyida report fields <appType> <cubeCode> [--json]` | 读取已核实数据集的报表物理字段与日期粒度 |
 | `openyida report configure <appType> <reportId> <cid> --hide-zero-values <true\|false> [--hide-zero-categories <true\|false>] [--hide-zero-legends <true\|false>] [--dry-run] [--json]` | 配置原生柱状图动态隐藏零值（需显式开启） |
 
 ### 连接器

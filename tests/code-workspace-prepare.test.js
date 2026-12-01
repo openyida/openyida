@@ -81,3 +81,24 @@ test('a malformed current response is not interpreted as no code', async () => {
     .rejects.toMatchObject({ code: 'CODE_WORKSPACE_PREPARE_FAILED' });
   expect(fs.existsSync(directory)).toBe(false);
 });
+
+test.each(['CODE_WORKSPACE_DISABLED', 'NEED_LOGIN', 'HTTP_403', 'ECONNRESET'])(
+  'preparation preserves %s for the caller to distinguish unavailable workspaces from other failures', async code => {
+    const error = Object.assign(new Error('request rejected'), { code });
+    const api = { get: jest.fn().mockRejectedValue(error), downloadArchive: jest.fn() };
+    await expect(prepareWorkspace(options, api)).rejects.toBe(error);
+    expect(fs.existsSync(directory)).toBe(false);
+    expect(api.downloadArchive).not.toHaveBeenCalled();
+  }
+);
+
+test('an invalid frozen snapshot fails without replacing local page edits or its receipt', async () => {
+  const { head } = staged();
+  writeState(directory, { ...head, appType: 'APP_A' });
+  const before = readState(directory, 'APP_A');
+  fs.writeFileSync(path.join(directory, 'App.tsx'), 'local unsaved edits');
+  const api = { get: jest.fn().mockResolvedValue(head), downloadArchive: jest.fn().mockResolvedValue(Buffer.from('invalid zip')) };
+  await expect(prepareWorkspace(options, api)).rejects.toBeInstanceOf(Error);
+  expect(readState(directory, 'APP_A')).toEqual(before);
+  expect(fs.readFileSync(path.join(directory, 'App.tsx'), 'utf8')).toBe('local unsaved edits');
+});

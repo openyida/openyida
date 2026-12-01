@@ -116,7 +116,8 @@ const path = require('path');
 // CodeApp bundles the pinned build dependencies so installs cannot float the transitive graph.
 // Node 23: 19,939,796 packed / 113,079,929 unpacked bytes, 8,024 files.
 // T4 selected UI/table/error-boundary/animation packages: ~20.84 MB gzip, ~117.61 MB unpacked / 8505 files.
-const MAX_TARBALL_BYTES = 20544 * 1024;
+// T5/T6 add about 20 KiB compressed for navigation, optional samples, local preview and carrier guidance.
+const MAX_TARBALL_BYTES = 20564 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -353,7 +354,8 @@ const MAX_UNPACKED_BYTES = 115968 * 1024;
 // Clean npm ci packaging also retains eight dependency release-note files.
 // T4.1 ships the report facade/hooks, chart/card source, shared contracts and carrier reference.
 // Measured 8549 files; retain the existing byte caps and advance the entry allowance by 16.
-const MAX_ENTRY_COUNT = 8556;
+// T5/T6 measure 8558 entries; add a bounded 12-entry allowance without changing unpacked/per-file caps.
+const MAX_ENTRY_COUNT = 8568;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 const MAX_CODE_APP_DEPENDENCY_FILE_BYTES = 12 * 1024 * 1024;
 

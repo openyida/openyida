@@ -39,3 +39,5 @@ function Orders() {
 页面组件、主题、密度、容器布局和受控表格请按需阅读 [SCAFFOLD.md](./SCAFFOLD.md)。保持最小启动页，按业务需求组合组件。
 
 报表与卡片：从 codeApp.utils.report 使用有限宿主接口，从 @/components/analysis 组合独立卡片。按需阅读 SCAFFOLD.md 的报表章节。默认不主动轮询；用户要求持续更新时在业务源码中按需求实现调度。
+
+按需门户/业务操作样例、hash路由离开保护和显式本地合成预览见[SCAFFOLD.md](./SCAFFOLD.md)。它们不改变最小初始页，不替代真实送测。

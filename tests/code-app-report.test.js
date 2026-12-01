@@ -12,11 +12,11 @@ const config = { version: 2, cubeCode: 'REAL_CUBE', dimensions: [{ field: 'chann
   filters: [{ logicalOperator: 'OR', children: [{ field: 'channel', op: 'eq', values: [false] }, { field: 'channel', op: 'eq', values: [0] }] }] };
 const source = (appType = 'APP_SOURCEA', extra = {}) => ({ appType, config: { ...config }, ...extra });
 const result = (value = 'fresh', totalCount = 5) => ({ rows: [{ channel: value, amount: 0 }], offset: 0, limit: 2, totalCount });
-const caps = { supportedVersions: [2], nativeQuery: { taskTtlSeconds: 300 }, export: { path: 'bounded-export' }, details: { queryPath: 'details' } };
+const caps = { supportedVersions: [2], nativeQuery: { taskTtlSeconds: 300 }, export: { path: 'bounded-export' } };
 function fixture(overrides = {}) {
   const report = { capabilities: jest.fn(async () => caps), queryResult: jest.fn(async () => result()),
     startQuery: jest.fn(async () => ({ continuePolling: true, taskId: 'real-task', retryAfterMs: 1000 })),
-    poll: jest.fn(async () => result('completed')), export: jest.fn(), queryDetails: jest.fn(), ...overrides };
+    poll: jest.fn(async () => result('completed')), export: jest.fn(), ...overrides };
   return { report, runtime: { version: 1, context: { codeAppType: 'APP_CODE', organization: { id: 'org' }, user: { id: 'viewer' }, locale: 'zh_CN', environment: 'test', buildId: 'build' }, platform: { report } } };
 }
 function Harness({ value, name = 'first' }) { latest[name] = lib.useAnalysisQuery(value); return React.createElement('span', null, latest[name].status); }
@@ -29,7 +29,7 @@ beforeAll(async () => {
   const code = await require('esbuild-wasm').build({ stdin: { resolveDir: scaffold, loader: 'tsx', contents: `
     export { CodeAppProvider } from './code-app/provider'; export * from './code-app/report';
     export * from './code-app/report/client'; export { createCodeApp } from './code-app/utils';
-    export { createLifetime } from './code-app/lifecycle'; export { AnalysisCard, AnalysisChart, AnalysisMetric, AnalysisDetails } from './components/analysis';
+    export { createLifetime } from './code-app/lifecycle'; export { AnalysisCard, AnalysisChart, AnalysisMetric } from './components/analysis';
   ` }, alias: { '@': scaffold }, bundle: true, write: false, platform: 'node', format: 'cjs', jsx: 'automatic',
   loader: { '.css': 'empty' }, external: ['react', 'react/jsx-runtime', 'react-dom', 'react-dom/client'] });
   const module = { exports: {} };
@@ -223,13 +223,27 @@ test('a broken authored card is isolated from its sibling metric', async () => {
   } finally {logged.mockRestore();}
 });
 
-test('an undeployed detail endpoint is not displayed as an empty successful result', async () => {
-  const f = fixture({ queryDetails: jest.fn(async () => { throw Object.assign(new Error('No handler'), { code: '404' }); }) });
+test.each([5, null])('aggregate cards ignore stale detail bindings and retain data/export actions (total %s)', async total => {
+  const retiredCall = jest.fn();
+  const f = fixture({
+    capabilities: jest.fn(async () => ({ ...caps, details: { queryPath: 'removed' } })),
+    queryResult: jest.fn(async () => result('zero', total)), queryDetails: retiredCall,
+  });
+  dom.window.echarts = { version: '5.6.0', init: () => ({ setOption() {}, resize() {}, dispose() {}, on() {}, off() {} }) };
   await act(async () => root.render(React.createElement(lib.CodeAppProvider, { runtime: f.runtime },
-    React.createElement(lib.AnalysisDetails, { source: { appType: 'APP_SOURCEA', formUuid: 'FORM-real', filters: [] }, onClose() {} }))));
-  expect(document.body.textContent).toContain('当前环境尚未开放报表明细');
-  expect(document.body.textContent).not.toContain('没有符合条件的结果');
-  expect(f.report.queryDetails.mock.calls[0][0]).toMatchObject({ appType: 'APP_SOURCEA', filters: [], page: 1 });
+    React.createElement(lib.AnalysisCard, { title: '真实汇总', source: source(),
+      detailSource: { formUuid: 'FORM-real' }, onSelect() {} }))));
+  const button = label => [...document.querySelectorAll('button')].find(b => b.textContent === label);
+  await act(async () => button('数据').click());
+  expect(document.querySelector('table').textContent).toContain('zero');
+  expect(document.querySelector('table').textContent).toContain('0');
+  expect(button('选择')).toBeDefined();
+  await act(async () => button('选择').click());
+  expect(document.querySelector('[aria-label="导出当前页结果"]')).not.toBeNull();
+  expect(button('导出筛选范围汇总')).toBeDefined();
+  expect(document.body.textContent).not.toContain('查看明细');
+  expect(lib.createReport(f.runtime, lib.createLifetime()).queryDetails).toBeUndefined();
+  expect(retiredCall).not.toHaveBeenCalled();
 });
 
 test('data view exposes keyboard-operable drill actions even for a zero-valued group', async () => {

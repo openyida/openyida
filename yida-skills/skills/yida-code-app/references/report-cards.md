@@ -2,7 +2,14 @@
 
 仅供 CODE_APP / React19；普通应用继续自己的报表或 Canvas 技能。读取共享的独立查询协议和实际字段规则时，只复用接口参数事实，不复制 this.utils、analysis.api、CodeCanvas 执行器或普通载体的包导入。
 
-先确认每卡业务问题、源应用、数据集 cubeCode、真实字段和输出别名。通过已有应用资源和元数据读取方式核对数据集及字段；缺失标识先查询，不从表单标题、字段标签或其他环境猜编码。V2 的 source/field 归属、日期粒度、受限公式、排序和筛选树遵循 [独立查询协议](../../yida-dashboard/references/independent-query-api.md)。
+先确认每卡业务问题与真实源应用，然后通过 CLI 核对数据集及字段：
+
+```bash
+openyida report datasets APP_SOURCE --keyword "业务表单名称" --page 1 --page-size 50 --json
+openyida report fields APP_SOURCE CUBE_CODE_FROM_DATASETS --json
+```
+
+使用 datasets 回执中的真实 cubeCode；hasMore=true 时继续下一页，不把第一页当完整目录。fields 返回当前数据集的物理 fieldCode、dataType、层级 path 和 timeGranularityType；日期的同一字段可以有多个粒度节点，节点 id 不是字段编码。下拉显示值字段必须从回执选择，不自行补 `_value`。两个命令只读元数据，不需要已有原生报表，也不创建或发布资源。失败、无权限、数据集缺失应按真实错误处理，不猜编码或另写认证/HTTP 辅助脚本。V2 的 source/field 归属、日期粒度、受限公式、排序和筛选树遵循 [独立查询协议](../../yida-dashboard/references/independent-query-api.md)。
 
 生成代码统一使用 useCodeApp().utils.report；capabilities({appType}) 先核对版本和目标操作，validate({appType,config}) 校验后仍需真实查询。宿主方法缺失和服务端不支持分别停止对应能力，不用 mock 或普通明细绕过。
 
@@ -14,9 +21,9 @@ import type { AnalysisSource } from '@/code-app/report';
 
 export function BusinessReports({ reports }: { reports: Array<{ id: string; title: string; source: AnalysisSource; columnTitles: Record<string, string> }> }) {
   // source 和业务名称来自已核对的真实资源，跨卡映射在页面显式实现。
-  return <div className="grid grid-cols-1 gap-[var(--ui-section-gap)] lg:grid-cols-2">
-    {reports.map(report => <AnalysisCard key={report.id} title={report.title}
-      source={report.source} columnTitles={report.columnTitles} />)}
+  return <div className="ca-grid">
+    {reports.map(report => <div key={report.id} className="ca-col-6"><AnalysisCard title={report.title}
+      source={report.source} columnTitles={report.columnTitles} /></div>)}
   </div>;
 }
 ```
@@ -27,4 +34,6 @@ export function BusinessReports({ reports }: { reports: Array<{ id: string; titl
 
 默认不定时刷新。用户要求实时/周期更新时，直接在页面代码中基于 refresh 或任务状态查询实现，处理请求重叠、可见性、失败与卸载。默认异步任务提供手动状态查询；服务端异步任务与整卡周期刷新分别处理。
 
-验收真实统计和同口径源数据、分页不重复、筛选/下钻/返回、跨卡字段映射、明细权限和实际 CSV 下载。分别记录编译、测试绑定、宿主部署、查询及浏览器结果；缺少宿主/服务端部署不算验收通过。保持普通宜搭与原 Canvas 回归，正式发布仍需确认。
+需要查看原记录时，使用已核实的标准源应用链接整页跳转。报表卡片仅提供聚合与下钻，不生成记录明细调用或按钮；独立业务列表按宜搭数据合同核对，不当作报表同口径明细。
+
+验收真实统计和同口径源数据、分页不重复、筛选/下钻/返回、跨卡字段映射和实际 CSV 下载。分别记录编译、测试绑定、宿主部署、查询及浏览器结果；缺少宿主/服务端部署不算验收通过。保持普通宜搭与原 Canvas 回归，正式发布仍需确认。

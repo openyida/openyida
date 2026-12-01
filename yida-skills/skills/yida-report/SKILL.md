@@ -1,6 +1,6 @@
 ---
 name: yida-report
-description: "创建和配置宜搭原生报表；仅在用户明确要求时动态隐藏零值、全零分类和全零指标图例。"
+description: "读取报表数据集和字段元数据，创建和配置宜搭原生报表；仅在用户明确要求时动态隐藏零值、全零分类和全零指标图例。"
 ---
 
 # 宜搭原生报表技能
@@ -54,6 +54,17 @@ description: "创建和配置宜搭原生报表；仅在用户明确要求时动
 > ⚠️ 严禁在前端直接聚合表单数据，必须通过原生报表 `getDataAsync.json` 或 `getCacheData.json` 获取聚合数据。
 
 多卡报表先按[看板布局](../yida-dashboard/references/structure-and-layout.md#多卡页面排布)确定卡片顺序及 `w`、`h`，再写配置。
+
+## 读取数据集与字段
+
+新建报表的数据集与物理字段先通过只读 CLI 核实：
+
+```bash
+openyida report datasets APP_SOURCE --keyword "业务表单名称" --page 1 --page-size 50 --json
+openyida report fields APP_SOURCE CUBE_CODE_FROM_DATASETS --json
+```
+
+用数据集回执的 cubeCode 和字段回执的 fieldCode/dataType 组织配置；hasMore=true 时继续下一页，日期按返回的 timeGranularityType 选择。命令不创建或修改报表；已有原生报表仍按下文 inspect/configure 和原有创建/追加流程处理。CodeApp 复用这些元数据事实，页面实现继续使用 yida-code-app，不搬入普通报表 Schema 或 Canvas 调用方式。
 
 ## 使用公式
 

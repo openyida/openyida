@@ -5,7 +5,9 @@ description: 宜搭自定义页面开发规范，使用 `YidaCodeCanvas` 组件�
 
 # 自定义页面开发
 
-为用户提供的已有应用新增、修改或删除页面/应用代码时，先通过 use_skill 加载 `yida-code-workspace`，用 prepare 后台准备源码；云端复用匹配应用的沙箱预置目录，其他 Agent 拉取到新目录。获得任务回执后继续设计、数据等独立工作，编辑源码前再查 prepare-status。工作区读取失败不等于无代码；无工作区或功能未启用时，核对后沿用既有单页流程，不覆盖已有目录。新建页签按正式公共组件目录选择默认装配项，编辑组件使用当前草稿。
+为用户提供的已有应用新增、修改或删除页面/应用代码时，先通过 use_skill 加载 `yida-code-workspace`，用 prepare 后台准备源码；云端复用匹配应用的沙箱预置目录，其他 Agent 拉取到新目录。获得任务回执后继续设计、数据等独立工作，编辑源码前再查 prepare-status。prepare-status 成功返回 EMPTY 时可沿用既有单页流程；FAILED 仅在 errorCode=CODE_WORKSPACE_DISABLED 时继续该流程，读取页面当前 Schema/源码，不覆盖已有目录或改变绑定。权限、网络、超时和快照异常不能降级；按已加载的 yida-code-workspace 中的准备状态规则处理原错误。新建页签按正式公共组件目录选择默认装配项，编辑组件使用当前草稿。
+
+prepare 只准备源码，不改变既有 Canvas 的 codeBundle 绑定或运行时。单文件修改继续读取当前页面源码并走原 compile/publish 流程，不因准备目录而迁移为多文件绑定或 CodeApp。
 
 **Fast 完整应用输入**：由 yida-app 从已确认需求和真实执行回执直接交接，按 [Fast 阶段映射](../yida-app/references/fast-context.md) 使用业务、页面、app_theme.css 与按页素材；不要求 build-context 或完整业务 JSON，不阻塞应用创建。下方要求 PRD/design.md 的文档生成、关联检查与 page-spec 派生步骤仅适用于 Plan/已有文档任务；Fast 不补写长文件。共用业务、数据、权限、样式和发布验收规则照常执行。
 
@@ -244,7 +246,7 @@ openyida get-schema <appType> <formUuid> --field-map-json
 | [component-library-guide.md](references/component-library-guide.md) | 组件库推荐组合和页面选型建议 | 选择 UI/图表依赖时阅读 |
 | [canvas-authoring-examples.md](references/canvas-authoring-examples.md) | 最小组件、hooks、副作用、图表示例 | 手写 `.canvas.jsx` 代码时阅读 |
 
-传入 `nativeCardCode` 可消费已发布卡片，保留原生公式、时间粒度、筛选和下钻。独立查询传入 `query`（version、cubeCode、dimensions、metrics、filters、orderBy、limit）、`drillDimensions` 和可选 `detailSource`。模板通过 `YidaAnalysisCard.renderContent(analysis)` 提供完整自定义 UI；源码负责标题、布局、加载、错误和空态。组件缺失时显示错误，先确认目标资源已集成。
+传入 `nativeCardCode` 可消费已发布卡片，保留原生公式、时间粒度、筛选和下钻。独立查询传入 `query`（version、cubeCode、dimensions、metrics、filters、orderBy、limit）、`drillDimensions`。模板通过 `YidaAnalysisCard.renderContent(analysis)` 提供完整自定义 UI；源码负责标题、布局、加载、错误和空态。组件缺失时显示错误，先确认目标资源已集成。
 
 普通自定义页面也可直接拖入“可编程数据卡片”，不需要 AI 画布。在源码编辑器使用 `openyida sample openyida-page-template analysis-card-content --output pages/src/card-content.jsx` 生成的内容源码。此入口要求设计器支持 YidaAnalysisCard 的组件列表、编辑、应用及保存。画布内通过 `window.__VcDeepYidaUtils__.YidaAnalysisCard` 使用同一组件；平台同时导出 `analysisApi`。
 

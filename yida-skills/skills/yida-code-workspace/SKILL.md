@@ -1,60 +1,32 @@
 ---
 name: yida-code-workspace
-description: 开发宜搭全码工作台（CODE_APP）或维护普通应用的多文件代码工作区。支持初始化、源码准备、公共组件目录、批量保存、构建与送测。
+description: 管理宜搭多文件源码工作区，包括源码准备、快照拉取、组件目录、批量保存、构建和测试绑定。全码应用生成与页面验收由 yida-code-app 编排；普通单文件 Canvas 沿用原发布技能。
 ---
 
-# 多文件代码工作区
+# 多文件源码工作区
 
-全码工作台与普通宜搭应用是平行路径。新建全码工作台或指定本技能搭建时，直接执行下方全码流程。已有应用先核实 `appTag`；CODE_APP 使用应用级源码，不另建普通页面或 Canvas。普通应用由 `yida-app` 编排；维护其多文件代码工作区时使用本文普通应用章节。
+CodeWorkspace 是源码资源，不是应用类型；普通宜搭应用和 CODE_APP 都可拥有源码工作区。已有应用按已核实 appTag 选择载体；CODE_APP 的页面搭建与修改，或目标缺失且明确新建全码应用时，通过 use_skill("yida-code-app", "生成与验收全码应用") 加载对应技能。仅指定本技能不决定载体；仅操作源码准备、文件/组件元数据、快照或构建时使用本文。普通完整应用仍由 yida-app 编排，单文件 Canvas 不自动迁移绑定。
 
-先确认目标应用、组织与当前登录环境。需要服务端开放工作区及应用开发权限。普通单文件 Canvas 页面继续使用原发布流程。浏览器验收使用服务端回执中的完整测试地址，保留原域名、路径与测试参数。
+先核实目标 appType、appTag、组织和已有目录收据。保留 project.json、workspace.lock.json、源码快照身份和本地修改；不让工作区名称决定页面运行时。CodeApp 的 React 19 规则不用于普通应用。
 
+## CodeApp 源码交付
 
-明确为 CodeApp 报表或分析卡片时，读取 [报表卡片](references/report-cards.md)，使用包内查询与卡片源码。普通页面的 this.utils、analysis.api 和 CodeCanvas 运行方式属于另一载体；共享材料只复用协议与字段事实。
-
-## 全码工作台（CODE_APP）
-
-当用户明确要求全码工作台时使用以下流程。确认目标应用、组织和已登录账号。已有应用直接使用其应用 ID。仅在用户要求创建新全码应用时执行：
+新目录初始化只用于服务端空工作区；已有工程正常拉取实际快照，不覆盖为新模板：
 
 ```bash
-openyida create-app --code-app --name "我的待办工作台" --json
+openyida code-workspace pull APP_ID ./code-app --init-if-empty --json
+openyida code-workspace sync-test APP_ID ./code-app --json
 ```
 
-核对回执 `appTag=CODE_APP`。正式地址为 `codeAppUrl`。用 `adminUrl` 查看代码和版本。全码应用以应用级源码和产物为入口。
-
-### 每轮开发与测试
-
-首次在新目录拉取工程。之后在同一个目录修改并同步测试：
-
-```bash
-openyida code-workspace pull APP_ID ./workspace --init-if-empty --json
-# 生成或修改代码后，在本轮回复用户前执行一次。
-openyida code-workspace sync-test APP_ID ./workspace --json
-```
-
-`sync-test` 保存源码、编译上传，创建或复用测试版本，从版本接口确认 DRAFT 标识，保存并回读测试构建绑定。成功后返回服务端实际测试地址，当前为 `/{APP_ID}/preview`。源码已在测试生效时直接返回测试地址；已正式发布的同一源码返回正式 `/code-app` 地址及 `testSource=online`。失败时保留源码目录，核实已保存状态，修复后在同一个目录重跑；匹配的已上传构建可复用。收到修订冲突时保留本地改动，将当前源码拉到新目录再比较。成功后把回执中的 `testUrl` 交给用户，并用这个地址验证挂载。仅构建成功不代表已送测或可预览；正式 `/code-app` 加载已发布的构建。
-
-保留 `src/main.tsx` 的 CodeAppProvider 启动装配，在 `src/App.tsx` 和业务模块中编写内容，通过 `@/code-app` 的 `useCodeApp()` 取得统一能力对象。宿主负责挂载并通过 `runtime` 属性传入真实上下文和平台能力。使用模板中的 React 19 类型；不要创建 ReactDOM root、读取旧 window.React 或使用普通 Canvas 的 this 上下文。保留 project.json、workspace.lock.json 与受控依赖版本，工程不需要 npm install。通过相对路径或 `@/` 导入工程源码，第三方包仅限模板列出的固定集合。编译会检查全部 TS/TSX、合并 CSS，并按固定 Tailwind preset 生成静态类名样式；不执行工程自定义构建配置。类型检查或依赖校验失败时修复同一工程后重试，不降级 React 版本。
-
-### 数据与工具接入
-
-接入宜搭数据、自定义连接器或千问办公 MCP 前，读取[数据与工具接入](references/data-and-tools.md)。区分 Agent 构建时调用与普通使用者打开页面后的运行时调用，按当前宿主实际暴露的能力、参数和权限执行。已有 Canvas 的 `this.utils`、window 桥和 Agent 的 MCP 工具不会自动注入 CODE_APP；包括 `window.YidaWorkspace.getMyTodos` 在内，须取得当前运行时实现与可调用证据后才能使用。缺失能力明确报告，不生成猜测 API 或以演示数据冒充真实结果。
-
-发布前检查回执 `testSource`。值为 `online` 时告知用户当前版本已正式发布。值为 `draft` 时，向发布人展示测试版本、构建 ID 和发布标识，并在管理页确认发布。若发布人通过管理页签发代发布确认，把服务器返回的确认令牌保存在源码目录外的本地临时文件中交给 Agent，然后执行：
-
-```bash
-openyida code-workspace publish-tested APP_ID --draft-version ACTUAL_DRAFT --build-id SAVED_BUILD_ID --publish-id STABLE_PUBLISH_ID --confirmation-token-file /path/to/private/confirmation.token --json
-```
-
-代发布使用 `sync-test` 回读的当前测试构建的三项标识。候选变化或令牌失效时，重新展示候选并取得确认。发布后用正式地址验证挂载。回滚在管理页选择历史正式版本，线上产物和当前源码一起恢复。之后重新把当前源码拉取到新目录继续开发。后续改动继续用 `sync-test` 送测。
-
-CodeApp 复用公共业务组件前核对 React 19、依赖和上下文；defaultInstall 不是兼容性证明。module-source 只读取入口文件，关联依赖从完整快照核对。源码与组件元数据同轮修改时，sync-test 支持 --module-changes，按新快照构建和送测。
+sync-test 保存、构建、绑定并回读测试版本，不正式发布。使用回执完整 testUrl；冲突和未知结果先保留目录并核对服务端状态。页面设计、数据/连接器、内部路由、浏览器验收、正式候选确认与回滚遵循 [全码应用交付](../yida-code-app/references/delivery.md)。CodeApp 复用组件时核对 React 19、受控依赖及上下文，defaultInstall 不等于兼容；同轮元数据改动可使用 --module-changes。
 
 ## 普通应用多文件代码工作区
 
 普通单文件 Canvas 页面继续原读取、编译和发布流程；prepare 只准备源码，不自动切换旧页的绑定或运行环境。
 
 ### 已有应用先异步准备源码
+
+用户明确要求准备或下载已有应用源码供查看时，直接使用 prepare；它只写本地目录，不保存或发布远端应用。
 
 用户提供或当前会话已绑定应用，且本轮要新增、修改或删除应用功能/资源（表单字段、流程、页面或应用代码）时，尽早启动下面的准备任务。仅查询、处理数据记录或调整不涉及功能结构的设置时不需要下载源码；新建空应用也不需要预取。
 
@@ -74,7 +46,10 @@ openyida code-workspace prepare-status APP_ID ./workspace-APP_ID --json
 - RUNNING：继续不依赖源码的工作，源码操作尚不能开始；任务有超时上限，失败可见。
 - EMPTY：应用没有源码，按本轮需要选择创建代码工作区或沿用原页面流程。
 - STALE：保留旧目录全部修改，向新目录 pull 当前草稿并比较合并；不自动覆盖旧目录。
-- FAILED：根据 errorCode 处理登录、权限或网络问题，修复后再次 prepare；不能把失败解释成无代码。只有源码操作依赖 READY，其他独立资源任务仍按各自权限继续。
+- FAILED 且 errorCode=CODE_WORKSPACE_DISABLED：仅普通应用的单页任务可沿用对应 Canvas/JSX 单页流程，读取目标页面当前 Schema/源码后继续，不再等待或反复 prepare，不新建工作区、不改变原绑定。CodeApp 或仅源码操作任务保留能力未开放的结果，不能转为普通页面或声称源码已准备。
+- FAILED 且为其他 errorCode：保留真实错误，处理登录、权限、网络、超时或快照问题后再 prepare；不能沿用上述降级，也不能把失败解释成无代码。依赖工作区的操作须先恢复 READY，其他独立资源任务仍按各自权限继续。
+
+EMPTY 是成功确认无源码，与 FAILED 分开处理。只有 CODE_WORKSPACE_DISABLED 允许普通单页任务从失败状态降级；错误码缺失或仅有“未开放”等模糊文案不足以降级。STALE 继续按上面的比较合并规则处理。
 
 不要重复创建同一目录的并发下载；prepare 会复用正在运行的任务。已有目录没有有效收据时会停止，不覆盖。后台任务只写本地源码/准备状态，不改变测试环境开关、源码草稿或正式版本。
 

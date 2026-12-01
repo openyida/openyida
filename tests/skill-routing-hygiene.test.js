@@ -58,7 +58,8 @@ describe('skill resource boundary copy', () => {
 
     expect(root).toMatch(/意图识别只决定入口，不展开执行细节/);
     expect(root).toContain('普通应用继续按 `yida-app` workflow 执行');
-    expect(root).toContain('明确指定 `yida-code-workspace` 的搭建请求直接进入全码路径');
+    expect(root).toContain('已有应用以已核实的 appTag 为准');
+    expect(root).toContain('仅指定 `yida-code-workspace` 不决定载体');
     expect(root).toContain('CODE_APP 没有普通页面不代表需要转入普通应用补齐');
     expect(root).toMatch(/执行 Step 2 时必须读取 \[资源上下文与补齐判定\]/);
     expect(root).toMatch(/Step 2 必读/);

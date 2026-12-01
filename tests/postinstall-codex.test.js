@@ -68,10 +68,20 @@ function expectSkillsPlugin() {
   expect(fs.existsSync(path.join(root, 'skills', 'openyida', 'SKILL.md'))).toBe(true);
   const entry = fs.readFileSync(path.join(root, 'skills', 'openyida', 'SKILL.md'), 'utf8');
   expect(entry).toContain('按 `yida-app` 的「本次搭建依据」');
-  for (const name of ['yida-app', 'yida-design', 'yida-requirement-analysis', 'yida-digital-employee-approval']) {
+  for (const name of ['yida-app', 'yida-code-app', 'yida-code-workspace', 'yida-canvas-custom-page', 'yida-custom-page', 'yida-design', 'yida-requirement-analysis', 'yida-digital-employee-approval']) {
     expect(fs.readFileSync(path.join(root, 'skills', name, 'SKILL.md'), 'utf8'))
       .toBe(fs.readFileSync(path.join(ROOT, 'yida-skills', 'skills', name, 'SKILL.md'), 'utf8'));
   }
+  const codeApp = readJson(path.join(root, 'skills', 'openyida', 'skills-index.json')).skills
+    .find(skill => skill.name === 'yida-code-app');
+  expect(fs.existsSync(path.resolve(root, codeApp.path))).toBe(true);
+  expect(entry).toContain('yida-code-app');
+  for (const name of fs.readdirSync(path.join(ROOT, 'yida-skills/skills/yida-code-app/references'))) {
+    expect(fs.readFileSync(path.join(root, 'skills/yida-code-app/references', name), 'utf8'))
+      .toBe(fs.readFileSync(path.join(ROOT, 'yida-skills/skills/yida-code-app/references', name), 'utf8'));
+  }
+  expect(fs.readFileSync(path.join(root, 'references/data-runtime-contracts.md'), 'utf8'))
+    .toBe(fs.readFileSync(path.join(ROOT, 'yida-skills/references/data-runtime-contracts.md'), 'utf8'));
   const employee = readJson(path.join(root, 'skills', 'openyida', 'skills-index.json')).skills
     .find(skill => skill.name === 'yida-digital-employee-approval');
   expect(employee).toMatchObject({ category: 'yida-skills/process' });

@@ -26,7 +26,7 @@ export function createReport(runtime: CodeAppHostRuntime, lifetime: Lifetime) {
     queryResult: async p => normalizeReportResult(await call('queryResult', p), p.config),
     query: async p => (await api.queryResult(p)).rows,
     startQuery: async p => normalizeReportTask(await call('startQuery', p), p.config), poll: p => call('poll', p),
-    export: p => call('export', p), queryDetails: p => call('queryDetails', p),
+    export: p => call('export', p),
   };
   return Object.freeze(api);
 }

@@ -136,13 +136,13 @@ function AnalysisContent({ analysis }) {
 
 /** Canvas pages embed the same standalone component; no second query implementation. */
 export default function YidaComp(props = {}) {
-  const { analysis, nativeCardCode, query, drillDimensions, detailSource, title = '数据分析' } = props;
+  const { analysis, nativeCardCode, query, drillDimensions, title = '数据分析' } = props;
   if (analysis) return <AnalysisContent analysis={analysis} />;
   if (nativeCardCode || query) {
     const Card = window.__VcDeepYidaUtils__?.YidaAnalysisCard;
     if (!Card) return <p role="alert">当前页面尚未加载可编程数据卡片组件。</p>;
     return <Card cardCode={nativeCardCode} query={query} drillDimensions={drillDimensions}
-      detailSource={detailSource} title={title} onSelect={props.onSelect}
+      title={title} onSelect={props.onSelect}
       renderContent={state => <AnalysisContent analysis={state} />} />;
   }
   const demo = props.aggregatedRows === undefined;

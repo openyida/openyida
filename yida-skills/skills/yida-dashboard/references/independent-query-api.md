@@ -19,7 +19,9 @@
 
 ## 读取真实查询字段
 
-先通过当前应用的 `/visual/datasetRpc/searchCubeList.json`（`cubeSource=YIDA_FORM`）选择数据源，再读取 `/visual/datasetRpc/getSimpleCubeModelList.json` 的元数据。路径均位于 `/alibaba/web/{appType}` 下，通过当前登录链路调用。元数据请求传所选 `cubeCodes`（多个编码用逗号分隔）、当前企业 `cubeTenantId` 和 `combinedMode=false`；`namespaceCode` 由服务端从当前应用上下文设置，不能拿其他环境的字段清单代替。
+搭建时先用 `openyida report datasets <appType> [--keyword <text>] [--page <n>] [--page-size <n>] --json` 选择真实 cubeCode，再用 `openyida report fields <appType> <cubeCode> --json` 取得物理字段。datasets 默认第1页、每页50项；hasMore=true 时读取下一页。fields 返回当前 cube 的字段与层级 path，保留日期粒度；关联维度模型和其他 cube 的分支不作为当前源字段。元数据可用不等于数据查询已通过，仍需 capabilities、validate 和真实查询。
+
+CLI 通过现有登录客户端只读 `/visual/datasetRpc/searchCubeList.json`（`cubeSource=YIDA_FORM`）与 `/visual/datasetRpc/getSimpleCubeModelList.json`。路径位于 `/alibaba/web/{appType}`，cubeTenantId 来自当前登录、combinedMode=false；namespaceCode 由服务端从当前应用上下文设置。使用该 CLI 获取搭建元数据，不在页面或临时脚本另写认证请求，也不拿其他环境的字段清单代替。
 
 元数据是树，日期粒度、下拉选项通常位于分组节点的 `children` 下，不能只看第一层。仅选择当前 cube 的物理字段，跳过 `isDimension=true` 及明确属于其他 cube 的整棵分支。Odin 的 `isDimension` 是关联维度模型标记；协议 `dimensions` 表示按哪些物理字段分组，两者含义不同，不能为了分组而要求元数据 `isDimension=true`。
 

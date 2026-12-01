@@ -212,13 +212,13 @@ openyida/
 
 ### yida-skills 技能路由规则（Agent 必读）
 
-全码工作台（CODE_APP）与普通宜搭应用是平行路径。明确全码工作台或指定 `yida-code-workspace` 时直接加载该技能，后续 Fast/Plan 和普通页面补齐规则仅适用于普通应用。
+全码应用（CODE_APP）与普通宜搭应用是平行路径。已有应用以已核实的 appTag 为准；新建应用按明确的载体意图路由。仅指定 `yida-code-workspace` 不决定载体，它只管理两种应用的源码工作区；普通单页继续对应页面技能，CODE_APP 生成由 `yida-code-app` 编排。目标类型与意图冲突先确认，不直接转换。后续 Fast/Plan 和普通页面补齐规则仅适用于普通应用。
 
 Fast 完整应用按 yida-app/workflow/fast-build.md 在范围明确后立即创建/复用应用，独立生成 app_theme.css 与页面，不等待完整 JSON/方案校验，不生成独立 PRD/design.md/Plan HTML/page-spec；旧文档输入按 yida-app/references/fast-context.md 映射。Plan 保留方案物化、确认与派生文档流程。
 
 完整应用先分析需求，首次搭建按 `yida-requirement-analysis/workflow/prepare-brief.md` 确认未决事项，再按已选 Fast / Plan 推进。Fast 沿用需求分析并直接生成短执行上下文；Plan 只在用户确认当前版本后交接派生文件，不再运行 Fast。
 
-**应用搭建先区分平行路径：全码工作台（CODE_APP）直接加载 `yida-code-workspace`；普通宜搭完整应用/系统/平台加载 `yida-app` 作为编排入口**，由 `yida-app` 按阶段调度 `yida-prd`（业务 PRD）、`yida-design`（视觉设计）、`yida-create-app`、`yida-create-form-page`、`yida-canvas-custom-page`、`yida-publish-page` 等子技能。
+**应用搭建先区分平行路径：全码应用（CODE_APP）直接加载 `yida-code-app`；普通宜搭完整应用/系统/平台加载 `yida-app` 作为编排入口**，由 `yida-app` 按阶段调度 `yida-prd`（业务 PRD）、`yida-design`（视觉设计）、`yida-create-app`、`yida-create-form-page`、`yida-canvas-custom-page`、`yida-publish-page` 等子技能。
 
 | 禁止（NEVER DO） | 正确做法（MUST DO） |
 |------|------|

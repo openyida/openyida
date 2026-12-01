@@ -624,6 +624,8 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | `openyida create-report <appType> "<name>" ... [--json] [--open\|--no-open]` | Create a Yida report |
 | `openyida append-chart <appType> <reportId> ... [--json] [--open\|--no-open]` | Append chart to existing report |
 | `openyida report inspect <appType> <reportId> --json` | Inspect report runtime bindings (read-only) |
+| `openyida report datasets <appType> [--keyword <text>] [--page <n>] [--page-size <n>] [--json]` | Read available form datasets and pagination in a source application |
+| `openyida report fields <appType> <cubeCode> [--json]` | Read physical report fields and date grains from a verified dataset |
 | `openyida report configure <appType> <reportId> <cid> --hide-zero-values <true\|false> [--hide-zero-categories <true\|false>] [--hide-zero-legends <true\|false>] [--dry-run] [--json]` | Configure dynamic zero-value hiding on a native bar chart (explicit opt-in) |
 
 ### Connectors

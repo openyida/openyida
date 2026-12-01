@@ -42,10 +42,11 @@ export function DataTable<T>({ columns, data, getRowId, currentPage, pageSize, t
       </TableRow>)}</TableBody>
     </Table>
     <div className="ca-table-footer">
-      <span aria-live="polite">{zh ? `共 ${totalCount} 条 · 第 ${currentPage} / ${pageCount} 页` : `${totalCount} items · ${currentPage} / ${pageCount}`}</span>
+      <span aria-live="polite">{loading ? (zh ? '正在读取记录…' : 'Loading records…') : error ?
+        (zh ? '记录读取失败' : 'Records unavailable') : zh ? `共 ${totalCount} 条 · 第 ${currentPage} / ${pageCount} 页` : `${totalCount} items · ${currentPage} / ${pageCount}`}</span>
       <Pagination className="w-auto mx-0"><PaginationContent>
-        <PaginationItem><PaginationPrevious disabled={loading || currentPage <= 1} onClick={() => onPageChange(currentPage - 1)} /></PaginationItem>
-        <PaginationItem><PaginationNext disabled={loading || currentPage >= pageCount} onClick={() => onPageChange(currentPage + 1)} /></PaginationItem>
+        <PaginationItem><PaginationPrevious disabled={loading || Boolean(error) || currentPage <= 1} onClick={() => onPageChange(currentPage - 1)} /></PaginationItem>
+        <PaginationItem><PaginationNext disabled={loading || Boolean(error) || currentPage >= pageCount} onClick={() => onPageChange(currentPage + 1)} /></PaginationItem>
       </PaginationContent></Pagination>
     </div>
   </div>;

@@ -1,7 +1,7 @@
 ---
 name: openyida
 description: >
-  宜搭应用开发总入口，支持普通宜搭应用与全码工作台（CODE_APP）的搭建和维护，
+  宜搭应用开发总入口，支持普通宜搭应用与全码应用（CODE_APP）的搭建和维护，
   以及表单、流程、自定义页面、数据和权限等宜搭资源操作。
   用户要求使用宜搭、Yida、OpenYida 或明确指定其子技能时使用；
   仅讨论通用代码或概念、不操作宜搭资源时不触发。
@@ -9,9 +9,9 @@ description: >
 
 # 宜搭应用开发指南
 
-新建或继续应用时，先区分两条平行路径：全码工作台（`appTag=CODE_APP`）直接加载 `yida-code-workspace`；普通宜搭应用加载 `yida-app`，按「本次搭建依据」判断范围与执行方式。明确指定 `yida-code-workspace` 的搭建请求直接进入全码路径，不先经过 `yida-app`。
+已有应用以已核实的 appTag 为准：CODE_APP 加载 `yida-code-app`；普通完整应用加载 `yida-app`，单页任务加载对应页面技能。新建应用按明确的全码意图或普通应用意图选择路径。仅指定 `yida-code-workspace` 不决定载体，它只负责两种应用均可使用的源码工作区操作。
 
-本文 Fast/Plan、普通页面补齐和默认发布收尾规则适用于普通宜搭应用。全码工作台按 `yida-code-workspace` 完成拉取、修改、送测和验收，正式发布仍需确认。
+本文 Fast/Plan、普通页面补齐和默认发布收尾规则适用于普通宜搭应用。全码应用按 `yida-code-app` 完成拉取、修改、送测和验收，正式发布仍需确认。
 
 千问办公、Codex、云端和其他宿主统一遵循[用户可见表达](references/user-facing-summary.md)：页面文案、提示、方案、提问、任务标题、进度、卡片、总结和后续建议均使用业务名称、动作和结果。技术信息保留在内部执行记录，按用户明确的技术需求提供。完成总结默认 1–3 句，简单修改一句即可；CLI 指令按明确的命令或用法请求提供。
 
@@ -149,19 +149,19 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 
 | 判定 | 用户诉求信号 | 下一步 |
 | --- | --- | --- |
-| 全码工作台 | 明确指定全码工作台、CODE_APP、`yida-code-workspace`，或继续已确认的全码上下文 | 直接加载 `yida-code-workspace`，创建或复用 CODE_APP 应用 |
+| 全码应用 | 已核实目标 appTag=CODE_APP；或目标缺失且明确新建全码应用、CODE_APP、`yida-code-app` | 直接加载 `yida-code-app`，创建或复用 CODE_APP |
 | 普通应用完整搭建 / 补齐 | 创建/搭建/做一个普通宜搭应用或系统；普通 app 没有任何页面；或普通 app/page 需要补成完整系统 | 加载 `yida-app` |
 | 单一 / 增量任务 | 对已有应用/表单/页面做单点操作：加字段、查改数据、配公式、建报表、改权限、发布、美化等 | 从下方技能路由表选 1 个子技能 |
 
-已有应用先核实应用类型；CODE_APP 没有普通页面不代表需要转入普通应用补齐。只说“工作台”“门户”“首页”时，结合明确的技能、应用类型和当前上下文判断；承载方式仍不明确再询问用户。已确认的路径在后续轮次持续有效。
+已有应用先核实应用类型；CODE_APP 没有普通页面不代表需要转入普通应用补齐。应用类型与全码意图冲突时，先确认继续原应用还是另建全码应用，不直接转换载体。只说“工作台”“门户”“首页”或只指定源码工作区技能时，结合应用类型和当前上下文判断；承载方式仍不明确再询问用户。未知 appTag 不等于普通应用。已确认的路径在后续轮次持续有效。
 
-意图识别只决定入口，不展开执行细节。两条应用路径各自按所选技能执行：全码使用应用级源码和构建，不额外创建普通自定义页面或 Canvas；普通应用继续按 `yida-app` workflow 执行。单点任务只选 1 个主技能，不升级成完整搭建。
+意图识别只决定入口，不展开执行细节。`yida-code-app` 适用于全码工作台、报告、简历与小游戏；泛称报告或工作台不单凭名称决定载体。两条应用路径各自按所选技能执行：全码使用应用级源码和构建，不额外创建普通自定义页面或 Canvas；普通应用继续按 `yida-app` workflow 执行。单点任务只选 1 个主技能，不升级成完整搭建。
 
 ### Step 4：加载子技能并执行
 
 如果当前 AI 工具提供 `use_skill` / `search_skills`，必须用 `use_skill("<技能名>", "<本阶段目的>")` 加载技能，不用 `Read` / `read_file` / `cat` 直接读取 `SKILL.md` 路径。如果当前工具没有 `use_skill` / `search_skills`，按 `skills/<技能名>/SKILL.md` 定位当前阶段要执行的子技能文档。
 
-单点任务按意图选 1 个主技能；全码工作台由 `yida-code-workspace` 编排，普通完整应用由 `yida-app` workflow 分阶段推进，每一步加载当前步骤对应的子技能。`skills-index.json` 只给能读取索引的工具辅助匹配，不作为运行前置。执行边界见下方核心规则。
+单点任务按意图选 1 个主技能；全码应用由 `yida-code-app` 编排，普通完整应用由 `yida-app` workflow 分阶段推进，每一步加载当前步骤对应的子技能。`skills-index.json` 只给能读取索引的工具辅助匹配，不作为运行前置。执行边界见下方核心规则。
 
 ## 技能路由表
 
@@ -180,18 +180,18 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 | 大类目录 | 第一层意图信号 | 子技能 |
 | --- | --- | --- |
 | `yida-skills/context` | 登录、退出、切换组织、组织版本/容量、Schema、fieldId、执行前检查 | `yida-login`、`yida-logout`、`yida-basic-info`、`yida-get-schema`、`yida-corp-efficiency` |
-| `yida-skills/app` | 从零搭应用、完整系统、方案中心模板、应用启停、应用导航、多语言、AI 老应用主题升级 | `yida-app`、`yida-solution-template`（方案中心模板查询、AI 搭与启用）、`yida-create-app`、`yida-app-lifecycle`、`yida-nav-group`、`yida-i18n`、`yida-upgrade-app-theme`（仅明确升级要求并 ask_human 确认） |
+| `yida-skills/app` | 全码应用、CODE_APP、从零搭应用、完整系统、方案中心模板、应用启停、应用导航、多语言、AI 老应用主题升级 | `yida-code-app`、`yida-app`、`yida-solution-template`（方案中心模板查询、AI 搭与启用）、`yida-create-app`、`yida-app-lifecycle`、`yida-nav-group`、`yida-i18n`、`yida-upgrade-app-theme`（仅明确升级要求并 ask_human 确认） |
 | `yida-skills/design` | 完整应用需求分析、PRD、视觉设计、单页 UI 改造、应用主题色、全局换肤、图片素材 | `yida-requirement-analysis`、`yida-prd`、`yida-design`、`yida-data-manage-ui`、`yida-image-assets` |
 | `yida-skills/form` | 表单字段、公式、校验、业务关联规则、原生自定义按钮、消息通知、打印模板、批量录入、数据记录 | `yida-create-form-page`、`yida-custom-button`、`yida-form-message`、`yida-print-template`、`yida-form-view`、`yida-formula`、`yida-formula-evaluate`、`yida-business-rule`、`yida-canvas-table-form`、`yida-table-form`、`yida-data-management` |
 | `yida-skills/process` | 审批、流程表单、流程规则、节点/分支/字段权限、流程代理、钉钉数字员工预审与补件 | `yida-create-process`、`yida-process-rule`、`yida-flow-node-config`、`yida-agent-center`、`yida-digital-employee-approval` |
-| `yida-skills/page` | 工作台、办事门户、任务看板、自定义展示页、页面源码开发、平台 JSX 组件页面维护、页面发布、页面内导航、PPT 页面 | `yida-create-page`、`yida-create-portal`、`yida-canvas-custom-page`、`yida-custom-page`、`yida-canvas-data-binding`、`yida-task-center`（仅显式选择自定义待办）、`yida-canvas-upgrade`、`yida-publish-page`、`yida-openyida-publish-guard`、`yida-density`、`yida-nav-shell`、`yida-ppt-slider` |
+| `yida-skills/page` | 源码工作区、多文件源码、工作台、办事门户、任务看板、自定义展示页、页面源码开发、平台 JSX 组件页面维护、页面发布、页面内导航、PPT 页面 | `yida-code-workspace`、`yida-create-page`、`yida-create-portal`、`yida-canvas-custom-page`、`yida-custom-page`、`yida-canvas-data-binding`、`yida-task-center`（仅显式选择自定义待办）、`yida-canvas-upgrade`、`yida-publish-page`、`yida-openyida-publish-guard`、`yida-density`、`yida-nav-shell`、`yida-ppt-slider` |
 | `yida-skills/analytics` | 用户显式指定宜搭原生数据卡片（含其投放播报）；聚合表、虚拟视图、报表、统计、图表、Recharts、ECharts、经营分析看板、驾驶舱、大屏 | `yida-data-card`、`yida-aggregate-table`、`yida-report`、`yida-rechart`、`yida-chart`、`yida-dashboard`、`yida-datav`（仅显式原生大屏）、`report-to-native-datav`（报表与原生大屏等价搭建） |
 | `yida-skills/integration` | 用户明确指定宜搭平台插件或原生酷卡片；连接器、钉钉开放平台、外部 API、执行动作、设计器数据源、集成自动化、逻辑流 | `yida-plugin-lifecycle`、`yida-plugin-frontend-deploy`、`yida-cool-card`、`yida-integration`、`yida-flow-node-config`、`yida-dingtalk-openapi`、`yida-connector`、`yida-connector-safe-actions`、`yida-data-source-connectors` |
 | `yida-skills/access` | 平台/应用/表单/页面权限、公开访问、分享 | `yida-corp-manager`、`yida-app-permission`、`yida-form-permission`、`yida-page-config` |
 | `yida-skills/ops` | Sequence、主键冲突、VOC、OpenYida 宜搭反馈、Issue/Fork PR | `yida-db-seq-fix`、`yida-voc`、`yida-feedback` |
 | `yida-skills/agent` | 导出对话、读取钉钉文档/听记、会议纪要/闪记转 PRD | `yida-export-conversation`、`yida-document-markdown`、`yida-tingji`、`yida-flash-note-to-prd` |
 
-明确创建或开发宜搭全码工作台（CODE_APP）时，通过 use_skill 加载 `yida-code-workspace`，按应用级源码流程初始化，每轮用 `sync-test` 更新固定测试地址。明确操作普通应用的多文件代码工作区时也加载该技能，普通单文件页面继续原 Canvas 发布流程。
+明确创建或开发宜搭全码应用（CODE_APP）时，通过 use_skill 加载 `yida-code-app`，按需求设计页面、数据与内部路由，再生成、sync-test 和浏览器验收。仅增加标准应用入口时仍修改 CodeApp，标准应用按真实链接整页跳转；明确修改源普通页面才切换对应技能，回来时复用原 CodeApp 工程。源码准备、快照与组件目录操作使用 `yida-code-workspace`，普通单文件页面继续原 Canvas 发布流程。
 
 用户提供已有普通宜搭应用并要求增删改应用功能/资源（表单字段、流程、页面或应用代码）时，也加载 `yida-code-workspace`，尽早用 CLI prepare 异步准备源码。云端先检查并复用匹配应用的沙箱预置目录；其他 Agent 拉取到新目录。取得任务回执后继续需求、数据和表单等独立流程，到编辑源码前再查 prepare-status，不能让源码下载阻塞全部工作。新增页签先读正式公共组件目录，编辑组件读草稿目录；只改组件元数据也必须批量 push 并回读。
 
@@ -269,7 +269,7 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 | 将原生报表转为原生 DataV 大屏，或要求报表和原生大屏都搭建并对照 | `report-to-native-datav` 编排报表与大屏的等价搭建，逐图核对维度、指标、聚合、时间粒度及筛选；保留两端访问入口 |
 | 明确要求宜搭原生数字大屏、原生数据大屏或 DataV 大屏，或继续已有原生大屏操作 | `yida-datav`，使用 `datav templates/create/inspect/components/config/data/configure-data/copy/rename/publish`；CLI 可读取并更新已有图层的宜搭查询，布局、首次数据源绑定和蓝图在原生设计器编辑 |
 | 数字大屏、数据大屏、驾驶舱或投屏监控 | `yida-dashboard` 组织分析内容，默认用 `yida-canvas-custom-page` 承载；仅在用户明确要求宜搭原生大屏时转交 `yida-datav` |
-| 普通报表/统计、原生报表零值隐藏配置 | `yida-report`；隐藏数值 0 必须由用户明确要求，默认关闭 |
+| 报表数据集/字段元数据、普通报表/统计、原生报表零值隐藏配置 | `yida-report`；元数据通过 report datasets/fields 只读核实，CodeApp 页面仍按 yida-code-app；隐藏数值 0 必须由用户明确要求，默认关闭 |
 | 聚合表 / 虚拟视图的读取、预览、草稿保存或发布 | `yida-aggregate-table`；save 验证 stash revision，publish 验证 live revision |
 | PPT 页面 | `yida-ppt-slider` |
 | 公开访问/组织内分享 | `yida-page-config` |
@@ -282,7 +282,7 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 以下规则都是执行 OpenYida 任务时必须遵守的全局边界；具体子技能可以补充更细规则，但不能覆盖这些规则。
 
 1. **OpenYida CLI 统一执行**：所有宜搭资源操作通过 `openyida` CLI 执行；创建、修改、发布、查询都以 CLI 返回的 JSON、URL、`formUuid/appType` 作为证据。
-2. **技能加载唯一入口**：执行子技能前必须加载对应技能；全码工作台由 `yida-code-workspace` 编排，普通完整应用由 `yida-app` workflow 分阶段加载当前步骤对应的子技能；单点任务按意图选 1 个主技能。
+2. **技能加载唯一入口**：执行子技能前必须加载对应技能；全码应用由 `yida-code-app` 编排，普通完整应用由 `yida-app` workflow 分阶段加载当前步骤对应的子技能；单点任务按意图选 1 个主技能。
 3. **真实资源先确认**：普通应用搭建先按 `yida-app` 的「本次搭建依据」区分新建和续做；其余写操作按本轮显式引用、已绑定上下文及同任务配置、缓存和回执解析目标资源。已有目标时修改、补齐或发布；意图允许且目标缺失时才加载 create 类技能。
 4. **corpId 一致性检查**：创建或发布页面前对比 PRD/resource context 与当前 auth snapshot 的 `corpId`；不一致时先让用户选择重新登录或确认继续。
 5. **页面源码修改必须发布闭环**：只要本轮 Write/Edit/Create 了页面源码 `project/pages/src/*.{canvas.jsx,canvas.tsx,oyd.jsx,jsx,tsx}`，final 前必须看到成功的 `openyida publish <source> <appType> <displayPageFormUuid>`；没有证据只能说“已完成修改，待发布”，禁止说“页面已更新 / 已重新发布 / 已上线”。
@@ -297,7 +297,7 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 14. **配置优先于页面代码**：字段、公式、联动、报表、审批和集成交给对应技能；自定义页面负责展示数据、放置业务入口，并串联表单、流程、报表和导航入口。
 15. **Canvas 运行桥统一口径**：`.canvas.jsx` / `.canvas.tsx` 发布为 `YidaCodeCanvas` 时，外层页面 `didMount` 默认注入 `window.__OPENYIDA_YIDA_API__` 和 `window.__OPENYIDA_UTILS__`。Canvas 组件内部不得直接写 `this.utils.yida.*`；表单/流程/表单设计 API 走 `window.__OPENYIDA_YIDA_API__`，`toast/dialog/openPage/router.push/isMobile` 等根级工具走 `window.__OPENYIDA_UTILS__`，且 `window.__OPENYIDA_UTILS__.yida` 指向同一个 yida API 桥。
 16. **分页查询默认 pageSize 50**：生成表单、流程、任务、成员等分页查询代码时，一般显式写 `pageSize: 50` 或 `pageSize: '50'`。除非用户明确要求小页或大页，不写 `20`、`100` 等其他值；平台上限仍是 100。
-17. **数据性能优先**：统计聚合用 `yida-report` 服务端聚合，不在前端拉全量后自行聚合。
+17. **数据性能优先**：普通宜搭统计聚合用 `yida-report`，CodeApp 使用已开放的 `codeApp.utils.report`；不在前端拉全量后自行聚合。
 18. **避免无效重试**：失败先查登录态、组织、参数和字段 ID；无修改不连续重试超 1 次。
 19. **存储路径固定**：PRD、视觉契约、Schema ID 和临时文件按存储约定写入：
 | 类型 | 路径 |
@@ -312,8 +312,8 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 - 从 workspace 根执行命令时路径加 `project/` 前缀；在 OpenYida project 工作目录内执行时使用 `.cache/...`。
 - 不把 OpenYida 业务中间文件写到仓库根目录或系统临时目录。
 
-20. **报表和可视化先分流**：标准统计与原生报表用 `yida-report`；定制图表页面默认用 `yida-rechart`；只有明确 ECharts、维护旧 ECharts 页面或复杂 option 超出 Recharts 能力时用 `yida-chart`。
-21. **应用主题只有一份**：涉及应用蓝图、页面视觉、应用主题色、品牌色、全局换肤或 `--color-brand1-*` 时先读 `yida-design`。导航、应用框架、提交/编辑表单、记录详情和自定义页面按[整体主题规则](skills/yida-design/references/application-theme-consistency.md#导航与应用框架)一起设计。`app-theme.css` 只在应用级统一配置，各类页面消费同一份主题 token。严禁在页面级重复写入、同步或向上层注入主题样式；`YidaCodeCanvas` 源码只在 `YidaComp` 内消费现有主题 token。
+20. **报表和可视化先分流**：CodeApp 按 `yida-code-app` 的报表参考使用本地查询门面与图表组件，不套用普通 Canvas 导入方式。普通宜搭标准统计与原生报表用 `yida-report`；定制图表页面默认用 `yida-rechart`；只有明确 ECharts、维护旧 ECharts 页面或复杂 option 超出 Recharts 能力时用 `yida-chart`。
+21. **应用主题只有一份**：CodeApp 在自身 Provider 内消费实例 token，按 `yida-code-app` 的设计参考复用视觉方法，不保存或向源应用注入平台主题。以下规则用于普通宜搭应用：涉及应用蓝图、页面视觉、应用主题色、品牌色、全局换肤或 `--color-brand1-*` 时先读 `yida-design`。导航、应用框架、提交/编辑表单、记录详情和自定义页面按[整体主题规则](skills/yida-design/references/application-theme-consistency.md#导航与应用框架)一起设计。`app-theme.css` 只在应用级统一配置，各类页面消费同一份主题 token。严禁在页面级重复写入、同步或向上层注入主题样式；`YidaCodeCanvas` 源码只在 `YidaComp` 内消费现有主题 token。
 22. **默认完成即停止**：普通宜搭完整应用默认以资源发布成功、轻量导航排序与适用的收尾分组完成（用 `use_skill("yida-nav-group")`）、示例数据就绪并提供按用途命名的真实入口与业务交付总结为 doneWhen；验收按[证据规则](references/execution-rules.md#发布与验收证据)执行；截图、超出收尾规则的精细导航整理和额外深读属于 optionalAfterDone，除非用户明确要求。
 23. **说清楚做什么**：用业务语言说明功能、进度、问题影响和处理办法。技术字段、命令、文件与排障过程留在内部。所有任务收尾只总结本轮结果，修改不重述完整应用或字段清单；详见[用户可见表达契约](skills/yida-design/references/ask-human-interaction-contract.md)。交付内容包含简短业务总结、核验结果、剩余事项与真实入口，按用途区分访问态前台、业务后台和开发者后台，最多三类。不得把需求信息文件、PRD、视觉设计、build manifest、资源清单、Schema 或每个表单/流程/报表分别登记成用户可见交付物；入口核验、开发者后台和范围组合按 Step 9 执行；用户明确排除的入口和单页任务范围优先。
 24. **任务复盘沉淀**：用户多次纠正、平台接口假成功、页面骨架共性质量问题、线上回读验收方法、一次性脚本可产品化等情况，完成前判断是否需要沉淀到 CLI、测试或 skill。

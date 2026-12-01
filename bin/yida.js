@@ -1219,11 +1219,10 @@ async function dispatchCommand() {
 
     case 'report': {
       const subCommand = args[0];
-      if (!['inspect', 'configure'].includes(subCommand)) {
-        throwCliUsage('用法: openyida report <inspect|configure> ... --json');
+      if (!['inspect', 'configure', 'datasets', 'fields'].includes(subCommand)) {
+        throwCliUsage(t('report_runtime.command_usage'));
       }
-      const { run } = subCommand === 'inspect'
-        ? require('../lib/report/inspect') : require('../lib/report/configure');
+      const { run } = require('../lib/report/' + subCommand);
       await run(args.slice(1));
       break;
     }

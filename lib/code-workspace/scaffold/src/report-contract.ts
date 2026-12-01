@@ -55,20 +55,6 @@ export interface ReportCapabilities {
   maxOffset?: number;
   nativeQuery?: { startPath?: string; pollPath?: string; taskTtlSeconds?: number; timeGrains?: string[] };
   export?: { path?: string; maxRows?: number; maxCharacters?: number; scope?: string };
-  details?: { queryPath?: string; maxLimit?: number };
-}
-export interface ReportDetailsRequest extends ReportBase {
-  formUuid: string;
-  viewUuid?: string;
-  filters: ReportFilterNode[];
-  page?: number;
-  limit?: number;
-}
-export interface ReportDetailsResult {
-  values: Record<string, unknown>[];
-  totalCount?: number;
-  total?: number;
-  hasMore?: boolean;
 }
 export interface ReportExport {
   fileName: string;
@@ -85,5 +71,4 @@ export interface CodeAppReportAdapter {
   startQuery(params: ReportRequest): Promise<ReportTask>;
   poll(params: ReportBase & { taskId: string }): Promise<ReportTask>;
   export(params: ReportRequest): Promise<ReportExport>;
-  queryDetails(params: ReportDetailsRequest): Promise<ReportDetailsResult>;
 }

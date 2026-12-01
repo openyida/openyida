@@ -72,6 +72,18 @@ test('failed queries stay errors and do not expose stale rows as a successful em
   expect(html).toContain('role="alert"');
   expect(html).toContain('Access denied');
   expect(html).not.toContain('stale row');
+  expect(html).not.toContain('共 0 条');
+});
+
+test('a pending server page does not claim a zero total or a contradictory page count', () => {
+  const React = require('react');
+  const { renderToStaticMarkup } = require('react-dom/server');
+  const html = renderToStaticMarkup(React.createElement(ui.UiProvider, {},
+    React.createElement(ui.DataTable, { data: [], columns: [{ accessorKey: 'name' }], getRowId: row => row.id,
+      currentPage: 2, pageSize: 50, totalCount: 0, onPageChange() {}, loading: true })));
+  expect(html).toContain('正在读取记录');
+  expect(html).not.toContain('共 0 条');
+  expect(html).not.toContain('第 2 / 1 页');
 });
 
 test('fixed CSS preset produces semantic opacity colors and animation classes without a global control reset', async () => {
