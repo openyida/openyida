@@ -50,4 +50,4 @@ export default function Overview({ query }) {
 - ECharts 需要实际颜色值。先在图表所在节点调用 getComputedStyle 解析 CSS 变量，再传入 option；拆分色组时保留 rgb()/color-mix() 内部的逗号。主题或单卡外观变化后更新 option，卸载时调用 dispose。完整用法见 [可编程卡片](../../yida-programmable-card/references/presentation.md)。
 - 构建器将导入的 CSS 写入 cssFiles 和 runtime.manifest.json。register 前核对源码版本、运行协议、入口、CSS 文件和 SHA。共享样式由平台去重，并在页面卸载后释放，避免手动插入永久全局 style。
 
-保存前核对资源 ID、页面入口、卡片和查询配置、依赖及主题。测试时逐项检查多卡查询、筛选、下钻、主题切换、局部样式恢复、页面切换和 CSS 清理。分别记录源码保存、构建上传、测试绑定、正式发布和浏览器验收结果。
+保存前核对资源 ID、页面入口、卡片和查询配置、依赖及主题，再按工作区流程统一保存、构建和发布。

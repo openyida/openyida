@@ -1726,7 +1726,7 @@
       "name": "yida-publish-page",
       "path": "skills/yida-publish-page/SKILL.md",
       "display_name": "发布自定义页面",
-      "description": "将自定义页面源码编译为宜搭可运行 Schema 并发布；发布 YidaCodeCanvas 页面时自动注入 yida/utils window 桥；源码依赖 dataSourceMap 但发布无数据源时不能视为完成。",
+      "description": "发布或更新单文件自定义页面，执行编译、保存并确认结果；Canvas 发布器注入 yida/utils window 桥。多文件工作区页面使用 yida-code-workspace；原生表单不使用本技能。",
       "command_ids": [
         "publish"
       ],

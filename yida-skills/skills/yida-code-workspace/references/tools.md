@@ -58,7 +58,7 @@ import 先校验工程包、路径、文件摘要、页面入口和组件信息�
 
 支持 react、react-dom、antd、dayjs、recharts、echarts、echarts-wordcloud 及 React JSX runtime 别名。浏览器和 CLI 使用相同版本、运行协议和 window 全局对象。这些库由平台提供，构建时不打入产物；各入口的 importedModules 记录实际使用的库，也包含公共模块的依赖。引用未支持的库时会报错，先核实支持情况再使用。
 
-目标环境需部署相互兼容的共享包和页面运行环境：yc-utils → yida-ui/yida-next → yida-app。遇到缺少导出或平台能力时，先核对这些依赖和部署版本，再继续构建。
+目标页面运行环境需支持所用依赖。出现缺少导出或平台能力的错误时，先核对环境支持的版本，再继续构建。
 
 ## 只读状态与资源校验
 
