@@ -248,7 +248,7 @@ Fast 按[独立主题流程](../../yida-app/workflow/fast-build.md#2-同时准�
 
 ### 移动端卡片边界
 
-新建 `app_theme.css` 已包含移动端样式。移动端使用 `--pod-card-mobile-border` 独立控制边框，默认 `none`。页面灰底使用 `--color-fill1-1`，以底色和间距区分卡片；不按白底自动增加边框。保留显式移动边框和已配置的卡片边框。
+移动端使用 `--pod-card-mobile-border` 独立控制边框，默认 `none`。页面灰底使用 `--color-fill1-1`，以底色和间距区分卡片；不按白底自动增加边框。保留显式移动边框和已配置的卡片边框。
 
 生成 `app_theme.css` 时更新 CLI 管理的默认块，已有显式移动边框优先保留。移动页面背景与 PC 应用外衬分别配置，不把移动灰底写入 PC 壳层。
 
