@@ -261,7 +261,7 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 | 查询主题配置、业务前后台配置或数据卡片管理入口 | 使用 `openyida app-settings <appType> --section theme|basic|data-card|cool-card --json`，直接返回对应 url；只问入口不修改设置 |
 | 将原生报表转为原生 DataV 大屏，或要求报表和原生大屏都搭建并对照 | `report-to-native-datav` 编排报表与大屏的等价搭建，逐图核对维度、指标、聚合、时间粒度及筛选；保留两端访问入口 |
 | 明确要求宜搭原生数字大屏、原生数据大屏或 DataV 大屏，或继续已有原生大屏操作 | `yida-datav`，使用 `datav templates/create/inspect/components/config/data/configure-data/copy/rename/publish`；CLI 可读取并更新已有图层的宜搭查询，布局、首次数据源绑定和蓝图在原生设计器编辑 |
-| 数字大屏、数据大屏、驾驶舱或投屏监控 | `yida-dashboard` 组织分析内容，默认用 `yida-canvas-custom-page` 承载；仅在用户明确要求宜搭原生大屏时转交 `yida-datav` |
+| 数据看板（Dashboard）、数据大屏或驾驶舱 | `yida-dashboard` 组织分析内容，默认用 `yida-canvas-custom-page` 承载；仅在用户明确要求宜搭原生大屏时转交 `yida-datav` |
 | 创建或配置宜搭原生报表页面、原生报表零值隐藏 | `yida-report`；隐藏数值 0 必须由用户明确要求，默认关闭 |
 | 聚合表 / 虚拟视图的读取、预览、草稿保存或发布 | `yida-aggregate-table`；save 验证 stash revision，publish 验证 live revision |
 | PPT 页面 | `yida-ppt-slider` |
