@@ -1,6 +1,6 @@
 # 看板避坑清单
 
-> 本文档汇总开发过程中实际踩过、并已修复的坑。每一条都有**现象 → 根因 → 正确做法**。
+> 按现象查找原因和处理方法，完成后核对目标页面的实际结果。
 >
 > 涉及 Recore、`_customState`、`renderJsx`、`didMount`、`this.utils`、ECharts CDN 的条目均为平台 JSX 组件页面排障资料；Canvas 优先检查 hooks cleanup、同源 DataBridge、Recharts 响应式容器和 `runtimeCode`。业务级数据、待办、截图和 URL 结论仍适用。
 >
