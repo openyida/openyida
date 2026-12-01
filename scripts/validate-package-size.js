@@ -111,7 +111,8 @@ const path = require('path');
 // Process sample guards and sandbox refresh together measure 2,867,335 packed bytes on Node 23.
 // Digital employee approval adds five public skill documents: Node 20.18.1
 // measures 2,890,220 packed bytes, about 10 KiB above main. Advance one 16 KiB step.
-const MAX_TARBALL_BYTES = 2832 * 1024;
+// The combined designer draft CLI measures 2,901,430 packed bytes on Linux CI.
+const MAX_TARBALL_BYTES = 2848 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
