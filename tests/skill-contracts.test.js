@@ -1,5 +1,17 @@
 'use strict';
 
+test('report append guidance uses the actual CLI command', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const { flattenCommandManifest } = require('../lib/core/command-manifest');
+  const skill = fs.readFileSync(path.join(__dirname, '../yida-skills/skills/yida-report/SKILL.md'), 'utf8');
+  const append = flattenCommandManifest().find(command => command.id === 'append-chart');
+  expect(skill).toContain(`openyida ${append.path.join(' ')} <appType> <reportId> <charts.json>`);
+  expect(skill).not.toMatch(/`(?:openyida )?report append\b/);
+  const samples = fs.readFileSync(path.join(__dirname, '../lib/core/sample.js'), 'utf8');
+  expect(samples).not.toContain('report append');
+});
+
 const fs = require('fs');
 const path = require('path');
 

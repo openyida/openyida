@@ -131,6 +131,19 @@ test.each([
   for (const option of options) { expect(declared.has(option)).toBe(true); }
 });
 
+test('batch manifest declares the parser inputs and their actual defaults', () => {
+  const { parseArgs } = require('../lib/core/batch');
+  const entry = flattenCommandManifest().find(command => command.id === 'batch');
+  const argv = ['--commands', 'env ; doctor', '--concurrency', '2', '--stop-on-error', '--quiet', '--json'];
+  expect(parseArgs(argv)).toEqual({ commandsFile: '', inlineCommands: ['env', 'doctor'], concurrency: 2,
+    stopOnError: true, quiet: true, json: true });
+  expect(parseArgs(['commands.txt']).commandsFile).toBe('commands.txt');
+  const options = new Set(entry.args.flatMap(arg => arg.builder_options || []));
+  for (const option of argv.filter(arg => arg.startsWith('--'))) {expect(options.has(option)).toBe(true);}
+  expect(entry.args.find(arg => arg.name === 'commandsFile')).toMatchObject({ source: 'positional', position: 0 });
+  expect(parseArgs([]).concurrency).toBe(1);
+});
+
 test('generated report sample validates after binding and linked Canvas composition compiles', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'native-display-'));
   const log = jest.spyOn(console, 'log').mockImplementation(() => {});

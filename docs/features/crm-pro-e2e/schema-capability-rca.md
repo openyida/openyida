@@ -10,7 +10,7 @@
 | --- | --- | --- | --- |
 | 表单行为 Schema | 客户表除了字段外还有生命周期动作、URL 参数分支、默认赋值、只读联动；多个工作台还有 dataSource 与动作函数 | `get-schema --field-map-json` 主要暴露字段身份；agent 反向设计时看不到行为摘要，虽有 `actions-module` 写入能力也不会规划使用 | `yida-get-schema`、`yida-create-form-page`、`yida-app`；`openyida get-schema` |
 | 集成自动化 Schema | 11 条表单事件、1 条定时、6 条手动/卡片触发；包含字段变化、审批完成、更新其他表单和阶段推进 | `integration list` 固定 `flowTypes: ['1']`，创建器固定 `FormEvent`；CLI 只能看到并创建表单事件子集 | `yida-integration`、`yida-app`；`openyida integration list/create` |
-| 报表 Schema | 19 个原生报表使用指标卡、表格、漏斗、地图、日历热力图、多 cube 和子表 cube | CLI 模板里已有 `YoushuMap` / `YoushuCalendarHeatmap`，但 capability registry 未注册，校验层会拒绝；技能只能退化到基础柱/饼图 | `yida-report`、`yida-app`；`openyida create-report/report append` |
+| 报表 Schema | 19 个原生报表使用指标卡、表格、漏斗、地图、日历热力图、多 cube 和子表 cube | CLI 模板里已有 `YoushuMap` / `YoushuCalendarHeatmap`，但 capability registry 未注册，校验层会拒绝；技能只能退化到基础柱/饼图 | `yida-report`、`yida-app`；`openyida create-report / openyida append-chart` |
 
 ## 2. 表单行为 Schema 根因
 

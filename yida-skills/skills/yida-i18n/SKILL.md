@@ -46,7 +46,7 @@ openyida i18n overview <appType>
 openyida i18n config get <appType>
 ```
 
-设置默认语言和启用语言：
+设置默认语言和启用语言（会保存应用配置；`config get` 只读取配置）：
 
 ```bash
 openyida i18n config set <appType> --default zh_CN --languages zh_CN,en_US,ja_JP
@@ -64,6 +64,7 @@ openyida i18n languages <appType> --extend
 ```bash
 openyida i18n list <appType> --keyword "欢迎" --page 1 --size 20
 openyida i18n list <appType> --form-uuid <formUuid> --target-type page
+openyida i18n get <appType> <i18nKey>
 ```
 
 新增或更新词条：
@@ -128,7 +129,7 @@ openyida i18n upgrade <appType> --confirm
 ## 安全规则
 
 - `overview`、`config get`、`languages`、`list` 是只读命令，可以直接执行。
-- `config set`、`upsert`、`batch-upsert`、`delete`、`translate-all`、`upgrade` 会写入应用配置或词条；执行前说明影响范围。
+- `config set` 保存应用语言配置；`upsert`、`batch-upsert`、`delete`、`translate-all`、`upgrade` 保存或删除词条；`bind` 保存页面的词条绑定。执行前说明影响范围。`translate` 只返回翻译结果，不保存词条。
 - 删除词条会取消相关多语言绑定，必须带 `--confirm`。
 - 一键翻译可能覆盖目标语言文案，必须带 `--confirm`，执行后用 `openyida i18n overview <appType>` 查看翻译任务状态。
 - 如果目标是 Global YiDA，先确认登录态 `baseUrl` 属于目标国际站环境或客户自定义二级域名；默认入口是 `https://www.yidaapps.com`，不要用裸域或国内站 Cookie 调国际站应用。

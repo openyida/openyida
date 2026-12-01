@@ -379,6 +379,34 @@ function validatePatternList(commandId, fieldName, patterns, allowedPatternTypes
   }
 }
 
+function validateInvocationCoverage(commands) {
+  for (const entry of commands) {
+    if (entry.args?.length) {
+      const declared = new Set(entry.args.flatMap(arg => arg.builder_options || []));
+      const prefix = `openyida ${entry.path.join(' ')}`;
+      // Builder examples invoke commands build, not the target CLI parser.
+      const examples = (entry.examples || []).filter(example => example.startsWith(`${prefix} `));
+      for (const text of [entry.usage, ...examples]) {
+        for (const option of new Set(text.match(/--[a-z][a-z0-9-]*/g) || [])) {
+          if (option !== '--help' && !declared.has(option)) {
+            errors.push(`Command manifest id "${entry.id}" uses undeclared option "${option}"`);
+          }
+        }
+      }
+    }
+    if (entry.sideEffect.kind === 'mixed') {
+      const actionGroup = entry.usage.match(/^[a-z][a-z0-9-]* <([^>]*\|[^>]*)>/);
+      if (!actionGroup) {continue;}
+      const declared = [...entry.sideEffect.read_actions, ...entry.sideEffect.mutating_actions];
+      for (const action of actionGroup[1].split('|')) {
+        if (!declared.some(value => value === action || value.startsWith(`${action} `))) {
+          errors.push(`Command manifest id "${entry.id}" uses action "${action}" without side-effect metadata`);
+        }
+      }
+    }
+  }
+}
+
 function run() {
   const commands = flattenCommandManifest();
 
@@ -389,6 +417,7 @@ function run() {
   validateReadmeCoverage(commands);
   validateSideEffects(commands);
   validatePermissions(commands);
+  validateInvocationCoverage(commands);
   for (const entry of commands) {
     try {validateManagedPolicy(entry.managedRun, entry.id);} catch (error) {errors.push(error.message);}
     if (entry.managedRun?.scope === 'app' && entry.sideEffect.kind === 'remote_write' && !entry.managedRun.mutation) {

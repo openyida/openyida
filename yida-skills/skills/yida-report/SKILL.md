@@ -346,7 +346,11 @@ cubeCode:  FORM_AB4ACB9DD12C470D82047E05CDC19166CJSU  ← 连字符替换为下�
 
 目标环境加载新版 `YoushuAnalysisCard` 后，可使用 `type: "analysis"`。数据配置沿用原生 `xField`、`yField` 和日期粒度。卡片用源码设计展示；无源码时显示“暂无数据分析编码”。创建配置使用 `renderCard.source`，不传 `view` 预设；已有源码中的图形和交互保持不变。
 
-通过 CLI 创建和配置：使用 `openyida sample openyida-page-template analysis-card-config --output analysis-card.json` 获取含原生链接兼容源码的报表配置，替换真实表单和字段后执行前文 `openyida create-report`；已有报表追加新卡片使用 `report append` 并回读，已有卡片源码先备份、不自动覆盖，不引导手动拖入。仅需原生报表内容源码时用 `analysis-card-report-content`，富交互用 `analysis-card-report-explorer`；独立自定义页使用不带原始明细动作的 `analysis-card-content`/`analysis-card-explorer`。默认源码使用 ECharts 展示分组指标，跟随主题图表套色，可完全改写。将源码写入 `renderCard.source`，用 `export default` 导出 React 组件，从 `react`、`echarts` 及按需使用的 `antd`、`recharts` 导入。源码拥有完整展示，包括标题、加载、错误、空态及刷新按钮。
+通过 CLI 创建原生报表：执行 `openyida sample openyida-page-template analysis-card-config --output analysis-card.json` 生成报表配置，替换真实表单和字段后执行前文 `openyida create-report`。
+
+向已有原生报表追加卡片：执行 `openyida append-chart <appType> <reportId> <charts.json>`，文件内容为新增图表定义数组；命令会保存并回读。已有卡片源码先备份，不自动覆盖。
+
+原生报表内容源码使用 `analysis-card-report-content`，富交互使用 `analysis-card-report-explorer`；自定义页面使用 `analysis-card-content` 或 `analysis-card-explorer`。默认源码使用 ECharts 展示分组指标，跟随主题图表套色，可完全改写。将源码写入 `renderCard.source`，用 `export default` 导出 React 组件，从 `react`、`echarts` 及按需使用的 `antd`、`recharts` 导入。源码负责标题、加载、错误、空态和刷新按钮。
 
 组件通过 `analysis` prop 读取 `rows`、`displayRows`、`columns`、`loading`、`error`、`select`、`refresh`、`drillPath`、`back`。点击时将原始行传给 select，保留原生联动和下钻。`analysis.api` 另提供 query(config) 和 useQuery(config, drillDimensions)，用于独立聚合查询；它们使用当前应用上下文和服务端权限，不自动继承报表筛选，需显式传入配置。多次 useQuery 在函数组件顶层调用，各自维护状态。
 
