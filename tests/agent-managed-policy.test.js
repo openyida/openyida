@@ -84,6 +84,21 @@ test('scope and mutation receipts consume the same app policy', () => {
   expect(run('create-form', ['list-icons'])).not.toBeNull();
 });
 
+test('seed is app-bound, check emits no mutation, and unknown resources remain denied', () => {
+  const args = ['seed', 'form', 'APP_BOUND', 'FORM-x', '--records-file', 'records.json'];
+  expect(run('data', args)).toMatchObject({ appType: 'APP_BOUND' });
+  expect(classifyManagedMutation('data', args)).toEqual({ operation: 'create_form_data', formUuid: 'FORM-x' });
+  expect(classifyManagedMutation('data', [...args, '--check'])).toBeNull();
+  expect(() => run('data', ['seed', 'form', 'APP_OTHER', 'FORM-x']))
+    .toThrow(expect.objectContaining({ code: 'MANAGED_APP_MISMATCH' }));
+  expect(run('data', ['seed', 'process', 'APP_BOUND', 'FORM-x'])).toMatchObject({ appType: 'APP_BOUND' });
+  expect(classifyManagedMutation('data', ['seed', 'process', 'APP_BOUND', 'FORM-x', '--check'])).toBeNull();
+  expect(() => run('data', ['seed', 'unknown', 'APP_BOUND', 'FORM-x']))
+    .toThrow(expect.objectContaining({ code: 'MANAGED_COMMAND_UNSUPPORTED' }));
+  expect(() => run('data', [...args, '--corp-id', 'other']))
+    .toThrow(expect.objectContaining({ code: 'MANAGED_OVERRIDE_FORBIDDEN' }));
+});
+
 test('native report configuration is app-bound with no dry-run mutation receipt', () => {
   const args = ['configure', 'APP_BOUND', 'REPORT_1', 'cid_1', '--hide-zero-values', 'true', '--json'];
   expect(run('report', args)).toMatchObject({ appType: 'APP_BOUND' });
@@ -96,7 +111,7 @@ test('native report configuration is app-bound with no dry-run mutation receipt'
 });
 
 test('native form views stay in the bound app and classify only actual mutation actions', () => {
-  for (const action of ['list', 'inspect', 'save', 'create', 'order']) {
+  for (const action of ['list', 'inspect', 'save', 'create', 'order', 'rename', 'add-button']) {
     expect(run('form-view', [action, 'APP_BOUND', 'FORM-x', 'VIEW-x'])).toMatchObject({ appType: 'APP_BOUND' });
     expect(() => run('form-view', [action, 'APP_OTHER', 'FORM-x'])).toThrow(expect.objectContaining({ code: 'MANAGED_APP_MISMATCH' }));
     expect(classifyManagedMutation('form-view', [action, 'APP_BOUND', 'FORM-x'])).toEqual(
@@ -242,7 +257,7 @@ test('data-management authoring guide is a read-only local managed action', () =
 test('managed feedback permits only offline report preparation, with no cloud mutation receipt', () => {
   expect(() => run('feedback', ['report', '--input', 'summary.json', '--output-dir', 'draft'])).not.toThrow();
   expect(classifyManagedMutation('feedback', ['report', '--input', 'summary.json', '--output-dir', 'draft'])).toBeNull();
-  for (const action of ['setup', 'url', 'submit', 'future-action']) {
+  for (const action of ['setup', 'url', 'submit', 'github', 'future-action']) {
     expect(() => run('feedback', [action])).toThrow();
   }
 });

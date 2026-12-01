@@ -24,7 +24,7 @@ description: 配置流程和自动化里的处理步骤，包括审批、办理�
 
 | 配置项 | 何时读取 |
 | --- | --- |
-| [人员选择](references/actors.md) | 指定成员、角色、主管，或按金额等条件选人；审批/办理/抄送分别使用对应参数 |
+| [人员选择](references/actors.md) | 指定成员、角色、主管、表单成员字段、发起人自选，或按金额等条件选人；审批/办理/抄送分别使用对应参数 |
 | [字段权限](references/fields.md) | 可编辑、只读、隐藏及子表；发起用顶层 `startFormConfig`，人工节点用 `formConfig` |
 | [操作按钮](references/actions.md) | 审批、办理、旧版多人审批的加签/转交；抄送和自动化不适用 |
 | [条件与变量](references/conditions-variables.md) | 字段与固定值、字段与字段比较；触发条件、分支和取数各用对应格式 |
@@ -32,7 +32,7 @@ description: 配置流程和自动化里的处理步骤，包括审批、办理�
 
 配置人工节点的处理人和字段权限时，只读人工处理、人员选择、字段权限。需要加签或外部动作时，再加载对应说明。
 
-复杂配置直接从对应完整示例改起：[审批／办理／抄送条件选人](references/actors.md#审批办理抄送的完整配置)、[多规则同时选人](references/actors.md#多条条件同时命中时收集人员)、[自动化并行](references/control.md#自动化并行示例)、[循环逐行写入](references/control.md#循环逐行写入示例)、[取数时字段比较](references/conditions-variables.md)。只替换查询到的真实 ID、字段类型和业务值，按示例的预期结果验收。
+复杂配置直接从对应完整示例改起：[审批／办理／抄送条件选人](references/actors.md#审批办理抄送的完整配置)、[多规则同时选人](references/actors.md#多条条件同时命中时收集人员)、[自动化并行](references/control.md#自动化并行示例)、[循环逐条通知](references/control.md#循环逐条通知示例)、[取数时字段比较](references/conditions-variables.md)。只替换查询到的真实 ID、字段类型和业务值，按示例的预期结果验收。
 
 ## 分清配置能力
 

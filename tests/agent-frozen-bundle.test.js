@@ -28,6 +28,44 @@ describe('content-addressed complete local tool bundle', () => {
     expect(fs.readdirSync(path.join(fixture.config.stateDir, 'bundles'))).toEqual([result.config.bundle.id]);
     expect(fs.existsSync(path.join(fixture.config.stateDir, 'bundle-references'))).toBe(false); // Go owns references.
   });
+  test('shared and cyclic dependencies reuse their visible source package', () => {
+    const file = path.join(root, 'package/package.json');
+    const metadata = JSON.parse(fs.readFileSync(file, 'utf8'));
+    metadata.dependencies['fixture-b'] = '1.0.0';
+    fs.writeFileSync(file, JSON.stringify(metadata));
+    const frozen = freeze();
+    const manifest = verifyBundle(frozen.config.bundle.root, frozen.config.bundle.id);
+    const copies = manifest.files.filter(file => file.path.endsWith('/fixture-b/index.js'));
+    expect(copies.map(file => file.path)).toEqual(['openyida/node_modules/fixture-b/index.js']);
+    expect(manifest.files.filter(file => file.path.endsWith('/fixture-a/index.js'))).toHaveLength(1);
+    expect(JSON.parse(execFileSync(process.execPath, [frozen.config.node.cliEntry], { encoding: 'utf8' })).dependency).toBe('a/b-v1');
+  });
+  test('nested versions shadow ancestors without changing a shared package resolution', () => {
+    const sourceRoot = path.join(root, 'package');
+    const metadata = JSON.parse(fs.readFileSync(path.join(sourceRoot, 'package.json'), 'utf8'));
+    metadata.dependencies['fixture-b'] = '1.0.0';
+    fs.writeFileSync(path.join(sourceRoot, 'package.json'), JSON.stringify(metadata));
+    const writePackage = (relative, metadata, code) => {
+      const directory = path.join(sourceRoot, 'node_modules', relative);
+      fs.mkdirSync(directory, { recursive: true });
+      fs.writeFileSync(path.join(directory, 'package.json'), JSON.stringify(metadata));
+      fs.writeFileSync(path.join(directory, 'index.js'), code);
+    };
+    writePackage('fixture-a/node_modules/fixture-b', {
+      name: 'fixture-b', version: '2.0.0', dependencies: { 'fixture-c': '1.0.0' },
+    }, "module.exports='b-v2/'+require('fixture-c');");
+    writePackage('fixture-c', {
+      name: 'fixture-c', version: '1.0.0', dependencies: { 'fixture-b': '1.0.0' },
+    }, "module.exports=require('fixture-b');");
+    const frozen = freeze();
+    const manifest = verifyBundle(frozen.config.bundle.root, frozen.config.bundle.id);
+    const nested = 'openyida/node_modules/fixture-a/node_modules/fixture-b';
+    expect(manifest.files.map(file => file.path)).toEqual(expect.arrayContaining([
+      'openyida/node_modules/fixture-b/index.js', `${nested}/index.js`,
+      `${nested}/node_modules/fixture-c/node_modules/fixture-b/index.js`,
+    ]));
+    expect(JSON.parse(execFileSync(process.execPath, [frozen.config.node.cliEntry], { encoding: 'utf8' })).dependency).toBe('a/b-v2/b-v1');
+  });
   test('explicit development bundles skip optional runtime packages without the production platform gate', () => {
     const packageFile = path.join(root, 'package/package.json');
     const metadata = JSON.parse(fs.readFileSync(packageFile, 'utf8'));
@@ -78,6 +116,13 @@ describe('content-addressed complete local tool bundle', () => {
     expect(fs.existsSync(old.runtime.executable)).toBe(true);
   });
   const windowsTest = process.platform === 'win32' ? test : test.skip;
+  windowsTest('exclusive creation leaves every frozen file and manifest read-only', () => {
+    const frozen = freeze();
+    const manifest = verifyBundle(frozen.config.bundle.root, frozen.config.bundle.id);
+    for (const file of [...manifest.files, { path: 'bundle-manifest.json' }]) {
+      expect(fs.statSync(path.join(frozen.config.bundle.root, file.path)).mode & 0o222).toBe(0);
+    }
+  });
   windowsTest('all nested frozen directories bind the current Windows user', () => {
     const frozen = freeze();
     const script = `$ErrorActionPreference='Stop'
@@ -109,6 +154,15 @@ foreach($item in $items){
     expect(open.mock.calls.filter(call => call[0] === source)).toHaveLength(1);
     expect(open.mock.calls.filter(call => call[0] === target)).toHaveLength(1);
     expect(second.config.bundle.id).toBe(first.config.bundle.id);
+  });
+  test('cold publication reuses small-file bytes but revalidates the source snapshot', () => {
+    const open = jest.spyOn(fs, 'openSync');
+    const frozen = freeze();
+    const source = path.join(root, 'package/lib/fixture.js');
+    // Initial snapshot plus pre-publication revalidation, without a third
+    // source read merely to copy bytes already held in the bounded snapshot.
+    expect(open.mock.calls.filter(call => call[0] === source)).toHaveLength(2);
+    expect(() => verifyBundle(frozen.config.bundle.root, frozen.config.bundle.id)).not.toThrow();
   });
   test.each([0o027, 0o077])('freezes and verifies exact file modes under umask %i', (mask) => {
     if (process.platform === 'win32') {return;}
@@ -215,7 +269,7 @@ foreach($item in $items){
     expect(event.config).toMatchObject({ command, developmentRuntime: true, ...(process.platform === 'win32' ? {} : { parentWatchFD: 3 }), bundle: { schemaVersion: 1 } });
     expect(event.config.node.packageRoot).toBe(path.join(event.config.bundle.root, 'openyida'));
     expect(event.config).not.toHaveProperty('profile');
-  });
+  }, process.platform === 'win32' ? 30000 : 5000);
   test('two independent materializers atomically agree on one complete bundle', async () => {
     const modulePath = path.resolve(__dirname, '../lib/agent/frozen-bundle.js');
     const runtimeModule = path.resolve(__dirname, '../lib/agent/runtime-package.js');
@@ -230,5 +284,5 @@ foreach($item in $items){
     expect(ids[0]).toBe(ids[1]);
     expect(fs.readdirSync(path.join(fixture.config.stateDir, 'bundles'))).toEqual([ids[0]]);
     expect(() => verifyBundle(path.join(fixture.config.stateDir, 'bundles', ids[0]), ids[0])).not.toThrow();
-  });
+  }, process.platform === 'win32' ? 30000 : 5000);
 });

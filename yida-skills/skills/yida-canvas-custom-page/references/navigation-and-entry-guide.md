@@ -9,11 +9,16 @@
 - `isRenderNav=false` 表示导航展示配置，不证明当前页面位于 iframe。不要仅凭该参数修改 `window.top.location`；嵌入方式、跨域和宿主能力需分别验证。
 - 宜搭应用壳根据 `navUuid/formUuid` 和 `workbench` 路径维护选中态；同应用页面应进入 `/{appType}/workbench/{formUuid}` 或对应壳层路由。
 - 发布层会把根级工具注册到 `window.__OPENYIDA_UTILS__`；可用时优先通过 `window.__OPENYIDA_UTILS__.router.push` 做应用内跳转，通过 `window.__OPENYIDA_UTILS__.openPage` 打开外部链接或新窗口场景。
+- `openPage(url, { mode: 'auto' })` 接收 URL 字符串；发布桥兼容旧 `{url}` 参数，但新代码统一传字符串。`auto` 在钉钉内添加 `ddtab=true` 并调用原生接口，失败报错；浏览器环境沿用浏览器打开。`mode:'dingtalk'` 要求钉钉环境并禁止失败后回退系统浏览器，`mode:'browser'` 才显式打开浏览器。调用返回 Promise，点击事件必须捕获并展示错误。
+- 待办卡片使用 `utils.taskCenterCount / taskCenterLink / openTaskCenter`，范围与 CLI 对齐，详见[数量卡片与原生入口](../../yida-canvas-data-binding/references/workflow-capabilities.md)。范围不明先 `ask_human`；不要自行拼跨应用入口或扫描 DOM。
 - `openPage` / `window.open` 更适合外部链接、新标签、钉钉链接、文件预览等场景；同应用页面默认在当前应用壳内切换。
 - 页面隐藏应用导航后，页面内自绘导航壳接管跨视图切换；导航可见时使用平台导航承载同级页面切换。
 - 自绘应用导航按 PRD 安排数量、顺序、分组和任务入口，通常工作台在首位；当前用户的 `getAccessableNavs.json` 结果只用于过滤不可见入口。数据片段和接入规则见 [导航数据来源](../../yida-nav-shell/references/nav-shell-patterns.md#导航数据来源)。
 
 ## 平台导航下的管理页面
+
+- 数据区标题下放筛选栏，筛选项左对齐、刷新与下载右对齐，控件同高并留出与表头的间距，窄屏可自然换行。作用于整页的筛选放在图表与表格之前。业务切换保留文字，刷新、下载等常用操作用带提示、无障碍名称和键盘焦点的图标按钮。导出提示写明范围，并实际核对下载内容。
+- 零值用数字或「无缺口」明确表达，缺失显示「—」。保留零值对应的类别，不画假柱。指标、趋势、构成和明细按业务问题组合，避免同一页反复使用同一种图形。
 
 业务管理端默认由平台菜单负责跨模块切换，自定义页面只实现业务内容。`entryRecommendation.entries[].menu` 是平台菜单与默认任务的规划，不是要求把整份菜单再渲染进工作台。选择自定义页面只改变内容实现方式，不改变导航归属。
 
@@ -23,7 +28,7 @@
 - standalone 只表示独立展示，不自动要求菜单；未规划页面菜单且应用保留平台导航时只实现业务内容，显式 none 同样不创建菜单。
 - 只有确认采用应用级自绘导航或独立前台菜单时才使用导航壳。保留筛选、分页、草稿状态本身不是自绘应用导航的理由；这些状态由业务组件管理。
 
-Plan 输出的 `pages[].navigationPolicy` 明确菜单归属、页面布局和本地切换范围，派发页面任务时与 `pageSpecHandoff` 一并传递，不将它塞进严格的 page-spec 输入。Fast 在 PRD/design.md 记录同样的边界。缺少该字段的旧计划，根据应用导航决策、当前页配置和实际管理链接判断；不能单凭 URL 或页面名称推断导航是否可见。
+Plan 输出的 `pages[].navigationPolicy` 明确菜单归属、页面布局和本地切换范围，派发页面任务时与 `pageSpecHandoff` 一并传递，不将它塞进严格的 page-spec 输入。Fast 在当前页交接中记录同样的边界。缺少该字段的旧计划，根据应用导航决策、当前页配置和实际管理链接判断；不能单凭 URL 或页面名称推断导航是否可见。
 
 验收要从真实管理端链接打开：平台菜单与页面内容区合起来只出现一套跨模块导航。若两层菜单重复，修改页面源码中的重复菜单，保留平台导航、业务组件、数据与权限；编译通过不能替代这项页面验收。
 

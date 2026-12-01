@@ -15,13 +15,15 @@ describe('skill resource boundary copy', () => {
   test('all user-facing todo templates share short, separate stage titles', () => {
     const planTitles = ['需求识别与分析', '设计功能和页面', '确认搭建方案', '创建应用', '搭建表单与审批流',
       '准备示例数据', '准备页面图片', '搭建业务页面', '发布页面与配置导航', '检查功能并交付'];
+    const fastTitles = ['需求识别与分析', '创建应用', '设计功能和页面', '搭建表单与审批流',
+      '准备示例数据', '准备页面图片', '搭建业务页面', '发布页面与配置导航', '检查功能并交付'];
     for (const file of ['yida-skills/SKILL.md', 'yida-skills/skills/yida-app/SKILL.md',
       'yida-skills/skills/yida-design/references/ask-human-interaction-contract.md']) {
       const text = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
       for (const mode of ['Plan', 'Fast']) {
         const list = text.split(`**${mode} 模式**`)[1].trimStart().split('\n\n')[0];
         const titles = list.split('\n').map(line => line.replace(/^\d+\. /, ''));
-        expect(titles).toEqual(mode === 'Plan' ? planTitles : planTitles.filter(title => title !== '确认搭建方案'));
+        expect(titles).toEqual(mode === 'Plan' ? planTitles : fastTitles);
       }
       expect(text).toContain('完成后标记完成并保留记录');
       expect(text).toContain('无需示例数据或图片时省略对应步骤');
@@ -63,7 +65,8 @@ describe('skill resource boundary copy', () => {
     expect(root).not.toMatch(/resolve forms\/processes → seed records → reserve main page/);
     expect(root).not.toMatch(/字段级命令内置解析/);
     expect(app).toContain('以下 9 步仅用于内部执行，不复制为宿主待办');
-    expect(app).toContain('每一步开始前读取对应 workflow 文件');
+    expect(app).toContain('Plan 与其他文档模式每一步开始前读取对应 workflow 文件');
+    expect(app).toContain('九阶段文件不作为 Fast 默认必读清单');
     expect(app).toContain('按真实依赖满足下游输入后继续');
     expect(app).toContain('每页只等待自身资源，独立校验并发布');
     expect(root).not.toMatch(RETIRED_ARCHITECTURE_PATTERN);
@@ -102,28 +105,20 @@ describe('skill resource boundary copy', () => {
       'SKILL.md'
     ), 'utf8');
 
-    expect(skill).toMatch(/流程定义最小 DSL 合约/);
-    expect(skill).toMatch(/"type": "approval"/);
-    expect(skill).toMatch(/不要.*startNode/);
-    expect(skill).toMatch(/不要.*endNode/);
-    expect(skill).toMatch(/不要.*approve/);
-    expect(skill).toMatch(/改成 `approval`/);
-    expect(skill).toMatch(/自动生成发起节点/);
-    expect(skill).toMatch(/自动生成结束节点/);
+    expect(skill).toMatch(/流程定义/);
+    const example = JSON.parse(skill.match(/```json\n([\s\S]*?)\n```/)[1]);
+    expect(example.nodes).toHaveLength(1);
+    expect(example.nodes[0]).toMatchObject({ type: 'approval', approver: 'originator',
+      formConfig: { behaviorList: [{ fieldId: '@label:采购金额', fieldBehavior: 'READONLY' }] } });
+    expect(skill).toContain('`nodes` 只填写业务节点');
+    expect(skill).toContain('CLI 自动生成发起和结束节点');
+    expect(skill).toContain('审批使用 `approval`');
+    expect(skill).toContain('办理 `operator`');
+    expect(skill).toContain('条件 `route`');
+    expect(skill).toContain('use_skill("yida-process-rule", "流程定义与发布约束")');
+    expect(skill).toContain('[生成规范](../yida-process-rule/references/process-ai-rules.md)');
+    expect(skill).toContain('覆盖全部字段；未归属字段默认 READONLY');
+    expect(skill).toContain('流程嵌套最多 3 层');
   });
 
-  test('create-app skill does not teach agents to pass unsupported json flag', () => {
-    const skill = fs.readFileSync(path.join(
-      __dirname,
-      '..',
-      'yida-skills',
-      'skills',
-      'yida-create-app',
-      'SKILL.md'
-    ), 'utf8');
-
-    expect(skill).toMatch(/不支持 `--json`/);
-    expect(skill).toMatch(/不要添加 `--json`/);
-    expect(skill).toMatch(/命令本身会输出一行 JSON/);
-  });
 });

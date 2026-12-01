@@ -6,6 +6,7 @@ const path = require('path');
 const { initialize } = require('../lib/design-plan/init');
 const { materialize, normalizePlan } = require('../lib/design-plan/materialize');
 const { collectIssues } = require('../lib/design-plan/validate');
+const { buildEntryNavigation } = require('../lib/design-plan/entry-navigation');
 
 const fixture = () => JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/design-plan.json'), 'utf8'));
 let dir;
@@ -115,6 +116,40 @@ test('does not add a custom homepage for an entry that uses only native business
   expect(plan.execution.entryRecommendation).toEqual(brief.entryRecommendation);
 });
 
+test.each([
+  [false, 'customers', /必须关联已规划的自定义业务工作台/],
+  [true, 'customers', /默认菜单必须指向业务工作台/],
+  [true, 'workspace', null],
+])('checks the CRM workbench and default menu (page: %s, default: %s)', (hasWorkbench, defaultMenuKey, error) => {
+  const formNames = ['客户', '跟进', '商机', '合同'];
+  const workbench = { name: '客户工作台', sceneKey: 'crm', pageSpecHandoff: { scene: 'workbench', entryMode: 'platform-shell' } };
+  const menuItem = (key, name) => ({ key, label: name, resource: name, targetType: 'page',
+    access: [{ resource: name, operation: 'OPERATE_VIEW', dataScope: '本人负责' }] });
+  brief.intake.sourceDetail = 'brief';
+  brief.explicitScope = { forms: formNames, allowInferredResources: true };
+  brief.pageScenes = hasWorkbench ? [{ key: workbench.sceneKey, name: workbench.name, kind: 'custom-page', scene: 'workbench' }] : [];
+  brief.entryRecommendation = { mode: 'unified', entries: [{
+    key: 'sales', name: '销售', role: 'workspace', presentationHint: 'workbench',
+    ...(hasWorkbench ? { sceneKey: workbench.sceneKey } : {}),
+    defaultMenuKey,
+    menu: [menuItem('customers', formNames[0]), ...(hasWorkbench ? [menuItem('workspace', workbench.name)] : [])],
+  }] };
+  save();
+  const plan = JSON.parse(fs.readFileSync(init().output, 'utf8'));
+  expect(plan.execution.explicitScope.allowInferredResources).toBe(true);
+  const resources = formNames.map(name => ({ name, type: 'normal-form' }));
+  const pages = plan.pages.customPageDetails.map(page => ({
+    name: page.name, sceneKey: page.sceneKey, pageSpecHandoff: { scene: page.scene, entryMode: 'platform-shell' },
+  }));
+  if (hasWorkbench) {resources.push({ name: workbench.name, type: 'display-page' });}
+  const makeNavigation = () => buildEntryNavigation(plan, resources, pages);
+  if (error) {
+    expect(makeNavigation).toThrow(error);
+  } else {
+    expect(makeNavigation().platformOrder[0]).toBe(workbench.name);
+  }
+});
+
 test.each(['visualDirection', 'navigationStyle'])('rejects string %s before creating draft files', field => {
   brief.visualSelection[field] = '顶部导航';
   save();
@@ -125,7 +160,7 @@ test.each(['visualDirection', 'navigationStyle'])('rejects string %s before crea
   expect(fs.existsSync(path.join(dir, 'prd', 'build-plan.json'))).toBe(false);
 });
 
-test.each(['#6F4E37', '#1677FF'])('color examples preserve the project choice %s instead of proposing a preset', primaryColor => {
+test.each(['#6F4E37', '#1677FF', '#7C3AED', '#C2410C'])('color examples preserve the project choice %s instead of proposing a preset', primaryColor => {
   brief.visualSelection.colorStrategy = { primaryColor, primaryColorName: '项目主色', usage: '来自用户提供的品牌规范' };
   save();
   const result = init();
@@ -181,10 +216,14 @@ test('initializes stable references, preserves explicit facts and returns a boun
   expect(plan.meta).toMatchObject({ projectName: 'procurement', appName: '采购协作', status: 'draft' });
   expect(plan.pages.customPageDetails).toHaveLength(1);
   expect(plan.pages.customPageDetails[0]).toMatchObject({ pageId: 'dashboard', sceneKey: 'dashboard', name: '采购工作台' });
-  expect(plan.dataModels[0].fields).toEqual(brief.businessObjects[0].fields);
+  expect(plan.dataModels[0].fields).toMatchObject(brief.businessObjects[0].fields);
+  expect(plan.dataModels[0].fields[0]).toMatchObject({ defaultOrOptions: '', relation: '', group: '', description: '' });
   expect(plan.execution.appConfig.appType).toBe('APP_EXISTING');
   expect(plan.execution.explicitScope.navigation.variant).toBe('top');
   expect(result.parallelTasks.map(task => [task.id, task.dependsOn])).toEqual([['business', []]]);
+  expect(result.taskExecution).toMatchObject({ capabilitySource: 'agent-capabilities.task_execution',
+    dependencyField: 'parallelTasks[].dependsOn', exclusiveOutputs: expect.any(Array) });
+  expect(result.taskExecution.orchestration).toContain('host subagents');
   expect(result.preparedInputs.visual).toBe(result.parallelTasks[0].output.replace('business.json', 'visual.json'));
   expect(result.materialize).toMatchObject({ mode: 'complete_files_once', maxSuccessfulCalls: 1,
     repairPolicy: { unchangedRetryAllowed: false, maxAttemptsWithoutProgress: 2 } });
@@ -200,7 +239,7 @@ test('initializes stable references, preserves explicit facts and returns a boun
   expect(visualPart.base).toEqual(businessPart.base);
   expect(visualPart.ready).toBe(true);
   expect(visualPart.facts.visualStyle).toEqual(plan.visualStyle);
-  expect(visualPart.facts.visualStyle.tokens).toEqual(brief.visualSelection.tokens);
+  expect(visualPart.facts.visualStyle.tokens).toEqual({ '--color-brand1-6': '#6F4E37', ...brief.visualSelection.tokens });
   expect(visualPart.facts.visualStyle.forUser.colorStrategy).toEqual({ source: '', usage: '', ...brief.visualSelection.colorStrategy });
   const context = fs.readFileSync(result.context, 'utf8');
   expect(context).toContain('## 1. 风格摘要');
@@ -385,6 +424,30 @@ test('resource-only execution excludes theme, seed and navigation work', () => {
   expect(prd).toContain('本轮显式窄范围不执行导航排序');
 });
 
+test('materializes an explicitly requested native portal without treating it as a Canvas page', () => {
+  const plan = fixture();
+  const portal = { name: '采购门户', type: 'native-portal', purpose: '查看采购事项' };
+  plan.execution = {
+    resourceBlueprint: [
+      ...plan.dataModels.map(model => ({ name: model.name, type: model.formType.includes('流程') ? 'process-form' : 'normal-form' })),
+      ...plan.pages.customPageDetails.map(page => ({ name: page.name, type: 'display-page' })),
+      portal,
+    ],
+    entryRecommendation: { mode: 'frontend-only', entries: [{
+      key: 'supplier', role: 'service', name: '门户入口', defaultMenuKey: 'portal',
+      menu: [{ key: 'portal', label: portal.name, resource: portal.name, targetType: 'page',
+        access: [{ resource: portal.name, operation: 'OPERATE_VIEW', dataScope: '已授权访客' }] }],
+    }] },
+  };
+  const input = path.join(dir, 'native-portal-plan.json');
+  fs.writeFileSync(input, JSON.stringify(plan));
+  const result = materialize(input);
+  const prd = fs.readFileSync(result.outputs.prd, 'utf8');
+  expect(prd).toContain('| 采购门户 | native-portal | 查看采购事项 |');
+  expect(prd).toMatch(/^\s*- 采购门户$/m);
+  expect(prd).not.toMatch(/"type": "native-portal",\s*"isRenderNav"/);
+});
+
 test('normalizes omitted sample data to an explicit skip for resource-only plans', () => {
   const plan = fixture();
   plan.schemaVersion = '2.0';
@@ -433,7 +496,45 @@ test('preserves an explicit neutral reference palette at intake', () => {
   save();
   const result = init();
   const plan = JSON.parse(fs.readFileSync(result.output, 'utf8'));
-  expect(plan.visualStyle.tokens).toEqual(brief.visualSelection.tokens);
+  expect(plan.visualStyle.tokens).toEqual({ '--color-brand1-6': '#6F4E37', ...brief.visualSelection.tokens });
+});
+
+test.each(['#6F4E37', '#7C3AED', '#C2410C'])('selected theme and explicit brand %s survive intake and CSS materialization', primaryColor => {
+  brief.visualSelection.themeId = 'app-sage';
+  brief.visualSelection.source = 'user_explicit';
+  brief.visualSelection.colorStrategy.primaryColor = primaryColor;
+  brief.visualSelection.tokens = { '--color-brand1-6': primaryColor, '--pod-card-border-radius': '19px' };
+  save();
+  const initialized = initialize(briefPath, { outputDir: path.join(dir, 'prd') });
+  const draft = JSON.parse(fs.readFileSync(initialized.output, 'utf8'));
+  const plan = fixture();
+  plan.schemaVersion = draft.schemaVersion;
+  // Supply the completed business/page facts; keep the selected theme, color and
+  // explicit token delta produced by intake rather than reconstructing them.
+  Object.assign(plan.visualStyle.forUser, {
+    colorStrategy: draft.visualStyle.forUser.colorStrategy,
+    navigationStyle: draft.visualStyle.forUser.navigationStyle,
+  });
+  delete plan.visualStyle.forUser.selectedTheme;
+  plan.visualStyle.internal = draft.visualStyle.internal;
+  plan.visualStyle.tokens = draft.visualStyle.tokens;
+  fs.writeFileSync(initialized.output, JSON.stringify(plan));
+  const built = materialize(initialized.output);
+  const design = fs.readFileSync(built.outputs.design, 'utf8');
+  const css = fs.readFileSync(built.outputs.theme, 'utf8');
+  const tokens = require('../lib/app/theme-from-design').readDesignTokens(design);
+  const profile = require('js-yaml').load(design.match(/^---\n([\s\S]*?)\n---/)[1]).themeProfile;
+  expect(profile.sourceThemeId).toBe('app-sage');
+  expect(tokens).toMatchObject(brief.visualSelection.tokens);
+  const rules = require('../lib/app/theme-scope').topLevelRules(css);
+  const shared = rules.find(rule => rule.selector.split(',').some(selector => selector.trim() === ':root'));
+  expect(shared.body).toContain(`--color-brand1-6: ${primaryColor};`);
+  expect(shared.body).toContain('--pod-card-border-radius: 19px;');
+  for (const mode of ['.pod-premium.is-light', '.pod-premium.is-dark',
+    '.pod-premium.nav-light', '.pod-premium.nav-dark', '.pod-premium.nav-white', '.pod-premium.nav-gray']) {
+    expect(shared.selector).toContain(mode);
+  }
+  expect(rules.filter(rule => /--color-brand1-6\s*:/.test(rule.body))).toHaveLength(1);
 });
 
 test('keeps incomplete visual choices unready and schedules only the missing selection work', () => {
@@ -464,12 +565,12 @@ test('init reports only missing authoring fields and keeps type examples outside
   ]));
   expect(pending.some(item => item.file === result.preparedInputs.visual)).toBe(false);
   expect(pending.some(item => item.path.endsWith('.permissionSummary') || item.path === 'facts.overview.summary')).toBe(false);
-  expect(business.facts.dataModels[0].fields).toEqual(brief.businessObjects[0].fields);
+  expect(business.facts.dataModels[0].fields).toMatchObject(brief.businessObjects[0].fields);
   expect(business.facts.execution.interactionStates).toBeUndefined();
   expect(business.ready).toBe(false);
   expect(fs.readFileSync(result.context, 'utf8')).toContain('"interactionStates": {');
   expect(business.facts.pages.customPageDetails[0]).not.toHaveProperty('contentPriority');
-  expect(business.facts.pages.customPageDetails[0]).not.toHaveProperty('contentRichness');
+  expect(business.facts.pages.customPageDetails[0].contentRichness).toEqual({ requirement: 'rich-but-relevant' });
   expect(pending.some(item => /contentPriority|contentLayers/.test(item.path))).toBe(false);
   expect(fs.readFileSync(result.context, 'utf8')).toContain('"purpose":');
 });
@@ -600,7 +701,7 @@ test.each(require('../yida-skills/skills/yida-design/templates/design-themes/ind
     business.ready = true;
     business.facts = { overview: source.overview, dataModels: source.dataModels, businessFlows: source.businessFlows, pages: source.pages };
     fs.writeFileSync(businessFile, JSON.stringify(business));
-    if (['dark-rail-fine-lines', 'outlined-texture-duotone', 'soft-inset-surfaces', 'soft-rail-bold-band', 'warm-canvas-contrast-panels'].includes(theme.themeId)) {
+    if (['outlined-texture-duotone', 'soft-inset-surfaces', 'soft-rail-bold-band', 'warm-canvas-contrast-panels'].includes(theme.themeId)) {
       expect(() => materialize(result.output, { businessFile, visualFile: result.preparedInputs.visual }))
         .toThrow(expect.objectContaining({ code: 'DESIGN_THEME_CONTRAST_LOW' }));
       expect(fs.existsSync(path.join(path.dirname(result.output), 'app-theme.css'))).toBe(false);

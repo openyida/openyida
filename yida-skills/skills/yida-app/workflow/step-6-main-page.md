@@ -1,5 +1,8 @@
 # Step 6：创建或复用主页面
 
+Fast 按 [阶段输入映射](../references/fast-context.md) 直接使用已确认需求、真实回执和 app_theme.css，无创建前 JSON/方案门槛；下文 PRD/design.md 输入与相关文档检查只适用于 Plan/已有文档流程。Fast 不补写这些文件，业务实施与验收标准相同。
+
+
 按 [访问态入口契约](../references/entry-navigation.md) 创建或复用 PRD 明确需要的 display 页面。管理端可以直接使用原生管理列表，无首页需求时跳过本步骤和无源码任务的 Step 7，不为凑齐流程创建首页。
 
 ## 输入
@@ -10,6 +13,10 @@
 - 当前 auth snapshot 的 `corpId`。
 
 ## 操作
+
+主入口叫“门户”“首页”或“工作台”时，默认按自定义页面处理。用户明确要求宜搭原生门户或明确排除用自定义页面做门户时，通过 `use_skill("yida-create-portal", "创建或复用宜搭原生门户")` 处理该页，并交付门户设计器与访问入口。以下自定义页面步骤用于 display 页面。
+
+数字大屏、数据大屏、驾驶舱和投屏监控同样默认创建或复用 display 自定义页面，加载 `yida-dashboard` 组织分析内容。仅在用户明确要求宜搭原生大屏时加载 `yida-datav`，选择原生承载，并先核实平台能力与操作入口。
 
 1. 已有页面 URL、`formUuid` 或已绑定 display 页面 → 直接作为主页面，不执行 `use_skill("yida-create-page")`。
 2. PRD 明确需要自定义业务页面、该页缺失，且 Step 1 允许创建 → 执行 `use_skill("yida-create-page", "创建主入口自定义页面")`。

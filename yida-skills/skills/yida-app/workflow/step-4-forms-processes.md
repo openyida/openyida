@@ -1,5 +1,8 @@
 # Step 4：创建或更新表单/流程
 
+Fast 按 [阶段输入映射](../references/fast-context.md) 直接使用已确认需求、真实回执和 app_theme.css，无创建前 JSON/方案门槛；下文 PRD/design.md 输入与相关文档检查只适用于 Plan/已有文档流程。Fast 不补写这些文件，业务实施与验收标准相同。
+
+
 按 PRD 的依赖创建或复用表单和流程。同一轮需要新建两个及以上普通表单时，把独立表单和关联表单写入同一个 `forms.json`，通过 `dependsOn` / `$form` 表达依赖，并且只调用一次 `openyida create-form batch`；由 CLI 内部完成分组、真实 ID 回读和依赖调度，不逐个 create，也不由模型拆成多次 batch。调用前确认实际项目根，让 Write 的绝对路径与 Bash 从项目根使用的 `.cache/openyida/<项目名>/forms.json` 指向同一个物理文件，并用 Read 确认任务文件存在；不要用 batch 探测路径，收到 background pending 后也不要重试 batch。某页所需表单、流程就绪后即可接入该页；不要因其他页面的资源未完成而阻塞无依赖页面开发。
 
 `explicitScope.allowInferredResources=false` 且本轮只有一个普通表单时走最短路径：以 Write 创建字段文件及其父目录，随后调用一次 `openyida create-form create`。成功结果中的 `url`/`formUrl` 是表单入口，`appUrl` 是应用工作台入口。本轮要求的字段、公式、校验和联动保存并回读后，将该表单标记为已完成并计算 `remainingScope`；为空时按用户要求的入口层级交付并完成本轮范围。公式需要新字段 ID 时，复用创建结果的映射完成后续更新。普通表单保存成功后进入可用状态，自定义展示页遵循页面发布生命周期；验收证据缺失时执行一次针对性只读回查。
@@ -23,12 +26,12 @@
 4. 字段配置文件写入 `.cache/openyida/<项目名>/`。
 5. 拿到真实 `formUuid` 后写入资源上下文。
 6. 批量创建返回的字段映射直接复用。其他页面、数据、流程或公式确需多字段映射时，对每个目标表单最多一次性执行 `openyida get-schema <appType> <formUuid> --field-map-json`，合并写回 `.cache/<项目名>-schema.json`。
-7. PRD 包含审批、流程、申请、审核、工单等流程对象时，执行 `use_skill("yida-create-process", "创建带审批流程表单")`。
+7. 新建审批、申请、审核或工单时，加载 `yida-create-process`。需要流程示例时按[流程 seed 编排](../../yida-data-management/references/process-seed-workflow.md)，用 `create-process --seed-template` 首发临时本人审批，等 seed 核验后再发布业务节点。业务流程字段引用用 `@label:字段名`；流程目标就绪后创建依赖普通表单，关联类型显式使用 process。已有普通表单转流程保留 `--formUuid` 路径。
 8. 已有流程表单或 `processCode` 时，执行 `use_skill("yida-process-rule", "更新已有流程规则")`。
 9. 分析、复刻或迁移已有表单时，执行 `use_skill("yida-get-schema", "读取字段与行为语义")`，对每个核心表单读取一次 `--analysis-json`；把字段结构与 `actions/fieldBehaviors/associationRuleCount` 分开规划，字段事件动作使用 `yida-create-form-page` 的原子 `field-action`，数据源使用 `bind-datasource`。
 10. PRD 明确包含原生报表时，执行 `use_skill("yida-report", "按业务统计语义创建原生报表")`；地域分布、日历统计分别使用已支持的 `map`、`calendarHeatmap`，不得无声明退化成柱/饼图。
 11. PRD 明确包含集成自动化时，执行 `use_skill("yida-integration", "按业务动作创建自动化")`；已有应用先用全类型 `integration list --json` 盘点，创建时区分通知、数据新增/更新、审批完成、定时和手动触发。CLI 不支持的触发类型输出 capability gap，不得用通知替代。
-12. PRD 已规划原生列表的显示列、列宽、冻结、默认筛选或多视图时，表单就绪后执行 `use_skill("yida-form-view", "配置原生数据管理视图")`；用 list/inspect 取得真实视图 UUID、字段与操作符，再按规划 save/create/order 并回读。未要求视图配置的资源级任务不额外改设置；不通过 CSS 隐藏字段或改建自定义列表实现原生列配置。
+12. 本轮新建表单由 CLI 自动保存服务端默认数据管理视图，将已显示的实例标题置于最后一个数据列；核对回执 `defaultView.readbackVerified=true`，失败时用原表单 ID 恢复，见[新建表单的默认列顺序](../../yida-form-view/SKILL.md#新建表单的默认列顺序)。PRD 已规划原生视图的显示列、列宽、冻结、默认筛选、视图名称、操作列按钮或多视图时，表单就绪后执行 `use_skill("yida-form-view", "配置原生数据管理视图")`。用 list/inspect 取得真实视图 UUID、字段与操作符，再按规划执行相应命令并回读。已有表单及资源级任务只调整本轮要求的视图配置。
 
 ## 字段配置文件示例
 
@@ -93,7 +96,7 @@
 
 ## Checklist
 
-- [ ] 字段结构有 Divider 分组；按各表单用途显式选择 `dividerType`，同页同层级尽量一致，不同业务页面优先使用不同且合适的类型，具体外观见 [Divider 选型表](../../yida-create-form-page/references/form-field-properties.md#divider)；
+- [ ] 字段结构有 Divider 分组；按应用业务场景选定一种 `dividerType` 并记录到 `design.md`，所有普通表单和流程表单默认显式复用，核对用户指定例外，具体外观见 [Divider 选型表](../../yida-create-form-page/references/form-field-properties.md#divider)；
 - [ ] 表单/流程资源在自定义页面之前创建或确认；
 - [ ] 必要 `fieldId` 已写入 `.cache/<项目名>-schema.json`；
 - [ ] 表单 Schema 只包含字段、布局和业务动作。

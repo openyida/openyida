@@ -86,7 +86,6 @@ function printHelp() {
   console.log(`    ${DIM}${RESET} openyida login`);
   console.log(`    ${DIM}${RESET} openyida create-app "${t('help.quickstart_app_name')}"`);
   console.log(`    ${DIM}${RESET} openyida create-form create APP_XXX "${t('help.quickstart_form_name')}" .cache/openyida/forms/fields.json`);
-  console.log(`    ${DIM}${RESET} openyida dws contact user search --keyword "张三"`);
   console.log('');
   console.log(`  ${DIM}${t('help.docs')} https://demo.aliwork.com/o/openyida/helpCenter  ·  https://github.com/openyida/openyida${RESET}`);
   console.log('');
@@ -281,6 +280,7 @@ function getFirstPositionalArg(cliArgs, startIndex = 0) {
     '--login-url',
     '--profile',
     '--user-id',
+    '--dingtalk',
   ]);
   for (let index = startIndex; index < cliArgs.length; index++) {
     const arg = cliArgs[index];
@@ -371,6 +371,14 @@ function applyLoginTargetUrl(value) {
   return true;
 }
 
+function applyLoginEnvironmentName(envName) {
+  process.env.OPENYIDA_ENV = envName;
+  const { resolveEnvNameAlias, INTERNATIONAL_BASE_URL } = require('../lib/core/env-manager');
+  if (resolveEnvNameAlias(envName) === 'intl' && (command === 'login' || (command === 'auth' && rawArgs[0] === 'login'))) {
+    applyLoginTargetUrl(INTERNATIONAL_BASE_URL);
+  }
+}
+
 function applyLoginEnvironmentFlags(cliArgs, options = {}) {
   const envFlagMap = {
     '--public': 'public',
@@ -388,6 +396,7 @@ function applyLoginEnvironmentFlags(cliArgs, options = {}) {
     '--client-id',
     '--profile',
     '--user-id',
+    '--dingtalk',
   ]);
   const targetUrlFlags = new Set([
     '--endpoint',
@@ -402,7 +411,7 @@ function applyLoginEnvironmentFlags(cliArgs, options = {}) {
     if (arg === '--env') {
       const envName = cliArgs[index + 1];
       if (envName && !envName.startsWith('--')) {
-        process.env.OPENYIDA_ENV = envName;
+        applyLoginEnvironmentName(envName);
         index++;
       }
       continue;
@@ -423,7 +432,7 @@ function applyLoginEnvironmentFlags(cliArgs, options = {}) {
       continue;
     }
     if (envFlagMap[arg]) {
-      process.env.OPENYIDA_ENV = envFlagMap[arg];
+      applyLoginEnvironmentName(envFlagMap[arg]);
       continue;
     }
     if (inferTargetUrl && !arg.startsWith('--') && applyLoginTargetUrl(arg)) {
@@ -469,6 +478,9 @@ function formatSuggestionMessage(suggestion) {
 function throwUnknownCommand(commandName, commandArgs = []) {
   const suggestion = findCommandSuggestion([commandName, ...commandArgs]);
   const lines = [t('cli.unknown_command', commandName)];
+  if (commandName === 'flash-to-prd') {
+    lines.push(t('cli.flash_note_skill'));
+  }
   if (suggestion) {
     lines.push(t('cli.command_suggestion', suggestion.suggested_usage));
     const suggestionMessage = formatSuggestionMessage(suggestion);
@@ -535,11 +547,17 @@ function printManifestCommandHelp(commandName) {
 }
 
 function printLoginHelp() {
-  printCommandUsage(t('cli.login_usage'), t('cli.login_example'));
+  printCommandUsage(t('cli.login_usage'), t('cli.login_example'), t('dingtalk_login.help'));
 }
 
 function buildTokenLoginOptions(loginArgs) {
+  const dingtalkIndex = loginArgs.indexOf('--dingtalk');
+  const dingtalkVersion = dingtalkIndex < 0 ? undefined : loginArgs[dingtalkIndex + 1];
+  if (dingtalkIndex >= 0 && !['domestic', 'intl'].includes(dingtalkVersion)) {
+    throwCliUsage(t('dingtalk_login.invalid_version'));
+  }
   return {
+    dingtalkVersion,
     clientId: getArgValue(loginArgs, '--client-id'),
     corpId: getArgValue(loginArgs, '--corp-id'),
     userId: getArgValue(loginArgs, '--user-id'),
@@ -588,13 +606,33 @@ async function main() {
     }
     return;
   }
+  // Template-only preflight; managed runs retain their existing guard contract.
+  if (command === 'solution-template' && !hasHelpFlag(rawArgs) && !readManagedContext()) {
+    require('../lib/solution-template/solution-template').assertIndependentLocalAgent();
+  }
   commandReceipt = beginCommandReceipt({ command, args: rawArgs });
   process.once('exit', code => {
     try {commandReceipt.finish(code);} catch {process.exitCode = 1;}
   });
   assertManagedInvocation(command, rawArgs);
   applyQuietFlag();
+  // 一次性票据只在当前进程消费，不能先自更新并重启命令。
+  switch (command) {
+    case 'login-qwenwork':
+      await require('../lib/auth/qwenwork-desktop').run(args);
+      return;
+  }
   applyGlobalEnvironmentFlags();
+  // 网页态由 CLI 消费宿主凭据；桌面态继续消费宿主准备的登录态。
+  const webLogin = (command === 'login' || (command === 'auth' && args[0] === 'login')) &&
+    require('../lib/core/qwenwork-login-guidance').isQwenWorkWebRuntime(require('../lib/core/utils').detectRuntimeCapabilities());
+  if ((command === 'login' && args.includes('--qwenwork')) || webLogin) {
+    const loginArgs = applyLoginEnvironmentFlags(command === 'auth' ? args.slice(1) : args, { inferTargetUrl: true });
+    if (hasHelpFlag(loginArgs)) { printLoginHelp(); return; }
+    assertNoUnsupportedLegacyLoginFlags(rawArgs, loginArgs);
+    await require('../lib/auth/qwenwork-login').run(loginArgs, buildTokenLoginOptions(loginArgs));
+    return;
+  }
 
   const { maybeAutoUpdate } = require('../lib/core/update');
   const updateResult = await maybeAutoUpdate({
@@ -623,6 +661,11 @@ async function main() {
     return;
   }
 
+  const { runWithCommandContext } = require('../lib/core/command-context');
+  return runWithCommandContext(dispatchCommand);
+}
+
+async function dispatchCommand() {
   switch (command) {
     case 'commands': {
       if (args[0] === 'validate' || args[0] === 'build') {
@@ -643,24 +686,6 @@ async function main() {
 
     case 'agent': {
       const { run } = require('../lib/agent/cmd');
-      await run(args);
-      break;
-    }
-
-    case 'mcp': {
-      const { runStdioServer } = require('../lib/mcp/server');
-      runStdioServer();
-      break;
-    }
-
-    case 'a2a': {
-      const { run } = require('../lib/a2a/cmd');
-      await run(args);
-      break;
-    }
-
-    case 'bridge': {
-      const { run } = require('../lib/bridge/bridge');
       await run(args);
       break;
     }
@@ -714,6 +739,10 @@ async function main() {
 
     case 'auth': {
       const subCommand = args[0];
+      if (subCommand === 'qwenwork') {
+        await require('../lib/auth/qwenwork').run(args.slice(1));
+        break;
+      }
       const authArgs = applyLoginEnvironmentFlags(args.slice(1), { inferTargetUrl: true });
       const { getAuthStatus } = require('../lib/core/utils');
       const { tokenLogin, tokenLogout, tokenRefresh } = require('../lib/auth/token-auth');
@@ -771,6 +800,11 @@ async function main() {
       await run(args);
       break;
     }
+    case 'plugin': {
+      const { run } = require('../lib/plugin/plugin-lifecycle');
+      await run(args);
+      break;
+    }
 
     case 'app-settings': {
       const { run } = require('../lib/app/app-settings');
@@ -786,6 +820,12 @@ async function main() {
 
     case 'app-list': {
       const { run } = require('../lib/app/app-list');
+      await run(args);
+      break;
+    }
+
+    case 'solution-template': {
+      const { run } = require('../lib/solution-template/solution-template');
       await run(args);
       break;
     }
@@ -819,6 +859,24 @@ async function main() {
       break;
     }
 
+    case 'create-portal': {
+      const { runPortal } = require('../lib/app/create-page');
+      await runPortal(args);
+      break;
+    }
+
+    case 'datav': {
+      const { run } = require('../lib/app/datav');
+      await run(args);
+      break;
+    }
+
+    case 'portal': {
+      const { run } = require('../lib/app/portal');
+      await run(args);
+      break;
+    }
+
     case 'create-form': {
       const { run } = require('../lib/app/create-form');
       await run(args);
@@ -839,6 +897,16 @@ async function main() {
 
     case 'custom-button': {
       const { run } = require('../lib/app/custom-button');
+      await run(args);
+      break;
+    }
+    case 'form-message': {
+      const { run } = require('../lib/app/form-message');
+      await run(args);
+      break;
+    }
+    case 'print-template': {
+      const { run } = require('../lib/print-template/print-template');
       await run(args);
       break;
     }
@@ -1193,6 +1261,7 @@ async function main() {
         'test':              '../lib/connector/connector-test',
         'list-connections':  '../lib/connector/connector-list-connections',
         'create-connection': '../lib/connector/connector-create-connection',
+        'connection':        '../lib/connector/connector-create-connection',
         'smart-create':      '../lib/connector/connector-smart-create',
         'parse-api':         '../lib/connector/connector-parse-api',
         'gen-template':      '../lib/connector/connector-gen-template',
@@ -1206,13 +1275,14 @@ async function main() {
   list                                         列出 HTTP 连接器
   create "名称" "域名" --operations <file>      创建连接器
   detail <connector-id>                        查看连接器详情
-  delete <connector-id> [--force]              删除连接器
+  delete <connector-id> [--force]              ${t('help.cmd_connector_delete')}
   add-action --operations <file> --connector-id <id>  添加执行动作
   update-action --connector-id <id> --action <id> --query-json <JSON> --confirm  安全更新动作 Query 默认值
   list-actions <connector-id>                  列出执行动作
   delete-action <connector-id> <operation-id>  删除执行动作
   test --connector-id <id> --action <actionId> [结构化 JSON 参数] 测试执行动作
   list-connections <connector-id>              列出鉴权账号
+  connection <detail|update> <connector-id> <account-id> [--confirm --interactive] 鉴权账号维护
   create-connection <connector-id> <name> [--interactive] 创建鉴权账号；钉钉凭据可在本机隐藏输入
   smart-create --curl "curl命令"               生成脱敏连接器动作草稿（不创建远端资源）
   parse-api [选项]                             解析接口信息
@@ -1228,7 +1298,8 @@ async function main() {
         throwCliUsage(`未知的 connector 子命令: ${subCommand}`, '使用 openyida connector --help 查看可用子命令');
       }
 
-      const { run: runConnector } = require(modulePath);
+      const connectorCommand = require(modulePath);
+      const runConnector = subCommand === 'connection' ? connectorCommand.runConnection : connectorCommand.run;
       await runConnector(subArgs);
       break;
     }
@@ -1242,12 +1313,6 @@ async function main() {
     case 'agent-center': {
       const { run: runAgentCenter } = require('../lib/agent-center/agent-center');
       await runAgentCenter(args);
-      break;
-    }
-
-    case 'flash-to-prd': {
-      const { run: runFlashToPrd } = require('../lib/flash-note/flash-to-prd');
-      await runFlashToPrd(args);
       break;
     }
 
@@ -1306,12 +1371,6 @@ async function main() {
       break;
     }
 
-    case 'dws': {
-      const { run: runDws } = require('../lib/dws/dws-wrapper');
-      await runDws(args);
-      break;
-    }
-
     case 'dingtalk-link': {
       const { run: runDingTalkLink } = require('../lib/dingtalk/dingtalk-link');
       await runDingTalkLink(args);
@@ -1338,6 +1397,10 @@ async function main() {
     }
 
     case 'feedback': {
+      if (args[0] === 'github') {
+        await require('../lib/feedback/github').run(args.slice(1));
+        break;
+      }
       const { run: runFeedback } = require('../lib/feedback/feedback');
       await runFeedback(args);
       break;
@@ -1351,7 +1414,8 @@ async function main() {
 
     case 'batch': {
       const { run: runBatch } = require('../lib/core/batch');
-      await runBatch(args);
+      const summary = await runBatch(args);
+      if (summary?.success === false) { process.exitCode = 1; }
       break;
     }
 
@@ -1373,7 +1437,7 @@ async function main() {
   }
 }
 
-main()
+require('../lib/core/command-context').trackCommand(command, main)
   .then(() => { commandReceipt.finish(process.exitCode || 0); })
   .catch((err) => {
     try {commandReceipt?.finish(err && err.exitCode ? err.exitCode : 1);} catch { /* Intent remains recoverable. */ }

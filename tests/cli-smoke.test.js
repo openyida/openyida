@@ -235,7 +235,7 @@ describe('CLI offline smoke', () => {
     const output = runOk(['--help']);
     expect(output).toContain('OpenYida');
     expect(output).toContain('env [--json|setup|list|show|switch|add|remove] [options]');
-    expect(output).toContain('login [target-url] [--env <name>|--intl|--overseas|--global|--yidaapps|--alibaba] [--client-id <clientId>] [--endpoint <url>] [--no-browser]');
+    expect(output).toContain('login [--qwenwork] [target-url] [--env <name>|--intl|--overseas|--global|--yidaapps|--alibaba] [--dingtalk <domestic|intl>] [--client-id <clientId>] [--endpoint <url>] [--no-browser]');
     expect(output).toContain('org <list|switch> [--json] [--corp-id <corpId>]');
     expect(output).toContain('corp-efficiency');
     expect(output).toContain('create-form');
@@ -247,9 +247,10 @@ describe('CLI offline smoke', () => {
     expect(output).toContain('integration update <appType>');
     expect(output).toContain('corp-manager');
     expect(output).toContain('agent-center');
-    expect(output).toContain('dws');
+    expect(output).not.toContain('dws');
     expect(output).toContain('dingtalk-link');
-    expect(output).toContain('a2a <serve|agent-card> [options]');
+    expect(output).not.toContain('a2a');
+    expect(output).not.toContain('mcp');
     expect(output).toContain('sample [--list]');
     expect(output).toContain('build-page <sourceFile>');
     expect(output).toContain('check-page <src>');
@@ -262,8 +263,22 @@ describe('CLI offline smoke', () => {
     expect(result.status).toBe(0);
     expect(output).toContain('create-app');
     expect(output).toContain('--name');
+    expect(output).toContain('--json');
+    // Each positional/named usage has its own format flag; printUsage adds none.
+    expect(output.match(/\[--json\]/g)).toHaveLength(2);
     expect(output).not.toContain('--theme');
     expect(output).not.toContain('读取登录态');
+  });
+
+  test.each([
+    ['--json'],
+    ['CRM', '--unknown', '--json'],
+  ])('create-app JSON argument errors use the unified handler: %j', (...args) => {
+    const result = runAny(['create-app', ...args]);
+    expect(result.status).toBe(1);
+    expect(result.stdout).toBe('');
+    expect(JSON.parse(result.stderr)).toMatchObject({ success: false, errorCode: 'INVALID_ARGUMENTS' });
+    expect(result.stderr).not.toContain('读取登录态');
   });
 
   // Eligibility comes before approval/preparation, so offline calls require authentication first.
@@ -576,11 +591,6 @@ describe('CLI offline smoke', () => {
         message_key: 'cli.forbidden_alias_get_app',
       }),
       expect.objectContaining({
-        pattern: 'create-app --json',
-        matcher: { type: 'command_has_option', command: 'create-app', option: '--json' },
-        suggested_command_id: 'create-app',
-      }),
-      expect.objectContaining({
         pattern: 'create-page --app-type',
         suggested_usage: expect.stringContaining('create-page <appType>'),
       }),
@@ -599,6 +609,10 @@ describe('CLI offline smoke', () => {
         suggested_usage: expect.stringContaining('get-schema <appType>'),
       }),
     ]));
+    const createApp = parsed.commands.find(entry => entry.id === 'create-app');
+    expect(createApp).toMatchObject({ output: 'json' });
+    expect(createApp.usage).toContain('[--json]');
+    expect(parsed.forbidden_aliases.some(entry => entry.pattern === 'create-app --json')).toBe(false);
     expect(parsed.summary).toMatchObject({
       command_count: parsed.commands.length,
       group_count: parsed.groups.length,
@@ -606,10 +620,11 @@ describe('CLI offline smoke', () => {
       forbidden_alias_patterns: expect.arrayContaining([
         'list-apps',
         'get-app',
-        'create-app --json',
         'create-form <appType> --name <formTitle> --fields <fieldsJson>',
       ]),
     });
+    expect(parsed.forbidden_aliases.some(alias => alias.pattern === 'create-app --json')).toBe(false);
+    expect(parsed.commands.find(command => command.id === 'create-app').usage).toContain('--json');
     expect(parsed.summary.side_effect_counts.remote_write).toBeGreaterThan(0);
     expect(parsed.summary.permission_mode_counts.allow).toBeGreaterThan(0);
     expect(parsed.summary.permission_mode_counts.ask).toBeGreaterThan(0);
@@ -714,18 +729,17 @@ describe('CLI offline smoke', () => {
     expect(commands).toContain('export');
     expect(commands).toContain('externalize-form');
     expect(commands).toContain('db-seq-fix');
+    expect(commands).not.toContain('bridge');
     expect(commands).toContain('commands');
     expect(commands).toContain('agent-capabilities');
-    expect(commands).toContain('a2a');
+    expect(commands).not.toContain('a2a');
+    expect(commands).not.toContain('mcp');
+    expect(commands).not.toContain('dws');
+    expect(commands).not.toContain('dws.contact-user-search');
     expect(commands).toContain('ai');
     expect(commands).toContain('batch');
     expect(commands).not.toContain('batch.file');
     expect(commands).not.toContain('batch.inline');
-    expect(parsed.commands.find(entry => entry.id === 'a2a')).toMatchObject({
-      usage: 'openyida a2a <serve|agent-card> [options]',
-      output: 'text|json',
-      requires_login: false,
-    });
     expect(parsed.commands.find(entry => entry.id === 'commands')).toMatchObject({
       usage: 'openyida commands [--json]',
       output: 'json',
@@ -737,7 +751,7 @@ describe('CLI offline smoke', () => {
       requires_login: false,
     });
     expect(parsed.commands.find(entry => entry.id === 'auth')).toMatchObject({
-      usage: 'openyida auth <status|login|refresh|logout|profiles|profile switch>',
+      usage: 'openyida auth <status|login|refresh|logout|profiles|profile switch|qwenwork user-info> [--json]',
       requires_login: false,
     });
     expect(parsed.commands.find(entry => entry.id === 'dingtalk-link')).toMatchObject({
@@ -895,11 +909,6 @@ describe('CLI offline smoke', () => {
       },
     });
     expect(commandById['generate-page']).toBeUndefined();
-    expect(commandById['dws.contact-user-search'].side_effect).toMatchObject({
-      kind: 'remote_read',
-      mutates_yida: false,
-      mutates_local: false,
-    });
     expect(commandById['create-form.validate']).toBeUndefined();
     expect(commandById['create-form.validate-fields'].requires_login).toBe(false);
     expect(commandById['create-form.validate-fields'].side_effect).toMatchObject({
@@ -1554,16 +1563,18 @@ describe('CLI offline smoke', () => {
         },
       });
       expect(summary.builder_path.interactive_login).toMatchObject({
-        mode: 'caller_open_url',
-        browser_default: 'caller_open_url',
-        browser_owner: 'agent_browser',
-        recommended_command: 'openyida login --no-browser',
-        agent_action: 'open_cli_printed_url_once_with_agent_browser',
-        url_source: 'login_command_stderr',
-        manual_user_open_fallback: 'only_when_agent_browser_tool_unavailable_or_failed',
-        must_not_only_print_url_when_agent_browser_available: true,
-        reason: 'web_sandbox_agent_browser_available',
+        mode: 'cloud_token',
+        browser_owner: 'cli_if_auth_required',
+        oauth_fallback: {
+          mode: 'caller_open_url',
+          browser_owner: 'agent_browser',
+          url_source: 'login_command_stderr',
+        },
+        recommended_command: 'openyida login --qwenwork --json',
         playwright_required: false,
+      });
+      expect(summary.builder_path.browser_verification).toMatchObject({
+        execution_location: 'remote', allowed: false, action: 'do_not_open_browser',
       });
     } finally {
       fs.rmSync(workspace, { recursive: true, force: true });
@@ -1575,6 +1586,8 @@ describe('CLI offline smoke', () => {
     const projectDir = path.join(workspace, 'project');
     try {
       const summary = JSON.parse(runOkWithEnv(['agent-capabilities', '--summary-json'], {
+        QWENWORK_CLIENT: 'acp',
+        QWENWORK_INTEGRATION_MODE: 'desktop',
         QODER_IDE: '1',
         QODER_AGENT: '1',
         QODERCLI_INTEGRATION_MODE: 'qoder_work',
@@ -1602,12 +1615,12 @@ describe('CLI offline smoke', () => {
         },
       });
       expect(summary.builder_path.interactive_login).toMatchObject({
-        mode: 'cli_auto_open',
-        browser_default: 'cli_auto_open',
-        browser_owner: 'cli',
-        recommended_command: 'openyida login',
-        agent_action: 'wait_for_login_command',
-        reason: 'desktop_shell_available',
+        mode: 'desktop_ticket',
+        browser_default: 'not_required',
+        browser_owner: 'cli_if_auth_required',
+        recommended_command: 'openyida login --qwenwork --json',
+        agent_action: 'run_login_qwenwork_and_wait',
+        reason: 'qwenwork_desktop_host',
         playwright_required: false,
       });
     } finally {
@@ -1798,9 +1811,11 @@ describe('CLI offline smoke', () => {
       mode: 'unified_build',
       completion_contract: expect.stringContaining('create or reuse app'),
     });
-    expect(parsed.recommended.default_full_app_workflow.completion_contract).toContain('one named application entry group');
+    expect(parsed.recommended.default_full_app_workflow.completion_contract).toContain('up to three verified application entry URLs');
     expect(parsed.recommended.default_full_app_workflow.application_entry_policy).toEqual({
-      delivery_unit: 'single_application_entry_group',
+      delivery_unit: 'application_entries',
+      presentation: 'host_managed',
+      entry_delivery: expect.objectContaining({ max_count: 3 }),
       persistence: {
         command_ids: ['app-entry.get', 'app-entry.set'],
         policy: expect.stringContaining('Conflicts require reread and review'),
@@ -1885,6 +1900,10 @@ describe('CLI offline smoke', () => {
       'create-form.create',
       'create-form.icons',
       'create-page',
+      'create-portal',
+      'portal.catalog',
+      'portal.inspect',
+      'portal.configure',
       'publish',
     ]));
     const builderCommands = new Map(parsed.builder_path.command_contract.canonical_builder_commands
@@ -1935,7 +1954,7 @@ describe('CLI offline smoke', () => {
     expect(parsed.sideEffects.read_only_preflight).toContain('openyida agent-capabilities --summary-json');
     expect(parsed.sideEffects.read_only_preflight).not.toContain('openyida agent-capabilities --json');
     expect(parsed.sideEffects.completion_contracts.full_app).toContain('creating or reusing the app');
-    expect(parsed.sideEffects.completion_contracts.full_app).toContain('one named application entry group');
+    expect(parsed.sideEffects.completion_contracts.full_app).toContain('up to three verified application entry URLs');
     expect(parsed.sideEffects.completion_contracts.full_app).toContain('do not deliver one artifact or link card per resource');
     expect(parsed.sideEffects.full_app_data_contract).toContain('this.dataSourceMap');
     const commandIds = parsed.command_manifest.commands.map(entry => entry.id);
@@ -1973,11 +1992,6 @@ describe('CLI offline smoke', () => {
       mutates_local: false,
     });
     expect(commandById['generate-page']).toBeUndefined();
-    expect(commandById['dws.contact-user-search'].side_effect).toMatchObject({
-      kind: 'remote_read',
-      mutates_yida: false,
-      mutates_local: false,
-    });
     expect(commandById.ai.side_effect).toMatchObject({
       kind: 'mixed',
       mutates_yida: true,
@@ -1995,7 +2009,7 @@ describe('CLI offline smoke', () => {
       mutates_yida: false,
       mutates_local: true,
       read_actions: ['status', 'profiles', 'profile list'],
-      mutating_actions: ['login', 'refresh', 'logout', 'profile switch'],
+      mutating_actions: ['login', 'refresh', 'logout', 'profile switch', 'qwenwork user-info'],
     });
     expect(commandById.org.side_effect).toMatchObject({
       kind: 'mixed',
@@ -2034,19 +2048,49 @@ describe('CLI offline smoke', () => {
     });
   });
 
-  test('a2a agent-card renders a valid Agent Card without requiring login', () => {
-    const output = runOk(['a2a', 'agent-card']);
-    const parsed = JSON.parse(output);
+  test.each([
+    ['flash-to-prd'],
+    ['flash-to-prd', '--help'],
+    ['flash-to-prd', '--file', 'meeting.md'],
+    ['a2a'],
+    ['a2a', 'agent-card'],
+    ['a2a', 'serve'],
+    ['a2a', '--help'],
+    ['mcp'],
+    ['mcp', '--help'],
+    ['bridge'],
+    ['bridge', 'start'],
+    ['bridge', '--help'],
+    ['dws'],
+    ['dws', '--help'],
+    ['dws', 'install'],
+    ['dws', 'contact', 'user', 'search', '--keyword', '张三'],
+  ])('removed command is rejected: %p', (...args) => {
+    const result = runAny([...args, '--json']);
 
-    expect(parsed).toMatchObject({
-      protocolVersion: '1.0',
-      name: 'OpenYida Local Adapter',
-      capabilities: {
-        streaming: false,
-        pushNotifications: false,
-      },
+    expect(result.status).toBe(1);
+    expect(JSON.parse(result.jsonOutput)).toMatchObject({
+      success: false,
+      errorCode: 'INVALID_ARGUMENTS',
+      errorMsg: expect.stringContaining(`未知命令: ${args[0]}`),
     });
-    expect(parsed.skills.map(skill => skill.id)).toContain('openyida.command_manifest');
+  });
+
+  test('removed flash-to-prd directs callers to agent skill generation', () => {
+    const result = runAny(['flash-to-prd', '--file', 'meeting.md', '--json']);
+    const error = JSON.parse(result.jsonOutput);
+
+    expect(result.status).toBe(1);
+    expect(error.errorCode).toBe('INVALID_ARGUMENTS');
+    expect(error.errorMsg).toContain('yida-flash-note-to-prd');
+    expect(error.errorMsg).toContain('当前 Agent');
+  });
+
+  test('db-seq-fix help remains available without database access', () => {
+    const output = runOk(['db-seq-fix', '--help']);
+    expect(output).toContain('openyida db-seq-fix');
+    expect(output).toContain('--dry-run');
+    expect(output).toContain('--fix');
   });
 
   test('sample --list renders available templates without network access', () => {
@@ -2722,6 +2766,7 @@ test('plain user-facing guidance is available from manifest and both agent capab
     wording: expect.stringContaining('everyday language'),
     failures: expect.stringContaining('pending verification'),
     diagnostics: expect.stringContaining('exact technical fields and error codes'),
+    browser_acceptance: expect.stringContaining('not applicable, not failed delivery work'),
     todo: {
       templates: 'yida-skills/skills/yida-design/references/ask-human-interaction-contract.md#步骤列表与进度',
       titles: expect.stringContaining('separate items'),
@@ -2796,9 +2841,10 @@ test('asset fallback and completion policies are shared by the CLI, manifest and
   const scheduling = sources.guidance.schedulingPolicy;
   expect(scheduling).toMatchObject({ searchConcurrency: 4, searchUnit: 'slot', resultWriter: 'one_per_page',
     dispatchMode: 'host_capability_adaptive', afterDispatch: 'continue_resource_and_page_work',
-    resumeRunning: 'attach_existing_host_task', waitAt: 'own_page_image_binding_and_acceptance',
-    waitPolicy: 'own_page_only_after_independent_work',
-    timeBudget: { owner: 'host_agent', requestTimeoutMs: 30000, pageDeadlineMs: 180000, startsAt: 'first_search_dispatch', resume: 'keep_original_deadline' },
+    resumeRunning: 'attach_existing_host_task', waitAt: 'final_asset_acceptance_only',
+    waitPolicy: 'after_first_preview_within_shared_deadline',
+    timeBudget: { owner: 'host_agent', requestTimeoutMs: 15000, pageDeadlineMs: 60000, collectionDeadlineMs: 60000,
+      startsAt: 'first_search_dispatch', resume: 'keep_original_deadline' },
   });
   expect(scheduling.runAlongside).toEqual(expect.arrayContaining(['page_creation', 'image_page_layout', 'page_data_binding', 'page_interactions']));
   expect(manifest.summary.core_workflows.full_app_build.optional_asset_branch.scheduling_policy).toEqual(scheduling);
@@ -2807,6 +2853,7 @@ test('asset fallback and completion policies are shared by the CLI, manifest and
   expect(manifest.summary.core_workflows.full_app_build.optional_asset_branch.collection_policy).toEqual(collection);
   expect(summary.full_app_artifact_route.optional_asset_branch.collection_policy).toEqual(collection);
   expect(manifest.commands.find(command => command.id === 'asset').args).toContainEqual(expect.objectContaining({ name: 'pageId', builder_options: ['--page-id'] }));
+  expect(manifest.commands.find(command => command.id === 'asset').args).toContainEqual(expect.objectContaining({ name: 'deadlineAt', builder_options: ['--deadline-at'] }));
   const completion = sources.guidance.completionPolicy;
   expect(completion).toMatchObject({ resultSource: 'asset-manifests/<pageId>.json', planApproval: 'reuse_existing_approval', nextStep: 'continue_ready_pages' });
   expect(manifest.summary.core_workflows.full_app_build.optional_asset_branch.completion_policy).toEqual(completion);

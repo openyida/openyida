@@ -28,10 +28,55 @@ function isSampleRoutingGuidanceFile(file) {
 }
 
 describe('OpenYida skill contracts', () => {
+  test('seed optional-field guidance keeps omitted values, no-data skips and safe fallback distinct', () => {
+    const data = readSkill('yida-skills/skills/yida-data-management/SKILL.md');
+    const section = data.split('### 组件支持与未适配配置\n')[1].split('### 直接消费回执')[0];
+    for (const signal of ['skippedFields', 'requestedFieldsVerified=false', 'skipped=true', 'readbackVerified=false',
+      'fallback.allowed=true', 'sideEffectState=none', '整条记录', '原 records-file', '不把一条记录拆成多次 create',
+      '已有回执或未知写入', '按返回实例 ID', '自动流水号']) {expect(section).toContain(signal);}
+    for (const file of ['yida-skills/skills/yida-app/workflow/fast-build.md', 'yida-skills/skills/yida-app/workflow/step-5-seed-records.md']) {
+      const text = readSkill(file);
+      expect(text).toContain('../../yida-data-management/SKILL.md#一次写入普通表单示例记录');
+      expect(text).not.toMatch(/skippedFields|fallback\.allowed|requestedFieldsVerified/);
+    }
+    const format = readSkill('yida-skills/skills/yida-data-management/references/data-format-guide.md');
+    expect(format).not.toContain('`SerialNumberField` 等未实现核验');
+    expect(format).toContain('## 国家与地址的固定 mock 示例');
+  });
+  test('seed receipt guidance removes ID discovery queries while preserving verification and failure recovery', () => {
+    const data = readSkill('yida-skills/skills/yida-data-management/SKILL.md');
+    const step = readSkill('yida-skills/skills/yida-app/workflow/step-5-seed-records.md');
+    const fast = readSkill('yida-skills/skills/yida-app/workflow/fast-build.md');
+    const format = readSkill('yida-skills/skills/yida-data-management/references/data-format-guide.md');
+    const section = data.split('### 直接消费回执与关联 ID\n')[1].split('## 触发条件')[0];
+    for (const signal of ['success=true', 'readbackVerified=true', 'status=verified', 'recordIndex',
+      '0-based', 'receiptFile', 'pending', 'candidateIds', '--check', '未知写入不重放',
+      '--inst-id', '可见字段', '写入保持串行']) {expect(section).toContain(signal);}
+    expect(section).toContain('不接 `tail` / `head` / `grep`');
+    expect(section).toContain('不为取得本次已返回的 ID 再执行 `data query form`');
+    expect(section).toContain('不要按 ID 排序或按客户名称猜测对应关系');
+    expect(section).toContain('先 seed 客户等被关联表');
+    const example = JSON.parse(section.match(/```json\n([\s\S]*?)\n```/)[1]);
+    expect(example.items.map(item => item.recordIndex)).toEqual([0, 1]);
+    expect(example.formInstIds).toEqual(example.items.map(item => item.formInstId));
+    expect(example.formInstIds).not.toEqual([...example.formInstIds].sort());
+    for (const text of [step, fast]) {
+      expect(text).toContain('recordIndex');
+      expect(text).toContain('被关联表');
+      expect(text).toContain('抽查');
+    }
+    expect(step).toContain('按 recordIndex 复用 verified ID');
+    expect(data).toContain('--inst-id <回执中的formInstId> --json');
+    expect(data).not.toContain('必须从查询结果中提取');
+    expect(data).not.toContain('多条实例必须逐条/分批执行 `openyida data create ...`');
+    expect(data).toContain('子表日期递归转换');
+    expect(format).toContain('data seed form');
+    expect(format).toContain('直接消费回执与关联-id');
+  });
+
   test('empty-value guides provide complete is and is_not examples with fixed empty values', () => {
     for (const file of [
       'yida-skills/references/query-condition-guide.md',
-      'yida-skills/skills/yida-data-management/SKILL.md',
       'yida-skills/skills/yida-data-management/references/data-format-guide.md',
     ]) {
       const text = readSkill(file);
@@ -59,8 +104,9 @@ describe('OpenYida skill contracts', () => {
   });
 
   test('data format tables use component names and distinguish query values from saved dates', () => {
+    expect(readSkill('yida-skills/skills/yida-data-management/SKILL.md'))
+      .toContain('[字段格式指南](references/data-format-guide.md)');
     const tables = [
-      'yida-skills/skills/yida-data-management/SKILL.md',
       'yida-skills/skills/yida-data-management/references/data-format-guide.md',
     ].map(file => {
       const text = readSkill(file);
@@ -68,7 +114,7 @@ describe('OpenYida skill contracts', () => {
       const rows = block.split('\n').slice(2).map(line => line.split('|').slice(1, -1).map(cell => cell.trim()));
       expect(rows.every(row => row.length === 4)).toBe(true);
       expect(rows.every(row => /^`[A-Za-z]+Field`(?: \/ `[A-Za-z]+Field`)*$/.test(row[0]))).toBe(true);
-      const expectedTypes = { TextField: 'TEXT', TextareaField: 'TEXT', NumberField: 'DOUBLE', RateField: 'DOUBLE', DateField: 'DOUBLE', CascadeDateField: 'DOUBLE', RadioField: 'ARRAY', SelectField: 'ARRAY', CheckboxField: 'ARRAY', MultiSelectField: 'ARRAY', EmployeeField: 'STRING', DepartmentSelectField: 'ARRAY', CitySelectField: 'STRING', TableField: 'TEXT' };
+      const expectedTypes = { TextField: 'TEXT', TextareaField: 'TEXT', NumberField: 'DOUBLE', RateField: 'DOUBLE', DateField: 'DOUBLE', CascadeDateField: 'DOUBLE', RadioField: 'ARRAY', SelectField: 'ARRAY', CheckboxField: 'ARRAY', MultiSelectField: 'ARRAY', EmployeeField: 'STRING', DepartmentSelectField: 'ARRAY', CitySelectField: 'STRING', TableField: 'TEXT', ImageField: 'TEXT', AttachmentField: 'TEXT' };
       for (const row of rows) {
         for (const match of row[0].matchAll(/`([A-Za-z]+Field)`/g)) {
           expect(row[1]).toBe(expectedTypes[match[1]] ? '`' + expectedTypes[match[1]] + '`' : '—');
@@ -93,7 +139,7 @@ describe('OpenYida skill contracts', () => {
       expect(table[2]).toContain('parentId');
       return rows;
     });
-    expect(tables[0]).toEqual(tables[1]);
+    expect(tables[0].length).toBeGreaterThan(0);
   });
 
   test('query guidance retains normal queries before empty-value special cases', () => {
@@ -133,6 +179,17 @@ describe('OpenYida skill contracts', () => {
     for (const name of ['yida-data-management', 'yida-canvas-data-binding', 'yida-data-source-connectors']) {
       expect(readSkill('yida-skills/skills/' + name + '/SKILL.md')).toContain('query-condition-guide.md');
     }
+  });
+
+  test('default and explicit native portal routes use their own skills and commands', () => {
+    const { skills } = JSON.parse(readSkill('yida-skills/skills-index.json'));
+    const display = skills.find(skill => skill.name === 'yida-create-page');
+    const native = skills.find(skill => skill.name === 'yida-create-portal');
+    expect(display.aliases).toEqual(expect.arrayContaining(['创建门户', '用自定义页面做门户']));
+    expect(native.aliases).toEqual(expect.arrayContaining(['创建宜搭原生门户', '不用自定义页面做门户']));
+    expect(display.command_ids).toContain('create-page');
+    expect(display.command_ids).not.toContain('create-portal');
+    expect(native.command_ids).toEqual(['create-portal', 'portal.catalog', 'portal.inspect', 'portal.configure']);
   });
 
   test('public theme guidance describes choices without publishing a total', () => {
@@ -176,7 +233,7 @@ describe('OpenYida skill contracts', () => {
       'yida-skills/skills/yida-app/workflow/plan/workflow.md',
       'yida-skills/skills/yida-requirement-analysis/references/handoff.md',
     ]) { expect(readSkill(relative)).toContain('theme-selection.md#已选风格只确认一次'); }
-    expect(shared).toContain('配色、Token 或页面布局未完成时，由 AI 补齐');
+    expect(shared).toContain('未明确部分由 AI 补齐，不重新选型');
     expect(shared).toContain('PRD 生成、修改或确认之后');
     expect(shared).toContain('只有用户主动明确要求换风格');
     expect(readSkill('yida-skills/skills/yida-prd/SKILL.md')).toContain('theme-selection.md#已选风格只确认一次');
@@ -258,7 +315,8 @@ describe('OpenYida skill contracts', () => {
     const entry = index.skills.find(item => item.name === 'yida-image-assets');
 
     expect(root).toContain('`yida-image-assets`');
-    expect(app).toContain('design.md.assetStrategy');
+    expect(app).toContain('本模式 assetStrategy');
+    expect(app).toContain('不以 Plan、完整 JSON、build-context');
     expect(step2).toMatch(/商品目录[^\n]+`required`/);
     expect(step2).toMatch(/库存流水[^\n]+`none`/);
     expect(step7).toContain('../../yida-image-assets/SKILL.md#后台启动与接收');
@@ -531,8 +589,8 @@ describe('OpenYida skill contracts', () => {
 
     expect(contractMatch).not.toBeNull();
     expect(skill).toContain('openyida data delete form <appType> <formUuid> --inst-id <formInstId> --expect-form-name <name> --expect-form-type receipt --confirm --json');
-    expect(skill).toContain('禁止生成 `openyida data delete process`');
-    expect(skill).toContain('禁止在 CLI 报不支持后探索一次性脚本、浏览器私有请求或底层 API');
+    expect(skill).toContain('DATA_PROCESS_DELETE_UNSUPPORTED');
+    expect(skill).toContain('不改用脚本或私有 API');
 
     const contract = JSON.parse(contractMatch[1]);
     expect(contract).toMatchObject({
@@ -685,8 +743,7 @@ describe('OpenYida skill contracts', () => {
     expect(prd.done_when).toContain('资源创建顺序');
 
     const designSkill = readSkill('yida-skills/skills/yida-design/SKILL.md');
-    expect(designSkill).toContain('输出 `design.md`');
-    expect(designSkill).toContain('视觉设计技能，输出 `design.md`');
+    expect(designSkill).toContain('文档任务输出 `design.md`');
     expect(designSkill).toContain('业务规划与配色、组件样式同时准备，页面内容确定后补齐各页设计');
 
   });
@@ -763,20 +820,19 @@ describe('OpenYida skill contracts', () => {
     expect(skill).toContain('页面数据桥或 `window.__OPENYIDA_YIDA_API__.searchFormDatas(params)`');
     expect(skill).toContain('发布输出出现 `No custom page data sources to preserve`');
     expect(skill).toContain('use_skill("yida-data-source-connectors")');
-    expect(step9).toContain('准备 2-3 句业务交付总结，并给一个名为“应用访问入口”的入口组');
+    expect(step9).toContain('准备简短业务交付总结，简单修改一句即可；按“访问态前台、业务后台、开发者后台”提供最多三类已核验入口');
     expect(step9).toContain('新增、修改或发布单个具体页面时，交付当前页面并保持单页范围');
     expect(step9).toContain('不分前后台时提供经验证的“系统入口”，分前后台或只有访问后台时提供经验证的“业务后台入口”');
-    expect(step9).toContain('一次完整应用 run 交付一组用户可见的“应用访问入口”');
+    expect(step9).toContain('同一应用的后续交付复用已有资源和已验证 URL');
     expect(step9).toContain('用户或调用方明确要求资源清单、资源 UUID/ID、发布状态或测试数据摘要时');
-    expect(step9).toContain('终态 artifact 的 `description` 包含简洁的“交付清单”');
-    expect(step9).toContain('`notify_human` 是终态交付动作');
-    expect(step9).toContain('终态 artifact 的可见 `description` 是本轮业务总结');
+    expect(step9).toContain('在本轮业务结果中附简洁交付清单');
+    expect(step9).toContain('通过当前可用的展示方式提供简短业务总结和真实入口');
     expect(step9).toContain('每个被 final 声称“已写入”“已验证”或给出记录数的表单/流程');
     expect(step9).toContain('不得把一张表单的 3 条记录复制成其他表单也有 3 条');
     expect(step9).toContain('每个资源数量和数据完成声明都有对应资源自己的成功返回值/readback');
     expect(step9).toContain('已完成订单、客户和商品等核心业务表单');
     expect(step9).toContain('业务后台：`{base_url}/{appType}/workbench`');
-    expect(step9).toContain('前台：`{base_url}/{appType}/custom/{formUuid}`');
+    expect(step9).toContain('访问态前台：`{base_url}/{appType}/custom/{formUuid}`');
     expect(step9).toContain('`application_entry_policy.entries.admin=include`');
     expect(step9).toContain('前台、业务后台、开发者管理后台');
     expect(step9).toContain('不分前后台时为“系统入口、开发者管理后台”');
@@ -812,7 +868,9 @@ describe('OpenYida skill contracts', () => {
     expect(root).toContain('默认完成即停止');
     expect(app).toContain('[Step 8：发布页面并排序导航]');
     expect(step8).toContain('发布本轮修改过的页面源码到真实 display 页面，并执行轻量导航排序');
-    expect(step8).toContain('PRD 写明页面/表单清单顺序：');
+    const hideStep = step8.indexOf('nav-group hide <appType> <formUuid>');
+    expect(hideStep).toBeGreaterThanOrEqual(0);
+    expect(hideStep).toBeLessThan(step8.indexOf('openyida nav-group order <appType>'));
     expect(step8).toContain('导航排序必须等待本轮全部页面开发、发布和相关资源创建完成');
     expect(step8).toContain('openyida nav-group order <appType> <页面/表单...>');
     expect(step8).toContain('entry-navigation.md#每个入口都确定首页与菜单顺序');
@@ -826,7 +884,7 @@ describe('OpenYida skill contracts', () => {
     expect(fallbackNavCommands).toContain('nav-group auto-order');
     expect(fallbackNavCommands).not.toContain('openyida publish');
     expect(step8).toContain('不生成逐项 `move` 的 Bash/Python 循环');
-    expect(step4).toContain('PRD 包含审批、流程、申请、审核、工单等流程对象时');
+    expect(step4).toContain('新建审批、申请、审核或工单时');
     expect(publish).toContain('`--auto-nav-order`');
     expect(publish).toContain('PRD 已写明顺序时不要传本参数');
     expect(publish).toContain('结构化 `navOrder`');
@@ -836,6 +894,9 @@ describe('OpenYida skill contracts', () => {
     expect(navGroup).toContain('两种排序互斥，同一 Run 只执行一次');
     expect(navGroup).toContain('顺序已正确时返回 `changed=false` 且不写入');
     expect(navGroup).toContain('目标分组必须通过 `--to` 传入');
+    expect(navGroup).toContain('超过 8 个一级可见业务页面');
+    expect(step8).toContain('SKILL.md#完整应用收尾分组');
+    expect(readSkill('yida-skills/skills/yida-app/workflow/fast-build.md')).toContain('SKILL.md#完整应用收尾分组');
     expect(manifest).toContain('default_nav_order_policy');
     expect(manifest).toContain('openyida nav-group order <appType> <items...>');
     expect(manifest).toContain('openyida publish ... --auto-nav-order');
@@ -844,16 +905,16 @@ describe('OpenYida skill contracts', () => {
     expect(manifest).toContain('yida-requirement-analysis owns shared facts and first-time intake');
     expect(manifest).toContain("mode: 'parallel'");
     expect(manifest).toContain('final_link_policy');
-    expect(manifest).toContain('Return exactly one user-visible application entry group');
+    expect(manifest).toContain('Return up to three verified application entry URLs');
     expect(manifest).toContain('include one concise verified delivery manifest in that description');
     expect(manifest).toContain('every resource count, seed-record count, and completed/verified claim');
-    expect(manifest).toContain('never one artifact or link card per form, process, report');
+    expect(manifest).toContain('Never emit one artifact or link card per form, process, report');
     expect(manifest).toContain('infer standalone when entryMode is missing');
     expect(manifest).toContain('preserve an explicit platform-shell choice and its verified workbenchUrl');
     expect(manifest).toContain('only for standalone pages when get-form-config readback confirms renderNav=false');
     expect(manifest).toContain('application_entry_policy.entries.admin=include');
     expect(manifest).toContain('{base_url}/{appType}/workbench');
-    expect(byName.get('yida-app').description).toContain('表单/流程先于自定义页面');
+    expect(byName.get('yida-app').description).toContain('前后台都规划菜单顺序与默认页面');
     expect(byName.get('yida-nav-group').description).toContain('PRD 写明导航顺序时用 order');
   });
 
@@ -873,7 +934,7 @@ describe('OpenYida skill contracts', () => {
     expect(guide).not.toContain('按 `gmtCreate` / 提交日期倒序');
   });
 
-  test('full app delivery collapses resources and emits the verified application entry matrix', () => {
+  test('full app delivery provides verified entries within the requested scope', () => {
     const root = readSkill('yida-skills/SKILL.md');
     const app = readSkill('yida-skills/skills/yida-app/SKILL.md');
     const step2 = readSkill('yida-skills/skills/yida-app/workflow/step-2-design.md');
@@ -885,16 +946,15 @@ describe('OpenYida skill contracts', () => {
     const feature = readSkill('docs/features/agent-application-entry-links.md');
 
     expect(root).toContain('不得把需求信息文件、PRD、视觉设计、build manifest、资源清单');
-    expect(app).toContain('宿主支持交付工具时，final 只交付一次“应用访问入口”组');
+    expect(app).toContain('按用途提供最多三类真实入口');
     expect(app).toContain('`url` 是兼容字段，与 `formUrl` 表示同一表单入口');
     const formPage = readSkill('yida-skills/skills/yida-create-form-page/SKILL.md');
     expect(formPage).toContain('应用级使用 `appUrl`、`app_home`、`appType`');
     expect(formPage).toContain('表单级使用 `formUrl`、`form`、`formUuid`');
     expect(formPage).toContain('`url` 继续兼容表单入口');
     expect(step2).toContain('需求文件与实施文档供内部执行，Plan 的 HTML 用于用户查看和确认方案');
-    expect(step9).toContain('一次完整应用 run 交付一组用户可见的“应用访问入口”');
-    expect(step9).toContain('同一应用的后续交付从已有资源和已验证 URL 生成当前 run 的入口组');
-    expect(step9).toContain('资源变更由用户本轮明确要求的变更范围驱动');
+    expect(step9).toContain('同一应用的后续交付复用已有资源和已验证 URL');
+    expect(step9).toContain('资源变更只按用户本轮明确要求执行');
     expect(feature).toContain('builder_path.auth.auth_runtime=env_token_bootstrap');
     expect(feature).toContain('can_auto_use=true');
     expect(feature).toContain('应复用已有资源和已验证 URL');
@@ -909,10 +969,10 @@ describe('OpenYida skill contracts', () => {
     expect(step8).toContain('不能因 PRD 漏写字段而跳过');
     expect(step9).toContain('不得静默省略，不能只返回工作台或开发后台');
     expect(pageConfig).toContain('不要求用户额外传开关');
-    expect(feature).toContain('| 仅前台 | 已验证的独立业务入口 |');
-    expect(feature).toContain('| 前后台双入口 | 独立业务入口和业务管理入口 |');
-    expect(root).toContain('交付卡片的 `description` 写 2-3 句业务交付总结');
-    expect(step9).toContain('宿主没有交付工具时');
+    expect(feature).toContain('| 仅前台 | 已验证的独立业务入口、开发者后台两类入口 |');
+    expect(feature).toContain('| 前后台双入口 | 独立业务入口和业务管理入口、开发者后台三类入口 |');
+    expect(root).toContain('交付内容包含简短业务总结');
+    expect(step9).toContain('通过当前可用的展示方式提供简短业务总结和真实入口');
   });
 
   test('yida-app validates independently generated PRD and visual design without losing current design contracts', () => {
@@ -966,17 +1026,17 @@ describe('OpenYida skill contracts', () => {
     expect(pageGeneration).toContain('页面实现路径二选一');
     expect(pageGeneration).toContain('结构化实现工具提供可编译运行时结构');
     expect(skill).toContain('[写入初始表单数据](workflow/step-5-seed-records.md)');
-    expect(appStep5).toContain('use_skill("yida-data-management", "为核心业务表单写入 1-3 条示例记录")');
-    expect(appStep5).toContain('完整应用默认给本轮新建或页面数据源依赖的核心普通表单写入 1-3 条业务化 seed records');
-    expect(appStep5).toContain('openyida data create form');
-    expect(appStep5).toContain('--expect-form-type receipt');
-    expect(appStep5).toContain('openyida data create process');
-    expect(appStep5).toContain('--process-code <真实 processCode>');
-    expect(appStep5).toContain('--expect-form-type process');
-    expect(appStep5).toContain('流程表单没有确认 `processCode` 时禁止写入实例');
+    expect(appStep5).toContain('加载 `yida-data-management`');
+    expect(appStep5).toContain('核心普通表单默认 1–3 条');
+    expect(appStep5).toContain('openyida data seed form');
+    expect(appStep5).toContain('--records-file <绝对路径>/records.json');
+    expect(appStep5).toContain('openyida data seed process');
+    expect(appStep5).toContain('--process-code <真实processCode>');
+    expect(appStep5).toContain('关联定义按最终 receipt/process 类型');
+    expect(appStep5).toContain('临时本人审批 → seed 核验 → 编辑流程 → 最终发布');
     expect(appStep4).toContain('拿到真实 `formUuid` 后写入资源上下文');
     expect(appStep9).toContain('自定义页面只在 `YidaComp` 内消费对应 token');
-    expect(appStep9).toContain('新建或作为页面数据源的核心普通表单已写入 1-3 条真实示例记录并 query 抽查');
+    expect(appStep9).toContain('核心普通表单的 1–3 条真实示例已核验');
     expect(skill).not.toContain('## 模板优先');
     expect(skill).not.toContain('## Sample 与业务页边界');
     expect(skill).not.toContain('模板路由');
@@ -989,7 +1049,8 @@ describe('OpenYida skill contracts', () => {
     expect(requirementBrief).toContain('yida-design/references/design-mode.md');
     expect(appStep2).toContain('沿用用户最后一次明确选择');
     expect(designMode).toContain('其他回答只更新各自声明的字段');
-    expect(skill).toContain('与当前 revision 匹配的 `confirm_build`');
+    expect(skill).toContain('与当前 revision、快照内容匹配的 `confirm_build`');
+    expect(skill).toContain('AskUserQuestion');
     expect(skill).toContain('素材进度更新不改变已有的需求确认和模式选择');
     expect(prd).toContain('生成 `prd/<项目名>/prd.md`');
     expect(prd).toContain('基于输入事实');
@@ -999,13 +1060,16 @@ describe('OpenYida skill contracts', () => {
     expect(design).not.toContain('推荐模板');
     expect(output).toContain('## PRD 输出格式');
     expect(output).not.toContain('## design.md 输出格式');
-    // Fast and Plan share a document contract while keeping different authoring paths.
-    expect(outputDesign).toContain('Fast 手写项目 `design.md`，Plan 由 CLI 物化生成');
+    // Fast app builds use standalone CSS. Explicit design documents use the same contract as Plan.
+    expect(outputDesign).toContain('fast-design-spec.md');
+    expect(outputDesign).toContain('不以新建 design.md 或文档校验为前提');
+    expect(outputDesign).toContain('与 Plan 物化的文档使用同一格式和校验');
+    expect(outputDesign).toContain('Plan 由 CLI 物化生成');
     expect(outputDesign).toContain('## frontmatter 规范');
     expect(outputDesign).toContain('## 稳定引用规则');
-    expect(outputDesign).toContain('Fast 保留 PRD 的 Markdown 逐页块与 `pageSpecHandoff` 格式');
+    expect(outputDesign).toContain('已有 Markdown PRD 保留逐页块与 `pageSpecHandoff` 格式');
     expect(outputDesign).toContain('按 `pageId`、`designFile` 和 `designRefs` 核对页面与引用');
-    expect(outputDesign).toContain('Plan 使用已有 JSON 交接记录；不要求 Fast 转换成 Plan PRD');
+    expect(outputDesign).toContain('Plan 使用已有 JSON 交接记录；已有 Markdown PRD 可直接关联校验');
     expect(outputDesign).toContain('## 正文构成');
     expect(outputDesign).toContain('## 校验与交接');
     for (const field of ['schemaVersion', 'name', 'description', 'tokens.application-global', 'tokens.custom-page', 'themeProfile', 'sceneRecipes', 'components', 'states', 'assetStrategy', 'iconSystem']) {
@@ -1060,7 +1124,7 @@ describe('OpenYida skill contracts', () => {
     expect(step3).toContain('每个页面写清 scene、目标用户、主任务和需要设计的区块');
     expect(step3).toContain('页面区块 / contentBlocks：<按业务任务列出区块目的、信息关系、数据依据、表现建议及操作联动');
     expect(step3).not.toContain('推荐模板');
-    expect(design).toContain('完整应用输出一份应用级 `design.md`');
+    expect(design).toContain('Fast 新建应用的页面交接以已确认需求、主题 CSS 和资源回执为准');
     expect(design).toContain('[唯一输出契约](workflow/output-design.md)');
     expect(design).toContain('实现交接明确');
     expect(prd).toContain('每个 display 页面提供 `pageSpecHandoff`');
@@ -1071,7 +1135,7 @@ describe('OpenYida skill contracts', () => {
     const gates = readSkill('yida-skills/skills/yida-design/references/page-quality-gates.md');
     expect(gates).toContain('## 6. 双文件输出门禁');
     expect(gates).toContain('## 5. 视觉层次门禁');
-    expect(gates).toContain('缺少 `pageSpecHandoff`、设计文件、有效设计引用');
+    expect(gates).toContain('文档交接需要有效的 `pageSpecHandoff`、设计引用和逐页设计');
     expect(gates).toContain('八项要点');
     expect(gates).toContain('不要求对应同名英文字段');
     expect(gates).toContain('圆角、间距与呼吸感门禁');
@@ -1129,14 +1193,15 @@ describe('OpenYida skill contracts', () => {
     expect(output).toContain('`themeFile`、`themeColor`、`navTheme`、`logoSource`、`layoutDirection`、`hideAppNav`');
     expect(output).toContain('| 4 | 初始示例数据 | 页面需要读取真实表单记录，完整应用默认写入 1-3 条核心业务记录 | 写入数量、抽查结果 |');
     expect(dataManagement).toContain('## 完整应用默认 seed records');
-    expect(dataManagement).toContain('`yida-app` 从零生成完整应用时，表单创建完成后默认加载本技能');
-    expect(dataManagement).toContain('每条实例单独执行一次 `openyida data create form`');
-    expect(dataManagement).toContain('写完必须 `openyida data query form` 抽查至少 1 条');
+    expect(dataManagement).toContain('`yida-app` 为核心普通表单准备 1–3 条业务记录');
+    expect(dataManagement).toContain('记录数组使用对应 seed');
+    expect(appStep5).toContain('日期可用 ISO 或毫秒，由 seed 按业务时区转换');
+    expect(dataManagement).toContain('数量、回执与核验结果交给页面阶段');
     expect(formPage).toContain('完整应用生成场景中，create 成功并记录 formUuid 后，把核心普通表单交给 `yida-data-management` 默认写入 1-3 条业务化示例记录');
     expect(appStep4).toContain('## 字段配置文件示例');
     expect(appStep4).toContain('project/.cache/openyida/<项目名>/xxx-fields.json');
     expect(appStep4).toContain('"访客姓名": "textField_xxxxxxxx"');
-    expect(appStep5).toContain('列表/工作台通常 2 条，看板/排行/状态分布通常 3 条');
+    expect(appStep5).toContain('列表 2 条、排行或分布 3 条');
     expect(output).toContain('## 4. 页面与功能设计');
     expect(output).toContain('## 5. 应用主题与风格摘要');
     expect(output).toContain('| 设计文件 | `prd/<项目名>/design.md` |');
@@ -1193,13 +1258,13 @@ describe('OpenYida skill contracts', () => {
     expect(appStep2).toContain('| Visual Design | `yida-design`');
     expect(appStep2).not.toContain('应用体验蓝图');
     expect(appStep2).not.toContain('需求范围');
-    expect(appStep2).not.toContain('## 完整低代码 PRD 模板');
-    expect(byName.get('yida-app').description).toContain('由 yida-prd 和 yida-design 同时准备业务与基础视觉');
-    expect(byName.get('yida-app').description).toContain('表单/流程先于自定义页面');
+    expect(appStep2).not.toMatch(/^## 完整.*PRD 模板/m);
+    expect(byName.get('yida-app').description).toContain('Fast 明确范围后立即创建或复用应用，独立生成 app_theme.css');
+    expect(byName.get('yida-app').description).toContain('按实际依赖推进资源和页面');
     expect(byName.get('yida-app').description).toContain('页面 UI 按已确认设计实现，代码示例按需参考');
-    expect(byName.get('yida-app').description).toContain('发布后优先按 PRD 导航顺序排序');
+    expect(byName.get('yida-app').description).toContain('发布后分别验收实际入口');
     expect(byName.get('yida-create-app').description).toContain('不回写已经确认的 requirement-brief.json');
-    expect(byName.get('yida-app').done_when).toContain('PRD 已写入 prd/<项目名>/prd.md');
+    expect(byName.get('yida-app').done_when).toContain('Plan 已确认方案，PRD 已写入 prd/<项目名>/prd.md');
     expect(byName.get('yida-app').done_when).toContain('design.md 已写入 prd/<项目名>/design.md');
   });
 
@@ -1228,7 +1293,8 @@ describe('OpenYida skill contracts', () => {
     expect(root).toContain('默认完成即停止');
     expect(appStep4).toContain('字段结构有 Divider 分组');
     expect(appStep4).toContain('拿到真实 `formUuid` 后写入资源上下文');
-    expect(createForm).toContain('可创建 19 种业务字段、Divider 与 ColumnContainer');
+    expect(createForm).toContain('支持原生富文本 EditorField');
+    expect(createForm).toContain('Divider 和 ColumnContainer');
     expect(createForm).toContain('按钮组/操作入口执行业务动作');
     expect(createForm).toContain('普通业务分组和章节分隔使用 `Divider`');
     expect(createForm).toContain('横向字段组合使用 `ColumnContainer`');
@@ -1298,7 +1364,8 @@ describe('OpenYida skill contracts', () => {
       expect(doc).toContain('pageSize: 50');
       expect(doc).toContain("pageSize: '50'");
     });
-    expect(dataBinding).toContain('pageSize: binding.pageSize || 50');
+    expect(dataBinding).toContain('canvas-data-source');
+    expect(dataBinding).toContain('pageSize: 50');
     expect(bridge).toContain('"pageSize": 50');
     expect(bridge).toContain('pageSize: 50');
     expect(bridge).toContain("pageSize: '50'");
@@ -1393,7 +1460,7 @@ describe('OpenYida skill contracts', () => {
     expect(root).toContain('页面源码修改必须发布闭环');
     expect(root).toContain('project/pages/src/*.{canvas.jsx,canvas.tsx,oyd.jsx,jsx,tsx}');
     expect(root).toContain('openyida publish <source> <appType> <displayPageFormUuid>');
-    expect(root).toContain('源码已修改，尚未发布');
+    expect(root).toContain('已完成修改，待发布');
     expect(root).toContain('禁止说“页面已更新 / 已重新发布 / 已上线”');
 
     expect(app).toContain('[Step 7：编写或更新页面]');
@@ -1402,7 +1469,7 @@ describe('OpenYida skill contracts', () => {
     expect(appStep8).toContain('`publishMode=canvas`');
     expect(appStep8).toContain('`healthCheck.readback.hasYidaCodeCanvas=true`');
     expect(appStep9).toContain('没有成功执行 `openyida publish <source> <appType> <displayPageFormUuid>`');
-    expect(appStep9).toContain('只能交付“源码已修改，尚未发布”的说明');
+    expect(appStep9).toContain('只能交付“已完成修改，待发布”的说明');
     expect(appStep9).toContain('显示至少一条已 query 确认的记录');
 
     expect(canvas).toContain('final 前需要成功执行 `openyida publish <source> <appType> <displayPageFormUuid>`');
@@ -1414,12 +1481,12 @@ describe('OpenYida skill contracts', () => {
     expect(canvas).toContain('维护 `.oyd.jsx` / `.oyb.jsx` / `renderJsx` / 平台 `Jsx` 页面时使用 `yida-custom-page`');
     expect(canvas).toContain('交给 `yida-canvas-upgrade`');
     expect(canvas).toContain('有 publish 成功证据时表述为“页面已发布”');
-    expect(canvas).toContain('只有本地校验证据时表述为“源码已修改，尚未发布”');
+    expect(canvas).toContain('只有本地校验证据时表述为“已完成修改，待发布”');
 
     expect(native).toContain('`check-page` / `compile` 只证明源码可发布，不等于远端页面已更新');
     expect(native).toContain('## 平台 JSX 组件编译与检查');
     expect(native).toContain('`.oyd.jsx` / `.openyida.jsx` 或显式 `--compat`');
-    expect(native).toContain('final 只能说明“源码已修改，尚未发布”');
+    expect(native).toContain('final 只能说明“已完成修改，待发布”');
 
     expect(publish).toContain('final 证据只认真实执行成功的 `openyida publish <source> <appType> <displayPageFormUuid>`');
     expect(publish).toContain('新建或默认自定义页面源码先由 `yida-canvas-custom-page` 产出');
@@ -1433,10 +1500,10 @@ describe('OpenYida skill contracts', () => {
     expect(publish).not.toContain('## OpenYida 兼容编译');
     expect(publish).not.toContain('兼容构建会自动补齐 `renderJsx`');
 
-    expect(byName.get('yida-app').done_when).toContain('没有 publish 证据只能声明源码已修改，尚未发布');
+    expect(byName.get('yida-app').done_when).toContain('没有 publish 证据只能声明已完成修改，待发布');
     expect(byName.get('yida-app').done_when).toContain('返回当前页面 URL');
     expect(byName.get('yida-app').done_when).toContain('返回 {base_url}/{appType}/workbench');
-    expect(byName.get('yida-app').done_when).toContain('final 先用 2-3 句业务语言总结创建/复用了哪些表单、页面和流程');
+    expect(byName.get('yida-app').done_when).toContain('final 仅总结本轮业务变化和真实结果，简单修改一句即可');
     expect(byName.get('yida-app').done_when).toContain('再给主入口链接');
     expect(byName.get('yida-app').done_when).toContain('不默认输出表格、长列表或资源 ID');
     expect(byName.get('yida-canvas-custom-page').done_when).toContain('openyida publish <source> <appType> <displayPageFormUuid>');
@@ -1728,7 +1795,7 @@ describe('OpenYida skill contracts', () => {
     expect(step4).toContain('PRD 只写应用主题色和风格摘要；`design.md` 写完整 `themeProfile`');
     expect(pageUiux).toContain('工作台、门户、列表、详情、普通看板和数据大屏默认都是浅底 / light 模式');
     expect(step4).toContain('视觉方向要从“高级 / 简洁 / 商务”继续落细');
-    expect(step4).toContain('主色：先按行业、品牌、业务情绪和视觉目标做创意判断，可选择平台预置主题，也可设计自定义品牌色盘');
+    expect(step4).toContain('主色：沿用用户选定主题及最新风格、颜色要求');
     expect(step4).toContain('界面明暗：默认浅色');
     expect(step4).toContain('导航明暗：`themeProfile.navTheme` 从所选主题模板的 `navTheme` 派生');
     expect(step4).toContain('按[主题明暗双轴]');
@@ -1765,7 +1832,7 @@ describe('OpenYida skill contracts', () => {
     expect(selection).toContain('不得仅改名称、微调色值或调换候选顺序后重新引入原方案');
     expect(selection).toContain('用户明确的风格意向、品牌约束、参考材料或已有满意主题优先保留');
     expect(visualThemeSelection).toContain('../../../references/theme-selection.md');
-    expect(selection).toContain('不能三套都是同一蓝色底稿只换名称');
+    expect(selection).toContain('候选至少覆盖两种色相或中性主导关系');
     expect(selection).not.toContain('不强制淘汰首选');
     expect(selection).not.toContain('第一直觉有依据可以胜出');
     expect(dashboardTheme).not.toContain('深色紫蓝科技风（DEFAULT）');
@@ -1888,7 +1955,15 @@ describe('OpenYida skill contracts', () => {
     expect(blueprint).toContain('`resourceBlueprint` 对齐 `yida-app` 的页面与表单设计');
     expect(pageDesign).toContain('## Step 1：读取应用主题');
     expect(pageDesign).toContain('单页设计和页面重构先确认当前应用主题');
-    expect(pageDesign).toContain('页面重构、局部美化、列表/看板/详情优化沿用当前应用');
+    expect(pageDesign).toContain('页面重构/局部美化：以当前应用主题为基准');
+    expect(pageDesign).toContain('`ask_human`');
+    expect(pageDesign).toContain('新版主题应用的自定义页必须遵循应用层风格和主题');
+    expect(pageDesign).toContain('不提供脱离应用主题的选项');
+    expect(pageDesign).toContain('`themeDecision=follow-app`');
+    expect(pageDesign).toContain('`themeDecision=page-enhance`');
+    expect(pageDesign).toContain('保留现有导航和其他页面');
+    expect(pageDesign).toContain('不将局部变量提升到应用层');
+    expect(pageDesign).toContain('页面独立风格的选择不包含隐藏导航、主题升级或全应用换肤');
     expect(pageDesign).toContain('`project/config.json`、`.cache/<项目名>-schema.json`、`.openyida-page.json`');
     expect(pageDesign).toContain('`themeProfile`、应用主题消费方式');
     expect(pageDesign).toContain('| 1 | 本文件：读取应用主题与功能契约 | 获取 `currentAppTheme`、`currentPageTheme`、`themeEvidence`、`functionContract` |');
@@ -2002,6 +2077,17 @@ describe('OpenYida skill contracts', () => {
     expect(fieldUrlReference).toContain('{base_url}/{appType}/formDetail/{formUuid}?formInstId={formInstId}&navConfig.layout=1180&isRenderNav=false');
   });
 
+  test('Canvas responsive guidance separates viewport and container responsibilities', () => {
+    const canvas = readSkill('yida-skills/skills/yida-canvas-custom-page/SKILL.md');
+    const density = readSkill('yida-skills/skills/yida-density/SKILL.md');
+    const responsive = readSkill('yida-skills/skills/yida-design/references/responsive-layout.md');
+
+    expect(canvas).toContain('canvas-responsive-layout');
+    expect(density).toContain('iframe、侧栏或抽屉');
+    expect(responsive).toContain('ResizeObserver` 未清理');
+    expect(responsive).toContain('360、600、768、1024、1280、1600px');
+  });
+
   test('custom-page-dependent skills avoid duplicated dual-route prose', () => {
     const dashboard = readSkill('yida-skills/skills/yida-dashboard/SKILL.md');
     const ppt = readSkill('yida-skills/skills/yida-ppt-slider/SKILL.md');
@@ -2042,7 +2128,7 @@ describe('OpenYida skill contracts', () => {
     expect(navShell).toContain('不能仅因存在新示例而替换现有外观');
     expect(navShell).not.toContain('新建导航壳默认交 **YidaCodeCanvas**');
 
-    expect(pageUiux).toContain('视觉设计技能，输出 `design.md`');
+    expect(pageUiux).toContain('文档任务输出 `design.md`');
     expect(pageUiux).toContain('常规业务图表使用 `yida-rechart`');
     expect(pageUiux).toContain('ECharts 例外');
     expect(pageUiux).toContain('workflow/output-design.md#cli-token-契约fast--plan-共用');

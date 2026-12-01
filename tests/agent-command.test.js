@@ -11,6 +11,7 @@ const { launchRuntime, runtimeEnvironment } = require('../lib/agent/stdio');
 const { resolveRuntime } = require('../lib/agent/runtime-package');
 const { maybeAutoUpdate, shouldSkipAutoUpdateCommand } = require('../lib/core/update');
 const { removeFixture } = require('./helpers/agent-bundle-fixture');
+const { writeStartupReceipt } = require('./helpers/agent-startup-receipt');
 
 describe('local agent thin launcher', () => {
   let root;
@@ -23,7 +24,7 @@ describe('local agent thin launcher', () => {
     binary = path.join(root, 'fake-runtime.js');
     manifestPath = path.join(root, 'manifest.json');
     fixtureChildren = new Set();
-    const source = `#!${process.execPath}\nlet input=''; process.stdin.on('data',c=>input+=c); process.stdin.on('end',()=>{const config=JSON.parse(input); const event=JSON.stringify({type:config.command,config,argv:process.argv.slice(2),envKeys:Object.keys(process.env),providerHome:process.env.CODEX_HOME}); process.stdout.write(event+'\\n',()=>{if(config.startupId){require('fs').writeFileSync(require('path').join(config.stateDir,'startup-'+config.startupId+'.json'),JSON.stringify({protocolVersion:1,startupId:config.startupId,ready:true}),{mode:0o600});setTimeout(()=>process.exit(0),300);}else{process.exit(0);}});});\n`;
+    const source = `#!${process.execPath}\nlet input=''; process.stdin.on('data',c=>input+=c); process.stdin.on('end',()=>{const config=JSON.parse(input); const event=JSON.stringify({type:config.command,config,argv:process.argv.slice(2),envKeys:Object.keys(process.env),providerHome:process.env.CODEX_HOME}); process.stdout.write(event+'\\n',()=>{if(config.startupId){(${writeStartupReceipt})(config);setTimeout(()=>process.exit(0),300);}else{process.exit(0);}});});\n`;
     fs.writeFileSync(binary, source, { mode: 0o700 });
     fs.writeFileSync(manifestPath, JSON.stringify({
       schemaVersion: 1, version: '0.1.0-test', protocolVersion: 1, platform: process.platform, arch: process.arch,
@@ -231,13 +232,15 @@ describe('local agent thin launcher', () => {
     expect(spawn).not.toHaveBeenCalled();
   });
 
-  test.each(['RUNTIME_ACTION_FAILED', 'ENROLLMENT_EXPIRED', 'ENROLLMENT_REJECTED', 'ENROLLMENT_CONFLICT'])('records a bounded error code: %s', async code => {
+  test.each(['RUNTIME_ACTION_FAILED', 'ENROLLMENT_EXPIRED', 'ENROLLMENT_REJECTED', 'ENROLLMENT_CONFLICT', 'ENROLLMENT_ACTIVE_RUN', 'ENROLLMENT_EXECUTION_LEASE_ACTIVE'])('records a bounded error code: %s', async code => {
     const failingRuntime = path.join(root, 'failing-runtime.js');
     fs.writeFileSync(failingRuntime, `#!${process.execPath}\nconsole.log(JSON.stringify({type:'error',code:${JSON.stringify(code)},message:'unsafe upstream detail'}));\n`, { mode: 0o700 });
     const diagnostic = jest.fn();
     await expect(launchRuntime({ executable: failingRuntime }, { command: 'status', node: { packageRoot: root } }, {
       diagnostic, signals: new EventEmitter(), stdout: { write: jest.fn() }, spawn: spawnFixture,
-    })).rejects.toMatchObject({ code, ...(code === 'ENROLLMENT_EXPIRED' ? { message: expect.stringMatching(/过期|expired/) } : {}) });
+    })).rejects.toMatchObject({ code, ...(code === 'ENROLLMENT_EXPIRED' ? { message: expect.stringMatching(/过期|expired/) } : {}),
+      ...(code === 'ENROLLMENT_ACTIVE_RUN' ? { message: expect.stringMatching(/任务结束|finish before reconnecting/) } : {}),
+      ...(code === 'ENROLLMENT_EXECUTION_LEASE_ACTIVE' ? { message: expect.stringMatching(/执行授权仍有效|execution lease is still valid/) } : {}) });
     expect(diagnostic).toHaveBeenCalledWith('error', 'runtime_action_failed', {
       command: 'status', component: 'node', errorCode: code, retryable: false,
     });

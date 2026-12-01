@@ -162,7 +162,7 @@ function createCodexPluginManifest() {
   return {
     name: CODEX_PLUGIN_NAME,
     version: PACKAGE_JSON.version,
-    description: 'OpenYida CLI plugin for building and managing Yida low-code apps from Codex.',
+    description: 'OpenYida CLI plugin for building and managing AI Yida apps from Codex.',
     author: {
       name: 'OpenYida Contributors',
       email: 'yize.shc@gmail.com',
@@ -171,12 +171,12 @@ function createCodexPluginManifest() {
     homepage: 'https://github.com/openyida/openyida',
     repository: 'https://github.com/openyida/openyida',
     license: PACKAGE_JSON.license || 'MIT',
-    keywords: ['openyida', 'yida', 'low-code', 'aliyun', 'codex'],
+    keywords: ['openyida', 'yida', 'vibe-coding', 'aliyun', 'codex'],
     skills: './skills/',
     interface: {
       displayName: '宜搭',
       shortDescription: '通过 OpenYida CLI 创建和管理宜搭应用、表单、页面与数据',
-      longDescription: 'Use OpenYida from Codex to log in to Yida, create low-code apps, manage forms, publish custom pages, configure permissions, build reports, and query data through the openyida command line.',
+      longDescription: 'Use OpenYida from Codex to log in to AI Yida, create apps, manage forms, publish custom pages, configure permissions, build reports, and query data through the openyida command line.',
       developerName: 'OpenYida Contributors',
       category: 'Productivity',
       capabilities: ['Interactive', 'Write'],
@@ -192,25 +192,6 @@ function createCodexPluginManifest() {
       composerIcon: './assets/logo.svg',
       logo: './assets/logo.svg',
     },
-    mcpServers: './.mcp.json',
-  };
-}
-
-/**
- * 构建 Codex 插件 MCP 配置。
- */
-function createCodexMcpConfig() {
-  return {
-    mcpServers: {
-      openyida: {
-        command: process.execPath,
-        args: [
-          path.join(PACKAGE_ROOT, 'bin', 'yida.js'),
-          'mcp',
-        ],
-        cwd: '.',
-      },
-    },
   };
 }
 
@@ -221,7 +202,7 @@ function createCodexPluginSkill() {
   return `---
 name: openyida
 description: >
-  OpenYida / 宜搭总入口技能。用户提到宜搭、OpenYida、Yida、低代码应用、创建应用、创建表单、自定义页面、
+  OpenYida / 宜搭总入口技能。用户提到宜搭、OpenYida、Yida、AI 宜搭应用、创建应用、创建表单、自定义页面、
   页面发布、权限、报表、连接器、流程、数据查询或登录态管理时使用。通过 openyida CLI 在 Codex 中操作宜搭平台。
 ---
 
@@ -229,7 +210,7 @@ description: >
 
 ## 目标
 
-使用 \`openyida\` CLI 帮用户在 Codex 中完成宜搭低代码平台操作，包括登录态检查、应用创建、表单管理、自定义页面开发、页面发布、权限配置、报表、连接器、流程和数据查询。
+使用 \`openyida\` CLI 帮用户在 Codex 中完成 AI 宜搭操作，包括登录态检查、应用创建、表单管理、自定义页面开发、页面发布、权限配置、报表、连接器、流程和数据查询。
 
 ## 首要步骤
 
@@ -283,9 +264,11 @@ openyida copy
 
 ## 完整应用默认链路
 
+新建或继续应用时，按 \`yida-app\` 的「本次搭建依据」判断需求范围与执行方式。
+
 用户说“按默认方案 / 不要追问 / 直接创建 / 尽快搭建”时，加载 \`yida-app\` 走完整应用统一编排。
 
-完整应用先由 yida-requirement-analysis 按 prepare-brief.md 读取必需材料，尽早确认核心功能和实际用法。澄清后由 yida-app 核验所需资源，按 yida-design/references/design-mode.md 复用或确定执行方式，保留用户已有选择。AI 先按使用任务判断统一入口、前后台双入口或仅前台，再按 yida-design/references/navigation-decision.md 为各入口确定导航；用户已指定时优先沿用。前台自己的菜单只配置当前页面，后台按自己的导航方案执行。两种模式都完成业务规划与视觉设计；Plan 展示 build-plan.html，确认当前版本后执行对应方案。其余设计文件供内部实施使用。
+完整应用先由 yida-requirement-analysis 按 prepare-brief.md 读取必需材料，尽早确认核心功能和实际用法。澄清后由 yida-app 核验所需资源，按 yida-design/references/design-mode.md 复用或确定执行方式，保留同任务有依据的选择或委托。千问办公不凭跨会话记忆或历史偏好代选 Fast/Plan，由该模式规则决定是否 ask_human。AI 先按使用任务判断统一入口、前后台双入口或仅前台，再按 yida-design/references/navigation-decision.md 为各入口确定导航；用户已指定时优先沿用。前台自己的菜单只配置当前页面，后台按自己的导航方案执行。两种模式都完成业务规划与视觉设计；Plan 展示 build-plan.html，确认当前版本后执行对应方案。其余设计文件供内部实施使用。
 
 统一编排只做：解析资源上下文并整理用户需求 → 同时调用 \`yida-prd\` 输出 \`prd.md\`、\`yida-design\` 输出 \`design.md\` → 由 \`yida-app\` 校验两份结果 → 创建/复用应用 → 核心表单/流程 → 主页面 → 编写主页面源码 → 发布 + 轻量导航排序 → 返回 2-3 句业务交付总结和一个主入口链接。资源创建顺序按 PRD 执行：应用先落位，表单/流程先于自定义页面。发布主页面成功后，PRD 写明导航顺序时执行 \`openyida nav-group order <appType> <页面/表单...>\`；PRD 只写宽泛分组或缺少导航顺序时，执行 \`openyida publish ... --auto-nav-order\` 或 \`openyida nav-group auto-order <appType>\` 兜底，兜底顺序为门户/首页/工作台入口、业务办理、数据管理、经营分析、系统配置。
 
@@ -295,7 +278,9 @@ openyida copy
 
 完整应用页面源码默认不得使用 \`this.dataSourceMap.*\`，除非本轮已经明确创建并绑定设计器数据源；默认使用入口型页面或 \`this.utils.yida.*\` 查询已创建表单。
 
-最终结果先输出 2-3 句业务交付总结，再给一个主入口链接：新增/修改/发布单个页面时主入口是当前页面 URL；明确仅前台时只交付已验证的前台页面；其余完整应用、表单、流程、权限、主题、导航或批量资源场景主入口是应用首页 \`{base_url}/{appType}/workbench\`。示例：“已完成订单、商品和客户等核心表单，并发布首页、订单管理和库存看板入口。当前应用已支持订单录入、库存预警、销售统计和表单详情查看，示例记录与轻量导航排序也已就绪。主入口：{base_url}/{appType}/workbench”。不要使用表格、资源 ID 清单或长列表；不要把 \`g.alicdn.com\` 静态资源、CDN 构建产物、locale JSON、\`/admin\` 管理页或中间文件 URL 当成最终结果。
+所有任务（包括创建应用、修复单页、发布、升级和配置）统一遵循 \`references/user-facing-summary.md\`。页面文案、提示、方案、提问、任务标题、进度、卡片、总结和后续建议均使用业务语言，围绕实际业务名称、动作和结果表达。默认 1–3 句说明本轮业务变化和真实结果，简单修改一句即可；修复总结使用“已完成 ×× 问题的修复”，用一句话点明修复的问题及完成状态。确实影响使用时才补充剩余事项，需要用户操作时才说明下一步。源码、命令、校验字段和环境排障过程保留在内部；CLI 指令仅在用户明确询问命令或用法时提供。
+
+按任务范围交付已验证的真实入口：单页任务提供当前页面；完整应用按 \`yida-app\` 的 Step 9 提供适用的业务入口和开发者后台。入口使用业务名称，宿主已展示同一入口时复用其交付机制。不要使用资源 ID 清单或长列表，不把静态资源、CDN 构建产物、locale JSON 或中间文件 URL 当成最终结果。
 
 完整应用创建/解析多个表单后，页面阶段需要字段映射时，对每个目标表单默认只执行一次 \`openyida get-schema <appType> <formUuid> --field-map-json\`，读取完整 JSON 并写入/复用 \`.cache/<项目名>-schema.json\`；不要用 \`head\` / \`tail\` / \`grep\` 截断 schema stdout 后重复拉取。
 
@@ -303,10 +288,15 @@ openyida copy
 
 完整应用先由 \`yida-requirement-analysis\` 整理用户需求，再同时执行两个技能：\`yida-prd\` 写 \`prd/<项目名>/prd.md\`，负责业务目标、数据结构、页面与功能、资源顺序、导航顺序和验收标准；\`yida-design\` 写 \`prd/<项目名>/design.md\`，负责主题色、themeProfile、tokens、视觉系统、组件和状态规则。\`yida-app\` 必须等待两份文件完成并通过一致性校验后才能创建业务资源。页面实现先读 PRD 的页面场景、页面区块、数据来源、主操作和表单入口，再读 design.md 的主题、布局、材质、组件和状态规则，然后交给 \`yida-canvas-custom-page\` 落地。只有已识别为历史平台 JSX 组件页面维护时，才由 \`yida-custom-page\` 自身闭环处理。
 
-默认只加载当前阶段必需技能；示例数据、精细导航分组、截图验收、公开访问、数据源深接、数据管理和原生报表只在用户明确要求或 PRD 验收标准命中时执行。发布后的轻量导航排序是统一编排默认收尾，不等于精细导航分组。
+默认只加载当前阶段必需技能；示例数据、额外的精细导航分组、截图验收、公开访问、数据源深接、数据管理和原生报表只在用户明确要求或 PRD 验收标准命中时执行。完整应用发布后默认排序。平台菜单一级可见业务页面超过 8 个时，按 \`yida-nav-group\` 的收尾规则分组并回读。
 
 ## 子技能目录
 
+钉钉数字员工接入已有宜搭审批、预审补件、受理跟进和运行排障加载 \`yida-digital-employee-approval\`。新建完整应用先用 \`yida-app\`，由其按阶段加载该场景技能。数字员工身份与连接由独立安装的 DWS 管理；普通个人待办、流程代理、群机器人、宜搭内置 AI 助理和虚拟人形象不触发。仅说“数字人”且含义不明时先确认产品与任务。
+
+一般门户、首页和工作台默认使用自定义页面，通过 \`yida-create-page\` 创建并交给 Canvas 开发。用户明确要求宜搭原生门户或明确排除用自定义页面做门户时，加载 \`yida-create-portal\`，使用 \`create-portal\`。
+
+已有流程的当前任务查询、流程审批转交或管理员转交，直接加载 \`yida-data-management\`，使用 \`data query process-tasks\` 和 \`data transfer task\`，并回读实际处理人。修改流程中的转交操作权限才使用 \`yida-process-rule\`。
 原生酷卡片仅在用户明确指定宜搭原生酷卡片（交互/置顶卡片）或继续已明确上下文时加载 \`yida-cool-card\`。它用 cardPageCode/cardTemplateId；CARD 资源和 dataCardDesigner 属于 \`yida-data-card\`，Canvas 展示卡片归页面。酷卡片 CLI 负责创建、读取与模板查询，返回官方入口由用户配置保存，再由 CLI 回读；不代替编辑器保存、发布或发送，不修改权益或官方卡片开关。
 原生数据卡片仅在用户显式指定宜搭原生数据卡片，或继续已明确的原生卡片操作时加载 \`yida-data-card\`。泛称卡片、指标卡、看板、投放或数据播报不触发；完整应用搭建也不自动添加该资源。自定义页面内的卡片随页面发布；页面虽有 CARD 引用，只改外层仍属页面任务，明确修改源卡片才进入原生卡片技能。
 
@@ -318,17 +308,17 @@ openyida copy
 | \`yida-skills/app\` | 从零搭应用、导航、多语言、AI 老应用主题升级 | \`yida-app\`, \`yida-create-app\`, \`yida-nav-group\`, \`yida-i18n\`, \`yida-upgrade-app-theme\`（仅明确要求升级，必须 ask_human 确认） |
 | \`yida-skills/design\` | 完整应用需求分析、产品 PRD、单页 UI 改造、主页面视觉设计、应用主题色、全局换肤、图片素材 | \`yida-requirement-analysis\`, \`yida-prd\`, \`yida-design\`, \`yida-image-assets\` |
 | \`yida-skills/form\` | 表单字段、公式、校验、业务规则、批量录入、数据记录、日期为空、日期区间筛选 | \`yida-create-form-page\`, \`yida-formula\`, \`yida-formula-evaluate\`, \`yida-business-rule\`, \`yida-canvas-table-form\`, \`yida-table-form\`, \`yida-data-management\` |
-| \`yida-skills/process\` | 审批、流程表单、流程规则、代理人 | \`yida-create-process\`, \`yida-process-rule\`, \`yida-agent-center\` |
-| \`yida-skills/page\` | 自定义展示页、YidaCodeCanvas 组件、dataBinding、DataBridge、轮询刷新列表或 KPI、历史平台 JSX 组件页面维护、发布、导航壳、PPT | \`yida-create-page\`, \`yida-canvas-custom-page\`, \`yida-custom-page\`, \`yida-canvas-data-binding\`, \`yida-canvas-upgrade\`, \`yida-publish-page\`, \`yida-openyida-publish-guard\`, \`yida-density\`, \`yida-nav-shell\`, \`yida-ppt-slider\` |
-| \`yida-skills/analytics\` | 用户显式指定宜搭原生数据卡片；报表、统计、图表、Recharts、ECharts、看板、驾驶舱 | \`yida-data-card\`, \`yida-report\`, \`yida-rechart\`, \`yida-chart\`, \`yida-dashboard\` |
+| \`yida-skills/process\` | 审批、流程表单、流程规则、代理人、钉钉数字员工预审与补件 | \`yida-create-process\`, \`yida-process-rule\`, \`yida-agent-center\`, \`yida-digital-employee-approval\` |
+| \`yida-skills/page\` | 自定义展示页、宜搭原生门户、YidaCodeCanvas 组件、dataBinding、DataBridge、轮询刷新列表或 KPI、历史平台 JSX 组件页面维护、发布、导航壳、PPT | \`yida-create-page\`, \`yida-create-portal\`, \`yida-canvas-custom-page\`, \`yida-custom-page\`, \`yida-canvas-data-binding\`, \`yida-canvas-upgrade\`, \`yida-publish-page\`, \`yida-openyida-publish-guard\`, \`yida-density\`, \`yida-nav-shell\`, \`yida-ppt-slider\` |
+| \`yida-skills/analytics\` | 用户显式指定宜搭原生数据卡片；报表、统计、图表、Recharts、ECharts、看板、驾驶舱；报表转原生大屏并对照 | \`yida-data-card\`, \`yida-report\`, \`yida-rechart\`, \`yida-chart\`, \`yida-dashboard\`, \`yida-datav\`, \`report-to-native-datav\` |
 | \`yida-skills/integration\` | 明确指定宜搭原生酷卡片；连接器、钉钉开放平台、外部 API、数据源、集成自动化 | \`yida-cool-card\`, \`yida-integration\`, \`yida-dingtalk-openapi\`, \`yida-connector\`, \`yida-connector-safe-actions\`, \`yida-data-source-connectors\` |
 | \`yida-skills/access\` | 平台/应用/表单/页面权限、公开访问、分享 | \`yida-corp-manager\`, \`yida-app-permission\`, \`yida-form-permission\`, \`yida-page-config\` |
-| \`yida-skills/ops\` | Sequence、VOC、OpenYida 故障、Issue/Fork PR | \`yida-db-seq-fix\`, \`yida-voc\`, \`yida-feedback\` |
+| \`yida-skills/ops\` | Sequence、VOC、OpenYida 宜搭反馈、Issue/Fork PR | \`yida-db-seq-fix\`, \`yida-voc\`, \`yida-feedback\` |
 | \`yida-skills/agent\` | 导出对话、读取钉钉文档/听记、会议纪要/闪记转 PRD | \`yida-export-conversation\`, \`yida-document-markdown\`, \`yida-tingji\`, \`yida-flash-note-to-prd\` |
 
 ## 本地使用问题反馈
 
-OpenYida 反复报错、不会提 Issue/PR、没有 GitHub 账号或源码时加载 \`yida-feedback\`，先整理脱敏本地报告；外部提交按用户授权执行，修复贡献通过个人 Fork。普通宜搭 VOC 清单用 \`yida-voc\`。
+OpenYida 故障、体验建议或修复贡献加载 \`yida-feedback\`，普通反馈默认提交宜搭，无需 GitHub 账号。Agent 整理，客户确认后提交；仅在用户明确选择公开贡献时走 GitHub。宜搭 VOC 清单用 \`yida-voc\`。
 
 ## 执行规则
 
@@ -400,8 +390,37 @@ function ensureCodexConfig(codexDir, marketplaceRoot) {
 }
 
 /**
- * 已打开的 Codex 会话可能仍引用旧版本缓存路径。同步其中的技能正文，
- * 但保留每个缓存目录自己的 manifest/version，避免当前会话继续执行旧规则。
+ * 移除安装器生成的旧 MCP 注册，保留用户添加的其他服务。
+ */
+function removeLegacyCodexMcpConfig(pluginRoot) {
+  const configPath = path.join(pluginRoot, '.mcp.json');
+  if (fs.existsSync(configPath)) {
+    const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+    const args = config.mcpServers?.openyida?.args;
+    if (Array.isArray(args) && args.length === 2 && typeof args[0] === 'string'
+        && path.basename(args[0]) === 'yida.js' && args[1] === 'mcp') {
+      delete config.mcpServers.openyida;
+      if (Object.keys(config.mcpServers).length === 0) {
+        fs.unlinkSync(configPath);
+      } else {
+        writeJsonFile(configPath, config);
+      }
+    }
+  }
+
+  const manifestPath = path.join(pluginRoot, '.codex-plugin', 'plugin.json');
+  if (!fs.existsSync(configPath) && fs.existsSync(manifestPath)) {
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    if (manifest.mcpServers === './.mcp.json') {
+      delete manifest.mcpServers;
+      writeJsonFile(manifestPath, manifest);
+    }
+  }
+}
+
+/**
+ * 已打开的 Codex 会话可能仍引用旧版本缓存路径。同步技能正文并清理旧 MCP 注册，
+ * 保留每个缓存目录自己的版本及其他配置，避免当前会话继续执行旧规则。
  */
 function syncExistingCodexPluginSkillCaches(codexDir, pluginRoot) {
   const cacheRoot = path.join(
@@ -422,6 +441,7 @@ function syncExistingCodexPluginSkillCaches(codexDir, pluginRoot) {
         cleanupLegacy(cachedFolder);
         copyDirRecursive(path.join(pluginRoot, folderName), cachedFolder);
       });
+      safeExec(() => removeLegacyCodexMcpConfig(cachedPluginRoot));
     });
 }
 
@@ -441,10 +461,6 @@ function installCodexPlugin() {
   writeJsonFile(
     path.join(pluginRoot, '.codex-plugin', 'plugin.json'),
     createCodexPluginManifest(),
-  );
-  writeJsonFile(
-    path.join(pluginRoot, '.mcp.json'),
-    createCodexMcpConfig(),
   );
 
   fs.mkdirSync(path.join(pluginRoot, 'assets'), { recursive: true });

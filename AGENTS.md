@@ -4,9 +4,9 @@
 
 ## 项目简介
 
-OpenYida 是一个 CLI 工具，让开发者通过 AI 对话驱动宜搭低代码平台，实现应用的创建、表单管理、页面发布等全流程操作。
+OpenYida 是一个 CLI 工具，让开发者通过 AI 对话驱动 AI 宜搭，实现应用的创建、表单管理、页面发布等全流程操作。
 
-**核心定位**：AI 编程工具 × 宜搭低代码平台 的桥接层。
+**核心定位**：AI 编程工具 × AI 宜搭 的桥接层。
 
 ## 项目结构
 
@@ -39,8 +39,6 @@ openyida/
 │   │   └── org.js           # 组织管理（列出/切换组织）
 │   ├── basic-info/          # 企业基础信息查询（版本 / 授权 / 域名）
 │   │   └── basic-info.js    # 企业版本、授权信息与域名管理
-│   ├── bridge/              # 浏览器桥接服务（本地 HTTP 代理连接宜搭页面）
-│   │   └── bridge.js        # Bridge HTTP 服务器（本地代理 + 页面唤起）
 │   ├── samples/             # 代码示例/模板（通过 openyida sample 命令输出到工作目录）
 │   │   ├── yida-chart/            # ECharts 图表示例（7个）
 │   │   ├── yida-custom-page/      # 自定义页面模板（2个）
@@ -48,9 +46,6 @@ openyida/
 │   │   ├── yida-data-management/  # 表单字段模板（1个）
 │   │   ├── yida-density/          # 密度切换示例（1个）
 │   │   └── yida-table-form/       # 表格表单示例（1个）
-│   ├── a2a/                 # A2A 协议服务器（Agent-to-Agent HTTP 通信）
-│   │   ├── cmd.js           # a2a 命令入口（参数解析与启动）
-│   │   └── server.js        # A2A HTTP 服务实现（JSON-RPC 路由）
 │   ├── agent-center/        # 智能代理任务中心（代理人任务管理）
 │   │   ├── agent-center.js  # 代理人任务命令（创建/更新/取消/查询）
 │   │   └── api.js           # 代理人 API 请求封装
@@ -90,14 +85,10 @@ openyida/
 │   │   └── export-conversation.js  # 导出对话记录
 │   ├── feedback/            # 体验反馈收集（表单化反馈提交）
 │   │   └── feedback.js      # 反馈表单创建与提交（自动检测 AI 工具环境）
-│   ├── flash-note/          # 闪记转 PRD
-│   │   └── flash-to-prd.js  # 闪记转高质量 prompt（支持会议识别）
 │   ├── formula/             # 公式求值引擎（宜搭公式本地计算）
 │   │   └── evaluate.js      # 宜搭公式解析与求值（支持 60+ 内置函数）
 │   ├── dingtalk/            # 钉钉链接生成（AppLink / 页面链接构建）
 │   │   └── dingtalk-link.js # 钉钉 AppLink URL 与页面链接生成
-│   ├── dws/                 # 钉钉 CLI 集成
-│   │   └── dws-wrapper.js   # 钉钉 CLI 包装器（通讯录/日历/待办/审批等）
 │   ├── i18n-management/     # 应用多语言管理（语言包配置）
 │   │   └── i18n-management.js # 应用级多语言资源管理（12 种语言）
 │   ├── integration/         # 集成 & 自动化
@@ -132,8 +123,6 @@ openyida/
 │   │   ├── cdn-config-cmd.js      # CDN 配置命令
 │   │   ├── cdn-upload.js          # 上传图片到 OSS/CDN
 │   │   └── cdn-refresh.js         # 刷新 CDN 缓存
-│   ├── mcp/                 # MCP 协议服务器（Model Context Protocol）
-│   │   └── server.js        # MCP JSON-RPC 服务实现（工具注册与调用）
 │   ├── report/              # 宜搭报表管理
 │   │   ├── create-report.js       # 创建报表（入口）
 │   │   ├── index.js               # 创建报表主流程
@@ -223,14 +212,16 @@ openyida/
 
 ### yida-skills 技能路由规则（Agent 必读）
 
-完整应用先分析需求，首次搭建按 `yida-requirement-analysis/workflow/prepare-brief.md` 确认未决事项，再按已选 Fast / Plan 推进。Fast 沿用下方需求分析和并行生成流程；Plan 只在用户确认当前版本后交接派生文件，不再运行 Fast。
+Fast 完整应用按 yida-app/workflow/fast-build.md 在范围明确后立即创建/复用应用，独立生成 app_theme.css 与页面，不等待完整 JSON/方案校验，不生成独立 PRD/design.md/Plan HTML/page-spec；旧文档输入按 yida-app/references/fast-context.md 映射。Plan 保留方案物化、确认与派生文档流程。
+
+完整应用先分析需求，首次搭建按 `yida-requirement-analysis/workflow/prepare-brief.md` 确认未决事项，再按已选 Fast / Plan 推进。Fast 沿用需求分析并直接生成短执行上下文；Plan 只在用户确认当前版本后交接派生文件，不再运行 Fast。
 
 **当用户首次创建完整应用/系统/平台时，AI agent 必须加载 `yida-app` 子技能作为唯一编排入口**，由 `yida-app` 按阶段调度 `yida-prd`（业务 PRD）、`yida-design`（视觉设计）、`yida-create-app`、`yida-create-form-page`、`yida-canvas-custom-page`、`yida-publish-page` 等子技能。
 
 | 禁止（NEVER DO） | 正确做法（MUST DO） |
 |------|------|
 | 首次搭建应用时直接调用 `openyida create-app` 然后手动拼接 create-form / create-page / publish | 首次搭建时加载 `yida-app` 子技能，由它按标准编排流程执行 |
-| 跳过 PRD 设计阶段，凭感觉定义字段和页面结构 | 先由 `yida-prd` 规划业务并输出 `prd/<项目名>/prd.md`，再按 PRD 创建资源；Plan 从业务源事实物化，同样遵守此契约 |
+| 跳过 PRD 设计阶段，凭感觉定义字段和页面结构 | Fast 直接沿用已确认业务、数据、角色、规则与验收，按操作核对真实回执，不以完整 JSON 为创建前置；Plan 由业务源事实物化 PRD。按各自已校验输入创建资源 |
 | 把 `yida-create-app` 当作“搭建应用”的入口 | `yida-create-app` 只是 `yida-app` 编排流程中的一个阶段步骤 |
 
 触发条件：用户消息包含“搭建应用”“创建系统”“做一个管理系统”“从零创建应用”“build an app”等完整应用构建意图，必须路由到 `yida-app`。完整路由规则详见 `yida-skills/SKILL.md` 的"第二步：意图路由"章节。

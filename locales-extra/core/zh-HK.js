@@ -6,6 +6,88 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  connector_runtime: require('../../lib/core/locales/zh').connector_runtime,
+  connector_account: require('../../lib/core/locales/zh').connector_account,
+  data_upgrade: {
+    subform_choice_unverified: '無法確認子表的歷史欄位清單，未發起寫入。請核對是否需要升級此記錄，並明確選擇 --use-latest-version y 後再提交。',
+    invalid_choice: '請用 --use-latest-version y 或 n 明確選擇是否升級目前記錄。',
+    choice_required: '本次包含歷史實例中不存在的欄位，請明確選擇 --use-latest-version y 請求升級；未發起寫入。',
+    version_unverified: '無法確認已發佈的表單版本，未發起升級寫入。',
+    null_unsupported: '原生升級介面會忽略 null 值，本次未發起寫入；需要清空這些欄位時請使用原生編輯器。',
+    write_unverified: '無法確認升級寫入結果，請先回讀現有記錄再決定後續操作，不要自動重複寫入。',
+  },
+  workflow_cycle: {
+    invalid: "循環配置不完整或超出限制。每條自動化可配置一個循環，循環體最多包含五個計數節點。",
+    node_unavailable: "OpenYida 在此循環場景不支援節點 {0}。請在宜搭設計器查看可用節點。",
+    unavailable: "目前宜搭場景未開放循環容器。請在目標應用的設計器確認。",
+    unverified: "無法確認目前組織的循環權益或節點配置。請核對登入組織後重試。",
+    entitlement_required: "目前組織缺少循環容器權益。請聯絡組織管理員到宜搭官方頁面查看版本並升級：{0}",
+    published_unverified: "無法確認已發佈的自動化。請在宜搭設計器檢查發佈狀態。",
+  },
+  issue_fixes: {
+    invalid_api_key: 'API Key 設定必須包含有效的 name 和 header/query 位置；請先檢查連接器。',
+    repair_required: '舊 API Key 設定缺少 type/in/location；確認後加 --repair-api-key-scheme 修補並建立新帳號。',
+    replacement_notice: '現有帳號保持不變；請將呼叫方綁定至本次傳回的新帳號 ID。',
+    invalid_import: '遷移套件無效；請檢查 details 中的表單識別碼、Schema 或 alias。',
+    partial_import: '匯入未完成。請先檢查 yida-migration-report.json 中的現有資源，核實並封存報告後再進行新的匯入。',
+  },
+  dingtalk_login: {
+    select_version: '請選擇登入宜搭海外站的釘釘版本：',
+    domestic: '釘釘國內版（宜搭海外，預設）',
+    international: '釘釘國際版（宜搭海外）',
+    choose: '請選擇 [1/2，預設 1]：',
+    invalid_version: '--dingtalk 必須為 domestic 或 intl。',
+    invalid_origin: '釘釘認證入口必須為 https://login.dingtalk.com 或 https://login.dingtalk.io。',
+    invalid_choice: '請輸入 1 或 2，直接按 Enter 使用國內版。',
+    cancelled: '已取消釘釘版本選擇，未發起授權。',
+    help: '--intl 登入 www.yidaapps.com；--dingtalk domestic 使用國內版（預設 .com），--dingtalk intl 使用國際版（.io）。互動終端會提供選擇，非互動預設國內版。',
+  },
+  data_seed: {
+    optional_notes: '標準可寫元件均使用 seed；地址限預設國內 ADDRESS。未適配的可選欄位見 skippedFields，全部省略時不建立記錄。',
+    failed: '範例資料操作已停止：{0}。請查看詳情，不要重複建立已嘗試寫入的記錄。',
+    notes: 'data seed form 使用 --expect-form-name 與 --records-file，支援 1–30 條記錄；--check 僅預檢。日期支援毫秒或 ISO 字串，時區預設 +08:00。逐條寫入及回讀，回執保存於輸入檔旁；重跑復用成功記錄，未知寫入停止。 流程 seed 使用 data seed process 及 --process-code，回傳 processInstanceIds，並實際發起審批。',
+  },
+  corp_efficiency: {
+    learning_completed: '宜搭學習完成人數',
+    certified_developers: '宜搭開發者認證人數',
+  },
+  qwenwork: {
+    organization_switch_success: '已透過千問辦公登入切換組織。',
+    login_check_failed: 'Unable to verify the login session. Please retry.',
+    desktop_login_failed: '千問辦公桌面免登入失敗，請確認桌面登入身分和免登入通道後重試。',
+    desktop_login_usage: '用法： openyida login --qwenwork [--json] [--check-only]',
+    desktop_login_standalone: '請直接執行推薦的登入命令：{0}。無需額外處理 PATH 和輸出；成功後靜默繼續業務，失敗時按提示修正呼叫。',
+    credential_missing: 'No cloud Agent credential is available. Run this command inside the QwenWork cloud execution environment.',
+    gateway_missing: 'QWENWORK_GATEWAY_URL or MULE_GATEWAY_URL is required.',
+    invalid_url: 'The QwenWork gateway must use HTTPS (HTTP is allowed only for loopback) and contain no credentials, query or fragment.',
+    request_failed: 'The QwenWork request failed. Check the stage and HTTP status in the diagnostic details.',
+    request_timeout: 'The QwenWork request timed out.',
+    invalid_response: 'QwenWork returned an invalid authentication or identity response.',
+    identity_mismatch: 'The returned QwenWork identity does not match the cloud execution context or exchanged credential.',
+    expired_token: 'QwenWork returned an expired user credential.',
+    usage: 'Usage: openyida auth qwenwork user-info [--json]',
+  },
+  plugin_lifecycle: { description: 'Manage YiDA platform plugin versions, installation state, and runtime registrations', failed: 'Plugin operation stopped: {0}', usage: 'Usage: openyida plugin <dev-list|get|version-list|version-get|extensions|installed-list|installed-get|runtime-list|probe|create|create-version|save-dev|configure|enable|disable|upgrade|uninstall> [pluginId] [version] [options]' },
+  solution_template: {
+    description: '獨立本地 Agent 的方案範本查詢、雲端 AI 搭建入口與直接啟用',
+    local_agent_only: '請在已識別的獨立本地 Agent 中使用範本命令；雲端繼續平台原生範本 AI 搭建。',
+    usage: "Usage: openyida solution-template search [--query <text>] [--scene <scene>] [--industry <industry>] [--page <n>] [--size <n>] [--json]\n       openyida solution-template detail <TPL_...> [--json]\n       openyida solution-template prepare <TPL_...> --name <appName> [--with-data y|n] [--request-id <id>] [--json]\n       openyida solution-template ai-build <TPL_...> [--json]\n       openyida solution-template enable <TPL_...> --name <appName> [--with-data y|n] [--request-id <id>] [--retry] [--wait <0-60>] [--json]\n       openyida solution-template status <requestId> [--wait <0-60>] [--json]",
+    failed: 'Solution Center template operation stopped: {0}',
+    ai_build_handoff: 'The template supports native AI build. Add customization requirements and submit them in the native builder. This receipt does not mean an app exists.',
+    no_progress_api: 'The platform currently exposes no pollable percentage progress. The request receipt and app-list readback are preserved, but resubmission is still unsafe.',
+    platform_decides: "Permissions and entitlements are decided by the platform when enabling. Template source availability does not confirm authorization.",
+    rejected: "The platform rejected this attempt. The platform reason is preserved. A new submission requires an explicit retry; OpenYida does not change permissions or entitlements.",
+    pending: "The application is not visible yet. The request is preserved; check its status to continue without submitting again.",
+    accepted: "The platform accepted the request. Checking for the application entry.",
+    waiting: "Waiting for the application to appear. Only checking status; no new copy request is sent.",
+    no_longer_visible: "This application was verified previously but is not visible in the current query. Creation history is preserved; current access is not confirmed.",
+    readback_failed: "The application query failed. The request and platform reason are preserved; check status again without resubmitting.",
+  },
+  print_template: {
+    "description": "Manage native YiDA print templates, generate document layouts, back up, restore and request PDFs",
+    "error": "Print template operation failed: {0}",
+    "usage": "Usage: openyida print-template <list|inspect|fields|build|create|copy|save|restore|settings|status|order|render|files> <appType> <formUuid> [templateId]. See the print-template skill for action-specific flags and examples."
+},
   custom_button: {
     "usage": "Usage: openyida custom-button <list|inspect|options|create|update|delete> <appType> <formUuid> [buttonUuid] [--config <file>] [--expected-hash <hash>] [--backup <file>] [--yes] [--json]",
     "invalid_config": "配置或參數無效：{0}",
@@ -16,12 +98,12 @@ module.exports = {
     "limit": "每個表單最多支援 10 個自訂按鈕。",
     "readback_mismatch": "儲存配置與回讀不一致，請保留備份並檢查遠端狀態。"
   },
-  dws_external: {"note": "dws is an independent external tool. OpenYida only shows installation instructions; it does not download or install it.", "install_guide": "Show official DingTalk CLI installation instructions"},
-  cool_card: {"description": "Create and read native YiDA cool cards (interactive and pinned)", "usage": "Usage: openyida cool-card <list|templates|create|get> <appType> [cardPageCode] [--type im|onebox] [--name <title>] [--page <n>] [--size <n>] [--search <text>] [--out <file>] [--json]", "failed": "Native cool card operation stopped: {0}"},
+  form_message: {"usage":"用法：openyida form-message <list|inspect|options|create|update|delete> <appType> <formUuid> [messageId] [--config <文件>] [--expected-hash <哈希>] [--backup <文件>] [--yes] [--json]","invalid_config":"消息通知配置或參數無效：{0}","invalid_response":"平台返回的消息通知配置不完整：{0}","api_error":"表單消息通知接口失敗：{0}。請檢查登入、權限和版本。","not_found":"目標表單中不存在消息通知：{0}","conflict":"消息通知已變更，請重新查詢。","unsupported_trigger":"尚未驗證此觸發規則的寫入：{0}。","unsupported_form":"尚未驗證此表單類型的寫入：{0}。","readback_mismatch":"保存結果與回讀不一致，請保留備份並檢查遠端狀態。"},
+  cool_card: {"unsupported_environment": "集團版不支援酷卡片搭建。", "description": "Create and read native YiDA cool cards (interactive and pinned)", "usage": "Usage: openyida cool-card <list|templates|create|get> <appType> [cardPageCode] [--type im|onebox] [--name <title>] [--page <n>] [--size <n>] [--search <text>] [--out <file>] [--json]", "failed": "Native cool card operation stopped: {0}"},
   data_card: {"description":"创建、读取、保存草稿和发布宜搭原生数据卡片","usage":"用法： openyida data-card <list|create|get|save|publish|probe|release-get|release-save|release-check|release-test|refs> <appType> [cardCode] [--name <title>] [--description <text>] [--schema <file>|--config <file>] [--expected-hash <hash>] [--backup <file>] [--out <file>] [--published|--version <version>] [--page <n>] [--size <n>] [--search <text>] [--allow-send] [--json]","failed":"原生数据卡片操作已停止：{0}","conflict":"卡片草稿已发生变化，请重新读取后再保存或发布。","mismatch":"回读配置或发布状态与预期不一致，请保留备份并检查卡片后再重试。"},
   app_settings: {"description":"获取主题、业务前后台、原生数据卡片和酷卡片管理入口","usage":"用法： openyida app-settings <appType> [--section theme|basic|data-card|cool-card] [--json]","failed":"无法读取应用设置：{0}"},
   form_view: {
-    usage: "用法: openyida form-view <list|inspect|save|create|order> <appType> <formUuid> [viewUuid] [--config <file>] [--name <title>] [--with-config] [--expected-hash <hash>] [--backup <file>] [--replace] [--json]",
+    usage: "用法: openyida form-view <list|inspect|save|create|order|rename|add-button> <appType> <formUuid> [viewUuid] [--config <file>] [--name <title>] [--button <buttonUuid>] [--with-config] [--expected-hash <hash>] [--backup <file>] [--replace] [--json]",
     invalid_config: "原生檢視設定或參數無效：%s",
     target_mismatch: "檢視不屬於目標表單：%s",
     api_error: "原生檢視介面失敗：%s。請檢查平台權限與版本支援，不要盲目重試寫入。",
@@ -36,7 +118,10 @@ module.exports = {
   integration_update_v2: {"usage": "integration update <appType> <formUuid> <processCode> --patch patch.json [--dry-run] [--expect fingerprint] [--publish]"},
 
   conditional_actors: { unavailable: 'Conditional actors are unavailable or could not be verified.', invalid: 'Invalid conditional actors: {0}' },
-  integration_triggers: { invalid: 'Invalid automation trigger: {0}' },
+  integration_triggers: {
+    invalid: 'Invalid automation trigger: {0}',
+    end_required: '請選擇定時任務的結束條件：觸發次數填寫 schedule.maxCount（1–100），指定時間填寫 schedule.expireDate（截止時間的毫秒時間戳）。長期執行可選擇較遠的截止日期，並在設定摘要中展示實際日期。',
+  },
   permission_conditions: { invalid: 'Invalid permission conditions: {0}' },
   theme_source: { conflict: 'The theme source differs from the existing CSS or cannot be verified. Generate to a new output path, review and migrate project customizations before replacing the original file.' },
   app_entry: {
@@ -49,9 +134,12 @@ module.exports = {
     readback_failed: 'Saved entries do not match the readback. Read and review the current entries; do not overwrite automatically.',
     frontend_display_required: '前台頁面 {0} 必須是 display 自訂頁面；表單入口請傳入已驗證的完整 URL。',
     page_not_in_app: '頁面 {0} 不屬於目前應用，無法登記為訪問入口；請用 list-forms 確認頁面歸屬。',
-    page_offline: '前台 custom 頁 {0} 尚未上線到獨立訪問地址，請先發布/上線後再登記。',
+    page_offline: '選單資料無法確認前台頁 {0} 已上線。如已發布且實測可存取，請用 --frontend 傳入完整網址。',
   },
   design_plan: {
+    confirmation_header: '搭建方案',
+    confirmation_build_description: '按目前方案建立應用程式、表單、流程及頁面。',
+    confirmation_edit_description: '繼續完善目前方案，確認後再開始搭建。',
     confirmation_required: '確認需要目前方案快照和版本，請先生成方案。',
     rebase_required: '首次物化前請修正 business.json/visual.json；主計劃已變更時，保留現有檔案並在原命令加入 --rebase-parts。',
     baseline_missing: '請從原工作區恢復匹配的 .build-plan-base.json；缺少可信基線時保留草稿並報告阻塞。',
@@ -87,12 +175,14 @@ module.exports = {
   },
   help: {
     cmd_custom_button: "原生自訂按鈕：查詢與配置表單、流程和頁面跳轉",
+    cmd_form_message: "原生表單消息通知：觸發、接收對象與模板",
     cmd_check_design: '檢查設計文件、主題變數與 PRD 交接',
-    subtitle: '宜搭低程式碼 AI 開發工具',
+    subtitle: 'AI 宜搭應用開發工具',
     usage: '用法:',
     alias: '別名:',
     group_auth: '環境 & 認證',
     cmd_login: 'Login with OAuth token mode',
+    cmd_login_qwenwork: '使用千問辦公的一次性兌換票登入宜搭',
     cmd_logout: '登出 / 切換帳戶',
     cmd_auth: '登入態管理',
     cmd_org: '組織管理（列出 / 切換）',
@@ -128,7 +218,21 @@ module.exports = {
     cmd_get_schema: '取得表單 Schema',
     cmd_check_prd_completeness: 'Check PRD page/resource count risk',
     cmd_er: '導出應用實體關係圖',
-    cmd_create_page: '建立自訂展示頁面',
+    cmd_create_page: '建立自訂頁面',
+    cmd_datav_templates: '查詢原生大屏範本',
+    cmd_datav_create: '建立宜搭原生大屏',
+    cmd_datav_inspect: '讀取原生大屏狀態及入口',
+    cmd_datav_components: '查詢大屏元件目錄與參數定義',
+    cmd_datav_config: '讀取大屏畫布與圖層設定',
+    cmd_datav_data: '讀取大屏宜搭資料查詢與設定雜湊',
+    cmd_datav_configure_data: '更新已有大屏圖層的宜搭資料查詢',
+    cmd_datav_copy: '複製宜搭原生大屏',
+    cmd_datav_rename: '修改原生大屏名稱',
+    cmd_datav_publish: '發佈並啟用原生 DataV 大屏',
+    cmd_portal_create: '建立宜搭原生入口網站',
+    cmd_portal_catalog: '查看原生入口網站可設定的元件和主題',
+    cmd_portal_inspect: '查看原生門戶磁貼與版本',
+    cmd_portal_configure: '設定原生門戶磁貼與版面',
     cmd_generate_page: '基於高質素模板生成頁面',
     cmd_build_page: '构建宜搭兼容页面源码',
     cmd_check_page: '檢查自定義頁面規範',
@@ -187,13 +291,10 @@ module.exports = {
     cmd_integration_check: '檢查整合自動化異常執行日誌',
     cmd_integration_detail_log: 'View integration automation run log details',
     cmd_integration_diagnose: '诊断集成自动化故障文本和常见配置坑',
-    cmd_dws: '釘釘 CLI（通訊錄/日曆/待辦/審批等）',
     cmd_dingtalk_link: '生成釘釘 AppLink / 相容 dingtalk:// 跳轉連結',
     group_utility: '工具',
     cmd_commands: '輸出機器可讀命令清單',
     cmd_agent_capabilities: '輸出 Agent 一次性能力快照',
-    cmd_a2a: '啟動本機唯讀 A2A Adapter 或輸出 Agent Card',
-    cmd_bridge: '啟動 OpenYida 本機網頁橋接服務',
     cmd_copy: '複製 project 工作目錄',
     cmd_sample: '輸出程式碼範例/模板',
     cmd_doctor: '環境診斷與自動修復',
@@ -202,9 +303,8 @@ module.exports = {
     cmd_formula_evaluate: '静态检查宜搭公式语法和字段引用',
     cmd_update: '檢查並更新到最新版本',
     cmd_export_conversation: '匯出 AI 對話記錄',
-    cmd_feedback: '整理本機問題報告、設定回饋表單與提醒',
+    cmd_feedback: '提交體驗回饋、整理本機問題報告及管理提醒',
     cmd_batch: '批量執行 OpenYida 命令',
-    cmd_flash_to_prd: '閃記 / 會議紀要轉 PRD prompt',
     cmd_ai: '調用宜搭 AI 文生文和識圖能力',
     cmd_asset: '偵測素材能力 / 校驗圖片 URL / 解析回填素材',
     cmd_cdn: 'CDN 圖片管理（設定/上傳/刷新）',
@@ -301,7 +401,6 @@ module.exports = {
       '  integration update <appType> <formUuid> <processCode> --spec <file>  Probe blocked update capability\n' +
       '  create-report <appType> "<報表名稱>" <圖表JSON|檔案路徑>     建立宜搭報表\n' +
       '  append-chart <appType> <reportId> <圖表JSON|檔案路徑>        向已有報表追加圖表\n' +
-      '  dws <command> [args]                                         釘釘 CLI（通訊錄/日曆/待辦/審批等）\n' +
       '  export-conversation [選項]                                   匯出 AI 對話記錄\n' +
       '    --output, -o <path>                                        指定輸出檔案路徑\n' +
       '    --input, -i <file>                                         指定輸入對話檔案\n' +
@@ -326,7 +425,6 @@ module.exports = {
       '  openyida get-page-config APP_XXX FORM-XXX\n' +
       '  openyida update-form-config APP_XXX FORM-XXX false "頁面標題"\n' +
       '  openyida data query form APP_XXX FORM-XXX --page 1 --size 20\n' +
-      '  openyida dws contact user search --keyword "悟空"\n' +
       '  openyida create-report APP_XXX "銷售報表" .cache/openyida/reports/charts.json\n' +
       '  openyida append-chart APP_XXX REPORT-XXX .cache/openyida/reports/charts.json\n' +
       '  openyida configure-process APP_XXX FORM-YYY .cache/openyida/process/process-def.json\n' +
@@ -342,6 +440,7 @@ module.exports = {
       '  openyida export-conversation -o output.md       指定輸出路徑\n' +
       '  openyida export-conversation --list             列出可用對話\n',
     unknown_command: '未知指令：{0}',
+    flash_note_skill: 'flash-to-prd 命令已移除。請將會議內容交給目前 Agent，使用 yida-flash-note-to-prd 技能直接生成 PRD。',
     command_suggestion: '建議指令：{0}',
     forbidden_alias_list_apps: '`{0}` 不是 OpenYida 指令；請使用 `{1}` 查詢應用。',
     forbidden_alias_get_app: '`{0}` 含義不明確；按應用名稱搜尋請用 `{1}`，查詢表單/欄位結構請用 `{2}`，讀取綁定上下文請用 `{3}`。',
@@ -404,7 +503,7 @@ module.exports = {
     save_permission_usage: '用法：openyida save-permission <appType> <formUuid> [--package-uuid <packageUuid>] [--data-permission <json>] [--action-permission <json>] [--package-type <FORM_PACKAGE_VIEW|FORM_PACKAGE_START>]',
     save_permission_example: `範例：openyida save-permission APP_XXX FORM-XXX --data-permission '{"role":"DEFAULT","dataRange":"SELF"}'`,
     exec_failed: '\n❌ 執行失敗：{0}',
-    login_usage: '用法：openyida login [entryUrl|--public|--alibaba|--intl] [--no-browser] [--check-only] [--json] [--client-id <clientId>]',
+    login_usage: '用法：openyida login [--qwenwork] [entryUrl|--public|--alibaba|--intl] [--no-browser] [--check-only] [--json] [--client-id <clientId>] [--dingtalk <domestic|intl>]',
     login_example: '範例：\n  openyida login                         # 透過 OAuth loopback 自動開啟瀏覽器登入\n  openyida login --no-browser            # 不自動開啟瀏覽器，由調用方接管授權連結\n  openyida login --check-only --json     # 只檢查 token 登入態\n  openyida login --intl                  # 使用國際站環境登入\n  OPENYIDA_NO_BROWSER=1 openyida login   # 透過環境變數由調用方接管授權連結\n  openyida auth login                    # 登入入口別名',
     login_unsupported_option: '已刪除的舊登入參數不再支援：{0}。請使用 token/OAuth 登入；host 注入模式下只檢查宿主注入的 token。',
     first_run_title: '  🤖 OpenYida - AI 問答模式已開啟！                         ',
@@ -719,9 +818,10 @@ module.exports = {
     unknown: '未知'
   },
   create_app: {
+    modern_theme_unverified: "應用已建立，但未能確認新版主題設定。請使用傳回的應用 ID 排查，不要重複建立或降級為舊主題。",
     update_only_option: '{0} 僅用於更新應用設定，請先建立應用，再使用 openyida update-app <appType>。',
     title: '  openyida create-app - 宜搭應用程式建立工具',
-    usage: '用法：openyida create-app "<appName>" [description] [icon] [iconColor] 或 openyida create-app --name "<appName>" [--desc "..."]',
+    usage: '用法：openyida create-app "<appName>" [description] [icon] [iconColor] [--json] 或 openyida create-app --name "<appName>" [--desc "..."] [--json]',
     example: '範例：openyida create-app --name "考勤管理" --desc "員工考勤打卡系統"',
     available_icons: '\n可用圖示：',
     icons_list: '  xian-xinwen, xian-zhengfu, xian-yingyong, xian-xueshimao, xian-qiye,\n' +
@@ -762,12 +862,14 @@ module.exports = {
     dashboard_config_failed: '  ⚠️  看板模式設定失敗：{0}',
     navigation_unverified: '頁面已建立，但未能回讀確認導覽已隱藏。請使用傳回的 pageId 修復設定並回讀，不要重複建立頁面。',
     err_mode_invalid: '不支援的頁面模式：{0}',
-    mode_hint: '可用模式：default, dashboard',
+    portal_unverified: '頁面已建立，但未能確認是原生入口網站。請先讀取該頁面的設定，再重試。',
+    mode_hint: '可用模式：default、dashboard。隱藏自訂頁面導覽時，請使用 --hide-nav 或 --render-nav false。',
     page_id_label: '  pageId：   {0}',
     url_label: '  訪問網址：{0}',
     failed: '  ❌ 建立失敗：{0}'
   },
   get_schema: {
+    canvas_source_unavailable: '匯出需要頁面包含一個 YidaCodeCanvas 元件，且平台傳回可編輯的原始碼。請確認頁面類型和設計器中的原始碼。',
     title: '  openyida get-schema - 宜搭表單 Schema 取得工具',
     usage: '用法：openyida get-schema <appType> <formUuid>',
     example: '範例：openyida get-schema "APP_XXX" "FORM-XXX"',
@@ -1014,9 +1116,9 @@ module.exports = {
   },
   import_example2: '      openyida import ./yida-export.json "品質追溯系統（正式環境）"',
   exec_failed: '\n❌ 執行失敗：{0}',
-  auth_usage: 'Usage: openyida auth <status|login|refresh|logout|profiles|profile switch>',
+  auth_usage: 'Usage: openyida auth <status|login|refresh|logout|profiles|profile switch|qwenwork user-info> [--json]',
   auth_example: 'Examples:\n  openyida auth status                         # View login status\n  openyida auth profiles                       # List existing login profiles\n  openyida auth profile switch <auth_profile>  # Switch current project to an existing profile\n  openyida auth login                          # Add a profile when the target does not exist\n  openyida auth refresh                        # Refresh login session\n  openyida auth logout                         # Unbind current project auth\n  openyida auth logout --profile <auth_profile> # Delete a shared profile explicitly',
-  org_usage: '用法：openyida org <list|switch>',
+  org_usage: '用法：openyida org <list|switch> [--json] [--corp-id <corpId>] [--no-browser]',
   org_example: '範例：\n  openyida org list                    # 列出可訪問的組織\n  openyida org switch --corp-id dingXXX  # 切換到指定組織',
   title: '  openyida import - 宜搭應用程式匯入工具',
   save_permission: {
@@ -1068,6 +1170,9 @@ module.exports = {
     err_open_url_chars: 'openUrl 路徑部分只支援 a-z A-Z 0-9 _ -，可用 / 分隔多級路徑，目前值：{0}'
   },
   update_app: {
+    settings_incomplete: '目前應用設定不完整，已停止儲存，避免預設值覆蓋現有設定。請在應用設定頁面核對。',
+    invalid_current_name: '目前應用名稱缺失或異常，已停止儲存設定。請先透過 --name 修復名稱，再更新其他設定。',
+    metadata_not_persisted: '寫入請求已被接受，但名稱、描述或原設定讀回失敗或不一致。請核對 metadataVerification，勿重複提交。',
     name_not_persisted: '應用名稱儲存後讀回不一致，尚未確認修改成功。請核對目前應用名稱，不要重複建立應用。',
     legacy_style_confirm_required: 'Application CSS is discouraged for legacy or unverified themes. Review CSS scope and ask the human to confirm injection into this exact application (navigation, forms and visit pages may be affected). Only then pass --confirm-legacy-app-style. Otherwise use page-scoped styles.',
     disable_theme_conflict: '--disable-custom-theme only disables CSS and cannot be combined with other application updates.',
@@ -1075,6 +1180,7 @@ module.exports = {
     custom_theme_disabled: 'Custom theme CSS is disabled and resource settings are retained; runtime page verification remains pending.',
     theme_preset_conflict: '平台預置 colour 不能與自訂 CSS 或 themeColor 同傳；請使用 --colour custom 或省略 --colour。',
     custom_theme_color_required: 'colour=custom 需要主題檔案或有效 themeColor；請傳 --theme-file 或 --theme-color。',
+    theme_configuration_incomplete: '應用主題配置未完成，請按 themeCompletion 核對主題模式和配置缺項。',
     theme_not_persisted: '應用主題儲存後回讀不一致或查詢失敗，CSS 資源尚未確認綁定。請查看 themeVerification，並使用 update-app <appType> --theme-file <css> 重試；不要重複建立應用。',
     navigation_not_persisted: "應用導航儲存後回讀不一致或查詢失敗，導航設定尚未確認生效。請查看 navigationVerification 中的預期值、實際值和查詢錯誤，核實應用目前設定。",
     usage: '用法: openyida update-app <appType> [--name "新名称"] [--desc "描述"] [--layout slide|ver] [--theme deepBlue]',
@@ -1161,6 +1267,8 @@ module.exports = {
   },
 
   update_form_config: {
+    unchanged: '標題和導航未變更，未傳送儲存請求。',
+    preservation_unsupported: '無法保證設定欄位 {0} 的值原樣保留，已拒絕儲存；請在平台中調整導航。',
     usage: '用法：openyida update-form-config <appType> <formUuid> <isRenderNav> <title>',
     example: '範例：openyida update-form-config "APP_XXX" "FORM_XXX" "false" "我的頁面"',
     params_label: '參數說明：',
@@ -1175,7 +1283,7 @@ module.exports = {
     read_ok: '  ✅ 已读取当前配置，将保留除标题/导航外的其它设置',
     read_failed_fallback: '  ⚠️  读取当前配置失败，将使用默认配置回退（可能重置部分未传入的设置）',
     step_update: '\n💾 Step 2：更新表單設定（隱藏頂部導航列）',
-    sending_request: '  傳送 updateFormSchemaInfo 請求...',
+    sending_request: '  傳送 {0} 請求...',
     update_ok: '  ✅ 設定更新成功！',
     nav_shown: '已顯示頂部導航列',
     nav_hidden: '已隱藏頂部導航列',
@@ -1359,12 +1467,17 @@ module.exports = {
     lint_emoji_forbidden: '偵測到 emoji「{0}」。OpenYida 生成產物禁止在 UI 文案、源碼註解、檔案路徑或程式碼常量中使用 emoji；請改用普通文字、SVG 或圖示元件。',
     lint_searchformdata_http_post: '直連 searchFormDatas.json 必須用 GET + query 參數（formUuid/appType 放在 URL query 裡）；用 POST 把 formUuid 放進 body，後端會報「參數校驗失敗formUuid」，看板/列表會全 0',
     lint_searchformdata_http_pagenumber: 'searchFormDatas.json 的分頁參數名是 currentPage（不是 pageNumber），寫成 pageNumber 會分頁失效',
+    lint_association_data_contract: '關聯欄位不能直接展示原值，也不能將解析異常轉為空陣列。請使用 readCanvasAssociation，區分 ready、empty 和 error 狀態。',
     lint_searchformdata_bridge_unwrap: 'Yida searchFormDatas 的行資料位於 payload.data，總數位於 payload.totalCount。不能只讀取 payload.data.data；請先歸一化陣列，分頁使用 currentPage。參考 yida-canvas-data-binding。',
     lint_searchformdata_http_unwrap: 'searchFormDatas.json 瀏覽器直連的列表在 content.data（回傳 { content: { data: [...] } }），只讀 json.data 會得到 0 筆；請用 (json.content && json.content.data) 兜底解包',
     lint_searchformdata_dynamic_order_metadata: 'searchFormDatas.dynamicOrder 不能使用記錄元數據欄位 {0}；請改用 get-schema 回傳的真實業務欄位 ID。沒有可排序的業務日期欄位時請刪除 dynamicOrder，只在目前已取回頁內按 row.createTime 做展示排序',
     lint_setstate_non_timestamp: '偵測到 this.setState 寫入非 timestamp 欄位。業務狀態應寫入 _customState 並呼叫 forceUpdate()/setCustomState() 觸發重繪；this.setState 僅用於 timestamp 契約欄位',
     lint_self_binding_missing: 'renderJsx 內使用了 this 但未宣告 var self = this;。請在 renderJsx 開頭加入 var self = this;，閉包/回呼內改用 self，避免 this 指向遺失',
     lint_echarts_dom_ready: 'echarts.init 未包裹在 setTimeout 中，容器可能尚未掛載導致圖表不渲染。建議 setTimeout(function(){ /* echarts.init */ }, 300)',
+    lint_resize_observer_cleanup: 'ResizeObserver 缺少 disconnect()/unobserve() 清理，頁面卸載後可能繼續量度。請在清理函式中釋放 observer。',
+    lint_responsive_viewport_only: '版面只依據視口寬度變化，窄側欄、抽屜或 iframe 可能無法降級。請以 @container 或有清理的 ResizeObserver 量度內容容器；視口行為可加 openyida-responsive-viewport-ok。',
+    lint_responsive_fixed_width: '固定寬度 %spx 可能在窄容器中溢出。請用 max-width、minmax(0, 1fr) 或局部捲動；固定畫布可加 openyida-responsive-fixed-width-ok。',
+    lint_responsive_page_scale: '偵測到整頁 scale/zoom。應重排內容並保留可讀字體與操作區；局部視覺化可加 openyida-responsive-scale-ok。',
     lint_yida_api_catch: 'this.utils.yida API 調用未偵測到 .catch()，請補充錯誤處理並 toast 給用戶',
     lint_echarts_legacy_map_china: 'ECharts 5 已廢棄 echarts/map/js/china.js，請載入 DataV GeoJSON 後調用 echarts.registerMap("china", geoJson)',
     lint_echarts_rich_label_formatter: 'ECharts label.formatter 返回 rich text 模板在宜搭自定義頁面環境不穩定，建議使用普通 formatter 字串或預先拼好的標籤文字',
@@ -1421,6 +1534,8 @@ module.exports = {
     csrf_retry: '  🔄 重新傳送 saveFormSchema 請求（csrf_token 已刷新）...',
     relogin_retry: '  🔄 重新傳送 saveFormSchema 請求...',
     publish_failed: '\n❌ 發布失敗：{0}',
+    save_security_blocked: '發佈請求被安全檢查攔截。請先讀回頁面，再使用 TraceId 核查攔截規則。',
+    save_non_json: '發佈介面傳回非 JSON，儲存結果未確認。請先讀回頁面，不要直接重複發佈。',
     schema_published: '  ✅ Schema 發布成功！',
     schema_success: '  ✅ Schema 發布成功！',
     form_uuid_label: '  formUuid：{0}',
@@ -1659,51 +1774,6 @@ module.exports = {
     path_refresh_success: '   ✅ 目錄刷新成功，任務 ID：{0}',
     refresh_error: '❌ 刷新失敗：{0}',
     file_not_found: '❌ 檔案不存在：{0}'
-  },
-  flashNote: {
-    toPrd: {
-      title: '📋 釘釘閃記轉 PRD',
-      help_usage: '用法：openyida flash-to-prd --file <閃記檔案路徑> [--name <項目名>]',
-      help_usage2: '      openyida flash-to-prd --name <項目名>  （從標準輸入讀取）',
-      help_args_title: '參數：',
-      help_arg_file: '  --file, -f <路徑>       閃記文字檔案路徑（支援 .txt / .md）',
-      help_arg_name: '  --name, -n <名稱>       項目名稱（可選，預設從閃記內容中自動擷取）',
-      help_arg_max_tokens: '  --max-tokens <數量>     AI 最大輸出 token 數（預設 8000）',
-      help_examples_title: '範例：',
-      help_example1: '  openyida flash-to-prd --file ./meeting-notes.txt --name "設備巡檢系統"',
-      help_example2: '  cat meeting.txt | openyida flash-to-prd --name "設備巡檢系統"',
-      step_read: '[Step 1] 讀取閃記內容...',
-      file_not_found: '檔案不存在：{0}',
-      no_input: '未提供閃記內容。請使用 --file 指定檔案，或透過管道傳入內容。',
-      stdin_empty: '標準輸入內容為空',
-      read_success: '✅ 讀取成功，原文 {0} 字',
-      step_load_module: '[Step 2] 載入 Prompt 建構模組...',
-      module_loaded_builtin: '✅ 已載入內建 Prompt 模組',
-      module_loaded_local: '✅ 已載入本地 Prompt 模組：{0}',
-      module_not_found: '❌ 未找到 build-flash-note-prompt.js 模組',
-      module_path_tried: '  嘗試路徑 {0}：{1}',
-      step_preprocess: '[Step 3] 預處理 + 會議識別...',
-      preprocess_result: '  預處理：{0} 字 → {1} 字',
-      meeting_meta: '  會議元資料：{0} 項{1}',
-      a1_sections: '  A1 摘要段落：{0} 段{1}',
-      speakers: '  發言人識別：{0} 位{1}',
-      speakers_with_role: '（含角色標註 {0} 位）',
-      step_login: '[Step 4] 檢查登入態...',
-      no_login: '  未偵測到登入態，觸發登入...',
-      login_ready: '✅ 登入態就緒（{0}）',
-      step_ai: '[Step 5] 呼叫 AI 產生 PRD...',
-      single_segment: '  單段模式，Prompt 長度：{0} 字',
-      multi_segment: '  多段模式，共 {0} 段',
-      extracting_segment: '  擷取第 {0}/{1} 段（{2} 字）...',
-      merging_segments: '  合併分段結果...',
-      ai_success: '✅ PRD 產生成功',
-      ai_error: 'AI 介面呼叫失敗：{0}',
-      done: '✅ 閃記轉 PRD 完成',
-      done_project: '  項目名稱：{0}',
-      done_file: '  輸出檔案：{0}',
-      done_size: '  檔案大小：{0} 字',
-      done_meeting: '  會議識別：元資料 {0} 項，A1 摘要 {1} 段，發言人 {2} 位'
-    }
   },
   preview_process: {
     usage: '用法：openyida process preview <appType> <processInstanceId> [--output <path>]',
@@ -2075,6 +2145,7 @@ module.exports.connector_test = {
 };
 
 module.exports.connector_contract = {
+  action_id_invalid: '新動作 {0} 的 id 須為以 operation- 開頭的非空字串；可省略 id 自動產生，不會改寫已有遠端動作 ID。',
   invalid_json: '連接器定義包含無效 JSON。',
   readback_mismatch: '連接器回讀結果與提交的定義不一致。',
   security_schemes_invalid: '連接器 securitySchemes 必須是 JSON 物件。',
@@ -2172,6 +2243,16 @@ module.exports.app_theme = require('../../lib/core/locales/en').app_theme;
 module.exports.help.cmd_app_theme_snapshot = require('../../lib/core/locales/en').help.cmd_app_theme_snapshot;
 module.exports.help.cmd_app_theme_restore = require('../../lib/core/locales/en').help.cmd_app_theme_restore;
 
+Object.assign(module.exports.process_tasks || (module.exports.process_tasks = {}), {
+  arguments_invalid: '參數無效：查詢需要 appType 和 --process-inst-id；轉交還需要 --form-uuid、--to-user-id、--expect-form-name 和 --expect-form-type process。taskId 必須為正整數，不支援未知參數。',
+  query_failed: '流程任務查詢失敗，未執行轉交。',
+  response_invalid: '流程任務回應結構、任務 ID 或實例歸屬無法驗證。',
+  not_running: '指定任務不屬於目標流程的執行中任務，或沒有執行中任務，未執行轉交。',
+  ambiguous: '流程有多個執行中任務，請查詢清單並指定 --task-id，未執行轉交。',
+  rejected: '平台拒絕管理員轉交請求，請核對權限與任務狀態。',
+  result_unknown: '管理員轉交結果未知，請依 nextStep 唯讀查詢，禁止自動重試轉交。',
+  unverified: '轉交請求已接受，但回讀未能確認接收人，請依 nextStep 唯讀查詢，禁止自動重試轉交。',
+});
 module.exports.data_manage_style = {
   'usage': 'openyida data-manage-style guide [--json]\nopenyida data-manage-style list [--json]\nopenyida data-manage-style generate --app APP_ID --form FORM-ID --style <id> --base-css <snapshot/theme.css> --output <new.css> [--focus balanced|actions] [--field-id <actualId>]... [--emphasize-field <actualId>]... [--tag-field <selectFieldId>]... [--follow-shell] [--json]',
   'data_style_invalid': '資料管理樣式參數無效，請使用真實 ID 和目錄中的樣式。',
@@ -2263,7 +2344,52 @@ Object.assign(module.exports.formula_v2, {"parallel_formula": "並行分支使�
 
 Object.assign(module.exports.formula_v2, {"conversion_empty":"公式結果轉成目標欄位後為空。日期請用 TIMESTAMP(日期公式)，並核對原值與欄位類型。","result_missing":"平台完成請求，但沒有返回目標欄位值。日期通常需要 TIMESTAMP(日期公式)。","conversion_partial":"結果只轉出部分數字或不是有限數值。請返回完整數字或毫秒時間戳。","target_branches":"公式可能返回 {0}，部分結果與 {1} 不相容；請逐一試算各分支。","date_timestamp":"日期物件與欄位保存值不同。通常用 TIMESTAMP(日期公式) 返回毫秒時間戳。","numeric_result_text":"公式可能返回文字；請用 --field 試算，核對是否轉成空值或部分數字。"});
 
+module.exports.feedback_intake = {
+  confirmation_required: '請先核對回饋內容，再使用 --confirm 提交。附檔案或環境資訊時請先用 --preview 取得審閱碼。',
+  setup_retired: '公開回饋表單的設定命令已停用。執行 openyida feedback url 查看目前的回饋入口。',
+  endpoint_invalid: '回饋入口需要有效的 HTTPS 宜搭環境。',
+  submitted: '回饋已提交，編號 {0}。',
+  pending: 'Feedback is pending. Keep request ID {0} and check its receipt before submitting again.',
+  outcome_unknown: 'The submission result is unknown. Keep request ID {0} and the original content, then check its receipt before submitting again.',
+  invalid_request: '請檢查回饋欄位。問題類型和描述必填，發生時間須使用帶時區的 ISO 8601 時間，診斷編號須使用 UUID。',
+  unauthenticated: '請以原帳戶和組織執行 openyida login，再使用原請求編號提交。',
+  feedback_blocked: '目前的帳戶無法提交回饋。',
+  feedback_not_enabled: '目前的組織尚未開放體驗回饋。',
+  idempotency_conflict: '該請求編號已用於不同內容。請核對原內容，或為新回饋使用新的請求編號。',
+  request_too_large: 'Feedback text can be up to 16 KiB and the complete JSON request up to 6 MiB.',
+  rate_limited: '回饋提交過於頻密。請稍後使用原請求編號 {0} 和原內容重試。',
+  feedback_unavailable: '回饋服務暫時無法使用。請稍後使用原請求編號 {0} 和原內容重試。',
+  review_required: '請先用 --preview 核對清單，再用 --confirm --review-digest <審閱碼> 提交。內容變更後請重新預覽。',
+  attachment_limit: 'Select up to three screenshots and one log. Each screenshot can be up to 2 MiB, the log up to 512 KiB, and all evidence up to 4 MiB. Gzip logs must also decompress to at most 512 KiB.',
+  attachment_file: '請選擇可讀取的一般檔案。',
+  attachment_sensitive: '發現疑似憑據或憑據檔案。請移除憑據或選擇已遮蔽的副本。',
+  attachment_image: '請選擇 PNG 或 JPEG 截圖。',
+  attachment_log: '請選擇非空的 UTF-8 文字日誌，並保留相關片段。',
+  invalid_attachment: '伺服器拒絕附件。請核對檔案類型和內容。',
+  feedback_attachments_unavailable: '目前環境尚未開放附件提交。請稍後使用原請求編號和原內容重試。',
+};
+
 module.exports.feedback_report = {
+  body: {
+    summary: '想完成甚麼',
+    actual: '實際發生了甚麼',
+    expected: '希望看到甚麼結果',
+    incident: '問題發生時的環境',
+    command: '相關操作',
+    steps: '怎樣重現',
+    impact: '影響',
+    evidence: '已觀察的證據',
+    attempts: '嘗試過的方法與結果',
+    cause: '可能原因及確認程度',
+    cause_evidence: '判斷依據',
+    next: '下一步驗證',
+    screenshots: '問題截圖',
+    review_image: '公開前請檢查圖片',
+    limitations: '尚未驗證的範圍',
+    generator: '報告產生環境（不代表問題發生時）',
+    unknown: '未知 / 尚未確認',
+    draft: '本機草稿，尚未提交。請檢查文字和截圖，確認沒有客戶資料、憑證或內部資訊後再公開。',
+  },
   comparison: 'Test pass/fail requires a command, actual result and evidence.',
   screenshots: 'Choose at most five PNG/JPEG/WebP screenshots of at most 10 MiB each.',
   text: 'Feedback text fields must be strings of at most 12000 characters.',
@@ -2360,4 +2486,55 @@ module.exports.design_template = {
   'output_exists': '輸出目錄已存在，請選擇新目錄。',
   'file_error': '模板下載或完整性驗證失敗',
   'usage': 'design-template match "<query>" [--json] | design-template get <id> --output-dir <new-directory> [--json]'
+};
+
+module.exports.feedback_github = {
+  setup_inspect_installation: '安裝結果尚未核實。先檢查 gh --version、套件管理器狀態或重新開啟終端，再決定是否重試；保留草稿。',
+  setup_check_execution: 'gh 暫時無法執行。請檢查執行權限或本機環境；不要重複安裝或更換帳戶。',
+  setup_confirm_install: '可以安裝 GitHub CLI。先說明計劃並取得同意，再執行 openyida feedback github setup --install --confirm --json；也可使用網頁。',
+  setup_manual_install: '目前沒有可用的自動安裝方式。可查看官方安裝說明、使用已有連接器或網頁，並保留草稿。',
+  setup_ready: 'GitHub CLI 與目前帳戶已核實。繼續原草稿，提交前仍需確認公開內容與所需權限。',
+  setup_browser_login: 'GitHub CLI 已可用，需要登入。取得同意後引導瀏覽器授權，完成後再次執行 setup --json 核實。',
+  setup_check_account: 'GitHub CLI 已可用，但帳戶尚未核實。先檢查網絡、授權或限流；不要判斷為沒有帳戶或要求重新安裝。',
+  setup_consent: '只有使用者同意在套件管理器預設位置安裝 GitHub CLI 及必要依賴後，才使用 --install --confirm。Windows 會接受 WinGet 來源與軟件協議，可能需要使用者批准系統權限。不自動安裝管理器、提升權限或登入。',
+  setup_privacy: '安裝不代表同意公開提交。瀏覽器授權由使用者完成；不索取密碼、驗證碼或 Token。若 gh 無法安全儲存憑證，改用網頁或安全連接器；帳戶與工具診斷不寫入回饋報告。',
+  usage: 'Usage: openyida feedback github setup [--install --confirm] [--json]; openyida feedback github <status|star|fork> [--confirm] [--json]',
+  confirmation: 'Star or Fork requires the user to explicitly choose that action before --confirm. Neither is required to submit an Issue.',
+  failed: 'The GitHub action could not be verified. Inspect its status before retrying; this does not block Issue submission.',
+};
+
+module.exports.process_dynamic_actors = { invalid: "流程人員來源配置無效，請按 details.reason 檢查來源、範圍及真實成員欄位。" };
+
+module.exports.permission_guidance = {
+  platform_access_link: '申請宜搭使用授權',
+  create_app_link: '申請宜搭應用建立權限',
+  platform_access: '目前帳戶未獲此組織的宜搭使用授權。',
+  create_app: '目前帳戶沒有此組織的應用建立權限。',
+  unknown: '權限不足，具體權限類型尚未確認。請聯絡管理員核實，暫不重試目前操作。',
+  next_step: '請開啟申請頁面：[{0}]({1})。處理完成後確認目前組織和權限，再繼續搭建。',
+};
+
+Object.assign(module.exports.query_data || (module.exports.query_data = {}), {
+  edit_context_unverified: '無法確認目前帳號對此記錄的可編輯欄位，已停止且未傳送更新。請在原生編輯頁確認權限。',
+  fields_not_editable: '更新包含不可編輯或無法確認可編輯的欄位：{0}。未傳送更新；請在原生編輯頁處理動態行為或受限子表。',
+  form_update_forbidden: '您無更改此資料的權限',
+});
+
+module.exports.batch = {
+  "invalid_concurrency": "--concurrency 必須是 1 到 4 的整數。",
+  "executing": "執行獨立任務（並行上限 {0}）"
+};
+
+module.exports.data_verify = {
+  'binding_invalid': '頁面資料綁定與實際欄位或選項不符，請查看 details。',
+  "invalid_usage": "--verify-write 僅支援普通表單 create/update，且不接受參數值。",
+  "preflight_failed": "資料寫入預檢未通過（{0} 項問題）。",
+  "readback_failed": "寫入已獲接受，但無法驗證回讀結果。請核實現有實例，勿重複寫入。",
+  "mismatch": "寫入已獲接受，但回讀欄位與提交內容不一致。"
+};
+
+module.exports.data_clear = {
+  preflight_failed: "無法安全清空日期欄位。請核對欄位校驗、原版本與記錄資料；主表日期清空須單獨提交，不能同時更新其他欄位或升級版本。",
+  write_unverified: "日期清空結果尚未確認。請回讀原記錄，勿重複提交。",
+  readback_mismatch: "日期清空回讀不一致，或其他可讀欄位、表單版本發生變化。請核對原記錄，勿重複提交。",
 };

@@ -1,6 +1,6 @@
 ---
 name: yida-create-form-page
-description: 表单页面创建与更新；可创建 19 种业务字段、Divider 与 ColumnContainer，更新组件树时保留已有的 Tab、按钮组、图片和状态区；支持联动规则和数据源绑定。
+description: 表单页面创建与更新，支持原生富文本 EditorField 等业务字段、Divider 和 ColumnContainer，以及联动规则和数据源绑定。更新时保留已有的 Tab、按钮组、图片和状态区。
 ---
 
 # 表单页面创建与更新
@@ -32,6 +32,7 @@ description: 表单页面创建与更新；可创建 19 种业务字段、Divide
 
 - 拿到或确认真实 `formUuid` 后，用于后续字段更新、数据绑定和页面入口配置。
 - create 成功后，将 formUuid 记录到 `.cache/<项目名>-schema.json`
+- `create`、`batch` 新建步骤和 `resume` 自动保存服务端默认数据视图，将已显示的实例标题置于最后一个数据列；核对回执 `defaultView.readbackVerified=true`。视图保存失败也算未完成，保留已创建的 formUuid 并 resume 恢复。用户指定列配置时，创建后再用 `yida-form-view` 保存并回读。
 - 完整应用生成场景中，create 成功并记录 formUuid 后，把核心普通表单交给 `yida-data-management` 默认写入 1-3 条业务化示例记录。
 - update / add-option / bind-datasource / validation / rule 等字段级操作不要求先执行外部 `get-schema`；直接提交 compact JSON 或字段 label/fieldId，CLI 会读取当前表单、定位字段，并在成功 JSON 中输出 compact `resolved`/`updatedProps` evidence。字段解析失败或歧义时，按 `diagnostics[].candidates` 补 `tableLabel`、修正 label，或再执行一次 compact `get-schema`。
 - 字段定义或变更定义需要落盘时，必须使用 agent 的结构化文件写入工具创建到 `<projectRoot>/.cache/openyida/<项目名或任务名>/`，例如 `<projectRoot>/.cache/openyida/pm/pm-fields-team.json`
@@ -140,7 +141,7 @@ CLI 在同一次 batch 内对已取得真实 `formUuid` 的空壳表单执行一
 - 字段排布：长文本、附件、地址和子表通常整行；短字段可按业务关系放入 `ColumnContainer`。可采用单列、局部多列、主次分栏或多区域布局。
 - 组件选用：业务字段负责数据采集，Tab/切换负责导航，按钮组/操作入口执行业务动作，图片或图形建立视觉焦点，状态区提供反馈，标题与 `Divider` 组织层级和节奏，`ColumnContainer` 组织横向字段。编辑已有表单时保留现有组件。
 - 分组规则：普通业务分组和章节分隔使用 `Divider`；横向字段组合使用 `ColumnContainer`。
-- Divider 样式：按页面业务、字段密度和主题，从 [23 个可见样式](references/form-field-properties.md#divider) 中选择并显式填写 `dividerType`。同页同层级使用一致样式；编辑已有页面时沿用原样式，不同业务页面按各自设计选择。
+- Divider 样式：同一应用的所有普通表单和流程表单默认共用一种 `dividerType`。先按应用业务场景、密度、标题长度和主题从 [23 个可见样式](references/form-field-properties.md#divider) 选定并记录到 `design.md`，各表单及后续新增表单显式复用；用户指定的例外优先，局部编辑保留未涉及样式。
 - 深色表单配色：先区分深色内容与仅深色导航，再按[分割线配色引导](../yida-design/references/native-form-styles.md#分割线弱背景)选择背景和标题色。默认继承主题；默认绑定不适合时可用 `colorType: "custom"` 成组设计主色、辅助色、标题色，无需用户逐项指定。内嵌椭圆等复合样式分别考虑外条、内底和文字，不能直接沿用浅底配浅字；已有页面局部修复不随意改动全局品牌色。
 - 主色实底标题与 label：`dark-bar`、`light-left-title` 等样式的文字位于主色块时，优先考虑白色/近白色，并按实际亮度成组调整局部底色；自定义时显式填写 `titleColor`。章节与字段 label 同时考虑字体、字重、对齐和间距，不靠压暗 label 突出章节。具体见[主色实底标题与字段标签](../yida-design/references/native-form-styles.md#主色实底标题与字段标签)。
 
@@ -192,7 +193,7 @@ openyida create-form create <appType> <formTitle> <fieldsJsonOrFile> [--layout s
 
 1. 将 `formUuid`、字段摘要和字段 JSON 路径写入 `.cache/<项目名>-schema.json`。
 2. 对需要作为页面列表、看板或详情数据源的核心普通表单，加载 `yida-data-management`。
-3. 用 `openyida get-schema <appType> <formUuid> --field-map-json` 获取真实 `fieldId`，再逐条写入 1-3 条业务化 seed records。
+3. 用 `openyida get-schema <appType> <formUuid> --field-map-json` 获取真实 `fieldId`，按数据技能每表一次 `data seed form --json` 写入 1-3 条业务化记录，保留回执供关联与恢复使用。
 4. 写入失败时不要在表单技能里重建表单；保留表单，报告数据写入失败原因，页面阶段展示空态和登记入口。
 
 ### create 失败恢复决策树
@@ -203,6 +204,8 @@ create 命令失败后，不要立刻重复同一条 create：
 2. 运行 `openyida list-forms <appType> --keyword "<表单名>"` 查同名表单；若失败结果已给出本轮创建的 `formUuid`，使用 `openyida create-form resume <appType> <formUuid> <fieldsJsonOrFile> --json` 先回读、比较并仅补缺失字段。冲突或结果未知时停止，不能重新 create；普通已知修改仍用 `update` / `patch`。
 3. 只有确认远端没有同名目标表单，并且已经修改输入文件、参数、登录态或组织后，才重试 create。
 4. 同一 create 命令最多重试 2 次；仍失败时停止并带上完整 stdout/stderr、字段文件路径、appType、表单名和已发现的 formUuid 给用户。
+
+create、update 和 resume 按[交付契约](../yida-design/references/ask-human-interaction-contract.md#统一写法)提供真实入口与本轮结果；修改只总结本轮变化。
 
 ## update 模式
 
@@ -254,8 +257,9 @@ create 已返回真实 `formUuid`、但后续保存或回读失败时，使用�
 openyida create-form resume <appType> <formUuid> <fieldsJsonOrFile> --json
 ```
 
-该命令先回读目标表单并核对字段，只添加可唯一判定的缺失字段，保存后再次回读；同名异类型、重复
-目标字段、归属不匹配或回读不确定时均停止且不写入。它不会新建替代表单，也不会覆盖已有字段。
+该命令先回读目标表单并核对字段，只添加可唯一判定的缺失字段，保存后再次回读。字段按完整子表路径与字段名定位，再核对组件类型；主表和不同子表允许使用相同字段名，布局容器不改变作用域。新建后的字段验收与 `resume` 共用此规则，无需为避开重名而改业务字段名。
+
+同一作用域内同名异类型、重复目标字段、归属不匹配或回读不确定时均停止且不写入，诊断中的 `tablePath` 标明子表范围。已有子表缺失子字段时，不会将它补到主表；它不会新建替代表单，也不会覆盖已有字段。
 
 `resume` 的保存端 HTTP 5xx 恢复流程固定为：精确回读目标表单；目标字段已存在时收口为成功，目标字段缺失且无冲突时绑定最新服务端 revision 执行一次保存，再做最终回读。成功 JSON 提供真实 `formUuid`、表单入口 `url`/`formUrl` 和应用工作台入口 `appUrl`，据此完成终态交付；用户要求资源 ID 时，将已验证的 `formUuid` 写入终态 artifact 的可见 `description`。
 
@@ -319,6 +323,7 @@ openyida create-form resume <appType> <formUuid> <fieldsJsonOrFile> --json
 | 字段类型 | 说明 | 特殊说明 |
 |------|------|------|
 | `TextField` / `TextareaField` | 单行 / 多行文本 | 最常用文本字段 |
+| `EditorField` | 可填写的原生富文本 | PC 端填写和编辑，按记录保存 |
 | `NumberField` | 数字 | 金额、数量、分值 |
 | `DateField` / `CascadeDateField` | 日期 / 日期区间 | 流程表单常用 |
 | `SelectField` / `RadioField` | 单选 | 创建字段 JSON 时必须提供 `dataSource`，不要省略或只写旧式 `options` |
@@ -358,7 +363,7 @@ openyida create-form resume <appType> <formUuid> <fieldsJsonOrFile> --json
 |---------|----------|
 | create 返回失败 | 检查 appType 是否正确，确认登录态有效 |
 | 字段级命令找不到字段 | 先看命令 JSON 的 `diagnostics[].candidates` 修正 label、补 `tableLabel` 或改用已知 `fieldId`；仍不明确时再用 `openyida get-schema --compact --resolve-fields` |
-| 字段类型不支持 | 使用 `create-form` 支持的 19 种业务字段、`Divider` 或 `ColumnContainer` |
+| 字段类型不支持 | 查阅字段定义参考中的支持列表 |
 | 子表字段创建失败 | 确认 `children` 数组格式正确，子表字段不能嵌套子表 |
 | 返回 JSON 中无 formUuid | 不要猜测 formUuid，重新执行命令获取 |
 

@@ -34,9 +34,9 @@
   - [getProcessInstanceIds](#getprocessinstanceids) - 搜索流程实例 ID 列表
   - [getProcessInstanceById](#getprocessinstancebyid) - 获取流程实例详情
 - [表单设计类 API](#表单设计类-api)
-  - [saveFormSchemaInfo](#saveformschemainfo) - 创建空白表单
-  - [getFormSchema](#getformschema) - 获取表单 Schema
-  - [saveFormSchema](#saveformschema) - 保存表单 Schema
+  - [saveFormSchemaInfo](#saveformschemainfo创建空白表单create-模式) - 创建空白表单
+  - [getFormSchema](#getformschema获取表单-schemaupdate-模式) - 获取表单 Schema
+  - [saveFormSchema](#saveformschema保存表单-schema两种模式共用) - 保存表单 Schema
 - [工具类 API](#工具类-api)
   - [dialog](#dialog) - 对话框
   - [formatter](#formatter) - 格式化工具
@@ -50,7 +50,7 @@
   - [loadScript](#loadscript) - 动态加载脚本
   - [loadStyleSheet](#loadstylesheet) - 动态加载样式表
   - [openPage](#openpage) - 打开新页面
-  - [router.push](#router.push) - 页面路由跳转工具
+  - [router.push](#routerpush) - 页面路由跳转工具
   - [previewImage](#previewimage) - 图片预览
   - [toast](#toast) - 信息提醒
 
@@ -1109,7 +1109,9 @@ export function didMount() {
 
 ### openPage
 
-**描述**：打开新页面。在钉钉环境下会使用钉钉 API 打开，体验更友好。
+**描述**：打开新页面。原生 `this.utils.openPage(url)` 的参数为 URL 字符串。
+
+Canvas 页面使用 OpenYida 发布桥 `window.__OPENYIDA_UTILS__.openPage(url)`，默认跟随当前浏览器或钉钉环境；浏览器正常打开页面，钉钉内添加 `ddtab=true` 并调用端内接口。只有明确要求严格端内打开时才传 `{mode:'dingtalk'}`。`mode` 是发布桥的能力；调用原生同名函数时按其原生签名传参。待办数量与入口使用发布桥的 `taskCenterCount / taskCenterLink / openTaskCenter`，参见[个人任务能力](../skills/yida-canvas-data-binding/references/workflow-capabilities.md)。
 
 ### router.push
 

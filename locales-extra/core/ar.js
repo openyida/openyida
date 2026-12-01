@@ -5,6 +5,81 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  connector_runtime: require('../../lib/core/locales/en').connector_runtime,
+  connector_account: require('../../lib/core/locales/en').connector_account,
+  data_upgrade: require('../../lib/core/locales/en').data_upgrade,
+  workflow_cycle: {
+    invalid: "إعداد الحلقة غير مكتمل أو يتجاوز الحد.",
+    node_unavailable: "العقدة {0} غير متاحة في هذه الحلقة. تحقّق من العقد المتاحة في مصمم YiDA.",
+    unavailable: "الحلقات غير متاحة في هذا السيناريو في YiDA.",
+    unverified: "تعذّر التحقق من صلاحية الحلقة أو إعداد العقد. تحقّق من المؤسسة التي سجّلت الدخول إليها وحاول مجددًا.",
+    entitlement_required: "لا تملك المؤسسة صلاحية استخدام الحلقات. اطلب من مسؤول المؤسسة مراجعة الباقات والترقية على موقع YiDA الرسمي: {0}",
+    published_unverified: "تعذّر التحقق من الأتمتة المنشورة. تحقّق من حالة النشر في مصمم YiDA.",
+  },
+  issue_fixes: {
+    invalid_api_key: 'يتطلب API Key اسم name صالحًا وموقع header/query؛ افحص تعريف الموصل أولًا.',
+    repair_required: 'يفتقد إعداد API Key القديم type/in/location. أضف --repair-api-key-scheme لإصلاحه صراحةً وإنشاء حساب جديد.',
+    replacement_notice: 'الحسابات الحالية لا تتغير؛ اربط المستدعين بمعرف الحساب الجديد الذي أعاده الأمر.',
+    invalid_import: 'حزمة ترحيل غير صالحة؛ افحص معرفات النماذج وSchema وalias في details.',
+    partial_import: 'الاستيراد غير مكتمل. افحص الموارد في yida-migration-report.json واحفظ التقرير قبل بدء استيراد جديد.',
+  },
+  dingtalk_login: {
+    select_version: 'اختر إصدار DingTalk لتسجيل الدخول إلى YiDA خارج الصين:',
+    domestic: 'DingTalk الصين (YiDA خارج الصين، الافتراضي)',
+    international: 'DingTalk International (YiDA خارج الصين)',
+    choose: 'اختر [1/2، الافتراضي 1]: ',
+    invalid_version: 'يجب أن تكون قيمة --dingtalk هي domestic أو intl.',
+    invalid_origin: 'يجب أن يكون عنوان المصادقة https://login.dingtalk.com أو https://login.dingtalk.io.',
+    invalid_choice: 'أدخل 1 أو 2، أو اضغط Enter لاختيار DingTalk الصين.',
+    cancelled: 'أُلغي الاختيار؛ لم تبدأ المصادقة.',
+    help: 'يختار --intl الموقع www.yidaapps.com. يستخدم --dingtalk domestic إصدار الصين (.com، الافتراضي) ويستخدم --dingtalk intl الإصدار الدولي (.io). الاختيار الافتراضي دون تفاعل هو إصدار الصين.',
+  },
+  data_seed: {
+    optional_notes: 'تستخدم المكونات القياسية القابلة للكتابة seed. العناوين: وضع ADDRESS المحلي الافتراضي فقط. الحقول الاختيارية غير المدعومة في skippedFields؛ لا تُنشأ سجلات إذا حُذفت جميع الحقول.',
+    failed: 'توقفت عملية بيانات المثال: {0}. راجع التفاصيل ولا تكرر محاولات الكتابة السابقة.',
+    notes: 'يتطلب data seed form الخيارين --expect-form-name و--records-file ‏(1–30 سجلاً). يجري --check التحقق فقط. التواريخ بالمللي ثانية أو ISO، والإزاحة الافتراضية +08:00. تُكتب السجلات وتُقرأ للتحقق، ويُحفظ إيصال بجوار الإدخال لإعادة استخدام النتائج المؤكدة. تتوقف العملية عند كتابة غير مؤكدة. تستخدم تهيئة العمليات data seed process مع --process-code وتعيد processInstanceIds وتبدأ موافقات فعلية.',
+  },
+  corp_efficiency: {
+    learning_completed: 'عدد من أكملوا دورات Yida',
+    certified_developers: 'عدد مطوري Yida المعتمدين',
+  },
+  qwenwork: {
+    organization_switch_success: 'تم تبديل المؤسسة عبر تسجيل الدخول إلى QwenWork.',
+    login_check_failed: 'Unable to verify the login session. Please retry.',
+    desktop_login_failed: 'فشل تسجيل الدخول عبر QwenWork لسطح المكتب. تحقق من هوية الحساب وقناة تسجيل الدخول قبل المحاولة مجددًا.',
+    desktop_login_usage: 'الاستخدام： openyida login --qwenwork [--json] [--check-only]',
+    desktop_login_standalone: 'Run the recommended login command directly: {0}. No extra PATH or output setup is needed. After success continue the business operation silently; on failure follow the returned guidance.',
+    credential_missing: 'No cloud Agent credential is available. Run this command inside the QwenWork cloud execution environment.',
+    gateway_missing: 'QWENWORK_GATEWAY_URL or MULE_GATEWAY_URL is required.',
+    invalid_url: 'The QwenWork gateway must use HTTPS (HTTP is allowed only for loopback) and contain no credentials, query or fragment.',
+    request_failed: 'The QwenWork request failed. Check the stage and HTTP status in the diagnostic details.',
+    request_timeout: 'The QwenWork request timed out.',
+    invalid_response: 'QwenWork returned an invalid authentication or identity response.',
+    identity_mismatch: 'The returned QwenWork identity does not match the cloud execution context or exchanged credential.',
+    expired_token: 'QwenWork returned an expired user credential.',
+    usage: 'Usage: openyida auth qwenwork user-info [--json]',
+  },
+  plugin_lifecycle: { description: 'Manage YiDA platform plugin versions, installation state, and runtime registrations', failed: 'Plugin operation stopped: {0}', usage: 'Usage: openyida plugin <dev-list|get|version-list|version-get|extensions|installed-list|installed-get|runtime-list|probe|create|create-version|save-dev|configure|enable|disable|upgrade|uninstall> [pluginId] [version] [options]' },
+  solution_template: {
+    description: 'قوالب للوكلاء المحليين المستقلين: بحث ورابط بناء بالذكاء الاصطناعي السحابي وتفعيل مباشر',
+    local_agent_only: 'أوامر القوالب مخصصة لوكيل محلي مستقل معروف. في السحابة، تابع مسار بناء القوالب الأصلي بالذكاء الاصطناعي.',
+    usage: "Usage: openyida solution-template search [--query <text>] [--scene <scene>] [--industry <industry>] [--page <n>] [--size <n>] [--json]\n       openyida solution-template detail <TPL_...> [--json]\n       openyida solution-template prepare <TPL_...> --name <appName> [--with-data y|n] [--request-id <id>] [--json]\n       openyida solution-template ai-build <TPL_...> [--json]\n       openyida solution-template enable <TPL_...> --name <appName> [--with-data y|n] [--request-id <id>] [--retry] [--wait <0-60>] [--json]\n       openyida solution-template status <requestId> [--wait <0-60>] [--json]",
+    failed: 'Solution Center template operation stopped: {0}',
+    ai_build_handoff: 'The template supports native AI build. Add customization requirements and submit them in the native builder. This receipt does not mean an app exists.',
+    no_progress_api: 'The platform currently exposes no pollable percentage progress. The request receipt and app-list readback are preserved, but resubmission is still unsafe.',
+    platform_decides: "Permissions and entitlements are decided by the platform when enabling. Template source availability does not confirm authorization.",
+    rejected: "The platform rejected this attempt. The platform reason is preserved. A new submission requires an explicit retry; OpenYida does not change permissions or entitlements.",
+    pending: "The application is not visible yet. The request is preserved; check its status to continue without submitting again.",
+    accepted: "The platform accepted the request. Checking for the application entry.",
+    waiting: "Waiting for the application to appear. Only checking status; no new copy request is sent.",
+    no_longer_visible: "This application was verified previously but is not visible in the current query. Creation history is preserved; current access is not confirmed.",
+    readback_failed: "The application query failed. The request and platform reason are preserved; check status again without resubmitting.",
+  },
+  print_template: {
+    "description": "Manage native YiDA print templates, generate document layouts, back up, restore and request PDFs",
+    "error": "Print template operation failed: {0}",
+    "usage": "Usage: openyida print-template <list|inspect|fields|build|create|copy|save|restore|settings|status|order|render|files> <appType> <formUuid> [templateId]. See the print-template skill for action-specific flags and examples."
+},
   custom_button: {
     "usage": "Usage: openyida custom-button <list|inspect|options|create|update|delete> <appType> <formUuid> [buttonUuid] [--config <file>] [--expected-hash <hash>] [--backup <file>] [--yes] [--json]",
     "invalid_config": "إعداد أو وسيطة غير صالحة: {0}",
@@ -15,12 +90,12 @@ module.exports = {
     "limit": "يدعم النموذج 10 أزرار مخصصة كحد أقصى.",
     "readback_mismatch": "الإعداد المحفوظ لا يطابق القراءة. احتفظ بالنسخة الاحتياطية وافحص الحالة البعيدة."
   },
-  dws_external: {"note": "dws is an independent external tool. OpenYida only shows installation instructions; it does not download or install it.", "install_guide": "Show official DingTalk CLI installation instructions"},
-  cool_card: {"description": "Create and read native YiDA cool cards (interactive and pinned)", "usage": "Usage: openyida cool-card <list|templates|create|get> <appType> [cardPageCode] [--type im|onebox] [--name <title>] [--page <n>] [--size <n>] [--search <text>] [--out <file>] [--json]", "failed": "Native cool card operation stopped: {0}"},
+  form_message: {"usage":"Usage: openyida form-message <list|inspect|options|create|update|delete> <appType> <formUuid> [messageId] [--config <file>] [--expected-hash <hash>] [--backup <file>] [--yes] [--json]","invalid_config":"Invalid form message configuration or argument: {0}","invalid_response":"Incomplete platform form-message response: {0}","api_error":"Form message API failed: {0}. Check login, permissions and edition availability.","not_found":"The message notification does not exist in the target form: {0}","conflict":"The notification changed. Inspect again before saving.","unsupported_trigger":"Writes are not verified for this trigger: {0}.","unsupported_form":"Writes are not verified for this form type: {0}.","readback_mismatch":"Saved notification does not match readback. Keep the backup and inspect remote state."},
+  cool_card: {"unsupported_environment": "إصدار مجموعة علي بابا لا يدعم إنشاء البطاقات التفاعلية.", "description": "Create and read native YiDA cool cards (interactive and pinned)", "usage": "Usage: openyida cool-card <list|templates|create|get> <appType> [cardPageCode] [--type im|onebox] [--name <title>] [--page <n>] [--size <n>] [--search <text>] [--out <file>] [--json]", "failed": "Native cool card operation stopped: {0}"},
   data_card: {"description":"Create, read, save drafts and publish native YiDA data cards","usage":"Usage: openyida data-card <list|create|get|save|publish|probe|release-get|release-save|release-check|release-test|refs> <appType> [cardCode] [--name <title>] [--description <text>] [--schema <file>|--config <file>] [--expected-hash <hash>] [--backup <file>] [--out <file>] [--published|--version <version>] [--page <n>] [--size <n>] [--search <text>] [--allow-send] [--json]","failed":"Native data card operation stopped: {0}","conflict":"The draft changed. Read it again before saving or publishing.","mismatch":"Readback does not match the expected schema or published state. Keep the backup and inspect the card before retrying."},
   app_settings: {"description":"Read theme, frontend/backend, native data card and cool card management links","usage":"Usage: openyida app-settings <appType> [--section theme|basic|data-card|cool-card] [--json]","failed":"Application settings could not be read: {0}"},
   form_view: {
-    usage: "الاستخدام: openyida form-view <list|inspect|save|create|order> <appType> <formUuid> [viewUuid] [--config <file>] [--name <title>] [--with-config] [--expected-hash <hash>] [--backup <file>] [--replace] [--json]",
+    usage: "الاستخدام: openyida form-view <list|inspect|save|create|order|rename|add-button> <appType> <formUuid> [viewUuid] [--config <file>] [--name <title>] [--button <buttonUuid>] [--with-config] [--expected-hash <hash>] [--backup <file>] [--replace] [--json]",
     invalid_config: "إعداد العرض الأصلي أو الوسيط غير صالح: %s",
     target_mismatch: "العرض لا ينتمي إلى النموذج المستهدف: %s",
     api_error: "فشل API العرض الأصلي: %s. تحقق من الأذونات والخطة؛ لا تكرر الكتابة دون تحقق.",
@@ -35,7 +110,10 @@ module.exports = {
   integration_update_v2: {"usage": "integration update <appType> <formUuid> <processCode> --patch patch.json [--dry-run] [--expect fingerprint] [--publish]"},
 
   conditional_actors: { unavailable: 'Conditional actors are unavailable or could not be verified.', invalid: 'Invalid conditional actors: {0}' },
-  integration_triggers: { invalid: 'Invalid automation trigger: {0}' },
+  integration_triggers: {
+    invalid: 'Invalid automation trigger: {0}',
+    end_required: 'اختر شرط انتهاء المؤقت: schedule.maxCount من 1 إلى 100 لعدد مرات التنفيذ أو schedule.expireDate لوقت الانتهاء بالمللي ثانية. للتشغيل طويل المدى اختر تاريخ انتهاء بعيدًا واعرض التاريخ الفعلي في ملخص الإعداد.',
+  },
   permission_conditions: { invalid: 'Invalid permission conditions: {0}' },
   theme_source: { conflict: 'The theme source differs from the existing CSS or cannot be verified. Generate to a new output path, review and migrate project customizations before replacing the original file.' },
   app_entry: {
@@ -48,9 +126,12 @@ module.exports = {
     readback_failed: 'Saved entries do not match the readback. Read and review the current entries; do not overwrite automatically.',
     frontend_display_required: 'يجب أن تكون الصفحة الأمامية {0} من نوع display. استخدم رابطًا كاملاً تم التحقق منه للنماذج.',
     page_not_in_app: 'Page {0} does not belong to this application and cannot be registered as an entry; confirm ownership with list-forms.',
-    page_offline: 'The frontend custom page {0} is not yet published to a standalone address; publish it before registering.',
+    page_offline: 'Menu data cannot confirm page {0} is live. If its published URL opens, pass the full URL with --frontend.',
   },
   design_plan: {
+    confirmation_header: 'خطة البناء',
+    confirmation_build_description: 'إنشاء التطبيق والنماذج ومسارات العمل والصفحات وفق هذه الخطة.',
+    confirmation_edit_description: 'تحسين هذه الخطة قبل تأكيد البناء.',
     confirmation_required: 'يتطلب التأكيد لقطة من الخطة الحالية ورقم مراجعتها. أنشئ الخطة أولاً.',
     rebase_required: 'قبل الإنشاء الأول، صحح business.json/visual.json. إذا تغيرت الخطة الرئيسية، احتفظ بالملفات وأضف --rebase-parts إلى الأمر الأصلي.',
     baseline_missing: 'استعد ملف .build-plan-base.json المطابق من مساحة العمل الأصلية. عند غياب أساس موثوق، احتفظ بالمسودات وأبلغ عن العائق.',
@@ -86,12 +167,14 @@ module.exports = {
   },
   help: {
     cmd_custom_button: "أزرار مخصصة: تعديل النماذج والأتمتة وروابط الصفحات",
+    cmd_form_message: "Native form notifications: triggers, recipients and templates",
     cmd_check_design: 'التحقق من مستندات التصميم ومتغيرات السمة وتسليم PRD',
-    subtitle: 'أداة تطوير الذكاء الاصطناعي منخفضة الكود لـ Yida',
+    subtitle: 'أداة تطوير التطبيقات لـ AI Yida',
     usage: 'الاستخدام:',
     alias: 'الاسم المستعار:',
     group_auth: 'البيئة & المصادقة',
     cmd_login: 'Login with OAuth token mode',
+    cmd_login_qwenwork: 'Log in to YiDA with a one-time QwenWork exchange ticket',
     cmd_logout: 'تسجيل الخروج / تبديل الحساب',
     cmd_auth: 'إدارة حالة تسجيل الدخول',
     cmd_org: 'إدارة المنظمات (عرض / تبديل)',
@@ -127,7 +210,21 @@ module.exports = {
     cmd_get_schema: 'الحصول على Schema النموذج',
     cmd_check_prd_completeness: 'Check PRD page/resource count risk',
     cmd_er: 'Export app entity relationship diagram',
-    cmd_create_page: 'إنشاء صفحة عرض مخصصة',
+    cmd_create_page: 'إنشاء صفحة مخصصة',
+    cmd_datav_templates: 'عرض قوالب شاشات DataV الأصلية',
+    cmd_datav_create: 'إنشاء شاشة DataV أصلية في YiDA',
+    cmd_datav_inspect: 'فحص حالة DataV وروابطها',
+    cmd_datav_components: 'عرض مكونات DataV وتعريفات المعلمات',
+    cmd_datav_config: 'قراءة إعدادات لوحة DataV والطبقات',
+    cmd_datav_data: 'قراءة استعلام YiDA وبصمة إعدادات DataV',
+    cmd_datav_configure_data: 'تحديث استعلام YiDA لطبقة DataV موجودة',
+    cmd_datav_copy: 'نسخ شاشة DataV أصلية',
+    cmd_datav_rename: 'إعادة تسمية شاشة DataV أصلية',
+    cmd_datav_publish: 'نشر شاشة DataV أصلية وتمكينها',
+    cmd_portal_create: 'إنشاء بوابة YiDA أصلية',
+    cmd_portal_catalog: 'عرض مكونات البوابة الأصلية وخيارات مظهرها',
+    cmd_portal_inspect: 'عرض بلاطات البوابة الأصلية وإصدارها',
+    cmd_portal_configure: 'تهيئة بلاطات البوابة الأصلية وتخطيطها',
     cmd_generate_page: 'Generate page from curated template',
     cmd_build_page: 'Build Yida-compatible page source',
     cmd_check_page: 'Check custom page standards',
@@ -185,13 +282,10 @@ module.exports = {
     cmd_integration_check: 'Check abnormal integration automation run logs',
     cmd_integration_detail_log: 'View integration automation run log details',
     cmd_integration_diagnose: 'Diagnose integration automation tickets and common pitfalls',
-    cmd_dws: 'DingTalk CLI (جهات الاتصال/التقويم/المهام/الموافقة إلخ)',
     cmd_dingtalk_link: 'إنشاء روابط DingTalk AppLink / dingtalk:// القديمة',
     group_utility: 'الأدوات',
     cmd_commands: 'Output machine-readable command manifest',
     cmd_agent_capabilities: 'Output one-shot agent capability snapshot',
-    cmd_a2a: 'Start local read-only A2A adapter or print Agent Card',
-    cmd_bridge: 'Start OpenYida local web bridge service',
     cmd_copy: 'نسخ دليل عمل project',
     cmd_sample: 'إخراج أمثلة/قوالب الكود',
     cmd_doctor: 'تشخيص البيئة والإصلاح التلقائي',
@@ -200,9 +294,8 @@ module.exports = {
     cmd_formula_evaluate: 'Static-check Yida formula syntax and field refs',
     cmd_update: 'التحقق والتحديث إلى أحدث إصدار',
     cmd_export_conversation: 'تصدير سجلات محادثة الذكاء الاصطناعي',
-    cmd_feedback: 'إعداد تقارير محلية ونماذج الملاحظات والتذكيرات',
+    cmd_feedback: 'إرسال الملاحظات وإعداد التقارير المحلية وإدارة التذكيرات',
     cmd_batch: 'Run OpenYida commands in batch',
-    cmd_flash_to_prd: 'Convert flash notes or meeting notes to a PRD prompt',
     cmd_ai: 'Call Yida AI text and image recognition APIs',
     cmd_asset: 'Detect asset capability / verify image URLs / resolve materials',
     cmd_cdn: 'إدارة صور CDN (إعداد/رفع/تحديث)',
@@ -302,7 +395,6 @@ module.exports = {
       '  integration check <appType...> [--json] [--output xlsx]     Check abnormal integration automation run logs\n' +
       '  create-report <appType> "<name>" <chartsJSON|file>           Create Yida report\n' +
       '  append-chart <appType> <reportId> <chartsJSON|file>          Append chart to existing report\n' +
-      '  dws <command> [args]                                         DingTalk CLI (contacts/calendar/todo/approval etc.)\n' +
       '  export-conversation [options]                                Export AI conversation records\n' +
       '    --output, -o <path>                                        Specify output file path\n' +
       '    --input, -i <file>                                         Specify input conversation file\n' +
@@ -331,9 +423,6 @@ module.exports = {
       '  openyida get-page-config APP_XXX FORM-XXX\n' +
       '  openyida update-form-config APP_XXX FORM-XXX false "Page Title"\n' +
       '  openyida data query form APP_XXX FORM-XXX --page 1 --size 20\n' +
-      '  openyida dws contact user search --keyword "wukong"\n' +
-      '  openyida dws calendar event list\n' +
-      '  openyida dws todo task create --title "Task"\n' +
       '  openyida create-report APP_XXX "Sales Report" .cache/openyida/reports/charts.json\n' +
       '  openyida append-chart APP_XXX REPORT-XXX .cache/openyida/reports/charts.json\n' +
       '  openyida configure-process APP_XXX FORM-YYY .cache/openyida/process/process-def.json\n' +
@@ -355,6 +444,7 @@ module.exports = {
       '  openyida export-conversation -o output.md       Specify output path\n' +
       '  openyida export-conversation --list             List available conversations\n',
     unknown_command: 'Unknown command: {0}',
+    flash_note_skill: 'تمت إزالة الأمر flash-to-prd. أعط محتوى الاجتماع إلى Agent الحالي لإنشاء PRD مباشرة باستخدام مهارة yida-flash-note-to-prd.',
     command_suggestion: 'Suggested command: {0}',
     forbidden_alias_list_apps: '`{0}` is not an OpenYida command; use `{1}` for application discovery.',
     forbidden_alias_get_app: '`{0}` is ambiguous; use `{1}` for app name search, `{2}` for form/schema lookup, or `{3}` for bound context preflight.',
@@ -420,7 +510,7 @@ module.exports = {
     save_permission_usage: 'Usage: openyida save-permission <appType> <formUuid> [--package-uuid <packageUuid>] [--data-permission <json>] [--action-permission <json>] [--package-type <FORM_PACKAGE_VIEW|FORM_PACKAGE_START>]',
     save_permission_example: `Example: openyida save-permission APP_XXX FORM-XXX --data-permission '{"role":"DEFAULT","dataRange":"SELF"}'`,
     exec_failed: '\n❌ Execution failed: {0}',
-    login_usage: 'Usage: openyida login [entryUrl|--public|--alibaba|--intl] [--no-browser] [--check-only] [--json] [--client-id <clientId>]',
+    login_usage: 'Usage: openyida login [--qwenwork] [entryUrl|--public|--alibaba|--intl] [--no-browser] [--check-only] [--json] [--client-id <clientId>] [--dingtalk <domestic|intl>]',
     login_example: 'Examples:\n  openyida login                         # Automatically open the browser via OAuth loopback login\n  openyida login --no-browser            # Let the caller handle the authorization URL\n  openyida login --check-only --json     # Check token auth status only\n  openyida login --intl                  # Login against the international environment\n  OPENYIDA_NO_BROWSER=1 openyida login   # Let the caller handle the authorization URL via env variable\n  openyida auth login                    # Login alias',
     login_unsupported_option: 'Removed legacy login option is no longer supported: {0}. Use token/OAuth login; host-injected mode only checks the injected token.',
     first_run_title: '  🤖 OpenYida - AI Conversation Mode Activated!               ',
@@ -441,9 +531,9 @@ module.exports = {
     first_run_footer1: '  Supported AI tools: Codex / Claude Code / Cursor / OpenCode',
     first_run_footer2: '  📚 Docs: https://github.com/openyida/openyida',
     first_run_footer3: '  (This guide only shows on first run. Use openyida --help to see all commands)',
-    auth_usage: 'Usage: openyida auth <status|login|refresh|logout|profiles|profile switch>',
+    auth_usage: 'Usage: openyida auth <status|login|refresh|logout|profiles|profile switch|qwenwork user-info> [--json]',
     auth_example: 'Examples:\n  openyida auth status                         # View login status\n  openyida auth profiles                       # List existing login profiles\n  openyida auth profile switch <auth_profile>  # Switch current project to an existing profile\n  openyida auth login                          # Add a profile when the target does not exist\n  openyida auth refresh                        # Refresh login session\n  openyida auth logout                         # Unbind current project auth\n  openyida auth logout --profile <auth_profile> # Delete a shared profile explicitly',
-    org_usage: 'Usage: openyida org <list|switch> [--json] [--corp-id <corpId>]',
+    org_usage: 'Usage: openyida org <list|switch> [--json] [--corp-id <corpId>] [--no-browser]',
     org_example: 'Examples:\n' +
       '  openyida org list --json                    # List accessible organizations\n' +
       '  openyida org switch --corp-id dingXXX       # Switch by OAuth re-login'
@@ -753,9 +843,10 @@ module.exports = {
     unknown: 'unknown'
   },
   create_app: {
+    modern_theme_unverified: "تم إنشاء التطبيق، لكن تعذر التحقق من إعدادات السمة الحديثة. افحص معرّف التطبيق الذي تم إرجاعه، ولا تعِد إنشاء التطبيق أو ترجع إلى السمة القديمة.",
     update_only_option: 'الخيار {0} مخصص لتحديث التطبيق. أنشئ التطبيق أولاً ثم استخدم openyida update-app <appType>.',
     title: '  create-app - أداة إنشاء تطبيق Yida',
-    usage: 'الاستخدام: openyida create-app "<اسم التطبيق>" أو openyida create-app --name "<اسم التطبيق>" [--desc "..."]',
+    usage: 'الاستخدام: openyida create-app "<اسم التطبيق>" [--json] أو openyida create-app --name "<اسم التطبيق>" [--desc "..."] [--json]',
     example: 'مثال: openyida create-app --name "تطبيقي" --desc "وصف التطبيق"',
     available_icons: '\nAvailable icons:',
     icons_list: '  xian-xinwen, xian-zhengfu, xian-yingyong, xian-xueshimao, xian-qiye,\n' +
@@ -799,7 +890,8 @@ module.exports = {
     dashboard_config_failed: '  ⚠️  Hidden navigation config failed: {0}',
     navigation_unverified: 'تم إنشاء الصفحة، لكن قراءة الإعدادات لم تؤكد إخفاء التنقل. أصلح إعدادات pageId المُعاد وتحقق منها؛ لا تنشئ صفحة أخرى.',
     err_mode_invalid: 'Unsupported page mode: {0}',
-    mode_hint: 'Available modes: default, dashboard. Navigation is visible by default; pass --hide-nav or --render-nav false to hide it.',
+    portal_unverified: 'تم إنشاء الصفحة، لكن تعذّر التحقق من أنها بوابة أصلية. اقرأ إعدادات الصفحة قبل إعادة المحاولة.',
+    mode_hint: 'الأوضاع المتاحة: default وdashboard. لإخفاء التنقل في صفحة مخصصة، استخدم --hide-nav أو --render-nav false.',
     page_id_label: '  pageId: {0}',
     url_label: '  URL: {0}',
     failed: '  ❌ فشل الإنشاء: {0}',
@@ -807,6 +899,7 @@ module.exports = {
     error: '\n❌ خطأ في الإنشاء: {0}'
   },
   get_schema: {
+    canvas_source_unavailable: 'يتطلب التصدير صفحة تحتوي على مكوّن YidaCodeCanvas واحد وشفرة مصدر قابلة للتحرير. تحقّق من نوع الصفحة والشفرة في المصمم.',
     title: '  get-schema - أداة استرداد مخطط النموذج في Yida',
     usage: 'الاستخدام: openyida get-schema <appType> <formUuid>',
     example: 'Example: openyida get-schema "APP_XXX" "FORM-XXX"; openyida get-schema "APP_XXX" --all --output-dir .cache/schemas',
@@ -1061,9 +1154,9 @@ module.exports = {
   },
   import_example2: '      openyida import ./yida-export.json "Quality Traceability System (Production)"',
   exec_failed: '\n❌ Execution failed: {0}',
-  auth_usage: 'Usage: openyida auth <status|login|refresh|logout|profiles|profile switch>',
+  auth_usage: 'Usage: openyida auth <status|login|refresh|logout|profiles|profile switch|qwenwork user-info> [--json]',
   auth_example: 'Examples:\n  openyida auth status                         # View login status\n  openyida auth profiles                       # List existing login profiles\n  openyida auth profile switch <auth_profile>  # Switch current project to an existing profile\n  openyida auth login                          # Add a profile when the target does not exist\n  openyida auth refresh                        # Refresh login session\n  openyida auth logout                         # Unbind current project auth\n  openyida auth logout --profile <auth_profile> # Delete a shared profile explicitly',
-  org_usage: 'Usage: openyida org <list|switch> [--json] [--corp-id <corpId>]',
+  org_usage: 'Usage: openyida org <list|switch> [--json] [--corp-id <corpId>] [--no-browser]',
   org_example: 'Examples:\n' +
     '  openyida org list --json                    # List accessible organizations\n' +
     '  openyida org switch --corp-id dingXXX       # Switch by OAuth re-login to the specified organization',
@@ -1122,6 +1215,9 @@ module.exports = {
     err_open_url_empty: 'لا يمكن أن يكون مسار openUrl فارغاً: {0}'
   },
   update_app: {
+    settings_incomplete: 'إعدادات التطبيق الحالية غير مكتملة. تم إيقاف الحفظ لتجنب استبدالها بالقيم الافتراضية. تحقق من صفحة إعدادات التطبيق.',
+    invalid_current_name: 'اسم التطبيق الحالي مفقود أو غير صالح. لم يتم حفظ الإعدادات. أصلحه باستخدام --name أولاً.',
+    metadata_not_persisted: 'تم قبول الطلب، لكن تعذر التحقق من الاسم أو الوصف أو الإعدادات المحفوظة. تحقق من metadataVerification قبل إعادة المحاولة.',
     name_not_persisted: 'لم يتطابق اسم التطبيق المحفوظ مع الاسم المطلوب. تحقق من الاسم الحالي قبل إعادة المحاولة؛ لا تنشئ تطبيقًا آخر.',
     legacy_style_confirm_required: 'Application CSS is discouraged for legacy or unverified themes. Review CSS scope and ask the human to confirm injection into this exact application (navigation, forms and visit pages may be affected). Only then pass --confirm-legacy-app-style. Otherwise use page-scoped styles.',
     disable_theme_conflict: '--disable-custom-theme only disables CSS and cannot be combined with other application updates.',
@@ -1129,6 +1225,7 @@ module.exports = {
     custom_theme_disabled: 'Custom theme CSS is disabled and resource settings are retained; runtime page verification remains pending.',
     theme_preset_conflict: 'لا يمكن الجمع بين colour مسبق الإعداد وCSS أو themeColor. استخدم --colour custom أو احذف --colour.',
     custom_theme_color_required: 'يتطلب colour=custom ملف سمة أو themeColor صالحًا. مرر --theme-file أو --theme-color.',
+    theme_configuration_incomplete: 'إعداد السمة غير مكتمل. تحقق من الوضع والإعدادات الناقصة في themeCompletion.',
     theme_not_persisted: 'تعذرت قراءة إعدادات سمة التطبيق بعد الحفظ أو لم تتطابق. لم يتم تأكيد ربط مورد CSS. افحص themeVerification وأعد المحاولة باستخدام update-app <appType> --theme-file <css>؛ لا تنشئ التطبيق مجددًا.',
     navigation_not_persisted: "تعذرت قراءة إعدادات التنقل أو لم تطابق القيم المطلوبة. راجع القيم المتوقعة والفعلية وأخطاء القراءة في navigationVerification، ثم تحقق من إعدادات التطبيق الحالية.",
     usage: 'Usage: openyida update-app <appType> [--name "New Name"] [--desc "Description"] [--layout slide|ver] [--theme deepBlue]',
@@ -1215,6 +1312,8 @@ module.exports = {
   },
 
   update_form_config: {
+    unchanged: 'لم يتغير العنوان أو التنقل؛ لم يُرسل طلب حفظ.',
+    preservation_unsupported: 'لا يمكن الحفاظ على قيمة حقل الإعداد {0} كما هي. رُفض الحفظ؛ غيّر التنقل في المنصة.',
     usage: 'الاستخدام: openyida update-form-config <appType> <formUuid> <isRenderNav> <title>',
     example: 'Example: openyida update-form-config "APP_XXX" "FORM_XXX" "keep" "My Page"',
     params_label: 'Parameters:',
@@ -1229,7 +1328,7 @@ module.exports = {
     read_ok: '  ✅ Current config loaded; settings other than title/nav will be preserved',
     read_failed_fallback: '  ⚠️  Failed to read current config; falling back to defaults (may reset some untouched settings)',
     step_update: '\n💾 Step 2: تحديث إعدادات النموذج',
-    sending_request: '  جارٍ إرسال طلب updateFormSchemaInfo...',
+    sending_request: '  جارٍ إرسال طلب {0}...',
     update_ok: '  ✅ تم تحديث الإعدادات بنجاح!',
     nav_shown: 'تم إظهار شريط التنقل العلوي',
     nav_hidden: 'تم إخفاء شريط التنقل العلوي',
@@ -1419,12 +1518,17 @@ module.exports = {
     lint_emoji_forbidden: 'Found emoji "{0}". OpenYida generated artifacts must not use emoji in UI copy, source comments, file paths, or code constants; use plain text, SVG, or icon components instead.',
     lint_searchformdata_http_post: 'استدعاء searchFormDatas.json مباشرة يجب أن يستخدم GET + معاملات query (ضع formUuid/appType في query الخاص بعنوان URL). استخدام POST مع formUuid في الـ body يسبب «参数校验失败formUuid» وتظهر اللوحات/القوائم أصفارًا',
     lint_searchformdata_http_pagenumber: 'يستخدم searchFormDatas.json ترقيم الصفحات عبر currentPage (وليس pageNumber)؛ استخدام pageNumber يعطّل الترقيم',
+    lint_association_data_contract: 'لا تعرض قيم الارتباط الخام ولا تحول أخطاء التحليل إلى مصفوفات فارغة. استخدم readCanvasAssociation وميّز حالات ready وempty وerror.',
     lint_searchformdata_bridge_unwrap: 'يعيد Yida searchFormDatas الصفوف في payload.data والإجمالي في payload.totalCount. لا تقرأ payload.data.data فقط؛ طبّع المصفوفة واستخدم currentPage لترقيم الصفحات. راجع yida-canvas-data-binding.',
     lint_searchformdata_http_unwrap: 'استجابة المتصفح من searchFormDatas.json تضع القائمة داخل content.data ({ content: { data: [...] } })؛ قراءة json.data فقط تُرجع 0 صفوف — فك التغليف عبر (json.content && json.content.data)',
     lint_searchformdata_dynamic_order_metadata: 'لا يمكن لـ searchFormDatas.dynamicOrder استخدام حقل بيانات تعريف السجل {0}؛ استخدم معرّف حقل أعمال حقيقيًا يعيده get-schema. إذا لم يوجد حقل تاريخ أعمال قابل للفرز، فاحذف dynamicOrder ورتّب الصفحة المسترجعة فقط حسب row.createTime للعرض',
     lint_setstate_non_timestamp: 'this.setState يكتب حقلا غير timestamp. يجب أن تبقى حالة الأعمال في الصفحة المخصصة داخل _customState ويتم تحديثها عبر forceUpdate()/setCustomState(); يجب أن يحمل this.setState حقل العقد timestamp فقط',
     lint_self_binding_missing: 'renderJsx يستخدم this دون تعريف var self = this;. أضف var self = this; في بداية renderJsx واستخدم self داخل closures/callbacks لتجنب فقدان this',
     lint_echarts_dom_ready: 'echarts.init غير ملفوف داخل setTimeout؛ قد لا يكون الحاوي مركبا بعد، لذلك قد لا يتم عرض المخطط. استخدم setTimeout(function(){ /* echarts.init */ }, 300)',
+    lint_resize_observer_cleanup: 'لا يحتوي ResizeObserver على تنظيف disconnect()/unobserve(). حرره عند إزالة المكون.',
+    lint_responsive_viewport_only: 'يتغير التخطيط حسب عرض النافذة فقط، لذلك قد لا يتكيف الشريط الجانبي أو الدرج أو iframe الضيق. استخدم @container أو ResizeObserver مع تنظيف. أضف openyida-responsive-viewport-ok إذا كان ذلك مقصودا.',
+    lint_responsive_fixed_width: 'قد يؤدي العرض الثابت %spx إلى تجاوز الحاوي الضيق. استخدم max-width أو minmax(0, 1fr) أو تمريرا محليا. للوحة الثابتة أضف openyida-responsive-fixed-width-ok.',
+    lint_responsive_page_scale: 'تم اكتشاف scale/zoom للصفحة كاملة. أعد توزيع المحتوى مع الحفاظ على النص والأهداف المقروءة. للتصور المحلي أضف openyida-responsive-scale-ok.',
     lint_yida_api_catch: 'لم يتم اكتشاف .catch() لاستدعاء API this.utils.yida؛ أضف معالجة أخطاء واعرض toast للمستخدم',
     lint_echarts_legacy_map_china: 'لم يعد ECharts 5 يدعم echarts/map/js/china.js. حمّل DataV GeoJSON واستدع echarts.registerMap("china", geoJson) بدلا من ذلك',
     lint_echarts_rich_label_formatter: 'قوالب rich text التي يعيدها ECharts label.formatter غير مستقرة في صفحات Yida المخصصة؛ يفضل استخدام formatter strings بسيطة أو نصوص تسميات محسوبة مسبقا',
@@ -1481,6 +1585,8 @@ module.exports = {
     csrf_retry: '  🔄 Resending saveFormSchema request (csrf_token refreshed)...',
     relogin_retry: '  🔄 Resending saveFormSchema request after re-login...',
     publish_failed: '\n❌ فشل النشر: {0}',
+    save_security_blocked: 'حظر فحص الأمان طلب النشر. اقرأ الصفحة المحفوظة ثم استخدم TraceId للتحقق من القاعدة.',
+    save_non_json: 'أعادت واجهة النشر استجابة ليست JSON؛ لم تتأكد نتيجة الحفظ. اقرأ الصفحة قبل النشر مجددًا.',
     schema_published: '  ✅ تم نشر المخطط بنجاح!',
     schema_success: '  ✅ Schema published successfully!',
     form_uuid_label: '  formUuid: {0}',
@@ -1719,51 +1825,6 @@ module.exports = {
     path_refresh_success: '   ✅ نجح تحديث المجلد، معرّف المهمة: {0}',
     refresh_error: '❌ فشل التحديث: {0}',
     file_not_found: '❌ لم يتم العثور على الملف: {0}'
-  },
-  flashNote: {
-    toPrd: {
-      title: '📋 ملاحظة DingTalk السريعة إلى PRD',
-      help_usage: 'الاستخدام: openyida flash-to-prd --file <المسار> [--name <اسم-المشروع>]',
-      help_usage2: '       openyida flash-to-prd --name <اسم-المشروع>  (قراءة من stdin)',
-      help_args_title: 'المعاملات:',
-      help_arg_file: '  --file, -f <المسار>       مسار ملف الملاحظة السريعة (.txt / .md)',
-      help_arg_name: '  --name, -n <الاسم>       اسم المشروع (اختياري، مستخرج تلقائياً)',
-      help_arg_max_tokens: '  --max-tokens <العدد>    الحد الأقصى لرموز إخراج AI (الافتراضي 8000)',
-      help_examples_title: 'أمثلة:',
-      help_example1: '  openyida flash-to-prd --file ./meeting-notes.txt --name "فحص المعدات"',
-      help_example2: '  cat meeting.txt | openyida flash-to-prd --name "فحص المعدات"',
-      step_read: '[الخطوة 1] قراءة محتوى الملاحظة السريعة...',
-      file_not_found: 'الملف غير موجود: {0}',
-      no_input: 'لم يتم تقديم محتوى ملاحظة سريعة. استخدم --file لتحديد ملف أو تمرير المحتوى عبر stdin.',
-      stdin_empty: 'الإدخال القياسي فارغ',
-      read_success: '✅ تمت القراءة بنجاح، {0} حرف',
-      step_load_module: '[الخطوة 2] تحميل وحدة بناء الموجه...',
-      module_loaded_builtin: '✅ تم تحميل وحدة الموجه المدمجة',
-      module_loaded_local: '✅ تم تحميل وحدة الموجه المحلية: {0}',
-      module_not_found: '❌ لم يتم العثور على وحدة build-flash-note-prompt.js',
-      module_path_tried: '  تم تجربة المسار {0}: {1}',
-      step_preprocess: '[الخطوة 3] المعالجة المسبقة + التعرف على الاجتماع...',
-      preprocess_result: '  المعالجة المسبقة: {0} حرف -> {1} حرف',
-      meeting_meta: '  بيانات الاجتماع الوصفية: {0} حقول{1}',
-      a1_sections: '  أقسام ملخص A1: {0}{1}',
-      speakers: '  المتحدثون المحددون: {0}{1}',
-      speakers_with_role: ' (مع {0} تعليقات توضيحية للدور)',
-      step_login: '[الخطوة 4] التحقق من حالة تسجيل الدخول...',
-      no_login: '  لم يتم العثور على جلسة تسجيل دخول، جاري تشغيل تسجيل الدخول...',
-      login_ready: '✅ تسجيل الدخول جاهز ({0})',
-      step_ai: '[الخطوة 5] استدعاء AI لإنشاء PRD...',
-      single_segment: '  وضع المقطع الواحد، طول الموجه: {0} حرف',
-      multi_segment: '  وضع المقاطع المتعددة، إجمالي {0} مقطع',
-      extracting_segment: '  استخراج المقطع {0}/{1} ({2} حرف)...',
-      merging_segments: '  دمج نتائج المقاطع...',
-      ai_success: '✅ تم إنشاء PRD بنجاح',
-      ai_error: 'فشل استدعاء AI API: {0}',
-      done: '✅ اكتمل تحويل الملاحظة السريعة إلى PRD',
-      done_project: '  اسم المشروع: {0}',
-      done_file: '  ملف الإخراج: {0}',
-      done_size: '  حجم الملف: {0} حرف',
-      done_meeting: '  التعرف على الاجتماع: {0} حقول بيانات وصفية، {1} أقسام A1، {2} متحدثين'
-    }
   },
   preview_process: {
     usage: 'Usage: openyida process preview <appType> <processInstanceId> [--output <path>]',
@@ -2221,6 +2282,16 @@ module.exports.app_theme = require('../../lib/core/locales/en').app_theme;
 module.exports.help.cmd_app_theme_snapshot = require('../../lib/core/locales/en').help.cmd_app_theme_snapshot;
 module.exports.help.cmd_app_theme_restore = require('../../lib/core/locales/en').help.cmd_app_theme_restore;
 
+Object.assign(module.exports.process_tasks || (module.exports.process_tasks = {}), {
+  arguments_invalid: 'وسائط غير صالحة: يتطلب query كلاً من appType و --process-inst-id؛ ويتطلب transfer أيضاً --form-uuid و --to-user-id و --expect-form-name و --expect-form-type process. يجب أن يكون taskId عدداً صحيحاً موجباً؛ الخيارات غير المعروفة غير مدعومة.',
+  query_failed: 'فشل استعلام مهام العملية؛ لم يتم النقل.',
+  response_invalid: 'تعذر التحقق من بنية الاستجابة أو معرف المهمة أو انتمائها إلى العملية.',
+  not_running: 'المهمة المحددة ليست قيد التشغيل في العملية المستهدفة، أو لا توجد مهمة قيد التشغيل؛ لم يتم النقل.',
+  ambiguous: 'هناك عدة مهام قيد التشغيل. استعلم عن القائمة وحدد --task-id؛ لم يتم النقل.',
+  rejected: 'رفضت المنصة نقل المسؤول. تحقق من الصلاحيات وحالة المهمة.',
+  result_unknown: 'نتيجة النقل غير معروفة. اقرأ المهام عبر nextStep؛ لا تعاود النقل تلقائياً.',
+  unverified: 'تم قبول النقل، لكن تعذّر تأكيد المستلم عند القراءة اللاحقة. استخدم nextStep؛ لا تعاود النقل تلقائياً.',
+});
 module.exports.data_manage_style = {
   'usage': 'openyida data-manage-style guide [--json]\nopenyida data-manage-style list [--json]\nopenyida data-manage-style generate --app APP_ID --form FORM-ID --style <id> --base-css <snapshot/theme.css> --output <new.css> [--focus balanced|actions] [--field-id <actualId>]... [--emphasize-field <actualId>]... [--tag-field <selectFieldId>]... [--follow-shell] [--json]',
   'data_style_invalid': 'معاملات النمط غير صالحة. استخدم معرّفات حقيقية ونمطًا من القائمة.',
@@ -2312,7 +2383,52 @@ Object.assign(module.exports.formula_v2, {"parallel_formula": "استخدم cond
 
 Object.assign(module.exports.formula_v2, {"conversion_empty":"أصبح الناتج فارغًا بعد تحويله إلى الحقل الهدف. للتواريخ استخدم TIMESTAMP(صيغة التاريخ) وتحقق من القيمة الأصلية والنوع.","result_missing":"اكتمل الطلب دون قيمة للحقل الهدف. تحتاج التواريخ عادة إلى TIMESTAMP(صيغة التاريخ).","conversion_partial":"تم تحويل جزء من القيمة فقط أو أنها ليست عددًا محدودًا. أرجع عددًا كاملًا أو طابعًا زمنيًا بالمللي ثانية.","target_branches":"بعض أنواع النتائج {0} لا تتوافق مع {1}. اختبر كل فرع.","date_timestamp":"كائن التاريخ يختلف عن القيمة المخزنة. استخدم عادة TIMESTAMP(صيغة التاريخ) للمللي ثانية.","numeric_result_text":"قد تكون النتيجة نصًا. اختبر كل فرع باستخدام --field للكشف عن التحويل الفارغ أو الجزئي."});
 
+module.exports.feedback_intake = {
+  confirmation_required: 'راجع المحتوى ثم استخدم --confirm. استخدم --preview أولًا عند إرفاق ملفات أو معلومات البيئة.',
+  setup_retired: 'تم إيقاف إعداد النماذج العامة. شغّل openyida feedback url لمعرفة طريقة الإرسال الحالية.',
+  endpoint_invalid: 'تتطلب الملاحظات بيئة YiDA صالحة تستخدم HTTPS.',
+  submitted: 'تم إرسال الملاحظات. الرقم المرجعي {0}.',
+  pending: 'Feedback is pending. Keep request ID {0} and check its receipt before submitting again.',
+  outcome_unknown: 'The submission result is unknown. Keep request ID {0} and the original content, then check its receipt before submitting again.',
+  invalid_request: 'النوع والوصف مطلوبان. استخدم ISO 8601 مع منطقة زمنية لوقت الحدوث وUUID لمرجع التشخيص.',
+  unauthenticated: 'شغّل openyida login بالحساب والمؤسسة الأصليين، ثم استخدم رقم الطلب الأصلي.',
+  feedback_blocked: 'لا يمكن لهذا الحساب إرسال ملاحظات.',
+  feedback_not_enabled: 'الملاحظات غير متاحة لهذه المؤسسة بعد.',
+  idempotency_conflict: 'استُخدم رقم الطلب لمحتوى آخر. تحقق من المحتوى الأصلي أو استخدم رقماً جديداً.',
+  request_too_large: 'Feedback text can be up to 16 KiB and the complete JSON request up to 6 MiB.',
+  rate_limited: 'محاولات الإرسال متكررة جداً. حاول لاحقاً بالرقم {0} والمحتوى نفسه.',
+  feedback_unavailable: 'خدمة الملاحظات غير متاحة مؤقتاً. حاول لاحقاً بالرقم {0} والمحتوى نفسه.',
+  review_required: 'راجع القائمة باستخدام --preview ثم استخدم --confirm --review-digest <الرمز>. أعد المعاينة إذا تغيّر المحتوى.',
+  attachment_limit: 'Select up to three screenshots and one log. Each screenshot can be up to 2 MiB, the log up to 512 KiB, and all evidence up to 4 MiB. Gzip logs must also decompress to at most 512 KiB.',
+  attachment_file: 'اختر ملفًا عاديًا قابلًا للقراءة.',
+  attachment_sensitive: 'عُثر على بيانات اعتماد محتملة. أزلها أو اختر نسخة محجوبة.',
+  attachment_image: 'اختر لقطة شاشة بتنسيق PNG أو JPEG.',
+  attachment_log: 'اختر مقتطف سجل نصيًا غير فارغ بترميز UTF-8 يقتصر على الأسطر المعنية.',
+  invalid_attachment: 'رفض الخادم مرفقًا. تحقق من نوعه ومحتواه.',
+  feedback_attachments_unavailable: 'المرفقات غير متاحة في هذه البيئة. أعد المحاولة لاحقًا باستخدام الطلب والمحتوى نفسيهما.',
+};
+
 module.exports.feedback_report = {
+  body: {
+    summary: 'هدفك',
+    actual: 'ما الذي حدث',
+    expected: 'النتيجة المتوقعة',
+    incident: 'البيئة وقت حدوث المشكلة',
+    command: 'العملية ذات الصلة',
+    steps: 'خطوات إعادة الإنتاج',
+    impact: 'التأثير',
+    evidence: 'الأدلة المرصودة',
+    attempts: 'المحاولات والنتائج',
+    cause: 'السبب ودرجة اليقين',
+    cause_evidence: 'أدلة التقييم',
+    next: 'التحقق التالي',
+    screenshots: 'لقطات الشاشة',
+    review_image: 'راجع الصورة قبل مشاركتها',
+    limitations: 'نطاق الاختبارات غير المنفذة',
+    generator: 'بيئة إنشاء التقرير (وليست بيئة حدوث المشكلة)',
+    unknown: 'غير معروف / غير مؤكد',
+    draft: 'مسودة محلية لم تُرسل بعد. راجع النصوص والصور للتأكد من خلوها من بيانات العملاء وبيانات الاعتماد والمعلومات الخاصة قبل النشر.',
+  },
   comparison: 'Test pass/fail requires a command, actual result and evidence.',
   screenshots: 'Choose at most five PNG/JPEG/WebP screenshots of at most 10 MiB each.',
   text: 'Feedback text fields must be strings of at most 12000 characters.',
@@ -2409,4 +2525,55 @@ module.exports.design_template = {
   'output_exists': 'مجلد الإخراج موجود بالفعل. اختر مجلدًا جديدًا.',
   'file_error': 'فشل تنزيل القالب أو التحقق من سلامته',
   'usage': 'design-template match "<query>" [--json] | design-template get <id> --output-dir <new-directory> [--json]'
+};
+
+module.exports.feedback_github = {
+  setup_inspect_installation: 'لم يتم التحقق من التثبيت. افحص gh --version وحالة مدير الحزم أو أعد فتح الطرفية قبل تقرير إعادة المحاولة؛ احتفظ بالمسودة.',
+  setup_check_execution: 'تعذر تشغيل gh. افحص أذونات التنفيذ والبيئة المحلية؛ لا تعد التثبيت أو تبدل الحساب تلقائياً.',
+  setup_confirm_install: 'يمكن تثبيت GitHub CLI. اشرح الخطة واحصل على الموافقة قبل openyida feedback github setup --install --confirm --json؛ يظل خيار الويب متاحاً.',
+  setup_manual_install: 'التثبيت التلقائي غير متاح. استخدم التعليمات الرسمية أو موصلاً موجوداً أو الويب؛ احتفظ بالمسودة.',
+  setup_ready: 'تم التحقق من GitHub CLI والحساب الحالي. تابع المسودة؛ أكد المحتوى العام والأذونات المطلوبة قبل الإرسال.',
+  setup_browser_login: 'GitHub CLI متاح ويحتاج إلى تسجيل الدخول. بعد الموافقة، وجّه التفويض في المتصفح ثم تحقق باستخدام setup --json.',
+  setup_check_account: 'GitHub CLI متاح لكن الحساب لم يتم التحقق منه. افحص الشبكة والتفويض وحدود الطلبات؛ لا تفترض غياب الحساب ولا تعد التثبيت.',
+  setup_consent: 'استخدم --install --confirm فقط بعد الموافقة على تثبيت GitHub CLI وتبعياته المطلوبة في الموقع الافتراضي لمدير الحزم. يقبل Windows اتفاقيات مصدر WinGet والبرنامج وقد يحتاج إلى موافقة المستخدم على أذونات النظام. لا تثبيت تلقائي لمدير الحزم أو رفع للصلاحيات أو تسجيل دخول.',
+  setup_privacy: 'الموافقة على التثبيت ليست موافقة على النشر. يفوض المستخدم عبر المتصفح؛ لا تطلب كلمات مرور أو رموزاً أو Token. إذا تعذر التخزين الآمن لبيانات الاعتماد في gh، استخدم الويب أو موصلاً آمناً. لا تضع تشخيص الحساب والأداة في تقرير الملاحظات.',
+  usage: 'Usage: openyida feedback github setup [--install --confirm] [--json]; openyida feedback github <status|star|fork> [--confirm] [--json]',
+  confirmation: 'Star or Fork requires the user to explicitly choose that action before --confirm. Neither is required to submit an Issue.',
+  failed: 'The GitHub action could not be verified. Inspect its status before retrying; this does not block Issue submission.',
+};
+
+module.exports.process_dynamic_actors = { invalid: "إعداد المشاركين غير صالح. تحقق من details.reason ونطاق الاختيار وحقول الأعضاء الفعلية." };
+
+module.exports.permission_guidance = {
+  platform_access_link: 'طلب صلاحية استخدام YiDA',
+  create_app_link: 'طلب صلاحية إنشاء تطبيقات YiDA',
+  platform_access: 'الحساب الحالي غير مخول باستخدام YiDA في هذه المؤسسة.',
+  create_app: 'لا يملك الحساب الحالي صلاحية إنشاء تطبيقات في هذه المؤسسة.',
+  unknown: 'تم رفض الإذن ونوعه غير مؤكد. تواصل مع المسؤول وأوقف هذه العملية مؤقتًا.',
+  next_step: 'افتح صفحة طلب الإذن: [{0}]({1}). بعد إكمال الطلب، تحقق من المؤسسة والصلاحيات الحالية قبل المتابعة.',
+};
+
+Object.assign(module.exports.query_data || (module.exports.query_data = {}), {
+  edit_context_unverified: 'تعذر التحقق من الحقول القابلة للتحرير لهذا الحساب والسجل. لم يتم إرسال تحديث. تحقق من الأذونات في المحرر الأصلي.',
+  fields_not_editable: 'يتضمن التحديث حقولًا غير قابلة للتحرير أو يتعذر التحقق منها: {0}. لم يتم إرسال تحديث. استخدم المحرر الأصلي للسلوك الديناميكي أو النماذج الفرعية المقيدة.',
+  form_update_forbidden: 'ليس لديك إذن لتعديل هذه البيانات.',
+});
+
+module.exports.batch = {
+  "invalid_concurrency": "يجب أن تكون قيمة --concurrency عددًا صحيحًا من 1 إلى 4.",
+  "executing": "تنفيذ مهام مستقلة (حد التزامن {0})"
+};
+
+module.exports.data_verify = {
+  'binding_invalid': 'روابط بيانات الصفحة لا تطابق الحقول أو الخيارات الفعلية. راجع details.',
+  "invalid_usage": "الخيار --verify-write مخصص فقط لعمليتي create/update للنماذج العادية.",
+  "preflight_failed": "فشل فحص البيانات قبل الكتابة ({0} مشكلات).",
+  "readback_failed": "تم قبول الكتابة لكن تعذر التحقق من القراءة. افحص السجل الموجود ولا تكرر الكتابة.",
+  "mismatch": "تم قبول الكتابة لكن الحقول المقروءة تختلف عن البيانات المرسلة."
+};
+
+module.exports.data_clear = {
+  preflight_failed: "لا يمكن إفراغ حقول التاريخ بأمان. تحقق من قواعد التحقق والإصدار الأصلي والسجل. أرسل إفراغ تواريخ الجدول الرئيسي منفصلًا عن التغييرات الأخرى وترقية الإصدار.",
+  write_unverified: "لم يتم تأكيد نتيجة إفراغ التاريخ. اقرأ السجل الموجود قبل محاولة الكتابة مجددًا.",
+  readback_mismatch: "تعذر التحقق من إفراغ التاريخ، أو تغير حقل آخر قابل للقراءة أو إصدار النموذج. افحص السجل الموجود ولا تكرر الكتابة.",
 };
