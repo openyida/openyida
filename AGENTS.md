@@ -243,6 +243,7 @@ Fast 完整应用按 yida-app/workflow/fast-build.md 在范围明确后立即创
 
 - CLI 或生成器的共性问题，修复所属实现并补充有意义的回归测试；运行受影响的编译和 Jest 检查。
 - 命令、参数或行为变化时，同步 Skill、命令清单、用户说明和测试；可复用规则写清适用条件，不将项目配色或单次排障过程作为通用要求。
+- Skill 按当前支持的能力说明用法，不列举尚未开放的功能、未来计划或“本期暂不支持”清单；权限、参数、资源归属及已支持操作的限制仍须准确描述。
 - 提交前核对完整 diff，执行 `git diff --check`，只提交本次正式改动。
 - 主题模板构建与审查见 [应用主题模板维护](docs/guides/app-theme-template-maintenance.md)；酷卡片保存能力的接口研究与待实现方案见 [酷卡片保存能力研发记录](docs/plans/cool-card-save-contract-research.md)。
 
