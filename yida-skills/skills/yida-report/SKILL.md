@@ -338,7 +338,7 @@ cubeCode:  FORM_AB4ACB9DD12C470D82047E05CDC19166CJSU  ← 连字符替换为下�
 
 ### 可编程数据卡片
 
-本期独立卡片模板不添加原始记录明细入口，不调用 `queryDetails`；原生报表模板保留宿主已配置的原生数据链接和分组下钻。两种入口不能混用；模板调整不改变宿主接口，也不会自动覆盖既有卡片源码。
+独立卡片模板不添加原始记录明细入口，不调用 `queryDetails`；原生报表模板保留宿主已配置的原生数据链接和分组下钻。两种入口不能混用；模板调整不改变宿主接口，也不会自动覆盖既有卡片源码。
 
 富交互与多图组合先读 [可编程卡片设计与交互](../yida-dashboard/references/programmable-cards.md)，原生报表提取 `analysis-card-report-explorer` 源码。图表、表格、联动、导出与装饰均由源码编写，不要求在 yida-ui 内添加新预设。 发布前按[视觉与交互验收](../yida-dashboard/references/programmable-cards.md#视觉与交互验收)检查首屏和真实操作。
 

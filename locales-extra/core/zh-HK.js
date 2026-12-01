@@ -2340,7 +2340,7 @@ Object.assign(module.exports.formula_v2, {
   "reference_details_unknown": "尚未確認欄位或子屬性 {0} 的完整定義和類型。",
   "contract_not_supported": "此檢查器尚未支援 {0} 的語法和執行方式；請使用目標設定的檢查入口。",
   "consumer_required": "{0} 需要目標設定的預處理和資料上下文，請在對應入口檢查。",
-  "contracts_help": "設定方式：field-value 欄位取值；validation-rule 原生驗證；business-action 業務動作；node-expression 節點運算式。dataset-expression 和 javascript 尚未接入檢查器。相同方式可用於不同設計器；詳情加 --json。"
+  "contracts_help": "支援檢查：field-value 欄位取值、validation-rule 原生驗證、business-action 業務動作和 node-expression 節點運算式。不支援檢查 dataset-expression 和 javascript，請在對應設定入口檢查。詳情加 --json。"
 });
 Object.assign(module.exports.help, {"cmd_formula_contracts": "查看公式儲存方式和檢查範圍"});
 

@@ -2379,7 +2379,7 @@ Object.assign(module.exports.formula_v2, {
   "reference_details_unknown": "No se han verificado la definición completa ni el tipo del campo o subcampo {0}.",
   "contract_not_supported": "Este comprobador no admite la sintaxis ni la ejecución de {0}; utilice el validador de la configuración de destino.",
   "consumer_required": "{0} requiere el preprocesamiento y el contexto de datos de la configuración de destino. Valídelo en su interfaz.",
-  "contracts_help": "Formatos: field-value, validation-rule, business-action y node-expression. dataset-expression y javascript aún no tienen adaptador de comprobación. Un formato puede usarse en varios diseñadores. Detalles: --json."
+  "contracts_help": "Comprobaciones compatibles: field-value, validation-rule, business-action y node-expression. No se admite comprobar dataset-expression ni javascript; utilice el editor de configuración correspondiente. Detalles: --json."
 });
 Object.assign(module.exports.help, {"cmd_formula_contracts": "Mostrar formatos de fórmula y alcance de comprobación"});
 

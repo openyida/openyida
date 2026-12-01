@@ -2377,7 +2377,7 @@ Object.assign(module.exports.formula_v2, {
   "reference_details_unknown": "Die vollständige Definition und der Typ des Feldes oder Unterfeldes {0} sind nicht bestätigt.",
   "contract_not_supported": "Diese Prüfung unterstützt Syntax und Ausführung von {0} nicht. Verwenden Sie die Prüfung der Zielkonfiguration.",
   "consumer_required": "{0} benötigt die Vorverarbeitung und den Datenkontext der Zielkonfiguration. Prüfen Sie es am entsprechenden Einstiegspunkt.",
-  "contracts_help": "Formate: field-value, validation-rule, business-action und node-expression. Für dataset-expression und javascript gibt es noch keinen Prüfadapter. Ein Format kann mehreren Designern dienen. Details: --json."
+  "contracts_help": "Unterstützte Prüfungen: field-value, validation-rule, business-action und node-expression. Prüfungen für dataset-expression und javascript werden nicht unterstützt; verwenden Sie den zugehörigen Konfigurationseditor. Details: --json."
 });
 Object.assign(module.exports.help, {"cmd_formula_contracts": "Formelformate und Prüfumfang anzeigen"});
 

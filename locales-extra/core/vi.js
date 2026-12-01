@@ -2377,7 +2377,7 @@ Object.assign(module.exports.formula_v2, {
   "reference_details_unknown": "Chưa xác minh định nghĩa đầy đủ và kiểu của trường hoặc trường con {0}.",
   "contract_not_supported": "Trình kiểm tra này chưa hỗ trợ cú pháp và cách thực thi của {0}; hãy dùng trình xác thực của cấu hình đích.",
   "consumer_required": "{0} cần bước tiền xử lý và ngữ cảnh dữ liệu của cấu hình đích. Hãy kiểm tra tại giao diện tương ứng.",
-  "contracts_help": "Định dạng: field-value, validation-rule, business-action và node-expression. dataset-expression và javascript chưa có bộ kiểm tra. Một định dạng có thể dùng trong nhiều trình thiết kế. Chi tiết: --json."
+  "contracts_help": "Hỗ trợ kiểm tra: field-value, validation-rule, business-action và node-expression. Không hỗ trợ kiểm tra dataset-expression và javascript; hãy dùng trình chỉnh sửa cấu hình tương ứng. Chi tiết: --json."
 });
 Object.assign(module.exports.help, {"cmd_formula_contracts": "Xem định dạng công thức và phạm vi kiểm tra"});
 

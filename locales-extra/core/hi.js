@@ -2377,7 +2377,7 @@ Object.assign(module.exports.formula_v2, {
   "reference_details_unknown": "फ़ील्ड या उप-फ़ील्ड {0} की पूरी परिभाषा और प्रकार की पुष्टि नहीं हुई है।",
   "contract_not_supported": "यह जाँचकर्ता {0} के सिंटैक्स और निष्पादन का समर्थन नहीं करता। लक्ष्य कॉन्फ़िगरेशन के सत्यापन का उपयोग करें।",
   "consumer_required": "{0} के लिए लक्ष्य कॉन्फ़िगरेशन की पूर्व प्रक्रिया और डेटा संदर्भ आवश्यक है। संबंधित प्रवेश से जाँचें।",
-  "contracts_help": "प्रारूप: field-value, validation-rule, business-action और node-expression। dataset-expression और javascript के लिए जाँच एडेप्टर अभी नहीं है। एक प्रारूप कई डिज़ाइनर में उपयोग हो सकता है। विवरण: --json।"
+  "contracts_help": "समर्थित जाँच: field-value, validation-rule, business-action और node-expression। dataset-expression और javascript की जाँच समर्थित नहीं है; संबंधित कॉन्फ़िगरेशन संपादक में जाँचें। विवरण: --json।"
 });
 Object.assign(module.exports.help, {"cmd_formula_contracts": "फ़ॉर्मूला प्रारूप और जाँच का दायरा दिखाएँ"});
 

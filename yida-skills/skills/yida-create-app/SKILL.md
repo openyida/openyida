@@ -63,7 +63,7 @@ openyida update-app <appType> --theme-file <app-theme.css> --nav-theme <light|da
 
 ### 新建应用的主题结果
 
-创建应用默认申请新版主题，随后分别核对保存配置与实际生效状态，查询前后须为同一登录身份：
+创建应用后分别核对主题保存配置与实际生效状态，查询前后须为同一登录身份：
 
 - 保存配置核对结果为 `themeVerification.verified=true`。
 - 服务端生效状态为 `runtimeContextVerification.verified=true` 且 `themeCapability=modern`。浏览器是否已加载 CSS 另外验收。

@@ -195,7 +195,7 @@ antd 页面使用 CanvasThemeProvider，图表通过 useCanvasThemeContext 取�
 
 画布通过 `window.__VcDeepYidaUtils__.YidaAnalysisCard` 使用组件。设计器源码编辑入口仅在目标平台支持的 Agent 应用中使用；页面开发按上述源码流程执行。
 
-本期独立可编程卡片只生成聚合查询和分组下钻，不生成原始记录明细按钮，不传 `detailSource`，不调用 `analysis.details`、`analysis.api.queryDetails` 或原始明细接口。原生报表已有数据链接继续使用原生配置。模板更新只影响重新生成的源码，不自动改写已保存卡片。
+独立可编程卡片只生成聚合查询和分组下钻，不生成原始记录明细按钮，不传 `detailSource`，不调用 `analysis.details`、`analysis.api.queryDetails` 或原始明细接口。原生报表已有数据链接继续使用原生配置。模板更新只影响重新生成的源码，不自动改写已保存卡片。
 
 ## 接入真实数据
 

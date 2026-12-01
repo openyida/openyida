@@ -24,7 +24,7 @@ description: 用户明确要求 ECharts、维护已有 ECharts 页面，或需�
 - 用 `YidaAnalysisCard` 的 `query` 或 `analysis.api.useQuery(config, drillDimensions)` 管理查询、加载、错误、刷新和分组下钻。
 - 每张卡片分别维护查询配置；共享筛选由页面映射到各卡片的真实字段。
 - 图表只展示已聚合数据，禁止在浏览器中拉取全量明细再汇总。占比、排名及最高值应注明实际查询范围。
-- 数据失败、权限不足和空结果分别展示明确状态；原始记录明细入口沿用[本期卡片能力边界](../yida-dashboard/references/independent-query-api.md#先核对环境)。
+- 数据失败、权限不足和空结果分别展示明确状态；原始记录明细入口沿用[卡片能力边界](../yida-dashboard/references/independent-query-api.md#先核对环境)。
 - 当前结果 CSV 使用已返回的行；导出筛选范围使用查询 API 的 `export(config)`，两者分别标注范围。
 
 原生报表中的可编程卡片使用平台传入的 `analysis`，保留原生筛选、下钻及已有数据链接，内容模板选 `analysis-card-report-content` 或 `analysis-card-report-explorer`。

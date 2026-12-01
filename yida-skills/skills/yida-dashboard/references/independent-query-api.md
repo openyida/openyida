@@ -6,7 +6,7 @@
 
 在终端验证数据时，按[可编程数据分析](../../yida-analysis-query/SKILL.md)执行 `analysis capabilities`、`sources`、`fields`、`validate` 和 `query`。将验证通过的同一份配置用于页面卡片；异步任务和聚合 CSV 导出也可通过该命令组处理。
 
-本期不生成原始记录明细入口：不配置 `detailSource`，不调用 `analysis.details`、`analysis.api.queryDetails` 或 `getAnalysisCardDetails.json`。这些符号或路径出现在宿主、旧源码、能力响应中，不代表目标环境已开放。分组下钻仍通过聚合查询执行；CSV 仍只导出聚合结果。更新既有卡片时先保留原源码并核对差异，不自动删除用户自定义逻辑。
+独立可编程卡片不生成原始记录明细入口：不配置 `detailSource`，不调用 `analysis.details`、`analysis.api.queryDetails` 或 `getAnalysisCardDetails.json`。这些符号或路径出现在宿主、旧源码、能力响应中，不代表目标环境已开放。分组下钻仍通过聚合查询执行；CSV 仍只导出聚合结果。更新既有卡片时先保留原源码并核对差异，不自动删除用户自定义逻辑。
 
 调用 `await analysis.api.capabilities()`，核对 supportedVersions、filterOperators、nativeQuery 和 export 限制。宿主缺少该方法或服务端未开放版本时，说明部署缺口并停止使用对应能力；不要吞掉接口错误展示模拟数据。包、服务端、消费端需要分别部署，源码存在不代表目标环境可用。
 
@@ -69,7 +69,7 @@ const result = await analysis.api.queryResult(config);
 
 普通指标仍用 field/aggregation/as；公式指标使用 expression/as，两者互斥。V2 dimensions/metrics 必须显式传数组。公式仅引用同一真实 cube 的字段，采用 cubeCode.fieldCode，支持 capabilities 中列出的数值指标函数子集；最长 4096 字符、32 层括号。字符串仅支持无转义的单引号。网关检查范围，原生引擎负责解析、类型和计算，参数组合仍可能失败。
 
-日期字段可使用 YEAR/MONTH/DAY/HOUR/MINUTE/SECOND，与原生报表标准日期分组一致；以目标服务端 capabilities 为准。半年、季度、周、旬本期不支持，已有配置应显示服务端 INVALID_CARD_QUERY 错误，不自动降级或在前端合并分页结果。点击“2026-01”下钻时，按源字段和业务时区转换成 gte 月初、lt 下月月初两个条件，再切换聚合分组；不能把展示月份 eq 到原始日期字段。
+日期字段可使用 YEAR/MONTH/DAY/HOUR/MINUTE/SECOND，与原生报表标准日期分组一致；以目标服务端 capabilities 为准。不支持半年、季度、周、旬分组，已有配置应显示服务端 INVALID_CARD_QUERY 错误，不自动降级或在前端合并分页结果。点击“2026-01”下钻时，按源字段和业务时区转换成 gte 月初、lt 下月月初两个条件，再切换聚合分组；不能把展示月份 eq 到原始日期字段。
 
 缓存默认关闭。允许缓存时 enabledCache:true；主动刷新使用 false。缓存时效由服务端管理，不能自行承诺 TTL 或命中。跨源关联、任意 SQL、完整原生函数库、同比环比/累计统计模型未通过该紧凑协议开放。
 
@@ -103,6 +103,10 @@ setTimeout(() => URL.revokeObjectURL(url), 1000);
 
 先在同一企业、应用和账号下，分别对文本分组、日期按月、下拉值分组、双字段公式执行 `validate` 和真实 `queryResult`。将聚合结果与已知完整数据或同口径原生统计交叉核对；不能用一页明细推算全量合计。`capabilities` 成功仅说明能力入口可用，`validate` 成功也不代表公式已经执行。
 
-测试前核对实际 CLI 入口、对应功能分支和本轮读取的 Skill/引用内容；`npm link` 成功或版本号相同不足以证明来源一致。登录态按当前工作目录和项目 profile 核对，执行 `openyida login --check-only --json`；已有有效登录可直接复用，无需再次弹登录。若元数据和原始数据可读，而 validate/query 返回 `HashMap cannot be cast ... BasePropertyOpenDTO`，记录服务端错误和部署版本，确认包含元数据兼容修复后重新部署再测，不能通过反复登录消除该类型转换错误。
+执行 `openyida login --check-only --json`，核对当前工作目录、项目 profile 和目标应用的登录态；已有有效登录可直接复用。
+
+**元数据解析失败**
+
+若元数据和原始数据可读，而 validate/query 返回 `HashMap cannot be cast ... BasePropertyOpenDTO`，保留错误信息、目标应用和查询配置，联系平台维护者检查元数据解析。修复后使用原配置重试；不要通过重新登录、删除查询字段或更换数据口径绕过错误。
 
 至少验证：保存读回后筛选树一致、零值/false/空值、OR 组叠加下钻、翻页不重复、普通成员权限、跨应用 taskId 被拒绝、异步旧响应被忽略、主动刷新、导出超限及真实下载。公式金额与已知原生统计结果交叉核对；源码测试与 mock 测试不能代替真实环境查询验收。

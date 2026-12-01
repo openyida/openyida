@@ -14,11 +14,11 @@ description: 宜搭单页设计子流程。用于已有应用里新增单个自�
 单页设计和页面重构先确认当前应用主题，记录目标 app/page 与现有功能。
 
 - 从 `project/config.json`、`.cache/<项目名>-schema.json`、`.openyida-page.json` 读取资源与设计记录；核对页面 `themeProfile`、应用主题消费方式。
-- 用 `openyida app-theme runtime <appType> --json` 核对应用身份与实际生效的主题，按 `themeCapability` 区分新版和旧版；查询失败时保持未知。需要修改应用配置时，再用 `app-theme snapshot <appType> --output-dir <新的本地目录> --json` 备份主色、导航和 CSS。保存的主题模式与运行态分开记录，不凭版本或存储值推断。
+- 用 `openyida app-theme runtime <appType> --json` 核对应用身份与实际生效的主题，读取 `themeCapability` 的 `modern`、`legacy` 或 `unknown` 状态；查询失败时保持未知。需要修改应用配置时，再用 `app-theme snapshot <appType> --output-dir <新的本地目录> --json` 备份主色、导航和 CSS。保存的主题模式与运行态分开记录，不凭版本或存储值推断。
 - 保留数据源、字段、事件、筛选、提交/详情入口、权限和业务状态，写入 `functionContract`。页面美感提升/改 UI：`functionContract` 保持稳定。
 - 页面重构/局部美化：以当前应用主题为基准。证据缺失记为 `themeEvidence.status=missing`，先只读核对能力，不因缺失自动上传主题。
 
-新版主题应用的自定义页必须遵循应用层风格和主题，复用其 `design.md`、配色和组件规则；页面可调整布局与信息层级，不提供脱离应用主题的选项。需要换风格时走应用级设计。
+主题能力为 `modern` 时，自定义页遵循应用层风格和主题，复用已确认的设计、配色和组件规则；页面可调整布局与信息层级，不提供脱离应用主题的选项。需要换风格时走应用级设计。
 
 ## 旧主题应用新增页面的风格范围
 

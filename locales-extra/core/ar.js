@@ -2379,7 +2379,7 @@ Object.assign(module.exports.formula_v2, {
   "reference_details_unknown": "لم يتم التحقق من التعريف الكامل ونوع الحقل أو الحقل الفرعي {0}.",
   "contract_not_supported": "لا يدعم هذا المدقق صياغة {0} أو طريقة تنفيذه؛ استخدم مدقق الإعداد المستهدف.",
   "consumer_required": "يتطلب {0} المعالجة المسبقة وسياق البيانات للإعداد المستهدف. تحقّق منه من المدخل المناسب.",
-  "contracts_help": "التنسيقات: field-value وvalidation-rule وbusiness-action وnode-expression. لم يُضف مدقق لـdataset-expression وjavascript بعد. يمكن استخدام التنسيق نفسه في عدة مصممين. التفاصيل عبر --json."
+  "contracts_help": "الفحوصات المدعومة: field-value وvalidation-rule وbusiness-action وnode-expression. لا يُدعم فحص dataset-expression وjavascript؛ استخدم محرر الإعدادات المقابل. التفاصيل عبر --json."
 });
 Object.assign(module.exports.help, {"cmd_formula_contracts": "عرض تنسيقات الصيغ ونطاق التحقق"});
 

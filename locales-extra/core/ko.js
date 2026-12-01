@@ -2378,7 +2378,7 @@ Object.assign(module.exports.formula_v2, {
   "reference_details_unknown": "필드 또는 하위 필드 {0}의 전체 정의와 유형이 확인되지 않았습니다.",
   "contract_not_supported": "이 검사기는 {0}의 구문과 실행 방식을 지원하지 않습니다. 대상 설정의 검사 기능을 사용하세요.",
   "consumer_required": "{0}에는 대상 설정의 전처리와 데이터 문맥이 필요합니다. 해당 진입점에서 검사하세요.",
-  "contracts_help": "형식: field-value, validation-rule, business-action, node-expression. dataset-expression과 javascript 검사기는 아직 지원하지 않습니다. 같은 형식을 여러 디자이너에서 사용할 수 있습니다. 자세한 내용은 --json."
+  "contracts_help": "검사 지원: field-value, validation-rule, business-action, node-expression. dataset-expression과 javascript 검사는 지원하지 않습니다. 해당 설정 화면에서 확인하세요. 자세한 내용은 --json."
 });
 Object.assign(module.exports.help, {"cmd_formula_contracts": "수식 저장 형식 및 검사 범위 보기"});
 

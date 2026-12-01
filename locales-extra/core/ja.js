@@ -2306,7 +2306,7 @@ Object.assign(module.exports.formula_v2, {
   "reference_details_unknown": "フィールドまたはサブフィールド {0} の完全な定義と型は未確認です。",
   "contract_not_supported": "このチェッカーは {0} の構文と実行方式に未対応です。対象設定の検証機能を使用してください。",
   "consumer_required": "{0} には対象設定の前処理とデータコンテキストが必要です。対応する画面で検証してください。",
-  "contracts_help": "形式：field-value、validation-rule、business-action、node-expression。dataset-expression と javascript のチェッカーは未対応です。同じ形式を複数のデザイナーで利用できます。詳細は --json。"
+  "contracts_help": "検査対象：field-value、validation-rule、business-action、node-expression。dataset-expression と javascript の検査には対応していません。対応する設定画面で確認してください。詳細は --json。"
 });
 Object.assign(module.exports.help, {"cmd_formula_contracts": "数式の保存形式とチェック範囲を表示"});
 

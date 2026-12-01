@@ -154,12 +154,12 @@
 
 | 场景 | 背景与阴影 | 其他消费项 |
 | --- | --- | --- |
-| 普通提交（有导航或无导航）/ 抽屉提交的内层按钮容器、详情按钮栏 | `--pod-page-footer-bg-color`、`--pod-sticky-footer-box-shadow` | `--pod-page-footer-border-radius`；该分支外层 `.stickyFooter` 在平台源码中保持透明且无阴影 |
+| 普通提交（有导航或无导航）/ 抽屉提交的内层按钮容器、详情按钮栏 | `--pod-page-footer-bg-color`、`--pod-sticky-footer-box-shadow` | `--pod-page-footer-border-radius`；上述场景的外层 `.stickyFooter` 保持透明且无阴影 |
 | 管理页表单视图及 `.is-data-manage-footer` | `--pod-formView-stickyFooter-bg-color`、`--pod-formView-stickyFooter-box-shadow` | `--pod-formView-stickyFooter-border`、`--pod-formView-stickyFooter-border-top`、`--pod-formView-stickyFooter`（圆角） |
 
 需要管理页和独立页一致时，在设计源分别配置对应变量，不能通过一条全局 `.stickyFooter` 覆盖抹平场景差异。两类容器有不同层级，阴影不必相同。
 
-应用包含数据管理内的表单视图时，显式确定 `--pod-formView-stickyFooter-bg-color`、`--pod-formView-stickyFooter-box-shadow`、`--pod-formView-stickyFooter-border`、`--pod-formView-stickyFooter-border-top` 及 `--pod-formView-stickyFooter`（圆角）。高度 `--pod-formView-stickyFooter-height` 同时影响外层、按钮行和占位，改变时检查全部三处。`--pod-formView-stickyFooter-bottom` 用于普通固定提交栏；管理页吸底还消费 `--pod-shell-padding`，不能统一强制 bottom 或 left 为零。`--pod-inDrawer-stickyFooter-*` 虽存在于公共定义中，本轮在该仓库的上述分支未发现直接消费，不能仅凭名称认定它能控制 iframe 提交栏。
+应用包含数据管理内的表单视图时，显式确定 `--pod-formView-stickyFooter-bg-color`、`--pod-formView-stickyFooter-box-shadow`、`--pod-formView-stickyFooter-border`、`--pod-formView-stickyFooter-border-top` 及 `--pod-formView-stickyFooter`（圆角）。高度 `--pod-formView-stickyFooter-height` 同时影响外层、按钮行和占位，改变时检查全部三处。`--pod-formView-stickyFooter-bottom` 用于普通固定提交栏；管理页吸底还消费 `--pod-shell-padding`，不能统一强制 bottom 或 left 为零。`--pod-inDrawer-stickyFooter-*` 不作为 iframe 提交栏的通用配置；先确认目标容器是否消费这些变量，再配置其样式。
 
 底部占位在背景连续的布局内处理，避免底部 margin 露出 body 底色；确需从 margin 改成 padding 时，根据实际固定栏高度保留空间，不盲目复制某个固定值。分别检查独立页面、实际 iframe/抽屉宽度与窄屏，左右边缘需符合设计，最后一个字段及错误提示可完整滚动到操作栏上方。
 
@@ -221,7 +221,7 @@ Fast 将以下变量合并到主题输入 JSON 的 `tokens`；Plan 合并到 `bu
 }
 ```
 
-Fast 按[独立主题流程](../../yida-app/workflow/fast-build.md#2-同时准备主题与独立页面)更新。已有设计文档使用 `openyida sample yida-design app-theme --design-file <design.md> --output <app-theme.css>`。Plan 使用物化结果中的 `outputs.theme`。这些路径复用现有主题生成器，不新增表单专属主题文件、CLI 参数或一套 preset。已有主题增量更新时保留未修改的变量和定制 CSS。
+沿用应用主流程提供的主题文件。根据已有设计文档更新时，使用 `openyida sample yida-design app-theme --design-file <design.md> --output <app-theme.css>`。增量更新保留未修改的变量和定制 CSS。
 
 增量更新不会将当前模板的所有选择器自动合并到旧 CSS。已有主题缺少上述提交页背景规则时，先确认实际 DOM，再将模板中的这一小段规则补入原主题文件；不能省略 `--design-file` 重置整份主题。新建主题已包含该规则。
 
@@ -244,7 +244,7 @@ Fast 按[独立主题流程](../../yida-app/workflow/fast-build.md#2-同时准�
 | 门户 / 展示页卡片 | `--pod-card-*`、`--pod-page-inner-group-spacing` | 门户会在特定场景局部重新声明卡片边框，需检查实际作用域 |
 | 移动表单 / 移动详情 | `--pod-form-label-color`、`--pod-page-mobile-margin`（默认 16px）、`--pod-card-mobile-padding`（默认 16px）、`--pod-card-mobile-spacing`（默认 10px）、`--pod-form-mobile-row-gap`（默认 16px）、`--pod-card-mobile-border-radius`（默认 16px）；详情还用页面背景、组间距和外边距 | 移动表单由卡片统一 padding、容器统一字段 gap，保留显式 0 和自定义值；移动圆角独立于桌面 `--pod-card-border-radius`。`--pod-page-mobile-padding` 是独立的页面内距，不代替卡片内距。Meet 控件与安全区有自己的消费路径，不把 PC StickyFooter 规则复制过去 |
 
-公共定义中的 `--pod-detail-*`、`--pod-field-preview-*` 继续保留，但完整只读详情还涉及访问态 owner；不能仅凭本仓库的卡片样式就宣布所有详情字段已覆盖。同样，`--form-element-table-padding`、`--form-icon-scale` 等在本次页面扫描中落在 legacy 路径，不为“补齐 token”而迁到应用主题的全局规则。
+公共定义中的 `--pod-detail-*`、`--pod-field-preview-*` 继续保留，详情字段按实际访问页逐项核对。`--form-element-table-padding`、`--form-icon-scale` 等按页面的 legacy 消费路径配置，不扩展到应用主题的全局规则。
 
 ### 移动端卡片边界
 
@@ -263,15 +263,5 @@ Fast 按[独立主题流程](../../yida-app/workflow/fast-build.md#2-同时准�
 - 检查独立提交页、PC 抽屉 iframe、移动端及底部操作区；固定提交按钮不能遮挡最后一个字段。移动端按其实际组件能力验证，不声称 PC token 全部等效。
 - PC 分别检查有导航提交、无导航提交、数据管理表单视图、iframe 抽屉提交和详情；有导航时检查侧栏展开/折叠，不手写固定 left 补偿；管理页分别检查 fixed 与 sticky-v2。模板底部 padding 适配按实际固定底栏标记命中，不再依赖无导航 Shell。
 - 按实际主题模式（`modern` / `legacy`）及已保存页面分别验证。没有运行态证据时，交付注明“主题已生成/绑定，视觉待验证”。
-
-### 本轮源码核对依据
-
-2026-09-19 拉取的 `origin/trunk-theme-gray`：`yc-common` 为 `5b1a7e0`，`yida-shell` 为 `ec03a98`，`vc-deep-yida` 为 `63d0d5977`。后续适配需重新核对分支，不将此快照视为永久契约。
-
-- `yc-common/styles/_pod_common.scss`：Pod 变量定义；模板已覆盖该文件的变量名，不因默认颜色不同就批量替换主题设计值。
-- `yida-shell/src/YidaShell/yida-app-theme.scss`：正文宽度、margin、padding 与无导航容器；`src/Basic/pc.scss`：旧 Shell 标签间距的局部变量。
-- `vc-deep-yida/src/vc-form-container/view.less`：两类底栏；`src/vc-page-yida/form/view.less`：提交页底部占位；`src/vc-page-yida/detail/view.less`：详情按钮栏。
-- `vc-deep-yida/src/components/deep-container/index.tsx`、`src/vc-page-yida/component/container/{appTheme,legacy}/page.jsx`：内容背景与变量来源；`src/components/deep-editor-field/main.scss`：富文本状态及硬编码边界。
-
 
 应用级主题上传仅在运行态确认主题能力生效时自动执行。旧主题或能力未知时，先按 [旧主题注入与停用规则](application-style-library.md#旧主题应用的样式作用域与确认) 设计页面局部样式；应用层注入必须取得目标应用的明确用户确认，不得自动追加确认参数。用户要求去掉应用中的 appCustomTheme 时使用 `update-app --disable-custom-theme`，保留资源配置和品牌色并回读核验布尔值 false。
