@@ -202,6 +202,7 @@ module.exports = {
     cmd_create_form_batch: '종속성에 따라 양식을 병렬 생성',
     cmd_create_form: '양식 페이지 생성',
     cmd_list_form_icons: '사용 가능한 양식 탐색 아이콘 목록',
+    cmd_draft_form: '표준 입력의 양식 초안에 변경 사항을 적용하고 결과를 JSON으로 출력',
     cmd_validate_form: 'Validate form field JSON locally',
     cmd_update_form: '양식 페이지 업데이트',
     cmd_list_forms: 'List forms/pages in an app',

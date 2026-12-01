@@ -284,7 +284,8 @@ const MAX_TARBALL_BYTES = 2832 * 1024;
 // Advance exactly one 16 KiB unpacked step; compressed and per-file caps stay fixed.
 // Digital employee guidance measures 10,521,531 unpacked bytes (+23,438 vs main).
 // Round to the next 16 KiB boundary; the per-file cap remains unchanged.
-const MAX_UNPACKED_BYTES = 10288 * 1024;
+// Offline form, approval and automation draft compilers add packaged runtime code.
+const MAX_UNPACKED_BYTES = 10320 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -339,10 +340,15 @@ const MAX_UNPACKED_BYTES = 10288 * 1024;
 // Local feedback diagnostics add one runtime module.
 // The single-record date-clear helper adds exactly one packaged file.
 // Digital employee approval adds its entry and four focused references.
-const MAX_ENTRY_COUNT = 834;
+// Offline form, approval and automation drafts add four runtime modules.
+const MAX_ENTRY_COUNT = 838;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
+  'lib/app/form-draft.js',
+  'lib/process/flow-draft.js',
+  'lib/process/approval-flow-draft.js',
+  'lib/integration/logic-flow-draft.js',
   'yida-skills/skills/yida-digital-employee-approval/SKILL.md',
   ...['access', 'data-and-privacy', 'operations', 'workbench']
     .map(name => `yida-skills/skills/yida-digital-employee-approval/references/${name}.md`),

@@ -202,6 +202,7 @@ module.exports = {
     cmd_create_form_batch: 'Tạo biểu mẫu song song theo quan hệ phụ thuộc',
     cmd_create_form: 'Tạo trang biểu mẫu',
     cmd_list_form_icons: 'Liệt kê biểu tượng điều hướng biểu mẫu khả dụng',
+    cmd_draft_form: 'Áp dụng thay đổi vào bản nháp biểu mẫu từ stdin và xuất kết quả JSON',
     cmd_validate_form: 'Validate form field JSON locally',
     cmd_update_form: 'Cập nhật trang biểu mẫu',
     cmd_list_forms: 'List forms/pages in an app',

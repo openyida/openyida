@@ -24,7 +24,7 @@ const { COMMAND_GROUPS, buildCommandManifest, findCommandSuggestion } = require(
 const command = process.argv[2];
 const args = process.argv.slice(3);
 const rawArgs = process.argv.slice(3);
-const isFlowDraftCommand = command === 'process' && rawArgs[0] === 'draft';
+const isOfflineDraft = rawArgs[0] === 'draft' && ['create-form', 'process'].includes(command);
 const { beginCommandReceipt } = require('../lib/agent/command-receipt');
 let commandReceipt;
 
@@ -506,6 +506,7 @@ function printCommandUsage(...lines) {
 
 const MANIFEST_HELP_PATHS = Object.freeze({
   'get-schema': ['get-schema'],
+  'create-form draft': ['create-form', 'draft'],
   'query-data': ['data'],
   'data-manage': ['data'],
   data: ['data'],
@@ -608,10 +609,14 @@ async function main() {
     }
     return;
   }
-  // The flow draft compiler reads stdin and has no platform or local state to initialize.
-  if (isFlowDraftCommand) {
+  // Draft compilers read stdin and have no platform or local state to initialize.
+  if (isOfflineDraft) {
     commandReceipt = { finish() {} };
     assertManagedInvocation(command, rawArgs);
+    if (command === 'create-form' && hasHelpFlag(args)) {
+      printManifestCommandHelp('create-form draft');
+      return;
+    }
     return dispatchCommand();
   }
   // Template-only preflight; managed runs retain their existing guard contract.
@@ -1448,7 +1453,9 @@ async function dispatchCommand() {
   }
 }
 
-const execution = isFlowDraftCommand ? main() : require('../lib/core/command-context').trackCommand(command, main);
+const execution = isOfflineDraft
+  ? main()
+  : require('../lib/core/command-context').trackCommand(command, main);
 execution
   .then(() => { commandReceipt.finish(process.exitCode || 0); })
   .catch((err) => {

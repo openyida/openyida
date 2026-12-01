@@ -202,6 +202,7 @@ module.exports = {
     cmd_create_form_batch: 'Crear formularios en paralelo según sus dependencias',
     cmd_create_form: 'Crear página de formulario',
     cmd_list_form_icons: 'Listar iconos disponibles de navegación de formularios',
+    cmd_draft_form: 'Aplicar cambios a un borrador de formulario desde stdin y devolver el resultado en JSON',
     cmd_validate_form: 'Validate form field JSON locally',
     cmd_update_form: 'Actualizar página de formulario',
     cmd_list_forms: 'Listar formularios/páginas de una app',
