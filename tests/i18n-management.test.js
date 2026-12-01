@@ -1,6 +1,9 @@
 'use strict';
 
 const querystring = require('querystring');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
 
 jest.mock('../lib/core/utils', () => ({
   loadAuthData: jest.fn(),
@@ -18,6 +21,7 @@ const {
   normalizeI18nItem,
   normalizeLanguageTag,
   queryI18nItems,
+  run,
   translateText,
   updateLanguageConfig,
   upsertI18nItem,
@@ -203,5 +207,105 @@ describe('i18n-management api', () => {
       success: true,
       translations: { en_US: 'Welcome' },
     });
+  });
+});
+
+describe('i18n CLI execution agrees with the declared read/write contract', () => {
+  const { isMutatingCommand } = require('../scripts/eval/guardrail');
+  let log;
+
+  beforeEach(() => {
+    log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    utils.httpGet.mockReset().mockImplementation(async (_base, endpoint) => {
+      const responses = {
+        '/APP_1/query/commodity/checkI18nAbility.json': true,
+        '/APP_1/query/commodity/i18nAbilityContext.json': {},
+        '/APP_1/query/appI18n/getAppLanguageConfig.json': {
+          defaultLanguage: 'zh_CN', languageList: [{ languageTag: 'zh_CN', enabled: true }],
+        },
+        '/APP_1/query/appI18n/get18nItem.json': { i18nKey: 'welcome_title', i18nText: { zh_CN: '欢迎' } },
+      };
+      if (!Object.hasOwn(responses, endpoint)) {throw new Error(`Unexpected GET ${endpoint}`);}
+      return { success: true, content: responses[endpoint] };
+    });
+    utils.httpPost.mockReset().mockResolvedValue({ success: true, content: { en_US: 'Welcome' } });
+  });
+
+  afterEach(() => {log.mockRestore();});
+
+  test.each([
+    [['config', 'get', 'APP_1'], '/APP_1/query/appI18n/getAppLanguageConfig.json'],
+    [['get', 'APP_1', 'welcome_title'], '/APP_1/query/appI18n/get18nItem.json'],
+  ])('%j reads without saving configuration or copy', async (args, endpoint) => {
+    await run(args);
+    expect(utils.httpGet).toHaveBeenCalledTimes(1);
+    expect(utils.httpGet.mock.calls[0][1]).toBe(endpoint);
+    if (args[0] === 'get') {expect(utils.httpGet.mock.calls[0][2].i18nKey).toBe('welcome_title');}
+    expect(utils.httpPost).not.toHaveBeenCalled();
+    expect(isMutatingCommand({ args: ['i18n', ...args] })).toBe(false);
+    expect(JSON.parse(log.mock.calls.at(-1)[0]).success).toBe(true);
+  });
+
+  test('config set saves the requested language configuration once', async () => {
+    const args = ['config', 'set', 'APP_1', '--default', 'en_US', '--languages', 'zh_CN,en_US'];
+    await run(args);
+    expect(utils.httpPost).toHaveBeenCalledTimes(1);
+    expect(utils.httpPost.mock.calls[0][1]).toBe('/APP_1/query/appI18n/updateAppLanguageConfig.json');
+    const config = JSON.parse(querystring.parse(utils.httpPost.mock.calls[0][2]).config);
+    expect(config.defaultLanguage).toBe('en_US');
+    expect(config.languageList.map(item => item.languageTag)).toEqual(['zh_CN', 'en_US']);
+    expect(isMutatingCommand({ args: ['i18n', ...args] })).toBe(true);
+  });
+
+  test('translate returns translated text without invoking a save endpoint', async () => {
+    const args = ['translate', 'APP_1', '--text', '欢迎', '--source', 'zh', '--targets', 'en_US'];
+    await run(args);
+    expect(utils.httpPost).toHaveBeenCalledTimes(1);
+    expect(utils.httpPost.mock.calls[0][1]).toBe('/APP_1/query/appI18n/translateMultiLang.json');
+    expect(querystring.parse(utils.httpPost.mock.calls[0][2])).toMatchObject({
+      sourceText: '欢迎', sourceLanguage: 'zh_CN', targetLanguageList: '["en_US"]',
+    });
+    expect(JSON.parse(log.mock.calls.at(-1)[0]).translations).toEqual({ en_US: 'Welcome' });
+    expect(isMutatingCommand({ args: ['i18n', ...args] })).toBe(false);
+  });
+
+  test('translate-all requires confirmation before any request and saves only after confirmation', async () => {
+    const args = ['translate-all', 'APP_1', '--targets', 'en_US'];
+    await expect(run(args)).rejects.toThrow('需要显式传入 --confirm');
+    expect(utils.httpGet).not.toHaveBeenCalled();
+    expect(utils.httpPost).not.toHaveBeenCalled();
+    await run([...args, '--confirm']);
+    expect(utils.httpPost).toHaveBeenCalledTimes(1);
+    expect(utils.httpPost.mock.calls[0][1]).toBe('/APP_1/query/appI18n/translateAllItems.json');
+    expect(querystring.parse(utils.httpPost.mock.calls[0][2]).targetLanguage).toBe('en_US');
+    expect(isMutatingCommand({ args: ['i18n', ...args] })).toBe(true);
+  });
+
+  test('batch-upsert reads the supplied file and saves its records in one request', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'openyida-i18n-contract-'));
+    try {
+      const file = path.join(dir, 'items.json');
+      fs.writeFileSync(file, JSON.stringify([{ i18nKey: 'welcome_title', zh_CN: '欢迎', en_US: 'Welcome' }]));
+      const args = ['batch-upsert', 'APP_1', '--file', file];
+      await run(args);
+      expect(utils.httpPost).toHaveBeenCalledTimes(1);
+      expect(utils.httpPost.mock.calls[0][1]).toBe('/APP_1/query/appI18n/batchCreateI18nItem.json');
+      expect(JSON.parse(querystring.parse(utils.httpPost.mock.calls[0][2]).list)).toEqual([
+        { i18nKey: 'welcome_title', i18nText: { zh_CN: '欢迎', en_US: 'Welcome' } },
+      ]);
+      expect(JSON.parse(log.mock.calls.at(-1)[0]).count).toBe(1);
+      expect(isMutatingCommand({ args: ['i18n', ...args] })).toBe(true);
+    } finally {fs.rmSync(dir, { recursive: true, force: true });}
+  });
+
+  test('bind saves exactly the requested page and keys', async () => {
+    const args = ['bind', 'APP_1', '--bind', 'FORM_1', '--keys', 'welcome_title,help_text', '--target-type', 'page'];
+    await run(args);
+    expect(utils.httpPost).toHaveBeenCalledTimes(1);
+    expect(utils.httpPost.mock.calls[0][1]).toBe('/APP_1/query/appI18n/addI18nBinding.json');
+    expect(querystring.parse(utils.httpPost.mock.calls[0][2])).toMatchObject({
+      catalog1: 'FORM_1', i18nKeyList: 'welcome_title,help_text', targetType: 'page',
+    });
+    expect(isMutatingCommand({ args: ['i18n', ...args] })).toBe(true);
   });
 });
