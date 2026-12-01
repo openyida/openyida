@@ -2530,3 +2530,9 @@ module.exports.data_clear = {
   write_unverified: "日期清空結果尚未確認。請回讀原記錄，勿重複提交。",
   readback_mismatch: "日期清空回讀不一致，或其他可讀欄位、表單版本發生變化。請核對原記錄，勿重複提交。",
 };
+
+Object.assign(module.exports.agent || (module.exports.agent = {}), {
+  runtime_not_configured: '執行元件未安裝或與目前 OpenYida 版本不符。請完整重新安裝 OpenYida，安裝時不要略過可選相依項。',
+  runtime_catalog_unavailable: '目前安裝缺少此系統的執行元件設定。請檢查安裝是否完整，以及作業系統與處理器架構是否受支援。',
+  development_paths_required: '開發模式必須同時提供 --runtime-path 和 --runtime-manifest。'
+});

@@ -2567,3 +2567,9 @@ module.exports.data_clear = {
   write_unverified: "Das Leeren der Datumsfelder ist nicht bestätigt. Lesen Sie den vorhandenen Datensatz vor einem weiteren Schreibversuch zurück.",
   readback_mismatch: "Das Leeren konnte nicht bestätigt werden, oder ein anderes lesbares Feld bzw. die Formularversion hat sich geändert. Prüfen Sie den Datensatz und wiederholen Sie das Schreiben nicht.",
 };
+
+Object.assign(module.exports.agent || (module.exports.agent = {}), {
+  runtime_not_configured: 'Die Laufzeitkomponente fehlt oder passt nicht zu dieser OpenYida-Version. Installieren Sie OpenYida erneut, ohne optionale Abhängigkeiten auszulassen.',
+  runtime_catalog_unavailable: 'Diese Installation enthält keine Laufzeitkonfiguration für dieses System. Prüfen Sie die Installation und die Unterstützung von Betriebssystem und Prozessorarchitektur.',
+  development_paths_required: 'Der Entwicklungsmodus erfordert sowohl --runtime-path als auch --runtime-manifest.'
+});

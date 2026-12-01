@@ -309,7 +309,7 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 21. **应用主题只有一份**：涉及应用蓝图、页面视觉、应用主题色、品牌色、全局换肤或 `--color-brand1-*` 时先读 `yida-design`。导航、应用框架、提交/编辑表单、记录详情和自定义页面按[整体主题规则](skills/yida-design/references/application-theme-consistency.md#导航与应用框架)一起设计。`app-theme.css` 只在应用级统一配置，各类页面消费同一份主题 token。严禁在页面级重复写入、同步或向上层注入主题样式；`YidaCodeCanvas` 源码只在 `YidaComp` 内消费现有主题 token。
 22. **默认完成即停止**：完整应用默认以资源发布成功、轻量导航排序与适用的收尾分组完成（用 `use_skill("yida-nav-group")`）、示例数据就绪并提供按用途命名的真实入口与业务交付总结为 doneWhen；验收按[证据规则](references/execution-rules.md#发布与验收证据)执行；截图、超出收尾规则的精细导航整理和额外深读属于 optionalAfterDone，除非用户明确要求。
 23. **说清楚做什么**：用业务语言说明功能、进度、问题影响和处理办法。技术字段、命令、文件与排障过程留在内部。所有任务收尾只总结本轮结果，修改不重述完整应用或字段清单；详见[用户可见表达契约](skills/yida-design/references/ask-human-interaction-contract.md)。交付内容包含简短业务总结、核验结果、剩余事项与真实入口，按用途区分访问态前台、业务后台和开发者后台，最多三类。不得把需求信息文件、PRD、视觉设计、build manifest、资源清单、Schema 或每个表单/流程/报表分别登记成用户可见交付物；入口核验、开发者后台和范围组合按 Step 9 执行；用户明确排除的入口和单页任务范围优先。
-24. **任务复盘沉淀**：用户多次纠正、平台接口假成功、页面骨架共性质量问题、线上回读验收方法、一次性脚本可产品化等情况，完成前判断是否需要沉淀到 CLI、测试或 skill。
+24. **任务收尾与经验复用**：按实际业务结果交付；可复用的配置、排障和验收经验记录在当前项目中，注明适用条件。工具问题保留版本、错误和已完成结果，OpenYida 源码维护按仓库开发指南执行。
 
 常见问题见 [常见问题解决方案](references/execution-rules.md)。
 
@@ -327,7 +327,7 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 | [宜搭 API](references/yida-api.md) | 宜搭 API 完整参数 | 调用 API 前 |
 | [公式函数库](references/formula-functions.md) | 公式函数速查 | 编写公式前 |
 | [官方示例 Schema 范式](references/official-example-schema-patterns.md) | 脱敏 schema 承载范式 | 蒸馏官方示例时 |
-| [任务复盘与沉淀规范](references/task-retrospective.md) | 任务收尾沉淀、CLI/skill/页面骨架反哺、视觉参考和主题经验 | 任务完成前、用户要求总结经验或多次纠正同类问题时 |
+| [页面经验与验收](references/task-retrospective.md) | 配置经验、视觉参考、主题规则和页面验收 | 复用页面经验、排查配置问题或核对交付结果时 |
 | [查询条件构造](references/query-condition-guide.md) | 日期空值、区间端点、业务计数、子表条件与服务端分页；CLI 和页面共享 | 数据查询/筛选时 |
 | [报表字段配置](references/report-field-config-guide.md) | 报表字段配置规范 | 配置报表时 |
 | [版本功能差异](references/edition-features-guide.md) | 各版本能力差异 | 版本能力查询时 |

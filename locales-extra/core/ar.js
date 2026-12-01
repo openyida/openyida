@@ -2569,3 +2569,9 @@ module.exports.data_clear = {
   write_unverified: "لم يتم تأكيد نتيجة إفراغ التاريخ. اقرأ السجل الموجود قبل محاولة الكتابة مجددًا.",
   readback_mismatch: "تعذر التحقق من إفراغ التاريخ، أو تغير حقل آخر قابل للقراءة أو إصدار النموذج. افحص السجل الموجود ولا تكرر الكتابة.",
 };
+
+Object.assign(module.exports.agent || (module.exports.agent = {}), {
+  runtime_not_configured: 'مكوّن التشغيل غير مثبت أو لا يطابق إصدار OpenYida الحالي. أعد تثبيت OpenYida دون استبعاد التبعيات الاختيارية.',
+  runtime_catalog_unavailable: 'يفتقر هذا التثبيت إلى إعداد تشغيل لهذا النظام. تحقق من اكتمال التثبيت ودعم نظام التشغيل وبنية المعالج.',
+  development_paths_required: 'يتطلب وضع التطوير كلا الخيارين --runtime-path و--runtime-manifest.'
+});

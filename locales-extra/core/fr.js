@@ -2569,3 +2569,9 @@ module.exports.data_clear = {
   write_unverified: "Le résultat de la suppression des dates est non confirmé. Relisez le dossier existant avant toute nouvelle écriture.",
   readback_mismatch: "La suppression des dates ne peut pas être vérifiée, ou un autre champ lisible ou la version du formulaire a changé. Vérifiez le dossier existant sans répéter l’écriture.",
 };
+
+Object.assign(module.exports.agent || (module.exports.agent = {}), {
+  runtime_not_configured: 'Le composant d’exécution est absent ou incompatible avec cette version d’OpenYida. Réinstallez OpenYida sans exclure les dépendances facultatives.',
+  runtime_catalog_unavailable: 'Cette installation ne contient pas de configuration d’exécution pour ce système. Vérifiez l’installation et la prise en charge du système et de l’architecture du processeur.',
+  development_paths_required: 'Le mode développement nécessite --runtime-path et --runtime-manifest.'
+});

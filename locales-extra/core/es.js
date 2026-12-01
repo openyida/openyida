@@ -2569,3 +2569,9 @@ module.exports.data_clear = {
   write_unverified: "El resultado del vaciado de fechas no está confirmado. Lea el registro existente antes de intentar otra escritura.",
   readback_mismatch: "No se pudo verificar el vaciado, o cambió otro campo legible o la versión del formulario. Revise el registro existente; no repita la escritura.",
 };
+
+Object.assign(module.exports.agent || (module.exports.agent = {}), {
+  runtime_not_configured: 'Falta el componente de ejecución o no coincide con esta versión de OpenYida. Reinstale OpenYida sin omitir las dependencias opcionales.',
+  runtime_catalog_unavailable: 'Esta instalación no contiene la configuración de ejecución para este sistema. Compruebe la instalación y la compatibilidad del sistema operativo y la arquitectura del procesador.',
+  development_paths_required: 'El modo de desarrollo requiere --runtime-path y --runtime-manifest.'
+});

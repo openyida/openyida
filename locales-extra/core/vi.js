@@ -2567,3 +2567,9 @@ module.exports.data_clear = {
   write_unverified: "Chưa xác nhận kết quả xóa ngày. Đọc lại bản ghi hiện có trước khi thử ghi lần nữa.",
   readback_mismatch: "Không thể xác minh việc xóa ngày, hoặc trường khác có thể đọc hay phiên bản biểu mẫu đã thay đổi. Kiểm tra bản ghi hiện có; không ghi lại.",
 };
+
+Object.assign(module.exports.agent || (module.exports.agent = {}), {
+  runtime_not_configured: 'Thành phần thực thi bị thiếu hoặc không khớp với phiên bản OpenYida hiện tại. Hãy cài đặt lại OpenYida và không bỏ qua các phụ thuộc tùy chọn.',
+  runtime_catalog_unavailable: 'Bản cài đặt này thiếu cấu hình thực thi cho hệ thống hiện tại. Hãy kiểm tra bản cài đặt và khả năng hỗ trợ hệ điều hành, kiến trúc bộ xử lý.',
+  development_paths_required: 'Chế độ phát triển yêu cầu cả --runtime-path và --runtime-manifest.'
+});

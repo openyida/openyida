@@ -2496,3 +2496,9 @@ module.exports.data_clear = {
   write_unverified: "日付クリアの結果は未確認です。既存レコードを読み戻し、書き込みを繰り返さないでください。",
   readback_mismatch: "日付クリアを検証できないか、他の読み取り可能な項目またはフォームのバージョンが変わりました。既存レコードを確認し、書き込みを繰り返さないでください。",
 };
+
+Object.assign(module.exports.agent || (module.exports.agent = {}), {
+  runtime_not_configured: '実行コンポーネントがないか、この OpenYida のバージョンと一致しません。オプションの依存関係を省略せずに OpenYida を再インストールしてください。',
+  runtime_catalog_unavailable: 'このシステムの実行コンポーネント設定がありません。インストールが完全で、OS とプロセッサのアーキテクチャがサポートされているか確認してください。',
+  development_paths_required: '開発モードには --runtime-path と --runtime-manifest の両方が必要です。'
+});

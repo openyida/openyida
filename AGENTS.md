@@ -237,6 +237,14 @@ Fast 完整应用按 yida-app/workflow/fast-build.md 在范围明确后立即创
 7. **国际化**：新增用户可见的文案时，需以 `zh` 为基准同步到 `lib/core/locales/` 下所有 12 个语言包（至少补齐 `en`，它是运行时缺失兜底链 `当前语言 → en → zh` 的中转轴）。CI 通过 `npm run check:i18n`（棘轮模式）拦截**新增**漂移；本地可用 `npm run check:i18n:audit` 看完整缺失清单，补齐后运行 `npm run check:i18n:baseline` 收紧基线（`scripts/i18n-baseline.json`）
 8. **私有化部署**：多环境配置通过 `lib/core/env-manager.js` 管理，不要在命令文件中硬编码 API 域名
 
+### 工具修复与经验维护
+
+以下要求用于维护 OpenYida 源码。业务应用搭建按领域 Skill 完成编译、发布、配置回读和业务验收。
+
+- CLI 或生成器的共性问题，修复所属实现并补充有意义的回归测试；运行受影响的编译和 Jest 检查。
+- 命令、参数或行为变化时，同步 Skill、命令清单、用户说明和测试；可复用规则写清适用条件，不将项目配色或单次排障过程作为通用要求。
+- 提交前核对完整 diff，执行 `git diff --check`，只提交本次正式改动。
+
 ## 常见任务示例
 
 ### 添加新 CLI 命令
