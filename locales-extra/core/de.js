@@ -5,6 +5,14 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  style_template: {
+    description: 'Dateien des gewählten Stils vorbereiten',
+    usage: 'style-template prepare --reference-file <reference.json|task.txt> --output-dir <directory> [--json]',
+    invalid: 'Ungültiger Stilverweis. Wählen Sie den Stil erneut und geben Sie den vollständigen Verweis an.',
+    download_failed: 'Download fehlgeschlagen. Prüfen Sie die Anhänge und versuchen Sie es erneut; der Stil bleibt unverändert.',
+    file_invalid: 'Stildatei ist leer, zu groß oder ungültig. Laden Sie sie erneut hoch.',
+    destination_conflict: 'Zielordner besteht bereits oder wurde geändert. Wählen Sie einen neuen Ordner.',
+  },
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
   connector_account: require('../../lib/core/locales/en').connector_account,
   data_upgrade: require('../../lib/core/locales/en').data_upgrade,

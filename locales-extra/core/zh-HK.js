@@ -6,6 +6,14 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  style_template: {
+    description: '準備首頁已選風格的設計檔案',
+    usage: 'style-template prepare --reference-file <reference.json|task.txt> --output-dir <directory> [--json]',
+    invalid: '風格引用無效，請重新選擇並提供完整引用。',
+    download_failed: '無法下載風格檔案，請檢查附件後重試；不會更換風格。',
+    file_invalid: '風格附件為空、過大或格式無效，請重新上傳。',
+    destination_conflict: '目標目錄已有其他內容或已修改，請選擇新目錄。',
+  },
   connector_runtime: require('../../lib/core/locales/zh').connector_runtime,
   connector_account: require('../../lib/core/locales/zh').connector_account,
   data_upgrade: {

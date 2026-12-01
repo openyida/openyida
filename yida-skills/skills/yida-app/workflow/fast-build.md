@@ -24,9 +24,11 @@ openyida create-app --name "应用名称" --desc "本轮业务范围" --json
 
 **必须生成并应用 `app_theme.css`**，明确禁止 theme-file 的范围除外。生成前完成本轮选型：
 
-1. 按[共享主题选择](../../yida-design/references/theme-selection.md)复用当前任务的已选风格，或按用户的风格、品牌与参考直接推演；均无时，在内部比较三套方向后选定。Fast 没有固定推荐主题或主色，命令示例和其他应用的选择不作为本轮依据。默认不增加风格问答；用户明确要求预览选型时按其请求执行。
+1. 任务含首页风格引用时，先按[首页已选风格引用](../../yida-design/SKILL.md#首页已选风格引用)准备并读取实际文件，沿用该选择，不再运行内置主题选型。没有该引用时，按[共享主题选择](../../yida-design/references/theme-selection.md)复用当前任务的已选风格，或按用户的风格、品牌与参考直接推演；均无时，在内部比较三套方向后选定。Fast 没有固定推荐主题或主色，命令示例和其他应用的选择不作为本轮依据。默认不增加风格问答；用户明确要求预览选型时按其请求执行。
 2. 需要主题目录时一次读取 `openyida design-plan catalog --json`，按摘要和导航布局兼容性选择，复用已有结果。命名主题选定后读取索引 `templatePath` 的完整主题及 `cssTemplatePath` 的配对 CSS，核对真实表面、文字、强调色和导航明暗，再确定主色；不按主题名称猜测冷暖或材质。目录与模板读取不代表采用 Plan，不运行 init/materialize/preview。
 3. 在当前任务上下文保留选定主题、主色、选择来源和一句业务理由，沿用共享规则的 `visualDirection.description` 与 `colorStrategy.usage` 说明配色关系。直接用于下面的参数和页面实现，无需新增 JSON、设计文档或确认门槛。
+
+首页引用已准备时，读取原 CSS，将实例化后的副本写到新的应用主题路径，保留原文件和回执。按已选设计补齐品牌色阶、导航明暗与业务配色，交给 `update-app --theme-file` 执行现有 CSS 校验与保存回读。不要把引用 ID 传给内置主题命令。下面的 `fast-theme` 生成步骤仅适用于没有首页引用的任务。
 
 ```bash
 openyida sample yida-app fast-theme --style-id <本轮选定themeId> --primary-color '<本轮确定的主色>' --output <绝对路径>/app_theme.css --json

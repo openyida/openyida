@@ -5,6 +5,14 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  style_template: {
+    description: 'تحضير ملفات النمط المحدد',
+    usage: 'style-template prepare --reference-file <reference.json|task.txt> --output-dir <directory> [--json]',
+    invalid: 'مرجع النمط غير صالح. أعد اختيار النمط وقدم المرجع الكامل.',
+    download_failed: 'تعذر تنزيل الملفات. تحقق من المرفقات وأعد المحاولة؛ لن يتغير الاختيار.',
+    file_invalid: 'ملف النمط فارغ أو كبير جدًا أو غير صالح. أعد رفعه.',
+    destination_conflict: 'مجلد الوجهة موجود أو تغير. اختر مجلدًا جديدًا.',
+  },
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
   connector_account: require('../../lib/core/locales/en').connector_account,
   data_upgrade: require('../../lib/core/locales/en').data_upgrade,
