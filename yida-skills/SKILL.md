@@ -185,13 +185,14 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 | `yida-skills/ops` | Sequence、主键冲突、VOC、OpenYida 宜搭反馈、Issue/Fork PR | `yida-db-seq-fix`、`yida-voc`、`yida-feedback` |
 | `yida-skills/agent` | 导出对话、读取钉钉文档/听记、会议纪要/闪记转 PRD | `yida-export-conversation`、`yida-document-markdown`、`yida-tingji`、`yida-flash-note-to-prd` |
 
-明确操作应用级多文件代码工作区时，通过 use_skill 加载 `yida-code-workspace`：一轮修改批量 push；本地单文件保存不写服务端。普通单文件页面继续原 Canvas 发布流程。
+以下情况通过 use_skill 加载 `yida-code-workspace`：
 
-用户从代码 Tab 标记修改意见，消息引用包含 `kind: code`、来源应用和文件选区时，也加载 `yida-code-workspace`，按其中的“按代码标记意见修改”处理。
+- 读写应用的多文件代码或公共组件：完成一轮修改后统一 push，再读取保存结果确认。
+- 按代码 Tab 的选区意见修改：消息引用含 `kind: code`、来源应用和文件选区，按“按代码标记意见修改”处理。
+- 将旧 agentApp、单文件 Canvas 或 JSX 页面迁移为应用代码：先备份、转换源码，再统一保存、构建和绑定测试页。
+- 修改已有应用的表单字段、流程、页面或应用代码：尽早用 prepare 在后台准备源码，编辑前再查 prepare-status；下载期间继续需求、数据和表单等独立工作。
 
-用户要求将历史 agentApp、单文件 Canvas 或早期 JSX 应用转为应用代码时，也加载 `yida-code-workspace` 的历史迁移指引：备份并提取源码，JSX 等价转换后统一保存/构建，再绑定测试页。不要直接用普通 publish 覆盖原页来模拟多文件迁移。
-
-用户提供已有应用并要求增删改应用功能/资源（表单字段、流程、页面或应用代码）时，也加载 `yida-code-workspace`，尽早用 CLI prepare 异步准备源码。云端先检查并复用匹配应用的沙箱预置目录；其他 Agent 拉取到新目录。取得任务回执后继续需求、数据和表单等独立流程，到编辑源码前再查 prepare-status，不能让源码下载阻塞全部工作。新增页签先读正式公共组件目录，编辑组件读草稿目录；只改组件元数据也必须批量 push 并回读。
+云端先复用属于目标应用的已有源码目录，其他 Agent 下载到新目录。新增页签读取已发布的公共组件目录；编辑组件读取当前草稿。组件信息通过 push 与源码一起保存并核对结果。普通单文件页面继续使用原单页发布流程。
 
 ### 高频分歧
 

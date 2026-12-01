@@ -1,32 +1,34 @@
-# 历史 agentApp 迁入应用代码
+# 将旧 Canvas 或 JSX 页面迁移为应用代码
 
-适用于用户明确要求把已有应用从内联单文件 Canvas、旧 codeBundle 或平台 JSX 页面迁到应用级多文件代码。先确认应用、组织、登录环境和迁移页面范围。migrate 会校验服务端 agentAppType；不修改应用类型、主题、导航、权限、业务表单或数据。
+用户明确要求将历史 agentApp（AI 创建的应用）中的单文件 Canvas、旧 codeBundle 或平台 JSX 页面迁移为多文件应用代码时，使用本流程。先确认应用、组织、登录环境和页面范围。migrate 会校验服务端 agentAppType，迁移保留应用类型、主题、导航、权限、业务表单和数据。
 
 ## 1. 备份并准备工程
 
-选择与当前服务端、构建器相容的本地工程模板。模板必须已有可核实的 project.json 构建配方与真实锁文件；也可使用已 pull 的工程配方。保留模板依赖、共享模块和锁文件，迁移会用原页面清单替换模板 entries。不要猜 toolchainRef、runtimeAbi 或编造空锁文件。
+使用与目标环境兼容的本地工程模板，或已 pull 的工程。模板需包含可核实的 project.json 构建配置和真实依赖锁文件。保留模板的依赖、共享模块和锁文件；迁移时用原页面清单替换 entries。toolchainRef、runtimeAbi 和锁文件均以实际配置为准。
 
 ```bash
 openyida code-workspace migrate APP_ID ./migrated-app --template ./verified-template --json
 ```
 
-此步骤只读远端并写入新的本地目录。应用已有代码工作区时停止，改用 pull 和人工比较，不覆盖已有源码。遍历应用全部 display 页面；无代码组件的页面列入 skipped，原样保留。逐页备份完整 Schema、源代码和校验摘要到 .openyida/migration-backup/，迁移清单为 .openyida/migration.json；这些备份不上传。
+命令读取远端页面，写入新的本地目录。应用已有代码工作区时，会停止迁移；改用 pull 获取现有工程后比较。命令遍历全部自定义页面（display），将没有代码组件的页面记为 skipped 并保留原样。每页的 Schema、源码和校验摘要保存在 .openyida/migration-backup/，迁移清单保存在 .openyida/migration.json；这些备份只留在本地。
 
 - 内联 Canvas：原始 code 写入独立页面入口，不拿 runtimeCode 充当源码。
 - 旧 codeBundle：通过应用归属校验的下载接口获取 source，校验大小与 SHA-256。
 - 平台 JSX：备份 actions.module.source，列出 NEEDS_CONVERSION、目标入口及原节点 ID。没有可编辑源码时停止，不反编译。
 
-目标文件按 src/migrated/pageN_M/index.jsx 组织，每个 Canvas/JSX 节点各有独立入口。保持平台多页或单页自绘导航的原有归属；共享代码再按实际需要抽到 shared/。不要把每页重复改成完整应用。
+每个 Canvas/JSX 节点对应一个独立入口，文件路径为 src/migrated/pageN_M/index.jsx。保留原来的多页面或单页面导航结构，再按需要把公共代码提取到 shared/。
 
-已有 YidaAnalysisCard 节点、原生 CARD 引用、query 和单卡外观继续归原页面/资源，迁移不能把这些配置改写为工作区 moduleId 或 V2 绑定。仅包含原生卡片而没有 Canvas/Jsx 的展示页会列入 skipped 并保持原样；混合原生卡片的复杂 JSX 页面需要人工等价改写。源码中的宿主调用和原生卡片 ID 保持原语义，按 [多文件卡片与主题](analysis-cards.md) 核对依赖与样式。
+保留原有 YidaAnalysisCard、原生卡片 CARD 引用、查询配置 query 和单卡外观。原生卡片仍由原资源维护，不能改成工作区组件 ID 或页面入口绑定。只有原生卡片、没有 Canvas/Jsx 的页面会跳过；混合原生卡片的复杂 JSX 页面需人工转换。按 [多文件卡片与主题](analysis-cards.md) 核对平台 API 调用、卡片 ID、依赖和样式，保持原业务行为。
 
-## 2. 等价转换 JSX
+## 2. 转换 JSX 并核对业务行为
 
-加载 yida-canvas-upgrade，读取本地源码与 Schema 备份，完成源码等价改写；此时直接写迁移清单中的目标入口文件，不执行该技能的单页 publish。
+加载 yida-canvas-upgrade，读取源码和 Schema 备份，将转换后的代码写入迁移清单指定的入口文件。应用代码迁移继续使用本流程统一保存和构建，不执行该技能的单页 publish。
 
-将 renderJsx 转成默认导出的 React 组件；状态、生命周期、平台实例 API、数据源、依赖、权限及跳转逐项适配。用当前 Canvas 数据桥替换 this.utils.yida/dataSourceMap；保留真实字段 ID、请求参数和业务行为。不能证明等价的入口保留未完成状态，不生成占位页面来通过检查。
+将 renderJsx 转成默认导出的 React 组件，逐项核对状态、生命周期、平台 API、数据源、依赖、权限和跳转。用 Canvas 当前提供的数据接口替换 this.utils.yida/dataSourceMap，保留真实字段 ID、请求参数和业务效果。尚未确认行为一致的入口，继续标记为未完成。
 
-当前 migrate-bind 支持标准独立 JSX 页面：一个 Page 根节点，仅含 RootHeader/RootContent/RootFooter 结构与一个 Jsx 节点。混合原生控件、多个 JSX、额外根方法需要单独设计迁移；自动绑定会停止并保留测试页。它把原 Jsx 节点替换成 Canvas，切换该页 actions/生命周期到 Canvas 宿主，保留根样式、数据源、布局、页面身份和其他配置。原实例生命周期的业务逻辑应已进入 React 源码，避免继续执行两份逻辑。
+migrate-bind 可自动绑定标准独立 JSX 页面：一个 Page 根节点，只有 RootHeader/RootContent/RootFooter 结构和一个 Jsx 节点。它将 Jsx 替换成 Canvas，调整页面 actions 和生命周期配置，同时保留根样式、数据源、布局、页面 ID 及其他配置。原生命周期中的业务逻辑应先迁入 React 源码，避免重复执行。
+
+包含原生控件、多个 JSX 或额外根方法时，命令会停止并保留测试页，先逐项处理这些内容再继续。
 
 ```bash
 openyida code-workspace check APP_ID ./migrated-app --json
@@ -38,7 +40,7 @@ openyida code-workspace check APP_ID ./migrated-app --json
 {"sourceFilesSha256":"CHECK_RETURNED_SHA256","entries":["page2_1"]}
 ```
 
-此记录证明执行者审查了这些确切文件；不能代替实际运行验收。源码、锁文件或 project.json 变化后重新检查并更新记录。不要将未改写的原 JSX 直接放到新入口；migrate-bind 会检查默认导出并拒绝残留 this。
+review.json 记录已审查的具体源码版本，实际运行仍需验证。源码、锁文件或 project.json 变化后，重新 check 并更新审查记录。migrate-bind 会检查默认导出，并拒绝仍含 this 的旧 JSX 代码。
 
 ## 3. 保存、构建并切换测试页
 
@@ -50,10 +52,10 @@ openyida code-workspace start-test APP_ID --json
 openyida code-workspace migrate-bind APP_ID ./migrated-app --jsx-review ./review.json --json
 ```
 
-build 使用 CLI 内置的冻结版本构建器，输出目录应为新目录或同一构建的完整产物；只把 registerable 为 true 的结果送入 register。修改源码后重新 push、build，再登记新快照的产物。
+build 使用 CLI 内置的固定版本构建器。输出到新目录，或复用内容完全相同的构建目录；registerable=true 时才可 register。修改源码后重新 push、build，再上传新版本的产物。
 
-纯 Canvas 应用省略 --jsx-review。测试环境开关由用户在应用设置中开启，start-test 只准备测试版本及当前用户参与身份。migrate-bind 必须取得有效测试上下文，不降级写正式页。绑定前核对同一应用/组织/环境、当前源码快照、已登记构建、全部原页摘要和独立服务端页面版本。任一页已变化则先停止比较，不能用备份覆盖新内容。
+纯 Canvas 应用可省略 --jsx-review。先由用户在应用设置中开启测试环境，start-test 再准备测试版本并将当前用户加入参与者。migrate-bind 只写测试页，绑定前会确认应用、组织、环境、源码版本、已上传构建和每页服务端版本。任一原页已变化时，先比较差异，保留新内容。
 
-页面保存逐页执行，全部先预检，每次保留服务端并发版本并回读。多页不是原子事务；中途失败时 details.completedPages/pendingPages 给出实际进度，保留现场，先回读再重试。已等于目标绑定的页面会跳过；不要回滚覆盖并发修改，也不要发布部分迁移。
+所有页面先检查，再逐页保存和重新读取确认。页面无法一次全部成功或全部撤销。中途失败时，查看 details.completedPages（已完成）和 pendingPages（待处理），先核对服务端结果再重试。已完成目标绑定的页面会跳过。全部页面迁移完成后再发布，保留他人并发修改。
 
-保存源码、登记构建和绑定测试页均不正式发布。继续按工作区的 save-test-draft 把固定构建送测；逐页验证业务、数据访问、导航、刷新、移动端及原生命周期效果，再在用户要求发布时使用现有 publish 流程。报告源码、测试绑定、正式发布与浏览器验收的各自状态。构建配方或依赖不兼容时保留本地工程和源码草稿，按构建错误修正后重试。
+完成测试页绑定后，用 save-test-draft 将同一构建保存到测试版本。逐页验证业务、数据访问、导航、刷新、移动端和生命周期效果，再按用户要求执行 publish。分别说明源码保存、测试页绑定、正式发布和浏览器验收结果。构建或依赖不兼容时，保留工程和源码草稿，修正错误后重试。

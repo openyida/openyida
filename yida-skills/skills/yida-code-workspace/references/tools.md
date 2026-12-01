@@ -1,6 +1,6 @@
 # 应用代码工程工具
 
-命令中的 APP_ID 使用真实目标应用编码。本地操作不登录、不安装项目依赖、不保存或发布应用，不创建模拟业务数据。
+APP_ID 填真实应用编码。init、build、preview、guide 和 lint 在本地执行，无需登录或安装工程依赖，也不会保存或发布应用。
 
 ## 创建、构建与本地预览
 
@@ -10,30 +10,34 @@ openyida code-workspace build APP_ID ./workspace --json
 openyida code-workspace preview APP_ID ./workspace --entry home --port 0 --json
 ```
 
-init 创建新目录，声明固定 esbuild 0.25.12 / iife-v1 配方、lockfile、页面入口、作用域 CSS 和宿主类型，不覆盖已有目录。配方是否被实际环境接受仍需核对。已有应用继续 prepare/pull，不用 init 替换已有工程。
+init 在新目录生成构建配置、依赖锁文件、页面入口、局部 CSS 和平台 API 类型。构建器固定为 esbuild 0.25.12，运行协议为 iife-v1；使用前核对目标环境支持情况。已有应用用 prepare/pull 获取工程，保留已有文件。
 
-build 校验本地文件、配方和锁摘要，按每个 entry 编译整个 import 图，共享配方先编译公共入口；只使用受支持宿主库，不打入另一份 React。构建默认进入 .openyida/build-构建编码，返回 buildDirectory。未保存源码也能本地编译，但 registerable=false，不产生可登记清单。
+build 校验本地文件、构建配置和锁文件摘要，编译各页面入口及其引用的文件。共享模块构建模式会先编译公共入口。React 等依赖由平台提供，不重复打包。产物默认保存到 .openyida/build-构建编码，实际目录由 buildDirectory 返回。未保存到服务端的源码也能构建，但 registerable=false，只能本地预览。
 
-源码通过 push 回读后再 build，本地文件与保存收据完全一致时返回 registerable=true，并生成 runtime.manifest.json 和 files/。register 使用真实返回目录，不猜目录名：
+push 保存源码并确认结果后，再执行 build。本地文件与已保存版本完全一致时，build 返回 registerable=true，并生成 runtime.manifest.json 和 files/，可上传给 register。下面以新工程首次上传为例，显式指定初始版本和新输出目录：
 
 ```bash
-openyida code-workspace push APP_ID ./workspace --json
-openyida code-workspace build APP_ID ./workspace --json
-openyida code-workspace register APP_ID ./workspace --build-dir ./workspace/.openyida/实际返回目录 --json
+openyida code-workspace push APP_ID ./workspace --expected-revision 0 --json
+openyida code-workspace build APP_ID ./workspace --build-dir ./frozen-output --json
+openyida code-workspace register APP_ID ./workspace --build-dir ./frozen-output --json
 ```
 
-preview 启动仅监听 127.0.0.1 的临时服务，返回真实 URL，只提供本次编译资源，Ctrl+C 停止。本地预览使用固定资源版本的新浏览器上下文，不与平台宿主混入第二份 React。原生卡片宿主、宜搭数据请求和权限需在真实应用代码 Tab 验证，本地预览不会模拟它们。测试保存、正式发布继续使用原有独立步骤。
+已通过 prepare/pull 获取的工程使用其实际版本记录，push 时省略 --expected-revision，不填 0。
 
-## 并发比较与同步
+preview 启动只监听 127.0.0.1 的临时服务，返回预览 URL，按 Ctrl+C 停止。请在新的浏览器上下文中打开，使用预览页指定的依赖版本。原生卡片、宜搭数据请求和权限需要在真实应用代码 Tab 验证；本地预览只展示编译结果。
+
+## 比较并合并本地与服务端修改
 
 ```bash
 openyida code-workspace diff APP_ID ./workspace --json
 openyida code-workspace sync APP_ID ./workspace --output ./workspace-synced --json
 ```
 
-diff 比较本地收据、当前文件与服务端最新草稿，列出新增、修改、删除、双方冲突和构建配方变化。affectedEntries 是所有声明入口的保守影响范围，不代表已完成精确依赖分析。它不修改本地或远端。
+diff 对比本地原始版本、当前文件和服务端最新草稿，列出新增、修改、删除、冲突及构建配置变化。它只读取数据。affectedEntries 列出全部已声明入口，供逐页检查，不是精确的依赖分析结果。
 
-sync 将服务端最新文件与本地无冲突改动写入新的外部目录，保留原目录。两端修改同一文件且正文不同、修改与删除相撞、配方或组件目录冲突时停止，返回 conflicts，不猜测合并结果。命令在写目录前再次核对本地与服务端版本；同步完成不保存远端、不送测或发布。后续在新目录检查、构建后再 push；原有 module-changes.json 会保留，保存组件操作时仍显式传 --module-changes。
+sync 将服务端最新文件和本地无冲突修改合并到新目录，保留原目录。两端对同一文件的修改不同、同一文件一端修改另一端删除，或构建配置、组件目录有冲突时，返回 conflicts 并停止，先由执行者处理。
+
+写入前会再次校验双方版本。合并后在新目录检查，再用 push 保存到服务端；sync 本身不送测或发布。已有 module-changes.json 会保留，保存组件变更时仍需传 --module-changes。
 
 ## 完整源码工程的应用迁移
 
@@ -42,19 +46,19 @@ openyida export SOURCE_APP ./application.json
 openyida import ./application.json 新应用名称
 ```
 
-包含 V2 页面时，export 自动把当前源码草稿的完整文件、CSS、构建配方、锁文件和组件目录装入校验包。仅有源码或公共组件、尚无绑定页面时，使用 `export SOURCE_APP ./application.json --with-workspace`。导出的是可编辑草稿，不代表线上版本。
+应用含已绑定工作区的页面（V2 页面）时，export 会导出当前草稿的源码、样式、构建配置、锁文件和组件目录。尚无绑定页面、仅有源码或公共组件时，加上 --with-workspace。导出内容是当前可编辑草稿，可能与线上版本不同。
 
-import 在创建资源前校验包、路径、摘要、页面入口、组件元数据，并对有入口的工程执行本地编译。随后重建应用和页面，映射显式应用/页面标识字面量，保存新工作区和组件目录，按新源码重新构建并登记，将页面绑定到新 workspaceId/entryId。结果报告包含组件 ID 映射及构建身份；源应用的构建和发布指针不复用。只有源码的工程只保存源码，不虚构构建。
+import 先校验工程包、路径、文件摘要、页面入口和组件信息；有页面入口时，还会先在本地编译。校验通过后，创建目标应用和页面，将源码中明确写出的应用、页面 ID 替换为新 ID，再保存、构建并绑定页面。组件也会分配新 ID，结果报告给出新旧 ID 对应关系。仅含源码、没有页面入口的工程只保存源码。
 
-此流程迁移源码与页面结构，不复制业务记录、权限、连接器、外部 CARD 或其他应用的资源；动态拼接标识及外部依赖须逐项核对。它不发布新应用。完成后分别准备测试版本、验证数据与页面、再按用户要求正式发布。失败时保留 yida-migration-report.json 中的应用、页面和工作区进度，先核对远端结果再处理，不直接重跑创建。
+迁移范围是源码和页面结构。业务记录、权限、连接器、外部原生卡片等资源需另行配置；动态拼接的 ID 和外部依赖也需逐项核对。导入后先在测试版验证数据和页面，再按用户要求发布。中途失败时，先查看 yida-migration-report.json 中的已完成进度和服务端结果，再继续处理，避免重复创建应用或页面。
 
-缺少完整工程内容的旧 V2 包仍在创建前拒绝。不要手工修改包摘要绕过预检；从源应用重新导出。
+旧 V2 包缺少完整源码工程时，会在创建资源前停止。请从源应用重新导出完整工程。
 
-## 依赖契约
+## 可直接导入的依赖
 
-支持 react、react-dom、antd、dayjs、recharts、echarts、echarts-wordcloud 及 React JSX runtime 别名。浏览器和 CLI 共用版本、窗口映射、前置依赖与 ABI；库保持 external，按实际 import 写入每个 entry 的 importedModules，公共模块依赖也进入消费页的清单和预览消息。未收录依赖明确报错，不使用自动 CDN 猜测。
+支持 react、react-dom、antd、dayjs、recharts、echarts、echarts-wordcloud 及 React JSX runtime 别名。浏览器和 CLI 使用相同版本、运行协议和 window 全局对象。这些库由平台提供，构建时不打入产物；各入口的 importedModules 记录实际使用的库，也包含公共模块的依赖。引用未支持的库时会报错，先核实支持情况再使用。
 
-共享包和宿主需要一起更新：yc-utils → yida-ui/yida-next → yida-app/运行宿主。代码提交不等于包已发布或环境已部署。混用旧包时先解决缺少导出或能力问题，不删除业务 import 掩盖不兼容。
+目标环境需部署相互兼容的共享包和页面运行环境：yc-utils → yida-ui/yida-next → yida-app。遇到缺少导出或平台能力时，先核对这些依赖和部署版本，再继续构建。
 
 ## 只读状态与资源校验
 
@@ -64,11 +68,11 @@ openyida code-workspace status APP_ID --json
 openyida code-workspace verify APP_ID --form-uuid FORM-真实页面 --canvas-node-id 真实节点ID --json
 ```
 
-doctor/status 聚合当前源码、正式组件目录/快照、测试版本构建、发布状态、应用资格及可选页面绑定；有本地目录时检查草稿差异和配方兼容，也支持尚无页面入口的公共组件工程。各项失败分别呈现，不吞掉权限或未部署信息。不会调用 enterTest、恢复构建或发布，不改变测试参与状态。
+doctor/status 汇总源码草稿、已发布组件及源码版本、测试构建、发布状态、应用资格和页面绑定。传入本地目录时，还会检查本地修改和构建配置；仅有公共组件、没有页面入口的工程也可检查。各部分分别显示成功或失败原因，全程只读，不改变测试参与状态。
 
-verify 解析指定页面和节点的批准上下文，检查 ABI、身份、资源清单、大小和 SHA。resourcesVerified=true 只表示批准资源字节通过校验，runtimeVerified=false 表示尚未完成浏览器运行验收，不以下载成功代替渲染成功。
+verify 获取服务端允许指定页面和节点加载的构建文件，校验运行协议、应用及版本信息、文件清单、大小和 SHA。resourcesVerified=true 表示文件校验通过；runtimeVerified=false 表示还需在浏览器中验证页面运行。
 
-目标宿主调用共享 workspaceRuntimeCapabilities(window) 获得的 JSON，可通过 doctor/status --host-report ./host.json 补充模块全局、React 版本和分析卡片能力。该文件是诊断观察，不是经过认证的运行证明。
+在目标页面运行环境中调用 workspaceRuntimeCapabilities(window)，将返回的 JSON 保存到 host.json。通过 doctor/status --host-report ./host.json 可补充可用库、React 版本和分析卡片能力信息。该文件用于辅助排查，仍需实际运行页面验证。
 
 ## 类型、token 与诊断
 
@@ -77,6 +81,6 @@ openyida code-workspace guide APP_ID --json
 openyida code-workspace lint APP_ID ./workspace --json
 ```
 
-guide 返回宿主声明、V2 query 字段形态、样式 token 和运行依赖契约。init 已生成 workspace-host.d.ts；已有项目按需采用返回的 types。Monaco 使用同源声明提供卡片 API 类型，在工作区 CSS 模型提示 token 名称和分组。真实字段与查询权限仍从目标应用读取，类型不能代替 capabilities。
+guide 返回平台 API 类型、V2 查询参数格式、样式变量（token）和可用依赖。init 会生成 workspace-host.d.ts；已有工程可使用 guide 返回的 types。代码编辑器提供同一份 API 类型和 CSS 变量提示。查询前仍需通过 capabilities 核对能力，并读取真实字段和权限。
 
-lint 返回文件、行号和 warning：页面 CSS 全局 :root 覆盖、未知且无 fallback 的 token，以及将 CSS var 字符串直接传给 ECharts 的明确写法。不会改源码，动态样式仍需主题切换验证。app_theme.css 继续由应用主题流程维护，局部 CSS 保留用户 token 和兼容 fallback。
+lint 给出文件、行号和警告，检查页面 CSS 是否全局覆盖 :root、未知样式变量是否缺少备用值，以及是否将 CSS var 字符串直接传给 ECharts。它不改源码；动态样式需切换主题验证。应用主题在 app_theme.css 中维护，局部 CSS 保留用户变量和备用值。

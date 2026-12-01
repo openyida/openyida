@@ -35,7 +35,7 @@
       "name": "yida-code-workspace",
       "path": "skills/yida-code-workspace/SKILL.md",
       "display_name": "多文件代码工作区",
-      "description": "拉取固定源码快照、按代码标记意见修改、批量保存并发布应用代码；迁移历史 agentApp 的单文件 Canvas 和 JSX 页面。",
+      "description": "修改已有应用功能前准备多文件源码；按代码选区意见修改，管理公共组件，统一保存、构建、送测和发布；将旧单文件 Canvas 或 JSX 页面迁移为应用代码。",
       "category": "yida-skills/page",
       "tags": ["多文件", "代码目录", "工作区"],
       "aliases": ["code-workspace"],
