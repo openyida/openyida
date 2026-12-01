@@ -296,7 +296,8 @@ const MAX_TARBALL_BYTES = 2944 * 1024;
 // Main integration measures 10,678,375 unpacked bytes; next 16 KiB boundary.
 // Divider migration adds three runtime modules and one Skill; retain 16 KiB steps.
 // The same integration measures 10,741,233 unpacked bytes across 852 entries.
-const MAX_UNPACKED_BYTES = 10496 * 1024;
+// Native-display regression fixes and linked-card guide: next 16 KiB boundary.
+const MAX_UNPACKED_BYTES = 10512 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -356,7 +357,8 @@ const MAX_UNPACKED_BYTES = 10496 * 1024;
 // Main adds nine packaged files to the existing 837-file feature package.
 // Divider migration adds exactly four shipped files.
 // chart-colors adds exactly one runtime module and one public Skill.
-const MAX_ENTRY_COUNT = 852;
+// Portal readback verifier, linked-card composition and its guide add three shipped files.
+const MAX_ENTRY_COUNT = 855;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [

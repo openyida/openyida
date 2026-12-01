@@ -153,10 +153,10 @@ test.each([
     const output = path.join(dir, 'analysis-card.json');
     await require('../lib/core/sample').run(['openyida-page-template', 'analysis-card-config', '--output', output]);
     const [chart] = JSON.parse(fs.readFileSync(output, 'utf8')).charts;
-    expect(chart).toMatchObject({ type: 'analysis', formUuid: 'FORM-REPLACE', w: 6, h: 42 });
+    expect(chart).toMatchObject({ type: 'analysis', cubeCode: 'FORM_REPLACE', w: 6, h: 42 });
     expect(chart.view).toBeUndefined();
     expect(chart.yField[0].aggregateType).toBe('SUM');
-    expect(validateChartConfigDetailed({ ...chart, cubeCode: 'FORM_TEST' })).toEqual([]);
+    expect(validateChartConfigDetailed(chart)).toEqual([]);
     const { renderCard } = buildChartNode({ ...chart, cubeCode: 'FORM_TEST' }).node.props.settings;
     expect(renderCard.importedModules).toEqual(['echarts', 'react']);
     const reportModule = { exports: {} };

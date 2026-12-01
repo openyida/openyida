@@ -5,6 +5,8 @@ description: "创建和配置宜搭原生报表；仅在用户明确要求时动
 
 # 宜搭原生报表技能
 
+配置图表时填写真实查询元数据中的 `cubeCode` 和字段编码；`formUuid` 不替代图表的 `cubeCode`。`sample openyida-page-template analysis-card-config` 输出原生报表配置，替换数据集和字段后使用 `create-report`。对象配置省略 `filters` 时自动生成筛选；显式 `filters: []` 表示不生成筛选。多数据集使用明确的业务筛选标题（例如订单区域、回款区域）及各自 `linkTo`，不按同名字段自动跨数据集联动。
+
 ## 适用范围
 
 - 原生报表转原生 DataV 大屏、或同时搭建两端用于对照时，通过 `use_skill` 加载 `report-to-native-datav` 编排，本技能负责源报表与查询证据。
