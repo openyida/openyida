@@ -67,6 +67,15 @@ describe('公开千问办公登录入口', () => {
     await expect(ensureQwenWorkLogin({ ...options, env: { ...options.env, OPENYIDA_AUTH_MODE: 'token' } }, { login })).rejects.toMatchObject({ code: 'QWENWORK_LOGIN_FAILED' });
     expect(login).not.toHaveBeenCalled();
   });
+  test('网页态复用已选的独立 OAuth 组织，不重新兑换宿主身份', async () => {
+    saveTokenSession(session, options);
+    const login = jest.fn(); const refresh = jest.fn();
+    const result = await ensureQwenWorkLogin({ ...options, runtime: { tool: 'qwenwork', subtype: 'qwenwork_web' } }, { login, refresh });
+    expect(result.ok).toBe(true);
+    expect(options.fetch).toHaveBeenCalledTimes(1);
+    expect(options.fetch.mock.calls[0][0]).toBe(`${session.base_url}/openapi/cli/v1/auth/status`);
+    expect(login).not.toHaveBeenCalled(); expect(refresh).not.toHaveBeenCalled();
+  });
   test('已有有效登录态不刷新、不调用 OAuth', async () => {
     saveTokenSession(session, options);
     const login = jest.fn(); const refresh = jest.fn();
