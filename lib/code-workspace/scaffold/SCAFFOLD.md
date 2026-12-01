@@ -12,7 +12,7 @@ React 19.2.7 由宿主提供，页面默认导出组件，不能自行 createRoo
 - 组合：DashboardCard 支持 actions、tabs、真实 skeleton loading；DataTable 接收服务端当前页、总数、排序条件及回调；TopNavShell、SidebarShell、LShapedShell 提供页面布局。
 - 导航表现：Breadcrumb、Pagination。分页是受控按钮；真实路由、详情返回和恢复由业务路由接入，不由这些控件猜测。
 
-模块渲染异常用 SectionErrorBoundary，查询失败用请求状态。边界的 resetKeys 由业务传入稳定的模块/详情标识，onReset 处理可恢复状态；onHome 只接受实际可用的回调，不默认跳到网站根路径。不把原始异常详情展示给普通使用者，排障可通过 onError 取得。
+模块渲染异常用 SectionErrorBoundary，并传入必填的 name（业务模块名称）；查询失败用请求状态。边界的 resetKeys 由业务传入稳定的模块/详情标识，onReset 处理可恢复状态；onHome 只接受实际可用的回调，不默认跳到网站根路径。不把原始异常详情展示给普通使用者，排障可通过 onError 取得。
 
 DataTable 的 currentPage 从 1 开始，getRowId 必须使用稳定业务标识。data 是接口的一页，不再本地分页、排序或统计。onPageChange/onSortingChange 由业务更新查询条件；筛选或排序变化回到第 1 页，忽略旧请求结果。总数由服务端返回；失败通过 error/onRetry 呈现，不能传空数组伪装成功。loading 时隐藏旧记录并禁用排序/分页。
 
@@ -28,15 +28,13 @@ const tokens = fromDesignPalette({ primary: '#2563eb', background: '#fff',
 // <CodeAppProvider runtime={runtime} theme="light" density="comfortable" tokens={tokens}>...</CodeAppProvider>
 ```
 
-选用已有 yida-design 主题时，使用 `fromYidaThemeVariables(resolvedVariables)` 映射其颜色契约：`--color-brand1-6` → primary/ring、`--pod-page-bg-color` → background、`--pod-card-bg-color` → card/popover、`--color-text1-4/3/5` → 正文/辅助/主操作文字、`--color-line1-1` → border/input、`--color-fill1-1` → muted/secondary/accent。先解析选定主题中的 var()，缺值会明确报错；不复制面向 RenderEngine 的全局 CSS、表单样式和全部平台变量。已使用 app-platinum 实际配对 CSS 验证此映射。
+选用已有 yida-design 主题时，使用 `fromYidaThemeVariables(resolvedVariables)` 映射其颜色契约：`--color-brand1-6` → primary/ring、`--pod-page-bg-color` → background、`--pod-card-bg-color` → card/popover、`--color-text1-4/3/5` → 正文/辅助/主操作文字、`--color-line1-1` → border/input、`--color-fill1-1` → muted/secondary/accent。先解析选定主题中的 var()，缺值会明确报错；不复制面向 RenderEngine 的全局 CSS、表单样式和全部平台变量。
 
 主题限实例作用域，不修改 html class、父页面样式或全局存储。HEX/HSL 统一转为 HSL 通道；OKLCH、透明颜色需明确转换后再传。自定义文字与背景须一起检查对比度；自动切换明暗时应提供对应主题 palette。Portal 保留当前实例主题。UiProvider 只用于不依赖业务能力的独立组件测试；真实页面仍使用 CodeAppProvider。
 
 compact/comfortable/spacious 分别为 12/14/16px 正文字号、28/34/40px 控件高度；窄容器的 spacious 降为 comfortable，粗指针控件最小 44px。容器宽度通过 ResizeObserver 测量，卸载移除监听，不轮询。
 
 使用 `.ca-grid` 搭配 `.ca-col-4/6/12`；在 1024/768px 容器断点降列。文本允许换行，宽表格只在自身滚动区域横向滚动。页面壳有一个主内容滚动区，可用 style.height 适配承载区域；导航只接受实际 href 或 onSelect，标准宜搭应用使用真实 href 整页跳转，不做 SPA 内嵌。
-
-组件参考 dingtalk-ai-app 的固定版本并完成最小适配：移除 next-themes、专有鉴权、SvgIcon、HoverActionBar 和后端依赖。未迁入整套 Vite、图表或上传框架；按页面需求组合，不生成固定 KPI、假菜单或演示业务数据。
 
 ## 报表与独立分析卡片
 
@@ -48,13 +46,13 @@ queryResult 保留 offset/limit/totalCount，query 仅返回 rows。报表方法
 
 每卡独立刷新、分页和下钻；条件变化取消旧请求并清除旧路径。跨卡联动由页面通过显式字段映射修改 config.filters；不要按不同数据集字段同名而隐式关联。多卡同页不创建多个 Provider。
 
-默认不轮询。mode:'async' 显式发起任务，pending 时调用 checkTask() 手动读取任务；普通查询只在加载、条件变化或刷新时请求。用户要求实时/周期更新或自动跟进时，可在业务模块基于 refresh()/checkTask()/utils.report 编写相应调度，处理请求重叠、可见性、失败及卸载清理；这属于业务源码能力，不受卡片预设限制。
+默认不轮询。mode:'async' 显式发起任务，pending 时调用 checkTask() 手动读取任务；普通查询只在加载、条件变化或刷新时请求。用户要求实时/周期更新或自动跟进时，可在业务模块基于 refresh()/checkTask()/utils.report 编写相应调度，处理请求重叠、可见性、失败及卸载清理。
 
-ECharts 5.6.0 从已核实的 g.alicdn.com 固定资源加载，按窗口复用，失败及超时后清理并允许重试。wordcloud=true 时在 ECharts 就绪后从同一公司 CDN 加载 echarts-wordcloud 2.1.0；其他图表资源也须先确认公司 CDN 地址，不添加外部回退。React19 继续来自宿主；不复制普通 Canvas 的 echarts/recharts/antd bare import 或 CodeCanvas 动态执行器。图表组件支持任意 option 对象，提供当前所用加载器/图表交互接口类型；不声称对全部 ECharts option 做完整类型校验。主题颜色来自本实例 token，显式 option 覆盖保留，resize/dispose 随生命周期清理。
+ECharts 5.6.0 从已核实的 g.alicdn.com 固定资源加载，按窗口复用，失败及超时后清理并允许重试。wordcloud=true 时在 ECharts 就绪后从同一公司 CDN 加载 echarts-wordcloud 2.1.0；其他图表资源也须先确认公司 CDN 地址，不添加外部回退。React19 继续来自宿主；不复制普通 Canvas 的 echarts/recharts/antd bare import 或 CodeCanvas 动态执行器。option 以对象传入，加载器和图表交互接口类型见 src/code-app/report/charts.ts；自定义 ECharts 配置需在实际页面验证。主题颜色来自本实例 token，显式 option 覆盖保留，resize/dispose 随生命周期清理。
 
 “导出当前页结果”只导出眼前这一页，独立标识 current-page；“导出筛选范围汇总”调用服务端完整筛选导出，仅按实际能力开放，受权限和行数/体积上限约束。报表提供聚合结果、筛选和下钻，不提供记录明细接口。需要查看原记录时，使用已核实的标准源应用入口整页跳转；单独开发业务记录列表时使用宜搭数据方法并独立核对权限、过滤和分页，不当作报表同口径明细。
 
-已有原生 cardCode 仍依赖标准应用 RenderEngine；使用源报表真实链接整页跳转。这里接入独立 V2 查询卡，不宣称支持原生卡片嵌入。
+AnalysisCard 使用独立 V2 查询配置，不接受原生 cardCode。查看原生卡片时，使用源报表的真实链接整页跳转。
 
 真实页面通过 columnTitles 为输出别名提供业务名称。默认图表 data 项保留 raw 源聚合行供选择/下钻；自定义 ECharts option 也应保留 raw，或在自绘内容中直接调用 query.select(row)。数据表提供可键盘操作的下钻/选择按钮，零值图形不可点击时仍可到达同一分析路径。
 
@@ -73,7 +71,7 @@ openyida sample yida-code-app business --output ./workspace/src/Business.tsx
 openyida sample yida-code-app portal --output ./workspace/src/App.tsx
 ```
 
-resources.ts 中的 applications 填写从目标环境实际资源回读得到的 id/name/href；form 填写真实源 appType、formUuid、titleField 与需要时的 filterField/filterOptions/pageSize（默认50）。缺绑定显示“尚未连接业务来源”，不生成假的记录或可点击占位入口。样例是可改源码，不规定所有页面必须使用这套布局、配色或信息层级。
+resources.ts 中的 applications 填写从目标环境实际资源回读得到的 id/name/href；form 填写真实源 appType、formUuid、titleField 与需要时的 filterField/filterOptions/pageSize（默认50）。缺绑定显示“尚未连接业务来源”，不生成假的记录或可点击占位入口。按业务需求修改样例的布局、配色和信息层级。
 
 复杂业务模块采用已冻结 react-router-dom 的 createHashRouter + RouterProvider，URL仍为 #/records、#/records/真实标识?page=2；它支持 useBlocker，普通 HashRouter 不支持该阻拦合同。只保留一个活跃路由器和启动层 CodeAppProvider。轻页面无须路由壳。未知地址显示未找到；详情失效保留错误与返回入口，不替换成其他记录。
 

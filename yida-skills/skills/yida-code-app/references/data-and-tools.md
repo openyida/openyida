@@ -14,7 +14,7 @@ Agent 在构建时通过 CLI 和对应资源技能查找源应用、字段、连
 | 流程列表/详情 | codeApp.utils.yida.getProcessInstances/getProcessInstanceById |
 | 连接器 | codeApp.connector.invoke(binding, inputs) |
 
-只提供这批已实现能力，不搬入全部旧 utils。toast 返回关闭函数，loading 持续显示直到关闭；dialog 返回 hide/destroy 句柄，onOk/onCancel 或 callback 接收结果，不把它当 Promise<boolean>。类型和具体参数以工程 src/code-app/types.ts 为准。能力文件随源码快照保留，CLI升级不自动替换已生成源码。
+调用前查看工程 src/code-app/types.ts，使用其中声明的方法和参数。toast 返回关闭函数，loading 持续显示直到关闭。dialog 返回 hide/destroy 句柄；onOk()/onCancel() 不接收参数，callback(confirmed) 接收确认或取消的布尔结果；dialog 不返回 Promise<boolean>。能力文件随源码快照保留，CLI升级不自动替换已生成源码。
 
 ## 数据接入
 
@@ -55,4 +55,4 @@ binding 使用 Http_* connectorName、operationId 和需要时的 connectionId�
 
 分析需求按需读[报表卡片](report-cards.md)，使用独立聚合与同口径下钻/导出，不通过分页明细推算全量指标。宿主缺方法、服务端未开放、无权限与请求失败分别处理；本地模拟必须有可见标记，真实 /preview 从不静默回退模拟数据。
 
-本期不接页面运行时 MCP 与 Pin。Agent 的 MCP 工具、千问内部 service/IPC 或导航入口不等于 CODE_APP API；用户要求该能力时先核实正式宿主桥、应用权限和协议，未提供则报告缺口，不编造调用函数或暴露凭据。
+脚手架未提供页面运行时 MCP 或 Pin API。Agent 的 MCP 工具、千问内部 service/IPC 或导航入口不等于 CODE_APP API；用户要求该能力时先核实正式宿主桥、应用权限和协议，未提供则报告缺口，不编造调用函数或暴露凭据。

@@ -9,17 +9,9 @@ description: 搭建或修改宜搭全码应用（CODE_APP），包括工作台�
 
 ## 1. 确认本轮目标与能力
 
-按[资源上下文](../../references/resource-context.md)复用明确目标。已有应用核实真实 appTag；CODE_APP 使用应用级源码，没有普通页面不需要补 Canvas。普通应用不因页面叫“工作台”而转换载体。仅指定 yida-code-workspace 不决定载体，已核实为普通应用时继续普通应用技能；目标类型与全码意图冲突先确认，不转换原应用。仅操作源码快照、准备目录或组件元数据时，通过 use_skill("yida-code-workspace", "管理源码工作区") 加载对应技能。
+按[资源上下文](../../references/resource-context.md)核对目标 appType、appTag=CODE_APP 与对应源码目录。保留该工程的源码快照和构建回执；源码快照、准备目录或组件元数据操作通过 use_skill("yida-code-workspace", "管理源码工作区") 执行。
 
-同一对话切换任务时，每轮重新确认“修改哪个应用/页面、属于哪种载体、执行什么动作”，只加载该载体的编码材料：
-
-| 本轮动作 | 使用材料与操作 |
-| --- | --- |
-| 在 CodeApp 增加标准应用入口 | 核实源应用真实 URL，在当前 CodeApp 写普通 a 链接；不修改源应用 |
-| 实际修改入口指向的普通页面 | 切到源应用/页面对应技能；保留 CodeApp 源码目录与回执 |
-| 回到 CodeApp 修改内容 | 回到已确认的 CodeApp 工程，使用本文和本地能力源码 |
-
-来源应用、表单、字段、连接器和目标 URL 从真实回执核实。页面读取使用当前访问者权限，入口可见不代表有权访问。仅有展示需求时不额外建立数据源；缺能力时保留明确状态，不猜 API 或创建演示数据回退。MCP、Pin 和宿主导航恢复不作为当前流程依赖。
+来源应用、表单、字段、连接器和目标 URL 从真实回执核实。页面读取使用当前访问者权限，入口可见不代表有权访问。仅有展示需求时不额外建立数据源；缺能力时保留明确状态，不猜 API 或创建演示数据回退。
 
 ## 2. 一起确定页面、数据和路由
 
@@ -46,7 +38,7 @@ openyida code-workspace pull APP_ID ./code-app --init-if-empty --json
 
 核对创建回执 appTag=CODE_APP，保留 appType、codeAppUrl 和 adminUrl。已有应用直接 pull 到新目录；已有本轮目录继续修改，普通 pull 读取实际快照，不用新模板覆盖用户源码。
 
-阅读初始化工程 SCAFFOLD.md，保留 main.tsx 的 CodeAppProvider 装配和真实 runtime。业务统一通过 `const codeApp = useCodeApp()` 调用 `codeApp.utils`、`codeApp.utils.yida` 和 `codeApp.connector`；不复制普通页面的 this、Canvas window 桥或另建 mock context。React、依赖和编译 preset 由工程确定，不让模型手选版本；不另建 ReactDOM root，不修改锁文件或安装任意依赖。
+阅读初始化工程 SCAFFOLD.md，保留 main.tsx 的 CodeAppProvider 装配和真实 runtime。业务统一通过 `const codeApp = useCodeApp()` 调用 `codeApp.utils`、`codeApp.utils.yida` 和 `codeApp.connector`；不复制普通页面的 this、Canvas window 桥或另建 mock context。沿用工程固定的 React 版本、依赖和编译 preset；保持宿主挂载方式、锁文件及受控依赖，不另建 ReactDOM root。
 
 最小启动页适用于轻量页面。需要应用组合、列表详情或路由时从包内样例按需提取，依工程 SCAFFOLD.md 的真实接口装配；真实资源配置与业务展示分开。样例不是固定页面设计，不把示例文案与数据直接冒充用户业务。内部采用 hash 路由；涉及未保存保护时使用受控依赖提供的 hash data router。标准应用保持正常刷新跳转，不 SPA 内嵌、不加 iframe。
 
@@ -72,6 +64,6 @@ openyida code-workspace sync-test APP_ID ./code-app --json
 
 验收当前任务的内容、主操作、真实数据与连接器、路由/返回/刷新，以及宽窄布局、长标题、状态、浮层和键盘操作。测量实际容器和图表像素比例，不把浏览器尺寸设置成功当作布局已验证；完成后恢复临时视口。设计效果依据页面实测判断，不能用编译或截图数量代替交互验收。
 
-发现生成缺陷时先修当前源码并重新送测；若缺陷来自通用模板或指引，修复其来源后用新生成的页面复验，不能只把一个验收产物修漂亮。分别记录真实页面通过、本地模拟通过和未覆盖项。
+页面问题先在当前工程修复并重新送测。发现模板或宿主通用问题时，保留复现条件和影响范围；模板或工具修复按对应开发任务执行，修复后从更新模板生成页面并复验受影响场景。分别记录真实页面通过、本地模拟通过和未覆盖项。
 
 交付使用业务名称与实际 testUrl，说明本轮行为及影响使用的缺口。正式发布按[固定候选确认](references/delivery.md#正式发布)执行；构建、送测和浏览器验收不构成正式发布授权。

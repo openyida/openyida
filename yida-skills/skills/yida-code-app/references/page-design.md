@@ -6,7 +6,7 @@
 
 已有风格、品牌和用户参考优先；可参考[主题选择](../../yida-design/references/theme-selection.md)的视觉方向与已选风格复用方法，已有决定不再发起选型。复用的是设计方法、主题 palette、密度和质量标准；不进入普通应用 Fast/Plan 编排，不调用平台主题保存、不创建 Page Schema，也不复制 RenderEngine/Canvas 初始化和平台全局选择器。无需为轻量页面生成普通应用的全套 PRD/design.md。
 
-选定主题可以自由创作，也可参考现有主题。将背景、正文、表面、边界、主操作和语义色映射到当前实例 token，颜色使用已实现的 fromDesignPalette 或 fromYidaThemeVariables；后者输入需要先解析 var()，不直接载入原生页面主题 CSS。Typography、字号、列宽、圆角、图像和间距依任务调整，不把基础组件的默认样式当成唯一设计。需要明暗切换时提供对应 palette，并核对浮层和图表；不以全部同色为主题一致。
+选定主题可以自由创作，也可参考现有主题。将背景、正文、表面、边界、主操作和语义色映射到当前实例 token，颜色通过 fromDesignPalette 或 fromYidaThemeVariables 映射；后者输入需要先解析 var()，不直接载入原生页面主题 CSS。Typography、字号、列宽、圆角、图像和间距依任务调整，不把基础组件的默认样式当成唯一设计。需要明暗切换时提供对应 palette，并核对浮层和图表；不以全部同色为主题一致。
 
 ## 布局与响应式
 
