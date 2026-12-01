@@ -85,7 +85,9 @@ test('generated report sample validates after binding and linked Canvas composit
     const Host = () => {};
     const Page = new Function('window', runtimeCode + '; return YidaComp;')({ React, antd: {}, Recharts: {}, __VcDeepYidaUtils__: { YidaAnalysisCard: Host } });
     const datasets = ['orders', 'payments'].map(key => ({ key, title: key, regionField: `${key}_region`,
-      query: { version: 2, cubeCode: key, filters: [{ field: 'status', op: 'eq', values: ['active'] }] }, drillDimensions: [] }));
+      query: { version: 2, cubeCode: key, offset: 1000, limit: 10,
+        orderBy: [{ by: 'region', direction: 'ASC' }],
+        filters: [{ field: 'status', op: 'eq', values: ['active'] }] }, drillDimensions: [] }));
     const tree = Page({ datasets, regions: ['East'] });
     const panels = [];
     const visit = node => {
@@ -100,6 +102,21 @@ test('generated report sample validates after binding and linked Canvas composit
     expect(hosts.map(host => host.props.query.filters.at(-1))).toEqual([
       { field: 'orders_region', op: 'eq', values: ['East'] }, { field: 'payments_region', op: 'eq', values: ['East'] },
     ]);
+    expect(hosts.map(host => host.props.query.offset)).toEqual([0, 0]);
+    // Rerender the same panels after switching and clearing the shared region.
+    for (const region of ['West', '']) {
+      states.push(true, '', true, '');
+      const changed = panels.map(panel => panel.type({ ...panel.props, region }));
+      changed.forEach((host, index) => {
+        expect(host.props.query).toMatchObject({ offset: 0, limit: 10,
+          orderBy: [{ by: 'region', direction: 'ASC' }] });
+        expect(host.props.query.filters).toEqual([
+          ...datasets[index].query.filters,
+          ...(region ? [{ field: datasets[index].regionField, op: 'eq', values: [region] }] : []),
+        ]);
+      });
+    }
     expect(datasets.every(dataset => dataset.query.filters.length === 1)).toBe(true);
+    expect(datasets.map(dataset => dataset.query.offset)).toEqual([1000, 1000]);
   } finally { log.mockRestore(); fs.rmSync(dir, { recursive: true, force: true }); }
 });

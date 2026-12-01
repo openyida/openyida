@@ -18,6 +18,8 @@ function LinkedPanel({ Host, dataset, region }) {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
   const query = React.useMemo(() => ({ ...dataset.query,
+    // This composition shows one result batch; every filter starts at its first group.
+    offset: 0,
     filters: [...(dataset.query.filters || []), ...(region ? [{ field: dataset.regionField, op: 'eq', values: [region] }] : [])],
   }), [dataset, region]);
   return <Host title={dataset.title} query={ready ? query : undefined} drillDimensions={dataset.drillDimensions}
@@ -38,6 +40,7 @@ export default function YidaComp({ datasets = [], regions = [] }) {
       <option value="">全部区域</option>{regions.map(value => <option key={value} value={value}>{value}</option>)}
     </select></label>
     <button type="button" onClick={() => setRegion('')} disabled={!region}>清空筛选</button>
+    <p>图表、统计和导出范围：本次查询返回的分组。</p>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,320px),1fr))', gap: 16 }}>
       {datasets.map(dataset => <LinkedPanel key={dataset.key} Host={Host} dataset={dataset} region={region} />)}
     </div>
