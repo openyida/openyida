@@ -5,7 +5,7 @@ description: 编写或修改宜搭自定义页面，使用 React 实现工作台
 
 # 自定义页面开发
 
-同页放两张数据卡片、共享筛选时，使用 [两张卡片的查询与交互](references/linked-analysis.md)，提取 `canvas-analysis-linked` 示例。每张卡各自绑定数据源和字段，分别验证筛选、下钻、刷新及当前结果导出。
+先按业务目标确定内容区、页内 Tab、表格、图表和交互；按需使用可编程数据卡片。组件数量与布局由实际内容决定。
 
 **Fast 完整应用输入**：由 yida-app 从已确认需求和真实执行回执直接交接，按 [Fast 阶段映射](../yida-app/references/fast-context.md) 使用业务、页面、app_theme.css 与按页素材；不要求 build-context 或完整业务 JSON，不阻塞应用创建。下方要求 PRD/design.md 的文档生成、关联检查与 page-spec 派生步骤仅适用于 Plan/已有文档任务；Fast 不补写长文件。共用业务、数据、权限、样式和发布验收规则照常执行。
 
