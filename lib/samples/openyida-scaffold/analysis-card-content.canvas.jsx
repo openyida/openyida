@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as echarts from 'echarts';
 
+// The CLI enables this only in the native-report sample; standalone queries keep it off.
+const NATIVE_REPORT_LINKS = false;
+
 // Lucide icons (ISC). Text labels remain available to keyboard and screen-reader users.
 function AnalysisIcon({ kind }) {
   return <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -51,7 +54,8 @@ function chartColors(tokens) {
 function AnalysisChart({ analysis }) {
   const element = useRef(null);
   const [selectedRow, setSelectedRow] = useState(null);
-  const { rows, columns, displayRows = rows, appearance, select, canDrill, details } = analysis;
+  const { rows, columns, displayRows = rows, appearance, select, canDrill } = analysis;
+  const details = NATIVE_REPORT_LINKS && typeof analysis.details === 'function' ? analysis.details : undefined;
   useEffect(() => {
     const chart = echarts.init(element.current);
     const dimension = columns.find(column => !column.numeric);

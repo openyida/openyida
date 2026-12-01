@@ -16,6 +16,7 @@ module.exports = {
     prepare_failed: "앱 코드를 준비하지 못했습니다. 로컬 파일은 보존되었습니다. 작업 상태와 접근 권한을 확인하세요.",
     local_receipt_changed: "로컬 작업 공간 상태가 변경되었습니다. 파일은 보존되었습니다. 확인 후 다시 시도하세요.",
   },
+  analysis_cli: require('../../lib/core/locales/en').analysis_cli,
   form_layout_upgrade: {'description':'기존 양식의 구분선 및 필드 권한 이전 준비 또는 실행','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'양식 이전이 완료되지 않았습니다({0}). 계획과 현재 설정을 확인하세요.'},
   chart_colors: require('../../lib/core/locales/en').chart_colors,
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
@@ -2291,6 +2292,7 @@ module.exports.upgrade_app_theme = require('../../lib/core/locales/en').upgrade_
 module.exports.help.cmd_upgrade_app_theme = require('../../lib/core/locales/en').help.cmd_upgrade_app_theme;
 
 module.exports.app_theme = require('../../lib/core/locales/en').app_theme;
+module.exports.help.cmd_app_theme_runtime = '앱에 적용된 테마 컨텍스트 조회 (읽기 전용)';
 module.exports.help.cmd_app_theme_snapshot = require('../../lib/core/locales/en').help.cmd_app_theme_snapshot;
 module.exports.help.cmd_app_theme_restore = require('../../lib/core/locales/en').help.cmd_app_theme_restore;
 
@@ -2387,7 +2389,7 @@ Object.assign(module.exports.formula_v2, {
   "reference_details_unknown": "필드 또는 하위 필드 {0}의 전체 정의와 유형이 확인되지 않았습니다.",
   "contract_not_supported": "이 검사기는 {0}의 구문과 실행 방식을 지원하지 않습니다. 대상 설정의 검사 기능을 사용하세요.",
   "consumer_required": "{0}에는 대상 설정의 전처리와 데이터 문맥이 필요합니다. 해당 진입점에서 검사하세요.",
-  "contracts_help": "형식: field-value, validation-rule, business-action, node-expression. dataset-expression과 javascript 검사기는 아직 지원하지 않습니다. 같은 형식을 여러 디자이너에서 사용할 수 있습니다. 자세한 내용은 --json."
+  "contracts_help": "검사 지원: field-value, validation-rule, business-action, node-expression. dataset-expression과 javascript 검사는 지원하지 않습니다. 해당 설정 화면에서 확인하세요. 자세한 내용은 --json."
 });
 Object.assign(module.exports.help, {"cmd_formula_contracts": "수식 저장 형식 및 검사 범위 보기"});
 
@@ -2577,3 +2579,9 @@ module.exports.data_clear = {
   write_unverified: "날짜 비우기 결과가 확인되지 않았습니다. 기존 레코드를 다시 읽고 쓰기를 반복하지 마세요.",
   readback_mismatch: "날짜 비우기를 확인할 수 없거나 다른 읽기 가능한 필드 또는 폼 버전이 변경되었습니다. 기존 레코드를 확인하고 쓰기를 반복하지 마세요.",
 };
+
+Object.assign(module.exports.agent || (module.exports.agent = {}), {
+  runtime_not_configured: '실행 구성 요소가 없거나 현재 OpenYida 버전과 일치하지 않습니다. 선택적 종속성을 제외하지 말고 OpenYida를 다시 설치하세요.',
+  runtime_catalog_unavailable: '현재 시스템의 실행 구성 요소 설정이 없습니다. 설치가 완료되었는지, 운영 체제와 프로세서 아키텍처가 지원되는지 확인하세요.',
+  development_paths_required: '개발 모드에는 --runtime-path와 --runtime-manifest가 모두 필요합니다.'
+});

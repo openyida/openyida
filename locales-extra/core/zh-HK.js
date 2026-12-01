@@ -17,6 +17,7 @@ module.exports = {
     prepare_failed: "無法準備應用程式碼，已保留本機檔案，請檢查任務狀態和存取權限。",
     local_receipt_changed: "本機工作區狀態已變更，已保留檔案，請核對後重試。",
   },
+  analysis_cli: require('../../lib/core/locales/en').analysis_cli,
   form_layout_upgrade: {'description':'準備或執行歷史表單分割線與欄位權限遷移','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'表單結構遷移未完成（{0}）。請檢查方案與目前設定後再處理。'},
   chart_colors: require('../../lib/core/locales/en').chart_colors,
   connector_runtime: require('../../lib/core/locales/zh').connector_runtime,
@@ -2253,6 +2254,7 @@ module.exports.upgrade_app_theme = require('../../lib/core/locales/en').upgrade_
 module.exports.help.cmd_upgrade_app_theme = require('../../lib/core/locales/en').help.cmd_upgrade_app_theme;
 
 module.exports.app_theme = require('../../lib/core/locales/en').app_theme;
+module.exports.help.cmd_app_theme_runtime = '查詢應用實際生效的主題上下文（唯讀）';
 module.exports.help.cmd_app_theme_snapshot = require('../../lib/core/locales/en').help.cmd_app_theme_snapshot;
 module.exports.help.cmd_app_theme_restore = require('../../lib/core/locales/en').help.cmd_app_theme_restore;
 
@@ -2349,7 +2351,7 @@ Object.assign(module.exports.formula_v2, {
   "reference_details_unknown": "尚未確認欄位或子屬性 {0} 的完整定義和類型。",
   "contract_not_supported": "此檢查器尚未支援 {0} 的語法和執行方式；請使用目標設定的檢查入口。",
   "consumer_required": "{0} 需要目標設定的預處理和資料上下文，請在對應入口檢查。",
-  "contracts_help": "設定方式：field-value 欄位取值；validation-rule 原生驗證；business-action 業務動作；node-expression 節點運算式。dataset-expression 和 javascript 尚未接入檢查器。相同方式可用於不同設計器；詳情加 --json。"
+  "contracts_help": "支援檢查：field-value 欄位取值、validation-rule 原生驗證、business-action 業務動作和 node-expression 節點運算式。不支援檢查 dataset-expression 和 javascript，請在對應設定入口檢查。詳情加 --json。"
 });
 Object.assign(module.exports.help, {"cmd_formula_contracts": "查看公式儲存方式和檢查範圍"});
 
@@ -2539,3 +2541,9 @@ module.exports.data_clear = {
   write_unverified: "日期清空結果尚未確認。請回讀原記錄，勿重複提交。",
   readback_mismatch: "日期清空回讀不一致，或其他可讀欄位、表單版本發生變化。請核對原記錄，勿重複提交。",
 };
+
+Object.assign(module.exports.agent || (module.exports.agent = {}), {
+  runtime_not_configured: '執行元件未安裝或與目前 OpenYida 版本不符。請完整重新安裝 OpenYida，安裝時不要略過可選相依項。',
+  runtime_catalog_unavailable: '目前安裝缺少此系統的執行元件設定。請檢查安裝是否完整，以及作業系統與處理器架構是否受支援。',
+  development_paths_required: '開發模式必須同時提供 --runtime-path 和 --runtime-manifest。'
+});

@@ -471,7 +471,7 @@ body.pod-premium.page-type-submit
 }
 
 
-/* 新版主题移动端保留滚动能力，统一隐藏各业务滚动容器的滚动条。 */
+/* 移动端保留滚动能力，统一隐藏各业务滚动容器的滚动条。 */
 .mobile .pod-premium,
 .mobile .pod-premium *,
 .pod-premium.is-phone,

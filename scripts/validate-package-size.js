@@ -125,7 +125,9 @@ const path = require('path');
 // 3,022,116 packed bytes; retain the next 16 KiB boundary.
 // Offline workspace tools and authoring protocol: Node 20 measures about 3,034,438 packed bytes.
 // Three-branch workspace/theme/card package: 3,052,667 bytes on Node 20.18.1.
-const MAX_TARBALL_BYTES = 2992 * 1024;
+// Main + workspace integration: 3,074,301 packed bytes on Node 20.18.1;
+// retain the next 16 KiB boundary and keep the single-file cap unchanged.
+const MAX_TARBALL_BYTES = 3008 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -315,7 +317,8 @@ const MAX_TARBALL_BYTES = 2992 * 1024;
 // Three-branch workspace/theme/card package: 10,896,201 bytes on Node 20.18.1.
 // Selection validation, conflict sync and portable source packages: 10,928,447
 // unpacked bytes / 879 files on Node 20.18.1; retain the next 16 KiB boundary.
-const MAX_UNPACKED_BYTES = 10688 * 1024;
+// Main + workspace integration: 10,983,185 unpacked bytes on Node 20.18.1.
+const MAX_UNPACKED_BYTES = 10736 * 1024;
 // Divider migration adds three runtime modules and one Skill; retain 16 KiB steps.
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
@@ -382,7 +385,9 @@ const MAX_UNPACKED_BYTES = 10688 * 1024;
 // Display integration adds 12 files; workspace card samples and guidance add four.
 // Guard, four tools/protocol modules, two contracts and one guide add eight shipped files.
 // Combined package adds the palette CLI and Skill.
-const MAX_ENTRY_COUNT = 879;
+// Main's analysis/portal/usage modules, card composition and focused Skills
+// add 13 shipped files to the 879-file workspace package.
+const MAX_ENTRY_COUNT = 892;
 // Divider migration adds exactly four shipped files.
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
@@ -481,6 +486,8 @@ const REQUIRED_PACKAGE_FILES = [
   'yida-skills/skills/yida-data-manage-ui/references/custom-layouts.md',
   'yida-skills/skills/yida-data-manage-ui/references/column-emphasis.md',
   'lib/app/app-theme.js',
+  'lib/app/analysis.js',
+  'yida-skills/skills/yida-analysis-query/SKILL.md',
   'lib/app/theme-source.js',
   'lib/app/mobile-brand-tokens.js',
   'lib/app/report-theme-tokens.js',
@@ -493,8 +500,14 @@ const REQUIRED_PACKAGE_FILES = [
     .map(name => `lib/samples/openyida-scaffold/${name}.canvas.jsx`),
   ...['analysis-metric', 'analysis-chart', 'analysis-echarts']
     .map(name => `lib/samples/yida-custom-chart-comp/${name}.canvas.jsx`),
-  'yida-skills/skills/yida-dashboard/references/independent-query-api.md',
-  'yida-skills/skills/yida-dashboard/references/programmable-cards.md',
+  'yida-skills/skills/yida-programmable-card/references/independent-query-api.md',
+  'yida-skills/skills/yida-programmable-card/references/presentation.md',
+  'yida-skills/skills/yida-programmable-card/SKILL.md',
+  'yida-skills/skills/yida-report-to-custom-page/SKILL.md',
+  'yida-skills/skills/yida-report-to-custom-page/references/binding.md',
+  'yida-skills/skills/yida-report-to-custom-page/references/query-api.md',
+  'yida-skills/skills/yida-programmable-card/references/code-canvas.md',
+  'yida-skills/skills/yida-programmable-card/references/native-report.md',
   'lib/core/theme-widget.js',
   'lib/app/nav-group-create.js',
   'yida-skills/skills/yida-design/references/responsive-layout.md',

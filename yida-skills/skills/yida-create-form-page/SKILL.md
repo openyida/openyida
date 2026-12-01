@@ -1,6 +1,6 @@
 ---
 name: yida-create-form-page
-description: 表单页面创建与更新；可创建 19 种业务字段、Divider 与 ColumnContainer，更新组件树时保留已有的 Tab、按钮组、图片和状态区；支持联动规则和数据源绑定。
+description: 新建或修改宜搭普通表单，添加业务字段、富文本、联动规则和数据源绑定。新建分组使用分割线，横向布局使用分栏；更新时保留未修改的字段和配置。历史分组转换使用 yida-form-layout-upgrade。
 ---
 
 # 表单页面创建与更新
@@ -325,6 +325,7 @@ openyida create-form resume <appType> <formUuid> <fieldsJsonOrFile> --json
 | 字段类型 | 说明 | 特殊说明 |
 |------|------|------|
 | `TextField` / `TextareaField` | 单行 / 多行文本 | 最常用文本字段 |
+| `EditorField` | 可填写的原生富文本 | PC 端填写和编辑，按记录保存 |
 | `NumberField` | 数字 | 金额、数量、分值 |
 | `DateField` / `CascadeDateField` | 日期 / 日期区间 | 流程表单常用 |
 | `SelectField` / `RadioField` | 单选 | 创建字段 JSON 时必须提供 `dataSource`，不要省略或只写旧式 `options` |
@@ -364,9 +365,9 @@ openyida create-form resume <appType> <formUuid> <fieldsJsonOrFile> --json
 |---------|----------|
 | create 返回失败 | 检查 appType 是否正确，确认登录态有效 |
 | 字段级命令找不到字段 | 先看命令 JSON 的 `diagnostics[].candidates` 修正 label、补 `tableLabel` 或改用已知 `fieldId`；仍不明确时再用 `openyida get-schema --compact --resolve-fields` |
-| 字段类型不支持 | 使用 `create-form` 支持的 19 种业务字段、`Divider` 或 `ColumnContainer` |
+| 字段类型不支持 | 查阅字段定义参考中的支持列表 |
 | 子表字段创建失败 | 确认 `children` 数组格式正确，子表字段不能嵌套子表 |
-| 返回 JSON 中无 formUuid | 不要猜测 formUuid，重新执行命令获取 |
+| 返回 JSON 中无 formUuid | 按前述创建恢复规则先查询并恢复已有结果；结果未知时停止，仅确认未创建且修正失败原因后才重试 |
 
 
 应用整体设计可使用[应用风格模板或自由创意](../yida-design/references/application-style-library.md)。导航、自定义页面、表单与详情继承同一设计语言；自由创意从业务推演。模板中的原生布局 JSON 用于建立结构，使用时填入真实字段并核对间距和响应式。表单组件树按[布局决策规则](#布局决策规则)创建。

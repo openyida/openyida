@@ -41,25 +41,26 @@ export default function YidaComp({ title = '指标', value, unit = '', prefix = 
     <style>{`
       .oy-metric {
         --mc-bg:var(--analysis-surface,var(--pod-card-bg-color,#fff));
-        --mc-ink:var(--analysis-ink,var(--color-text1-4,#172522));
-        --mc-muted:var(--analysis-muted,var(--color-text1-3,#465d56));
-        --mc-accent:var(--analysis-accent,var(--color-brand1-6,#148979));
+        --mc-ink:var(--analysis-ink,var(--color-text1-4,#181c1f));
+        --mc-muted:var(--analysis-muted,var(--color-text1-3,#666));
+        --mc-accent:var(--analysis-accent,var(--color-brand1-6,currentColor));
         --mc-radius:var(--analysis-radius,var(--pod-card-border-radius,12px));
-        --mc-good-bg:#dcf4e7;--mc-good:#14593e;--mc-bad-bg:#fbe9df;--mc-bad:#8b391e;
-        --mc-flat-bg:#e9eeec;--mc-flat:#354842;
+        --mc-good:var(--color-success-3,#198754);--mc-bad:var(--color-error-3,#c0362c);
+        --mc-good-bg:color-mix(in srgb,var(--mc-good) 12%,var(--mc-bg));--mc-bad-bg:color-mix(in srgb,var(--mc-bad) 12%,var(--mc-bg));
+        --mc-flat-bg:color-mix(in srgb,var(--mc-muted) 8%,var(--mc-bg));--mc-flat:var(--mc-muted);
         position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;min-width:0;
         padding:16px 20px;border-radius:var(--mc-radius);background:var(--mc-bg);color:var(--mc-ink);
         font:14px/1.5 system-ui,sans-serif;container-type:inline-size;
       }
       .oy-metric.dark {
-        --mc-bg:var(--analysis-surface,#192c46);--mc-ink:var(--analysis-ink,#edf5ff);
-        --mc-muted:var(--analysis-muted,#b6c9df);--mc-accent:var(--analysis-accent,#77dbdc);
+        color-scheme:dark;
+        --mc-bg:var(--analysis-surface,var(--pod-card-bg-color,#202124));--mc-ink:var(--analysis-ink,var(--color-text1-4,#f5f5f5));
+        --mc-muted:var(--analysis-muted,var(--color-text1-3,#bfbfbf));--mc-accent:var(--analysis-accent,var(--color-brand1-6,currentColor));
       }
       .oy-metric.tint {background:color-mix(in srgb,var(--mc-accent) 8%,var(--mc-bg))}
       .oy-metric.featured {
-        background:linear-gradient(120deg,var(--analysis-hero-start,color-mix(in srgb,var(--mc-accent) 45%,#102b25)),
-          var(--analysis-hero-end,color-mix(in srgb,var(--mc-accent) 55%,#102b25)));
-        --mc-ink:#fff;--mc-muted:#edf8f4;
+        background:linear-gradient(120deg,var(--analysis-hero-start,color-mix(in srgb,var(--mc-accent) 12%,var(--mc-bg))),
+          var(--analysis-hero-end,color-mix(in srgb,var(--mc-accent) 20%,var(--mc-bg))));
       }
       .oy-metric header,.oy-metric .mc-line,.oy-metric .mc-end {display:flex;align-items:center;gap:8px}
       .oy-metric header,.oy-metric .mc-end {justify-content:space-between}
@@ -84,13 +85,11 @@ export default function YidaComp({ title = '指标', value, unit = '', prefix = 
       .oy-metric .mc-badge.negative {background:var(--mc-bad-bg);color:var(--mc-bad)}
       .oy-metric .mc-end {margin-top:7px;flex-wrap:wrap}
       .oy-metric .mc-spark {width:100%;height:32px;color:var(--mc-accent);display:block;margin:4px 0}
-      .oy-metric.featured .mc-spark {color:#b4efdb}
       .oy-metric progress {width:100%;height:6px;accent-color:var(--mc-accent)}
       .oy-metric .mc-decoration {
         position:absolute;z-index:-1;right:0;top:0;width:min(42%,144px);height:auto;
         color:var(--mc-accent);opacity:.12;pointer-events:none
       }
-      .oy-metric.featured .mc-decoration {color:#d6fff2}
       .oy-metric .mc-retry {font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:6px;padding:4px 8px;cursor:pointer}
       @container (max-width:185px) {.oy-metric .mc-value {font-size:24px}}
     `}</style>

@@ -1614,3 +1614,40 @@ describe('run() query tasks', () => {
     await expectCliError(run(['query', 'tasks', 'APP_XXX']), '缺少必填参数');
   });
 });
+
+describe('declared form/process query filters reach the native API', () => {
+  const { flattenCommandManifest } = require('../lib/core/command-manifest');
+  const declared = new Set(flattenCommandManifest().find(entry => entry.id === 'data')
+    .args.flatMap(arg => arg.builder_options || []));
+  let log;
+
+  beforeEach(() => {
+    log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    utils.requestWithAutoLogin.mockImplementation((request, session) => request(session));
+    utils.httpGet.mockReset().mockResolvedValue({ success: true, content: { totalCount: 0, data: [] } });
+  });
+
+  afterEach(() => {log.mockRestore();});
+
+  test.each([
+    ['form', false, '/dingtalk/web/APP_XXX/v1/form/searchFormDatas.json'],
+    ['form', true, '/dingtalk/web/APP_XXX/v1/form/searchFormDataIds.json'],
+    ['process', false, '/dingtalk/web/APP_XXX/v1/process/getInstances.json'],
+    ['process', true, '/dingtalk/web/APP_XXX/v1/process/getInstanceIds.json'],
+  ])('%s query with idsOnly=%s preserves identity, date bounds and pagination', async (resource, idsOnly, endpoint) => {
+    const args = ['query', resource, 'APP_XXX', 'FORM-XXX', '--page', '3', '--size', '7',
+      '--originator-id', '00042', '--create-from', '1796083200000', '--create-to', '1796169599999',
+      '--modified-from', '1796083200001', '--modified-to', '1796169599998', ...(idsOnly ? ['--ids-only'] : [])];
+    await run(args);
+    for (const option of args.filter(arg => arg.startsWith('--'))) {expect(declared.has(option)).toBe(true);}
+    expect(utils.httpGet).toHaveBeenCalledTimes(1);
+    expect(utils.httpGet.mock.calls[0][1]).toBe(endpoint);
+    expect(utils.httpGet.mock.calls[0][2]).toMatchObject({
+      formUuid: 'FORM-XXX', currentPage: '3', pageSize: '7', originatorId: '00042',
+      createFrom: '1796083200000', createTo: '1796169599999',
+      modifiedFrom: '1796083200001', modifiedTo: '1796169599998',
+    });
+    expect(utils.httpPost).not.toHaveBeenCalled();
+    expect(JSON.parse(log.mock.calls.at(-1)[0]).success).toBe(true);
+  });
+});
