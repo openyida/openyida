@@ -245,6 +245,7 @@ module.exports = {
     cmd_agent_center: 'إدارة تفويضات العمليات والمغادرة',
     group_process: 'العمليات',
     cmd_configure_process: 'تكوين ونشر قواعد العملية; إضافة معتمد وإعادة التوجيه عبر JSON nodes[].actions.normalActions/appendActions',
+    cmd_process_draft: 'تجميع تعديلات مسودة الموافقات أو الأتمتة محليًا',
     cmd_create_process: 'إنشاء نموذج عملية (متكامل); إضافة معتمد وإعادة التوجيه عبر JSON nodes[].actions.normalActions/appendActions',
     create_process_notes: "يميّز formMode=create|reuse الإنشاء عن إعادة الاستخدام. عند إعادة الاستخدام تكون formTitle وfieldCount بقيمة null (لم يتم الاستعلام عنهما)، ويعيد الإنشاء الاسم وعدد الحقول. ينطبق ذلك أيضًا على فشل الإعداد. تحقق من success وverificationLevel. استخدم --replace فقط بإذن صريح لاستبدال كامل عملية موجودة، سواء مسودة أو منشورة.",
     cmd_ai_form_setting: 'Manage process form AI approval prompts',

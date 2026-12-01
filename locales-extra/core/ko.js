@@ -245,6 +245,7 @@ module.exports = {
     cmd_agent_center: '프로세스 위임 및 퇴사자 대리 관리',
     group_process: '프로세스',
     cmd_configure_process: '프로세스 규칙 설정 및 게시; JSON nodes[].actions.normalActions/appendActions로 승인자 추가 및 전달 설정',
+    cmd_process_draft: '승인 또는 자동화 디자이너의 초안 변경 사항을 오프라인으로 컴파일',
     cmd_create_process: '프로세스 양식 생성 (통합형); JSON nodes[].actions.normalActions/appendActions로 승인자 추가 및 전달 설정',
     create_process_notes: "formMode=create|reuse는 신규 생성과 재사용을 구분합니다. 재사용 시 formTitle과 fieldCount는 null(조회 안 함)이며 신규 생성 시 이름과 필드 수를 반환합니다. 구성 실패 출력도 동일합니다. success와 verificationLevel로 결과를 확인하세요. --replace는 명시적으로 승인된 기존 초안 또는 게시된 흐름 전체 교체에만 사용합니다.",
     cmd_ai_form_setting: 'Manage process form AI approval prompts',

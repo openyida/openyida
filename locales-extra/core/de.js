@@ -245,6 +245,7 @@ module.exports = {
     cmd_agent_center: 'Prozess- und Austrittsvertretungen verwalten',
     group_process: 'Prozesse',
     cmd_configure_process: 'Prozessregeln konfigurieren & veröffentlichen; Zusätzliche Genehmiger und Weiterleitung über JSON nodes[].actions.normalActions/appendActions',
+    cmd_process_draft: 'Änderungen an Genehmigungs- oder Automatisierungsentwürfen offline kompilieren',
     cmd_create_process: 'Prozessformular erstellen (All-in-One); Zusätzliche Genehmiger und Weiterleitung über JSON nodes[].actions.normalActions/appendActions',
     create_process_notes: "formMode=create|reuse unterscheidet neue und wiederverwendete Formulare. Bei Wiederverwendung sind formTitle und fieldCount null (nicht abgefragt); bei Erstellung werden Name und Feldanzahl zurückgegeben. Dies gilt auch bei Konfigurationsfehlern. Ergebnis anhand von success und verificationLevel prüfen. --replace nur für ausdrücklich genehmigten vollständigen Ersatz eines vorhandenen Entwurfs oder veröffentlichten Prozesses verwenden.",
     cmd_ai_form_setting: 'Manage process form AI approval prompts',

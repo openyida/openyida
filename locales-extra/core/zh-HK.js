@@ -253,6 +253,7 @@ module.exports = {
     cmd_agent_center: '管理流程代理和離職代理',
     group_process: '流程',
     cmd_configure_process: '設定並發布流程規則; 支援加簽/轉交，設定位於 JSON nodes[].actions.normalActions/appendActions',
+    cmd_process_draft: '離線編譯審批流程或整合自動化設計器的草稿修改',
     cmd_create_process: '建立流程表單（一體化）; 支援加簽/轉交，設定位於 JSON nodes[].actions.normalActions/appendActions',
     create_process_notes: "formMode=create|reuse 區分新建與重用。重用時 formTitle、fieldCount 為 null，表示未查詢；新建時返回名稱和欄位數。成功和配置失敗輸出均遵守此約定，結果看 success 與 verificationLevel。--replace 僅用於已獲明確授權的現有草稿或已發佈流程整圖替換。",
     cmd_ai_form_setting: '管理流程表單 AI 審批提示',

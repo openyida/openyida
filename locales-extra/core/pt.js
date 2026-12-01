@@ -245,6 +245,7 @@ module.exports = {
     cmd_agent_center: 'Gerenciar delegações de processo e desligamento',
     group_process: 'Processos',
     cmd_configure_process: 'Configurar e publicar regras de processo; Adicionar aprovadores e encaminhar via JSON nodes[].actions.normalActions/appendActions',
+    cmd_process_draft: 'Compilar localmente alterações em um rascunho de aprovação ou automação',
     cmd_create_process: 'Criar formulário de processo (tudo-em-um); Adicionar aprovadores e encaminhar via JSON nodes[].actions.normalActions/appendActions',
     create_process_notes: "formMode=create|reuse distingue criação e reutilização. Ao reutilizar, formTitle e fieldCount são null (não consultados); a criação retorna nome e quantidade de campos. Isso também vale para falhas de configuração. Verifique success e verificationLevel. Use --replace apenas com autorização explícita para substituir todo um processo existente, rascunho ou publicado.",
     cmd_ai_form_setting: 'Manage process form AI approval prompts',

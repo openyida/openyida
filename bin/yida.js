@@ -24,6 +24,7 @@ const { COMMAND_GROUPS, buildCommandManifest, findCommandSuggestion } = require(
 const command = process.argv[2];
 const args = process.argv.slice(3);
 const rawArgs = process.argv.slice(3);
+const isFlowDraftCommand = command === 'process' && rawArgs[0] === 'draft';
 const { beginCommandReceipt } = require('../lib/agent/command-receipt');
 let commandReceipt;
 
@@ -511,6 +512,7 @@ const MANIFEST_HELP_PATHS = Object.freeze({
   report: ['report'],
   'create-process': ['create-process'],
   'configure-process': ['configure-process'],
+  'process draft': ['process', 'draft'],
   'create-report': ['create-report'],
   'append-chart': ['append-chart'],
   'save-share-config': ['save-share-config'],
@@ -605,6 +607,12 @@ async function main() {
       printCommandUsage(...entries.flatMap(entry => [entry.usage, entry.description, ...(entry.examples || [])]));
     }
     return;
+  }
+  // The flow draft compiler reads stdin and has no platform or local state to initialize.
+  if (isFlowDraftCommand) {
+    commandReceipt = { finish() {} };
+    assertManagedInvocation(command, rawArgs);
+    return dispatchCommand();
   }
   // Template-only preflight; managed runs retain their existing guard contract.
   if (command === 'solution-template' && !hasHelpFlag(rawArgs) && !readManagedContext()) {
@@ -1179,7 +1187,15 @@ async function dispatchCommand() {
       const subCommand = args[0];
       const subArgs = args.slice(1);
 
-      if (subCommand === 'fields') {
+      if (subCommand === 'draft') {
+        if (hasHelpFlag(subArgs)) {
+          printManifestCommandHelp('process draft');
+        } else if (subArgs.length === 0) {
+          await require('../lib/process/flow-draft').run();
+        } else {
+          throwCliUsage('openyida process draft < request.json');
+        }
+      } else if (subCommand === 'fields') {
         await require('../lib/process/process-fields').run(subArgs);
       } else if (subCommand === 'preview') {
         if (subArgs.length < 2) {
@@ -1432,7 +1448,8 @@ async function dispatchCommand() {
   }
 }
 
-require('../lib/core/command-context').trackCommand(command, main)
+const execution = isFlowDraftCommand ? main() : require('../lib/core/command-context').trackCommand(command, main);
+execution
   .then(() => { commandReceipt.finish(process.exitCode || 0); })
   .catch((err) => {
     try {commandReceipt?.finish(err && err.exitCode ? err.exitCode : 1);} catch { /* Intent remains recoverable. */ }

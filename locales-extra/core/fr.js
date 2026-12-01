@@ -245,6 +245,7 @@ module.exports = {
     cmd_agent_center: 'Gérer les délégations de processus et départs',
     group_process: 'Processus',
     cmd_configure_process: 'Configurer et publier les règles de processus; Ajout d’approbateur et transfert via JSON nodes[].actions.normalActions/appendActions',
+    cmd_process_draft: 'Compiler hors ligne les modifications d’un brouillon d’approbation ou d’automatisation',
     cmd_create_process: 'Créer un formulaire de processus (tout-en-un); Ajout d’approbateur et transfert via JSON nodes[].actions.normalActions/appendActions',
     create_process_notes: "formMode=create|reuse distingue création et réutilisation. En réutilisation, formTitle et fieldCount valent null (non consultés) ; la création renvoie le nom et le nombre de champs. Cela vaut aussi en cas de configuration échouée. Vérifiez success et verificationLevel. --replace exige une autorisation explicite de remplacer tout le processus existant, brouillon ou publié.",
     cmd_ai_form_setting: 'Manage process form AI approval prompts',

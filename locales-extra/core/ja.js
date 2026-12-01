@@ -245,6 +245,7 @@ module.exports = {
     cmd_agent_center: 'プロセス委任と退職者代理を管理',
     group_process: 'プロセス',
     cmd_configure_process: 'プロセスルールを設定＆公開; 承認者の追加・転送は JSON nodes[].actions.normalActions/appendActions で設定',
+    cmd_process_draft: '承認フローまたは自動化のデザイナーの下書き変更をオフラインでコンパイル',
     cmd_create_process: 'プロセスフォームを作成（一体型）; 承認者の追加・転送は JSON nodes[].actions.normalActions/appendActions で設定',
     create_process_notes: "formMode=create|reuse は新規作成と再利用を区別します。再利用時の formTitle と fieldCount は null（未照会）で、新規作成時は名前と件数を返します。設定失敗時も同じです。結果は success と verificationLevel で確認します。--replace は明示的に許可された既存の下書き・公開済みフロー全体の置換にのみ使います。",
     cmd_ai_form_setting: 'Manage process form AI approval prompts',
