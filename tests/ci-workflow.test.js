@@ -53,10 +53,20 @@ describe('CI workflow triggers', () => {
 
   test('runs the real macOS browser probe serially and covers every suite once', () => {
     const steps = workflow.jobs.test.steps;
+    const install = steps.find(step => step.name === 'Install macOS headless browser');
     const browser = steps.find(step => step.name === 'Run macOS browser theme test');
     const remaining = steps.find(step => step.name === 'Run remaining macOS tests');
+    expect(install.if).toBe("runner.os == 'macOS'");
+    expect(install.id).toBe('macos_browser');
+    expect(install.env.CHROME_HEADLESS_VERSION).toMatch(/^\d+\.\d+\.\d+\.\d+$/);
+    expect(install.run).toContain('set -euo pipefail');
+    expect(install.run).toContain('curl --fail');
+    expect(install.run).toContain('https://storage.googleapis.com/chrome-for-testing-public/${CHROME_HEADLESS_VERSION}/mac-x64/chrome-headless-shell-mac-x64.zip');
+    expect(install.run).toContain('"$browser_bin" --version');
+    expect(install.run).toContain('>> "$GITHUB_OUTPUT"');
+    expect(steps.indexOf(install)).toBeLessThan(steps.indexOf(browser));
     expect(browser.if).toBe("runner.os == 'macOS'");
-    expect(browser.env.OPENYIDA_BROWSER_BIN).toBe('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome');
+    expect(browser.env.OPENYIDA_BROWSER_BIN).toBe('${{ steps.macos_browser.outputs.path }}');
     expect(browser.run.split(/\s+/)).toContain('--runInBand');
     const serialSuites = browser.run.split('--runTestsByPath ')[1].trim().split(/\s+/);
     const excludedSuites = remaining.run.split('--testPathIgnorePatterns ')[1].trim().split(/\s+/);
@@ -64,7 +74,7 @@ describe('CI workflow triggers', () => {
     expect(excludedSuites).toEqual(serialSuites);
     expect(steps.indexOf(browser)).toBeLessThan(steps.indexOf(remaining));
     expect(remaining.if).toBe("(success() || failure()) && runner.os == 'macOS'");
-    for (const step of [browser, remaining]) {expect(step).not.toHaveProperty('continue-on-error');}
+    for (const step of [install, browser, remaining]) {expect(step).not.toHaveProperty('continue-on-error');}
   });
 
   test('isolates Windows process and installation probes and runs each suite exactly once', () => {
