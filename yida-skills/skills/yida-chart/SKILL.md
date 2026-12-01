@@ -1,23 +1,26 @@
 ---
 name: yida-chart
-description: "ECharts 高级可视化报表。依赖宜搭原生报表 getDataAsync.json 接口获取聚合数据，禁止前端聚合。触发词：「更美观」「ECharts」「大屏」「定制化」。普通「报表」「统计」需求默认由 yida-report 处理。"
+description: "用户明确要求 ECharts、维护已有 ECharts 页面，或 Recharts 无法满足图形能力时使用。可编程卡片使用宿主查询；旧页面使用原生报表聚合数据。普通报表由 yida-report 处理，自定义页面高级图表默认 yida-rechart。"
 ---
 
 # 宜搭 ECharts 高级报表技能
 
 ## 可编程卡片
 
-新增/维护 React 可编程分析卡片时，使用 [高级组件与数据契约](../yida-dashboard/references/programmable-cards.md#图表组件库与数据契约) 和 `analysis-echarts` 源码模板。数据复用宿主的独立查询或原生 analysis，不需要为图形变化新建报表；下面的旧版 JSX 生命周期和报表绑定要求仅用于旧 ECharts 页面。
+新增/维护 React 可编程分析卡片时，使用 [高级组件与数据契约](../yida-dashboard/references/programmable-cards.md#图表组件库与数据契约) 和 `analysis-echarts` 源码模板。原生卡片沿用宿主提供的 ECharts 默认源码。数据复用宿主的独立查询或原生 analysis，不需要为图形变化新建报表；下面的旧版 JSX 生命周期和报表绑定要求仅用于旧 ECharts 页面。
 
 ## 适用场景
 
 | 用户意图 | 正确处理 |
 |---------|---------|
-| "更美观"、"高级"、"定制化"、"ECharts"、"数据大屏" | 使用本技能 |
-| 用户提供已有报表 URL，希望美化展示 | 使用本技能的方案 C |
+| 明确要求 ECharts、维护已有 ECharts 页面，或需要 Recharts 缺少的图形能力 | 使用本技能 |
+| 自定义页面的 "更美观"、"高级"、"定制化"、"数据大屏" | 默认由 `yida-dashboard` 编排，图表使用 `yida-rechart` |
+| 用户提供已有 ECharts 页面的报表 URL，希望美化展示 | 使用本技能的方案 C |
 | 多表关联分析 | 当前不支持，先澄清或拆成单表报表 |
 
 ## 核心规则
+
+以下报表绑定、CDN 加载及 JSX 生命周期规则适用于旧 ECharts 页面。React 可编程卡片按上面的数据契约使用宿主图表组件与查询 API；独立查询先核对服务端 V2 能力，不要求先建原生报表。两种方式均使用服务端聚合数据。
 
 ### 致命规则（FATAL）
 

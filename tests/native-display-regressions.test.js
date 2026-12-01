@@ -57,6 +57,28 @@ test('detail guard resolves the actual helper implementation and rejects task-on
   expect(findFormDetailLinkIssues("openForm({type:'detail',formInstId:getYidaFormInstId(row)})")).not.toEqual([]);
 });
 
+test.each([
+  'function resolveInstance(row) { return row && (row.formInstId || row.id); }',
+  'const resolveInstance = row => row?.formInstId || row.id;',
+  'const resolveInstance = function(row) { return row.formInstId || row.id; };',
+])('detail guard accepts renamed local helpers: %s', definition => {
+  expect(findFormDetailLinkIssues(`${definition}
+    function detail(row) { if (!resolveInstance(row)) return;
+      openForm({ type: 'detail', formInstId: resolveInstance(row) }); }`)).toEqual([]);
+});
+
+test.each([
+  'function resolveFormInstId(row) { return row.taskId || row.id; }',
+  'const resolveFormInstId = row => row.taskId || row.formInstId;',
+  'let resolveFormInstId = row => row.formInstId; resolveFormInstId = row => row.taskId;',
+  'async function resolveFormInstId(row) { return row.formInstId; }',
+  'function resolveFormInstId(row) { return row[formInstId]; }',
+  'function resolveFormInstId(row) { return row.formInstId; } function wrap(resolveFormInstId) { openForm({ type: "detail", formInstId: resolveFormInstId(row) }); }',
+])('detail guard rejects unverified helper bindings: %s', definition => {
+  expect(findFormDetailLinkIssues(`${definition}
+    openForm({ type: 'detail', formInstId: resolveFormInstId(row) });`)).not.toEqual([]);
+});
+
 test('report respects empty filters and disambiguates automatic filters across data sources', () => {
   const chart = { type: 'bar', title: 'Orders', cubeCode: 'FORM_ORDERS', xField: { fieldCode: 'selectField_region', aliasName: 'Region', dataType: 'STRING' }, yField: [{ fieldCode: 'numberField_amount', dataType: 'DOUBLE', aggregateType: 'SUM' }] };
   expect(readReportConfig(JSON.stringify({ charts: [chart], filters: [] })).filters).toEqual([]);

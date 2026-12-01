@@ -347,7 +347,7 @@ searchCondition[FIELD.planDate] = JSON.stringify([startTs, endTs]);
 - 宜搭导航栏组件有 30 秒内存缓存
 
 **正确做法**：
-- 发布带 `--health-check` 校验首屏
+- 发布带 `--health-check` 核对保存内容回读；首屏显示与交互另用浏览器验收
 - 告诉用户**硬刷新**（macOS Cmd+Shift+R / Windows Ctrl+F5）
 - 或等 1 分钟再打开
 - 如果是组织内短链，短链指向的是最新版，直接用短链打开更准

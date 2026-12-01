@@ -18,10 +18,10 @@ description: "创建和配置宜搭原生报表；仅在用户明确要求时动
 
 ## 严格禁止 (NEVER DO)
 
-- 不要在前端直接聚合表单数据，必须通过宜搭原生报表的 `getDataAsync.json` 或 `getCacheData.json` 接口获取聚合数据
+- 不要在前端直接聚合表单数据；本技能的原生报表使用 `getDataAsync.json` 或 `getCacheData.json` 获取服务端聚合数据
 - 不要编造 `reportId`、`datasetId`、`fieldId`，必须从报表 Schema 或 URL 中提取
-- 不要将本技能与 `yida-chart` 混淆：本技能负责创建原生报表（数据源），`yida-chart` 负责 ECharts 可视化
-- 不要在没有原生报表的情况下直接使用 ECharts，ECharts 必须依赖原生报表作为数据源
+- 本技能负责原生报表，原生可编程卡片保留宿主的 ECharts 默认源码；自定义页面高级图表默认使用 `yida-rechart`，明确需要 ECharts 时使用 `yida-chart`
+- 旧 ECharts 报表绑定页面必须有原生报表数据源。独立可编程卡片使用[独立查询 API](../yida-dashboard/references/independent-query-api.md)，核对服务端 V2 能力后查询，不要求先建报表；仍由服务端聚合
 - 不要用 shell heredoc、`cat`/`echo`/`printf`/`tee` 或重定向生成报表配置 JSON
 - 不要把其他应用的 `REPORT_xxx`、`prdId/topicId`、`cid` 复制给当前应用的 ECharts 页面
 
@@ -98,7 +98,7 @@ openyida report configure <appType> <reportId> <cid> --hide-zero-values false --
 |---------|----------|
 | reportId/datasetId 不存在 | 不得编造，必须从报表 URL 或 Schema 中提取 |
 | 报表数据 rows 为空 | 必须处理空数据情况，显示"暂无数据"而非页面崩溃 |
-| 前端直接聚合表单数据 | 严禁，必须通过 `getDataAsync.json` 或 `getCacheData.json` 获取聚合数据 |
+| 前端直接聚合表单数据 | 改用服务端聚合；原生报表走报表接口，独立卡片走 V2 查询 API |
 | 命令执行失败 | 检查登录态（`openyida env`），确认 appType 和 formUuid 正确 |
 
 ---
@@ -106,7 +106,7 @@ openyida report configure <appType> <reportId> <cid> --hide-zero-values false --
 
 ## 概述
 
-本技能用于通过宜搭原生报表（YoushuTable）的聚合数据驱动 ECharts 图表看板，覆盖 API 调用方式、数据解析、常见风险和处理规则。
+本技能负责创建、配置宜搭原生报表，并为旧 ECharts 绑定页面提供报表聚合数据。独立可编程卡片按前述独立查询 API 操作。
 
 ---
 

@@ -37,8 +37,8 @@ OpenYida 任务完成后，除了交付当前结果，还要判断是否有可�
 2. **主题文件统一由 yida-design 生成**
    页面实现读取 `design.md` 的布局、材质、素材、构图和辅助视觉规则，并使用当前应用主题变量。
 
-3. **`--theme` 只能填平台预置 key**
-   `deepBlue/podBlue/royalBlue/lightBlue/teal/podGreen/deepPurple/purple/podOrange/yellow/magenta/red/greyBlue/coffee/black` 才能作为 app `colour`。应用级 CSS 由 `yida-design` 生成，应用创建或更新阶段直接消费；页面技能不处理主题保存链路。
+3. **区分预置主题与自定义主题**
+   `update-app --theme` 的预置值为 `deepBlue/podBlue/royalBlue/lightBlue/teal/podGreen/deepPurple/purple/podOrange/yellow/magenta/red/greyBlue/coffee/black`。自定义主色或上传应用 CSS 时，CLI 使用 `colour=custom`，色值另存 `themeColor`，CSS 按上传协议绑定。创建应用后通过 `update-app` 设置主题；页面技能复用应用主题，保存配置与实际运行态分别核对。
 
 4. **CLI 成功不等于线上生效**
    修改应用主题后必须回读 `getAppIncludingAecpInfo`，确认 `colour` 和 `config.COLOUR`。如果接口回包成功但字段没变，要修 CLI 链路和测试，而不是只用一次性脚本绕过。

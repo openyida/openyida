@@ -367,7 +367,7 @@ openyida create-form resume <appType> <formUuid> <fieldsJsonOrFile> --json
 | 字段级命令找不到字段 | 先看命令 JSON 的 `diagnostics[].candidates` 修正 label、补 `tableLabel` 或改用已知 `fieldId`；仍不明确时再用 `openyida get-schema --compact --resolve-fields` |
 | 字段类型不支持 | 查阅字段定义参考中的支持列表 |
 | 子表字段创建失败 | 确认 `children` 数组格式正确，子表字段不能嵌套子表 |
-| 返回 JSON 中无 formUuid | 不要猜测 formUuid，重新执行命令获取 |
+| 返回 JSON 中无 formUuid | 按前述创建恢复规则先查询并恢复已有结果；结果未知时停止，仅确认未创建且修正失败原因后才重试 |
 
 
 应用整体设计可使用[应用风格模板或自由创意](../yida-design/references/application-style-library.md)。导航、自定义页面、表单与详情继承同一设计语言；自由创意从业务推演。模板中的原生布局 JSON 用于建立结构，使用时填入真实字段并核对间距和响应式。表单组件树按[布局决策规则](#布局决策规则)创建。

@@ -842,7 +842,7 @@
       "name": "yida-chart",
       "path": "skills/yida-chart/SKILL.md",
       "display_name": "ECharts 高级可视化",
-      "description": "ECharts + 普通自定义页面兼容技能。仅用于明确指定 ECharts、维护旧 ECharts 页面，或 Recharts 无法覆盖的复杂 option；聚合数据依赖宜搭原生报表接口。",
+      "description": "仅用于明确指定 ECharts、维护旧 ECharts 页面，或 Recharts 无法覆盖的图形能力。旧页面绑定原生报表；可编程卡片使用宿主查询，独立 V2 查询不要求先建报表。",
       "category": "yida-skills/analytics",
       "tags": [
         "ECharts",
