@@ -4,6 +4,8 @@
 
 运行 `openyida sample openyida-page-template canvas-analysis-linked --output pages/src/linked-analysis.canvas.jsx` 获取组合示例，再填写各卡片的真实查询字段和内容。
 
+每张卡片先检查分析服务能力，通过后开始查询。检查失败时显示错误和“重新检查”按钮；点击后重新检查，成功后清除旧错误并显示卡片。重新检查期间暂停该卡片查询，已失效的检查结果不覆盖当前状态，两张卡片分别处理。
+
 传入 `datasets`（两个对象）和 `regions`。每个数据集提供稳定 `key`、业务 `title`、完整 V2 `query`、本数据集的 `regionField`、`drillDimensions`。使用真实查询元数据填写 `cubeCode` 和维度、指标、筛选字段，下拉字段采用元数据实际编码；两个区域字段分别映射，不复用另一张表的字段 ID。
 
 该组合示例展示一次查询返回的首批聚合结果，不提供翻页操作。每张卡的查询始终使用 `offset: 0`；选择区域、切换区域和清空筛选均从首批分组开始，保留源查询已有的筛选、排序和 `limit`。单次 `limit` 最大 1000。图表、统计和 CSV 都只使用本次返回的分组，按“当前结果”描述占比和最高值。

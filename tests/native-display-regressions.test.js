@@ -11,6 +11,9 @@ const { readReportConfig } = require('../lib/report');
 const { validateReportConfig } = require('../lib/report/validation');
 const { run } = require('../lib/core/sample');
 const { compileCanvasLocal } = require('../lib/app/canvas-compile');
+const { flattenCommandManifest } = require('../lib/core/command-manifest');
+const { parseArgs: parsePluginArgs } = require('../lib/plugin/plugin-lifecycle');
+const { parseArgs: parseAssetArgs } = require('../lib/asset/asset-cmd');
 
 test('theme inheritance accepts omitted nulls, rejects retained custom values and preserves unrelated properties', () => {
   const target = { appType: 'APP_TEST', formUuid: 'FORM-TEST' };
@@ -88,6 +91,46 @@ test('report respects empty filters and disambiguates automatic filters across d
   expect(result.filters.map(filter => filter.linkTo)).toEqual([[0], [1]]);
 });
 
+test('automatic filter labels remain unique when chart titles or generated labels collide', () => {
+  const chart = { type: 'bar', title: '统计', xField: { fieldCode: 'selectField_region', aliasName: '所属区域' } };
+  const charts = ['ORDERS', 'PAYMENTS', 'REFUNDS'].map(cubeCode => ({ ...chart, cubeCode }));
+  charts[2].xField = { ...chart.xField, aliasName: '所属区域 (统计)' };
+  const config = JSON.stringify({ charts: [...charts, { ...charts[0] }] });
+  const result = readReportConfig(config).filters;
+  expect(new Set(result.map(filter => filter.title)).size).toBe(3);
+  expect(result.map(filter => filter.linkTo)).toEqual([[0, 3], [1], [2]]);
+  expect(result.map(filter => filter.valueField.aliasName)).toEqual(result.map(filter => filter.title));
+  expect(readReportConfig(config).filters).toEqual(result);
+});
+
+test.each([null, false, 0, '', '[]', {}])('report rejects non-array filters: %p', filters => {
+  expect(() => readReportConfig(JSON.stringify({ charts: [], filters }))).toThrow(expect.objectContaining({
+    code: 'CREATE_REPORT_FILTERS_INVALID', details: { path: 'filters', expected: 'array' },
+  }));
+});
+
+test.each([null, 'region', []])('report points to an invalid filter item: %p', filter => {
+  expect(() => readReportConfig(JSON.stringify({ charts: [], filters: [filter] }))).toThrow(expect.objectContaining({
+    code: 'CREATE_REPORT_FILTERS_INVALID', details: { path: 'filters[0]', expected: 'object' },
+  }));
+});
+
+test.each([
+  ['plugin', ['create', '--name', 'Timeline', '--description', 'Timeline widget', '--logo', 'https://example.com/logo.png', '--type', 'other', '--confirm', '--json']],
+  ['plugin', ['create-version', 'PLUGIN-TEST', '--version', '1.2.3', '--description', 'New version', '--confirm', '--json']],
+  ['plugin', ['dev-list', '--page', '2', '--size', '10', '--search', 'Timeline', '--json']],
+  ['plugin', ['installed-list', '--source', 'market', '--json']],
+  ['asset', ['resolve', '--input', 'draft.json', '--manifest', 'assets.json', '--design', 'design.md', '--page-id', 'home', '--source', 'user', '--offline', '--timeout', '2500', '--json']],
+  ['asset', ['resolve', '--slot', 'hero=hero.png', '--slot', 'logo=logo.png', '--build-spec', 'context.json', '--app-type', 'APP_TEST', '--upload-assets', '--deadline-at', '2026-12-01T12:00:00Z']],
+])('machine parameter list covers actual %s parser options', (id, args) => {
+  const entry = flattenCommandManifest().find(command => command.id === id);
+  const declared = new Set(entry.args.flatMap(arg => arg.builder_options || []));
+  const parsed = id === 'plugin' ? parsePluginArgs(args) : parseAssetArgs(args);
+  const options = id === 'plugin' ? Object.keys(parsed.flags) : parsed.usedOptions;
+  if (id === 'asset') { expect(parsed.errors).toEqual([]); }
+  for (const option of options) { expect(declared.has(option)).toBe(true); }
+});
+
 test('generated report sample validates after binding and linked Canvas composition compiles', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'native-display-'));
   const log = jest.spyOn(console, 'log').mockImplementation(() => {});
@@ -101,7 +144,7 @@ test('generated report sample validates after binding and linked Canvas composit
     const canvas = path.join(dir, 'linked.canvas.jsx');
     await run(['openyida-page-template', 'canvas-analysis-linked', '--output', canvas]);
     const { runtimeCode } = compileCanvasLocal(fs.readFileSync(canvas, 'utf8'));
-    const states = ['East', true, '', true, ''];
+    const states = ['East', true, '', 0, true, '', 0];
     const React = { useState: () => [states.shift(), () => {}], useMemo: fn => fn(),
       createElement: (type, props, ...children) => ({ type, props, children }) };
     const Host = () => {};
@@ -127,7 +170,7 @@ test('generated report sample validates after binding and linked Canvas composit
     expect(hosts.map(host => host.props.query.offset)).toEqual([0, 0]);
     // Rerender the same panels after switching and clearing the shared region.
     for (const region of ['West', '']) {
-      states.push(true, '', true, '');
+      states.push(true, '', 0, true, '', 0);
       const changed = panels.map(panel => panel.type({ ...panel.props, region }));
       changed.forEach((host, index) => {
         expect(host.props.query).toMatchObject({ offset: 0, limit: 10,
@@ -141,4 +184,84 @@ test('generated report sample validates after binding and linked Canvas composit
     expect(datasets.every(dataset => dataset.query.filters.length === 1)).toBe(true);
     expect(datasets.map(dataset => dataset.query.offset)).toEqual([1000, 1000]);
   } finally { log.mockRestore(); fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+async function linkedPanelHarness() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'linked-recovery-'));
+  const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+  let runtimeCode;
+  try {
+    const output = path.join(dir, 'linked.canvas.jsx');
+    await run(['openyida-page-template', 'canvas-analysis-linked', '--output', output]);
+    ({ runtimeCode } = compileCanvasLocal(fs.readFileSync(output, 'utf8')));
+  } finally { log.mockRestore(); fs.rmSync(dir, { recursive: true, force: true }); }
+  const states = [], effects = [];
+  let cursor = 0, previousDeps, cleanup;
+  const React = {
+    createElement: (type, props, ...children) => ({ type, props, children }),
+    useMemo: fn => fn(),
+    useState(initial) {
+      const i = cursor++;
+      if (!states[i]) { states[i] = { value: initial, set: value => {
+        states[i].value = typeof value === 'function' ? value(states[i].value) : value;
+      } }; }
+      return [states[i].value, states[i].set];
+    },
+    useEffect(effect, deps) {
+      if (previousDeps && deps.every((value, index) => value === previousDeps[index])) { return; }
+      if (cleanup) { cleanup(); }
+      previousDeps = deps;
+      effects.push(() => { cleanup = effect(); });
+    },
+  };
+  const { LinkedPanel, LinkedCapability } = new Function('window', runtimeCode + '; return { LinkedPanel, LinkedCapability };')({ React, antd: {}, Recharts: {} });
+  const find = (node, predicate) => {
+    if (Array.isArray(node)) { return node.flatMap(child => find(child, predicate)); }
+    if (!node || typeof node !== 'object') { return []; }
+    return [...(predicate(node) ? [node] : []), ...find(node.children, predicate)];
+  };
+  return {
+    render(api) {
+      cursor = 0;
+      const host = LinkedPanel({ Host: () => {}, dataset: { title: '订单', query: { version: 2 } }, region: '' });
+      const tree = host.props.renderContent({ api, rows: [], columns: [] });
+      const capability = find(tree, node => node.type === LinkedCapability)[0];
+      LinkedCapability(capability.props);
+      effects.splice(0).forEach(effect => effect());
+      return { host, tree, find: predicate => find(tree, predicate) };
+    },
+  };
+}
+
+test('linked card retries capability checks and clears an earlier error after success', async () => {
+  const h = await linkedPanelHarness();
+  const api = { capabilities: jest.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue({ supportedVersions: [2] }) };
+  const flush = () => new Promise(resolve => setImmediate(resolve));
+  h.render(api); await flush();
+  let result = h.render(api);
+  expect(result.host.props.query).toBeUndefined();
+  expect(result.find(node => node.props?.role === 'alert')).toHaveLength(1);
+  result.find(node => node.type === 'button' && node.children.includes('重新检查'))[0].props.onClick();
+  h.render(api); await flush();
+  result = h.render(api);
+  expect(api.capabilities).toHaveBeenCalledTimes(2);
+  expect(result.host.props.query).toMatchObject({ version: 2, offset: 0 });
+  expect(result.find(node => node.props?.role === 'alert')).toEqual([]);
+});
+
+test('linked card ignores stale capability failures and gates queries after a later failure', async () => {
+  const h = await linkedPanelHarness();
+  let rejectOld;
+  const old = { capabilities: () => new Promise((_resolve, reject) => { rejectOld = reject; }) };
+  const flush = () => new Promise(resolve => setImmediate(resolve));
+  h.render(old); await flush();
+  const current = { capabilities: async () => ({ supportedVersions: [2] }) };
+  h.render(current); await flush();
+  rejectOld(new Error('stale')); await flush();
+  expect(h.render(current).find(node => node.props?.role === 'alert')).toEqual([]);
+  const unavailable = { capabilities: async () => ({ supportedVersions: [1] }) };
+  h.render(unavailable); await flush();
+  const result = h.render(unavailable);
+  expect(result.host.props.query).toBeUndefined();
+  expect(result.find(node => node.props?.role === 'alert')).toHaveLength(1);
 });

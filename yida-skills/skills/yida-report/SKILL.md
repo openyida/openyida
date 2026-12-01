@@ -7,7 +7,14 @@ description: "创建或配置宜搭原生报表，支持图表、表格、指标
 
 本技能操作原生报表页面及其中的图表、筛选和可编程卡片。自定义页面中的统计使用[卡片查询 API](../yida-dashboard/references/independent-query-api.md)，按数据源、维度、指标与筛选配置服务端查询。
 
-配置图表时填写真实查询元数据中的 `cubeCode` 和字段编码；`formUuid` 不替代图表的 `cubeCode`。`sample openyida-page-template analysis-card-config` 输出原生报表配置，替换数据集和字段后使用 `create-report`。对象配置省略 `filters` 时自动生成筛选；显式 `filters: []` 表示不生成筛选。多数据集使用明确的业务筛选标题（例如订单区域、回款区域）及各自 `linkTo`，不按同名字段自动跨数据集联动。
+配置图表时填写真实查询元数据中的 `cubeCode` 和字段编码；`formUuid` 不替代图表的 `cubeCode`。`sample openyida-page-template analysis-card-config` 输出原生报表配置，替换数据集和字段后使用 `create-report`。
+
+### 筛选器设置
+
+- 自动生成筛选器：省略 `filters`。
+- 不生成筛选器：传 `filters: []`。
+- 自己配置筛选器：传配置对象数组。`null`、字符串或其他类型会在创建前报错，按返回的 `filters` 或 `filters[i]` 路径修正；不会自动改成另一种配置。
+- 自动生成的同名筛选器会加上图表标题，仍重名时追加序号；各筛选器只联动原数据源。多数据集建议使用订单区域、回款区域等业务名称，并分别填写 `linkTo`。
 
 ## 适用范围
 

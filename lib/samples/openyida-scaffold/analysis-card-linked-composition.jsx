@@ -2,21 +2,24 @@
 // datasets: [{ key, title, query: { version: 2, cubeCode, dimensions, metrics,
 // filters: [] }, regionField, drillDimensions: [{ field, as }] }]
 // Bind each dataset independently from query metadata, including select _value fields.
-function LinkedCapability({ api, onReady, onError }) {
+function LinkedCapability({ api, attempt, onReady, onError }) {
   React.useEffect(() => {
     let active = true;
+    onReady(false);
+    onError('');
     Promise.resolve().then(() => api.capabilities()).then(result => {
       const data = result?.data || result;
       if (!data?.supportedVersions?.some(version => Number(version) === 2)) throw new Error('请更新分析服务后重试。');
-      if (active) onReady(true);
-    }).catch(() => { if (active) onError('无法确认分析服务能力，请刷新页面重试。'); });
+      if (active) { onError(''); onReady(true); }
+    }).catch(() => { if (active) { onReady(false); onError('无法确认分析服务能力，请重新检查。'); } });
     return () => { active = false; };
-  }, [api, onReady, onError]);
+  }, [api, attempt, onReady, onError]);
   return null;
 }
 function LinkedPanel({ Host, dataset, region }) {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
   const query = React.useMemo(() => ({ ...dataset.query,
     // This composition shows one result batch; every filter starts at its first group.
     offset: 0,
@@ -24,8 +27,9 @@ function LinkedPanel({ Host, dataset, region }) {
   }), [dataset, region]);
   return <Host title={dataset.title} query={ready ? query : undefined} drillDimensions={dataset.drillDimensions}
     renderContent={analysis => <>
-      <LinkedCapability api={analysis?.api} onReady={setReady} onError={setError} />
-      {error ? <p role="alert">{error}</p> : ready ? <AnalysisContent analysis={analysis} /> : <p role="status">正在确认分析服务…</p>}
+      <LinkedCapability api={analysis?.api} attempt={attempt} onReady={setReady} onError={setError} />
+      {error ? <><p role="alert">{error}</p><button type="button" onClick={() => setAttempt(value => value + 1)}>重新检查</button></>
+        : ready ? <AnalysisContent analysis={analysis} /> : <p role="status">正在确认分析服务…</p>}
     </>} />;
 }
 export default function YidaComp({ datasets = [], regions = [] }) {
