@@ -81,7 +81,7 @@ const result = await analysis.api.queryResult(config);
 
 ## 服务端导出与下载
 
-仅在能力声明可用时开放“导出筛选结果”。export(config) 保留完整 filters，忽略当前 Top N/offset，服务端重新分页查询，要求源表导出权限；不会只导出眼前几十行。最多 10000 行、2097152 个字符，超限整体失败，提示缩小筛选。
+仅在能力声明可用时开放“导出筛选结果”。调用名是 `analysis.api.export(v2Config)`，没有 `exportCsv` 别名；参数必须是实际配置且已校验的 V2 查询。原生报表的 `analysis.queryModel`、当前 rows/columns 或公式模型不能直接转换为该参数。export(config) 保留完整 filters，忽略当前 Top N/offset，服务端重新分页查询，要求源表导出权限；不会只导出眼前几十行。返回 `scope: filtered-result`，表示筛选范围内的聚合结果，不是原始记录明细。最多 10000 行、2097152 个 Java 字符，超限整体失败，提示缩小筛选。
 
 ```js
 const file = await analysis.api.export(config);

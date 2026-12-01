@@ -826,6 +826,17 @@
       ]
     },
     {
+      "name": "yida-chart-colors",
+      "path": "skills/yida-chart-colors/SKILL.md",
+      "display_name": "图表配色生成",
+      "description": "通过服务端按主色生成图表分类套色或连续色阶，优先保留已有设计师套色。",
+      "category": "yida-skills/analytics",
+      "tags": ["图表配色", "分类套色", "连续色阶", "服务端配色"],
+      "positive_signals": ["生成图表套色", "按主色搭配颜色", "连续色阶", "chart-colors"],
+      "command_ids": ["chart-colors"],
+      "done_when": "真实接口返回配色及算法版本，按需求接入项目卡片或交接结果，保留已有设计。"
+    },
+    {
       "name": "yida-chart",
       "path": "skills/yida-chart/SKILL.md",
       "display_name": "ECharts 高级可视化",
@@ -2090,6 +2101,9 @@
         "报表",
         "统计",
         "图表",
+        "图表配色",
+        "套色",
+        "连续色阶",
         "Recharts",
         "ECharts",
         "经营分析看板",

@@ -527,7 +527,8 @@ test.each(['#6F4E37', '#7C3AED', '#C2410C'])('selected theme and explicit brand 
   expect(profile.sourceThemeId).toBe('app-sage');
   expect(tokens).toMatchObject(brief.visualSelection.tokens);
   const rules = require('../lib/app/theme-scope').topLevelRules(css);
-  const shared = rules.find(rule => rule.selector.split(',').some(selector => selector.trim() === ':root'));
+  const shared = rules.find(rule => rule.selector.split(',').some(selector => selector.trim() === ':root')
+    && /--color-brand1-6\s*:/.test(rule.body));
   expect(shared.body).toContain(`--color-brand1-6: ${primaryColor};`);
   expect(shared.body).toContain('--pod-card-border-radius: 19px;');
   for (const mode of ['.pod-premium.is-light', '.pod-premium.is-dark',

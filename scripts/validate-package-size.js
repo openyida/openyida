@@ -115,7 +115,9 @@ const path = require('path');
 // Digital employee approval adds five public skill documents: Node 20.18.1
 // measures 2,890,220 packed bytes, about 10 KiB above main. Advance one 16 KiB step.
 // Main integration on Node 22.22.3: 2,984,663 packed bytes; next 16 KiB boundary.
-const MAX_TARBALL_BYTES = 2928 * 1024;
+// Theme preservation, card fixes and chart-colors integration on Node 22.22.3:
+// 3,004,717 packed bytes; advance only to the next 16 KiB boundary.
+const MAX_TARBALL_BYTES = 2944 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -293,7 +295,8 @@ const MAX_TARBALL_BYTES = 2928 * 1024;
 // Round to the next 16 KiB boundary; the per-file cap remains unchanged.
 // Main integration measures 10,678,375 unpacked bytes; next 16 KiB boundary.
 // Divider migration adds three runtime modules and one Skill; retain 16 KiB steps.
-const MAX_UNPACKED_BYTES = 10464 * 1024;
+// The same integration measures 10,741,233 unpacked bytes across 852 entries.
+const MAX_UNPACKED_BYTES = 10496 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -352,7 +355,8 @@ const MAX_UNPACKED_BYTES = 10464 * 1024;
 // Digital employee approval adds its entry and four focused references.
 // Main adds nine packaged files to the existing 837-file feature package.
 // Divider migration adds exactly four shipped files.
-const MAX_ENTRY_COUNT = 850;
+// chart-colors adds exactly one runtime module and one public Skill.
+const MAX_ENTRY_COUNT = 852;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
