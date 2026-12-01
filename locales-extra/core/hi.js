@@ -5,6 +5,14 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  style_template: {
+    description: 'चुनी गई शैली की डिज़ाइन फ़ाइलें तैयार करें',
+    usage: 'style-template prepare --reference-file <reference.json|task.txt> --output-dir <directory> [--json]',
+    invalid: 'शैली संदर्भ अमान्य है। शैली फिर चुनें और पूरा संदर्भ दें।',
+    download_failed: 'फ़ाइलें डाउनलोड नहीं हुईं। संलग्नक जाँचकर फिर प्रयास करें; चयन नहीं बदलेगा।',
+    file_invalid: 'शैली फ़ाइल खाली, बहुत बड़ी या अमान्य है। फिर अपलोड करें।',
+    destination_conflict: 'लक्ष्य फ़ोल्डर मौजूद है या बदल गया है। नया फ़ोल्डर चुनें।',
+  },
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
   connector_account: require('../../lib/core/locales/en').connector_account,
   data_upgrade: require('../../lib/core/locales/en').data_upgrade,

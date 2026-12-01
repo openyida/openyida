@@ -5,6 +5,14 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  style_template: {
+    description: 'Preparar los archivos del estilo elegido',
+    usage: 'style-template prepare --reference-file <reference.json|task.txt> --output-dir <directory> [--json]',
+    invalid: 'Referencia de estilo no válida. Seleccione el estilo de nuevo e indique la referencia completa.',
+    download_failed: 'No se pudieron descargar los archivos. Revise los adjuntos y reintente; el estilo no cambia.',
+    file_invalid: 'El archivo está vacío, es demasiado grande o no es válido. Vuelva a subirlo.',
+    destination_conflict: 'La carpeta de destino existe o ha cambiado. Elija una carpeta nueva.',
+  },
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
   connector_account: require('../../lib/core/locales/en').connector_account,
   data_upgrade: require('../../lib/core/locales/en').data_upgrade,

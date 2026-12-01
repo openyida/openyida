@@ -842,6 +842,12 @@ async function dispatchCommand() {
       break;
     }
 
+    case 'style-template': {
+      const { run } = require('../lib/style-template/style-template');
+      await run(args);
+      break;
+    }
+
     case 'design-plan': {
       const { run } = require('../lib/design-plan/design-plan');
       await run(args);

@@ -5,6 +5,14 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  style_template: {
+    description: 'Chuẩn bị tệp của phong cách đã chọn',
+    usage: 'style-template prepare --reference-file <reference.json|task.txt> --output-dir <directory> [--json]',
+    invalid: 'Tham chiếu phong cách không hợp lệ. Hãy chọn lại và cung cấp tham chiếu đầy đủ.',
+    download_failed: 'Không tải được tệp. Kiểm tra tệp đính kèm rồi thử lại; lựa chọn không thay đổi.',
+    file_invalid: 'Tệp trống, quá lớn hoặc không hợp lệ. Hãy tải lên lại.',
+    destination_conflict: 'Thư mục đích đã tồn tại hoặc thay đổi. Hãy chọn thư mục mới.',
+  },
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
   connector_account: require('../../lib/core/locales/en').connector_account,
   data_upgrade: require('../../lib/core/locales/en').data_upgrade,

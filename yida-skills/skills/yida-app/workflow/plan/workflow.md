@@ -24,6 +24,8 @@
 
 ## 执行顺序
 
+任务含首页风格引用时，先按[首页已选风格引用](../../../yida-design/SKILL.md#首页已选风格引用)准备并实际读取文件，跳过下面第 2 步的候选选型。将所选 ID、摘要、引用文件和回执路径保留在任务上下文。引用 ID 不作为 catalog ID 传入 `init`：采用 `free-creative` 作为方案生成载体，将实际 design.md、CSS 和可选布局中的颜色、材质、排版、导航、组件与状态转为 `visualSelection` 和 `visual.json` 中的 tokens、creativeDirection、pageApplications。这里的自由创意只提供生成结构，视觉来源仍是首页选择。按生成的设计和 CSS 逐项核对原文件中的视觉特征，修正视觉事实后再物化和展示方案；不能因使用此载体而换成默认视觉或重复询问风格。后续调整和恢复继续复用这些事实与原始回执。
+
 含待办中心时先核对实现方式：未明确选择自定义页面就保留原生能力；Agent 推荐自定义实现须先 ask_human，明确同意后才纳入该页及后续 `yida-task-center` 交接。普通方案确认和 Fast/Plan 选择不能代替此项选择；用户已显式要求或已明确确认同一范围时复用，不重复询问。
 
 1. 直接复用已确认的 `requirement-brief.json`；若尚未完成 Step 2 的规划准备，先按 [交接契约](../../../yida-requirement-analysis/references/handoff.md#规划阶段补齐) 补齐页面承载、导航与主题，AI 建议保留来源，不重新询问业务或导航；本文件已经包含规划入口，不再额外读取 `step-1-understand.md` 或 `step-2-confirm.md`。
