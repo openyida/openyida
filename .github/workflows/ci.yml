@@ -32,7 +32,7 @@ jobs:
 
   test:
     name: Test (Node ${{ matrix.node-version }}, ${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.runner || matrix.os }}
     needs: validation
     strategy:
       fail-fast: false
@@ -53,6 +53,11 @@ jobs:
             node-version: '22'
           - os: windows-latest
             node-version: '24'
+        include:
+          # Keep the check name stable while avoiding the constrained macOS arm64 pool.
+          - os: macos-latest
+            node-version: '20'
+            runner: macos-15-intel
 
     steps:
     - name: Checkout code

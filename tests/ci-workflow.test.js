@@ -24,6 +24,33 @@ describe('CI workflow triggers', () => {
     expect(workflow.on).not.toHaveProperty('pull_request_target');
   });
 
+  test('pins the macOS runner without changing check names or matrix coverage', () => {
+    const job = workflow.jobs.test;
+    const matrix = job.strategy.matrix;
+    const combinations = matrix.os.flatMap(os => matrix['node-version'].map(version => ({ os, 'node-version': version })))
+      .filter(item => !matrix.exclude.some(excluded => Object.entries(excluded).every(([key, value]) => item[key] === value)));
+    expect(combinations.map(item => `${item.os}/${item['node-version']}`).sort()).toEqual([
+      'ubuntu-latest/18', 'ubuntu-latest/20', 'ubuntu-latest/22', 'ubuntu-latest/24',
+      'macos-latest/20', 'windows-latest/20',
+    ].sort());
+    expect(matrix.include).toEqual([{ os: 'macos-latest', 'node-version': '20', runner: 'macos-15-intel' }]);
+    expect(job['runs-on']).toBe('${{ matrix.runner || matrix.os }}');
+    expect(job.name).toBe('Test (Node ${{ matrix.node-version }}, ${{ matrix.os }})');
+    expect(job.strategy['fail-fast']).toBe(false);
+  });
+
+  test('keeps full macOS tests and the native runtime checks required', () => {
+    const steps = workflow.jobs.test.steps;
+    const tests = steps.find(step => step.name === 'Run tests');
+    expect(tests.if).toBe("runner.os != 'Windows'");
+    expect(tests.run).toBe('npm run test:unit');
+    const native = steps.find(step => step.name === 'Verify native Local Agent processes and runtime');
+    expect(native.if).toBe("(success() || failure()) && (runner.os == 'Windows' || runner.os == 'macOS')");
+    expect(native.run).toBe('node scripts/local-agent-native-smoke.js');
+    expect(workflow.jobs.test).not.toHaveProperty('continue-on-error');
+    for (const step of [tests, native]) {expect(step).not.toHaveProperty('continue-on-error');}
+  });
+
   test('isolates Windows process and installation probes and runs each suite exactly once', () => {
     const steps = workflow.jobs.test.steps;
     const probes = steps.find(step => step.name === 'Run Windows process probes');
