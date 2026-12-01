@@ -1,6 +1,6 @@
 ---
 name: yida-dashboard
-description: "搭建经营看板、驾驶舱和投屏大屏，设计指标、图表、筛选及下钻交互。默认使用自定义页面和可编程数据卡片，通过服务端查询取得统计结果。普通待办工作台和办事门户交给页面技能；明确要求宜搭原生大屏时使用 yida-datav。"
+description: "搭建经营看板、驾驶舱和数据大屏，设计指标、图表、筛选及下钻交互。默认使用自定义页面和可编程数据卡片，通过服务端查询取得统计结果。普通待办工作台和办事门户交给页面技能；明确要求宜搭原生大屏时使用 yida-datav。"
 license: MIT
 metadata:
   audience: developers
@@ -33,13 +33,13 @@ metadata:
 
 ## 搭建入口
 
-经营总览运行 `openyida sample openyida-page-template dashboard-overview`，将生成组件合并进 Canvas 页面。依次填入筛选、关键指标、主分析、辅助对照和明细插槽，保留每张卡独立数据绑定。主图与对照按 2:1 排列，窄容器按阅读顺序堆叠。投屏按实际分辨率和监控任务编写布局。
+经营总览运行 `openyida sample openyida-page-template dashboard-overview`，将生成组件合并进 Canvas 页面。依次填入筛选、关键指标、主分析、辅助对照和明细插槽，保留每张卡独立数据绑定。主图与对照按 2:1 排列，窄容器按阅读顺序堆叠。大屏页面按目标分辨率和阅读距离设计布局。
 
 先按[主题配色](references/theme-presets.md#从项目主题落实到图表)确定主系列、对照、分类与状态，再为每张卡写一句业务问题，确定标题、数值单位、时间范围、比较对象与操作结果。按[视觉与交互验收](references/programmable-cards.md#视觉与交互验收)检查首屏和实际操作，再交付。
 
 ## 何时触发
 
-- 已确认的经营分析、指标比较、趋势判断或投屏监控需求。
+- 已确认的经营分析、指标比较、趋势判断或实时监控需求。
 - 现有经营看板的指标卡截图、分析分享或派单闭环。
 
 按页面主任务判断，不按名称触发：综合工作台由 `yida-canvas-custom-page` 实现，可包含业务分析、洞察与快捷操作；这些区块按 PRD 组织，常规图表使用 `yida-rechart`。含图表、管理者身份或隐藏导航不足以触发整页 Dashboard 流程；经营分析本身为页面主任务时使用本技能。首页选择遵循 [首页按任务选择](../yida-requirement-analysis/references/experience-groups.md#首页按任务选择)。
@@ -48,7 +48,7 @@ metadata:
 
 ## 页面承载
 
-- 数字大屏、数据大屏、驾驶舱和投屏监控默认使用自定义页面，由 `yida-canvas-custom-page` 创建页面源码并发布。`screen` 只表示自定义页面的展示场景。
+- 数字大屏、数据大屏、驾驶舱和实时监控页面默认使用自定义页面，由 `yida-canvas-custom-page` 创建页面源码并发布。`screen` 只表示自定义页面的展示场景。
 - 仅在用户明确要求宜搭原生大屏时加载 `yida-datav`，选择原生承载；先核实目标平台的原生大屏能力和操作入口，沿用用户指定的承载方式。
 - 报表或聚合表可以作为自定义大屏的数据来源，数据来源不改变页面承载类型。
 
@@ -86,7 +86,7 @@ metadata:
    ↓
 [Step 4] 用 yida-design 决定 dashboard/screen、主题、Shell、Archetype
    ↓
-[Step 5] 提取 dashboard-overview 或按投屏任务编写页面
+[Step 5] 按已确认的页面设计编写源码，可复用 dashboard-overview 示例
    ↓
 [Step 6] 用 hooks 实现筛选、轮询、截图、hash/导航与 cleanup
    ↓
@@ -94,7 +94,7 @@ metadata:
    ↓
 [Step 8] compileCanvasLocal 快检；在用户授权范围内发布并回读 Schema
    ↓
-[Step 9] 保留应用导航；仅明确投屏/沉浸需求时隐藏。验收 URL、截图、真实筛选、下钻和所需动作
+[Step 9] 保留应用导航；仅用户明确要求全屏展示或沉浸式页面时隐藏。验收 URL、截图、真实筛选、下钻和所需动作
 ```
 
 自定义页面入口：

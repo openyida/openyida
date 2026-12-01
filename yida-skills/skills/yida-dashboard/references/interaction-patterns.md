@@ -701,7 +701,7 @@ openyida save-share-config <appType> <formUuid> --hide-nav --internal
 ```
 【看板访问方式】
 
-1. PC 端（推荐，大屏投屏用）
+1. PC 端（适合大屏展示）
    短链：https://y.aliwork.com/t/xxx
    直链：https://www.aliwork.com/APP_XXX/custom/FORM-XXX
 
