@@ -179,7 +179,7 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 | `yida-skills/form` | 表单字段、公式、校验、业务关联规则、原生自定义按钮、消息通知、打印模板、批量录入、数据记录 | `yida-create-form-page`、`yida-custom-button`、`yida-form-message`、`yida-print-template`、`yida-form-view`、`yida-formula`、`yida-formula-evaluate`、`yida-business-rule`、`yida-canvas-table-form`、`yida-table-form`、`yida-data-management` |
 | `yida-skills/process` | 审批、流程表单、流程规则、节点/分支/字段权限、流程代理、钉钉数字员工预审与补件 | `yida-create-process`、`yida-process-rule`、`yida-flow-node-config`、`yida-agent-center`、`yida-digital-employee-approval` |
 | `yida-skills/page` | 工作台、办事门户、任务看板、自定义展示页、页面源码开发、平台 JSX 组件页面维护、页面发布、页面内导航、PPT 页面 | `yida-create-page`、`yida-create-portal`、`yida-canvas-custom-page`、`yida-custom-page`、`yida-canvas-data-binding`、`yida-task-center`（仅显式选择自定义待办）、`yida-canvas-upgrade`、`yida-publish-page`、`yida-openyida-publish-guard`、`yida-density`、`yida-nav-shell`、`yida-ppt-slider` |
-| `yida-skills/analytics` | 用户显式指定宜搭原生数据卡片（含其投放播报）；聚合表、虚拟视图、报表、统计、图表、Recharts、ECharts、经营分析看板、驾驶舱、大屏 | `yida-data-card`、`yida-aggregate-table`、`yida-report`、`yida-rechart`、`yida-chart`、`yida-dashboard`、`yida-datav`（仅显式原生大屏）、`report-to-native-datav`（报表与原生大屏等价搭建） |
+| `yida-skills/analytics` | 用户显式指定宜搭原生数据卡片（含其投放播报）；聚合表、虚拟视图、报表、统计、图表、Recharts、ECharts、经营分析看板、驾驶舱、大屏 | `yida-data-card`、`yida-aggregate-table`、`yida-report`、`yida-rechart`、`yida-chart`、`yida-chart-colors`、`yida-programmable-card`、`yida-report-to-custom-page`、`yida-analysis-query`、`yida-dashboard`、`yida-datav`（仅显式原生大屏）、`report-to-native-datav`（报表与原生大屏等价搭建） |
 | `yida-skills/integration` | 用户明确指定宜搭平台插件或原生酷卡片；连接器、钉钉开放平台、外部 API、执行动作、设计器数据源、集成自动化、逻辑流 | `yida-plugin-lifecycle`、`yida-plugin-frontend-deploy`、`yida-cool-card`、`yida-integration`、`yida-flow-node-config`、`yida-dingtalk-openapi`、`yida-connector`、`yida-connector-safe-actions`、`yida-data-source-connectors` |
 | `yida-skills/access` | 平台/应用/表单/页面权限、公开访问、分享 | `yida-corp-manager`、`yida-app-permission`、`yida-form-permission`、`yida-page-config` |
 | `yida-skills/ops` | Sequence、主键冲突、VOC、OpenYida 宜搭反馈、Issue/Fork PR | `yida-db-seq-fix`、`yida-voc`、`yida-feedback` |
@@ -204,6 +204,7 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 | 已有会议纪要/闪记内容转 PRD | `yida-flash-note-to-prd`，由当前 Agent 直接处理已有内容；生成阶段无需宜搭登录或远端 AI 接口 |
 | 只创建应用壳并拿 appType | `yida-create-app`；若随后继续完整搭建，已经确认的 `requirement-brief.json`、`prd.md` 与 `design.md` 保持不变，真实 `appType` 只写入 schema 或当前任务资源上下文 |
 | 明确强制要求 AI 老应用升级成新版主题 | `yida-upgrade-app-theme`；必须先取得针对目标应用的 ask_human 肯定回复，普通美化/换色/建应用不得触发 |
+| 历史表单分组替换为分割线及权限迁移 | `yida-form-layout-upgrade`；先准备方案，确认替换及子字段权限变化后执行 |
 | 启用/上线或停用/下线已有应用 | `yida-app-lifecycle`；只有用户明确要求时执行，`app-offline` 执行前需再次确认目标应用 |
 | 创建自定义展示页、一般门户、首页或工作台，或明确用自定义页面实现门户 | `yida-create-page`，之后交给 `yida-canvas-custom-page` 编写页面源码，再交给 `yida-publish-page` 发布 |
 | 明确要求宜搭原生门户，或明确排除用自定义页面开发门户 | `yida-create-portal` 使用 `create-portal` 创建、`portal configure` 配置，并在实际工作台验收 |
@@ -229,8 +230,12 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 | 自定义页面需要上传附件或图片 | `yida-canvas-custom-page`，必读 `references/file-upload.md`，提取 `canvas-file-upload` 示例；使用 OpenAPI 文件桥完成真实上传、确认和保存后绑定，仅支持登录用户 |
 | `.canvas.jsx` 页面接真实数据、表单 API、流程 API、根级工具，轮询刷新列表或 KPI，排查页面 0 条但数据管理有数据 | `yida-canvas-data-binding`，默认消费发布层注入的 yida/utils window 桥 |
 | 已有 `.oyd.jsx` / `renderJsx` 迁到 `YidaCodeCanvas` 组件实现 | `yida-canvas-upgrade` |
-| 高级图表、可视化、看板图表 | 默认 `yida-rechart` |
+| 自定义页面的高级图表、可视化、看板图表 | 默认 `yida-rechart`；原生可编程卡片沿用宿主模板 |
 | 明确 ECharts、维护旧 ECharts 页面、复杂 option 超出 Recharts 能力 | `yida-chart` |
+| 按主色生成图表分类套色、对比套色或连续色阶 | `yida-chart-colors`，已有设计师套色优先复用 |
+| 沿用指定原生报表的数据、公式、筛选或接口，重新设计自定义页面 UI；维护已有报表绑定 | `yida-report-to-custom-page`，保留原生报表查询口径，图表库按页面需求选择 |
+| 编写或配置可编程数据卡片 | `yida-programmable-card`，按原生报表或 CodeCanvas 选择数据接入方式 |
+| 查询聚合能力、查找数据源与字段、校验统计配置、执行聚合查询或导出聚合 CSV | `yida-analysis-query` |
 | 产品化经营分析看板/驾驶舱交付 | `yida-dashboard`，按指标分析任务触发 |
 | 自定义内容需要“我创建的”“待我处理”等个人流程任务或业务待处理数据 | `yida-canvas-data-binding`；按用户描述确定任务含义、数据来源和所需能力，不因页面或区块名称默认四类栏目或待办中心 |
 | 用户已明确选择自定义流程任务展示，并需要复用任务列表装配 | `yida-task-center`；按需求选择栏目，已有明确要求不重复确认，沿用应用主题 |
@@ -253,12 +258,13 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 | 已明确宜搭平台插件，询问 remoteEntry.js 构建、第三方资产命名空间、资源托管或加载失败 | `yida-plugin-frontend-deploy`；部署资源与平台配置分开，保存版本、权限申请和组织发布交回 `yida-plugin-lifecycle`；普通网站部署、Canvas 页面发布不触发 |
 | 用户显式指定宜搭原生数据卡片，或在已明确的原生卡片上下文中继续操作 | `yida-data-card`；仅泛称卡片、指标卡、看板、投放或播报不触发；原生卡片保存、发布与播报分离，启用或测试发送另需明确授权 |
 | 自定义页面中的数据卡片、指标卡、统计卡 | 页面内组件随页面发布：新增/开发走页面技能，接数据走 `yida-canvas-data-binding`，仅外观走 `yida-design`；不自动创建原生 CARD 资源 |
+| 自定义页面中的分组统计、趋势分析或可编程数据卡片 | `yida-canvas-custom-page` 编写页面，`yida-programmable-card` 配置 CodeCanvas 卡片；多图看板由 `yida-dashboard` 组织 |
 | 页面引用了原生 `CARD-xxx` | 按实际修改对象分流：页面外层或引用配置仍归页面；用户明确要求修改源卡片配置才用 `yida-data-card`，不能只凭 CARD/FORM 字样判断 |
 | 查询主题配置、业务前后台配置或数据卡片管理入口 | 使用 `openyida app-settings <appType> --section theme|basic|data-card|cool-card --json`，直接返回对应 url；只问入口不修改设置 |
 | 将原生报表转为原生 DataV 大屏，或要求报表和原生大屏都搭建并对照 | `report-to-native-datav` 编排报表与大屏的等价搭建，逐图核对维度、指标、聚合、时间粒度及筛选；保留两端访问入口 |
 | 明确要求宜搭原生数字大屏、原生数据大屏或 DataV 大屏，或继续已有原生大屏操作 | `yida-datav`，使用 `datav templates/create/inspect/components/config/data/configure-data/copy/rename/publish`；CLI 可读取并更新已有图层的宜搭查询，布局、首次数据源绑定和蓝图在原生设计器编辑 |
-| 数字大屏、数据大屏、驾驶舱或投屏监控 | `yida-dashboard` 组织分析内容，默认用 `yida-canvas-custom-page` 承载；仅在用户明确要求宜搭原生大屏时转交 `yida-datav` |
-| 普通报表/统计、原生报表零值隐藏配置 | `yida-report`；隐藏数值 0 必须由用户明确要求，默认关闭 |
+| 数据看板（Dashboard）、数据大屏或驾驶舱 | `yida-dashboard` 组织分析内容，默认用 `yida-canvas-custom-page` 承载；仅在用户明确要求宜搭原生大屏时转交 `yida-datav` |
+| 创建或配置宜搭原生报表页面、原生报表零值隐藏 | `yida-report`；隐藏数值 0 必须由用户明确要求，默认关闭 |
 | 聚合表 / 虚拟视图的读取、预览、草稿保存或发布 | `yida-aggregate-table`；save 验证 stash revision，publish 验证 live revision |
 | PPT 页面 | `yida-ppt-slider` |
 | 公开访问/组织内分享 | `yida-page-config` |
@@ -286,7 +292,7 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 14. **配置优先于页面代码**：字段、公式、联动、报表、审批和集成交给对应技能；自定义页面负责展示数据、放置业务入口，并串联表单、流程、报表和导航入口。
 15. **Canvas 运行桥统一口径**：`.canvas.jsx` / `.canvas.tsx` 发布为 `YidaCodeCanvas` 时，外层页面 `didMount` 默认注入 `window.__OPENYIDA_YIDA_API__` 和 `window.__OPENYIDA_UTILS__`。Canvas 组件内部不得直接写 `this.utils.yida.*`；表单/流程/表单设计 API 走 `window.__OPENYIDA_YIDA_API__`，`toast/dialog/openPage/router.push/isMobile` 等根级工具走 `window.__OPENYIDA_UTILS__`，且 `window.__OPENYIDA_UTILS__.yida` 指向同一个 yida API 桥。
 16. **分页查询默认 pageSize 50**：生成表单、流程、任务、成员等分页查询代码时，一般显式写 `pageSize: 50` 或 `pageSize: '50'`。除非用户明确要求小页或大页，不写 `20`、`100` 等其他值；平台上限仍是 100。
-17. **数据性能优先**：统计聚合用 `yida-report` 服务端聚合，不在前端拉全量后自行聚合。
+17. **统计由服务端计算**：普通自定义分析页面默认用 `yida-programmable-card`；明确沿用指定报表的数据或接口时用 `yida-report-to-custom-page`。分组、指标和筛选由服务端执行。页面只展示聚合结果，不在前端拉全量明细后自行汇总。
 18. **避免无效重试**：失败先查登录态、组织、参数和字段 ID；无修改不连续重试超 1 次。
 19. **存储路径固定**：PRD、视觉契约、Schema ID 和临时文件按存储约定写入：
 | 类型 | 路径 |
@@ -301,11 +307,11 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 - 从 workspace 根执行命令时路径加 `project/` 前缀；在 OpenYida project 工作目录内执行时使用 `.cache/...`。
 - 不把 OpenYida 业务中间文件写到仓库根目录或系统临时目录。
 
-20. **报表和可视化先分流**：标准统计与原生报表用 `yida-report`；定制图表页面默认用 `yida-rechart`；只有明确 ECharts、维护旧 ECharts 页面或复杂 option 超出 Recharts 能力时用 `yida-chart`。
+20. **按页面类型选择技能**：原生报表页面用 `yida-report`；自定义页面默认使用可编程卡片，明确复用原报表数据或接口时加载 `yida-report-to-custom-page`；图表默认用 `yida-rechart`；明确 ECharts、维护已有 ECharts 页面或所需图形超出 Recharts 能力时用 `yida-chart`。
 21. **应用主题只有一份**：涉及应用蓝图、页面视觉、应用主题色、品牌色、全局换肤或 `--color-brand1-*` 时先读 `yida-design`。导航、应用框架、提交/编辑表单、记录详情和自定义页面按[整体主题规则](skills/yida-design/references/application-theme-consistency.md#导航与应用框架)一起设计。`app-theme.css` 只在应用级统一配置，各类页面消费同一份主题 token。严禁在页面级重复写入、同步或向上层注入主题样式；`YidaCodeCanvas` 源码只在 `YidaComp` 内消费现有主题 token。
 22. **默认完成即停止**：完整应用默认以资源发布成功、轻量导航排序与适用的收尾分组完成（用 `use_skill("yida-nav-group")`）、示例数据就绪并提供按用途命名的真实入口与业务交付总结为 doneWhen；验收按[证据规则](references/execution-rules.md#发布与验收证据)执行；截图、超出收尾规则的精细导航整理和额外深读属于 optionalAfterDone，除非用户明确要求。
 23. **说清楚做什么**：用业务语言说明功能、进度、问题影响和处理办法。技术字段、命令、文件与排障过程留在内部。所有任务收尾只总结本轮结果，修改不重述完整应用或字段清单；详见[用户可见表达契约](skills/yida-design/references/ask-human-interaction-contract.md)。交付内容包含简短业务总结、核验结果、剩余事项与真实入口，按用途区分访问态前台、业务后台和开发者后台，最多三类。不得把需求信息文件、PRD、视觉设计、build manifest、资源清单、Schema 或每个表单/流程/报表分别登记成用户可见交付物；入口核验、开发者后台和范围组合按 Step 9 执行；用户明确排除的入口和单页任务范围优先。
-24. **任务复盘沉淀**：用户多次纠正、平台接口假成功、页面骨架共性质量问题、线上回读验收方法、一次性脚本可产品化等情况，完成前判断是否需要沉淀到 CLI、测试或 skill。
+24. **任务收尾与经验复用**：按实际业务结果交付；可复用的配置、排障和验收经验记录在当前项目中，注明适用条件。工具问题保留版本、错误和已完成结果，OpenYida 源码维护按仓库开发指南执行。
 
 常见问题见 [常见问题解决方案](references/execution-rules.md)。
 
@@ -323,7 +329,7 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 | [宜搭 API](references/yida-api.md) | 宜搭 API 完整参数 | 调用 API 前 |
 | [公式函数库](references/formula-functions.md) | 公式函数速查 | 编写公式前 |
 | [官方示例 Schema 范式](references/official-example-schema-patterns.md) | 脱敏 schema 承载范式 | 蒸馏官方示例时 |
-| [任务复盘与沉淀规范](references/task-retrospective.md) | 任务收尾沉淀、CLI/skill/页面骨架反哺、视觉参考和主题经验 | 任务完成前、用户要求总结经验或多次纠正同类问题时 |
+| [页面经验与验收](references/task-retrospective.md) | 配置经验、视觉参考、主题规则和页面验收 | 复用页面经验、排查配置问题或核对交付结果时 |
 | [查询条件构造](references/query-condition-guide.md) | 日期空值、区间端点、业务计数、子表条件与服务端分页；CLI 和页面共享 | 数据查询/筛选时 |
 | [报表字段配置](references/report-field-config-guide.md) | 报表字段配置规范 | 配置报表时 |
 | [版本功能差异](references/edition-features-guide.md) | 各版本能力差异 | 版本能力查询时 |

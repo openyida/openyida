@@ -103,6 +103,9 @@ const path = require('path');
 // step for this shipped content; entry and single-file limits stay unchanged.
 // Native portal configuration adds the schema builder, CLI and component guide.
 // Portal and PR #701 together measure 2,827,540 packed bytes on Node 20.18.1.
+// Merged display + DataV package, Node 20.20.2 / npm 10.9.9: 2901748 bytes; round to the next 16 KiB boundary.
+// main integration on Node 22 measured 2944337 compressed bytes; next 16 KiB boundary.
+// Final theme/card integration on Node 22.22.3: 2,957,336 packed bytes; next 16 KiB boundary.
 // Native DataV lifecycle CLI and its dedicated skill: Node 20.18.1 measures
 // 2,836,272 compressed / 10,363,078 unpacked bytes, 820 files.
 // Advance to the next 16 KiB boundaries; keep the per-file cap unchanged.
@@ -111,7 +114,11 @@ const path = require('path');
 // Process sample guards and sandbox refresh together measure 2,867,335 packed bytes on Node 23.
 // Digital employee approval adds five public skill documents: Node 20.18.1
 // measures 2,890,220 packed bytes, about 10 KiB above main. Advance one 16 KiB step.
-const MAX_TARBALL_BYTES = 2832 * 1024;
+// Main integration on Node 22.22.3: 2,984,663 packed bytes; next 16 KiB boundary.
+// Theme preservation, card fixes and chart-colors integration on Node 22.22.3:
+// 3,004,717 packed bytes; advance only to the next 16 KiB boundary.
+// Analysis CLI and its Skill add two packaged files; next 16 KiB compressed step.
+const MAX_TARBALL_BYTES = 2960 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -270,6 +277,7 @@ const MAX_TARBALL_BYTES = 2832 * 1024;
 // After merging app metadata and agent runtime updates, Node 20 measures
 // 10,282,883 unpacked bytes. Use the next 16 KiB boundary.
 // The same merge measures 10,333,800 unpacked bytes across 818 entries.
+// Merged display + DataV package, Node 20.20.2 / npm 10.9.9: 10550269 bytes; round to the next 16 KiB boundary.
 // DataV catalogue/config reader and its component guide measure 10,392,845
 // unpacked bytes on Node 20; retain the next 16 KiB boundary. Gzip cap stays fixed.
 // DataV theme creation/editing and capability guidance measures 10,406,101
@@ -277,6 +285,8 @@ const MAX_TARBALL_BYTES = 2832 * 1024;
 // Canvas source export and its skill guidance measure 10,421,638 bytes on Node 20.
 // Round to the next 16 KiB boundary.
 // The native report/DataV orchestration skill and its routing metadata add ~8 KiB.
+// Integrated package measured 10598408 unpacked bytes; next 16 KiB boundary.
+// Final theme/card integration: 10,594,585 unpacked bytes, still 837 entries.
 // Process sample safeguards and default-view readback together measure 10,461,568 unpacked bytes.
 // The bounded feedback command log and its exporter need the next 16 KiB step.
 // Safe date clearing adds one runtime module and focused Skill/locale guidance.
@@ -284,7 +294,13 @@ const MAX_TARBALL_BYTES = 2832 * 1024;
 // Advance exactly one 16 KiB unpacked step; compressed and per-file caps stay fixed.
 // Digital employee guidance measures 10,521,531 unpacked bytes (+23,438 vs main).
 // Round to the next 16 KiB boundary; the per-file cap remains unchanged.
-const MAX_UNPACKED_BYTES = 10288 * 1024;
+// Main integration measures 10,678,375 unpacked bytes; next 16 KiB boundary.
+// Divider migration adds three runtime modules and one Skill; retain 16 KiB steps.
+// The same integration measures 10,741,233 unpacked bytes across 852 entries.
+// Native-display regression fixes and linked-card guide: next 16 KiB boundary.
+// Analysis command, contracts and Skill measure 10,788,569 bytes before final wording.
+// Advance two 16 KiB steps; keep the per-file cap unchanged.
+const MAX_UNPACKED_BYTES = 10544 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -329,20 +345,32 @@ const MAX_UNPACKED_BYTES = 10288 * 1024;
 // Independent Fast theme generation adds one runtime module; byte budgets are unchanged.
 // Main file-upload support adds three packaged files.
 // The dedicated native portal skill adds one packaged entry.
+// Merged display + DataV package, Node 20.20.2 / npm 10.9.9: 834 required package entries.
 // DataV adds exactly one runtime module and one skill document.
 // One DataV reader module and one configuration reference add two package files.
 // Native DataV query updates add one runtime module and one focused skill guide.
 // Measured on Node 26: 2,834,173 packed / 10,436,340 unpacked bytes, 824 files.
 // Byte and per-file budgets remain unchanged; account only for these two shipped files.
 // The report-to-native-datav orchestration skill adds one packaged entry.
+// Integrated package contains 837 required entries.
 // Feedback submission and attachment handling add two runtime modules.
 // Local feedback diagnostics add one runtime module.
 // The single-record date-clear helper adds exactly one packaged file.
 // Digital employee approval adds its entry and four focused references.
-const MAX_ENTRY_COUNT = 834;
+// Main adds nine packaged files to the existing 837-file feature package.
+// Divider migration adds exactly four shipped files.
+// chart-colors adds exactly one runtime module and one public Skill.
+// Portal readback verifier, linked-card composition and its guide add three shipped files.
+// The programmable-card Skill adds its entry, two host guides and a dashboard-only design reference.
+// Shared command usage definitions add exactly one runtime file; byte caps stay unchanged.
+// The native-report custom-page Skill adds one entry and two focused references.
+const MAX_ENTRY_COUNT = 865;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
+  ...['analysis-metric', 'analysis-chart', 'analysis-echarts']
+    .map(name => `lib/samples/yida-custom-chart-comp/${name}.canvas.jsx`),
+
   'yida-skills/skills/yida-digital-employee-approval/SKILL.md',
   ...['access', 'data-and-privacy', 'operations', 'workbench']
     .map(name => `yida-skills/skills/yida-digital-employee-approval/references/${name}.md`),
@@ -433,7 +461,24 @@ const REQUIRED_PACKAGE_FILES = [
   'yida-skills/skills/yida-data-manage-ui/references/custom-layouts.md',
   'yida-skills/skills/yida-data-manage-ui/references/column-emphasis.md',
   'lib/app/app-theme.js',
+  'lib/app/analysis.js',
+  'yida-skills/skills/yida-analysis-query/SKILL.md',
   'lib/app/theme-source.js',
+  'lib/app/mobile-brand-tokens.js',
+  'lib/app/report-theme-tokens.js',
+  'lib/report/analysis-presentation.js',
+  ...['analysis-card-content', 'analysis-card-explorer', 'canvas-analysis-card']
+    .map(name => `lib/samples/openyida-scaffold/${name}.canvas.jsx`),
+  ...['analysis-metric', 'analysis-chart', 'analysis-echarts']
+    .map(name => `lib/samples/yida-custom-chart-comp/${name}.canvas.jsx`),
+  'yida-skills/skills/yida-programmable-card/references/independent-query-api.md',
+  'yida-skills/skills/yida-programmable-card/references/presentation.md',
+  'yida-skills/skills/yida-programmable-card/SKILL.md',
+  'yida-skills/skills/yida-report-to-custom-page/SKILL.md',
+  'yida-skills/skills/yida-report-to-custom-page/references/binding.md',
+  'yida-skills/skills/yida-report-to-custom-page/references/query-api.md',
+  'yida-skills/skills/yida-programmable-card/references/code-canvas.md',
+  'yida-skills/skills/yida-programmable-card/references/native-report.md',
   'lib/core/theme-widget.js',
   'lib/app/nav-group-create.js',
   'yida-skills/skills/yida-design/references/responsive-layout.md',
@@ -443,6 +488,10 @@ const REQUIRED_PACKAGE_FILES = [
   'lib/app/upgrade-app-theme.js',
   'lib/app/agent-app-type.js',
   'lib/app/prepare-app-theme-upgrade.js',
+  'lib/app/form-layout-upgrade.js',
+  'lib/app/form-layout-migration.js',
+  'lib/app/services/form-dividers.js',
+  'yida-skills/skills/yida-form-layout-upgrade/SKILL.md',
   'yida-skills/skills/yida-upgrade-app-theme/SKILL.md',
   'yida-skills/skills/yida-upgrade-app-theme/references/page-migration.md',
   'bin/yida.js',

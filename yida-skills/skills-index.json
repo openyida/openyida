@@ -4,6 +4,19 @@
   "entry": "openyida",
   "skills": [
     {
+      "name": "yida-form-layout-upgrade",
+      "path": "skills/yida-form-layout-upgrade/SKILL.md",
+      "display_name": "历史表单分组迁移",
+      "description": "将历史普通表单的卡片或分组容器改为分割线布局，保留业务字段、校验和数据，并迁移隐藏权限。先查看方案再确认执行；涉及流程表单或动态引用时先专项核查。",
+      "category": "yida-skills/form",
+      "tags": ["表单分组迁移", "分组换分割线", "字段权限迁移"],
+      "aliases": ["form-layout-upgrade"],
+      "positive_signals": ["历史表单分组替换为分割线", "升级表单布局并保留隐藏权限"],
+      "negative_signals": ["新建表单", "普通主题换色", "原生报表分组"],
+      "command_ids": ["form-layout-upgrade"],
+      "requires_login": true
+    },
+    {
       "name": "yida-digital-employee-approval",
       "path": "skills/yida-digital-employee-approval/SKILL.md",
       "display_name": "数字员工审批",
@@ -283,6 +296,7 @@
         "data-manage-style.guide",
         "data-manage-style.list",
         "data-manage-style.generate",
+        "app-theme.runtime",
         "app-theme.snapshot",
         "app-theme.restore",
         "update-app",
@@ -294,7 +308,7 @@
       "name": "yida-upgrade-app-theme",
       "path": "skills/yida-upgrade-app-theme/SKILL.md",
       "display_name": "老应用升级新版主题",
-      "description": "将 AI 创建的老应用升级为新版主题，同步更新页面和表单样式。仅在用户明确要求升级时使用，先核验应用资格，执行前须通过 ask_human 确认；普通换色、美化不触发。",
+      "description": "将 AI 创建的旧主题应用升级为新版主题，并按升级计划调整页面与表单样式。仅在用户明确要求升级时使用；先核验资格、备份并确认方案。普通换色或页面美化使用设计技能。",
       "category": "yida-skills/app",
       "tags": [
         "升级新版主题"
@@ -474,6 +488,7 @@
         "数据记录操作"
       ],
       "command_ids": [
+        "app-theme.runtime",
         "app-theme.snapshot",
         "app-theme.restore"
       ],
@@ -675,7 +690,7 @@
       "name": "yida-canvas-custom-page",
       "path": "skills/yida-canvas-custom-page/SKILL.md",
       "display_name": "自定义页面开发",
-      "description": "宜搭自定义页面开发规范，使用 YidaCodeCanvas 组件实现现代 React18 自定义页面。用于官网、看板、工作台、列表、详情、门户壳、可视化、表单入口和 hooks 交互；发布层自动注入 window.__OPENYIDA_YIDA_API__ 与 window.__OPENYIDA_UTILS__。",
+      "description": "编写或修改宜搭自定义页面，使用 React 实现工作台、列表、详情、门户和图表交互。可在页面中加入可编程数据卡片，配置数据源、分组、指标和筛选，由服务端查询聚合数据。也支持表单入口、门户组件、成员部门及附件上传。",
       "category": "yida-skills/page",
       "tags": [
         "YidaCodeCanvas",
@@ -701,6 +716,8 @@
         "操作队列",
         "任务看板",
         "看板页面",
+        "可编程数据卡片",
+        "自定义页面分组统计",
         ".canvas.jsx"
       ],
       "negative_signals": [
@@ -813,10 +830,21 @@
       ]
     },
     {
+      "name": "yida-chart-colors",
+      "path": "skills/yida-chart-colors/SKILL.md",
+      "display_name": "图表配色生成",
+      "description": "按主色生成图表配色，支持近似色、对比套色和连续色阶，供卡片、ECharts、Recharts 和应用主题使用。优先保留已有配色，仅在缺少配色或用户要求重新配色时生成；生成结果不自动修改主题或卡片。",
+      "category": "yida-skills/analytics",
+      "tags": ["图表配色", "分类套色", "连续色阶", "服务端配色"],
+      "positive_signals": ["生成图表套色", "按主色搭配颜色", "连续色阶", "chart-colors"],
+      "command_ids": ["chart-colors"],
+      "done_when": "真实接口返回配色及算法版本，按需求接入项目卡片或交接结果，保留已有设计。"
+    },
+    {
       "name": "yida-chart",
       "path": "skills/yida-chart/SKILL.md",
       "display_name": "ECharts 高级可视化",
-      "description": "ECharts + 普通自定义页面兼容技能。仅用于明确指定 ECharts、维护旧 ECharts 页面，或 Recharts 无法覆盖的复杂 option；聚合数据依赖宜搭原生报表接口。",
+      "description": "用户明确要求 ECharts、维护已有 ECharts 页面，或需要 Recharts 缺少的图形时使用。用 ECharts 展示可编程卡片或指定原生报表接口返回的统计结果；本技能负责绘图与交互。",
       "category": "yida-skills/analytics",
       "tags": [
         "ECharts",
@@ -838,14 +866,13 @@
       "negative_signals": [
         "原生报表",
         "完整驾驶舱交付",
-        "仅创建报表数据源",
         "未指定技术栈的高级图表",
         "Recharts"
       ],
       "command_ids": [
         "publish"
       ],
-      "done_when": "ECharts 页面源码完成并发布，必要时报表数据源已绑定。"
+      "done_when": "ECharts 图表源码完成并发布，服务端查询、数据范围及交互按实际证据核验。"
     },
     {
       "name": "yida-dingtalk-openapi",
@@ -964,7 +991,7 @@
       "name": "yida-create-app",
       "path": "skills/yida-create-app/SKILL.md",
       "display_name": "创建宜搭应用",
-      "description": "仅在没有目标 app 且允许创建时创建宜搭应用并返回 appType。完整搭建已确认 PRD 和视觉设计时，将真实 appType 写入 schema 或任务资源上下文，不回写已经确认的 requirement-brief.json。",
+      "description": "创建宜搭应用并返回 appType；仅当没有目标 app 且用户意图允许新建时使用。",
       "category": "yida-skills/app",
       "tags": [
         "创建应用",
@@ -979,7 +1006,7 @@
       "name": "yida-create-form-page",
       "path": "skills/yida-create-form-page/SKILL.md",
       "display_name": "创建或更新表单页面",
-      "description": "表单页面创建与更新，支持字段类型、联动规则和数据源绑定。适用于新建表单、设计表单结构、添加或修改字段。",
+      "description": "新建或修改宜搭普通表单，添加业务字段、富文本、联动规则和数据源绑定。新建分组使用分割线，横向布局使用分栏；更新时保留未修改的字段和配置。历史分组转换使用 yida-form-layout-upgrade。",
       "category": "yida-skills/form",
       "tags": [
         "表单",
@@ -1122,8 +1149,8 @@
     {
       "name": "yida-dashboard",
       "path": "skills/yida-dashboard/SKILL.md",
-      "display_name": "经营看板产品化交付",
-      "description": "经营分析看板、驾驶舱、数字大屏和数据大屏交付，用于指标判断、趋势分析和投屏监控，默认使用自定义页面承载；仅在用户明确要求宜搭原生大屏时选择原生承载。普通待办工作台、操作队列和办事门户使用自定义页面技能。",
+      "display_name": "数据看板与数据大屏",
+      "description": "搭建数据看板（Dashboard）、驾驶舱和数据大屏，设计指标、图表、筛选及下钻交互。默认使用自定义页面和可编程数据卡片，通过服务端查询取得统计结果。普通待办工作台和办事门户交给页面技能；明确要求宜搭原生大屏时使用 yida-datav。",
       "category": "yida-skills/analytics",
       "tags": [
         "看板",
@@ -1133,6 +1160,9 @@
       ],
       "aliases": [
         "经营看板",
+        "数据看板",
+        "Dashboard",
+        "数据大屏",
         "驾驶舱"
       ],
       "positive_signals": [
@@ -1153,7 +1183,6 @@
       ],
       "command_ids": [
         "create-page",
-        "create-report",
         "publish"
       ],
       "done_when": "看板页面、数据来源和关键行动入口形成可访问交付。"
@@ -1465,7 +1494,7 @@
         "integration.disable",
         "integration.check",
         "integration.diagnose",
-        "integration.log-detail",
+        "integration.detail-log",
         "integration.monitor",
         "integration.copy",
         "integration.rename",
@@ -1719,10 +1748,117 @@
       "done_when": "写操作返回 readbackVerified=true；save 的 stashGmtModified 与 publish 的 gmtModified GET readback 轴必须存在且前进，响应 revision 存在时须与对应 readback 一致；publish 后读取构建状态；runtime 与物理 cleanup 未证时明确 PLATFORM_PROBE_REQUIRED。"
     },
     {
+      "name": "yida-programmable-card",
+      "path": "skills/yida-programmable-card/SKILL.md",
+      "display_name": "可编程数据卡片",
+      "description": "编写和配置可编程数据卡片，用 React 源码展示聚合数据及交互。按承载方式分别接入原生报表的数据配置，或自定义页面 CodeCanvas 的 V2 查询；统一处理字段、筛选、下钻、状态与主题。",
+      "category": "yida-skills/analytics",
+      "tags": [
+        "可编程数据卡片",
+        "CodeCanvas",
+        "YoushuAnalysisCard",
+        "YidaAnalysisCard"
+      ],
+      "aliases": [
+        "可编程卡片"
+      ],
+      "positive_signals": [
+        "编写可编程数据卡片",
+        "原生报表可编程卡片",
+        "CodeCanvas可编程卡片",
+        "renderCard.source",
+        "YidaAnalysisCard.renderContent"
+      ],
+      "negative_signals": [
+        "仅查询聚合数据",
+        "原生数据卡片资源投放",
+        "创建完整应用"
+      ],
+      "command_ids": [
+        "sample"
+      ],
+      "requires_login": true
+    },
+    {
+      "name": "yida-report-to-custom-page",
+      "path": "skills/yida-report-to-custom-page/SKILL.md",
+      "display_name": "基于原生报表定制页面",
+      "description": "基于已有宜搭原生报表搭建或维护自定义页面，沿用报表的数据、公式、筛选和统计口径，重新设计布局与图表。用户要求复用原报表数据或接口、只换 UI，或维护已有报表绑定时使用。",
+      "category": "yida-skills/analytics",
+      "tags": [
+        "原生报表",
+        "自定义页面",
+        "报表绑定",
+        "统计口径"
+      ],
+      "aliases": [
+        "报表定制页面"
+      ],
+      "positive_signals": [
+        "沿用原报表数据只改UI",
+        "复用已有报表公式和筛选",
+        "原生报表接口自定义页面",
+        "维护已有报表绑定"
+      ],
+      "negative_signals": [
+        "仅参考报表外观重新查询",
+        "普通可编程数据卡片",
+        "创建原生报表资源"
+      ],
+      "command_ids": [
+        "report.inspect",
+        "get-schema",
+        "compile",
+        "publish"
+      ],
+      "requires_login": true
+    },
+    {
+      "name": "yida-analysis-query",
+      "path": "skills/yida-analysis-query/SKILL.md",
+      "display_name": "可编程数据分析查询",
+      "description": "查询和验证可编程数据卡片的聚合数据。通过 CLI 检查服务能力、查找数据源与字段、校验配置、执行查询、等待异步任务和导出 CSV。用于搭建卡片前的数据核对、聚合查询排障和脚本化导出。",
+      "category": "yida-skills/analytics",
+      "tags": [
+        "聚合查询",
+        "数据源",
+        "字段元数据",
+        "CSV导出"
+      ],
+      "aliases": [
+        "分析查询",
+        "可编程卡片查数"
+      ],
+      "positive_signals": [
+        "查询聚合服务能力",
+        "查找可编程卡片数据源和字段",
+        "校验聚合查询配置",
+        "执行可编程卡片统计查询",
+        "等待聚合查询任务",
+        "导出筛选范围的聚合CSV"
+      ],
+      "negative_signals": [
+        "查询单条表单记录",
+        "修改业务数据",
+        "创建原生数据卡片资源"
+      ],
+      "command_ids": [
+        "analysis.capabilities",
+        "analysis.sources",
+        "analysis.fields",
+        "analysis.validate",
+        "analysis.query",
+        "analysis.start",
+        "analysis.poll",
+        "analysis.export"
+      ],
+      "requires_login": true
+    },
+    {
       "name": "yida-report",
       "path": "skills/yida-report/SKILL.md",
       "display_name": "原生报表创建与配置",
-      "description": "创建和配置宜搭原生报表，支持图表、表格、筛选器和指标卡；用户明确要求时，可分别隐藏原生柱状图零值、全零分类及全零指标图例，默认关闭；范围不明确时交互确认，支持保留全零分类轴名称。",
+      "description": "创建或配置宜搭原生报表，支持图表、表格、指标、筛选器和可编程数据卡片。用于用户选择原生报表页面的任务；自定义页面的数据分析交给页面或看板技能。零值隐藏默认关闭，仅按用户明确要求隐藏数值、全零分类或图例。",
       "category": "yida-skills/analytics",
       "tags": [
         "报表",
@@ -1735,15 +1871,16 @@
       ],
       "positive_signals": [
         "原生报表",
-        "统计报表",
-        "指标卡",
-        "表格报表",
-        "筛选器",
+        "创建原生报表",
+        "原生报表指标卡",
+        "原生报表表格",
+        "原生报表筛选器",
         "原生报表隐藏零值"
       ],
       "negative_signals": [
         "ECharts 大屏",
         "产品化驾驶舱页面",
+        "自定义页面聚合查询",
         "自定义页面视觉实现"
       ],
       "command_ids": [
@@ -1758,7 +1895,7 @@
       "name": "yida-rechart",
       "path": "skills/yida-rechart/SKILL.md",
       "display_name": "自定义页面 Recharts 图表",
-      "description": "使用 YidaCodeCanvas 组件和 Recharts 实现高级图表、可视化和看板图表；统计聚合来自原生报表或已聚合接口，禁止前端拉全量明细聚合。",
+      "description": "在宜搭自定义页面中用 Recharts 绘制趋势、对比和组合图。展示可编程卡片或指定原生报表接口返回的统计数据，页面负责展示和交互。明确要求 ECharts、维护已有 ECharts 页面或需要其他图形时使用 yida-chart。",
       "category": "yida-skills/analytics",
       "tags": [
         "YidaCodeCanvas",
@@ -2068,8 +2205,11 @@
     {
       "name": "yida-skills/analytics",
       "display_name": "报表与看板",
-      "description": "聚合表/虚拟视图、原生报表、自定义页面 Recharts 默认高级图表、ECharts 兼容场景、经营看板/驾驶舱/数据大屏。",
+      "description": "可编程查询、聚合表、原生报表、基于原生报表定制页面、Recharts/ECharts 图表、经营看板和数据大屏。",
       "signals": [
+        "聚合查询",
+        "聚合CSV导出",
+        "可编程查询字段",
         "用户显式指定宜搭原生数据卡片",
         "聚合表",
         "虚拟视图",
@@ -2077,6 +2217,9 @@
         "报表",
         "统计",
         "图表",
+        "图表配色",
+        "套色",
+        "连续色阶",
         "Recharts",
         "ECharts",
         "经营分析看板",

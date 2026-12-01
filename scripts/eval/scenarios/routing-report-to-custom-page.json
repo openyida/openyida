@@ -1,0 +1,7 @@
+[
+  { "id": "report-ui-preserve-data", "prompt": "沿用这张已创建原生报表的数据、公式和筛选，只把 UI 改成自定义页面。", "expectedSkill": "yida-report-to-custom-page", "mustNotTrigger": ["yida-programmable-card", "yida-chart"] },
+  { "id": "report-ui-native-api", "prompt": "在新的 CodeCanvas 页面调用已有原生报表 getDataAsync 和 getCacheData 接口，重新设计布局。", "expectedSkill": "yida-report-to-custom-page", "mustNotTrigger": ["yida-programmable-card"] },
+  { "id": "report-ui-maintain-binding", "prompt": "维护这个已绑定原生报表的 ECharts 页面，保留数据口径并核对组件绑定。", "expectedSkill": "yida-report-to-custom-page" },
+  { "id": "report-ui-only-appearance", "prompt": "只参考原报表的外观，重新配置可编程数据卡片查询。", "expectedSkill": "yida-programmable-card", "mustNotTrigger": ["yida-report-to-custom-page"] },
+  { "id": "report-ui-native-resource", "prompt": "创建一个宜搭原生报表页面，不创建自定义页面。", "expectedSkill": "yida-report", "mustNotTrigger": ["yida-report-to-custom-page"] }
+]

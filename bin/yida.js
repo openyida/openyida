@@ -538,7 +538,7 @@ function printManifestCommandHelp(commandName) {
   }
 
   printCommandUsage(...entries.flatMap((entry) => [
-    entry.usage,
+    ...(entry.usage_variants || [entry.usage]),
     entry.description,
     ...(entry.notes || []),
     ...(entry.examples || []),
@@ -602,7 +602,7 @@ async function main() {
     if (rawArgs.includes('--json')) {
       console.log(JSON.stringify({ name: 'openyida', version: currentVersion, commands: entries }, null, 2));
     } else {
-      printCommandUsage(...entries.flatMap(entry => [entry.usage, entry.description, ...(entry.examples || [])]));
+      printCommandUsage(...entries.flatMap(entry => [...(entry.usage_variants || [entry.usage]), entry.description, ...(entry.examples || [])]));
     }
     return;
   }
@@ -792,6 +792,15 @@ async function dispatchCommand() {
 
     case 'cool-card': {
       const { run } = require('../lib/app/cool-card');
+      await run(args);
+      break;
+    }
+    case 'analysis': {
+      await require('../lib/app/analysis').run(args);
+      break;
+    }
+    case 'chart-colors': {
+      const { run } = require('../lib/app/chart-colors');
       await run(args);
       break;
     }
@@ -1051,6 +1060,11 @@ async function dispatchCommand() {
 
     case 'upgrade-app-theme': {
       await require('../lib/app/upgrade-app-theme').run(args);
+      break;
+    }
+
+    case 'form-layout-upgrade': {
+      await require('../lib/app/form-layout-upgrade').run(args);
       break;
     }
 

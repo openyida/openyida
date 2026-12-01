@@ -3,11 +3,11 @@
   "sourceCommit": "9c33e492c30d5cd1b7550e5864ae94f2b3f4c5db",
   "brandSeed": "#2C73A9",
   "minimum": 4.5,
-  "reviewNote": "Approved main template baseline; only the confirmed shadow reference spelling differs. Known static findings remain reported, not runtime acceptance. Changed risk sources require review.",
+  "reviewNote": "Original palette findings and thresholds retained. Reviewed restoration of designer mobile margins and card/drawer radius references; complete contrast audits (all checks, issues, ratios and unresolved findings) are identical for all 19 catalog themes. Only source hashes changed; no new exception. Runtime acceptance is separate.",
   "templates": [
     {
       "themeId": "ink-glow-soft-panels",
-      "sourceHash": "ea36b633ab225983b6a5cf4f7474c64f2111b9fe85935e7b0c87078f0e7ffa70",
+      "sourceHash": "e116d2874e25ea04b5a5e26a101c0193ce9842be95157bd9b5eb37a702d320e3",
       "issues": [],
       "unresolved": [
         {
@@ -21,7 +21,7 @@
     },
     {
       "themeId": "inset-frame-pixel-rhythm",
-      "sourceHash": "8e4e57b78dd9c501baf5b11271a5b8f04699b09a3233b393ec3c44cf74f3ca24",
+      "sourceHash": "935ab210f9634403b32e9d32f4880aa08c7c01e7203ed4817584ff392e004607",
       "issues": [],
       "unresolved": [
         {
@@ -49,7 +49,7 @@
     },
     {
       "themeId": "outlined-texture-duotone",
-      "sourceHash": "7941d5ce75abd9cde8bffa9920d07653461a4247276c5aa371e07b5fe0b01dab",
+      "sourceHash": "bcfd633a66c1b1fa71cfcb686f5ffcdf88a42f2d7450eb4895f41a4a49e48281",
       "issues": [
         {
           "role": "page.secondary",
@@ -70,7 +70,7 @@
     },
     {
       "themeId": "soft-inset-surfaces",
-      "sourceHash": "f3d6d164d8ef1952aed6af986b8700dd8c1379b5ad205a0ac0d34a4612a70d9e",
+      "sourceHash": "37f921802300f9c0ab3a23d3dfee52ed4584e57b0ba17ba72e549d8b6e084d16",
       "issues": [
         {
           "role": "nav.selected",
@@ -202,7 +202,7 @@
     },
     {
       "themeId": "soft-rail-bold-band",
-      "sourceHash": "4d0ef0e1a87648f4c73cd66b47edcaa89c65aa4cb21fe229f018547413c01908",
+      "sourceHash": "4d1c5b9413429c807cc0a26d00b285b0d7166503aff289fa79835fe67d3c2007",
       "issues": [
         {
           "role": "search.placeholder",
@@ -230,7 +230,7 @@
     },
     {
       "themeId": "warm-canvas-contrast-panels",
-      "sourceHash": "3e042bd758a2660ff033ec4134a51b0d1ef1de840b8aa9e9ad370c91c728c722",
+      "sourceHash": "210113566fb69dcda71b9af238de6955dcd075b925274f3c26d1e15e53137ffc",
       "issues": [
         {
           "role": "search.value",

@@ -155,7 +155,12 @@
 
   /* 卡片 */
   --pod-card-padding: 20px;
+  --pod-card-mobile-padding: 16px;
+  --pod-card-mobile-border-radius: 16px;
+  --pod-card-mobile-spacing: 10px;
+  --pod-form-mobile-row-gap: 16px;
   --pod-card-border-radius: var(--pod-xl-border-radius, 20px);
+  --pod-card-mobile-border: var(--pod-card-border, none);
   --pod-card-border: none;
   --pod-card-spacing: var(--pod-md-gap-pad-margin);
 
@@ -326,6 +331,9 @@
   --pod-formView-stickyFooter-height: 56px;
   --pod-formView-stickyFooter-bottom: 8px;
   --pod-page-footer-bg-color: #eaf1ea;
+  --pod-page-footer-mobile-border: none;
+  --pod-page-footer-bg-opacity: 90%;
+  --pod-page-footer-backdrop-filter: blur(16px);
   --pod-page-footer-border-radius: 16px;
 
   /* 数据管理与表格 */
@@ -464,7 +472,7 @@ body.pod-premium.page-type-submit
 }
 
 
-/* 新版主题移动端保留滚动能力，统一隐藏各业务滚动容器的滚动条。 */
+/* 移动端保留滚动能力，统一隐藏各业务滚动容器的滚动条。 */
 .mobile .pod-premium,
 .mobile .pod-premium *,
 .pod-premium.is-phone,
@@ -809,8 +817,7 @@ body.pod-premium .flow-steps .next-step-dot
 /* OPENYIDA APPLICATION STYLE RECIPES END */
 
 /* ============================================================
-   植物浮雕 · 组件实现基线（沉淀）
-   来源：已交付项目用户反馈迭代。自定义页面生成时默认消费；
+   植物浮雕 · 自定义页面组件样式
    页面级差异在页面 design.md 说明并验收。
    ============================================================ */
 
