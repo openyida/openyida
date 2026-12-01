@@ -357,7 +357,7 @@ openyida create-report APP_XXX "销售统计报表" .cache/openyida/reports/char
 openyida append-chart APP_XXX REPORT_XXX .cache/openyida/reports/chart.json
 ```
 
-普通“报表 / 统计”默认使用原生报表 `yida-report`。高级视觉、ECharts、大屏等场景先创建或复用原生报表数据源，再由 `yida-chart` 或 Code Canvas 页面承载展示层。
+自定义页面中的指标、趋势和分组统计通过可编程数据卡片查询 API 在服务端计算，图表默认使用 Recharts，明确需要 ECharts 时使用 `yida-chart`。用户选择宜搭原生报表页面时，由 `yida-report` 创建和配置该资源。
 
 ## 连接器与集成
 

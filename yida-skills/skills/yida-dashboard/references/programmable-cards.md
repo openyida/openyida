@@ -1,6 +1,6 @@
 # 可编程分析卡片：设计、运行与验收
 
-适用于报表里的 `YoushuAnalysisCard`、普通自定义页里的 `YidaAnalysisCard`，以及 AI 画布中的组合。卡片是可编辑 React 内容，不是固定的 bar/donut/kpi 枚举。数据与权限由平台提供，设计由源码控制。
+可编程数据卡片用 React 源码组合指标、图表、表格和交互。自定义页面使用 `YidaAnalysisCard` 配置查询，原生报表使用 `YoushuAnalysisCard` 接收平台提供的数据与事件。统计和权限由平台处理，页面源码控制展示。
 
 ## 分层
 
@@ -11,7 +11,7 @@
 
 ## 独立查询接口
 
-不依赖报表页面的筛选、分页、受限公式、日期粒度、缓存、异步轮询与服务端 CSV 导出，按 [独立查询 API](independent-query-api.md) 编写。先核对目标环境 capabilities 与宿主 API，确认目标环境已提供 V2。
+自定义页面的筛选、分页、受限公式、日期粒度、缓存、异步轮询与服务端 CSV 导出，按[卡片查询 API](independent-query-api.md)编写。先核对目标环境 capabilities 与宿主 API，确认目标环境已提供 V2。
 
 配置分组前，按该 API 的“读取真实查询字段”递归读取元数据，识别日期、下拉分组下的实际字段。协议 `dimensions` 不等于 Odin 元数据 `isDimension=true`；使用当前数据源的物理字段，不放开关联维度。交付前分别验证文本、日期、下拉与公式的真实查询。
 
@@ -129,7 +129,7 @@ const filters = business ? [{ field: businessField, op: 'eq', values: [business]
 | sankey | nodes(name) + links(source/target/value) | 有依据的流向，核对流量守恒 |
 | gauge | value 为0–100、name | 有明确分母的百分比进度 |
 
-数据由每卡 Host/query 或原生 analysis 独立传入；库只负责绘图，权限和业务查询继续留在平台。有真实聚合数据即可使用高级图表，不要求为了换图形再建报表。数据不满足契约时说明缺失；实验室演示数据单独分区标记，不掺入业务合计。箱型图需要服务端五数摘要或明确授权的完整样本，禁止用分页片段/几个汇总值猜分位数。
+每张卡分别通过查询组件或原生 analysis 获得数据；图表库负责绘图，平台负责权限和聚合查询。换图形时保留已确认的查询口径。数据格式不满足所选图形时说明缺失项；演示数据单独标记，不掺入业务合计。箱型图使用服务端五数摘要或明确授权的完整样本，不用分页片段或几个汇总值猜分位数。
 
 AI 可编程卡片宿主默认加载 ECharts 5.6.0，同一窗口共享资源。卡片源码使用 `import * as echarts from 'echarts'`，CLI 默认 `analysis-card-config` 模板也使用 ECharts。无源码的卡片显示“暂无数据分析编码”，不自动生成表格、柱图或指标卡。Recharts 和 antd 按源码导入加载，已有显式 Recharts 示例可继续使用。
 

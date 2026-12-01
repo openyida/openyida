@@ -1,169 +1,39 @@
-# yida-chart 使用示例
+# ECharts 使用示例
 
-## 示例 1：基于已有报表 URL 创建 ECharts 可视化大屏
+## 自定义页面展示分组统计
 
-### 输入
+例如按区域比较销售金额，并支持区域筛选、下钻和刷新：
 
-用户提供已有宜搭原生报表 URL：
-```
-https://www.aliwork.com/APP_KNILKT41DC5XXR5D4QEC/admin/REPORT-QA666SC1J3U3TFO9GM9MJ5400RIW3W83SUYMM5
-```
-
-### 执行步骤
+1. 按[卡片查询 API](../../yida-dashboard/references/independent-query-api.md)读取目标应用的查询元数据，确认数据源、区域字段和金额字段。
+2. 获取页面与图表组件：
 
 ```bash
-# Step 1：检测环境和登录态
-openyida env
-
-# Step 2：获取报表 Schema；需要文件时用结构化文件写入工具保存 stdout
-openyida get-schema APP_KNILKT41DC5XXR5D4QEC REPORT-QA666SC1J3U3TFO9GM9MJ5400RIW3W83SUYMM5 --json
-
-# Step 3：创建自定义展示页面
-openyida create-page APP_KNILKT41DC5XXR5D4QEC "任务数据看板" --mode dashboard
-
-# Step 4：编写 ECharts 页面代码（参考平台 JSX 组件页面规范）
-# 输出到 project/pages/src/task-dashboard.js
-
-# Step 5：发布页面
-openyida publish project/pages/src/task-dashboard.js APP_KNILKT41DC5XXR5D4QEC FORM-XXXXXXXX --health-check
+openyida sample openyida-page-template canvas-analysis-card --output pages/src/sales-analysis.canvas.jsx
+openyida sample yida-custom-chart-comp analysis-echarts --output pages/src/sales-chart.jsx
 ```
 
-### 输出
+3. 在页面的 `YidaAnalysisCard.query` 中填写真实查询配置：区域作为维度，金额作为 SUM 指标，页面筛选更新 `filters`。保留目标环境能力检查。
+4. 将所需 ECharts 绘图函数和组件合并到页面，接收查询返回的 rows、columns 和交互回调。按[组件数据格式](../../yida-dashboard/references/programmable-cards.md#图表组件库与数据契约)选择图形，复用应用主题。
+5. 核对加载、错误、空态和当前结果范围，再编译发布：
 
-```json
-{
-  "success": true,
-  "pageUrl": "https://www.aliwork.com/APP_KNILKT41DC5XXR5D4QEC/custom/FORM-XXXXXXXX",
-  "formUuid": "FORM-XXXXXXXX"
-}
+```bash
+openyida compile pages/src/sales-analysis.canvas.jsx --json
+openyida publish pages/src/sales-analysis.canvas.jsx <appType> <formUuid> --health-check
 ```
 
----
+以上路径以 `project` 为当前目录；在工作区根目录执行时加 `project/` 前缀。示例输出的组件源码需要合并到同一页面，不使用未受支持的相对路径导入。
 
-## 示例 2：ECharts 页面核心代码结构
+查询结果与同一筛选条件的源数据对账。浏览器中检查筛选、下钻返回、刷新、主题跟随和窄屏布局；发布回读与页面交互分别验收。
 
-### 输入
+## 维护已有 ECharts 页面
 
-用户要求：基于报表数据创建包含柱状图 + 折线图 + 数据明细表的看板页面。
+先导出当前页面源码和配置，按已保存的运行方式修改。已有 `renderJsx` 页面使用[旧页面代码结构](echarts-code-template.md)，已有原生报表绑定使用[绑定核对](echarts-bindding-guide.md)。
 
-### 关键代码片段
+遇到报表权限错误时，检查当前应用、用户权限以及源码中的真实 report/cid/dataSetKey，保留已确认的查询口径。目标或权限无法确认时，记录待核实项并停止依赖写入。
 
-```javascript
-// 模块级变量（不能用 export function，否则被编译器消除）
-var _prdId = null;
-var _customState = { loading: true, timestamp: 0 };
+## 配色与图形选择
 
-// 动态获取 prdId（必须从 getFormNavigationListByOrder 接口获取，禁止硬编码）
-var _fetchPrdId = function() {
-  var appType = window.pageConfig && window.pageConfig.appType;
-  var csrfToken = window.g_config && window.g_config._csrf_token;
-  var url = window.location.origin + '/dingtalk/web/' + appType
-    + '/query/formnav/getFormNavigationListByOrder.json'
-    + '?_api=Nav.queryList&_mock=false&_csrf_token=' + encodeURIComponent(csrfToken);
-  return fetch(url, { method: 'GET', credentials: 'include' })
-    .then(function(resp) { return resp.json(); })
-    .then(function(res) {
-      if (res.success && Array.isArray(res.content)) {
-        var reportNav = res.content.find(function(item) {
-          return item.formUuid === 'REPORT-QA666SC1J3U3TFO9GM9MJ5400RIW3W83SUYMM5';
-        });
-        if (reportNav && reportNav.topicId) {
-          _prdId = reportNav.topicId;
-          return _prdId;
-        }
-      }
-      throw new Error('未找到报表 topicId');
-    });
-};
-
-// 获取报表聚合数据
-var _fetchReportData = function(cid, componentClassName, dataSetKey, filterValueMap) {
-  var appType = window.pageConfig && window.pageConfig.appType;
-  var csrfToken = window.g_config && window.g_config._csrf_token;
-  var body = new URLSearchParams({
-    _csrf_token: csrfToken,
-    prdId: _prdId,
-    pageId: 'REPORT-QA666SC1J3U3TFO9GM9MJ5400RIW3W83SUYMM5',
-    pageName: 'report',
-    cid: cid,
-    componentClassName: componentClassName,
-    queryContext: JSON.stringify({ filterValueMap: filterValueMap || {}, dim2table: true }),
-    dataSetKey: dataSetKey,
-  });
-  return fetch('/alibaba/web/' + appType + '/visual/visualizationDataRpc/getDataAsync.json', {
-    method: 'POST',
-    headers: { 'content-type': 'application/x-www-form-urlencoded' },
-    body: body.toString(),
-    credentials: 'include',
-  }).then(function(r) { return r.json(); })
-    .then(function(result) {
-      if (result.success) return result.content;
-      throw new Error(result.errorMsg);
-    });
-};
-
-// 生命周期：页面加载后初始化
-export function didMount() {
-  var self = this;
-  _fetchPrdId().then(function() {
-    return _fetchReportData('YoushuBar_abc123', 'YoushuBar', 'chartData', {});
-  }).then(function(content) {
-    var data = content.data || [];
-    var meta = content.meta || [];
-    _customState.chartData = data;
-    _customState.loading = false;
-    self.forceUpdate();
-    // 延迟初始化 ECharts（等待 DOM 更新）
-    setTimeout(function() { self.initBarChart(); }, 100);
-  }).catch(function(err) {
-    self.utils.toast({ title: err.message, type: 'error' });
-    _customState.loading = false;
-    self.forceUpdate();
-  });
-}
-
-// 初始化柱状图
-export function initBarChart() {
-  var container = document.getElementById('bar-chart-container');
-  if (!container || typeof echarts === 'undefined') return;
-  var chart = echarts.init(container);
-  var data = _customState.chartData || [];
-  var option = {
-    xAxis: { type: 'category', data: data.map(function(d) { return d.dim; }) },
-    yAxis: { type: 'value' },
-    series: [{ type: 'bar', data: data.map(function(d) { return d.measure; }) }],
-  };
-  chart.setOption(option, true);
-  setTimeout(function() {
-    chart.resize();
-    chart.setOption(option, true);
-  }, 120);
-  window.addEventListener('resize', function() { chart.resize(); });
-}
-
-// 渲染函数
-export function renderJsx() {
-  var isMobile = this.utils.isMobile();
-  return (
-    <div style={{ padding: '16px', background: '#f5f5f5', minHeight: '100vh' }}>
-      <div style={{ display: 'none' }}>{this.state.timestamp}</div>
-      {_customState.loading ? (
-        <div style={{ textAlign: 'center', padding: '40px' }}>加载中...</div>
-      ) : (
-        <div id="bar-chart-container" style={{ width: '100%', height: '400px', background: '#fff', borderRadius: '8px' }} />
-      )}
-    </div>
-  );
-}
-
-export function getCustomState(key) { if (key) return _customState[key]; return _.clone(_customState); }
-export function setCustomState(newState) { _.assign(_customState, newState); this.forceUpdate(); }
-export function forceUpdate() { this.setState({ timestamp: new Date().getTime() }); }
-```
-
-### 注意事项
-
-- `prdId` 必须通过 `getFormNavigationListByOrder` 动态获取，**禁止硬编码**
-- `pageName` 固定为 `'report'`，不能用 `'custom'`
-- ECharts 必须使用阿里 CDN：`https://g.alicdn.com/code/lib/echarts/5.6.0/echarts.min.js`
-- 数据请求函数必须用 `var` 声明为模块级变量，不能用 `export function`
+- 分类图按稳定业务类别分配颜色，已有设计师配色优先。
+- 顺序色阶用于热力和强度等有序数值，不作为普通类别色循环。
+- 箱型图使用完整五数摘要；桑基图保留节点与链路关系；所有图形保留零值和真实维度回调。
+- 通过运行时依赖清单导入 ECharts。已有平台 JSX 页面保留原加载方式，不把旧生命周期套进 React 函数组件。

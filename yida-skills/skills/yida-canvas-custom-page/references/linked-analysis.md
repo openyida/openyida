@@ -1,6 +1,8 @@
-# 双数据集分析页
+# 同页两张数据卡片
 
-提取 `openyida sample openyida-page-template canvas-analysis-linked --output pages/src/linked-analysis.canvas.jsx`。该源码复用单卡片的图表、表格、下钻返回、独立刷新和当前结果 CSV 导出，外层区域筛选同时更新两张卡的查询。
+页面同时展示两张卡片，例如订单金额和回款金额。两张卡片共用区域筛选，各自保留查询、下钻、刷新和当前结果 CSV。
+
+运行 `openyida sample openyida-page-template canvas-analysis-linked --output pages/src/linked-analysis.canvas.jsx` 获取组合示例，再填写各卡片的真实查询字段和内容。
 
 传入 `datasets`（两个对象）和 `regions`。每个数据集提供稳定 `key`、业务 `title`、完整 V2 `query`、本数据集的 `regionField`、`drillDimensions`。使用真实查询元数据填写 `cubeCode` 和维度、指标、筛选字段，下拉字段采用元数据实际编码；两个区域字段分别映射，不复用另一张表的字段 ID。
 

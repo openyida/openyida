@@ -693,8 +693,9 @@ describe('OpenYida skill contracts', () => {
 
     const canvas = byName.get('yida-canvas-custom-page');
     expect(canvas.display_name).toBe('自定义页面开发');
-    expect(canvas.description).toContain('宜搭自定义页面开发规范');
-    expect(canvas.description).toContain('window.__OPENYIDA_UTILS__');
+    expect(canvas.description).toContain('编写或修改宜搭自定义页面');
+    expect(canvas.description).toContain('可编程数据卡片');
+    expect(readSkill('yida-skills/skills/yida-canvas-custom-page/SKILL.md')).toContain('window.__OPENYIDA_UTILS__');
     expect(canvas.positive_signals).toEqual(expect.arrayContaining(['FormOpenContainer', 'window.__OPENYIDA_UTILS__']));
     expect(canvas.negative_signals).toEqual(expect.arrayContaining(['renderJsx 平台 Jsx 组件迁移']));
 
@@ -767,7 +768,7 @@ describe('OpenYida skill contracts', () => {
     expect(canvasTable).toContain('根画布使用 `min-height: 100vh`');
     expect(canvasTable).toContain('背景使用 `var(--pod-page-bg-color, var(--color-white, #fff))`');
     expect(canvasTable).toContain('表格面板使用当前应用主题中的 `--pod-card-bg-color`');
-    expect(nativeChart).toContain('# 宜搭 ECharts 高级报表技能');
+    expect(nativeChart).toContain('## 数据查询与图表展示');
     expect(nativeTable).toContain('saveFormData');
   });
 
@@ -1263,7 +1264,8 @@ describe('OpenYida skill contracts', () => {
     expect(byName.get('yida-app').description).toContain('按实际依赖推进资源和页面');
     expect(byName.get('yida-app').description).toContain('页面 UI 按已确认设计实现，代码示例按需参考');
     expect(byName.get('yida-app').description).toContain('发布后分别验收实际入口');
-    expect(byName.get('yida-create-app').description).toContain('不回写已经确认的 requirement-brief.json');
+    expect(byName.get('yida-create-app').description).toContain('返回 appType');
+    expect(readSkill('yida-skills/skills/yida-create-app/SKILL.md')).toContain('创建成功后不得回写');
     expect(byName.get('yida-app').done_when).toContain('Plan 已确认方案，PRD 已写入 prd/<项目名>/prd.md');
     expect(byName.get('yida-app').done_when).toContain('design.md 已写入 prd/<项目名>/design.md');
   });
@@ -1293,8 +1295,10 @@ describe('OpenYida skill contracts', () => {
     expect(root).toContain('默认完成即停止');
     expect(appStep4).toContain('字段结构有 Divider 分组');
     expect(appStep4).toContain('拿到真实 `formUuid` 后写入资源上下文');
-    expect(createForm).toContain('支持原生富文本 EditorField');
-    expect(createForm).toContain('Divider 和 ColumnContainer');
+    expect(createForm).toContain('富文本');
+    expect(createForm).toContain('EditorField');
+    expect(createForm).toContain('`Divider`');
+    expect(createForm).toContain('`ColumnContainer`');
     expect(createForm).toContain('按钮组/操作入口执行业务动作');
     expect(createForm).toContain('普通业务分组和章节分隔使用 `Divider`');
     expect(createForm).toContain('横向字段组合使用 `ColumnContainer`');
@@ -1596,11 +1600,19 @@ describe('OpenYida skill contracts', () => {
     expect(design).toContain('`YidaCodeCanvas` 页面只在 `YidaComp` 内消费');
     expect(design).toContain('主色不固定为 `podBlue` 或 #1677ff');
     expect(design).toContain('workflow/output-design.md#cli-token-契约fast--plan-共用');
-    expect(chart).toContain('已有 ECharts 页面 / 跨应用迁移修复流程');
-    expect(chart).toContain('getFormNavigationListByOrder');
-    expect(chart).toContain('report-binding.json');
-    expect(report).toContain('作为 ECharts 页面数据源的绑定纪律');
-    expect(report).toContain('再让 `yida-chart` 或 `yida-canvas-custom-page` 承载展示层高级视觉');
+    expect(chart).toContain('analysis.api.useQuery(config, drillDimensions)');
+    expect(chart).toContain('维护已有平台 JSX 页面');
+    expect(chart).not.toContain('create-report');
+    for (const guidance of [chart, readSkill('yida-skills/skills/yida-rechart/SKILL.md'), readSkill('yida-skills/skills/yida-dashboard/SKILL.md')]) {
+      expect(guidance).not.toContain('create-report');
+      expect(guidance).not.toMatch(/先.{0,20}创建.{0,20}报表|无需先建报表|不要求先建报表/);
+    }
+    expect(report).toContain('自定义页面中的统计使用[卡片查询 API]');
+    expect(report).not.toContain('先创建或复用原生报表');
+    const index = JSON.parse(readSkill('yida-skills/skills-index.json'));
+    const byName = new Map(index.skills.map(skill => [skill.name, skill]));
+    expect(byName.get('yida-dashboard').command_ids).not.toContain('create-report');
+    expect(byName.get('yida-canvas-custom-page').positive_signals).toContain('可编程数据卡片');
     expect(report).toContain('REPORT_xxx');
     expect(readSkill('yida-skills/references/official-example-schema-patterns.md')).toContain('`yida-data-source-connectors` + `yida-canvas-data-binding`');
     expect(retrospective).toContain('ECharts 页面 / 原生报表绑定经验');

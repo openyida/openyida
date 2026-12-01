@@ -1,11 +1,11 @@
 ---
 name: yida-canvas-custom-page
-description: 宜搭自定义页面开发规范，使用 `YidaCodeCanvas` 组件实现现代 React18 自定义页面。用于官网、看板、工作台、列表、详情、门户壳、可视化、hooks 交互、表单入口，以及需要门户组件、数据管理视图、成员、部门或附件/图片上传的场景；发布层自动注入 yida/utils 和 OpenAPI 文件上传桥。
+description: 编写或修改宜搭自定义页面，使用 React 实现工作台、列表、详情、门户和图表交互。可在页面中加入可编程数据卡片，配置数据源、分组、指标和筛选，由服务端查询聚合数据。也支持表单入口、门户组件、成员部门及附件上传。
 ---
 
 # 自定义页面开发
 
-双数据集可编程分析页使用 [共享筛选与独立卡片状态](references/linked-analysis.md)，提取 `canvas-analysis-linked` 组合示例，分别绑定真实查询字段并验证筛选、下钻、刷新和导出。
+同页放两张数据卡片、共享筛选时，使用 [两张卡片的查询与交互](references/linked-analysis.md)，提取 `canvas-analysis-linked` 示例。每张卡各自绑定数据源和字段，分别验证筛选、下钻、刷新及当前结果导出。
 
 **Fast 完整应用输入**：由 yida-app 从已确认需求和真实执行回执直接交接，按 [Fast 阶段映射](../yida-app/references/fast-context.md) 使用业务、页面、app_theme.css 与按页素材；不要求 build-context 或完整业务 JSON，不阻塞应用创建。下方要求 PRD/design.md 的文档生成、关联检查与 page-spec 派生步骤仅适用于 Plan/已有文档任务；Fast 不补写长文件。共用业务、数据、权限、样式和发布验收规则照常执行。
 
@@ -182,7 +182,24 @@ antd 页面使用 CanvasThemeProvider，图表通过 useCanvasThemeContext 取�
 
 页面入口按 `YidaComp → CanvasThemeProvider → PageContent` 组织，主题 hook 放在 PageContent 或其子组件内。编译通过后，打开实际页面检查首屏、主题和交互。
 
+## 可编程数据卡片
+
+在页面中配置数据源、分组维度、指标、筛选和排序，由服务端返回聚合结果。查询字段和能力核对见[卡片查询 API](../yida-dashboard/references/independent-query-api.md)。
+
+1. 用 `openyida sample openyida-page-template canvas-analysis-card --output pages/src/card.canvas.jsx` 获取页面模板。已有页面沿用原 formUuid，在现有源码中加入卡片组件。
+2. 查询配置传给 `YidaAnalysisCard.query`，分组下钻传给 `drillDimensions`。复用已发布卡片时传 `nativeCardCode`，保留其公式、时间粒度、筛选和下钻。
+3. 通过 `YidaAnalysisCard.renderContent(analysis)` 编写内容。单卡内容可提取 `analysis-card-content` 或 `analysis-card-explorer`，由源码处理标题、布局、加载、错误和空态。
+4. 按本技能编译、发布并回读保存内容，再按实际场景验收。组件在目标环境缺失时说明缺口，不用示例数据掩盖失败。
+
+需要自定义查询交互时，在函数组件顶层调用 `analysis.api.useQuery(config, drillDimensions)`。每张卡分别持有查询配置、加载和错误状态；共享筛选由页面映射各卡的字段。筛选通过 state 更新 config，聚合与排序交给服务端。占比、排名和当前结果 CSV 均注明查询范围。
+
+画布通过 `window.__VcDeepYidaUtils__.YidaAnalysisCard` 使用组件。设计器源码编辑入口仅在目标平台支持的 Agent 应用中使用；页面开发按上述源码流程执行。
+
+本期独立可编程卡片只生成聚合查询和分组下钻，不生成原始记录明细按钮，不传 `detailSource`，不调用 `analysis.details`、`analysis.api.queryDetails` 或原始明细接口。原生报表已有数据链接继续使用原生配置。模板更新只影响重新生成的源码，不自动改写已保存卡片。
+
 ## 接入真实数据
+
+列表、详情和编辑场景按本节连接业务记录；统计卡片的查询、筛选和聚合按上节卡片 API 配置。
 
 需要可编程分析卡片时，运行 `openyida sample openyida-page-template canvas-analysis-card --output pages/src/analysis-card.jsx`。模板包含可编辑的指标、分组对比、占比图和表格组合，不限制最终图表或布局。已有聚合结果传给 `aggregatedRows`，用 `fields.dimension/metric` 指定字段；`onSelect` 接收原始维度值。示例数据明确标注，空结果不替换为示例数据。
 
@@ -243,11 +260,3 @@ openyida get-schema <appType> <formUuid> --field-map-json
 | [waf-safe-authoring.md](references/waf-safe-authoring.md) | 按原始回执诊断发布异常，保留正常 JSX 事件写法 | 发布失败或需要解释原因时阅读，不预设 WAF |
 | [component-library-guide.md](references/component-library-guide.md) | 组件库推荐组合和页面选型建议 | 选择 UI/图表依赖时阅读 |
 | [canvas-authoring-examples.md](references/canvas-authoring-examples.md) | 最小组件、hooks、副作用、图表示例 | 手写 `.canvas.jsx` 代码时阅读 |
-
-传入 `nativeCardCode` 可消费已发布卡片，保留原生公式、时间粒度、筛选和下钻。独立查询传入 `query`（version、cubeCode、dimensions、metrics、filters、orderBy、limit）和 `drillDimensions`。模板通过 `YidaAnalysisCard.renderContent(analysis)` 提供完整自定义 UI；源码负责标题、布局、加载、错误和空态。组件缺失时显示错误，先确认目标资源已集成。
-
-本期独立可编程卡片只生成聚合查询和分组下钻，不生成原始记录明细按钮，不传 `detailSource`，不调用 `analysis.details`、`analysis.api.queryDetails` 或原始明细接口。宿主暴露了方法或 `capabilities` 返回了路径，也不能视为接口已开放。原生报表已有数据链接继续使用原生配置，不转换成独立明细查询。模板更新只影响重新生成的源码，不自动改写已保存卡片。
-
-可编程卡片通过 CLI 创建和配置，不引导用户去设计器手动拖入。自定义页先用 `openyida sample openyida-page-template canvas-analysis-card --output pages/src/card.canvas.jsx` 获取页面模板，填写查询确认的真实 `query` 或 `nativeCardCode`，再按本技能的创建/复用页面与 `openyida publish` 流程发布；已有页面沿用原 formUuid。单卡内容使用 `analysis-card-content` 或 `analysis-card-explorer`。画布内通过 `window.__VcDeepYidaUtils__.YidaAnalysisCard` 使用组件，平台须已集成对应资源。已保存卡片继续展示；设计器中的源码编辑只在支持该入口的 Agent 应用中使用，不能把它当作普通应用的创建前提。原生报表改用报表技能的 CLI 配置流程。
-
-源码通过 `analysis.api.query(config)` 查询聚合结果，`analysis.api.useQuery(config, drillDimensions)` 管理独立加载、错误、下钻及刷新状态。每个图表可在函数组件顶层调用一次 useQuery；不要在条件或循环中调用。筛选通过 state 更新 config，排序及聚合交给服务器。用真实字段与数据源 ID，不在源码写登录凭据或伪造应用身份。设计时保留主题 token、窄屏堆叠、数值格式、原始行回调和完整状态；占比与最高值标明“当前结果”，不要把 Top N 结果当作全量。

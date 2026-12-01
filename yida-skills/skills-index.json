@@ -7,7 +7,7 @@
       "name": "yida-form-layout-upgrade",
       "path": "skills/yida-form-layout-upgrade/SKILL.md",
       "display_name": "历史表单分组迁移",
-      "description": "将历史普通表单分组替换为分割线，确认方案并迁移字段权限。",
+      "description": "将历史普通表单的卡片或分组容器改为分割线布局，保留业务字段、校验和数据，并迁移隐藏权限。先查看方案再确认执行；涉及流程表单或动态引用时先专项核查。",
       "category": "yida-skills/form",
       "tags": ["表单分组迁移", "分组换分割线", "字段权限迁移"],
       "aliases": ["form-layout-upgrade"],
@@ -308,7 +308,7 @@
       "name": "yida-upgrade-app-theme",
       "path": "skills/yida-upgrade-app-theme/SKILL.md",
       "display_name": "老应用升级新版主题",
-      "description": "将 AI 创建的老应用升级为新版主题，同步更新页面和表单样式。仅在用户明确要求升级时使用，先核验应用资格，执行前须通过 ask_human 确认；普通换色、美化不触发。",
+      "description": "将 AI 创建的旧主题应用升级为新版主题，并按升级计划调整页面与表单样式。仅在用户明确要求升级时使用；先核验资格、备份并确认方案。普通换色或页面美化使用设计技能。",
       "category": "yida-skills/app",
       "tags": [
         "升级新版主题"
@@ -690,7 +690,7 @@
       "name": "yida-canvas-custom-page",
       "path": "skills/yida-canvas-custom-page/SKILL.md",
       "display_name": "自定义页面开发",
-      "description": "宜搭自定义页面开发规范，使用 YidaCodeCanvas 组件实现现代 React18 自定义页面。用于官网、看板、工作台、列表、详情、门户壳、可视化、表单入口和 hooks 交互；发布层自动注入 window.__OPENYIDA_YIDA_API__ 与 window.__OPENYIDA_UTILS__。",
+      "description": "编写或修改宜搭自定义页面，使用 React 实现工作台、列表、详情、门户和图表交互。可在页面中加入可编程数据卡片，配置数据源、分组、指标和筛选，由服务端查询聚合数据。也支持表单入口、门户组件、成员部门及附件上传。",
       "category": "yida-skills/page",
       "tags": [
         "YidaCodeCanvas",
@@ -716,6 +716,8 @@
         "操作队列",
         "任务看板",
         "看板页面",
+        "可编程数据卡片",
+        "自定义页面分组统计",
         ".canvas.jsx"
       ],
       "negative_signals": [
@@ -831,7 +833,7 @@
       "name": "yida-chart-colors",
       "path": "skills/yida-chart-colors/SKILL.md",
       "display_name": "图表配色生成",
-      "description": "通过服务端按主色生成图表分类套色或连续色阶，优先保留已有设计师套色。",
+      "description": "按主色生成图表配色，支持近似色、对比套色和连续色阶，供卡片、ECharts、Recharts 和应用主题使用。优先保留已有配色，仅在缺少配色或用户要求重新配色时生成；生成结果不自动修改主题或卡片。",
       "category": "yida-skills/analytics",
       "tags": ["图表配色", "分类套色", "连续色阶", "服务端配色"],
       "positive_signals": ["生成图表套色", "按主色搭配颜色", "连续色阶", "chart-colors"],
@@ -842,7 +844,7 @@
       "name": "yida-chart",
       "path": "skills/yida-chart/SKILL.md",
       "display_name": "ECharts 高级可视化",
-      "description": "仅用于明确指定 ECharts、维护旧 ECharts 页面，或 Recharts 无法覆盖的图形能力。旧页面绑定原生报表；可编程卡片使用宿主查询，独立 V2 查询不要求先建报表。",
+      "description": "用户明确要求 ECharts、维护已有 ECharts 页面，或需要 Recharts 缺少的图形时使用。在自定义页面中配置服务端查询，并用 ECharts 展示统计结果；原生报表页面交给 yida-report。",
       "category": "yida-skills/analytics",
       "tags": [
         "ECharts",
@@ -864,14 +866,13 @@
       "negative_signals": [
         "原生报表",
         "完整驾驶舱交付",
-        "仅创建报表数据源",
         "未指定技术栈的高级图表",
         "Recharts"
       ],
       "command_ids": [
         "publish"
       ],
-      "done_when": "ECharts 页面源码完成并发布，必要时报表数据源已绑定。"
+      "done_when": "ECharts 图表源码完成并发布，服务端查询、数据范围及交互按实际证据核验。"
     },
     {
       "name": "yida-dingtalk-openapi",
@@ -990,7 +991,7 @@
       "name": "yida-create-app",
       "path": "skills/yida-create-app/SKILL.md",
       "display_name": "创建宜搭应用",
-      "description": "仅在没有目标 app 且允许创建时创建宜搭应用并返回 appType。完整搭建已确认 PRD 和视觉设计时，将真实 appType 写入 schema 或任务资源上下文，不回写已经确认的 requirement-brief.json。",
+      "description": "创建宜搭应用并返回 appType；仅当没有目标 app 且用户意图允许新建时使用。",
       "category": "yida-skills/app",
       "tags": [
         "创建应用",
@@ -1005,7 +1006,7 @@
       "name": "yida-create-form-page",
       "path": "skills/yida-create-form-page/SKILL.md",
       "display_name": "创建或更新表单页面",
-      "description": "表单页面创建与更新，支持字段类型、联动规则和数据源绑定。适用于新建表单、设计表单结构、添加或修改字段。",
+      "description": "新建或修改宜搭普通表单，添加业务字段、富文本、联动规则和数据源绑定。新建分组使用分割线，横向布局使用分栏；更新时保留未修改的字段和配置。历史分组转换使用 yida-form-layout-upgrade。",
       "category": "yida-skills/form",
       "tags": [
         "表单",
@@ -1149,7 +1150,7 @@
       "name": "yida-dashboard",
       "path": "skills/yida-dashboard/SKILL.md",
       "display_name": "经营看板产品化交付",
-      "description": "经营分析看板、驾驶舱、数字大屏和数据大屏交付，用于指标判断、趋势分析和投屏监控，默认使用自定义页面承载；仅在用户明确要求宜搭原生大屏时选择原生承载。普通待办工作台、操作队列和办事门户使用自定义页面技能。",
+      "description": "搭建经营看板、驾驶舱和投屏大屏，设计指标、图表、筛选及下钻交互。默认使用自定义页面和可编程数据卡片，通过服务端查询取得统计结果。普通待办工作台和办事门户交给页面技能；明确要求宜搭原生大屏时使用 yida-datav。",
       "category": "yida-skills/analytics",
       "tags": [
         "看板",
@@ -1179,7 +1180,6 @@
       ],
       "command_ids": [
         "create-page",
-        "create-report",
         "publish"
       ],
       "done_when": "看板页面、数据来源和关键行动入口形成可访问交付。"
@@ -1748,7 +1748,7 @@
       "name": "yida-report",
       "path": "skills/yida-report/SKILL.md",
       "display_name": "原生报表创建与配置",
-      "description": "创建和配置宜搭原生报表，支持图表、表格、筛选器和指标卡；用户明确要求时，可分别隐藏原生柱状图零值、全零分类及全零指标图例，默认关闭；范围不明确时交互确认，支持保留全零分类轴名称。",
+      "description": "创建或配置宜搭原生报表，支持图表、表格、指标、筛选器和可编程数据卡片。用于用户选择原生报表页面的任务；自定义页面的数据分析交给页面或看板技能。零值隐藏默认关闭，仅按用户明确要求隐藏数值、全零分类或图例。",
       "category": "yida-skills/analytics",
       "tags": [
         "报表",
@@ -1761,15 +1761,16 @@
       ],
       "positive_signals": [
         "原生报表",
-        "统计报表",
-        "指标卡",
-        "表格报表",
-        "筛选器",
+        "创建原生报表",
+        "原生报表指标卡",
+        "原生报表表格",
+        "原生报表筛选器",
         "原生报表隐藏零值"
       ],
       "negative_signals": [
         "ECharts 大屏",
         "产品化驾驶舱页面",
+        "自定义页面聚合查询",
         "自定义页面视觉实现"
       ],
       "command_ids": [
@@ -1784,7 +1785,7 @@
       "name": "yida-rechart",
       "path": "skills/yida-rechart/SKILL.md",
       "display_name": "自定义页面 Recharts 图表",
-      "description": "使用 YidaCodeCanvas 组件和 Recharts 实现高级图表、可视化和看板图表；统计聚合来自原生报表或已聚合接口，禁止前端拉全量明细聚合。",
+      "description": "在宜搭自定义页面中用 Recharts 绘制趋势、对比和组合图。统计数据通过可编程卡片查询 API 在服务端计算，页面负责展示和交互。明确要求 ECharts、维护已有 ECharts 页面或需要其他图形时使用 yida-chart。",
       "category": "yida-skills/analytics",
       "tags": [
         "YidaCodeCanvas",

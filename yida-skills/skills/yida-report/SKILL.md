@@ -1,9 +1,11 @@
 ---
 name: yida-report
-description: "创建和配置宜搭原生报表；仅在用户明确要求时动态隐藏零值、全零分类和全零指标图例。"
+description: "创建或配置宜搭原生报表，支持图表、表格、指标、筛选器和可编程数据卡片。用于用户选择原生报表页面的任务；自定义页面的数据分析交给页面或看板技能。零值隐藏默认关闭，仅按用户明确要求隐藏数值、全零分类或图例。"
 ---
 
 # 宜搭原生报表技能
+
+本技能操作原生报表页面及其中的图表、筛选和可编程卡片。自定义页面中的统计使用[卡片查询 API](../yida-dashboard/references/independent-query-api.md)，按数据源、维度、指标与筛选配置服务端查询。
 
 配置图表时填写真实查询元数据中的 `cubeCode` 和字段编码；`formUuid` 不替代图表的 `cubeCode`。`sample openyida-page-template analysis-card-config` 输出原生报表配置，替换数据集和字段后使用 `create-report`。对象配置省略 `filters` 时自动生成筛选；显式 `filters: []` 表示不生成筛选。多数据集使用明确的业务筛选标题（例如订单区域、回款区域）及各自 `linkTo`，不按同名字段自动跨数据集联动。
 
@@ -21,20 +23,18 @@ description: "创建和配置宜搭原生报表；仅在用户明确要求时动
 - 不要在前端直接聚合表单数据；本技能的原生报表使用 `getDataAsync.json` 或 `getCacheData.json` 获取服务端聚合数据
 - 不要编造 `reportId`、`datasetId`、`fieldId`，必须从报表 Schema 或 URL 中提取
 - 本技能负责原生报表，原生可编程卡片保留宿主的 ECharts 默认源码；自定义页面高级图表默认使用 `yida-rechart`，明确需要 ECharts 时使用 `yida-chart`
-- 旧 ECharts 报表绑定页面必须有原生报表数据源。独立可编程卡片使用[独立查询 API](../yida-dashboard/references/independent-query-api.md)，核对服务端 V2 能力后查询，不要求先建报表；仍由服务端聚合
+- 自定义页面的数据分析按[卡片查询 API](../yida-dashboard/references/independent-query-api.md)配置服务端聚合；本技能只负责原生报表资源
 - 不要用 shell heredoc、`cat`/`echo`/`printf`/`tee` 或重定向生成报表配置 JSON
 - 不要把其他应用的 `REPORT_xxx`、`prdId/topicId`、`cid` 复制给当前应用的 ECharts 页面
 
 ## 严格要求 (MUST DO)
 
 - **创建/发布前必须确认**：执行报表创建或发布操作前，必须向用户展示报表配置摘要（图表类型、数据源、字段映射），获得用户明确同意后再执行
-- 普通"报表"、"统计"需求默认使用本技能，不要直接跳到 `yida-chart`
-- 报表作为 ECharts 页面数据源时，必须创建或同步到消费页面所在的同一个 `appType`；跨应用迁移必须重新创建/同步报表并替换绑定
+- 用户选择原生报表页面时使用本技能；页面中的统计区块由页面技能配置查询
 - 参考官方示例时先确认 schema 证据：只有 `formType: "report"` 或组件树出现 `Youshu*` 报表组件时才按原生报表处理；`report` 标签但默认页是 `receipt` 或自定义页时，先判断是否只是数据准备页或看板页
 - 调用报表数据 API 前必须确认 `reportId`、`cid`、`dataSetKey`、`filterKey` 来自当前应用真实报表 Schema
 - 解析报表数据时必须处理 `data.rows` 为空的情况，避免页面崩溃
 - 报表配置 JSON 需要落盘时，必须用结构化文件写入工具创建到 `<projectRoot>/.cache/openyida/<项目名或任务名>/`，例如 `<projectRoot>/.cache/openyida/pm/pm-report-team.json`；不要在仓库根目录、系统临时目录或 `.cache/` 顶层生成 `*-report*.json`
-- 为 ECharts 页面创建报表后，必须同步写入 `<projectRoot>/.cache/openyida/<任务名>/report-binding.json`，记录数据源表单、`REPORT_xxx`、组件 `cid`、`className`、`dataSetKey`、`filterKey`
 - 本技能不读写 memory，报表配置通过 `openyida create-report` 命令写入宜搭平台，不依赖跨会话的 memory 状态
 - **零值隐藏默认关闭**。仅当用户显式要求“隐藏为 0 的数据／不显示零值／去掉全零分类或全零指标图例”时，才设置 `hideZeroValues: true` 或 `--hide-zero-values true`。普通创建报表、美化、隐藏空值、截图中存在很多 0，均不构成开启授权；空值与数值 0 必须区分。
 
@@ -42,18 +42,17 @@ description: "创建和配置宜搭原生报表；仅在用户明确要求时动
 
 | 用户意图 | 触发条件 |
 |---------|---------|
-| 普通报表/统计需求 | "报表"、"统计"、"数据分析"（默认使用本技能） |
+| 原生报表页面 | 用户选择创建或修改宜搭原生报表 |
 | 读取报表聚合数据 | 调用 `getDataAsync.json` / `getCacheData.json` |
-| 为 ECharts 提供数据源 | 先用本技能创建原生报表，再用 `yida-chart` 可视化 |
+| 自定义页面的数据分析 | 交给页面或看板技能，通过卡片查询 API 取数 |
 
 ## 触发条件
 
 **正向触发**：
-- "报表"、"统计"、"数据分析"（默认使用本技能）
-- "创建报表"、"生成统计图表"
-- 为 ECharts 可视化提供数据源
+- "创建原生报表"、"配置原生报表"、"修改已有报表"
+- 在原生报表中添加图表、表格、筛选或可编程数据卡片
 
-> ⚠️ 严禁在前端直接聚合表单数据，必须通过原生报表 `getDataAsync.json` 或 `getCacheData.json` 获取聚合数据。
+统计口径由服务端计算。本技能的原生报表使用报表接口，自定义页面使用卡片查询 API；两类任务分别执行。
 
 多卡报表先按[看板布局](../yida-dashboard/references/structure-and-layout.md#多卡页面排布)确定卡片顺序及 `w`、`h`，再写配置。
 
@@ -106,7 +105,7 @@ openyida report configure <appType> <reportId> <cid> --hide-zero-values false --
 
 ## 概述
 
-本技能负责创建、配置宜搭原生报表，并为旧 ECharts 绑定页面提供报表聚合数据。独立可编程卡片按前述独立查询 API 操作。
+本技能负责创建、配置宜搭原生报表，包括数据源、图表、筛选、布局和发布回读。
 
 ---
 
@@ -115,30 +114,10 @@ openyida report configure <appType> <reportId> <cid> --hide-zero-values false --
 ```
 宜搭表单（数据源）
     ↓ 数据写入
-宜搭原生报表（服务端聚合）
-    ↓ 报表 API
-ECharts 自定义页面（前端渲染）
+宜搭原生报表（服务端聚合并展示）
 ```
 
-官方示例中心的报表范式是“原生报表先聚合，自定义页面后增强”。因此，除非用户明确要做高级视觉看板，否则先创建或复用原生报表；只有在已有报表提供聚合数据后，再让 `yida-chart` 或 `yida-canvas-custom-page` 承载展示层高级视觉。
-
-### 作为 ECharts 页面数据源的绑定纪律
-
-ECharts 页面出现 `no permission for the report` 时，优先怀疑页面绑定了旧应用报表。修复顺序必须是：
-
-1. 在当前业务应用内创建或同步数据源表单与原生报表。
-2. `openyida get-schema <appType> <REPORT_xxx> --json` 回读新报表 Schema。
-3. 从 `componentsTree` 提取真实 `node_oc...` 形式的 `cid`、`componentName/className`、`dataSetModelMap` key 和组件级 `filterKey`。
-4. ECharts 页面通过 `getFormNavigationListByOrder` 按 `REPORT_xxx` 动态拿 `topicId/prdId`，不要硬编码旧 `prdId`。
-5. 把绑定关系落到 `.cache/openyida/<任务名>/report-binding.json`，再补 Jest / grep 断言，禁止旧 `REPORT_xxx`、旧 appType、旧 cid 回流。
-
-**为什么不用 `searchFormDatas` 前端聚合？**
-
-| 对比项 | `searchFormDatas` 前端聚合 | 原生报表 API |
-|--------|--------------------------|-------------|
-| 数据准确性 | ❌ pageSize 最大 100，数据量大时不完整 | ✅ 服务端聚合，数据 100% 准确 |
-| 性能 | ❌ 需要分页拉取全部数据再前端计算 | ✅ 服务端直接返回聚合结果 |
-| 适用场景 | 数据量 < 100 条的简单统计 | 任意数据量的聚合统计 |
+原生报表在自己的页面展示聚合结果。自定义页面的指标和图表由卡片查询 API 提供数据，按 `yida-canvas-custom-page`、`yida-rechart` 或 `yida-chart` 编写展示和交互。
 
 ---
 

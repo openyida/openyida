@@ -1,6 +1,6 @@
 ---
 name: yida-create-form-page
-description: 表单页面创建与更新，支持原生富文本 EditorField 等业务字段、Divider 和 ColumnContainer，以及联动规则和数据源绑定。更新时保留已有的 Tab、按钮组、图片和状态区。
+description: 新建或修改宜搭普通表单，添加业务字段、富文本、联动规则和数据源绑定。新建分组使用分割线，横向布局使用分栏；更新时保留未修改的字段和配置。历史分组转换使用 yida-form-layout-upgrade。
 ---
 
 # 表单页面创建与更新

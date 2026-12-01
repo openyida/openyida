@@ -1,6 +1,6 @@
 ---
 name: yida-dashboard
-description: "经营分析看板/驾驶舱/数字大屏/数据大屏产品化交付，默认用自定义页面承载；用于指标判断、趋势分析或投屏监控，不用于普通待办工作台和办事门户。含真实数据、筛选联动、卡片截图、组织内短链和钉钉待办闭环。常规图表使用 yida-rechart；明确 ECharts、复杂 ECharts option 或维护旧图表时使用 yida-chart。普通统计优先 yida-report。"
+description: "搭建经营看板、驾驶舱和投屏大屏，设计指标、图表、筛选及下钻交互。默认使用自定义页面和可编程数据卡片，通过服务端查询取得统计结果。普通待办工作台和办事门户交给页面技能；明确要求宜搭原生大屏时使用 yida-datav。"
 license: MIT
 metadata:
   audience: developers
@@ -22,7 +22,7 @@ metadata:
 
 用户要求雷达、词云、箱型、面积、饼图等丰富卡片时，继续读其中的[图表组件库与数据契约](references/programmable-cards.md#图表组件库与数据契约)。用 `analysis-metric`、`analysis-chart`、`analysis-echarts` 组件模板按分析任务组合；每卡独立数据集与查询，一卡通常 1–3 个相关图形，页面负责布局。高级模板有 19 种图形配方和自定义 option 入口，不是整页模板或平台展示枚举。
 
-本技能负责完整 Dashboard 产品化交付：业务指标、真实数据、交互筛选、洞察、派单、截图和分享闭环。它决定“看什么、怎么组织、怎么验收”：
+本技能决定看板展示哪些指标、如何组织图表、筛选后怎样查询以及如何验收。按业务需要配置后续操作和分享入口：
 
 - 页面容器、状态、筛选、响应式、副作用：`yida-canvas-custom-page`。
 - Canvas 真实数据：`yida-canvas-data-binding`。
@@ -42,7 +42,7 @@ metadata:
 
 按页面主任务判断，不按名称触发：综合工作台由 `yida-canvas-custom-page` 实现，可包含业务分析、洞察与快捷操作；这些区块按 PRD 组织，常规图表使用 `yida-rechart`。含图表、管理者身份或隐藏导航不足以触发整页 Dashboard 流程；经营分析本身为页面主任务时使用本技能。首页选择遵循 [首页按任务选择](../yida-requirement-analysis/references/experience-groups.md#首页按任务选择)。
 
-单个普通统计报表优先 `yida-report`；只解决单张图的实现问题时按“图表路由边界”选择 `yida-rechart` 或 `yida-chart`。
+用户选择原生报表页面时使用 `yida-report`；自定义页面中的统计图表配置卡片查询 API，再按“图表路由边界”选择 `yida-rechart` 或 `yida-chart`。
 
 ## 页面承载
 
@@ -106,7 +106,7 @@ metadata:
 
 ### 真实数据
 
-- KPI / 趋势 / 占比必须来自服务端聚合、报表结果或明确的聚合接口。
+- KPI、趋势和占比通过可编程卡片查询 API 或已验证的服务端聚合接口计算。
 - 明细查询必须分页；不得拉全量后 `reduce` 冒充生产聚合。
 - 使用 `YidaCodeCanvas` 组件实现的页面使用 `dataBinding` + `DataBridge` + 外层 yida JS-API 桥；只有桥不可用时才降级同源 `fetch`，并保留错误态与 cleanup。
 - 不得在 `YidaCodeCanvas` 组件内使用 `this.dataSourceMap`；连接器代理转 `yida-canvas-data-binding`。

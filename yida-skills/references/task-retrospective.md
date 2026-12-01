@@ -40,8 +40,8 @@ OpenYida 任务完成后，除了交付当前结果，还要判断是否有可�
 3. **区分预置主题与自定义主题**
    `update-app --theme` 的预置值为 `deepBlue/podBlue/royalBlue/lightBlue/teal/podGreen/deepPurple/purple/podOrange/yellow/magenta/red/greyBlue/coffee/black`。自定义主色或上传应用 CSS 时，CLI 使用 `colour=custom`，色值另存 `themeColor`，CSS 按上传协议绑定。创建应用后通过 `update-app` 设置主题；页面技能复用应用主题，保存配置与实际运行态分别核对。
 
-4. **CLI 成功不等于线上生效**
-   修改应用主题后必须回读 `getAppIncludingAecpInfo`，确认 `colour` 和 `config.COLOUR`。如果接口回包成功但字段没变，要修 CLI 链路和测试，而不是只用一次性脚本绕过。
+4. **分别核对主题保存与生效结果**
+   修改应用主题后回读保存配置，再用 `app-theme runtime <appType> --json` 核对服务端实际生效状态。配置已保存、运行态查询和浏览器样式验收分别记录，不能仅凭主色字段已改变就宣称页面生效。字段没有保存时修复配置链路，查询失败时保留已完成的保存结果。
 
 5. **页面要像真实产品，不只像模板**
    列表、详情、工作台、数据管理、大屏必须有足够真实的数据结构：筛选、状态、分组、时间线、趋势、排名、tooltip、异常态、批量操作等。只放几个卡片会显得空。
@@ -82,13 +82,13 @@ OpenYida 任务完成后，除了交付当前结果，还要判断是否有可�
 
 ### ECharts 页面 / 原生报表绑定经验
 
-自定义 ECharts 页面引用旧应用里的 `REPORT_xxx`、旧 `prdId/topicId` 和旧 `cid` 时，会在当前应用中返回 `no permission for the report`。以后遇到 ECharts 页面权限或空数据问题时，按下面链路处理。
+仅用于维护已有原生报表绑定的旧 ECharts 页面。源码引用其他应用的 `REPORT_xxx`、`prdId/topicId` 或 `cid` 时，可能返回 `no permission for the report`。先核对已保存绑定及当前访问权限；自定义页面的常规数据分析按可编程卡片查询 API 配置。
 
-1. **先在当前应用创建或同步原生报表**
-   不要把另一个应用的 `REPORT_xxx` 复制到当前页面。当前应用如果没有可用数据源表单，先创建专用数据源表单并写入可展示的示例数据；再用 `openyida create-report` 创建原生报表。
+1. **先核对当前页面与资源归属**
+   读取旧页面源码，确认目标应用、已有报表与当前用户权限。目标不明或权限不足时保留原配置，先核实实际资源，不替换为其他应用的标识。
 
-2. **所有绑定参数来自新报表 schema**
-   创建报表后必须 `openyida get-schema <appType> <REPORT_xxx> --json`，从组件树提取 `cid`、`componentName/className`、`dataSetKey`、`filterKey`、`cname`。不要沿用旧 `YoushuTable_mmx...` 或旧 `YoushuSimpleIndicatorCard_mmx...`。
+2. **绑定参数来自已确认报表的 Schema**
+   用 `openyida get-schema <appType> <REPORT_xxx> --json` 读取现有配置，核对 `cid`、`componentName/className`、`dataSetKey`、`filterKey` 和 `cname`，保留与目标相符的值。
 
 3. **`prdId/topicId` 运行时动态获取**
    ECharts 页面不能硬编码 `prdId`。用 `getFormNavigationListByOrder` 按 `REPORT_FORM_UUID` 找 `topicId`，再调用 `getDataAsync.json`。

@@ -1,17 +1,16 @@
-# 基于已有报表创建 ECharts 页面指南
+# 维护已有 ECharts 页面的报表绑定
 
-> 本文档包含方案 C 的完整执行流程、Schema 解析规范、filterKey 提取规则和数据源完整性校验。
-> 由 `yida-chart` 主技能拆分而来，执行方案 C 时必须读取本文档。
+仅在已保存的 ECharts 页面使用原生报表绑定时读取，用于核对已有 Schema、filterKey 和访问权限。自定义页面的常规查询按[卡片查询 API](../../yida-dashboard/references/independent-query-api.md)配置。
 
 ---
 
 ## 概述
 
-当用户提供了一个已有的宜搭原生报表 URL（如 `https://www.aliwork.com/APP_XXX/admin/REPORT-XXX`），应以该原生报表作为数据源，创建 ECharts 自定义页面实现更美观的展示效果。**最终输出是 ECharts 自定义页面，而非优化后的原生报表**。
+读取旧页面源码中已保存的应用、报表和组件标识，核对它们与当前目标及权限是否一致。绑定未知或权限不足时保留原配置，先确认实际目标；不能猜测或套用其他应用的标识。
 
 ## 触发条件
 
-用户消息中包含符合以下格式的报表 URL：
+旧页面源码已绑定报表，且用户要求维护该页面；报表地址的格式如下：
 ```
 https://www.aliwork.com/{appType}/admin/{formUuid}
 ```
@@ -33,17 +32,15 @@ Step 4: 解析 Schema，提取每个图表组件的 5 个核心参数
 Step 5: 数据源完整性校验
     ↓  详见下方「数据源完整性校验流程」
     ↓
-Step 6: 生成 REPORT_COMPONENTS 配置（每个组件独立的 filterKey）
+Step 6: 核对已有 REPORT_COMPONENTS 配置（每个组件独立的 filterKey）
     ↓
-Step 7: 编写 ECharts 自定义页面代码
+Step 7: 在已有页面源码中修改本次涉及的图表与交互
     ↓
 Step 8: 发布页面并验证数据接口
     ↓
-Step 9: 隐藏原生报表页面（双端隐藏）
+Step 9: 记录已确认的绑定和核验结果，保留原导航配置
     ↓
-Step 10: 记录关联关系到 .cache/<项目名>-report-bindding.json
-    ↓
-Step 11: 输出 ECharts 自定义页面访问链接
+Step 10: 返回已有页面入口与实际验证结果
 ```
 
 ## URL 解析规则
@@ -188,22 +185,22 @@ var _buildFilterValueMap = function(component) {
 ### 校验流程
 
 ```
-Step 1: 分析用户需求，列出需要的所有图表类型
+Step 1: 从已有页面源码列出本次涉及的查询绑定
     ↓
 Step 2: 解析报表 Schema，提取已有的图表组件列表
     ↓
-Step 3: 对比需求与现有组件
-    ↓  ✅ 全部存在 → 继续
-    ↓  ❌ 有缺失 → 执行 Step 4
+Step 3: 核对源码绑定与现有组件、数据范围和访问权限
+    ↓  已核实 → 验证查询
+    ↓  有缺失或权限未知 → 先确认实际目标，停止依赖写入
     ↓
-Step 4: 调用 openyida append-chart 补充缺失图表
+Step 4: 对已有绑定执行只读查询验证
     ↓
-Step 5: 重新获取 Schema，确认新增图表已生效
+Step 5: 保留已确认的字段及筛选口径
     ↓
-Step 6: 编写 ECharts 页面代码
+Step 6: 修改本次涉及的页面源码并验收
 ```
 
-### 新增图表的必备字段
+### 已有图表的字段核对
 
 | 字段 | 说明 | 示例 |
 |------|------|------|
@@ -224,16 +221,16 @@ Step 6: 编写 ECharts 页面代码
 - [ ] 不同图表组件的 `filterKey` 互不相同
 - [ ] `dataSetKey` 正确（指标卡 `youshuData`，其他 `chartData`）
 - [ ] `className` 与 Schema 中的 `componentName` 完全一致
-- [ ] 如有缺失图表，已通过 `append-chart` 补充并重新获取 Schema
+- [ ] 缺失绑定和权限问题已明确记录，未猜测或替换为其他应用的标识
 
 ---
 
 ## 关键约束
 
 1. **必须复用原有数据源**：`cubeCode`、`cubeTenantId`、`cid`、`componentClassName` 等必须从原报表 Schema 中提取
-2. **不要修改原生报表和数据源表单**：只基于原报表的数据接口创建 ECharts 展示层
+2. **保留未涉及的业务配置**：沿用已有页面的报表查询绑定，不改动原生报表和数据源表单
 3. **数据获取必须通过 getDataAsync.json**：禁止前端聚合
-4. **隐藏原生报表页面**：创建 ECharts 页面后，将原生报表设置为双端隐藏
+4. **保留导航范围**：页面维护不包含修改原生报表导航；有明确导航调整需求时按导航技能执行
 5. **getDataAsync.json 接口参数必须从 Schema 中提取，禁止猜测**：
    - `prdId`：必须通过 `getFormNavigationListByOrder` 动态获取
    - `pageName`：固定为 `'report'`

@@ -1,173 +1,57 @@
 ---
 name: yida-chart
-description: "用户明确要求 ECharts、维护已有 ECharts 页面，或 Recharts 无法满足图形能力时使用。可编程卡片使用宿主查询；旧页面使用原生报表聚合数据。普通报表由 yida-report 处理，自定义页面高级图表默认 yida-rechart。"
+description: 用户明确要求 ECharts、维护已有 ECharts 页面，或需要 Recharts 缺少的图形时使用。在自定义页面中配置服务端查询，并用 ECharts 展示统计结果；原生报表页面交给 yida-report。
 ---
 
-# 宜搭 ECharts 高级报表技能
+# ECharts 图表
 
-## 可编程卡片
+用于 ECharts 图形和交互实现。经营看板的指标与页面组织由 `yida-dashboard` 负责，页面开发由 `yida-canvas-custom-page` 负责。
 
-新增/维护 React 可编程分析卡片时，使用 [高级组件与数据契约](../yida-dashboard/references/programmable-cards.md#图表组件库与数据契约) 和 `analysis-echarts` 源码模板。原生卡片沿用宿主提供的 ECharts 默认源码。数据复用宿主的独立查询或原生 analysis，不需要为图形变化新建报表；下面的旧版 JSX 生命周期和报表绑定要求仅用于旧 ECharts 页面。
+## 场景选择
 
-## 适用场景
+| 用户需求 | 处理方式 |
+| --- | --- |
+| 明确使用 ECharts，或需要地图、graph、custom series 等图形 | 使用本技能 |
+| 自定义页面的高级图表，未指定图表库 | 使用 `yida-rechart` |
+| 多张图表组成经营看板、驾驶舱或投屏大屏 | 由 `yida-dashboard` 组织，再选择图表组件 |
+| 修改已有 ECharts 页面 | 先读取源码、查询配置和绑定，保留未涉及的业务逻辑 |
+| 创建或配置原生报表页面 | 使用 `yida-report` |
 
-| 用户意图 | 正确处理 |
-|---------|---------|
-| 明确要求 ECharts、维护已有 ECharts 页面，或需要 Recharts 缺少的图形能力 | 使用本技能 |
-| 自定义页面的 "更美观"、"高级"、"定制化"、"数据大屏" | 默认由 `yida-dashboard` 编排，图表使用 `yida-rechart` |
-| 用户提供已有 ECharts 页面的报表 URL，希望美化展示 | 使用本技能的方案 C |
-| 多表关联分析 | 当前不支持，先澄清或拆成单表报表 |
+## 数据查询与图表展示
 
-## 核心规则
+自定义页面通过可编程数据卡片查询 API 取得服务端聚合结果。先读[查询配置与权限](../yida-dashboard/references/independent-query-api.md)，核对目标环境能力和真实查询字段，再配置数据源、分组维度、指标、筛选、排序和返回数量。
 
-以下报表绑定、CDN 加载及 JSX 生命周期规则适用于旧 ECharts 页面。React 可编程卡片按上面的数据契约使用宿主图表组件与查询 API；独立查询先核对服务端 V2 能力，不要求先建原生报表。两种方式均使用服务端聚合数据。
+- 用 `YidaAnalysisCard` 的 `query` 或 `analysis.api.useQuery(config, drillDimensions)` 管理查询、加载、错误、刷新和分组下钻。
+- 每张卡片分别维护查询配置；共享筛选由页面映射到各卡片的真实字段。
+- 图表只展示已聚合数据，禁止在浏览器中拉取全量明细再汇总。占比、排名及最高值应注明实际查询范围。
+- 数据失败、权限不足和空结果分别展示明确状态；原始记录明细入口沿用[本期卡片能力边界](../yida-dashboard/references/independent-query-api.md#先核对环境)。
+- 当前结果 CSV 使用已返回的行；导出筛选范围使用查询 API 的 `export(config)`，两者分别标注范围。
 
-### 致命规则（FATAL）
+原生报表中的可编程卡片使用平台传入的 `analysis`，保留原生筛选、下钻及已有数据链接，内容模板选 `analysis-card-report-content` 或 `analysis-card-report-explorer`。
 
-1. **聚合统计禁止前端聚合**：KPI、分组、求和、平均、趋势、占比都必须走原生报表 `getDataAsync.json` / `getCacheData.json`。
-2. **必须依赖原生报表**：不能在没有原生报表数据源的情况下直接创建 ECharts 聚合页面。
-3. **不要混用 `cid` 和 `fieldId`**：`cid` 是 `node_xxx`，用于报表数据请求；`fieldId` 是组件标识，不能作为 API 请求参数。
-4. **不要编造报表参数**：`reportId`、`cid`、`dataSetKey`、`filterKey` 必须来自 URL 或 Schema。
-5. **ECharts 通过 CDN 加载**：使用 `this.utils.loadScript` 或等价动态脚本加载，禁止 `import` / `require`。
-6. **数据失败必须有错误态**：接口失败、无权限、空数据都要展示可理解提示，不要静默空白。
+## 编写与发布
 
-### 重要规则（IMPORTANT）
-
-1. **原生报表双端隐藏**：创建 ECharts 页面后，原生报表作为数据源应在 PC 和移动端导航中隐藏。
-2. **记录绑定关系**：写入 `.cache/<项目名>-report-bindding.json`，记录 ECharts 页面、原生报表和组件映射。
-3. **更新时双页面同步**：需求变化时先更新原生报表 Schema，再更新 ECharts 页面和绑定关系。
-4. **明细表走表单数据接口**：仅数据明细表可用 `this.utils.yida.searchFormDatas`，聚合图表仍走报表接口。
-5. **遵循平台 JSX 组件页面规范**：状态、生命周期、事件绑定、发布前校验按平台 `Jsx` 组件运行时规则执行。
-6. **当前应用报表绑定优先**：修复或迁移现有 ECharts 页面时，不要复用其它应用的 `REPORT_xxx`、`prdId/topicId` 或 `cid`。必须在当前 app 内创建或同步原生报表，再批量替换绑定。
-
-## 方案选择
-
-| 场景 | 方案 | 流程 |
-|------|------|------|
-| 用户有原生报表 URL | 方案 C：基于已有报表创建 ECharts 页面 | 解析 URL → get-schema → 提取组件参数 → 校验数据源 → 写 ECharts 页面 |
-| 用户无原生报表但要 ECharts 高级报表 | 方案 B：从头创建 | `yida-report` 创建原生报表 → get-schema → 创建 ECharts 页面 |
-| 用户只要标准报表 | 不使用本技能 | 交给 `yida-report` |
-
-## 开发流程
+1. 先读取[图表组件与数据格式](../yida-dashboard/references/programmable-cards.md#图表组件库与数据契约)。用 `analysis-echarts` 提取绘图函数和所需图形，页面结构用 `canvas-analysis-card`，只改内容时用 `analysis-card-content`。
+2. 使用 React 函数组件和 hooks。从运行时资源清单导入 `echarts`、`react` 及实际使用的依赖。图表读取所属页面的应用主题，保留已有显式配色；按需使用 `yida-chart-colors` 生成配色。
+3. 填写已核实的查询字段，连接加载、错误、空态、筛选和刷新。原始维度值用于下钻，格式化文本只用于显示。
+4. 创建或复用目标自定义页面，保留已确认的应用与页面 ID。本地编译后发布修改过的源码。
 
 ```bash
-# Step 1: 只读检测环境和登录态
-openyida env --json
-openyida login --check-only --json
-
-# Step 2: 准备原生报表数据源
-# 无原生报表时先使用 yida-report 创建；已有 URL 时解析 appType/formUuid
-
-# Step 3: 获取报表 Schema；需要文件时用 CLI 输出目录或结构化文件写入工具保存 stdout
-openyida get-schema <appType> --all --keyword <报表名称> --output-dir .cache/openyida/<项目名或任务名>/schemas
-
-# Step 4: 解析 cid / className / dataSetKey / filterKey / cname
-
-# Step 5: 创建 ECharts 自定义页面并编写源码
-openyida create-page <appType> "<ECharts页面名>" --mode dashboard
-openyida check-page project/pages/src/<页面名>.oyd.jsx
-
-# Step 6: 发布并验证
-openyida publish project/pages/src/<页面名>.oyd.jsx <appType> <echartsFormUuid> --health-check
+openyida compile project/pages/src/analysis.canvas.jsx --json
+openyida publish project/pages/src/analysis.canvas.jsx <appType> <formUuid> --health-check
 ```
 
-### 已有 ECharts 页面 / 跨应用迁移修复流程
+命令以工作区根目录为视角；在 `project` 目录执行时使用 `pages/src/...`。发布回读核对保存内容，页面显示和交互按浏览器验收规则另验。
 
-当页面报错 `no permission for the report`、图表数据加载失败，或发现源码里绑定的 `REPORT_xxx` 属于旧应用时，按下面流程修复：
+## 维护已有平台 JSX 页面
 
-1. `openyida list-forms <当前appType> --json` 确认当前应用是否已有 `formType=report`；没有则先用 `yida-create-form-page` 创建数据源表单，按业务场景写入示例数据，再用 `yida-report` 创建原生报表。
-2. `openyida get-schema <当前appType> <新REPORT_xxx> --json`，从 `componentsTree` 提取所有 `Youshu*` 组件的 `id`、`componentName`、`props.dataSetModelMap` key、`dataViewQueryModel.filterList[].filterKey` 和标题。
-3. 页面常量只保留 `REPORT_FORM_UUID` / `REPORT_UUID`，`prdId/topicId` 必须通过 `getFormNavigationListByOrder` 按该 `REPORT` 动态获取。
-4. 每个组件绑定使用真实 schema 值：`cid` 使用 `node_oc...`，`className` 使用 `YoushuTable` / `YoushuSimpleIndicatorCard` 等，表格 `dataSetKey` 以 schema 为准（常见 `table`），指标卡常见 `youshuData`。
-5. `filterKey` 必须按组件记录，例如 `statusTableStatus`、`budgetTableStatus`。不要把字段级的 `status` 当作多个组件通用的 filterKey。
-6. 写入 `.cache/openyida/<任务名>/report-binding.json`，记录数据源表单、新报表、组件映射和绑定的 ECharts 页面。
-7. 增加防回归测试：grep 或 Jest 断言源码不再包含旧 `REPORT`、旧 `prdId`、旧 appType 和旧 cid 前缀。
-8. 执行 `openyida check-page`、`openyida compile`、`openyida publish ... --health-check`，最后跑 `git diff --check`。
+已有 `.oyd.jsx` / `renderJsx` 页面保持原运行方式。读取源码后，再按[旧页面代码结构](references/echarts-code-template.md)处理生命周期、DOM 初始化和资源清理。
 
-## 报表参数速查
+若源码已有原生报表绑定，按[已有绑定核对](references/echarts-bindding-guide.md)检查当前应用的报表 ID、组件 ID、字段和访问权限，保留原有筛选口径。绑定缺失、跨应用或权限未知时先核实目标，不能替换为其他应用的标识。
 
-| 参数 | 来源位置 | 用途 | 注意 |
-|------|---------|------|------|
-| `cid` | `componentsTree[].children[].id` | `getDataAsync.json` 请求参数 | 必须是 `node_xxx` |
-| `className` | 组件 `componentName` | 请求 `componentClassName` | 如 `YoushuPieChart` |
-| `dataSetKey` | `props.dataSetModelMap` 的 key | 请求数据集 | 指标卡常见 `youshuData`，图表常见 `chartData` |
-| `filterKey` | `dataViewQueryModel.filterList[]` | 构造筛选参数 | 每个组件独立，不能共用 |
-| `cname` | `props.componentTitle.zh_CN` | 页面展示和调试 | 可为空但建议保留 |
-| `prdId` / `topicId` | 导航接口 `getFormNavigationListByOrder` | 报表接口必填 | 不能硬编码 |
+修改后检查图表数据、主题、筛选、空态、错误态及卸载清理；没有运行态证据时，只报告已完成的编译、发布回读或查询核验。
 
-## 图表组件白名单
+## 参考
 
-| componentName | 类型 | dataSetKey |
-|--------------|------|------------|
-| `YoushuSimpleIndicatorCard` | 指标卡 | `youshuData` |
-| `YoushuPieChart` | 饼图 | `chartData` |
-| `YoushuGroupedBarChart` | 分组柱状图 | `chartData` |
-| `YoushuLineChart` | 折线图 | `chartData` |
-| `YoushuFunnelChart` | 漏斗图 | `chartData` |
-| `YoushuComboChart` | 组合图 | `chartData` |
-| `YoushuRadarChart` | 雷达图 | `chartData` |
-| `YoushuTable` | 明细表 | `chartData` |
-
-必须排除 `YoushuPageHeader`、`YoushuTopFilterContainer`、`YoushuSelectFilter`、`YoushuTimeFilter`、`YoushuInputFilter` 等容器或筛选器组件。
-
-## ECharts 页面必备结构
-
-| 项 | 要求 |
-|----|------|
-| 状态 | 顶层 `var _customState` |
-| 状态方法 | `getCustomState`、`setCustomState`、`forceUpdate` |
-| 生命周期 | `didMount` 初始化，`didUnmount` 清理 chart 实例和 resize 事件 |
-| 渲染入口 | `renderJsx` 每个 return 分支都包含隐藏的 `this.state.timestamp` |
-| CDN | `https://g.alicdn.com/code/lib/echarts/5.6.0/echarts.min.js` |
-| 工具函数 | 不需要 `this` 的函数用 `var _xxx = function () {}` |
-| 组件方法 | 需要宜搭运行时 `this` 的方法用 `export function xxx() {}` |
-
-## 数据接口速查
-
-| 场景 | 接口 | 约束 |
-|------|------|------|
-| 聚合统计 | `/visual/visualizationDataRpc/getDataAsync.json` | 由原生报表接口返回，禁止浏览器端聚合 |
-| 缓存聚合 | `/visual/visualizationDataRpc/getCacheData.json` | 可按报表配置复用缓存数据 |
-| 明细表 | `this.utils.yida.searchFormDatas` | 只用于展示原始记录，不做分组求和 |
-| 详情跳转 | `/APP_xxx/formUuid/formInstId` | 明细表记录需保留 `formInstId` |
-| 地图 GeoJSON | `https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json` | ECharts 5 地图需 `registerMap('china', geoJson)` |
-
-## 生成前自检
-
-- [ ] 已确认需求是 ECharts 高级可视化，而非普通原生报表
-- [ ] 已存在或已创建原生报表数据源
-- [ ] 已通过 `openyida get-schema` 获取 Schema 文件
-- [ ] 已提取每个图表组件的 `cid`、`className`、`dataSetKey`、`filterKey`、`cname`
-- [ ] `prdId` 通过导航接口动态获取，不硬编码
-- [ ] 页面绑定的 `REPORT_xxx` 属于当前 app，不是旧样例应用或其它应用
-- [ ] `filterKey` 按组件记录，未把同一字段的筛选 key 跨组件复用
-- [ ] 聚合图表不使用 `searchFormDatas` 做前端聚合
-- [ ] `renderJsx` 所有分支都有隐藏 timestamp div
-- [ ] `didUnmount` 清理 ECharts 实例、resize 监听和定时器
-- [ ] 发布前执行 `openyida check-page <源文件>`
-- [ ] 记录 `.cache/<项目名>-report-bindding.json`
-
-## 常见问题
-
-**Q：用户说"优化已有报表"，是不是改原生报表？**  
-A：不是。本技能最终产物是 ECharts 自定义页面，原生报表只作为数据源。
-
-**Q：为什么不能前端聚合？**  
-A：权限、过滤器、数据量和统计口径都由宜搭原生报表保证；前端聚合容易越权、慢且口径不一致。
-
-**Q：多个图表能共用同一个 `filterKey` 吗？**  
-A：不能。同一个筛选器在不同组件里也可能有不同 `filterKey`，必须逐组件提取。
-
-**Q：页面点击筛选后怎么刷新？**  
-A：更新 `_customState.filterValueMap`，重新调用报表数据请求函数，对已有 chart 执行 `setOption`，不要频繁 dispose 重建。
-
-## 参考文档
-
-| 文档 | 覆盖范围 | 何时阅读 |
-|------|---------|---------|
-| [ECharts 页面代码模板](references/echarts-code-template.md) | 必备函数、CDN、`prdId` 动态获取、报表请求模板、meta 解析 | 编写 ECharts 页面代码前必读 |
-| [ECharts 视觉规范](references/echarts-design-spec.md) | 默认风格、配色、卡片、图表模板、多端适配、表格样式 | 设计页面 UI 时必读 |
-| [已有报表绑定指南](references/echarts-bindding-guide.md) | 方案 C、Schema 解析、filterKey、数据源完整性校验 | 用户提供报表 URL 时必读 |
-| [示例](references/examples.md) | 命令示例、页面代码示例、常见图表实现 | 需要参考完整写法时阅读 |
-| `yida-report` 子技能 | 原生报表创建、追加图表、Schema 生成 | 需要先创建或补齐原生报表时调用 `use_skill("yida-report", "创建或补齐原生报表")` |
-| 平台 JSX 组件页面规范 | 宜搭 React 16 自定义页面规则 | 不确定页面运行时限制时读取对应规范 |
+- [使用示例](references/examples.md)：自定义页面的图表查询和已有页面维护。
+- [图表组件与数据格式](../yida-dashboard/references/programmable-cards.md#图表组件库与数据契约)：图形配方、字段契约及主题。
