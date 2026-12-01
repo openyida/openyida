@@ -64,7 +64,7 @@ openyida code-workspace status APP_ID --json
 openyida code-workspace verify APP_ID --form-uuid FORM-真实页面 --canvas-node-id 真实节点ID --json
 ```
 
-doctor/status 聚合当前源码、正式组件目录/快照、测试版本构建、发布状态、应用资格及可选页面绑定；有本地目录时检查草稿差异和配方兼容。各项失败分别呈现，不吞掉权限或未部署信息。不会调用 enterTest、恢复构建或发布，不改变测试参与状态。
+doctor/status 聚合当前源码、正式组件目录/快照、测试版本构建、发布状态、应用资格及可选页面绑定；有本地目录时检查草稿差异和配方兼容，也支持尚无页面入口的公共组件工程。各项失败分别呈现，不吞掉权限或未部署信息。不会调用 enterTest、恢复构建或发布，不改变测试参与状态。
 
 verify 解析指定页面和节点的批准上下文，检查 ABI、身份、资源清单、大小和 SHA。resourcesVerified=true 只表示批准资源字节通过校验，runtimeVerified=false 表示尚未完成浏览器运行验收，不以下载成功代替渲染成功。
 

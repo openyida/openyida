@@ -39,6 +39,23 @@ test('init and build work offline, retain relative imports/CSS and keep dependen
   expect(chart.type().children).toEqual(['5.6.0']);
   expect(fs.existsSync(path.join(built.buildDirectory, 'runtime.manifest.json'))).toBe(false);
 });
+test('explicit imports use the browser loaders for uppercase source, JSON and CSS extensions', async () => {
+  source('src/label.MJS', 'export default value => value.toUpperCase();');
+  source('src/title.JSON', '{"text":"workspace"}');
+  source('src/pages/theme.CSS', '.title{color:var(--color-brand1-6,blue)}');
+  source('src/pages/home.jsx', "import label from '../label.MJS';import title from '../title.JSON';import './theme.CSS';export default()=>label(title.text);");
+  const built = await buildWorkspace(options);
+  expect(built.entries.home.cssFiles).toEqual(['entries/home.css']);
+  expect(built.artifacts['entries/home.css'].toString()).toContain('var(--color-brand1-6,blue)');
+  const sandbox = {};
+  vm.runInNewContext(built.artifacts['entries/home.js'].toString(), sandbox);
+  expect(sandbox.YidaComp.default()).toBe('WORKSPACE');
+});
+test.each(['SCSS', 'SASS', 'LESS', 'MDX'])('uppercase %s files retain the browser unsupported-type guard', async extension => {
+  source('src/pages/home.jsx', `import './theme.${extension}';export default()=>null;`);
+  source(`src/pages/theme.${extension}`, 'body{}');
+  await expect(buildWorkspace(options)).rejects.toThrow('Unsupported workspace file');
+});
 test('exact saved sources produce a registerable manifest consumed by the existing register action', async () => {
   const state = { appType: options.appType, workspaceId: 'workspace', sourceSnapshotId: 'snapshot', revision: 1,
     sourceManifestSha256: 'a'.repeat(64), buildRecipeSha256: 'b'.repeat(64), files: describe(collectFiles(options.directory)) };
@@ -114,6 +131,31 @@ test('doctor aggregates incomplete readbacks, does not enter test context, and m
   expect(result).toMatchObject({ remoteWritten: false, runtimeVerified: false, sourceDiffersFromOnline: true });
   expect(result.issues).toContain('READBACK_INCOMPLETE');
   expect(api.version.mock.calls.map(call => call[0])).toEqual(['getWorkspaceDraft', 'getPublishStatus']);
+});
+test('doctor and status inspect component-only drafts without requiring a page entry or writing remotely', async () => {
+  const recipe = JSON.parse(fs.readFileSync(path.join(options.directory, 'project.json')));
+  recipe.entries = {};
+  source('project.json', JSON.stringify(recipe));
+  source('src/shared/index.ts', 'export const greeting = "hello";');
+  const head = { appType: options.appType, workspaceId: 'workspace', sourceSnapshotId: 'snapshot', revision: 1,
+    sourceManifestSha256: 'a'.repeat(64), buildRecipeSha256: 'b'.repeat(64), files: describe(collectFiles(options.directory)) };
+  writeState(options.directory, head);
+  const api = { get: jest.fn(async action => action === 'current' ? head : {}),
+    version: jest.fn(async () => ({})), migrationContext: jest.fn(async () => ({})),
+    enterTest: jest.fn(), multipart: jest.fn() };
+  expect((await execute({ ...options, action: 'check' }, api)).entries).toEqual({});
+  for (const action of ['doctor', 'status']) {
+    const result = await execute({ ...options, action }, api);
+    expect(result.sections.local).toMatchObject({ available: true, value: { dirty: false,
+      revisionMatches: true, sourceMatches: true, compilerCompatible: true } });
+    expect(result.issues).toEqual([]);
+    expect(result.remoteWritten).toBe(false);
+  }
+  source('src/shared/index.ts', 'export const greeting = "edited";');
+  expect((await inspectWorkspace(options, api)).sections.local).toMatchObject({ available: true, value: { dirty: true } });
+  expect(api.enterTest).not.toHaveBeenCalled();
+  expect(api.multipart).not.toHaveBeenCalled();
+  await expect(buildWorkspace(options)).rejects.toThrow('entries must map');
 });
 test('verify checks approved bytes and refuses corrupt resources before claiming runtime execution', async () => {
   const bytes = Buffer.from('var YidaComp = {};');

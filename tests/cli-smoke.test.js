@@ -421,6 +421,10 @@ describe('CLI offline smoke', () => {
 
   test('CRM Pro command help probes exit successfully without requiring login', () => {
     const probes = [
+      { args: ['code-workspace', '--help'], text: 'openyida code-workspace' },
+      { args: ['code-workspace', '-h'], text: 'openyida code-workspace' },
+      { args: ['code-workspace', 'build', '--help'], text: 'save-test-draft' },
+      { args: ['export', '--help'], text: '--with-workspace' },
       { args: ['get-schema', '--help'], text: 'openyida get-schema' },
       { args: ['query-data', '--help'], text: 'openyida data' },
       { args: ['data-manage', '--help'], text: 'openyida data' },

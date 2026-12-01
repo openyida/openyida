@@ -44,14 +44,16 @@ openyida code-workspace check APP_ID ./migrated-app --json
 
 ```bash
 openyida code-workspace push APP_ID ./migrated-app --expected-revision 0 --json
-# 使用已核实的兼容构建器生成该快照的 frozen-output。
+openyida code-workspace build APP_ID ./migrated-app --build-dir ./frozen-output --json
 openyida code-workspace register APP_ID ./migrated-app --build-dir ./frozen-output --json
 openyida code-workspace start-test APP_ID --json
 openyida code-workspace migrate-bind APP_ID ./migrated-app --jsx-review ./review.json --json
 ```
 
+build 使用 CLI 内置的冻结版本构建器，输出目录应为新目录或同一构建的完整产物；只把 registerable 为 true 的结果送入 register。修改源码后重新 push、build，再登记新快照的产物。
+
 纯 Canvas 应用省略 --jsx-review。测试环境开关由用户在应用设置中开启，start-test 只准备测试版本及当前用户参与身份。migrate-bind 必须取得有效测试上下文，不降级写正式页。绑定前核对同一应用/组织/环境、当前源码快照、已登记构建、全部原页摘要和独立服务端页面版本。任一页已变化则先停止比较，不能用备份覆盖新内容。
 
 页面保存逐页执行，全部先预检，每次保留服务端并发版本并回读。多页不是原子事务；中途失败时 details.completedPages/pendingPages 给出实际进度，保留现场，先回读再重试。已等于目标绑定的页面会跳过；不要回滚覆盖并发修改，也不要发布部分迁移。
 
-保存源码、登记构建和绑定测试页均不正式发布。继续按工作区的 save-test-draft 把固定构建送测；逐页验证业务、数据访问、导航、刷新、移动端及原生命周期效果，再在用户要求发布时使用现有 publish 流程。报告源码、测试绑定、正式发布与浏览器验收的各自状态。CLI 不内置多文件构建器；缺少兼容构建器时保留本地工程和源码草稿，报告构建阻塞。
+保存源码、登记构建和绑定测试页均不正式发布。继续按工作区的 save-test-draft 把固定构建送测；逐页验证业务、数据访问、导航、刷新、移动端及原生命周期效果，再在用户要求发布时使用现有 publish 流程。报告源码、测试绑定、正式发布与浏览器验收的各自状态。构建配方或依赖不兼容时保留本地工程和源码草稿，按构建错误修正后重试。
