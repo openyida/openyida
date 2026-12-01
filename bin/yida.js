@@ -538,7 +538,7 @@ function printManifestCommandHelp(commandName) {
   }
 
   printCommandUsage(...entries.flatMap((entry) => [
-    entry.usage,
+    ...(entry.usage_variants || [entry.usage]),
     entry.description,
     ...(entry.notes || []),
     ...(entry.examples || []),
@@ -602,7 +602,7 @@ async function main() {
     if (rawArgs.includes('--json')) {
       console.log(JSON.stringify({ name: 'openyida', version: currentVersion, commands: entries }, null, 2));
     } else {
-      printCommandUsage(...entries.flatMap(entry => [entry.usage, entry.description, ...(entry.examples || [])]));
+      printCommandUsage(...entries.flatMap(entry => [...(entry.usage_variants || [entry.usage]), entry.description, ...(entry.examples || [])]));
     }
     return;
   }

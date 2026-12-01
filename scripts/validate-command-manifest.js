@@ -386,7 +386,7 @@ function validateInvocationCoverage(commands) {
       const prefix = `openyida ${entry.path.join(' ')}`;
       // Builder examples invoke commands build, not the target CLI parser.
       const examples = (entry.examples || []).filter(example => example.startsWith(`${prefix} `));
-      for (const text of [entry.usage, ...examples]) {
+      for (const text of [entry.usage, ...(entry.usageVariants || []), ...examples]) {
         for (const option of new Set(text.match(/--[a-z][a-z0-9-]*/g) || [])) {
           if (option !== '--help' && !declared.has(option)) {
             errors.push(`Command manifest id "${entry.id}" uses undeclared option "${option}"`);
