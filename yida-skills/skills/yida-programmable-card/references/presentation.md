@@ -73,7 +73,7 @@
 
 ### 指标卡的配色和对比
 
-- 一组指标共用应用主题色。把 `emphasis` 留给一个主指标，配低对比装饰轮廓；次指标用默认白底或 `surface="tint"` 的主题浅底。用 `decoration="none"` 关闭强调卡的装饰。宿主已有外框时，指标内部沿用留白和圆角。
+- 指标沿用应用主题，按信息重要性选择是否使用 `emphasis` 和 `surface="tint"`，强调数量由页面内容决定。强调渐变由主题主色与卡片表面色生成，文字沿用主题文字色；需要自定义时使用局部变量，并核对对比度。用 `decoration="none"` 关闭装饰。宿主已有外框时，指标内部沿用其留白和圆角。
 - 变化率使用同口径的前一个完整周期。传入 `baseline` 与真实周期名称，组件显示变化率和基准值。基准缺失时省略比较，基准为零或负数时只显示基准值与原因。
 - 箭头表示数值变化方向，色彩表示业务好坏。实收、合格率用 `higherIsBetter={true}`，缺货、异常量用 `false`，中性指标省略此参数。小到四舍五入显示 0.0% 的变化标为持平。
 - `series` 传入按时间升序的同口径实数序列，`seriesLabel` 写明时间范围。目标达成用真实 `target`。指标和单位紧邻，辅助图形放在数值之后，窄卡优先保留数值、单位和对比口径。
@@ -140,13 +140,13 @@ function BudgetCard({ analysis }) {
 需要生成缺失套色或用户明确要求重新搭配时，使用 [图表配色 Skill](../../yida-chart-colors/SKILL.md) 的 `openyida chart-colors` 服务端接口。生成一次后将返回的真实色组作为卡片源码常量；`palette.recipe` 可直接传入 `analysisChartOption`。保留已有设计师套色及显式业务配色，不在渲染/取数时反复调用，也不自动重写应用主题。分类套色与热力等连续色阶分别使用对应模式。
 
 - 分析页沿用应用主题的画布、卡片表面、品牌主系列、对照系列和状态色，见[主题配色](../../yida-dashboard/references/theme-presets.md#从项目主题落实到图表)。深色页面也从已确认主题读取配色，检查文字、坐标轴和图例的对比度。渐变与几何装饰按项目设计使用，不复制参考站点图片。
-- 层级用背景和留白形成：卡片 12px、组合区 16px、控件 6–8px、柱端 4px；卡间 16px、内边距 22–24px。避免整页大白框内再嵌多层边框；圆角不随卡片尺寸无限放大。
-- 每个组件可通过 `--analysis-accent/surface/ink/muted/line/radius` 覆盖，主指标还可设 `--analysis-hero-start/end`。默认浅色继承平台 token，深色是显式选择；不得覆盖应用全局变量。系列按原始分组保持颜色，图、图例、选中态一致。
+- 圆角、间距和内边距沿用应用主题或已确认的卡片设计；模板中的缺省尺寸可按容器和内容调整。用分组、背景和留白表达层级，验收实际可读性、完整内容和操作区域。
+- 每个组件可通过 `--analysis-accent/surface/ink/muted/line/radius` 覆盖，强调渐变可设 `--analysis-hero-start/end`。浅色与深色样式均优先使用局部覆盖，其次应用主题，缺少主题值时使用模板缺省值；圆角保留显式 `0`。变量作用域限制在当前组件。系列按原始分组保持颜色，图、图例、选中态一致。
 - 深色必须一起调整 tooltip、轴文字、网格、Brush 背景、原生 select 和焦点态；不能只改容器背景。装饰不表达虚构数据。
 
 ### ECharts 与 Recharts 的时间选区
 
-有时间序列时使用 Brush 缩略图、双端手柄和受控范围，坐标轴、选区和图例各留空间。选区同步摘要、表格和当前结果导出。点击分组后突出选择，只有实际配置下一层时才启用下钻，并显示可返回的路径。ECharts 对应 `dataZoom` 的 `slider`（可见拖拽条）和 `inside`（图内缩放）；已有 ECharts 宿主可将以下配置合入 option：
+需要交互选择时间范围时，可使用 Brush 缩略图、双端手柄和受控范围，为坐标轴、选区和图例保留空间。已关联的摘要、表格和当前结果导出使用同一选区。点击分组后突出选择，只有实际配置下一层时才启用下钻，并显示可返回的路径。ECharts 对应 `dataZoom` 的 `slider`（可见拖拽条）和 `inside`（图内缩放）；已有 ECharts 宿主可将以下配置合入 option：
 
 ```js
 dataZoom: [
@@ -159,7 +159,7 @@ grid: { left: 56, right: 24, top: 36, bottom: 88 }
 
 从 `datazoom` 事件或 `getOption().dataZoom` 读取边界，再映射真实时间值；只在需要跨范围查询时防抖回写服务端 filters。销毁时解除监听与 dispose；普通更新不重建实例。ECharts Canvas 渲染器不识别 CSS `var()`，先用 `getComputedStyle` 解析颜色。复用已核实的宿主 CDN 加载器并固定版本，不逐卡插 script。`@wuba/react-native-echarts` 是原生移动端适配，宜搭 Web 不安装 Skia/react-native-svg，也不把它称作 Recharts。
 
-参考：[Recharts Brush](https://recharts.github.io/en-US/api/Brush/)、[React Native ECharts](https://github.com/wuba/react-native-echarts)。上述 ECharts option 是复用配方，当前富交互预发样例使用 Recharts；不能把配方写入当作 ECharts 运行验收通过。
+参考：[Recharts Brush](https://recharts.github.io/en-US/api/Brush/)、[React Native ECharts](https://github.com/wuba/react-native-echarts)。配置后在实际宿主中验证选区、关联结果与恢复操作。
 
 - 指标有大数字、单位、口径、时间范围和状态；有真实目标时提供进度，有真实历史时提供 sparkline/同比。没有历史或目标不得伪造增幅、目标达成率或趋势。
 - 同一指标行统一尺寸与字级，主指标可用跨列强调；页面通过分组、开放留白、轻边界和主次比例形成层次，不用四个空白大盒子代替设计。
@@ -194,9 +194,6 @@ grid: { left: 56, right: 24, top: 36, bottom: 88 }
 通过 CLI 创建和配置卡片。独立卡片基础内容用 `openyida sample openyida-page-template analysis-card-content`，富交互用 `analysis-card-explorer`；Canvas 页面使用 `canvas-analysis-card` 并按页面技能发布。原生报表配置用 `analysis-card-config`，仅需内容源码时分别使用 `analysis-card-report-content`、`analysis-card-report-explorer`，写入 `renderCard.source`。原生专用模板只消费宿主已配置的数据链接，保留无下钻维度时的原生跳转；独立模板即使收到 details 回调也不生成原始明细入口。不要将原生专用源码用于独立查询。均保留源码自由，已有资源先备份和回读，不自动覆盖用户代码。
 
 交付至少检查正常、加载、空、错误、负值、零值、长名称；操作用真实事件验证。外部浏览器宽屏检查完整内容，再检查窄屏。发布读回、浏览器渲染、交互成功是三项独立证据。示例数据必须显著标注，不能展示为实际经营数据。
-
-设计依据：吸收 dingtalk-ai-app 的 web-app-dashboard-ui-design / frontend-design 中 DashboardCard 动作槽、MetricTrendCard、Brush、四态与组合联动，以及 ai-app-skills 的 dashboard-layout/warm-dashboard 的层级与材质经验；这里只迁移设计原则，不能引用那些项目私有组件或未经 OpenYida 验证的 Hook/Props。
-
 
 ### 源码中的数据与主题样式
 

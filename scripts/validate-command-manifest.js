@@ -396,10 +396,16 @@ function validateInvocationCoverage(commands) {
     }
     if (entry.sideEffect.kind === 'mixed') {
       const actionGroup = entry.usage.match(/^[a-z][a-z0-9-]* <([^>]*\|[^>]*)>/);
-      if (!actionGroup) {continue;}
+      const actions = new Set(actionGroup ? actionGroup[1].split('|') : []);
+      const prefix = `openyida ${entry.path.join(' ')} `;
+      for (const usage of entry.usageVariants || []) {
+        const action = usage.startsWith(prefix)
+          ? usage.slice(prefix.length).match(/^([a-z][a-z0-9-]*(?: [a-z][a-z0-9-]*)*)/)?.[1] : undefined;
+        if (action) {actions.add(action);}
+      }
       const declared = [...entry.sideEffect.read_actions, ...entry.sideEffect.mutating_actions];
-      for (const action of actionGroup[1].split('|')) {
-        if (!declared.some(value => value === action || value.startsWith(`${action} `))) {
+      for (const action of actions) {
+        if (!declared.some(value => value === action || value.startsWith(`${action} `) || action.startsWith(`${value} `))) {
           errors.push(`Command manifest id "${entry.id}" uses action "${action}" without side-effect metadata`);
         }
       }

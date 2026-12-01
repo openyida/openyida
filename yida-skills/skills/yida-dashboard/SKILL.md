@@ -31,7 +31,7 @@ metadata:
 
 ## 搭建入口
 
-经营总览运行 `openyida sample openyida-page-template dashboard-overview`，将生成组件合并进 Canvas 页面。依次填入筛选、关键指标、主分析、辅助对照和明细插槽，保留每张卡独立数据绑定。主图与对照按 2:1 排列，窄容器按阅读顺序堆叠。数据大屏按目标分辨率和阅读距离设计布局。
+经营总览可运行 `openyida sample openyida-page-template dashboard-overview`，将生成组件合并进 Canvas 页面。按业务需要填入筛选、关键指标、主分析、辅助对照和数据表，保留每张卡独立数据绑定。主图与对照按内容和容器宽度分配空间，窄容器按阅读顺序堆叠。数据大屏按目标分辨率和阅读距离设计布局。
 
 先按[主题配色](references/theme-presets.md#从项目主题落实到图表)确定主系列、对照、分类与状态，再为每张卡写一句业务问题，确定标题、数值单位、时间范围、比较对象与操作结果。按[视觉与交互验收](../yida-programmable-card/references/presentation.md#视觉与交互验收)检查首屏和实际操作，再交付。
 
@@ -60,7 +60,7 @@ metadata:
 6. 用户需要截图分享时接入真实能力；截图排除操作按钮，不放无实现的分享入口。
 7. PC / 平板 / 手机响应式。
 8. 隐藏导航时的组织内分享 URL；需要页面内导航壳时调用 `yida-nav-shell`。
-9. loading / empty / error / freshness 状态与 1–3 条业务洞察。
+9. loading / empty / error / freshness 状态，以及有数据依据的业务结论。
 
 ## 实现边界
 

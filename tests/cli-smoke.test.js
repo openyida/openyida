@@ -238,12 +238,18 @@ test('actual data help options and mixed-command actions are represented in the 
   }
   for (const id of ['data', 'i18n', 'agent']) {
     const entry = commands.find(command => command.id === id);
-    const actions = entry.usage.match(/^[a-z][a-z0-9-]* <([^>]+)>/)[1].split('|');
+    const group = entry.usage.match(/^[a-z][a-z0-9-]* <([^>]*\|[^>]*)>/);
+    const actions = new Set(group ? group[1].split('|') : []);
+    const prefix = `openyida ${entry.path.join(' ')} `;
+    for (const usage of entry.usageVariants || []) {
+      const action = usage.startsWith(prefix) ? usage.slice(prefix.length).match(/^[a-z][a-z0-9-]*/)?.[0] : undefined;
+      if (action) {actions.add(action);}
+    }
     const help = id === 'data' ? error.usage : id === 'i18n'
       ? require('../lib/i18n-management/i18n-management').USAGE : runOk([id, '--help']);
     for (const line of help.split('\n')) {
       const action = line.match(new RegExp(`openyida ${id} ([a-z][a-z0-9-]*) `))?.[1];
-      if (action) {expect(actions).toContain(action);}
+      if (action) {expect(actions.has(action)).toBe(true);}
     }
   }
   expect(data.sideEffect.mutating_actions).toContain('execute');
@@ -268,7 +274,7 @@ test('manifest validation detects a missing option and a missing action effect',
       ? { ...entry, args: entry.args.filter(arg => arg.name !== 'quiet') }
       : entry.id === 'i18n'
         ? { ...entry, sideEffect: { ...entry.sideEffect,
-            mutating_actions: entry.sideEffect.mutating_actions.filter(action => action !== 'batch-upsert') } }
+            mutating_actions: entry.sideEffect.mutating_actions.filter(action => !['batch-upsert', 'config set'].includes(action)) } }
         : entry);
     require('./scripts/validate-command-manifest');
   `;
@@ -276,6 +282,7 @@ test('manifest validation detects a missing option and a missing action effect',
   expect(result.status).toBe(1);
   expect(result.stderr).toContain('uses undeclared option "--quiet"');
   expect(result.stderr).toContain('uses action "batch-upsert" without side-effect metadata');
+  expect(result.stderr).toContain('uses action "config set" without side-effect metadata');
 });
 
 describe('CLI offline smoke', () => {

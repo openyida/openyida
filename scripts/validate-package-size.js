@@ -362,7 +362,8 @@ const MAX_UNPACKED_BYTES = 10544 * 1024;
 // chart-colors adds exactly one runtime module and one public Skill.
 // Portal readback verifier, linked-card composition and its guide add three shipped files.
 // The programmable-card Skill adds its entry, two host guides and a dashboard-only design reference.
-const MAX_ENTRY_COUNT = 861;
+// Shared command usage definitions add exactly one runtime file; byte caps stay unchanged.
+const MAX_ENTRY_COUNT = 862;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [

@@ -1869,7 +1869,7 @@ describe('OpenYida skill contracts', () => {
     expect(selection).not.toContain('不强制淘汰首选');
     expect(selection).not.toContain('第一直觉有依据可以胜出');
     expect(dashboardTheme).not.toContain('深色紫蓝科技风（DEFAULT）');
-    expect(chartSpec).toContain('大屏不等于暗色');
+    expect(chartSpec).toContain('浅色与深色都沿用当前应用主题');
   });
 
   test('backend pages preserve platform navigation while standalone frontends own their menus', () => {
