@@ -33,7 +33,7 @@ const option = analysisChartOption('bar', rows, palette.recipe);
 // 顺序色阶配方使用 palette.recipe.sequentialColors；热力图对应 visualMap.inRange.color。
 ```
 
-基础 `analysis-card-content` 源码将返回的分类色数组用于 `option.color`；Recharts 将相同数组用于各系列/Cell 的 fill、stroke，按稳定类别映射，保持图形、图例及选中态一致。保留已有阈值色、状态色和调用方显式颜色。
+按卡片宿主选择 CLI 内容模板：独立卡片使用 `analysis-card-content`，原生报表使用 `analysis-card-report-content`；探索内容分别使用 `analysis-card-explorer` 和 `analysis-card-report-explorer`。优先在已有源码中仅修改配色，不为换色重新创建卡片或覆盖已有链接交互。基础内容将返回的分类色数组用于 `option.color`；Recharts 将相同数组用于各系列/Cell 的 fill、stroke，按稳定类别映射，保持图形、图例及选中态一致。保留已有阈值色、状态色和调用方显式颜色。
 
 单卡请求仅修改该卡片源码。需要应用级新套色时，将 `themeTokens` 中对应的缺失项写入项目设计源，再按主题流程生成 CSS；已有设计 token 只有在用户明确要求该项目重新配色时才修改，不反写设计师模板。分类与连续 token 分开处理，不能互相覆盖。
 
