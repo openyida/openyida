@@ -102,6 +102,8 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 
 ## 千问办公桌面端的后台准备
 
+主动登录、切换宜搭组织按[任务准备](references/setup-and-env.md#千问办公任务准备)执行。
+
 当前快照确认运行于千问办公桌面端时，安装、环境检查和自动登录按[后台准备规则](references/qwenwork-desktop-login.md)静默执行。用户只需要看到业务进度和业务结果。
 
 ## 执行步骤

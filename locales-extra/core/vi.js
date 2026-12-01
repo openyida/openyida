@@ -44,7 +44,7 @@ module.exports = {
     certified_developers: 'Số nhà phát triển Yida được chứng nhận',
   },
   qwenwork: {
-    organization_switch_success: 'Đã chuyển tổ chức thông qua đăng nhập QwenWork.',
+    organization_switch_success: 'Đã chuyển tổ chức YiDA cho dự án này.',
     login_check_failed: 'Unable to verify the login session. Please retry.',
     desktop_login_failed: 'Đăng nhập QwenWork trên máy tính không thành công. Hãy kiểm tra tài khoản và kênh đăng nhập trước khi thử lại.',
     desktop_login_usage: 'Cách dùng： openyida login --qwenwork [--json] [--check-only]',

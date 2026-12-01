@@ -84,6 +84,14 @@ describe('千问办公桌面端的后台认证摘要', () => {
     expect(result.builder_path.interactive_login).toMatchObject({ mode: 'cloud_token', browser_owner: 'cli_if_auth_required', user_visible: false });
     expect(JSON.parse(JSON.stringify(result.builder_path.auth))).not.toHaveProperty('corp_id');
   });
+  test.each(['qwenwork_web', 'qwenwork_desktop'])('已选 OAuth 会话在 %s 摘要中保留主动登录路径', subtype => {
+    const result = summary({ tool: 'qwenwork', subtype }, { credential_source: 'dingtalk_oauth' });
+    expect(result.builder_path.auth).toMatchObject({
+      auth_runtime: 'token_oauth_session',
+      organization_login: { version: 1, selection_scope: 'current_project', oauth_command: 'openyida login --json' },
+    });
+    expect(result.builder_path.interactive_login.mode).not.toMatch(/cloud_token|desktop_ticket/);
+  });
   test('正式包缺少状态时仅推荐一次宿主命令，不引导历史账号选择', () => {
     const result = summary({ tool: 'qwenwork', subtype: 'qwenwork_desktop' }, {
       status: 'profile_required', can_auto_use: false,

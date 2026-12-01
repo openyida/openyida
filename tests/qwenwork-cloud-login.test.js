@@ -338,7 +338,7 @@ describe('真实 CLI 子进程消费网页沙箱凭据', () => {
     Object.assign(env, environment(root, base), { CI: '1', OPENYIDA_SKIP_UPDATE_CHECK: '1', OPENYIDA_NO_BROWSER: '1', OPENYIDA_OAUTH_TIMEOUT_MS: '50', NODE_EXTRA_CA_CERTS: path.join(fixture, 'cert.pem') });
   });
   afterEach(async () => { await new Promise(resolve => { server.close(resolve); server.closeAllConnections(); }); fs.rmSync(root, { recursive: true, force: true }); });
-  test.each([['login'], ['login', '--qwenwork'], ['auth', 'login']].map(args => [args]))('%j 都走云端免登，并供新进程复用', async args => {
+  test.each([['login', '--qwenwork'], ['auth', 'login', '--qwenwork']].map(args => [args]))('%j 使用显式免登，并供新进程复用', async args => {
     const result = await run([...args, '--json'], root, env);
     expect(result).toMatchObject({ code: 0 });
     expect(JSON.parse(result.stdout)).toEqual({ ok: true, status: 'ok', can_auto_use: true, identity_type: 'ORGANIZATION', organization_type: 'DINGTALK' });
@@ -360,11 +360,11 @@ describe('真实 CLI 子进程消费网页沙箱凭据', () => {
     const targetBase = `https://127.0.0.1:${target.address().port}`;
     issuedSession = { ...session(), base_url: targetBase, corp_id: group };
     try {
-      const login = await run(['login', '--json'], root, env); expect(login.code).toBe(0);
+      const login = await run(['login', '--qwenwork', '--json'], root, env); expect(login.code).toBe(0);
       const next = await run(['login', '--check-only', '--json'], root, env); expect(next.code).toBe(0);
       expect(JSON.parse(next.stdout)).toMatchObject({ ok: true, can_auto_use: true });
       expect(calls).toEqual(['/openapi/cli/v1/auth/qwenwork/token']);
-      expect(targetCalls).toEqual(['/openapi/cli/v1/auth/status', '/openapi/cli/v1/auth/status']);
+      expect(targetCalls).toEqual(['/openapi/cli/v1/auth/status']);
       expect(loadTokenSession({ projectRoot: root, env })).toMatchObject({ base_url: targetBase, corp_id: group });
       for (const secret of [AGENT, QWEN, YIDA]) { expect(login.stdout + login.stderr + next.stdout + next.stderr).not.toContain(secret); }
     } finally { await new Promise(resolve => { target.close(resolve); target.closeAllConnections(); }); }
@@ -376,11 +376,11 @@ describe('真实 CLI 子进程消费网页沙箱凭据', () => {
   ])('ODS login, profile reuse, refresh and create-app run across CLI processes: %j', async ({ corp_id: corpId, ...classification }) => {
     issuedSession = { ...session(), ...classification, corp_id: corpId, refresh_token: REFRESH, client_id: 'suite9xvlxxerybljwheo' };
     const options = { projectRoot: root, env };
-    const login = await run(['login', '--json'], root, env); expect(login.code).toBe(0);
+    const login = await run(['login', '--qwenwork', '--json'], root, env); expect(login.code).toBe(0);
     expect(JSON.parse(login.stdout)).toMatchObject(classification);
     const initial = loadTokenSession(options);
     expect(initial).toMatchObject({ ...classification, corp_id: corpId, refresh_token: REFRESH });
-    const reuse = await run(['login', '--profile', initial.auth_profile, '--json'], root, env);
+    const reuse = await run(['login', '--qwenwork', '--profile', initial.auth_profile, '--json'], root, env);
     expect(reuse.code).toBe(0); expect(JSON.parse(reuse.stdout)).toMatchObject(classification);
     const authStatus = await run(['auth', 'status', '--json'], root, env);
     expect(authStatus.code).toBe(0); expect(JSON.parse(authStatus.stdout)).toMatchObject(classification);
@@ -397,7 +397,7 @@ describe('真实 CLI 子进程消费网页沙箱凭据', () => {
   });
   test('ODS login --json preserves noncredential exchange diagnostics', async () => {
     issuedSession = { status: 'qwen_identity_unmapped', stage: 'qwen_verify', exchange_id: 'b61957b6-d679-4d93-aa71-33c1ea82797c', message: AGENT + REFRESH };
-    const result = await run(['login', '--json'], root, env);
+    const result = await run(['login', '--qwenwork', '--json'], root, env);
     expect(result.code).not.toBe(0);
     const text = (result.stdout + result.stderr).trim();
     expect(text).toContain('qwen_verify'); expect(text).toContain('b61957b6-d679-4d93-aa71-33c1ea82797c');

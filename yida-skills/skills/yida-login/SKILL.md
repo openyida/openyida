@@ -108,7 +108,7 @@ OPENYIDA_NO_BROWSER=1 openyida login
 
 `openyida login --check-only --json` 仅用于恢复或防御性验证。不要把固定 `sleep` 或重复执行 `check-only` 当作默认完成机制。
 
-非千问办公场景中，用户给出宜搭入口 URL 时，原样传入；千问办公的显式目标按任务准备中的宿主切换规则处理：
+用户主动授权时，给出的宜搭入口 URL 原样传入并核对最终组织。千问办公同时核对主动授权能力：
 
 ```bash
 openyida login https://yida-group.alibaba-inc.com/
@@ -177,6 +177,6 @@ openyida auth qwenwork user-info --json
 
 ## 用户明确要求切换组织
 
-用户选定目标后，千问办公与 env Token 由宿主切换；受管拒绝时停止。
+千问办公按[任务准备](../../references/setup-and-env.md#千问办公任务准备)执行。主动登录与返回千问组织分别用 `login`、`login --qwenwork`；能力缺失先更新 CLI／客户端，env Token 和受管任务保留授权限制。
 
 本地 OAuth 使用 `openyida org switch --corp-id <corpId> --json`；`--quiet` 仍向 stderr 输出 URL。加 `--no-browser` 由调用方按上方规则打开；工具不可用时给出链接并保持原进程运行。最终 `ok=true`、`can_auto_use=true` 且 `corp_id` 匹配才续做。

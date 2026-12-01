@@ -14,14 +14,14 @@
 
 千问办公网页端与客户端均执行本规则。对话始终遵循[用户可见表达](user-facing-summary.md)，只展示业务进度、结果和必需的用户动作。
 
-1. 用户未明确指定其他组织时，使用当前千问办公组织，不询问环境、租户、域名或历史账号；不把本机历史组织作为候选。用户明确指定的目标必须保留，不能静默改到个人空间或其他组织。
+1. 用户未指定组织时，沿用当前项目已选宜搭会话；项目尚未选择时默认当前千问办公组织免登。用户明确指定的目标必须保留。其他项目的历史选择不自动应用到本项目。
 2. 需求澄清后读取一次完整的 `openyida agent-capabilities --summary-json`。直接消费 JSON，不用 `head`、`tail`、`grep` 或管道截断结果，不用 `|| true` 掩盖退出码。有效登录态直接执行业务命令，不默认追加 env、profiles 或 check-only 查询。
 3. 需要补齐时，执行 `builder_path.interactive_login.recommended_command` 一次，等待同一进程结束。CLI 内部处理换票、刷新和允许的 OAuth 回退。按快照指定的浏览器归属打开实际返回的页面一次；仅需用户操作时给一句动作提示，不播报过程。
 4. 以命令退出码和最终 `ok=true`、`can_auto_use=true` 共同确认完成，不以 profile 切换成功或浏览器打开作为成功。这只是内部执行判断，禁止输出环境、登录态或当前组织已就绪的提示，也不生成登录/准备待办及工具调用标题；直接继续业务。身份约束未通过时，不继续写入目标应用。
-5. 当前组织不能满足显式目标时，通过宿主支持的组织切换完成后继续；宿主没有可用入口时停止依赖操作。不要用普通登录目标域名、手写 env、复制历史 profile 或修改隔离目录绕过宿主。
+5. 主动登录执行 `openyida login --json`，由用户在 OAuth 页面选择组织。核对 `organization_login.version=1` 后，以 `openyida org switch --corp-id <corpId> --json` 切换其他宜搭组织：复用已有授权或等待同一 OAuth 进程完成，再继续业务。用户明确返回千问组织时执行 `openyida login --qwenwork --json`。
 6. 命令失败、策略拒绝、身份不匹配或 `retryable=false` 时停止本次自动恢复。不要翻查 CLI 源码、安装目录、全局认证文件、历史记忆或环境变量来寻找恢复办法；不要移除宿主变量或换命令形式重试。仅在用户完成所需操作或宿主状态发生明确变化后，开始新一次准备。
 
-`runtime.subtype` 决定宿主执行路径；`acp` 只是传输方式，Agent 不自行推断 Web/桌面。显式 env Token 模式仍由宿主负责注入，不触发 OAuth 或本地 profile 切换。`auth profiles` 的普通本地账号选择规则不适用于千问办公业务搭建。
+`runtime.subtype` 决定宿主执行路径；`acp` 只是传输方式。千问账号决定认证存储的隔离范围，同一账号可以保存用户主动授权的多个宜搭组织。已有当前项目选择时持续使用，按该会话刷新。能力版本缺失或 `organization_login.client_supported=false` 时说明需要更新 CLI 与客户端。显式 env Token 和受管任务授权仍按其能力限制处理；不要手写 env、复制凭据或修改隔离目录。
 
 ## 宜搭平台使用权限不足
 
@@ -82,7 +82,7 @@ openyida auth refresh
 openyida auth logout
 ```
 
-非千问办公的多 profile 场景下优先切换已有 profile；目标 profile 不存在时，才执行 `openyida login` 新增登录态，随后重新 `openyida auth profiles` 并切换到新增 profile。
+用户主动选择其他宜搭组织时，优先使用匹配的已授权 profile；同组织存在多个账号时请用户选择。目标不存在时执行 `openyida login --json` 授权，再检查当前项目会话和目标组织一致。千问场景同时核对 `organization_login` 能力。
 
 ## Agent OAuth 登录编排
 
@@ -94,7 +94,7 @@ openyida auth logout
 - 只有调用方明确接管浏览器时才使用 `openyida login --no-browser`（兼容环境变量：`OPENYIDA_NO_BROWSER=1`），并且只打开一次输出的 URL。
 - `--quiet` 只控制文本输出，不会关闭自动打开浏览器。
 
-非千问办公场景中，用户给出目标入口 URL 或环境时，原样传入；千问办公按任务准备的宿主切换规则处理：
+用户主动授权时，给出的目标入口 URL 或环境原样传入，并核对最终组织。千问办公同时要求 CLI 与客户端支持主动授权能力：
 
 ```bash
 openyida login https://yida-group.alibaba-inc.com/

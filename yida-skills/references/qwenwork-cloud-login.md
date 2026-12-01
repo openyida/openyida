@@ -3,8 +3,8 @@
 先执行[任务准备](setup-and-env.md#千问办公任务准备)的当前组织和停止规则。后台实现不进入用户对话；需要用户操作时仅说明动作和业务影响。
 
 1. 以当前能力快照的 `runtime.tool=qwenwork`、`runtime.subtype=qwenwork_web`、`builder_path.interactive_login.mode=cloud_token` 确认环境。
-2. 已登录直接继续业务；未登录时静默执行快照推荐的命令，通常为 `openyida login --qwenwork --json`，并等待结束。普通 `openyida login` 在该网页态也会自动走同一路径。
-3. CLI 自行消费沙箱提供的 Agent Token 与网关地址，直接交给当前宜搭环境验证并换取登录态。不要让模型读取、复制、打印环境变量或认证文件。
+2. 已登录直接继续业务；首次默认免登执行 `openyida login --qwenwork --json` 并等待结束。用户主动执行普通 `login` 时进入 OAuth 选择宜搭组织。
+3. CLI 消费宿主凭据并向宜搭换取登录态。模型不读取、复制或打印凭据。
 4. 成功后直接继续创建应用等用户任务，只展示业务结果和链接；不展示安装、登录、Token、用户、组织、环境或凭据路径。
 5. 缺少或无效凭据、服务端解密或身份兑换被拒绝、网络失败和超时，由同一个 CLI 进程回退现有普通 OAuth。命令会保持运行直到授权完成；不要另起一个登录进程。云端无桌面浏览器时，按能力快照的 `interactive_login.oauth_fallback` 使用 Agent Browser 打开 CLI 输出的授权 URL；没有可用浏览器或回调不可达时说明阻塞，不要求用户粘贴 Token。
 6. `--check-only` 只检查既有登录态，不兑换、不触发 OAuth。endpoint 不合法、签发响应不符合协议或显式组织／用户不匹配时仍报错；OAuth 回退继续保留原 endpoint、profile 和身份约束，完成服务端校验后才保存。

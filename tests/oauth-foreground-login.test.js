@@ -153,7 +153,7 @@ describe('千问办公公开登录复用前台 OAuth 生命周期', () => {
     await expect(callbackRequest(callback)).rejects.toHaveProperty('code');
     expect(loadTokenSession({ projectRoot: directory, env })).toBeNull();
   });
-  test.each([['login'], ['auth', 'login']].map(args => [args]))('云端 %j 免登被拒绝后等待普通 OAuth 回调，下一进程可复用登录态', async args => {
+  test.each([['login'], ['auth', 'login']].map(args => [args]))('云端主动 %j 直接 OAuth，下一进程复用所选组织', async args => {
     Object.assign(env, { QWENWORK_SANDBOX_ID: 'fixture-sandbox', QWENWORK_AGENT_TOKEN: 'fixture-cloud-secret', QWENWORK_GATEWAY_URL: baseUrl });
     const invocation = startCli([...args, '--json', '--no-browser'], { cwd: directory, env });
     authUrl = await invocation.ready;
@@ -167,17 +167,17 @@ describe('千问办公公开登录复用前台 OAuth 生命周期', () => {
     const result = await invocation.done;
     expect(result.code).toBe(0);
     expect(JSON.parse(result.stdout.trim())).toMatchObject({ ok: true, can_auto_use: true });
-    expect(calls).toEqual(['/openapi/cli/v1/auth/qwenwork/token', '/openapi/cli/v1/auth/dingtalk/token', '/openapi/cli/v1/auth/status']);
+    expect(calls).toEqual(['/openapi/cli/v1/auth/dingtalk/token', '/openapi/cli/v1/auth/status']);
     expect(loadTokenSession({ projectRoot: directory, env })).toMatchObject({ access_token: ACCESS, refresh_token: REFRESH });
     const next = startCli(['login', '--check-only', '--json'], { cwd: directory, env });
     expect((await next.done).code).toBe(0);
-    expect(calls.filter(value => value === '/openapi/cli/v1/auth/qwenwork/token')).toHaveLength(1);
+    expect(calls.filter(value => value === '/openapi/cli/v1/auth/qwenwork/token')).toHaveLength(0);
     expect(result.stdout + result.stderr).not.toContain('fixture-cloud-secret');
   });
   test('云端回退 OAuth 返回其他组织时，真实 tokenLogin 不提前保存或绑定 profile', async () => {
     Object.assign(env, { QWENWORK_SANDBOX_ID: 'fixture-sandbox', QWENWORK_AGENT_TOKEN: 'fixture-cloud-secret',
       QWENWORK_GATEWAY_URL: baseUrl, OPENYIDA_AUTH_CORP_ID: 'different-corp' });
-    const invocation = startCli(['login', '--json', '--no-browser'], { cwd: directory, env });
+    const invocation = startCli(['login', '--qwenwork', '--json', '--no-browser'], { cwd: directory, env });
     authUrl = await invocation.ready;
     const authorization = new URL(authUrl);
     const callback = new URL(authorization.searchParams.get('redirect_uri'));

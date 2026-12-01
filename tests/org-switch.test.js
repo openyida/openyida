@@ -71,16 +71,16 @@ describe('org switch auth profile behavior', () => {
   test.each([
     ['yida0123456789abcdef0123456789abcdef', { identity_type: 'ORGANIZATION', organization_type: 'QWENWORK' }],
     ['ps0123456789abcdef0123456789abcdef', { identity_type: 'PERSONAL' }],
-  ])('web sandbox switches to verified local tenant %s without browser OAuth', async (target, classification) => {
+  ])('web sandbox uses explicit OAuth for target %s', async (target, classification) => {
     const env = { QWENWORK_SANDBOX_ID: 'fixture-sandbox', QWENWORK_AGENT_TOKEN: 'fixture-agent', QWENWORK_GATEWAY_URL: 'https://gateway.example.test' };
-    const fetch = jest.fn(async url => Response.json(String(url).endsWith('/token') ? {
-      status: 'ok', auth_mode: 'token', can_auto_use: true, token_type: 'Bearer', credential_source: 'qwenwork_cloud',
+    const tokenLogin = jest.fn(async () => ({
+      status: 'ok', auth_mode: 'token', can_auto_use: true, token_type: 'Bearer', credential_source: 'dingtalk_oauth',
       access_token: 'fixture-ods-access', refresh_token: 'fixture-ods-refresh', expires_in: 1800,
       corp_id: target, user_id: 'ods-user', ...classification,
-    } : { status: 'ok', auth_mode: 'token', can_auto_use: true, corp_id: target, user_id: 'ods-user' }));
-    const result = await switchOrganization(target, { projectRoot, authDir, env, fetch, endpoint: 'https://yida.example.test' });
-    expect(result).toMatchObject({ status: 'switched', corp_id: target, switch_source: 'qwenwork_cloud' });
-    expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ gateway_url: 'https://gateway.example.test', corp_id: target });
+    }));
+    const result = await switchOrganization(target, { projectRoot, authDir, env, tokenLogin, endpoint: 'https://yida.example.test' });
+    expect(result).toMatchObject({ status: 'switched', corp_id: target, switch_source: 'oauth_login' });
+    expect(tokenLogin.mock.calls[0][0]).toMatchObject({ corpId: target, verifySession: true });
     expect(loadTokenSession({ projectRoot, authDir, env })).toMatchObject({ corp_id: target, ...classification, refresh_token: 'fixture-ods-refresh' });
   });
   test('switches to an existing user profile without deleting the previous shared profile', async () => {
@@ -118,6 +118,55 @@ describe('org switch auth profile behavior', () => {
     });
     expect(fs.existsSync(getUserProfileFilePath(previous.auth_profile, { authDir }))).toBe(true);
     expect(fs.existsSync(getUserProfileFilePath(target.auth_profile, { authDir }))).toBe(true);
+  });
+
+  test('refreshes an expired target profile before selecting it, without OAuth or host exchange', async () => {
+    saveTokenSession(makeSession('corp-a', 'user-a', 'access-a'), { projectRoot, authDir });
+    const target = saveTokenSession(makeSession('corp-b', 'user-b', 'expired-b'), { projectRoot: otherProjectRoot, authDir });
+    const verifyTokenSession = jest.fn(async session => {
+      expect(loadTokenSession({ projectRoot, authDir }).corp_id).toBe('corp-a');
+      return session.access_token !== 'expired-b';
+    });
+    const tokenRefresh = jest.fn(async options => {
+      expect(options).toMatchObject({ authProfile: target.auth_profile, persistProfilePointer: false });
+      return saveTokenSession({ ...target, access_token: 'refreshed-b' }, { projectRoot, authDir, persistProfilePointer: false });
+    });
+    const tokenLogin = jest.fn();
+    const result = await switchOrganization('corp-b', { projectRoot, authDir, verifySession: true,
+      verifyTokenSession, tokenRefresh, tokenLogin });
+    expect(result).toMatchObject({ corp_id: 'corp-b', switch_source: 'existing_profile' });
+    expect(verifyTokenSession).toHaveBeenCalledTimes(2);
+    expect(tokenRefresh).toHaveBeenCalledTimes(1);
+    expect(tokenLogin).not.toHaveBeenCalled();
+    expect(loadTokenSession({ projectRoot, authDir }).access_token).toBe('refreshed-b');
+  });
+
+  test('keeps the current organization when target refresh fails and user cancels OAuth', async () => {
+    saveTokenSession(makeSession('corp-a', 'user-a', 'access-a'), { projectRoot, authDir });
+    saveTokenSession(makeSession('corp-b', 'user-b', 'revoked-b'), { projectRoot: otherProjectRoot, authDir });
+    const tokenLogin = jest.fn(async options => {
+      expect(options.corpId).toBe('corp-b');
+      expect(loadTokenSession({ projectRoot, authDir }).corp_id).toBe('corp-a');
+      throw new Error('user_cancelled');
+    });
+    await expect(switchOrganization('corp-b', { projectRoot, authDir, verifySession: true,
+      verifyTokenSession: async () => false,
+      tokenRefresh: async () => { throw Object.assign(new Error('invalid_grant'), { statusCode: 401 }); }, tokenLogin,
+    })).rejects.toThrow('user_cancelled');
+    expect(tokenLogin).toHaveBeenCalledTimes(1);
+    expect(loadTokenSession({ projectRoot, authDir }).corp_id).toBe('corp-a');
+  });
+
+  test('does not open OAuth or change selection after a target verification network failure', async () => {
+    saveTokenSession(makeSession('corp-a', 'user-a', 'access-a'), { projectRoot, authDir });
+    saveTokenSession(makeSession('corp-b', 'user-b', 'access-b'), { projectRoot: otherProjectRoot, authDir });
+    const tokenLogin = jest.fn(), tokenRefresh = jest.fn();
+    await expect(switchOrganization('corp-b', { projectRoot, authDir, verifySession: true,
+      verifyTokenSession: async () => { throw new Error('network_unavailable'); }, tokenLogin, tokenRefresh,
+    })).rejects.toThrow('network_unavailable');
+    expect(tokenLogin).not.toHaveBeenCalled();
+    expect(tokenRefresh).not.toHaveBeenCalled();
+    expect(loadTokenSession({ projectRoot, authDir }).corp_id).toBe('corp-a');
   });
 
   test('switches to an explicit target profile and updates the current project pointer', async () => {
