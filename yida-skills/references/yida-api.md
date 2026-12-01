@@ -1,6 +1,6 @@
 # 宜搭跨应用 JS API
 
-本文代码示例属于普通宜搭页面，调用方式为 `this.utils.yida.<函数名>(params)`。各载体共享的只读参数与连接器标识见[参数事实](data-runtime-contracts.md)；CodeApp按自身技能取得能力对象，不复制本文的this上下文。
+本文调用示例使用 `this.utils.yida.<函数名>(params)`，只读参数与连接器标识见[参数事实](data-runtime-contracts.md)。
 
 所有接口返回 Promise，统一使用 `.then()` 和 `.catch()` 处理结果和异常。
 

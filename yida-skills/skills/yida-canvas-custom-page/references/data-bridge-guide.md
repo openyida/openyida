@@ -1,7 +1,6 @@
 # YidaCodeCanvas 组件数据桥
 
-表单只读参数和连接器标识可复用[共享参数事实](../../../references/data-runtime-contracts.md)；运行方式仍按本文Canvas桥，不引用CodeApp Provider。
-
+表单只读参数和连接器标识见[共享参数事实](../../../references/data-runtime-contracts.md)，运行方式按本文 Canvas 桥执行。
 
 `YidaCodeCanvas` 组件运行时提供 React 函数组件上下文；`YidaComp` 内没有普通页面实例 `this`。发布层会在外层普通自定义页面 `didMount` 中注册 yida JS-API、根级 utils 和连接器三个 window 桥。表单读写使用 `window.__OPENYIDA_YIDA_API__`，平台连接器使用 `window.__OPENYIDA_CONNECTOR_API__`，只有自定义同源接口才直接使用 HTTP 数据桥。
 

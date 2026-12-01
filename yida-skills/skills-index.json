@@ -40,7 +40,7 @@
       "name": "yida-code-workspace",
       "path": "skills/yida-code-workspace/SKILL.md",
       "display_name": "多文件源码工作区",
-      "description": "准备、拉取和批量保存宜搭源码工作区、组件目录与构建；全码应用搭建由yida-code-app编排。",
+      "description": "准备、拉取和批量保存宜搭源码工作区、组件目录与构建，不编排业务页面生成。",
       "category": "yida-skills/page",
       "tags": [
         "源码",
@@ -1800,7 +1800,7 @@
       "name": "yida-report",
       "path": "skills/yida-report/SKILL.md",
       "display_name": "原生报表创建与配置",
-      "description": "只读查询报表数据集和物理字段，创建和配置宜搭原生报表；元数据可供CodeApp复用，页面实现按各自载体。用户明确要求时分别隐藏原生柱状图零值、全零分类和全零指标图例，默认关闭。",
+      "description": "只读查询报表数据集和物理字段，创建和配置宜搭原生报表。用户明确要求时分别隐藏原生柱状图零值、全零分类和全零指标图例，默认关闭。",
       "category": "yida-skills/analytics",
       "tags": [
         "报表",

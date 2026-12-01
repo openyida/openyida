@@ -64,7 +64,7 @@ openyida report datasets APP_SOURCE --keyword "业务表单名称" --page 1 --pa
 openyida report fields APP_SOURCE CUBE_CODE_FROM_DATASETS --json
 ```
 
-用数据集回执的 cubeCode 和字段回执的 fieldCode/dataType 组织配置；hasMore=true 时继续下一页，日期按返回的 timeGranularityType 选择。命令不创建或修改报表；已有原生报表仍按下文 inspect/configure 和原有创建/追加流程处理。CodeApp 复用这些元数据事实，页面实现继续使用 yida-code-app，不搬入普通报表 Schema 或 Canvas 调用方式。
+用数据集回执的 cubeCode 和字段回执的 fieldCode/dataType 组织配置；hasMore=true 时继续下一页，日期按返回的 timeGranularityType 选择。命令不创建或修改报表；已有原生报表仍按下文 inspect/configure 和原有创建/追加流程处理。
 
 ## 使用公式
 

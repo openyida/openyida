@@ -212,7 +212,7 @@ openyida/
 
 ### yida-skills 技能路由规则（Agent 必读）
 
-全码应用（CODE_APP）与普通宜搭应用是平行路径。已有应用以已核实的 appTag 为准；新建应用按明确的载体意图路由。仅指定 `yida-code-workspace` 不决定载体，它只管理两种应用的源码工作区；普通单页继续对应页面技能，CODE_APP 生成由 `yida-code-app` 编排。目标类型与意图冲突先确认，不直接转换。后续 Fast/Plan 和普通页面补齐规则仅适用于普通应用。
+全码应用（CODE_APP）与普通宜搭应用是平行路径。已有应用以已核实的 appTag 为准；新建应用按明确的载体意图路由。仅指定 `yida-code-workspace` 不决定载体，它只管理两种应用的源码工作区；普通单页继续对应页面技能，CODE_APP 生成由 `yida-code-app` 编排。目标类型与意图冲突先确认，不直接转换。载体分流集中在总入口和技能索引，普通业务子技能只保留自己的执行契约，不重复 CodeApp 导流。后续 Fast/Plan 和普通页面补齐规则仅适用于普通应用。
 
 Fast 完整应用按 yida-app/workflow/fast-build.md 在范围明确后立即创建/复用应用，独立生成 app_theme.css 与页面，不等待完整 JSON/方案校验，不生成独立 PRD/design.md/Plan HTML/page-spec；旧文档输入按 yida-app/references/fast-context.md 映射。Plan 保留方案物化、确认与派生文档流程。
 

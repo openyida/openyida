@@ -7,7 +7,7 @@ description: 宜搭自定义页面开发规范，使用 `YidaCodeCanvas` 组件�
 
 为用户提供的已有应用新增、修改或删除页面/应用代码时，先通过 use_skill 加载 `yida-code-workspace`，用 prepare 后台准备源码；云端复用匹配应用的沙箱预置目录，其他 Agent 拉取到新目录。获得任务回执后继续设计、数据等独立工作，编辑源码前再查 prepare-status。prepare-status 成功返回 EMPTY 时可沿用既有单页流程；FAILED 仅在 errorCode=CODE_WORKSPACE_DISABLED 时继续该流程，读取页面当前 Schema/源码，不覆盖已有目录或改变绑定。权限、网络、超时和快照异常不能降级；按已加载的 yida-code-workspace 中的准备状态规则处理原错误。新建页签按正式公共组件目录选择默认装配项，编辑组件使用当前草稿。
 
-prepare 只准备源码，不改变既有 Canvas 的 codeBundle 绑定或运行时。单文件修改继续读取当前页面源码并走原 compile/publish 流程，不因准备目录而迁移为多文件绑定或 CodeApp。
+prepare 只准备源码，不改变既有 Canvas 的 codeBundle 绑定或运行时。单文件修改继续读取当前页面源码并走原 compile/publish 流程，不因准备目录而改变页面绑定。
 
 **Fast 完整应用输入**：由 yida-app 从已确认需求和真实执行回执直接交接，按 [Fast 阶段映射](../yida-app/references/fast-context.md) 使用业务、页面、app_theme.css 与按页素材；不要求 build-context 或完整业务 JSON，不阻塞应用创建。下方要求 PRD/design.md 的文档生成、关联检查与 page-spec 派生步骤仅适用于 Plan/已有文档任务；Fast 不补写长文件。共用业务、数据、权限、样式和发布验收规则照常执行。
 

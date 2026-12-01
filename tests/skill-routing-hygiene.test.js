@@ -75,6 +75,18 @@ describe('skill resource boundary copy', () => {
     expect(root).not.toMatch(RETIRED_ARCHITECTURE_PATTERN);
   });
 
+  test('ordinary business materials do not route their caller to CodeApp', () => {
+    const files = [
+      'skills/yida-app/SKILL.md', 'skills/yida-canvas-custom-page/SKILL.md',
+      'skills/yida-custom-page/SKILL.md', 'skills/yida-report/SKILL.md',
+      'skills/yida-canvas-custom-page/references/data-bridge-guide.md', 'references/yida-api.md',
+    ];
+    for (const file of files) {
+      const material = fs.readFileSync(path.join(__dirname, '..', 'yida-skills', file), 'utf8');
+      expect(material).not.toMatch(/yida-code-app|CODE_APP|CodeApp/);
+    }
+  });
+
   test.each([
     'yida-create-app',
     'yida-create-form-page',
