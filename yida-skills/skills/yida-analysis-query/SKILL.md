@@ -44,7 +44,7 @@ openyida analysis query <appType> --config query.json --json
 
 validate 会检查配置、数据源和字段访问权限；公式计算仍通过 query 验证。query 返回 `result.rows`、`columns`、`offset`、`limit`、`totalCount`；服务端未提供总数时 totalCount 为 null。保留零值、false 和 null 的含义。按已知同口径数据核对指标，再将通过验证的配置用于卡片。
 
-查询每次返回一页，limit 最大 1000。翻页前在配置中更新 offset，并用包含全部分组别名的 orderBy 保持排序稳定；更换筛选后将 offset 重置为 0。筛选、日期粒度和公式写法见[查询协议](../yida-dashboard/references/independent-query-api.md)。
+查询每次返回一页，limit 最大 1000。翻页前在配置中更新 offset，并用包含全部分组别名的 orderBy 保持排序稳定；更换筛选后将 offset 重置为 0。筛选、日期粒度和公式写法见[查询协议](../yida-programmable-card/references/independent-query-api.md)。
 
 ## 3. 异步查询
 

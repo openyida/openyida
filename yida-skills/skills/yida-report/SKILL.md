@@ -5,7 +5,7 @@ description: "创建或配置宜搭原生报表，支持图表、表格、指标
 
 # 宜搭原生报表技能
 
-本技能操作原生报表页面及其中的图表、筛选和可编程卡片。自定义页面中的统计使用[卡片查询 API](../yida-dashboard/references/independent-query-api.md)，按数据源、维度、指标与筛选配置服务端查询。
+本技能操作原生报表页面及其中的图表和筛选。需要可编程数据卡片时加载 `yida-programmable-card`，按原生报表或 CodeCanvas 的接入方式处理卡片数据和源码。
 
 配置图表时填写真实查询元数据中的 `cubeCode` 和字段编码；`formUuid` 不替代图表的 `cubeCode`。`sample openyida-page-template analysis-card-config` 输出原生报表配置，替换数据集和字段后使用 `create-report`。
 
@@ -30,7 +30,7 @@ description: "创建或配置宜搭原生报表，支持图表、表格、指标
 - 不要在前端直接聚合表单数据；本技能的原生报表使用 `getDataAsync.json` 或 `getCacheData.json` 获取服务端聚合数据
 - 不要编造 `reportId`、`datasetId`、`fieldId`，必须从报表 Schema 或 URL 中提取
 - 本技能负责原生报表，原生可编程卡片保留宿主的 ECharts 默认源码；自定义页面高级图表默认使用 `yida-rechart`，明确需要 ECharts 时使用 `yida-chart`
-- 自定义页面的数据分析按[卡片查询 API](../yida-dashboard/references/independent-query-api.md)配置服务端聚合；本技能只负责原生报表资源
+- 自定义页面的卡片接入由 `yida-programmable-card` 指引，页面编写和发布由 `yida-canvas-custom-page` 负责
 - 不要用 shell heredoc、`cat`/`echo`/`printf`/`tee` 或重定向生成报表配置 JSON
 - 不要把其他应用的 `REPORT_xxx`、`prdId/topicId`、`cid` 复制给当前应用的 ECharts 页面
 
@@ -338,35 +338,6 @@ cubeCode:  FORM_AB4ACB9DD12C470D82047E05CDC19166CJSU  ← 连字符替换为下�
 
 ### 可编程数据卡片
 
-独立卡片模板不添加原始记录明细入口，不调用 `queryDetails`；原生报表模板保留宿主已配置的原生数据链接和分组下钻。两种入口不能混用；模板调整不改变宿主接口，也不会自动覆盖既有卡片源码。
+使用 `type: "analysis"` 时，加载 `use_skill("yida-programmable-card", "在原生报表中配置可编程数据卡片")`，按[原生报表接入](../yida-programmable-card/references/native-report.md)编写 `renderCard.source`，沿用报表数据配置、筛选和下钻。
 
-富交互与多图组合先读 [可编程卡片设计与交互](../yida-dashboard/references/programmable-cards.md)，原生报表提取 `analysis-card-report-explorer` 源码。图表、表格、联动、导出与装饰均由源码编写，不要求在 yida-ui 内添加新预设。 发布前按[视觉与交互验收](../yida-dashboard/references/programmable-cards.md#视觉与交互验收)检查首屏和真实操作。
-
-单组件复用使用 `analysis-metric`、`analysis-chart`；雷达、词云、箱型、热力、桑基等使用 `analysis-echarts`，按参考文档的数据契约生成 option。高级组件与本卡的 analysis 适配层一起放进 `renderCard.source`，不要把整页复制到单卡；每卡保留自己的数据集、字段别名和刷新/下钻状态。
-
-目标环境加载支持源码渲染的 `YoushuAnalysisCard` 后，可使用 `type: "analysis"`。数据配置沿用原生 `xField`、`yField` 和日期粒度。卡片用源码设计展示；无源码时显示“暂无数据分析编码”。创建配置使用 `renderCard.source`，不传 `view` 预设；已有源码中的图形和交互保持不变。
-
-通过 CLI 创建原生报表卡片：
-
-1. 执行下面的 `sample` 命令生成配置文件，按真实查询元数据替换 `cubeCode` 和字段编码。
-2. 使用结构化文件工具编辑配置；JSX 源码写入该图表的 `renderCard.source`，查询字段、分组和筛选分别保留在图表数据配置中。
-3. 按本技能的配置确认步骤提交，再用 `report inspect` 核对卡片标识和数据绑定。需检查源码时，用 `get-schema` 获取完整 Schema，按目标 `cid` 核对 `props.settings.renderCard.source`。
-
-```bash
-openyida sample openyida-page-template analysis-card-config --output .cache/openyida/<任务名>/analysis-card.json
-openyida create-report <appType> "<报表名称>" .cache/openyida/<任务名>/analysis-card.json --json
-openyida report inspect <appType> <reportId> --json
-openyida get-schema <appType> <reportId>
-```
-
-向已有原生报表追加卡片：执行 `openyida append-chart <appType> <reportId> <charts.json>`，文件内容为新增图表定义数组；命令会保存并回读。已有卡片源码先备份，不自动覆盖。
-
-原生报表内容源码使用 `analysis-card-report-content`，富交互使用 `analysis-card-report-explorer`；自定义页面使用 `analysis-card-content` 或 `analysis-card-explorer`。默认源码使用 ECharts 展示分组指标，跟随主题图表套色，可完全改写。将源码写入 `renderCard.source`，用 `export default` 导出 React 组件，从 `react`、`echarts` 及按需使用的 `antd`、`recharts` 导入。源码负责标题、加载、错误、空态和刷新按钮。
-
-组件通过 `analysis` prop 读取 `rows`、`displayRows`、`columns`、`loading`、`error`、`select`、`refresh`、`drillPath`、`back`。点击时将原始行传给 select，保留原生联动和下钻。`analysis.api` 另提供 query(config) 和 useQuery(config, drillDimensions)，用于独立聚合查询；它们使用当前应用上下文和服务端权限，不自动继承报表筛选，需显式传入配置。多次 useQuery 在函数组件顶层调用，各自维护状态。
-
-默认用 `analysis.columns` 的 `key`、`numeric`、`title` 从 `rows` 构造图表；分组或指标变化时重算系列，图例、单位和提示同步更新。雷达等多指标图也不固定字段名。需要脱离本卡数据配置查询时，按 [独立查询 API](../yida-dashboard/references/independent-query-api.md) 核对宿主与服务端 V2 能力。
-
-已有函数格式仍可使用 `renderCard` 字符串。配置文件中的函数字符串可使用参数提供的 `React`、`antd`、`Recharts` 及上述数据和操作。字段公式、筛选、排序和下钻继续在报表数据配置中管理。
-
-原生数据卡片可用 `openyida sample openyida-page-template analysis-card-config --output analysis-card.json` 生成配置模板；先将表单、字段替换为查询确认的真实 ID，再按原生数据卡片技能的 hash、备份和读回步骤保存。保存前确认目标组件资源已经集成。
+本技能负责图表配置确认、`create-report`、`append-chart` 与保存回读；卡片技能负责数据契约、展示源码、交互和卡片验收。更新已有卡片前读取并备份配置和源码。

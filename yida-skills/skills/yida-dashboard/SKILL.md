@@ -18,11 +18,9 @@ metadata:
 
 ## 核心定位
 
-编写卡片前，用 `use_skill("yida-analysis-query", "核对卡片数据源、字段和聚合查询结果")` 加载查询技能，读取真实数据源和字段，校验并查询统计配置。页面继续通过卡片 API 读取和展示数据。
+需要可编程数据卡片时，加载 `use_skill("yida-programmable-card", "按看板的承载方式配置可编程数据卡片")`。该技能分别说明原生报表与 CodeCanvas 的数据接入，集中提供组件、主题、筛选和下钻指引。
 
-可编程分析卡片、多图组合、指标设计、导出、时间选区与下钻，先读 [可编程卡片设计与交互](references/programmable-cards.md)。先按[多卡页面排布](references/structure-and-layout.md#多卡页面排布)确定阅读顺序和每卡跨度，再生成源码。多页面设计先写差异矩阵，按该参考文档的“多页面差异与分析闭环”验收，不能仅换颜色与标题。
-
-用户要求雷达、词云、箱型、面积、饼图等丰富卡片时，继续读其中的[图表组件库与数据契约](references/programmable-cards.md#图表组件库与数据契约)。用 `analysis-metric`、`analysis-chart`、`analysis-echarts` 组件模板按分析任务组合；每卡独立数据集与查询，一卡通常 1–3 个相关图形，页面负责布局。高级模板有 19 种图形配方和自定义 option 入口，不是整页模板或平台展示枚举。
+本技能按分析任务确定阅读顺序、页面布局与指标口径。多卡页面按[多卡页面排布](references/structure-and-layout.md#多卡页面排布)安排；多页面任务按[多页面分析设计](references/analysis-pages.md)检查差异与分析闭环。卡片数量和内容组合按实际需求决定。
 
 本技能决定看板展示哪些指标、如何组织图表、筛选后怎样查询以及如何验收。按业务需要配置后续操作和分享入口：
 
@@ -35,7 +33,7 @@ metadata:
 
 经营总览运行 `openyida sample openyida-page-template dashboard-overview`，将生成组件合并进 Canvas 页面。依次填入筛选、关键指标、主分析、辅助对照和明细插槽，保留每张卡独立数据绑定。主图与对照按 2:1 排列，窄容器按阅读顺序堆叠。数据大屏按目标分辨率和阅读距离设计布局。
 
-先按[主题配色](references/theme-presets.md#从项目主题落实到图表)确定主系列、对照、分类与状态，再为每张卡写一句业务问题，确定标题、数值单位、时间范围、比较对象与操作结果。按[视觉与交互验收](references/programmable-cards.md#视觉与交互验收)检查首屏和实际操作，再交付。
+先按[主题配色](references/theme-presets.md#从项目主题落实到图表)确定主系列、对照、分类与状态，再为每张卡写一句业务问题，确定标题、数值单位、时间范围、比较对象与操作结果。按[视觉与交互验收](../yida-programmable-card/references/presentation.md#视觉与交互验收)检查首屏和实际操作，再交付。
 
 ## 何时触发
 

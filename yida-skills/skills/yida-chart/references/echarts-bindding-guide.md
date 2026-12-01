@@ -1,6 +1,6 @@
 # 维护已有 ECharts 页面的报表绑定
 
-仅在已保存的 ECharts 页面使用原生报表绑定时读取，用于核对已有 Schema、filterKey 和访问权限。自定义页面的常规查询按[卡片查询 API](../../yida-dashboard/references/independent-query-api.md)配置。
+仅在已保存的 ECharts 页面使用原生报表绑定时读取，用于核对已有 Schema、filterKey 和访问权限。自定义页面的常规查询按[卡片查询 API](../../yida-programmable-card/references/independent-query-api.md)配置。
 
 ---
 

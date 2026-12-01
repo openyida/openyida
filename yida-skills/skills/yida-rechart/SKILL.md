@@ -5,6 +5,8 @@ description: 在宜搭自定义页面中用 Recharts 绘制趋势、对比和组
 
 # 自定义页面 Recharts 图表
 
+需要可编程数据卡片时，加载 `yida-programmable-card`，按页面承载选择原生报表或 CodeCanvas 接入；本技能负责图形与交互实现。
+
 ## 核心定位
 
 本技能是“高级图表 / 可视化 / 看板图表”的默认实现链路：
@@ -15,7 +17,7 @@ description: 在宜搭自定义页面中用 Recharts 绘制趋势、对比和组
 - 图表使用白名单依赖 `recharts`，页面组件优先使用 `antd`。
 - 数据读取与错误态遵循 `yida-canvas-data-binding`。
 
-本技能负责图表展示和交互。KPI、分组、求和、平均、趋势和占比通过[卡片查询 API](../yida-dashboard/references/independent-query-api.md)在服务端计算，页面按返回字段绘图。
+本技能负责图表展示和交互。KPI、分组、求和、平均、趋势和占比通过[卡片查询 API](../yida-programmable-card/references/independent-query-api.md)在服务端计算，页面按返回字段绘图。
 
 ## 路由边界
 
@@ -52,7 +54,7 @@ description: 在宜搭自定义页面中用 Recharts 绘制趋势、对比和组
 
 ## 推荐实现结构
 
-需要快速复用单个指标卡、趋势图、排行图或环形图时，先读取[可编程卡片组件模板](../yida-dashboard/references/programmable-cards.md#组件优先页面只是组合示例)，提取 `analysis-metric` / `analysis-chart`。它们是组件源码；独立卡片的多组件组合参考使用 `analysis-card-explorer`，原生报表使用 `analysis-card-report-explorer`，均通过 CLI 提取。不能把整页模板当作唯一复用粒度，也不把原生报表链接模式用于独立查询。
+需要快速复用单个指标卡、趋势图、排行图或环形图时，先读取[可编程卡片组件模板](../yida-programmable-card/references/presentation.md#组件优先页面只是组合示例)，提取 `analysis-metric` / `analysis-chart`。它们是组件源码；独立卡片的多组件组合参考使用 `analysis-card-explorer`，原生报表使用 `analysis-card-report-explorer`，均通过 CLI 提取。不能把整页模板当作唯一复用粒度，也不把原生报表链接模式用于独立查询。
 
 先按[标准主题桥](../yida-canvas-custom-page/references/canvas-theme-provider.md)接入应用主题。下例采用脚本装配标记，合并业务后用真实主题 CSS 生成独立输出文件，再编译该输出；已有 Provider 时保留它，只替换业务部分。多业务系列使用项目分类色盘，目标参考线可用中性文字色和虚线区分。
 

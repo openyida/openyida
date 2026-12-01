@@ -5,6 +5,8 @@ description: 用户明确要求 ECharts、维护已有 ECharts 页面，或需�
 
 # ECharts 图表
 
+需要可编程数据卡片时，加载 `yida-programmable-card`，按页面承载选择原生报表或 CodeCanvas 接入；本技能负责图形与交互实现。
+
 用于 ECharts 图形和交互实现。经营看板的指标与页面组织由 `yida-dashboard` 负责，页面开发由 `yida-canvas-custom-page` 负责。
 
 ## 场景选择
@@ -19,19 +21,19 @@ description: 用户明确要求 ECharts、维护已有 ECharts 页面，或需�
 
 ## 数据查询与图表展示
 
-自定义页面通过可编程数据卡片查询 API 取得服务端聚合结果。先读[查询配置与权限](../yida-dashboard/references/independent-query-api.md)，核对目标环境能力和真实查询字段，再配置数据源、分组维度、指标、筛选、排序和返回数量。
+自定义页面通过可编程数据卡片查询 API 取得服务端聚合结果。先读[查询配置与权限](../yida-programmable-card/references/independent-query-api.md)，核对目标环境能力和真实查询字段，再配置数据源、分组维度、指标、筛选、排序和返回数量。
 
 - 用 `YidaAnalysisCard` 的 `query` 或 `analysis.api.useQuery(config, drillDimensions)` 管理查询、加载、错误、刷新和分组下钻。
 - 每张卡片分别维护查询配置；共享筛选由页面映射到各卡片的真实字段。
 - 图表只展示已聚合数据，禁止在浏览器中拉取全量明细再汇总。占比、排名及最高值应注明实际查询范围。
-- 数据失败、权限不足和空结果分别展示明确状态；原始记录明细入口沿用[卡片能力边界](../yida-dashboard/references/independent-query-api.md#先核对环境)。
+- 数据失败、权限不足和空结果分别展示明确状态；原始记录明细入口沿用[卡片能力边界](../yida-programmable-card/references/independent-query-api.md#先核对环境)。
 - 当前结果 CSV 使用已返回的行；导出筛选范围使用查询 API 的 `export(config)`，两者分别标注范围。
 
 原生报表中的可编程卡片使用平台传入的 `analysis`，保留原生筛选、下钻及已有数据链接，内容模板选 `analysis-card-report-content` 或 `analysis-card-report-explorer`。
 
 ## 编写与发布
 
-1. 先读取[图表组件与数据格式](../yida-dashboard/references/programmable-cards.md#图表组件库与数据契约)。用 `analysis-echarts` 提取绘图函数和所需图形，页面结构用 `canvas-analysis-card`，只改内容时用 `analysis-card-content`。
+1. 先读取[图表组件与数据格式](../yida-programmable-card/references/presentation.md#图表组件库与数据契约)。用 `analysis-echarts` 提取绘图函数和所需图形，页面结构用 `canvas-analysis-card`，只改内容时用 `analysis-card-content`。
 2. 使用 React 函数组件和 hooks。从运行时资源清单导入 `echarts`、`react` 及实际使用的依赖。图表读取所属页面的应用主题，保留已有显式配色；按需使用 `yida-chart-colors` 生成配色。
 3. 填写已核实的查询字段，连接加载、错误、空态、筛选和刷新。原始维度值用于下钻，格式化文本只用于显示。
 4. 创建或复用目标自定义页面，保留已确认的应用与页面 ID。本地编译后发布修改过的源码。
@@ -54,4 +56,4 @@ openyida publish project/pages/src/analysis.canvas.jsx <appType> <formUuid> --he
 ## 参考
 
 - [使用示例](references/examples.md)：自定义页面的图表查询和已有页面维护。
-- [图表组件与数据格式](../yida-dashboard/references/programmable-cards.md#图表组件库与数据契约)：图形配方、字段契约及主题。
+- [图表组件与数据格式](../yida-programmable-card/references/presentation.md#图表组件库与数据契约)：图形配方、字段契约及主题。

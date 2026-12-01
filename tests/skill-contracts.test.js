@@ -4,7 +4,7 @@ test('report append guidance uses the actual CLI command', () => {
   const fs = require('fs');
   const path = require('path');
   const { flattenCommandManifest } = require('../lib/core/command-manifest');
-  const skill = fs.readFileSync(path.join(__dirname, '../yida-skills/skills/yida-report/SKILL.md'), 'utf8');
+  const skill = fs.readFileSync(path.join(__dirname, '../yida-skills/skills/yida-programmable-card/references/native-report.md'), 'utf8');
   const append = flattenCommandManifest().find(command => command.id === 'append-chart');
   expect(skill).toContain(`openyida ${append.path.join(' ')} <appType> <reportId> <charts.json>`);
   expect(skill).not.toMatch(/`(?:openyida )?report append\b/);
@@ -1619,7 +1619,16 @@ describe('OpenYida skill contracts', () => {
       expect(guidance).not.toContain('create-report');
       expect(guidance).not.toMatch(/先.{0,20}创建.{0,20}报表|无需先建报表|不要求先建报表/);
     }
-    expect(report).toContain('自定义页面中的统计使用[卡片查询 API]');
+    for (const consumer of ['yida-report', 'yida-canvas-custom-page', 'yida-dashboard', 'yida-app', 'yida-rechart', 'yida-chart']) {
+      expect(readSkill(`yida-skills/skills/${consumer}/SKILL.md`)).toContain('yida-programmable-card');
+    }
+    const card = readSkill('yida-skills/skills/yida-programmable-card/SKILL.md');
+    expect(card).toContain('references/native-report.md');
+    expect(card).toContain('references/code-canvas.md');
+    const canvasCard = readSkill('yida-skills/skills/yida-programmable-card/references/code-canvas.md');
+    expect(canvasCard).toContain('YidaAnalysisCard.query');
+    expect(canvasCard).toContain('renderContent(analysis)');
+    expect(canvasCard).not.toContain('create-report');
     expect(report).not.toContain('先创建或复用原生报表');
     const index = JSON.parse(readSkill('yida-skills/skills-index.json'));
     const byName = new Map(index.skills.map(skill => [skill.name, skill]));

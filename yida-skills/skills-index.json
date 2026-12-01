@@ -1748,6 +1748,38 @@
       "done_when": "写操作返回 readbackVerified=true；save 的 stashGmtModified 与 publish 的 gmtModified GET readback 轴必须存在且前进，响应 revision 存在时须与对应 readback 一致；publish 后读取构建状态；runtime 与物理 cleanup 未证时明确 PLATFORM_PROBE_REQUIRED。"
     },
     {
+      "name": "yida-programmable-card",
+      "path": "skills/yida-programmable-card/SKILL.md",
+      "display_name": "可编程数据卡片",
+      "description": "编写和配置可编程数据卡片，用 React 源码展示聚合数据及交互。按承载方式分别接入原生报表的数据配置，或自定义页面 CodeCanvas 的 V2 查询；统一处理字段、筛选、下钻、状态与主题。",
+      "category": "yida-skills/analytics",
+      "tags": [
+        "可编程数据卡片",
+        "CodeCanvas",
+        "YoushuAnalysisCard",
+        "YidaAnalysisCard"
+      ],
+      "aliases": [
+        "可编程卡片"
+      ],
+      "positive_signals": [
+        "编写可编程数据卡片",
+        "原生报表可编程卡片",
+        "CodeCanvas可编程卡片",
+        "renderCard.source",
+        "YidaAnalysisCard.renderContent"
+      ],
+      "negative_signals": [
+        "仅查询聚合数据",
+        "原生数据卡片资源投放",
+        "创建完整应用"
+      ],
+      "command_ids": [
+        "sample"
+      ],
+      "requires_login": true
+    },
+    {
       "name": "yida-analysis-query",
       "path": "skills/yida-analysis-query/SKILL.md",
       "display_name": "可编程数据分析查询",

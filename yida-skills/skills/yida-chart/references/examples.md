@@ -4,7 +4,7 @@
 
 例如按区域比较销售金额，并支持区域筛选、下钻和刷新：
 
-1. 按[卡片查询 API](../../yida-dashboard/references/independent-query-api.md)读取目标应用的查询元数据，确认数据源、区域字段和金额字段。
+1. 按[卡片查询 API](../../yida-programmable-card/references/independent-query-api.md)读取目标应用的查询元数据，确认数据源、区域字段和金额字段。
 2. 获取页面与图表组件：
 
 ```bash
@@ -13,7 +13,7 @@ openyida sample yida-custom-chart-comp analysis-echarts --output pages/src/sales
 ```
 
 3. 在页面的 `YidaAnalysisCard.query` 中填写真实查询配置：区域作为维度，金额作为 SUM 指标，页面筛选更新 `filters`。保留目标环境能力检查。
-4. 将所需 ECharts 绘图函数和组件合并到页面，接收查询返回的 rows、columns 和交互回调。按[组件数据格式](../../yida-dashboard/references/programmable-cards.md#图表组件库与数据契约)选择图形，复用应用主题。
+4. 将所需 ECharts 绘图函数和组件合并到页面，接收查询返回的 rows、columns 和交互回调。按[组件数据格式](../../yida-programmable-card/references/presentation.md#图表组件库与数据契约)选择图形，复用应用主题。
 5. 核对加载、错误、空态和当前结果范围，再编译发布：
 
 ```bash

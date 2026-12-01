@@ -361,7 +361,8 @@ const MAX_UNPACKED_BYTES = 10544 * 1024;
 // Divider migration adds exactly four shipped files.
 // chart-colors adds exactly one runtime module and one public Skill.
 // Portal readback verifier, linked-card composition and its guide add three shipped files.
-const MAX_ENTRY_COUNT = 857;
+// The programmable-card Skill adds its entry, two host guides and a dashboard-only design reference.
+const MAX_ENTRY_COUNT = 861;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
@@ -468,8 +469,11 @@ const REQUIRED_PACKAGE_FILES = [
     .map(name => `lib/samples/openyida-scaffold/${name}.canvas.jsx`),
   ...['analysis-metric', 'analysis-chart', 'analysis-echarts']
     .map(name => `lib/samples/yida-custom-chart-comp/${name}.canvas.jsx`),
-  'yida-skills/skills/yida-dashboard/references/independent-query-api.md',
-  'yida-skills/skills/yida-dashboard/references/programmable-cards.md',
+  'yida-skills/skills/yida-programmable-card/references/independent-query-api.md',
+  'yida-skills/skills/yida-programmable-card/references/presentation.md',
+  'yida-skills/skills/yida-programmable-card/SKILL.md',
+  'yida-skills/skills/yida-programmable-card/references/code-canvas.md',
+  'yida-skills/skills/yida-programmable-card/references/native-report.md',
   'lib/core/theme-widget.js',
   'lib/app/nav-group-create.js',
   'yida-skills/skills/yida-design/references/responsive-layout.md',
