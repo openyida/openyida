@@ -46,7 +46,7 @@ openyida i18n overview <appType>
 openyida i18n config get <appType>
 ```
 
-设置默认语言和启用语言（会保存应用配置；`config get` 只读取配置）：
+设置默认语言和启用语言：
 
 ```bash
 openyida i18n config set <appType> --default zh_CN --languages zh_CN,en_US,ja_JP
