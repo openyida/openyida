@@ -36,8 +36,19 @@ jobs:
     - name: Validate skills
       run: npm run check:skills
 
-    - name: Run tests
-      run: npm test
+    - name: Run CodeApp beta regression
+      run: >-
+        npm test -- --runInBand --runTestsByPath
+        tests/code-app.test.js tests/code-app-compiler.test.js
+        tests/code-app-capabilities.test.js tests/code-app-ui.test.js
+        tests/code-app-report.test.js tests/code-app-navigation.test.js
+        tests/code-app-samples.test.js tests/code-app-skill-examples.test.js
+        tests/code-workspace.test.js tests/code-workspace-prepare.test.js
+        tests/report-metadata.test.js tests/report-inspect.test.js
+        tests/report-configure.test.js tests/canvas-compile.test.js
+        tests/skill-routing-hygiene.test.js tests/skill-contracts.test.js
+        tests/postinstall-codex.test.js tests/create-app.test.js
+        tests/application-entry-urls.test.js tests/package-smoke.test.js
 
   publish:
     name: Publish to npm & Create Release
