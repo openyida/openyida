@@ -82,8 +82,19 @@ jobs:
       if: (success() || failure()) && runner.os == 'Windows'
       run: npm run test:unit -- --testPathIgnorePatterns tests/provider-preflight.test.js tests/agent-background-startup.test.js tests/agent-private-directory-windows.test.js tests/agent-parent-watch.test.js tests/postinstall-codex.test.js
 
+    # Give the real Chrome probe its own process budget before parallel suites.
+    - name: Run macOS browser theme test
+      if: runner.os == 'macOS'
+      env:
+        OPENYIDA_BROWSER_BIN: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+      run: npm run test:unit -- --runInBand --runTestsByPath tests/analysis-theme-browser.test.js
+
+    - name: Run remaining macOS tests
+      if: (success() || failure()) && runner.os == 'macOS'
+      run: npm run test:unit -- --testPathIgnorePatterns tests/analysis-theme-browser.test.js
+
     - name: Run tests
-      if: runner.os != 'Windows'
+      if: runner.os == 'Linux'
       run: npm run test:unit
 
     - name: Verify native Local Agent processes and runtime

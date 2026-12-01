@@ -39,16 +39,32 @@ describe('CI workflow triggers', () => {
     expect(job.strategy['fail-fast']).toBe(false);
   });
 
-  test('keeps full macOS tests and the native runtime checks required', () => {
+  test('keeps full Linux tests and the native runtime checks required', () => {
     const steps = workflow.jobs.test.steps;
     const tests = steps.find(step => step.name === 'Run tests');
-    expect(tests.if).toBe("runner.os != 'Windows'");
+    expect(tests.if).toBe("runner.os == 'Linux'");
     expect(tests.run).toBe('npm run test:unit');
     const native = steps.find(step => step.name === 'Verify native Local Agent processes and runtime');
     expect(native.if).toBe("(success() || failure()) && (runner.os == 'Windows' || runner.os == 'macOS')");
     expect(native.run).toBe('node scripts/local-agent-native-smoke.js');
     expect(workflow.jobs.test).not.toHaveProperty('continue-on-error');
     for (const step of [tests, native]) {expect(step).not.toHaveProperty('continue-on-error');}
+  });
+
+  test('runs the real macOS browser probe serially and covers every suite once', () => {
+    const steps = workflow.jobs.test.steps;
+    const browser = steps.find(step => step.name === 'Run macOS browser theme test');
+    const remaining = steps.find(step => step.name === 'Run remaining macOS tests');
+    expect(browser.if).toBe("runner.os == 'macOS'");
+    expect(browser.env.OPENYIDA_BROWSER_BIN).toBe('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome');
+    expect(browser.run.split(/\s+/)).toContain('--runInBand');
+    const serialSuites = browser.run.split('--runTestsByPath ')[1].trim().split(/\s+/);
+    const excludedSuites = remaining.run.split('--testPathIgnorePatterns ')[1].trim().split(/\s+/);
+    expect(serialSuites).toEqual(['tests/analysis-theme-browser.test.js']);
+    expect(excludedSuites).toEqual(serialSuites);
+    expect(steps.indexOf(browser)).toBeLessThan(steps.indexOf(remaining));
+    expect(remaining.if).toBe("(success() || failure()) && runner.os == 'macOS'");
+    for (const step of [browser, remaining]) {expect(step).not.toHaveProperty('continue-on-error');}
   });
 
   test('isolates Windows process and installation probes and runs each suite exactly once', () => {
