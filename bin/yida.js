@@ -795,6 +795,10 @@ async function dispatchCommand() {
       await run(args);
       break;
     }
+    case 'analysis': {
+      await require('../lib/app/analysis').run(args);
+      break;
+    }
     case 'chart-colors': {
       const { run } = require('../lib/app/chart-colors');
       await run(args);

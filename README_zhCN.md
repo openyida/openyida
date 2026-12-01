@@ -404,6 +404,19 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 <!-- OPENYIDA_COMMANDS_START -->
 <!-- 本节由 `npm run docs:commands` 自动生成，请勿手动编辑命令行。 -->
 
+### 可编程数据分析
+
+| 命令 | 说明 |
+|------|------|
+| `openyida analysis capabilities <appType> [--json]` | 查询聚合服务支持的能力与限制 |
+| `openyida analysis sources <appType> [--search <text>] [--page N] [--size 1..100] [--json]` | 搜索和列出表单数据源 |
+| `openyida analysis fields <appType> --cube-code <cubeCode> [--json]` | 读取查询元数据及可用物理字段 |
+| `openyida analysis validate <appType> --config <query.json> [--json]` | 校验 V2 查询配置和字段访问权限 |
+| `openyida analysis query <appType> --config <query.json> [--json]` | 查询一页服务端聚合结果 |
+| `openyida analysis start <appType> --config <query.json> [--wait [--timeout 1..300]] [--json]` | 发起异步聚合查询 |
+| `openyida analysis poll <appType> <taskId> [--wait [--timeout 1..300]] [--json]` | 读取或等待聚合查询任务 |
+| `openyida analysis export <appType> --config <query.json> --output <new.csv> [--json]` | 将筛选范围内的聚合结果导出为新 CSV |
+
 ### 环境 & 认证
 
 | 命令 | 说明 |

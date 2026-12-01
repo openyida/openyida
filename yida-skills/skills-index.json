@@ -1745,6 +1745,47 @@
       "done_when": "写操作返回 readbackVerified=true；save 的 stashGmtModified 与 publish 的 gmtModified GET readback 轴必须存在且前进，响应 revision 存在时须与对应 readback 一致；publish 后读取构建状态；runtime 与物理 cleanup 未证时明确 PLATFORM_PROBE_REQUIRED。"
     },
     {
+      "name": "yida-analysis-query",
+      "path": "skills/yida-analysis-query/SKILL.md",
+      "display_name": "可编程数据分析查询",
+      "description": "查询和验证可编程数据卡片的聚合数据。通过 CLI 检查服务能力、查找数据源与字段、校验配置、执行查询、等待异步任务和导出 CSV。用于搭建卡片前的数据核对、聚合查询排障和脚本化导出。",
+      "category": "yida-skills/analytics",
+      "tags": [
+        "聚合查询",
+        "数据源",
+        "字段元数据",
+        "CSV导出"
+      ],
+      "aliases": [
+        "分析查询",
+        "可编程卡片查数"
+      ],
+      "positive_signals": [
+        "查询聚合服务能力",
+        "查找可编程卡片数据源和字段",
+        "校验聚合查询配置",
+        "执行可编程卡片统计查询",
+        "等待聚合查询任务",
+        "导出筛选范围的聚合CSV"
+      ],
+      "negative_signals": [
+        "查询单条表单记录",
+        "修改业务数据",
+        "创建原生数据卡片资源"
+      ],
+      "command_ids": [
+        "analysis.capabilities",
+        "analysis.sources",
+        "analysis.fields",
+        "analysis.validate",
+        "analysis.query",
+        "analysis.start",
+        "analysis.poll",
+        "analysis.export"
+      ],
+      "requires_login": true
+    },
+    {
       "name": "yida-report",
       "path": "skills/yida-report/SKILL.md",
       "display_name": "原生报表创建与配置",
@@ -2095,8 +2136,11 @@
     {
       "name": "yida-skills/analytics",
       "display_name": "报表与看板",
-      "description": "聚合表/虚拟视图、原生报表、自定义页面 Recharts 默认高级图表、ECharts 兼容场景、经营看板/驾驶舱/数据大屏。",
+      "description": "可编程数据源、字段、聚合查询与CSV导出，聚合表/虚拟视图、原生报表、自定义页面 Recharts 默认高级图表、ECharts 兼容场景、经营看板/驾驶舱/数据大屏。",
       "signals": [
+        "聚合查询",
+        "聚合CSV导出",
+        "可编程查询字段",
         "用户显式指定宜搭原生数据卡片",
         "聚合表",
         "虚拟视图",

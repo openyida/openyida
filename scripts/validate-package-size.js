@@ -117,7 +117,8 @@ const path = require('path');
 // Main integration on Node 22.22.3: 2,984,663 packed bytes; next 16 KiB boundary.
 // Theme preservation, card fixes and chart-colors integration on Node 22.22.3:
 // 3,004,717 packed bytes; advance only to the next 16 KiB boundary.
-const MAX_TARBALL_BYTES = 2944 * 1024;
+// Analysis CLI and its Skill add two packaged files; next 16 KiB compressed step.
+const MAX_TARBALL_BYTES = 2960 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -297,7 +298,9 @@ const MAX_TARBALL_BYTES = 2944 * 1024;
 // Divider migration adds three runtime modules and one Skill; retain 16 KiB steps.
 // The same integration measures 10,741,233 unpacked bytes across 852 entries.
 // Native-display regression fixes and linked-card guide: next 16 KiB boundary.
-const MAX_UNPACKED_BYTES = 10512 * 1024;
+// Analysis command, contracts and Skill measure 10,788,569 bytes before final wording.
+// Advance two 16 KiB steps; keep the per-file cap unchanged.
+const MAX_UNPACKED_BYTES = 10544 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -358,7 +361,7 @@ const MAX_UNPACKED_BYTES = 10512 * 1024;
 // Divider migration adds exactly four shipped files.
 // chart-colors adds exactly one runtime module and one public Skill.
 // Portal readback verifier, linked-card composition and its guide add three shipped files.
-const MAX_ENTRY_COUNT = 855;
+const MAX_ENTRY_COUNT = 857;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
@@ -455,6 +458,8 @@ const REQUIRED_PACKAGE_FILES = [
   'yida-skills/skills/yida-data-manage-ui/references/custom-layouts.md',
   'yida-skills/skills/yida-data-manage-ui/references/column-emphasis.md',
   'lib/app/app-theme.js',
+  'lib/app/analysis.js',
+  'yida-skills/skills/yida-analysis-query/SKILL.md',
   'lib/app/theme-source.js',
   'lib/app/mobile-brand-tokens.js',
   'lib/app/report-theme-tokens.js',
