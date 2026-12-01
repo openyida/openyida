@@ -63,7 +63,7 @@ openyida update-app <appType> --theme-file <app-theme.css> --nav-theme <light|da
 
 ### 新建应用的主题结果
 
-CLI 默认申请新版主题。创建后通过应用详情接口核对 `appType` 和 modern 配置，并确认查询前后登录身份一致。成功结果的 `themeVerification.appThemeMode` 为 `modern`。这是配置核验，CSS 是否加载仍按实际页面验收。遇到 `APP_CREATED_THEME_UNVERIFIED`，使用 `details.appType` 排查已创建应用，不重跑创建、不静默降级，也不把主题失败解释为登录或 302 问题。正常搭建继续主题上传，无需旧主题注入确认；主题校验过程不向用户播报。
+CLI 默认申请新版主题。创建后分别核对保存的 modern 配置和服务端实际生效状态，并确认查询前后登录身份一致。成功结果须同时有 `themeVerification.verified=true` 和 `runtimeContextVerification.verified=true`、`themeCapability=modern`。服务端已核实仍不代表浏览器加载了 CSS，须按实际页面验收。遇到 `APP_CREATED_THEME_UNVERIFIED`，使用 `details.appType` 排查已创建应用，可用 `app-theme runtime <appType> --json` 只读复核；不重跑创建、不静默降级，也不把主题失败解释为登录或 302 问题。正常搭建继续主题上传，无需旧主题注入确认；主题校验过程不向用户播报。
 
 ### 千问办公调用约定
 

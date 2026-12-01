@@ -439,6 +439,7 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida data-manage-style guide [--json]` | 查询数据管理 UI 改造方向、token 与 CSS 定位方法 |
 | `openyida data-manage-style list [--json]` | 列出可选的数据管理样式配方参考 |
 | `openyida data-manage-style generate --app <appType> --form <formUuid> --style <id> --base-css <theme.css> --output <new.css> [--focus balanced\|actions] [--field-id <actualId>]... [--emphasize-field <actualId>]... [--tag-field <selectFieldId>]... [--follow-shell] [--json]` | 按可选配方生成数据管理 CSS（仅本地） |
+| `openyida app-theme runtime <appType> [--json]` | 查询应用实际生效的主题上下文（只读） |
 | `openyida app-theme snapshot <appType> --output-dir <new-dir> [--json]` | 保存应用主题配置与 CSS 快照（只读） |
 | `openyida app-theme restore <appType> --snapshot <before.json> --expected-current <after.json> [--check \| --confirm --output-dir <new-dir>] [--json]` | 检查或恢复应用主题快照（仅支持可精确恢复的配置） |
 | `openyida upgrade-app-theme <appType> --explicit-request [--confirm \| --prepare --output-dir <dir>] [--json]` | AI 老应用升级新版主题（明确要求并经 ask_human 确认） |

@@ -296,6 +296,7 @@
         "data-manage-style.guide",
         "data-manage-style.list",
         "data-manage-style.generate",
+        "app-theme.runtime",
         "app-theme.snapshot",
         "app-theme.restore",
         "update-app",
@@ -487,6 +488,7 @@
         "数据记录操作"
       ],
       "command_ids": [
+        "app-theme.runtime",
         "app-theme.snapshot",
         "app-theme.restore"
       ],

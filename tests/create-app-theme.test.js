@@ -19,6 +19,11 @@ const { t } = require('../lib/core/i18n');
 const auth = { baseUrl: 'https://example.com', corpId: 'dingTEST', userId: 'user-1', csrfToken: 'fixture' };
 const app = { appType: 'APP_TEST', corpId: auth.corpId, agentAppType: 'qwenwork',
   config: { CREATED_WITH_MODERN_THEME: 'y' } };
+const runtime = { appType: 'APP_TEST', corpId: auth.corpId, agentAppType: 'qwenwork',
+  appThemeEnable: 'y', appThemeMode: 'modern' };
+const serveApp = (details = app, context = runtime) => httpGet.mockImplementation(async (_base, url) => ({
+  success: true, content: url.endsWith('/getAppRuntimeContext.json') ? context : details,
+}));
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -26,7 +31,7 @@ beforeEach(() => {
   requestWithAutoLogin.mockImplementation((fn, current) => fn(current));
   httpPost.mockImplementation(async (_base, url) => ({ success: true,
     content: url === '/query/app/registerApp.json' ? 'APP_TEST' : {} }));
-  httpGet.mockResolvedValue({ success: true, content: app });
+  serveApp();
   jest.spyOn(console, 'log').mockImplementation(() => {});
   jest.spyOn(console, 'error').mockImplementation(() => {});
   jest.spyOn(process.stderr, 'write').mockReturnValue(true);
@@ -87,19 +92,19 @@ test('JSON server failure leaves one structured error to the CLI handler', async
 });
 
 test.each(['qwenwork', 'local', 'cloud', 'web_local'])('creation verifies modern server configuration for %s', async agentAppType => {
-  httpGet.mockResolvedValue({ success: true, content: { ...app, agentAppType } });
+  serveApp({ ...app, agentAppType }, { ...runtime, agentAppType });
   await run(['Test app']);
   const creation = httpPost.mock.calls.find(call => call[1] === '/query/app/registerApp.json');
   expect(new URLSearchParams(creation[2]).get('createWithModernTheme')).toBe('y');
   const result = JSON.parse(console.log.mock.calls.find(([value]) => typeof value === 'string' && value.startsWith('{'))[0]);
   expect(result).toMatchObject({ success: true, appType: 'APP_TEST', themeVerification: {
     appThemeMode: 'modern', verified: true, scope: 'configuration_readback', runtimeVerified: false,
-  } });
+  }, runtimeContextVerification: { verified: true, appThemeMode: 'modern', runtimeVerified: false } });
   expect(httpGet.mock.calls[0][1]).toBe('/APP_TEST/query/app/getAppIncludingAecpInfo.json');
 });
 
 test.each([undefined, 'other-org'])('creation verifies the theme with response corpId %s', async corpId => {
-  httpGet.mockResolvedValue({ success: true, content: { ...app, corpId } });
+  serveApp({ ...app, corpId });
   await run(['Test app']);
   expect(JSON.parse(console.log.mock.calls[0][0])).toMatchObject({
     success: true, appType: 'APP_TEST', themeVerification: { verified: true, appThemeMode: 'modern' },
@@ -123,6 +128,31 @@ test('readback failure preserves the created app ID and never retries the write'
   httpGet.mockRejectedValue(new Error('request timed out'));
   await expect(run(['Test app'])).rejects.toMatchObject({ code: 'APP_CREATED_THEME_UNVERIFIED',
     details: { appCreated: true, appType: 'APP_TEST', retryCreate: false } });
+  expect(httpPost.mock.calls.filter(call => call[1] === '/query/app/registerApp.json')).toHaveLength(1);
+});
+
+test.each([
+  { ...runtime, appThemeEnable: 'n', appThemeMode: 'legacy' },
+  { ...runtime, appThemeMode: undefined },
+  { ...runtime, corpId: 'other-org' },
+])('configured modern but runtime %j keeps the created app and reports partial verification', async context => {
+  serveApp(app, context);
+  await expect(run(['Test app', '--json'])).rejects.toMatchObject({
+    code: 'APP_CREATED_THEME_UNVERIFIED', details: {
+      appCreated: true, appType: 'APP_TEST', retryCreate: false,
+      themeVerification: { verified: true, scope: 'configuration_readback' },
+    },
+  });
+  expect(httpPost.mock.calls.filter(call => call[1] === '/query/app/registerApp.json')).toHaveLength(1);
+});
+
+test('runtime endpoint unavailable after creation does not retry creation or use persisted mode as runtime', async () => {
+  httpGet.mockImplementation(async (_base, url) => {
+    if (url.endsWith('/getAppRuntimeContext.json')) { throw Object.assign(new Error('Not found'), { code: 'HTTP_404' }); }
+    return { success: true, content: app };
+  });
+  await expect(run(['Test app'])).rejects.toMatchObject({ code: 'APP_CREATED_THEME_UNVERIFIED',
+    details: { appType: 'APP_TEST', retryCreate: false, causeCode: 'HTTP_404' } });
   expect(httpPost.mock.calls.filter(call => call[1] === '/query/app/registerApp.json')).toHaveLength(1);
 });
 
