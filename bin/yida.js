@@ -506,6 +506,7 @@ function printCommandUsage(...lines) {
 const MANIFEST_HELP_PATHS = Object.freeze({
   'code-workspace': ['code-workspace'],
   export: ['export'],
+  import: ['import'],
   'get-schema': ['get-schema'],
   'query-data': ['data'],
   'data-manage': ['data'],

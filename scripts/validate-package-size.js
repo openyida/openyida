@@ -387,13 +387,14 @@ const MAX_UNPACKED_BYTES = 10736 * 1024;
 // Combined package adds the palette CLI and Skill.
 // Main's analysis/portal/usage modules, card composition and focused Skills
 // add 13 shipped files to the 879-file workspace package.
-const MAX_ENTRY_COUNT = 892;
+// Workspace CLI parsing and metadata share one additional runtime contract.
+const MAX_ENTRY_COUNT = 893;
 // Divider migration adds exactly four shipped files.
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
   'lib/app/workspace-page-guard.js',
-  ...['build.js', 'local.js', 'inspect.js', 'authoring.js', 'compare.js', 'selection.js', 'portable.js', 'runtime-contract.json', 'authoring-contract.json']
+  ...['build.js', 'local.js', 'inspect.js', 'authoring.js', 'compare.js', 'selection.js', 'portable.js', 'cli-contract.js', 'runtime-contract.json', 'authoring-contract.json']
     .map(name => `lib/code-workspace/${name}`),
   'yida-skills/skills/yida-code-workspace/references/tools.md',
   'yida-skills/skills/yida-digital-employee-approval/SKILL.md',

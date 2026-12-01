@@ -357,6 +357,7 @@ describe('CLI offline smoke', () => {
       { args: ['app-offline', '--help'], text: 'openyida app-offline' },
       { args: ['upgrade-app-theme', '--help'], text: 'openyida upgrade-app-theme' },
       { args: ['sample', '--help'], text: 'Code Templates' },
+      { args: ['import', '--help'], text: 'openyida import <file> [name]' },
       { args: ['publish', '--help'], text: 'openyida publish' },
       { args: ['copy', '--help'], text: 'openyida copy' },
       { args: ['copy', '-h'], text: 'openyida copy' },
@@ -556,7 +557,7 @@ describe('CLI offline smoke', () => {
     for (const id of ['design-plan.init', 'design-plan.preview', 'design-plan.materialize', 'design-plan.patch', 'create-form.batch', 'sample']) {
       const entry = entries[id];
       expect(entry).toBeDefined();
-      const documented = [...new Set(entry.usage.match(/--[a-z][a-z-]*/g))].sort();
+      const documented = [...new Set([entry.usage, ...(entry.usage_variants || [])].join('\n').match(/--[a-z][a-z-]*/g))].sort();
       const registered = entry.args.filter(arg => arg.source === 'option').flatMap(arg => arg.builder_options).sort();
       // The README keeps the legacy inline summary; typed file input is documented in argument metadata.
       const expected = id === 'design-plan.patch' ? [...documented, '--set-file'].sort() : documented;

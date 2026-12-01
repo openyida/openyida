@@ -2,6 +2,8 @@
 
 APP_ID 填真实应用编码。init、build、preview、guide 和 lint 在本地执行，无需登录或安装工程依赖，也不会保存或发布应用。
 
+使用 `openyida code-workspace --help` 查看各动作的完整用法。参数放在所属动作后：register 需要 --build-dir，save-test-draft/publish 同时需要 --draft-version 和固定的 --publish-id。所有动作均支持 --json；参数名和值用空格分开。
+
 ## 创建、构建与本地预览
 
 ```bash

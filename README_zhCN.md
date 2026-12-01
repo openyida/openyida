@@ -340,7 +340,7 @@ openyida process preview APP_XXX PROC_INST_XXX --output .cache/openyida/process/
 ```bash
 openyida data query form APP_XXX FORM_XXX --page 1 --size 20
 openyida data query process APP_XXX FORM_XXX --current-approver USER_ID --count
-openyida data create form APP_XXX FORM_XXX --data-file .cache/openyida/data-import/record.json
+openyida data create form APP_XXX FORM_XXX --expect-form-name "实际表单名称" --expect-form-type receipt --data-file .cache/openyida/data-import/record.json
 openyida data query subform APP_XXX FORM_XXX --inst-id FORM_INST_XXX --table-field-id tableField_xxx
 ```
 
@@ -431,7 +431,34 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 
 | 命令 | 说明 |
 |------|------|
-| `openyida code-workspace <limits\|current\|modules\|module-source\|prepare\|prepare-status\|pull\|check\|push\|register\|save-test-draft\|publish\|restore\|bind\|start-test\|migrate\|migrate-bind\|init\|build\|preview\|guide\|lint\|doctor\|status\|verify\|diff\|sync\|resolve-selection> <appType> [directory] [--expected-revision N] [--snapshot ID] [--build-dir directory] [--draft-version version] [--publish-id ID] [--module-changes file] [--module-id ID] [--template directory] [--jsx-review file] [--port N] [--entry ID] [--host-report file] [--form-uuid ID] [--canvas-node-id ID] [--output directory] [--reference-file file] [--json]` | 管理应用的多文件代码和公共组件，支持本地构建、预览、保存与发布 |
+| `openyida code-workspace limits <appType> [<directory>] [--json]` | 管理应用的多文件代码和公共组件，支持本地构建、预览、保存与发布 |
+| `openyida code-workspace current <appType> [<directory>] [--json]` |  |
+| `openyida code-workspace modules <appType> [<directory>] [--json]` |  |
+| `openyida code-workspace module-source <appType> <directory> --module-id <module-id> [--json]` |  |
+| `openyida code-workspace prepare <appType> <directory> [--json]` |  |
+| `openyida code-workspace prepare-status <appType> <directory> [--json]` |  |
+| `openyida code-workspace pull <appType> <directory> [--snapshot <snapshot>] [--json]` |  |
+| `openyida code-workspace check <appType> <directory> [--json]` |  |
+| `openyida code-workspace push <appType> <directory> [--expected-revision <expected-revision>] [--module-changes <module-changes>] [--json]` |  |
+| `openyida code-workspace register <appType> <directory> --build-dir <build-dir> [--json]` |  |
+| `openyida code-workspace save-test-draft <appType> <directory> --draft-version <draft-version> --publish-id <publish-id> [--json]` |  |
+| `openyida code-workspace publish <appType> <directory> --draft-version <draft-version> --publish-id <publish-id> [--json]` |  |
+| `openyida code-workspace restore <appType> <directory> [--expected-revision <expected-revision>] --snapshot <snapshot> [--json]` |  |
+| `openyida code-workspace bind <appType> <directory> --form-uuid <form-uuid> [--canvas-node-id <canvas-node-id>] --entry <entry> [--create-canvas] [--json]` |  |
+| `openyida code-workspace start-test <appType> [<directory>] [--json]` |  |
+| `openyida code-workspace migrate <appType> <directory> --template <template> [--json]` |  |
+| `openyida code-workspace migrate-bind <appType> <directory> [--jsx-review <jsx-review>] [--json]` |  |
+| `openyida code-workspace init <appType> <directory> [--json]` |  |
+| `openyida code-workspace build <appType> <directory> [--build-dir <build-dir>] [--json]` |  |
+| `openyida code-workspace preview <appType> <directory> [--build-dir <build-dir>] [--entry <entry>] [--port <port>] [--json]` |  |
+| `openyida code-workspace guide <appType> [<directory>] [--json]` |  |
+| `openyida code-workspace lint <appType> <directory> [--json]` |  |
+| `openyida code-workspace doctor <appType> [<directory>] [--form-uuid <form-uuid>] [--host-report <host-report>] [--json]` |  |
+| `openyida code-workspace status <appType> [<directory>] [--form-uuid <form-uuid>] [--host-report <host-report>] [--json]` |  |
+| `openyida code-workspace verify <appType> [<directory>] --form-uuid <form-uuid> --canvas-node-id <canvas-node-id> [--json]` |  |
+| `openyida code-workspace diff <appType> <directory> [--json]` |  |
+| `openyida code-workspace sync <appType> <directory> --output <output> [--json]` |  |
+| `openyida code-workspace resolve-selection <appType> <directory> --reference-file <reference-file> [--json]` |  |
 | `openyida app-settings <appType> [--section theme\|basic\|data-card\|cool-card] [--json]` | 获取主题、业务前后台、原生数据卡片和酷卡片管理入口 |
 | `openyida form-layout-upgrade <prepare\|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> \| --plan <plan.json> --plan-hash <sha256> --confirm] [--json]` | 准备或执行历史表单分割线与字段权限迁移 |
 | `openyida chart-colors <appType> --primary-color <color> [--mode analogous\|contrast\|sequential] [--count 1-12] [--background-color <color>] [--output <file>] [--json]` | 通过服务端生成图表套色或连续色阶 |
@@ -633,7 +660,15 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida agent-capabilities [--json] [--summary-json\|--compact]` | 输出 Agent 一次性能力快照 |
 | `openyida agent <doctor\|diagnose\|status\|connect\|run\|disconnect\|logout\|logs\|ask-human> [options]` | 连接本地 Agent（Go runtime，开发预览） |
 | `openyida copy [--force]` | 复制 project 工作目录 |
-| `openyida sample [--list] [<skill> <name>] [--output <file-or-directory>] [--var KEY=VALUE ...] [--design-file <design.md>] [--spec-file <spec.json>] [--primary-color <color>] [--tokens-file <theme.json>] [--nav-theme light\|dark] [--check] [--style-id <themeId\|free-creative>] [--theme-ids <id,...>] [--pop-art-context <explicit-request\|showcase>]` | 输出代码模板 |
+| `openyida sample --list` | 输出代码模板 |
+| `openyida sample <skill> <name> [--output <file>] [--var KEY=VALUE]` |  |
+| `openyida sample yida-design app-theme [--design-file <file>] [--output <file>]` |  |
+| `openyida sample yida-design application-style --style-id <themeId> [--output <directory>]` |  |
+| `openyida sample yida-design document --spec-file <file> [--output <file>]` |  |
+| `openyida sample yida-app fast-theme --style-id <themeId> --primary-color <color> [--output <file>] [--tokens-file <file>] [--nav-theme light\|dark] [--pop-art-context explicit-request\|showcase] [--check] [--json]` |  |
+| `openyida sample yida-app fast-build --spec-file <file> [--output <directory>] [--check] [--json]` |  |
+| `openyida sample yida-design theme-preview --theme-ids <ids> --output <file> [--pop-art-context explicit-request\|showcase] [--json]` |  |
+| `openyida sample yida-design theme-selector [--json]` |  |
 | `openyida doctor [--fix]` | 环境诊断与自动修复 |
 | `openyida db-seq-fix [--fix]` | PostgreSQL Sequence 漂移检测与修复 |
 | `openyida formula evaluate <formula\|file> [--schema file] [--contract field-value\|validation-rule\|business-action\|node-expression] [--context form\|validation\|automation\|business] [--target-type NumberField] [--metadata file] [--strict] [--json]` | 静态检查宜搭公式语法和字段引用 |
