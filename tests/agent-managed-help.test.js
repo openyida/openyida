@@ -82,7 +82,7 @@ describe('managed CLI static help has no execution side effects', () => {
   test.each([
     ['i18n', [
       'openyida i18n config get <appType>',
-      'openyida i18n config set <appType> --default <locale> --languages <locale1,locale2>',
+      'openyida i18n config set <appType> [--default <locale>] [--languages <locale1,locale2>]',
       'openyida i18n get <appType> <i18nKey>',
       'openyida i18n bind <appType> --bind <formUuid> --keys <key1,key2>',
     ]],

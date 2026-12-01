@@ -1494,7 +1494,7 @@
         "integration.disable",
         "integration.check",
         "integration.diagnose",
-        "integration.log-detail",
+        "integration.detail-log",
         "integration.monitor",
         "integration.copy",
         "integration.rename",

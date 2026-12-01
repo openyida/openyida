@@ -12,6 +12,8 @@ const {
 } = require('../lib/core/command-manifest');
 
 const { validateManagedPolicy } = require('../lib/core/managed-policy');
+const { getSupportedDataCommandPaths } = require('../lib/core/query-data');
+const { validateManagedCommandPaths, validateDeclaredCommandPaths, validateParameterDeclarations, validateDeclaredUsages } = require('./lib/command-alignment');
 
 const ROOT = path.resolve(__dirname, '..');
 const ROUTER_FILE = path.join(ROOT, 'bin/yida.js');
@@ -387,7 +389,7 @@ function validateInvocationCoverage(commands) {
       // Builder examples invoke commands build, not the target CLI parser.
       const examples = (entry.examples || []).filter(example => example.startsWith(`${prefix} `));
       for (const text of [entry.usage, ...(entry.usageVariants || []), ...examples]) {
-        for (const option of new Set(text.match(/--[a-z][a-z0-9-]*/g) || [])) {
+        for (const option of new Set(text.match(/--[a-zA-Z][a-zA-Z0-9-]*/g) || [])) {
           if (option !== '--help' && !declared.has(option)) {
             errors.push(`Command manifest id "${entry.id}" uses undeclared option "${option}"`);
           }
@@ -424,6 +426,12 @@ function run() {
   validateSideEffects(commands);
   validatePermissions(commands);
   validateInvocationCoverage(commands);
+  for (const entry of commands) {
+    errors.push(...validateParameterDeclarations(entry), ...validateDeclaredUsages(entry));
+  }
+  const dataCommand = commands.find(entry => entry.id === 'data');
+  errors.push(...validateManagedCommandPaths(dataCommand, getSupportedDataCommandPaths()),
+    ...validateDeclaredCommandPaths(dataCommand, getSupportedDataCommandPaths()));
   for (const entry of commands) {
     try {validateManagedPolicy(entry.managedRun, entry.id);} catch (error) {errors.push(error.message);}
     if (entry.managedRun?.scope === 'app' && entry.sideEffect.kind === 'remote_write' && !entry.managedRun.mutation) {

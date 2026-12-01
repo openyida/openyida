@@ -462,7 +462,7 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida app-permission <get\|set\|add\|remove\|search-user> ...` | 管理应用主管理员、数据管理员和开发成员 |
 | `openyida i18n overview <appType>` | 管理应用多语言文案和语言配置 |
 | `openyida i18n config get <appType>` |  |
-| `openyida i18n config set <appType> --default <locale> --languages <locale1,locale2>` |  |
+| `openyida i18n config set <appType> [--default <locale>] [--languages <locale1,locale2>]` |  |
 | `openyida i18n languages <appType> [--extend]` |  |
 | `openyida i18n list <appType> [--keyword <text>] [--page N] [--size N] [--form-uuid <formUuid>] [--target-type page\|flow\|views\|other\|ALL]` |  |
 | `openyida i18n get <appType> <i18nKey>` |  |
@@ -498,7 +498,7 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida form-view <list\|inspect\|save\|create\|order\|rename\|add-button> <appType> <formUuid> [viewUuid] [--config <file>] [--name <title>] [--button <buttonUuid>] [--with-config] [--expected-hash <hash>] [--backup <file>] [--replace] [--json]` | 原生表单视图：查询、检查并配置显示列、列宽、冻结列和筛选 |
 | `openyida custom-button <list\|inspect\|options\|create\|update\|delete> <appType> <formUuid> [buttonUuid] [--config <file>] [--expected-hash <hash>] [--backup <file>] [--yes] [--json]` | 原生自定义按钮：查询、配置填写表单、自动化流及页面跳转 |
 | `openyida form-message <list\|inspect\|options\|create\|update\|delete> <appType> <formUuid> [messageId] [--config <file>] [--expected-hash <hash>] [--backup <file>] [--yes] [--json]` | 原生表单消息通知：查询触发、接收对象与模板并安全维护配置 |
-| `openyida get-schema <appType> <formUuid\|--all> [--summary-json\|--field-map-json\|--analysis-json\|--canvas-source-dir <dir>]` | 获取单个或全部表单 Schema |
+| `openyida get-schema <appType> (<formUuid>\|--all) [--compact] [--resolve-fields <labelsOrIds>] [--summary-json\|--field-map-json\|--analysis-json] [--canvas-source-dir <dir>] [--output-dir <dir>] [--keyword <text>] [--concurrency N] [--retries N] [--json]` | 获取单个或全部表单 Schema |
 | `openyida check-prd-completeness (<prd.md> [--build-manifest <file>] \| --build-spec <build-context.json> [--build-manifest <file>] \| --manifest-only --build-manifest <file>) --app-type <appType> [--json]` | 检查资源、导航显隐及应用主题 |
 | `openyida check-design <design.md> [--prd <prd.md>] [--base-dir <dir>] [--json]` | 检查设计文档、主题变量与 PRD 交接 |
 | `openyida er <appType> [--format mermaid\|json] [--output file] [--include-system] [--include-pages]` | 导出应用实体关系图 |
@@ -572,8 +572,8 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 
 | 命令 | 说明 |
 |------|------|
-| `openyida verify-short-url <appType> ...` | 验证短链接 URL |
-| `openyida save-share-config <appType> ...` | 保存公开访问 / 分享配置 |
+| `openyida verify-short-url <appType> <formUuid> </o/path\|/s/path>` | 验证短链接 URL |
+| `openyida save-share-config <appType> <formUuid> </o/path\|/s/path> <y\|n> [openAuth]` | 保存公开访问 / 分享配置 |
 | `openyida get-page-config <appType> <formUuid>` | 查询页面公开访问配置 |
 | `openyida externalize-form <appType> <formUuid> [--schema-file file]` | 生成外部开放安全评估和镜像字段方案 |
 
@@ -581,9 +581,9 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 
 | 命令 | 说明 |
 |------|------|
-| `openyida create-report <appType> "<name>" ... [--json] [--open\|--no-open]` | 创建宜搭报表 |
-| `openyida append-chart <appType> <reportId> ... [--json] [--open\|--no-open]` | 向已有报表追加图表 |
-| `openyida report inspect <appType> <reportId> --json` | 只读检查报表运行时绑定摘要 |
+| `openyida create-report <appType> "<name>" <configJsonOrFile> [--json] [--open\|--no-open]` | 创建宜搭报表 |
+| `openyida append-chart <appType> <reportId> <chartsJsonOrFile> [--json] [--open\|--no-open]` | 向已有报表追加图表 |
+| `openyida report inspect <appType> <reportId> [--json]` | 只读检查报表运行时绑定摘要 |
 | `openyida report configure <appType> <reportId> <cid> --hide-zero-values <true\|false> [--hide-zero-categories <true\|false>] [--hide-zero-legends <true\|false>] [--dry-run] [--json]` | 配置原生柱状图动态隐藏零值（需显式开启） |
 
 ### 连接器

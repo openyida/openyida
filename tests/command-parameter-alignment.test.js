@@ -1,0 +1,149 @@
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const { flattenCommandManifest, buildCommandManifest } = require('../lib/core/command-manifest');
+const { DATA_COMMAND_PATHS } = require('../lib/core/command-usages');
+const { validateSkillCommandReferences, validateManagedCommandPaths, validateCommandArguments,
+  validateParameterDeclarations, validateDeclaredUsages, validateSkillCommandExamples } = require('../scripts/lib/command-alignment');
+const { validateDeclaredCommandPaths } = require('../scripts/lib/command-alignment');
+const { getSupportedDataCommandPaths } = require('../lib/core/query-data');
+const { assertManagedInvocation } = require('../lib/agent/managed-run');
+
+const entries = flattenCommandManifest();
+const entry = id => entries.find(command => command.id === id);
+const args = (id, tokens) => validateCommandArguments(entry(id), tokens);
+
+test('Skill command IDs resolve to existing manifest entries and stale IDs fail the same validator', () => {
+  const index = require('../yida-skills/skills-index.json');
+  expect(validateSkillCommandReferences(index, entries)).toEqual([]);
+  const invalid = { skills: [{ name: 'integration', command_ids: ['integration.log-detail'] }] };
+  expect(validateSkillCommandReferences(invalid, entries)).toEqual([expect.stringContaining('integration.log-detail')]);
+});
+
+test('managed data paths contain only implemented actions and a reintroduced get subform is rejected', () => {
+  const implemented = getSupportedDataCommandPaths();
+  expect([...DATA_COMMAND_PATHS].sort()).toEqual([...implemented].sort());
+  expect(validateDeclaredCommandPaths(entry('data'), implemented)).toEqual([]);
+  expect(validateDeclaredCommandPaths(entry('data'), implemented.filter(path => path !== 'query form')))
+    .toEqual([expect.stringContaining('has no CLI implementation')]);
+  expect(validateManagedCommandPaths(entry('data'), implemented)).toEqual([]);
+  const invalid = structuredClone(entry('data'));
+  invalid.managedRun.actions.get.actions.subform = { scope: 'app', appPosition: 2 };
+  expect(validateManagedCommandPaths(invalid, DATA_COMMAND_PATHS)).toEqual([expect.stringContaining('get subform')]);
+  const env = { OPENYIDA_MANAGED_RUN: '1', OPENYIDA_AGENT_APP_TYPE: 'APP_BOUND',
+    OPENYIDA_AGENT_CORP_ID: 'corp', OPENYIDA_AGENT_USER_ID: 'user', OPENYIDA_AGENT_RUN_ID: 'run',
+    OPENYIDA_AGENT_ATTEMPT_ID: 'attempt', OPENYIDA_AGENT_BASE_URL: 'https://fixture.invalid',
+    OPENYIDA_AGENT_TASK_GRANT: 'task_' + 'g'.repeat(48) };
+  expect(() => assertManagedInvocation('data', ['get', 'subform', 'APP_BOUND'], { env }))
+    .toThrow(expect.objectContaining({ code: 'MANAGED_COMMAND_UNSUPPORTED' }));
+  expect(assertManagedInvocation('data', ['query', 'subform', 'APP_BOUND', 'FORM_target',
+    '--inst-id', 'FINST_target', '--table-field-id', 'tableField_1'], { env })).toMatchObject({ appType: 'APP_BOUND' });
+});
+
+test('query and get have different required instance and form parameters', () => {
+  expect(args('data', ['query', 'form', 'APP', 'FORM'])).toEqual([]);
+  expect(args('data', ['get', 'form', 'APP'])).toContain('data: missing instId');
+  expect(args('data', ['get', 'form', 'APP', '--inst-id', 'FINST'])).toEqual([]);
+  expect(args('data', ['get', 'form', 'APP', '--inst-id', 'FINST', '--quiet'])).toEqual([]);
+  expect(args('data', ['--help'])).toEqual([]);
+  expect(args('data', ['query', 'subform', 'APP', 'FORM', '--inst-id', 'FINST']))
+    .toContain('data: missing tableFieldId');
+  expect(args('data', ['get', 'subform', 'APP'])).toContain('data: unknown subcommand');
+});
+
+test('write payload choices and identity/confirmation gates are declared per operation', () => {
+  const create = ['create', 'form', 'APP', 'FORM', '--expect-form-name', '客户', '--expect-form-type', 'receipt'];
+  expect(args('data', create)).toContain('data: exactly_one of dataJson, dataFile');
+  expect(args('data', [...create, '--data-json', '{}'])).toEqual([]);
+  expect(args('data', [...create, '--data-json', '{}', '--data-file', 'data.json']))
+    .toContain('data: exactly_one of dataJson, dataFile');
+  expect(args('data', ['delete', 'form', 'APP', 'FORM', '--inst-id', 'FINST',
+    '--expect-form-name', '客户', '--expect-form-type', 'receipt'])).toContain('data: missing confirm');
+  expect(args('data', ['seed', 'form', 'APP', 'FORM', '--expect-form-name', '客户', '--records-file', 'records.json']))
+    .toEqual([]);
+});
+
+test('i18n config nesting, partial settings, locale text, bindings and aliases retain their real shapes', () => {
+  expect(args('i18n', ['config', 'get', 'APP'])).toEqual([]);
+  expect(args('i18n', ['config', 'APP_BOUND'])).toEqual([]);
+  expect(entry('i18n').invocations.find(item => item.path.join(' ') === 'config').args[0].pattern).toBe('^APP_');
+  expect(args('i18n', ['config', 'set', 'APP', '--default', 'en_US'])).toEqual([]);
+  expect(args('i18n', ['upsert', 'APP', 'welcome', '--en-US', 'Welcome'])).toEqual([]);
+  expect(args('i18n', ['set', 'APP', 'welcome', '--ext-custom', 'Hello'])).toEqual([]);
+  expect(args('i18n', ['upsert', 'APP', 'welcome'])).toContain('i18n: at_least_one of localeText');
+  expect(args('i18n', ['bind', 'APP', '--form-uuid', 'FORM', '--keys', 'welcome'])).toEqual([]);
+  expect(args('i18n', ['bind', 'APP', 'FORM', '--keys', 'welcome'])).toEqual([]);
+  expect(args('i18n', ['get', 'APP'])).toContain('i18n: missing i18nKey');
+  expect(args('i18n', ['delete', 'APP', 'welcome'])).toContain('i18n: missing confirm');
+});
+
+test('report and schema required inputs are exposed in JSON metadata without hiding them in ellipses', () => {
+  const manifest = buildCommandManifest();
+  for (const id of ['create-report', 'append-chart', 'verify-short-url', 'save-share-config', 'get-schema', 'i18n']) {
+    expect(manifest.commands.find(item => item.id === id).args.length).toBeGreaterThan(0);
+  }
+  expect(args('create-report', ['APP', '报表'])).toContain('create-report: missing configJsonOrFile');
+  expect(args('append-chart', ['APP', 'REPORT'])).toContain('append-chart: missing chartsJsonOrFile');
+  expect(args('get-schema', ['APP'])).toContain('get-schema: at_least_one of formUuid, all');
+  expect(args('get-schema', ['APP', '--all', '--analysis-json', '--concurrency', '5'])).toEqual([]);
+  expect(args('get-schema', ['APP', 'FORM', '--field-map-json'])).toEqual([]);
+});
+
+test('validation rejects a usage missing a required config and a constraint referencing an undeclared parameter', () => {
+  const invalidUsage = { ...entry('create-report'), usage: 'create-report <appType> "<name>"' };
+  expect(validateDeclaredUsages(invalidUsage)).toEqual([expect.stringContaining('missing configJsonOrFile')]);
+  const invalidConstraint = { ...entry('create-report'), constraints: [{ kind: 'at_least_one', args: ['missingOption'] }] };
+  expect(validateParameterDeclarations(invalidConstraint)).toEqual([expect.stringContaining('unknown argument missingOption')]);
+});
+
+test('Skill example checks catch unsupported options and write gates without stripping actual JSON arrays', () => {
+  const invalid = '```bash\nopenyida save-share-config <appType> <formUuid> --hide-nav --internal\n```';
+  expect(validateSkillCommandExamples(invalid, entries, ['save-share-config']))
+    .toEqual(expect.arrayContaining([expect.stringContaining('unknown option --hide-nav')]));
+  const missingGate = '```bash\nopenyida data delete form APP FORM --inst-id FINST\n```';
+  expect(validateSkillCommandExamples(missingGate, entries, ['data']))
+    .toEqual(expect.arrayContaining([expect.stringContaining('missing confirm')]));
+  const valid = '```bash\nopenyida data create form APP FORM --data-json \'{"items":[1,2]}\' --expect-form-name 客户 --expect-form-type receipt\n```';
+  expect(validateSkillCommandExamples(valid, entries, ['data'])).toEqual([]);
+});
+
+test('report and Schema metadata accept inputs consumed by the actual parsers', () => {
+  const create = ['APP', '业务报表', 'config.json'];
+  const append = ['APP', 'REPORT', 'charts.json'];
+  expect(args('create-report', create)).toEqual([]);
+  expect(require('../lib/report/index').parseArgs(create)).toMatchObject({ chartsJsonOrFile: 'config.json' });
+  expect(args('append-chart', append)).toEqual([]);
+  expect(require('../lib/report/append').parseArgs(append)).toMatchObject({ chartsJsonOrFile: 'charts.json' });
+  const schema = ['APP', '--all', '--parallel', '5', '--retry', '2', '--analysis-json'];
+  expect(args('get-schema', schema)).toEqual([]);
+  expect(require('../lib/app/get-schema').parseArgs(schema)).toMatchObject({ all: true, concurrency: 5, retries: 2, analysisJson: true });
+});
+
+test('the dashboard share/navigation examples pass the actual parsers without network calls', () => {
+  const source = fs.readFileSync(path.join(__dirname, '../yida-skills/skills/yida-dashboard/references/interaction-patterns.md'), 'utf8');
+  const section = source.split('### 5.1 ')[1].split('### 5.2 ')[0];
+  const { parseCommandLine } = require('../lib/core/batch');
+  const values = { appType: 'APP', formUuid: 'FORM', '/o/path|/s/path': '/s/team', 'y|n': 'n', 当前页面标题: '业务看板' };
+  const commands = section.split('\n').filter(line => line.startsWith('openyida '))
+    .map(line => parseCommandLine(line.replace(/<([^>]+)>/g, (_, name) => values[name] || name)));
+  const share = require('../lib/page-config/save-share-config');
+  const verify = require('../lib/page-config/verify-short-url');
+  const update = require('../lib/app/update-form-config');
+  for (const [command, ...tokens] of commands) {
+    const id = tokens.shift();
+    expect(command).toBe('openyida');
+    if (id === 'save-share-config') {
+      expect(args(id, tokens)).toEqual([]);
+      expect(share.validateParams(share.parseArgs(tokens))).toBe(true);
+    } else if (id === 'verify-short-url') {
+      expect(args(id, tokens)).toEqual([]);
+      const parsed = verify.parseArgs(tokens);
+      expect(verify.validateUrl(parsed.url, parsed.urlType)).toBe(true);
+    } else if (id === 'update-form-config') {
+      expect(update.parseArgs(tokens)).toMatchObject({ isRenderNav: 'false', title: '业务看板' });
+    }
+  }
+  expect(args('save-share-config', ['APP', 'FORM', '--hide-nav', '--internal']))
+    .toEqual(expect.arrayContaining([expect.stringContaining('unknown option --hide-nav')]));
+});

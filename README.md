@@ -546,7 +546,7 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | `openyida app-permission <get\|set\|add\|remove\|search-user> ...` | Manage app primary, data, and developer admins |
 | `openyida i18n overview <appType>` | Manage app multilingual copy and language config |
 | `openyida i18n config get <appType>` |  |
-| `openyida i18n config set <appType> --default <locale> --languages <locale1,locale2>` |  |
+| `openyida i18n config set <appType> [--default <locale>] [--languages <locale1,locale2>]` |  |
 | `openyida i18n languages <appType> [--extend]` |  |
 | `openyida i18n list <appType> [--keyword <text>] [--page N] [--size N] [--form-uuid <formUuid>] [--target-type page\|flow\|views\|other\|ALL]` |  |
 | `openyida i18n get <appType> <i18nKey>` |  |
@@ -582,7 +582,7 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | `openyida form-view <list\|inspect\|save\|create\|order\|rename\|add-button> <appType> <formUuid> [viewUuid] [--config <file>] [--name <title>] [--button <buttonUuid>] [--with-config] [--expected-hash <hash>] [--backup <file>] [--replace] [--json]` | Native form views: list, inspect and configure columns, widths, frozen columns and filters |
 | `openyida custom-button <list\|inspect\|options\|create\|update\|delete> <appType> <formUuid> [buttonUuid] [--config <file>] [--expected-hash <hash>] [--backup <file>] [--yes] [--json]` | Native custom buttons: inspect and configure form edits, automation flows and page links |
 | `openyida form-message <list\|inspect\|options\|create\|update\|delete> <appType> <formUuid> [messageId] [--config <file>] [--expected-hash <hash>] [--backup <file>] [--yes] [--json]` | Native form notifications: inspect triggers, recipients and templates, then safely maintain bindings |
-| `openyida get-schema <appType> <formUuid\|--all> [--summary-json\|--field-map-json\|--analysis-json\|--canvas-source-dir <dir>]` | Get one form Schema or all form Schemas |
+| `openyida get-schema <appType> (<formUuid>\|--all) [--compact] [--resolve-fields <labelsOrIds>] [--summary-json\|--field-map-json\|--analysis-json] [--canvas-source-dir <dir>] [--output-dir <dir>] [--keyword <text>] [--concurrency N] [--retries N] [--json]` | Get one form Schema or all form Schemas |
 | `openyida check-prd-completeness (<prd.md> [--build-manifest <file>] \| --build-spec <build-context.json> [--build-manifest <file>] \| --manifest-only --build-manifest <file>) --app-type <appType> [--json]` | Check resources, navigation visibility and application theme |
 | `openyida check-design <design.md> [--prd <prd.md>] [--base-dir <dir>] [--json]` | Validate design documents, theme tokens and PRD handoff |
 | `openyida er <appType> [--format mermaid\|json] [--output file] [--include-system] [--include-pages]` | Export app entity relationship diagram |
@@ -656,8 +656,8 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 
 | Command | Description |
 |---------|-------------|
-| `openyida verify-short-url <appType> ...` | Verify short URL |
-| `openyida save-share-config <appType> ...` | Save public access / share config |
+| `openyida verify-short-url <appType> <formUuid> </o/path\|/s/path>` | Verify short URL |
+| `openyida save-share-config <appType> <formUuid> </o/path\|/s/path> <y\|n> [openAuth]` | Save public access / share config |
 | `openyida get-page-config <appType> <formUuid>` | Query page public access config |
 | `openyida externalize-form <appType> <formUuid> [--schema-file file]` | Plan external access-safe mirror fields |
 
@@ -665,9 +665,9 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 
 | Command | Description |
 |---------|-------------|
-| `openyida create-report <appType> "<name>" ... [--json] [--open\|--no-open]` | Create a Yida report |
-| `openyida append-chart <appType> <reportId> ... [--json] [--open\|--no-open]` | Append chart to existing report |
-| `openyida report inspect <appType> <reportId> --json` | Inspect report runtime bindings (read-only) |
+| `openyida create-report <appType> "<name>" <configJsonOrFile> [--json] [--open\|--no-open]` | Create a Yida report |
+| `openyida append-chart <appType> <reportId> <chartsJsonOrFile> [--json] [--open\|--no-open]` | Append chart to existing report |
+| `openyida report inspect <appType> <reportId> [--json]` | Inspect report runtime bindings (read-only) |
 | `openyida report configure <appType> <reportId> <cid> --hide-zero-values <true\|false> [--hide-zero-categories <true\|false>] [--hide-zero-legends <true\|false>] [--dry-run] [--json]` | Configure dynamic zero-value hiding on a native bar chart (explicit opt-in) |
 
 ### Connectors

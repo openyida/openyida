@@ -669,52 +669,48 @@ export function didUnmount() {
 
 ---
 
-## 5. 组织内短链 + 页面级隐藏导航
+## 5. 分享链接与页面导航
 
 ### 5.1 发布后验证短链
 
 发布成功拿到 formUuid 后：
 
 ```bash
-# 1. 在宜搭后台配置页面公开访问，拿到短链 URL（如 https://y.aliwork.com/t/abc123）
-# 2. 用 CLI 验证
-openyida verify-short-url <appType> <formUuid> https://y.aliwork.com/t/abc123
+# 1. 读取现有公开访问、组织内分享与导航配置
+openyida get-page-config <appType> <formUuid>
+openyida get-form-config <appType> <formUuid>
 
-# 3. 保存分享配置，开启页面级隐藏导航
-openyida save-share-config <appType> <formUuid> --hide-nav --internal
+# 2. 验证并保存目标短链；参数按 yida-page-config 的规则填写
+openyida verify-short-url <appType> <formUuid> </o/path|/s/path>
+openyida save-share-config <appType> <formUuid> </o/path|/s/path> <y|n>
+
+# 3. 隐藏页面导航，保留读取到的页面标题，再回读配置
+openyida update-form-config <appType> <formUuid> false "<当前页面标题>"
+openyida get-form-config <appType> <formUuid>
 ```
 
 ### 5.2 URL 规则
 
-| URL 形态 | 用途 |
+| CLI 回读结果 | 使用方式 |
 |---------|------|
-| `{base}/{appType}/custom/{formUuid}` | 默认访问，带导航 |
-| `{base}/{appType}/custom/{formUuid}?isRenderNav=false` | 页面级隐藏导航（看板专用，不等同应用导航隐藏） |
-| `{base}/{appType}/custom/{formUuid}?isRenderNav=false&corpid={corpId}` | 页面级隐藏导航并跨组织访问 |
-| `{base}/{appType}/custom/{formUuid}` + 应用基础设置 `hideAppNav='y'` | 自定义页自绘应用级导航时隐藏应用导航 |
-| 组织内短链 `{base}/t/xxx` | 分享给内部用户，自动认证 |
+| `get-page-config` 的 `openUrl`（`/o/...`） | 在公开访问已启用时，使用目标环境核验通过的完整公开链接 |
+| `get-page-config` 的 `shareUrl`（`/s/...`） | 使用核验通过的组织内分享链接，访问范围沿用实际权限 |
+| `get-form-config` 返回的 `workbenchUrl` | 平台工作台入口 |
+| `get-form-config` 返回的 `standaloneUrl` | 保存并回读确认 `renderNav=false` 后，使用实际返回的独立页面入口 |
 
-### 5.3 交付话术模板
+入口使用 CLI 回读和访问核验得到的完整 URL。隐藏页面导航通过 `update-form-config` 保存，再以 `get-form-config` 回读；访问权限通过对应分享与权限技能配置。
 
-给客户的交付说明统一用这个格式：
+### 5.3 交付说明
+
+说明实际可访问的入口、适用范围、已验收的操作与数据口径：
 
 ```
 【看板访问方式】
 
-1. PC 端（适合数据大屏）
-   短链：https://y.aliwork.com/t/xxx
-   直链：https://www.aliwork.com/APP_XXX/custom/FORM-XXX
-
-2. 移动端（钉钉内）
-   在钉钉对话框粘贴短链 → 自动展开卡片 → 点击"立即查看"
-
-3. 截图分享
-   看板上任意卡片右上角 📷 → 自动下载 PNG
-
-4. 派单
-   任意 KPI / 模块 / 风险点击 → 弹出派单窗 → 搜索负责人 →
-   提交后宜搭派单触发表 insert 事件触发集成自动化，调用钉钉「待办2.0」连接器，
-   负责人 5~30 秒内收到真实钉钉待办；审计表（可选）记录派单来源和回执
+页面入口：<已核验的完整 URL>
+使用范围：<实际配置的访问范围>
+主要操作：<已实现并验收的操作及入口>
+数据说明：<指标口径、时间范围与刷新方式>
 ```
 
 ---
