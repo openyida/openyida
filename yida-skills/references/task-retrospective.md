@@ -38,9 +38,6 @@
 8. **地图类大屏不能显示“组件暂不可用”**
    大屏中心区域如果是地图，优先探测平台地图组件；组件不可用时也要用内置区域 SVG / GeoJSON 兜底，保留区域数据和 tooltip，不把“地图组件暂不可用”作为正常展示态。
 
-9. **原生组件页面要有设计场景**
-   `native-components-smoke`、`portal-native-components` 等 native 系列不应只是诊断表格。先参考同类组件实验室、门户组件面板或管理台设计，再做运行态探测、局部 ErrorBoundary、fallback 和 payload inspector。
-
 ### 按页面任务组织内容
 
 | 页面任务 | 实现策略 |
