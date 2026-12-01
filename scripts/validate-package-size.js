@@ -363,7 +363,8 @@ const MAX_UNPACKED_BYTES = 10544 * 1024;
 // Portal readback verifier, linked-card composition and its guide add three shipped files.
 // The programmable-card Skill adds its entry, two host guides and a dashboard-only design reference.
 // Shared command usage definitions add exactly one runtime file; byte caps stay unchanged.
-const MAX_ENTRY_COUNT = 862;
+// The native-report custom-page Skill adds one entry and two focused references.
+const MAX_ENTRY_COUNT = 865;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
@@ -473,6 +474,9 @@ const REQUIRED_PACKAGE_FILES = [
   'yida-skills/skills/yida-programmable-card/references/independent-query-api.md',
   'yida-skills/skills/yida-programmable-card/references/presentation.md',
   'yida-skills/skills/yida-programmable-card/SKILL.md',
+  'yida-skills/skills/yida-report-to-custom-page/SKILL.md',
+  'yida-skills/skills/yida-report-to-custom-page/references/binding.md',
+  'yida-skills/skills/yida-report-to-custom-page/references/query-api.md',
   'yida-skills/skills/yida-programmable-card/references/code-canvas.md',
   'yida-skills/skills/yida-programmable-card/references/native-report.md',
   'lib/core/theme-widget.js',

@@ -46,6 +46,8 @@ description: 编写或修改宜搭自定义页面，使用 React 实现工作台
 
 ## 核心定位
 
+用户要求基于已有原生报表重新设计页面、保留原数据或统计口径时，加载 `yida-report-to-custom-page` 接入报表查询。本技能继续负责页面布局、Tab、状态、编译和发布。普通分析页面按下方可编程数据卡片流程接入。
+
 页面需要可编程数据卡片时，加载 `yida-programmable-card`，按[CodeCanvas 接入](../yida-programmable-card/references/code-canvas.md)配置查询与展示。本技能负责页面布局、Tab、编译、发布和页面验收。
 
 用 React18 函数组件编写 `.canvas.jsx` / `.canvas.tsx` 页面。适用于官网、工作台、列表、详情、门户、看板，以及含图表、表单入口和复杂交互的页面。

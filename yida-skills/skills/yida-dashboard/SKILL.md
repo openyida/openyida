@@ -18,6 +18,8 @@ metadata:
 
 ## 核心定位
 
+用户指定沿用某张原生报表的数据、公式、筛选或接口来重新设计看板时，加载 `yida-report-to-custom-page` 核对绑定并连接报表查询；本技能组织分析内容和布局。普通自定义分析看板默认使用可编程数据卡片。
+
 需要可编程数据卡片时，加载 `use_skill("yida-programmable-card", "按看板的承载方式配置可编程数据卡片")`。该技能分别说明原生报表与 CodeCanvas 的数据接入，集中提供组件、主题、筛选和下钻指引。
 
 本技能按分析任务确定阅读顺序、页面布局与指标口径。多卡页面按[多卡页面排布](references/structure-and-layout.md#多卡页面排布)安排；多页面任务按[多页面分析设计](references/analysis-pages.md)检查差异与分析闭环。卡片数量和内容组合按实际需求决定。
@@ -42,7 +44,7 @@ metadata:
 
 按页面主任务判断，不按名称触发：综合工作台由 `yida-canvas-custom-page` 实现，可包含业务分析、洞察与快捷操作；这些区块按 PRD 组织，常规图表使用 `yida-rechart`。含图表、管理者身份或隐藏导航不足以触发整页 Dashboard 流程；经营分析本身为页面主任务时使用本技能。首页选择遵循 [首页按任务选择](../yida-requirement-analysis/references/experience-groups.md#首页按任务选择)。
 
-用户选择原生报表页面时使用 `yida-report`；自定义页面中的统计图表配置卡片查询 API，再按“图表路由边界”选择 `yida-rechart` 或 `yida-chart`。
+用户选择原生报表页面时使用 `yida-report`。自定义页面按已选的可编程卡片或原生报表查询路径接入数据，再按“图表路由边界”选择 `yida-rechart` 或 `yida-chart`。
 
 ## 页面承载
 

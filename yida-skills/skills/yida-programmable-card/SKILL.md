@@ -12,6 +12,8 @@ description: 编写和配置可编程数据卡片，用 React 源码展示聚合
 | 原生报表 | 图表配置中的 `cubeCode`、`xField`、`yField`、筛选和公式；宿主把结果传给 `analysis` | [原生报表接入](references/native-report.md) |
 | 自定义页面 CodeCanvas | `YidaAnalysisCard.query` 接收 V2 配置；`renderContent(analysis)` 展示结果 | [CodeCanvas 接入](references/code-canvas.md) |
 
+用户明确要求沿用已有原生报表的数据、公式、筛选或接口并重做页面 UI 时，加载 `yida-report-to-custom-page` 处理报表绑定和查询。只参考报表外观或指标、重新编写查询时继续使用本技能。
+
 ## 使用步骤
 
 1. 明确业务问题、统计口径和交互；通过 `yida-analysis-query` 查询真实数据源与字段。报表按原生图表格式配置，CodeCanvas 按 V2 格式配置。

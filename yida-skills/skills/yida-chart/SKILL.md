@@ -1,6 +1,6 @@
 ---
 name: yida-chart
-description: 用户明确要求 ECharts、维护已有 ECharts 页面，或需要 Recharts 缺少的图形时使用。在自定义页面中配置服务端查询，并用 ECharts 展示统计结果；原生报表页面交给 yida-report。
+description: 用户明确要求 ECharts、维护已有 ECharts 页面，或需要 Recharts 缺少的图形时使用。用 ECharts 展示可编程卡片或指定原生报表接口返回的统计结果；本技能负责绘图与交互。
 ---
 
 # ECharts 图表
@@ -21,7 +21,9 @@ description: 用户明确要求 ECharts、维护已有 ECharts 页面，或需�
 
 ## 数据查询与图表展示
 
-自定义页面通过可编程数据卡片查询 API 取得服务端聚合结果。先读[查询配置与权限](../yida-programmable-card/references/independent-query-api.md)，核对目标环境能力和真实查询字段，再配置数据源、分组维度、指标、筛选、排序和返回数量。
+用户要求沿用已有报表的数据、公式、筛选或原生接口时，加载 `use_skill("yida-report-to-custom-page", "复用已有原生报表的数据，重新设计 ECharts 页面")`。由该技能核对绑定并连接原生查询，本技能绘图。
+
+普通自定义分析页面默认通过可编程数据卡片查询 API 取得服务端聚合结果。先读[查询配置与权限](../yida-programmable-card/references/independent-query-api.md)，核对目标环境能力和真实查询字段，再配置数据源、分组维度、指标、筛选、排序和返回数量。
 
 - 用 `YidaAnalysisCard` 的 `query` 或 `analysis.api.useQuery(config, drillDimensions)` 管理查询、加载、错误、刷新和分组下钻。
 - 每张卡片分别维护查询配置；共享筛选由页面映射到各卡片的真实字段。
@@ -33,9 +35,9 @@ description: 用户明确要求 ECharts、维护已有 ECharts 页面，或需�
 
 ## 编写与发布
 
-1. 先读取[图表组件与数据格式](../yida-programmable-card/references/presentation.md#图表组件库与数据契约)。用 `analysis-echarts` 提取绘图函数和所需图形，页面结构用 `canvas-analysis-card`，只改内容时用 `analysis-card-content`。
+1. 先读取[图表组件与数据格式](../yida-programmable-card/references/presentation.md#图表组件库与数据契约)。用 `analysis-echarts` 提取绘图函数和所需图形；可编程卡片路径按卡片技能组合宿主与内容，原生报表路径将已核对的查询结果映射给绘图组件。
 2. 使用 React 函数组件和 hooks。从运行时资源清单导入 `echarts`、`react` 及实际使用的依赖。图表读取所属页面的应用主题，保留已有显式配色；按需使用 `yida-chart-colors` 生成配色。
-3. 填写已核实的查询字段，连接加载、错误、空态、筛选和刷新。原始维度值用于下钻，格式化文本只用于显示。
+3. 接收已选查询路径返回的数据，连接加载、错误、空态、筛选和刷新。原始维度值用于下钻，格式化文本只用于显示。
 4. 创建或复用目标自定义页面，保留已确认的应用与页面 ID。本地编译后发布修改过的源码。
 
 ```bash
@@ -49,7 +51,7 @@ openyida publish project/pages/src/analysis.canvas.jsx <appType> <formUuid> --he
 
 已有 `.oyd.jsx` / `renderJsx` 页面保持原运行方式。读取源码后，再按[旧页面代码结构](references/echarts-code-template.md)处理生命周期、DOM 初始化和资源清理。
 
-若源码已有原生报表绑定，按[已有绑定核对](references/echarts-bindding-guide.md)检查当前应用的报表 ID、组件 ID、字段和访问权限，保留原有筛选口径。绑定缺失、跨应用或权限未知时先核实目标，不能替换为其他应用的标识。
+若源码已有原生报表绑定，加载 `yida-report-to-custom-page`，按[报表绑定核对](../yida-report-to-custom-page/references/binding.md)检查源报表、组件、字段和访问权限，保留原有筛选口径。绑定缺失、跨应用或权限未知时先核实目标，不能替换为其他应用的标识。
 
 修改后检查图表数据、主题、筛选、空态、错误态及卸载清理；没有运行态证据时，只报告已完成的编译、发布回读或查询核验。
 

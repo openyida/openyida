@@ -30,7 +30,7 @@ description: "创建或配置宜搭原生报表，支持图表、表格、指标
 - 不要在前端直接聚合表单数据；本技能的原生报表使用 `getDataAsync.json` 或 `getCacheData.json` 获取服务端聚合数据
 - 不要编造 `reportId`、`datasetId`、`fieldId`，必须从报表 Schema 或 URL 中提取
 - 本技能负责原生报表，原生可编程卡片保留宿主的 ECharts 默认源码；自定义页面高级图表默认使用 `yida-rechart`，明确需要 ECharts 时使用 `yida-chart`
-- 自定义页面的卡片接入由 `yida-programmable-card` 指引，页面编写和发布由 `yida-canvas-custom-page` 负责
+- 普通自定义页面的卡片接入由 `yida-programmable-card` 指引；用户要求沿用指定原生报表的数据或接口并重做 UI 时加载 `yida-report-to-custom-page`。页面编写和发布由 `yida-canvas-custom-page` 负责
 - 不要用 shell heredoc、`cat`/`echo`/`printf`/`tee` 或重定向生成报表配置 JSON
 - 不要把其他应用的 `REPORT_xxx`、`prdId/topicId`、`cid` 复制给当前应用的 ECharts 页面
 
@@ -51,7 +51,7 @@ description: "创建或配置宜搭原生报表，支持图表、表格、指标
 |---------|---------|
 | 原生报表页面 | 用户选择创建或修改宜搭原生报表 |
 | 读取报表聚合数据 | 调用 `getDataAsync.json` / `getCacheData.json` |
-| 自定义页面的数据分析 | 交给页面或看板技能，通过卡片查询 API 取数 |
+| 自定义页面的数据分析 | 普通分析默认使用可编程卡片；明确复用指定原报表数据或接口时使用 `yida-report-to-custom-page` |
 
 ## 触发条件
 
@@ -59,7 +59,7 @@ description: "创建或配置宜搭原生报表，支持图表、表格、指标
 - "创建原生报表"、"配置原生报表"、"修改已有报表"
 - 在原生报表中添加图表、表格、筛选或可编程数据卡片
 
-统计口径由服务端计算。本技能的原生报表使用报表接口，自定义页面使用卡片查询 API；两类任务分别执行。
+统计口径由服务端计算。本技能配置原生报表资源；`yida-report-to-custom-page` 负责在自定义页面中复用指定报表的查询绑定。
 
 多卡报表先按[看板布局](../yida-dashboard/references/structure-and-layout.md#多卡页面排布)确定卡片顺序及 `w`、`h`，再写配置。
 
@@ -124,7 +124,7 @@ openyida report configure <appType> <reportId> <cid> --hide-zero-values false --
 宜搭原生报表（服务端聚合并展示）
 ```
 
-原生报表在自己的页面展示聚合结果。自定义页面的指标和图表由卡片查询 API 提供数据，按 `yida-canvas-custom-page`、`yida-rechart` 或 `yida-chart` 编写展示和交互。
+原生报表在自己的页面展示聚合结果。自定义页面默认由可编程卡片查询提供数据；明确沿用已有报表数据或接口时，使用 `yida-report-to-custom-page`。两种路径都由页面与图表技能编写展示和交互。
 
 ---
 

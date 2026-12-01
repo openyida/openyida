@@ -844,7 +844,7 @@
       "name": "yida-chart",
       "path": "skills/yida-chart/SKILL.md",
       "display_name": "ECharts 高级可视化",
-      "description": "用户明确要求 ECharts、维护已有 ECharts 页面，或需要 Recharts 缺少的图形时使用。在自定义页面中配置服务端查询，并用 ECharts 展示统计结果；原生报表页面交给 yida-report。",
+      "description": "用户明确要求 ECharts、维护已有 ECharts 页面，或需要 Recharts 缺少的图形时使用。用 ECharts 展示可编程卡片或指定原生报表接口返回的统计结果；本技能负责绘图与交互。",
       "category": "yida-skills/analytics",
       "tags": [
         "ECharts",
@@ -1780,6 +1780,40 @@
       "requires_login": true
     },
     {
+      "name": "yida-report-to-custom-page",
+      "path": "skills/yida-report-to-custom-page/SKILL.md",
+      "display_name": "基于原生报表定制页面",
+      "description": "基于已有宜搭原生报表搭建或维护自定义页面，沿用报表的数据、公式、筛选和统计口径，重新设计布局与图表。用户要求复用原报表数据或接口、只换 UI，或维护已有报表绑定时使用。",
+      "category": "yida-skills/analytics",
+      "tags": [
+        "原生报表",
+        "自定义页面",
+        "报表绑定",
+        "统计口径"
+      ],
+      "aliases": [
+        "报表定制页面"
+      ],
+      "positive_signals": [
+        "沿用原报表数据只改UI",
+        "复用已有报表公式和筛选",
+        "原生报表接口自定义页面",
+        "维护已有报表绑定"
+      ],
+      "negative_signals": [
+        "仅参考报表外观重新查询",
+        "普通可编程数据卡片",
+        "创建原生报表资源"
+      ],
+      "command_ids": [
+        "report.inspect",
+        "get-schema",
+        "compile",
+        "publish"
+      ],
+      "requires_login": true
+    },
+    {
       "name": "yida-analysis-query",
       "path": "skills/yida-analysis-query/SKILL.md",
       "display_name": "可编程数据分析查询",
@@ -1861,7 +1895,7 @@
       "name": "yida-rechart",
       "path": "skills/yida-rechart/SKILL.md",
       "display_name": "自定义页面 Recharts 图表",
-      "description": "在宜搭自定义页面中用 Recharts 绘制趋势、对比和组合图。统计数据通过可编程卡片查询 API 在服务端计算，页面负责展示和交互。明确要求 ECharts、维护已有 ECharts 页面或需要其他图形时使用 yida-chart。",
+      "description": "在宜搭自定义页面中用 Recharts 绘制趋势、对比和组合图。展示可编程卡片或指定原生报表接口返回的统计数据，页面负责展示和交互。明确要求 ECharts、维护已有 ECharts 页面或需要其他图形时使用 yida-chart。",
       "category": "yida-skills/analytics",
       "tags": [
         "YidaCodeCanvas",
@@ -2171,7 +2205,7 @@
     {
       "name": "yida-skills/analytics",
       "display_name": "报表与看板",
-      "description": "可编程数据源、字段、聚合查询与CSV导出，聚合表/虚拟视图、原生报表、自定义页面 Recharts 默认高级图表、ECharts 兼容场景、经营看板/驾驶舱/数据大屏。",
+      "description": "可编程查询、聚合表、原生报表、基于原生报表定制页面、Recharts/ECharts 图表、经营看板和数据大屏。",
       "signals": [
         "聚合查询",
         "聚合CSV导出",

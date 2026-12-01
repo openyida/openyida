@@ -1,6 +1,6 @@
 # ECharts 页面代码模板
 
-本文件仅用于维护已有 `renderJsx` 平台 JSX 页面的状态、生命周期及 ECharts 初始化。新页面使用 React 函数组件、卡片查询 API 和 `analysis-echarts` 组件模板，按主技能执行。
+本文件仅用于维护已有 `renderJsx` 平台 JSX 页面的状态、生命周期及 ECharts 初始化。新页面使用 React 函数组件，按已选的可编程卡片或原生报表查询路径接入数据，再按主技能绘图。
 
 ---
 

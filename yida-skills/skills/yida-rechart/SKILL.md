@@ -1,11 +1,13 @@
 ---
 name: yida-rechart
-description: 在宜搭自定义页面中用 Recharts 绘制趋势、对比和组合图。统计数据通过可编程卡片查询 API 在服务端计算，页面负责展示和交互。明确要求 ECharts、维护已有 ECharts 页面或需要其他图形时使用 yida-chart。
+description: 在宜搭自定义页面中用 Recharts 绘制趋势、对比和组合图。展示可编程卡片或指定原生报表接口返回的统计数据，页面负责展示和交互。明确要求 ECharts、维护已有 ECharts 页面或需要其他图形时使用 yida-chart。
 ---
 
 # 自定义页面 Recharts 图表
 
 需要可编程数据卡片时，加载 `yida-programmable-card`，按页面承载选择原生报表或 CodeCanvas 接入；本技能负责图形与交互实现。
+
+用户要求沿用已有报表的数据、公式、筛选或原生接口时，加载 `use_skill("yida-report-to-custom-page", "复用已有原生报表的数据，重新设计 Recharts 页面")`，按该技能接入查询，再用本技能绘图。
 
 ## 核心定位
 
@@ -17,7 +19,7 @@ description: 在宜搭自定义页面中用 Recharts 绘制趋势、对比和组
 - 图表使用白名单依赖 `recharts`，页面组件优先使用 `antd`。
 - 数据读取与错误态遵循 `yida-canvas-data-binding`。
 
-本技能负责图表展示和交互。KPI、分组、求和、平均、趋势和占比通过[卡片查询 API](../yida-programmable-card/references/independent-query-api.md)在服务端计算，页面按返回字段绘图。
+本技能负责图表展示和交互。普通自定义分析页面默认通过[卡片查询 API](../yida-programmable-card/references/independent-query-api.md)在服务端计算，页面按返回字段绘图。
 
 ## 路由边界
 
