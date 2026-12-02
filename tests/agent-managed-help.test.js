@@ -79,6 +79,37 @@ describe('managed CLI static help has no execution side effects', () => {
     expect(fs.readdirSync(dir)).toEqual([]);
   });
 
+  test.each([
+    ['i18n', [
+      'openyida i18n config get <appType>',
+      'openyida i18n config set <appType> [--default <locale>] [--languages <locale1,locale2>]',
+      'openyida i18n get <appType> <i18nKey>',
+      'openyida i18n bind <appType> --bind <formUuid> --keys <key1,key2>',
+    ]],
+    ['data', [
+      'openyida data query form <appType> <formUuid>',
+      'openyida data get form <appType> --inst-id <formInstId>',
+      'openyida data update form <appType> --inst-id <formInstId> --form-uuid <formUuid>',
+      'openyida data delete form <appType> <formUuid> --inst-id <formInstId> --expect-form-name <name> --expect-form-type receipt --confirm',
+    ]],
+  ])('%s help and generated docs retain action-specific required arguments without execution', (command, expectedUsages) => {
+    const text = invoke([command, '--help']);
+    expect(text.status).toBe(0);
+    expect(text.stderr).toBe('');
+    const json = invoke([command, '--help', '--json']);
+    expect(json.status).toBe(0);
+    const entry = JSON.parse(json.stdout).commands.find(item => item.id === command);
+    const docs = ['README.md', 'README_zhCN.md'].map(file =>
+      fs.readFileSync(path.join(__dirname, '..', file), 'utf8'));
+    for (const usage of expectedUsages) {
+      expect(text.stdout).toContain(usage);
+      expect(entry.usage_variants.some(value => value.startsWith(usage))).toBe(true);
+      for (const doc of docs) {expect(doc).toContain(usage);}
+    }
+    expect(text.stdout).not.toMatch(/openyida (?:i18n|data) [^\n]*\.\.\./);
+    expect(fs.readdirSync(dir)).toEqual([]);
+  });
+
   test('JSON help contains only matching static manifest commands', () => {
     const result = invoke(['create-form', 'batch', '--help', '--json', '--quiet']);
     expect(result.status).toBe(0);

@@ -1,9 +1,20 @@
 ---
 name: yida-report
-description: "创建和配置宜搭原生报表；仅在用户明确要求时动态隐藏零值、全零分类和全零指标图例。"
+description: "创建或配置宜搭原生报表，支持图表、表格、指标、筛选器和可编程数据卡片。用于用户选择原生报表页面的任务；自定义页面的数据分析交给页面或看板技能。零值隐藏默认关闭，仅按用户明确要求隐藏数值、全零分类或图例。"
 ---
 
 # 宜搭原生报表技能
+
+本技能操作原生报表页面及其中的图表和筛选。需要可编程数据卡片时加载 `yida-programmable-card`，按原生报表或 CodeCanvas 的接入方式处理卡片数据和源码。
+
+配置图表时填写真实查询元数据中的 `cubeCode` 和字段编码；`formUuid` 不替代图表的 `cubeCode`。`sample openyida-page-template analysis-card-config` 输出原生报表配置，替换数据集和字段后使用 `create-report`。
+
+### 筛选器设置
+
+- 自动生成筛选器：省略 `filters`。
+- 不生成筛选器：传 `filters: []`。
+- 自己配置筛选器：传配置对象数组。`null`、字符串或其他类型会在创建前报错，按返回的 `filters` 或 `filters[i]` 路径修正；不会自动改成另一种配置。
+- 自动生成的同名筛选器会加上图表标题，仍重名时追加序号；各筛选器只联动原数据源。多数据集建议使用订单区域、回款区域等业务名称，并分别填写 `linkTo`。
 
 ## 适用范围
 
@@ -12,25 +23,25 @@ description: "创建和配置宜搭原生报表；仅在用户明确要求时动
 - 不得把不支持、冲突或状态不确定的任务改走 `create-report` 写入，不得按标题、组件类型或数组位置 adopt、猜 report/chart/filter ID。
 - 只有报表目标明确属于当前普通 OpenYida 资源时，以下示例、stdout/stderr 和返回行为才按本技能契约使用；所有权不明确时零远端写。
 
+应用主题的页面与图表外观按 [主题外观配置](references/schema-builder-details.md#应用主题的页面与图表外观) 操作，核对默认风格、CSS 作用域和旧主题兼容。
+
 ## 严格禁止 (NEVER DO)
 
-- 不要在前端直接聚合表单数据，必须通过宜搭原生报表的 `getDataAsync.json` 或 `getCacheData.json` 接口获取聚合数据
+- 不要在前端直接聚合表单数据；本技能的原生报表使用 `getDataAsync.json` 或 `getCacheData.json` 获取服务端聚合数据
 - 不要编造 `reportId`、`datasetId`、`fieldId`，必须从报表 Schema 或 URL 中提取
-- 不要将本技能与 `yida-chart` 混淆：本技能负责创建原生报表（数据源），`yida-chart` 负责 ECharts 可视化
-- 不要在没有原生报表的情况下直接使用 ECharts，ECharts 必须依赖原生报表作为数据源
+- 本技能负责原生报表，原生可编程卡片保留宿主的 ECharts 默认源码；自定义页面高级图表默认使用 `yida-rechart`，明确需要 ECharts 时使用 `yida-chart`
+- 普通自定义页面的卡片接入由 `yida-programmable-card` 指引；用户要求沿用指定原生报表的数据或接口并重做 UI 时加载 `yida-report-to-custom-page`。页面编写和发布由 `yida-canvas-custom-page` 负责
 - 不要用 shell heredoc、`cat`/`echo`/`printf`/`tee` 或重定向生成报表配置 JSON
 - 不要把其他应用的 `REPORT_xxx`、`prdId/topicId`、`cid` 复制给当前应用的 ECharts 页面
 
 ## 严格要求 (MUST DO)
 
 - **创建/发布前必须确认**：执行报表创建或发布操作前，必须向用户展示报表配置摘要（图表类型、数据源、字段映射），获得用户明确同意后再执行
-- 普通"报表"、"统计"需求默认使用本技能，不要直接跳到 `yida-chart`
-- 报表作为 ECharts 页面数据源时，必须创建或同步到消费页面所在的同一个 `appType`；跨应用迁移必须重新创建/同步报表并替换绑定
+- 用户选择原生报表页面时使用本技能；页面中的统计区块由页面技能配置查询
 - 参考官方示例时先确认 schema 证据：只有 `formType: "report"` 或组件树出现 `Youshu*` 报表组件时才按原生报表处理；`report` 标签但默认页是 `receipt` 或自定义页时，先判断是否只是数据准备页或看板页
 - 调用报表数据 API 前必须确认 `reportId`、`cid`、`dataSetKey`、`filterKey` 来自当前应用真实报表 Schema
 - 解析报表数据时必须处理 `data.rows` 为空的情况，避免页面崩溃
 - 报表配置 JSON 需要落盘时，必须用结构化文件写入工具创建到 `<projectRoot>/.cache/openyida/<项目名或任务名>/`，例如 `<projectRoot>/.cache/openyida/pm/pm-report-team.json`；不要在仓库根目录、系统临时目录或 `.cache/` 顶层生成 `*-report*.json`
-- 为 ECharts 页面创建报表后，必须同步写入 `<projectRoot>/.cache/openyida/<任务名>/report-binding.json`，记录数据源表单、`REPORT_xxx`、组件 `cid`、`className`、`dataSetKey`、`filterKey`
 - 本技能不读写 memory，报表配置通过 `openyida create-report` 命令写入宜搭平台，不依赖跨会话的 memory 状态
 - **零值隐藏默认关闭**。仅当用户显式要求“隐藏为 0 的数据／不显示零值／去掉全零分类或全零指标图例”时，才设置 `hideZeroValues: true` 或 `--hide-zero-values true`。普通创建报表、美化、隐藏空值、截图中存在很多 0，均不构成开启授权；空值与数值 0 必须区分。
 
@@ -38,18 +49,19 @@ description: "创建和配置宜搭原生报表；仅在用户明确要求时动
 
 | 用户意图 | 触发条件 |
 |---------|---------|
-| 普通报表/统计需求 | "报表"、"统计"、"数据分析"（默认使用本技能） |
+| 原生报表页面 | 用户选择创建或修改宜搭原生报表 |
 | 读取报表聚合数据 | 调用 `getDataAsync.json` / `getCacheData.json` |
-| 为 ECharts 提供数据源 | 先用本技能创建原生报表，再用 `yida-chart` 可视化 |
+| 自定义页面的数据分析 | 普通分析默认使用可编程卡片；明确复用指定原报表数据或接口时使用 `yida-report-to-custom-page` |
 
 ## 触发条件
 
 **正向触发**：
-- "报表"、"统计"、"数据分析"（默认使用本技能）
-- "创建报表"、"生成统计图表"
-- 为 ECharts 可视化提供数据源
+- "创建原生报表"、"配置原生报表"、"修改已有报表"
+- 在原生报表中添加图表、表格、筛选或可编程数据卡片
 
-> ⚠️ 严禁在前端直接聚合表单数据，必须通过原生报表 `getDataAsync.json` 或 `getCacheData.json` 获取聚合数据。
+统计口径由服务端计算。本技能配置原生报表资源；`yida-report-to-custom-page` 负责在自定义页面中复用指定报表的查询绑定。
+
+多卡报表先按[看板布局](../yida-dashboard/references/structure-and-layout.md#多卡页面排布)确定卡片顺序及 `w`、`h`，再写配置。
 
 ## 使用公式
 
@@ -92,7 +104,7 @@ openyida report configure <appType> <reportId> <cid> --hide-zero-values false --
 |---------|----------|
 | reportId/datasetId 不存在 | 不得编造，必须从报表 URL 或 Schema 中提取 |
 | 报表数据 rows 为空 | 必须处理空数据情况，显示"暂无数据"而非页面崩溃 |
-| 前端直接聚合表单数据 | 严禁，必须通过 `getDataAsync.json` 或 `getCacheData.json` 获取聚合数据 |
+| 前端直接聚合表单数据 | 改用服务端聚合；原生报表走报表接口，独立卡片走 V2 查询 API |
 | 命令执行失败 | 检查登录态（`openyida env`），确认 appType 和 formUuid 正确 |
 
 ---
@@ -100,7 +112,7 @@ openyida report configure <appType> <reportId> <cid> --hide-zero-values false --
 
 ## 概述
 
-本技能用于通过宜搭原生报表（YoushuTable）的聚合数据驱动 ECharts 图表看板，覆盖 API 调用方式、数据解析、常见风险和处理规则。
+本技能负责创建、配置宜搭原生报表，包括数据源、图表、筛选、布局和发布回读。
 
 ---
 
@@ -109,30 +121,10 @@ openyida report configure <appType> <reportId> <cid> --hide-zero-values false --
 ```
 宜搭表单（数据源）
     ↓ 数据写入
-宜搭原生报表（服务端聚合）
-    ↓ 报表 API
-ECharts 自定义页面（前端渲染）
+宜搭原生报表（服务端聚合并展示）
 ```
 
-官方示例中心的报表范式是“原生报表先聚合，自定义页面后增强”。因此，除非用户明确要做高级视觉看板，否则先创建或复用原生报表；只有在已有报表提供聚合数据后，再让 `yida-chart` 或 `yida-canvas-custom-page` 承载展示层高级视觉。
-
-### 作为 ECharts 页面数据源的绑定纪律
-
-ECharts 页面出现 `no permission for the report` 时，优先怀疑页面绑定了旧应用报表。修复顺序必须是：
-
-1. 在当前业务应用内创建或同步数据源表单与原生报表。
-2. `openyida get-schema <appType> <REPORT_xxx> --json` 回读新报表 Schema。
-3. 从 `componentsTree` 提取真实 `node_oc...` 形式的 `cid`、`componentName/className`、`dataSetModelMap` key 和组件级 `filterKey`。
-4. ECharts 页面通过 `getFormNavigationListByOrder` 按 `REPORT_xxx` 动态拿 `topicId/prdId`，不要硬编码旧 `prdId`。
-5. 把绑定关系落到 `.cache/openyida/<任务名>/report-binding.json`，再补 Jest / grep 断言，禁止旧 `REPORT_xxx`、旧 appType、旧 cid 回流。
-
-**为什么不用 `searchFormDatas` 前端聚合？**
-
-| 对比项 | `searchFormDatas` 前端聚合 | 原生报表 API |
-|--------|--------------------------|-------------|
-| 数据准确性 | ❌ pageSize 最大 100，数据量大时不完整 | ✅ 服务端聚合，数据 100% 准确 |
-| 性能 | ❌ 需要分页拉取全部数据再前端计算 | ✅ 服务端直接返回聚合结果 |
-| 适用场景 | 数据量 < 100 条的简单统计 | 任意数据量的聚合统计 |
+原生报表在自己的页面展示聚合结果。自定义页面默认由可编程卡片查询提供数据；明确沿用已有报表数据或接口时，使用 `yida-report-to-custom-page`。两种路径都由页面与图表技能编写展示和交互。
 
 ---
 
@@ -165,7 +157,7 @@ POST /alibaba/web/{appType}/visual/visualizationDataRpc/getDataAsync.json
 
 宜搭原生组件库本身包含更多组件，但 OpenYida CLI 只开放已经接入并纳入确定性契约的类型。未知类型、未探测类型和缺失 `type` 均会在远端写入前失败，绝不静默回退成柱状图。Agent 应通过 `openyida create-report` 传入结构化图表配置，由 CLI 内部构建并发布 Schema，不要尝试读取或手写 `build-yida-report-schema.js`。
 
-<!-- runtime-supported-chart-types: bar, calendarheatmap, combo, funnel, gauge, indicator, line, map, pie, pivot, table -->
+<!-- runtime-supported-chart-types: analysis, bar, calendarheatmap, combo, funnel, gauge, indicator, line, map, pie, pivot, table -->
 
 - **组件库地址**：`//g.alicdn.com/code/npm/@ali/vc-yida-report/1.0.101/pc.js`
 - **全局挂载**：`window.YidaReport`
@@ -200,6 +192,8 @@ POST /alibaba/web/{appType}/visual/visualizationDataRpc/getDataAsync.json
 ---
 
 ## 报表 Schema 构建关键规则（chart-builder.js）
+
+同一报表用指标、趋势、结构和明细回答不同问题。显式显示业务零值，缺失数据另作说明。验证报表主题下的轴标签、图例、表头以及刷新、导出图标的可读性和实际行为。
 
 ### 命令调用格式
 
@@ -341,3 +335,9 @@ cubeCode:  FORM_AB4ACB9DD12C470D82047E05CDC19166CJSU  ← 连字符替换为下�
 ```
 
 指标卡（`indicator`）的 `userConfig` 也是数组格式，`name` 为 `youshuData`。
+
+### 可编程数据卡片
+
+使用 `type: "analysis"` 时，加载 `use_skill("yida-programmable-card", "在原生报表中配置可编程数据卡片")`，按[原生报表接入](../yida-programmable-card/references/native-report.md)编写 `renderCard.source`，沿用报表数据配置、筛选和下钻。
+
+本技能负责图表配置确认、`create-report`、`append-chart` 与保存回读；卡片技能负责数据契约、展示源码、交互和卡片验收。更新已有卡片前读取并备份配置和源码。

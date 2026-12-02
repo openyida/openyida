@@ -97,7 +97,7 @@ openyida export-conversation --list
 
 ## 注意事项
 
-1. 目前 MVP 版本主要支持 Claude Code 的对话记录自动检测
+1. 自动检测支持 Claude Code 的对话记录
 2. 其他 AI 工具环境请使用 `--input` 手动指定对话文件
 
 ## 异常处理

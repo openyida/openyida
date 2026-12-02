@@ -239,3 +239,46 @@ console.log(JSON.stringify(reportPageSchema, null, 2));
 | **条形图** | `isStack`, `isPercent` | 堆叠、百分比堆叠 |
 | **仪表盘** | `min`, `max`, `range` | 最小值、最大值、区间配置 |
 | **基础表格** | `fixedHeader`, `theme`, `pagination` | 固定表头、风格、分页 |
+
+
+## 应用主题的页面与图表外观
+
+先用 `openyida app-theme runtime <appType> --json` 核对实际生效的应用主题，再读取报表已有的外观模式和 CSS。未单独定制的外观沿用应用主题；已有自定义样式和历史值保持原样。主题生成与上传见[应用风格模板与自由创意](../../yida-design/references/application-style-library.md)。
+
+### CLI 配置
+
+- 将主题颜色、图表配色、卡片间距和圆角写入项目主题 CSS，通过 `openyida update-app <appType> --theme-file <CSS文件>` 上传并绑定。
+- 可编程卡片的展示代码写入图表配置的 `renderCard.source`，使用 `create-report` 创建或 `append-chart` 追加；数据集、分组、指标和筛选写入同一图表的数据配置。步骤见[可编程数据卡片](../SKILL.md#可编程数据卡片)。
+- 用 `openyida report inspect <appType> <reportId> --json` 核对组件和数据绑定；需核对源码时，执行 `openyida get-schema <appType> <reportId>`，按目标 `cid` 检查 `props.settings.renderCard.source`。配置保存结果和实际页面样式分别验收。
+
+局部 CSS 使用对应页面或图表的原生 CSS 编辑入口保存。`report configure` 配置零值显示；应用主题上传和完整 Schema 回读分别使用上述 CLI 命令。
+
+### 已有样式的字段与保留规则
+
+通过 `get-schema` 返回的完整 Schema 核对以下字段；`report inspect` 的组件摘要不包含完整样式。
+
+| 对象 | 模式字段 | CSS 字段 |
+| --- | --- | --- |
+| 报表页面 `Page` | `props.themeAppearanceMode`：`theme` / `custom` | `props.containerStyle` |
+| 图表卡片 | `props.settings.customChartStyle`：`theme` / `custom` | 根级 `props.__style__` |
+
+- 卡片 CSS 保留字符串或历史 `{ "source": "…" }` 表示，不改写为 `settings.__style__`，不放入 `renderCard.source` 或返回数据处理代码。
+- 缺省模式、历史 `customChartStyle: true`、已有颜色、字号、圆角及显式 `0` 按原值保留。调整数据、筛选或零值显示时，不附带重置外观。
+- 主题模式下隐藏的外观设置仍可能有保存值。切换模式不删除这些值，读取旧报表时不批量补写模式，也不用当前主题值覆盖历史定制。
+
+### 清空 CSS 与恢复跟随主题
+
+- 清空局部 CSS 时，在原 CSS 编辑入口保存空内容，再读取同一页面或同一 `cid` 的完整 Schema，核对原 CSS 已清除；历史对象表示还要核对其中的 `source`。当前图表卡片和筛选区的主题样式渲染会处理空内容；页面 CSS 与历史宿主仍需保存后重新打开，核对实际效果。
+- 需要用有效 CSS 显式替换旧规则时，可保存 `:root {}`，再确认目标作用域的旧 CSS 不再生效；页面或卡片已有的结构化自定义值仍需单独核对。
+- “恢复跟随主题”和“清空 CSS”分别验证。按用户要求的范围调整模式与定制值；清空后仍有原来的外观时，继续检查结构化配置、继承变量和其他样式来源。
+- 保存后重新打开并刷新实际报表，检查旧背景、边框、间距或文字规则是否还在作用，同时确认其他卡片、数据绑定和交互保持原有结果。Schema 回读和页面效果分别记录。
+
+### CSS 作用范围与旧主题兼容
+
+- `:root` 指代当前页面或当前图表卡片。卡片 CSS 作用于其 DOM 外框与内容；图表 Canvas 画布中的图元、曲线和数据标记由图表配置或源码控制。
+- `rgb()`、渐变和 `var()` 保持完整表达，不按逗号拆分。纯色字段使用其支持的颜色类型，已有变量引用和合法 CSS 保留；遇到非法颜色、非有限数字或保存错误时保留原值并核对。
+- 主题能力未生效的报表沿用已有配置和编辑方式，不自动迁移。分别检查设计画布与实际访问页；已有自定义 CSS、旧配色和模式缺省值不因一次主题上传被批量改写。
+
+### 门户消费数据卡片
+
+启用应用主题时，门户 DataCard 外层负责卡片外框；内嵌报表卡片默认不再叠加同一套背景、边框、圆角和内边距。保留数据卡片自身明确配置的 CSS，验收桌面和移动端时核对单层边框及标题、内容间距。不要为了修复门户双框而删除独立数据卡片的样式。

@@ -324,6 +324,10 @@ describe('真实 CLI 子进程消费网页沙箱凭据', () => {
         res.end(JSON.stringify({ success: true, content: { appType: 'APP_ODS_TEST', corpId: issuedSession.corp_id,
           agentAppType: 'qwenwork', config: { CREATED_WITH_MODERN_THEME: 'y' } } }));
       }
+      else if (req.url.startsWith('/APP_ODS_TEST/query/app/getAppRuntimeContext.json')) {
+        res.end(JSON.stringify({ success: true, content: { appType: 'APP_ODS_TEST', corpId: issuedSession.corp_id,
+          agentAppType: 'qwenwork', appThemeEnable: 'y', appThemeMode: 'modern' } }));
+      }
       else if (req.url === '/query/app/registerApp.json') {
         let body = ''; req.on('data', chunk => { body += chunk; }); req.on('end', () => {
           if (req.headers.authorization !== `Bearer ${issuedSession.access_token}` || new URLSearchParams(body).get('createWithModernTheme') !== 'y') { res.writeHead(400).end('{}'); return; }
@@ -389,10 +393,15 @@ describe('真实 CLI 子进程消费网页沙箱凭据', () => {
     expect(created.code).toBe(0);
     expect(created.stdout).toContain('APP_ODS_TEST'); expect(created.stdout).toContain(corpId);
     expect(created.stdout).toContain('"appThemeMode":"modern"');
+    expect(calls.some(url => url.startsWith('/APP_ODS_TEST/query/app/getAppRuntimeContext.json'))).toBe(true);
+    const runtime = await run(['app-theme', 'runtime', 'APP_ODS_TEST', '--json'], root, env);
+    expect(runtime.code).toBe(0);
+    expect(JSON.parse(runtime.stdout)).toMatchObject({ success: true, corpId,
+      themeCapability: 'modern', scope: 'server_runtime_context', runtimeVerified: false });
     expect(calls).toContain('/openapi/cli/v1/auth/refresh'); expect(calls).toContain('/query/app/registerApp.json');
     expect(loadTokenSession(options)).toMatchObject({ ...classification, corp_id: corpId, access_token: 'fixture-rotated-access', refresh_token: 'fixture-rotated-refresh' });
     for (const secret of [AGENT, REFRESH, YIDA, 'fixture-rotated-access', 'fixture-rotated-refresh']) {
-      expect(login.stdout + login.stderr + reuse.stdout + reuse.stderr + created.stdout + created.stderr).not.toContain(secret);
+      expect(login.stdout + login.stderr + reuse.stdout + reuse.stderr + created.stdout + created.stderr + runtime.stdout + runtime.stderr).not.toContain(secret);
     }
   });
   test('ODS login --json preserves noncredential exchange diagnostics', async () => {

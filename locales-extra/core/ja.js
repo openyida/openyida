@@ -5,6 +5,9 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  analysis_cli: require('../../lib/core/locales/en').analysis_cli,
+  form_layout_upgrade: {'description':'既存フォームの区切り線とフィールド権限の移行を準備・実行','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'フォームの移行が完了していません（{0}）。計画と現在の設定を確認してください。'},
+  chart_colors: require('../../lib/core/locales/en').chart_colors,
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
   connector_account: require('../../lib/core/locales/en').connector_account,
   data_upgrade: require('../../lib/core/locales/en').data_upgrade,
@@ -2206,6 +2209,7 @@ module.exports.upgrade_app_theme = require('../../lib/core/locales/en').upgrade_
 module.exports.help.cmd_upgrade_app_theme = require('../../lib/core/locales/en').help.cmd_upgrade_app_theme;
 
 module.exports.app_theme = require('../../lib/core/locales/en').app_theme;
+module.exports.help.cmd_app_theme_runtime = 'アプリで有効なテーマのコンテキストを取得（読み取り専用）';
 module.exports.help.cmd_app_theme_snapshot = require('../../lib/core/locales/en').help.cmd_app_theme_snapshot;
 module.exports.help.cmd_app_theme_restore = require('../../lib/core/locales/en').help.cmd_app_theme_restore;
 
@@ -2302,7 +2306,7 @@ Object.assign(module.exports.formula_v2, {
   "reference_details_unknown": "フィールドまたはサブフィールド {0} の完全な定義と型は未確認です。",
   "contract_not_supported": "このチェッカーは {0} の構文と実行方式に未対応です。対象設定の検証機能を使用してください。",
   "consumer_required": "{0} には対象設定の前処理とデータコンテキストが必要です。対応する画面で検証してください。",
-  "contracts_help": "形式：field-value、validation-rule、business-action、node-expression。dataset-expression と javascript のチェッカーは未対応です。同じ形式を複数のデザイナーで利用できます。詳細は --json。"
+  "contracts_help": "検査対象：field-value、validation-rule、business-action、node-expression。dataset-expression と javascript の検査には対応していません。対応する設定画面で確認してください。詳細は --json。"
 });
 Object.assign(module.exports.help, {"cmd_formula_contracts": "数式の保存形式とチェック範囲を表示"});
 
@@ -2492,3 +2496,9 @@ module.exports.data_clear = {
   write_unverified: "日付クリアの結果は未確認です。既存レコードを読み戻し、書き込みを繰り返さないでください。",
   readback_mismatch: "日付クリアを検証できないか、他の読み取り可能な項目またはフォームのバージョンが変わりました。既存レコードを確認し、書き込みを繰り返さないでください。",
 };
+
+Object.assign(module.exports.agent || (module.exports.agent = {}), {
+  runtime_not_configured: '実行コンポーネントがないか、この OpenYida のバージョンと一致しません。オプションの依存関係を省略せずに OpenYida を再インストールしてください。',
+  runtime_catalog_unavailable: 'このシステムの実行コンポーネント設定がありません。インストールが完全で、OS とプロセッサのアーキテクチャがサポートされているか確認してください。',
+  development_paths_required: '開発モードには --runtime-path と --runtime-manifest の両方が必要です。'
+});

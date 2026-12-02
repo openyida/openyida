@@ -64,7 +64,10 @@ function escapeTableCell(value) {
 }
 
 function commandRow(target, entry) {
-  return `| \`openyida ${escapeTableCell(entry.usage)}\` | ${escapeTableCell(translate(target.locale, entry.descriptionKey))} |`;
+  const usages = entry.usageVariants || [`openyida ${entry.usage}`];
+  const description = escapeTableCell(translate(target.locale, entry.descriptionKey));
+  return usages.map((usage, index) =>
+    `| \`${escapeTableCell(usage)}\` | ${index === 0 ? description : ''} |`).join('\n');
 }
 
 function renderGroup(target, group) {

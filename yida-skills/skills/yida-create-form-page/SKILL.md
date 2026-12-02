@@ -1,9 +1,11 @@
 ---
 name: yida-create-form-page
-description: 表单页面创建与更新，支持原生富文本 EditorField 等业务字段、Divider 和 ColumnContainer，以及联动规则和数据源绑定。更新时保留已有的 Tab、按钮组、图片和状态区。
+description: 新建或修改宜搭普通表单，添加业务字段、富文本、联动规则和数据源绑定。新建分组使用分割线，横向布局使用分栏；更新时保留未修改的字段和配置。历史分组转换使用 yida-form-layout-upgrade。
 ---
 
 # 表单页面创建与更新
+
+新建表单用 `Divider` 组织章节，横向排布用 `ColumnContainer`。已有分组的结构升级通过 `use_skill` 加载 `yida-form-layout-upgrade`，先确认替换和权限迁移方案。
 
 > 资源边界：本技能处理普通表单创建与更新。目标不明时先只读确认或询问用户。
 
@@ -169,7 +171,7 @@ CLI 在同一次 batch 内对已取得真实 `formUuid` 的空壳表单执行一
 ## create 模式
 
 ```bash
-openyida create-form create <appType> <formTitle> <fieldsJsonOrFile> [--layout single|double|card|section] [--theme default|compact|comfortable] [--label-align top|left|right] [--icon auto|<iconName>] [--locale zh_CN|en_US|ja_JP] [--open|--no-open]
+openyida create-form create <appType> <formTitle> <fieldsJsonOrFile> [--layout single|double] [--theme default|compact|comfortable] [--label-align top|left|right] [--icon auto|<iconName>] [--locale zh_CN|en_US|ja_JP] [--open|--no-open]
 # 文件路径示例：.cache/openyida/<项目名或任务名>/<表单名>-fields.json
 ```
 
@@ -365,7 +367,7 @@ openyida create-form resume <appType> <formUuid> <fieldsJsonOrFile> --json
 | 字段级命令找不到字段 | 先看命令 JSON 的 `diagnostics[].candidates` 修正 label、补 `tableLabel` 或改用已知 `fieldId`；仍不明确时再用 `openyida get-schema --compact --resolve-fields` |
 | 字段类型不支持 | 查阅字段定义参考中的支持列表 |
 | 子表字段创建失败 | 确认 `children` 数组格式正确，子表字段不能嵌套子表 |
-| 返回 JSON 中无 formUuid | 不要猜测 formUuid，重新执行命令获取 |
+| 返回 JSON 中无 formUuid | 按前述创建恢复规则先查询并恢复已有结果；结果未知时停止，仅确认未创建且修正失败原因后才重试 |
 
 
 应用整体设计可使用[应用风格模板或自由创意](../yida-design/references/application-style-library.md)。导航、自定义页面、表单与详情继承同一设计语言；自由创意从业务推演。模板中的原生布局 JSON 用于建立结构，使用时填入真实字段并核对间距和响应式。表单组件树按[布局决策规则](#布局决策规则)创建。
