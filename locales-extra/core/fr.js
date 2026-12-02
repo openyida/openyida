@@ -5,6 +5,9 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  analysis_cli: require('../../lib/core/locales/en').analysis_cli,
+  form_layout_upgrade: {'description':'Préparer ou appliquer la migration des séparateurs et droits des champs','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'Migration du formulaire incomplète ({0}). Vérifiez le plan et la configuration actuelle.'},
+  chart_colors: require('../../lib/core/locales/en').chart_colors,
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
   connector_account: require('../../lib/core/locales/en').connector_account,
   data_upgrade: require('../../lib/core/locales/en').data_upgrade,
@@ -460,7 +463,7 @@ module.exports = {
     integration_help: 'Usage: openyida integration <create|update|list|enable|disable|check|detail-log|diagnose|monitor|copy|rename|delete> ...',
     integration_unknown: 'Sous-commande integration inconnue : {0}',
     integration_help_hint: 'Utilisez openyida integration --help pour voir les sous-commandes disponibles',
-    integration_list_usage: 'Utilisation : openyida integration list <appType> [--form-uuid <uuid>] [--status y|n] [--key <kw>] [--size <n>] [--json]',
+    integration_list_usage: 'Utilisation : {0}',
     integration_list_example: 'Exemple : openyida integration list APP_XXX --form-uuid FORM-XXX --json',
     integration_enable_usage: 'Utilisation : openyida integration enable <appType> <formUuid> <processCode>',
     integration_enable_example: 'Exemple : openyida integration enable APP_XXX FORM-XXX LPROC-XXX',
@@ -2281,6 +2284,7 @@ module.exports.upgrade_app_theme = require('../../lib/core/locales/en').upgrade_
 module.exports.help.cmd_upgrade_app_theme = require('../../lib/core/locales/en').help.cmd_upgrade_app_theme;
 
 module.exports.app_theme = require('../../lib/core/locales/en').app_theme;
+module.exports.help.cmd_app_theme_runtime = 'Lire le contexte du thème actif de l’application (lecture seule)';
 module.exports.help.cmd_app_theme_snapshot = require('../../lib/core/locales/en').help.cmd_app_theme_snapshot;
 module.exports.help.cmd_app_theme_restore = require('../../lib/core/locales/en').help.cmd_app_theme_restore;
 
@@ -2377,7 +2381,7 @@ Object.assign(module.exports.formula_v2, {
   "reference_details_unknown": "La définition complète et le type du champ ou sous-champ {0} ne sont pas vérifiés.",
   "contract_not_supported": "Ce vérificateur ne prend pas en charge la syntaxe ni l’exécution de {0} ; utilisez le validateur de la configuration cible.",
   "consumer_required": "{0} nécessite le prétraitement et le contexte de données de la configuration cible. Vérifiez-le dans son interface.",
-  "contracts_help": "Formats : field-value, validation-rule, business-action et node-expression. Aucun adaptateur de vérification pour dataset-expression et javascript. Un format peut servir à plusieurs éditeurs. Détails : --json."
+  "contracts_help": "Vérifications prises en charge : field-value, validation-rule, business-action et node-expression. La vérification de dataset-expression et javascript n’est pas prise en charge ; utilisez l’éditeur de configuration correspondant. Détails : --json."
 });
 Object.assign(module.exports.help, {"cmd_formula_contracts": "Afficher les formats de formule et la portée des vérifications"});
 
@@ -2567,3 +2571,9 @@ module.exports.data_clear = {
   write_unverified: "Le résultat de la suppression des dates est non confirmé. Relisez le dossier existant avant toute nouvelle écriture.",
   readback_mismatch: "La suppression des dates ne peut pas être vérifiée, ou un autre champ lisible ou la version du formulaire a changé. Vérifiez le dossier existant sans répéter l’écriture.",
 };
+
+Object.assign(module.exports.agent || (module.exports.agent = {}), {
+  runtime_not_configured: 'Le composant d’exécution est absent ou incompatible avec cette version d’OpenYida. Réinstallez OpenYida sans exclure les dépendances facultatives.',
+  runtime_catalog_unavailable: 'Cette installation ne contient pas de configuration d’exécution pour ce système. Vérifiez l’installation et la prise en charge du système et de l’architecture du processeur.',
+  development_paths_required: 'Le mode développement nécessite --runtime-path et --runtime-manifest.'
+});

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>当前分支对比 main 改动分析报告</title>
+  <title>2026 年 8 月 11 日分支对比报告</title>
   <style>
     :root {
       --bg: #f6f7f9;
@@ -111,10 +111,10 @@
 <body>
 <main>
   <header>
-    <h1>当前分支对比 main 改动分析报告</h1>
+    <h1>2026 年 8 月 11 日分支对比报告</h1>
     <p class="lead">本报告基于 <code>git diff main...HEAD</code>、关键技能文件内容、命令 manifest、Qwen/Qoder 轮测报告和本地验证结果，重点分析“改了什么、去掉了什么、哪些变化可能让弱模型表现变差”。</p>
     <div class="meta">
-      <div class="meta-card"><div class="label">当前分支</div><div class="value">codex/openyida-compress-routing-85161120</div></div>
+      <div class="meta-card"><div class="label">对比分支</div><div class="value">codex/openyida-compress-routing-85161120</div></div>
       <div class="meta-card"><div class="label">HEAD</div><div class="value">d2bf48e</div></div>
       <div class="meta-card"><div class="label">main</div><div class="value">c1774c0</div></div>
       <div class="meta-card"><div class="label">merge-base</div><div class="value">a90d61a</div></div>
@@ -242,63 +242,55 @@
   <section>
     <h2>弱模型表现风险</h2>
     <table>
-      <thead><tr><th>风险</th><th>等级</th><th>为什么会变差</th><th>已有缓解</th><th>建议</th></tr></thead>
+      <thead><tr><th>风险</th><th>等级</th><th>为什么会变差</th><th>当时的缓解措施</th></tr></thead>
       <tbody>
         <tr>
           <td>入口变薄导致少读引用文件</td>
           <td><span class="badge risk">高</span></td>
           <td>当前 <code>yida-app</code> 明确要求执行前读取 <code>workflow/resolve-context.md</code>、<code>workflow/build-stages.md</code>、<code>workflow/final-output.md</code>。弱模型常见问题是读完入口就直接动手。</td>
           <td><code>check:skills</code>、技能契约测试、入口里重复写了“执行到每个阶段前先读取”。</td>
-          <td>给弱模型评测增加“未读 workflow 即动手”的负例；也可以考虑 CLI/manifest 输出当前阶段必读 reference 清单。</td>
         </tr>
         <tr>
           <td>PRD 和设计拆分后路由混淆</td>
           <td><span class="badge risk">高</span></td>
           <td>main 里 <code>yida-design</code> 同时输出 PRD 和 design；现在页面清单、导航、资源蓝图归 <code>yida-prd</code>，视觉归 <code>yida-design</code>。弱模型或旧缓存容易沿用老路径。</td>
           <td>路由场景已把“页面清单和导航分组”期望改为 <code>yida-prd</code>，并新增 <code>yida-requirement-analysis</code> 场景。</td>
-          <td>补一组低能力模型 routing eval：规划页面清单、只要视觉、完整应用、已有会议稿转 PRD 四类必须区分。</td>
         </tr>
         <tr>
           <td>并行产物 join 容易漏</td>
           <td><span class="badge warn">中高</span></td>
           <td><code>yida-requirement-analysis</code> 要写共享简报，然后 <code>yida-prd</code> 与 <code>yida-design</code> 同时读取。弱模型可能跳过 brief、只写其中一个文件，或两份文件不继承同一个 <code>explicitScope</code>。</td>
           <td><code>yida-app</code> 的核心边界写了两份文件完成后校验一致性；manifest 也输出 <code>full_app_artifact_route</code>。</td>
-          <td>增加一个机器校验：检查 <code>prd.md</code>、<code>design.md</code>、<code>requirement-brief.json</code> 的项目名、页面 key、explicitScope 是否一致。</td>
         </tr>
         <tr>
           <td>薄 <code>page-spec.json</code> 让弱模型生成泛化页面</td>
           <td><span class="badge risk">高</span></td>
           <td>分支要求 <code>page-spec.json</code> 只记录 <code>prdRefs/designRefs</code>、真实资源和源码路径，不复制内容。弱模型如果只读 spec，不回读 PRD/design 原文，会做出模板味页面。</td>
           <td><code>yida-canvas-custom-page</code> 写明“按引用读取原文后实现”；page generation guide 和 guard 检查 content blocks。</td>
-          <td>在页面生成器/检查器里检测 <code>page-spec</code> 是否带 refs，源码是否声明并实现对应 <code>@openyida-content-blocks</code>。</td>
         </tr>
         <tr>
           <td>严格 Canvas 守卫让弱模型更容易卡住</td>
           <td><span class="badge warn">中</span></td>
           <td>新增事件、import、数据绑定、运行时 API、content block、自动加载数据等硬规则。弱模型生成质量会提高，但失败后可能重复同一个命令或只改注释。</td>
           <td>错误码更具体；Qwen 轮测已经暴露并修复 <code>setError is not defined</code>、seed 缺失等问题。</td>
-          <td>把守卫错误按 repairType 输出到技能文案：source/import/data/runtime/navigation，让弱模型知道下一步改哪里。</td>
         </tr>
         <tr>
           <td>复杂子技能示例外移后，边缘能力下降</td>
           <td><span class="badge warn">中</span></td>
           <td><code>yida-formula</code> 从 425 行到 59 行，<code>yida-process-rule</code> 从 455 行到 76 行，<code>yida-integration</code> 从 381 行到 69 行。复杂公式、流程 DSL、集成节点依赖 reference。</td>
           <td>每个技能保留“何时读取”表，新增 process DSL、integration CLI options 等 reference。</td>
-          <td>对公式、流程、集成各补 2-3 个弱模型 golden case，要求模型必须引用对应 reference 后再产出。</td>
         </tr>
         <tr>
           <td>导航完成条件变严</td>
           <td><span class="badge warn">中</span></td>
           <td>manifest 现在要求完整应用写 <code>navigation-plan.json</code> 并 <code>verification.matched=true</code>，warning 或 auto-order 不是完成。弱模型可能发布完页面就结束。</td>
           <td><code>command-manifest</code> 和 <code>yida-app</code> 都把导航计划列为完成条件。</td>
-          <td>在最终输出前增加固定检查项：publish 成功、nav readback matched、seed 证据或跳过原因。</td>
         </tr>
         <tr>
           <td>浏览器能力不足时容易假报 PASS</td>
           <td><span class="badge warn">中</span></td>
           <td>Qwen 报告显示浏览器因 DingTalk 登录跳转无法完整验证时，必须标 UNKNOWN；弱模型容易把源码/API 证据写成浏览器通过。</td>
           <td>Round 05/06 报告已经把 UNKNOWN 与 PASS 区分清楚。</td>
-          <td>把“浏览器不可验必须 UNKNOWN”加入发布/验收 skill 的完成条件和 eval rubric。</td>
         </tr>
       </tbody>
     </table>
@@ -332,20 +324,6 @@
       </tbody>
     </table>
     <p class="note">未运行完整 <code>npm run check:ci</code>；本报告聚焦分支分析，已运行与技能路由和弱模型风险最相关的验证。</p>
-  </section>
-
-  <section>
-    <h2>建议优先级</h2>
-    <table>
-      <thead><tr><th>优先级</th><th>建议</th><th>目的</th></tr></thead>
-      <tbody>
-        <tr><td><span class="badge risk">P0</span></td><td>补低能力模型路由/执行 golden：完整应用、只做 PRD、只做视觉、复杂流程、复杂公式、集成自动化。</td><td>验证“入口压缩后是否真的会读 reference”。</td></tr>
-        <tr><td><span class="badge risk">P0</span></td><td>增加 PRD/design/brief 一致性机器检查，尤其是 <code>explicitScope</code>、页面 key、导航顺序和本轮交付范围。</td><td>防止并行产物各写各的。</td></tr>
-        <tr><td><span class="badge warn">P1</span></td><td>让 Canvas/发布/导航错误输出更明确的修复分类，如 <code>source</code>、<code>binding</code>、<code>runtime</code>、<code>navigation</code>。</td><td>弱模型失败后更容易定位下一步。</td></tr>
-        <tr><td><span class="badge warn">P1</span></td><td>把 Qwen 轮测里的 UNKNOWN/PASS 规则沉淀到 skill 完成条件与 eval rubric。</td><td>避免弱模型把不可验证写成通过。</td></tr>
-        <tr><td><span class="badge info">P2</span></td><td>保留入口瘦身方向，但在每个瘦身技能顶部加“最小必读文件清单”和“没读这些文件不能执行”的机器可检字段。</td><td>在不回到长文档的前提下，降低少读引用的概率。</td></tr>
-      </tbody>
-    </table>
   </section>
 </main>
 </body>

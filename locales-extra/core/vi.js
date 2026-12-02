@@ -5,6 +5,9 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  analysis_cli: require('../../lib/core/locales/en').analysis_cli,
+  form_layout_upgrade: {'description':'Chuẩn bị hoặc áp dụng chuyển đổi đường phân cách và quyền trường','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'Chuyển đổi biểu mẫu chưa hoàn tất ({0}). Hãy kiểm tra kế hoạch và cấu hình hiện tại.'},
+  chart_colors: require('../../lib/core/locales/en').chart_colors,
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
   connector_account: require('../../lib/core/locales/en').connector_account,
   data_upgrade: require('../../lib/core/locales/en').data_upgrade,
@@ -460,7 +463,7 @@ module.exports = {
     integration_help: 'Usage: openyida integration <create|update|list|enable|disable|check|detail-log|diagnose|monitor|copy|rename|delete> ...',
     integration_unknown: 'Lenh con integration khong xac dinh: {0}',
     integration_help_hint: 'Chay openyida integration --help de xem cac lenh con kha dung',
-    integration_list_usage: 'Cach dung: openyida integration list <appType> [--form-uuid <uuid>] [--status y|n] [--key <kw>] [--size <n>] [--json]',
+    integration_list_usage: 'Cach dung: {0}',
     integration_list_example: 'Vi du: openyida integration list APP_XXX --form-uuid FORM-XXX --json',
     integration_enable_usage: 'Cach dung: openyida integration enable <appType> <formUuid> <processCode>',
     integration_enable_example: 'Vi du: openyida integration enable APP_XXX FORM-XXX LPROC-XXX',
@@ -2279,6 +2282,7 @@ module.exports.upgrade_app_theme = require('../../lib/core/locales/en').upgrade_
 module.exports.help.cmd_upgrade_app_theme = require('../../lib/core/locales/en').help.cmd_upgrade_app_theme;
 
 module.exports.app_theme = require('../../lib/core/locales/en').app_theme;
+module.exports.help.cmd_app_theme_runtime = 'Đọc ngữ cảnh giao diện đang áp dụng của ứng dụng (chỉ đọc)';
 module.exports.help.cmd_app_theme_snapshot = require('../../lib/core/locales/en').help.cmd_app_theme_snapshot;
 module.exports.help.cmd_app_theme_restore = require('../../lib/core/locales/en').help.cmd_app_theme_restore;
 
@@ -2375,7 +2379,7 @@ Object.assign(module.exports.formula_v2, {
   "reference_details_unknown": "Chưa xác minh định nghĩa đầy đủ và kiểu của trường hoặc trường con {0}.",
   "contract_not_supported": "Trình kiểm tra này chưa hỗ trợ cú pháp và cách thực thi của {0}; hãy dùng trình xác thực của cấu hình đích.",
   "consumer_required": "{0} cần bước tiền xử lý và ngữ cảnh dữ liệu của cấu hình đích. Hãy kiểm tra tại giao diện tương ứng.",
-  "contracts_help": "Định dạng: field-value, validation-rule, business-action và node-expression. dataset-expression và javascript chưa có bộ kiểm tra. Một định dạng có thể dùng trong nhiều trình thiết kế. Chi tiết: --json."
+  "contracts_help": "Hỗ trợ kiểm tra: field-value, validation-rule, business-action và node-expression. Không hỗ trợ kiểm tra dataset-expression và javascript; hãy dùng trình chỉnh sửa cấu hình tương ứng. Chi tiết: --json."
 });
 Object.assign(module.exports.help, {"cmd_formula_contracts": "Xem định dạng công thức và phạm vi kiểm tra"});
 
@@ -2565,3 +2569,9 @@ module.exports.data_clear = {
   write_unverified: "Chưa xác nhận kết quả xóa ngày. Đọc lại bản ghi hiện có trước khi thử ghi lần nữa.",
   readback_mismatch: "Không thể xác minh việc xóa ngày, hoặc trường khác có thể đọc hay phiên bản biểu mẫu đã thay đổi. Kiểm tra bản ghi hiện có; không ghi lại.",
 };
+
+Object.assign(module.exports.agent || (module.exports.agent = {}), {
+  runtime_not_configured: 'Thành phần thực thi bị thiếu hoặc không khớp với phiên bản OpenYida hiện tại. Hãy cài đặt lại OpenYida và không bỏ qua các phụ thuộc tùy chọn.',
+  runtime_catalog_unavailable: 'Bản cài đặt này thiếu cấu hình thực thi cho hệ thống hiện tại. Hãy kiểm tra bản cài đặt và khả năng hỗ trợ hệ điều hành, kiến trúc bộ xử lý.',
+  development_paths_required: 'Chế độ phát triển yêu cầu cả --runtime-path và --runtime-manifest.'
+});

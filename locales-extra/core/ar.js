@@ -5,6 +5,9 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  analysis_cli: require('../../lib/core/locales/en').analysis_cli,
+  form_layout_upgrade: {'description':'إعداد أو تنفيذ ترحيل فواصل النماذج وأذونات الحقول','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'لم يكتمل ترحيل النموذج ({0}). راجع الخطة والإعدادات الحالية.'},
+  chart_colors: require('../../lib/core/locales/en').chart_colors,
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
   connector_account: require('../../lib/core/locales/en').connector_account,
   data_upgrade: require('../../lib/core/locales/en').data_upgrade,
@@ -460,7 +463,7 @@ module.exports = {
     integration_help: 'Usage: openyida integration <create|update|list|enable|disable|check|detail-log|diagnose|monitor|copy|rename|delete> ...',
     integration_unknown: 'أمر integration فرعي غير معروف: {0}',
     integration_help_hint: 'استخدم openyida integration --help لعرض الأوامر الفرعية المتاحة',
-    integration_list_usage: 'الاستخدام: openyida integration list <appType> [--form-uuid <uuid>] [--status y|n] [--key <kw>] [--size <n>] [--json]',
+    integration_list_usage: 'الاستخدام: {0}',
     integration_list_example: 'مثال: openyida integration list APP_XXX --form-uuid FORM-XXX --json',
     integration_enable_usage: 'الاستخدام: openyida integration enable <appType> <formUuid> <processCode>',
     integration_enable_example: 'مثال: openyida integration enable APP_XXX FORM-XXX LPROC-XXX',
@@ -2281,6 +2284,7 @@ module.exports.upgrade_app_theme = require('../../lib/core/locales/en').upgrade_
 module.exports.help.cmd_upgrade_app_theme = require('../../lib/core/locales/en').help.cmd_upgrade_app_theme;
 
 module.exports.app_theme = require('../../lib/core/locales/en').app_theme;
+module.exports.help.cmd_app_theme_runtime = 'قراءة سياق المظهر الفعّال للتطبيق (للقراءة فقط)';
 module.exports.help.cmd_app_theme_snapshot = require('../../lib/core/locales/en').help.cmd_app_theme_snapshot;
 module.exports.help.cmd_app_theme_restore = require('../../lib/core/locales/en').help.cmd_app_theme_restore;
 
@@ -2377,7 +2381,7 @@ Object.assign(module.exports.formula_v2, {
   "reference_details_unknown": "لم يتم التحقق من التعريف الكامل ونوع الحقل أو الحقل الفرعي {0}.",
   "contract_not_supported": "لا يدعم هذا المدقق صياغة {0} أو طريقة تنفيذه؛ استخدم مدقق الإعداد المستهدف.",
   "consumer_required": "يتطلب {0} المعالجة المسبقة وسياق البيانات للإعداد المستهدف. تحقّق منه من المدخل المناسب.",
-  "contracts_help": "التنسيقات: field-value وvalidation-rule وbusiness-action وnode-expression. لم يُضف مدقق لـdataset-expression وjavascript بعد. يمكن استخدام التنسيق نفسه في عدة مصممين. التفاصيل عبر --json."
+  "contracts_help": "الفحوصات المدعومة: field-value وvalidation-rule وbusiness-action وnode-expression. لا يُدعم فحص dataset-expression وjavascript؛ استخدم محرر الإعدادات المقابل. التفاصيل عبر --json."
 });
 Object.assign(module.exports.help, {"cmd_formula_contracts": "عرض تنسيقات الصيغ ونطاق التحقق"});
 
@@ -2567,3 +2571,9 @@ module.exports.data_clear = {
   write_unverified: "لم يتم تأكيد نتيجة إفراغ التاريخ. اقرأ السجل الموجود قبل محاولة الكتابة مجددًا.",
   readback_mismatch: "تعذر التحقق من إفراغ التاريخ، أو تغير حقل آخر قابل للقراءة أو إصدار النموذج. افحص السجل الموجود ولا تكرر الكتابة.",
 };
+
+Object.assign(module.exports.agent || (module.exports.agent = {}), {
+  runtime_not_configured: 'مكوّن التشغيل غير مثبت أو لا يطابق إصدار OpenYida الحالي. أعد تثبيت OpenYida دون استبعاد التبعيات الاختيارية.',
+  runtime_catalog_unavailable: 'يفتقر هذا التثبيت إلى إعداد تشغيل لهذا النظام. تحقق من اكتمال التثبيت ودعم نظام التشغيل وبنية المعالج.',
+  development_paths_required: 'يتطلب وضع التطوير كلا الخيارين --runtime-path و--runtime-manifest.'
+});

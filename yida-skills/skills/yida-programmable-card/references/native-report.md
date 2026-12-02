@@ -1,0 +1,31 @@
+# 原生报表接入
+
+原生报表使用 `type: "analysis"` 图表，由 `YoushuAnalysisCard` 宿主执行图表数据配置并把结果传给展示源码。报表资源的创建、追加、确认与保存由 `yida-report` 负责。
+
+## 配置数据与源码
+
+1. 查询真实数据源与字段，在图表配置中填写 `cubeCode`、`xField`、`yField`、筛选、排序、日期粒度及公式。字段格式沿用[原生报表](../../yida-report/SKILL.md)的图表配置。
+2. 运行 `openyida sample openyida-page-template analysis-card-config --output analysis-card.json` 获取配置。展示源码写入该图表的 `renderCard.source`；使用 `export default` 导出接收 `analysis` prop 的 React 组件。
+3. 内容源码可提取 `analysis-card-report-content`，富交互可提取 `analysis-card-report-explorer`。从 `react`、`echarts` 及按需使用的 `antd`、`recharts` 导入依赖。源码设计图形、标题、状态和按钮，保留已核对的数据配置。
+
+`formUuid` 不替代图表配置的 `cubeCode`。当前创建配置使用 `renderCard.source`；已保存的函数字符串格式按原格式维护，函数参数提供 `React`、`antd`、`Recharts` 和卡片数据与操作。
+
+## 使用宿主结果
+
+| 数据或操作 | 使用方式 |
+| --- | --- |
+| `rows` / `displayRows` | 原始聚合行与格式化显示行；计算和点击选择使用原始值 |
+| `columns` | 读取 `key`、`numeric`、`title`，随分组和指标更新图形 |
+| `loading` / `error` | 展示实际加载与错误状态 |
+| `select(row)` | 传原始行，保留原生筛选联动和下钻 |
+| `refresh` / `drillPath` / `back` | 复用宿主刷新、路径和返回行为 |
+
+报表宿主负责图表的数据源、筛选、公式和下钻。源码另外调用 `analysis.api` 时，使用[独立 V2 查询配置](independent-query-api.md)，显式传入所需条件；它不自动继承报表筛选，`analysis.queryModel` 不能直接当 V2 配置提交。
+
+原生报表已配置的数据链接按原生行为使用。导出当前结果时只使用已返回行；服务端“导出筛选结果”需要经过校验的独立 V2 配置，按查询协议核对权限与范围。
+
+## 保存与检查
+
+由 `yida-report` 执行 `openyida create-report <appType> "<报表名称>" <config.json>`，或用 `openyida append-chart <appType> <reportId> <charts.json>` 向目标报表追加图表。`config.json` 为完整报表配置，`charts.json` 为新增图表定义数组。保存后用 `report inspect <appType> <reportId> --json` 核对组件与数据绑定；用 `get-schema <appType> <reportId>` 获取完整 Schema，按目标 `cid` 核对 `props.settings.renderCard.source`。
+
+打开实际报表检查原生筛选、下钻、返回和刷新；更改分组或指标后核对 `columns`、图例和单位。宿主已有整卡外框，内容只设计卡内区域。样式接入见[展示与交互](presentation.md#源码中的数据与主题样式)。

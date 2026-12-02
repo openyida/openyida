@@ -139,7 +139,7 @@ openyida integration create APP_XXX FORM-A-XXX "服务端调用宜搭 OpenAPI" \
 
 ## 查询、启停与异常日志
 
-- `integration list` 默认枚举 `1/2/3/5/6`，逐项返回 `flowType`；读取全部应用分组分页，分组 `hasMore=true` 时继续读取表单下剩余逻辑流，不能把一页当全量。
+- `integration list` 默认枚举 `1/2/3/5/6`，逐项返回 `flowType`。可用 `--flow-types`、`--form-uuid`、`--status` 和 `--key` 过滤。`--size` 设置每页条数，默认 50，最大 100。CLI 会读取所有匹配页，分组 `hasMore=true` 时继续读取该表单下剩余逻辑流。默认在 stdout 返回 JSON 摘要，在 stderr 显示表格。传 `--json` 时 stdout 只返回逻辑流数组。
 - `enable/disable` 后必须精确回读 `formUuid + processCode` 唯一目标及 `status=y/n`，并确认详情非空；身份冲突、缺失、状态不符或详情失败均不能宣称启停成功。
 - `check` 分页盘点逻辑流并按 `status=2` 查询执行异常，返回 `totalFlows/abnormalFlows`、Code、名称、触发表单和日志。JSON、Excel、文本输出均附诊断建议；进度按单行输出。
 - `--output <file.xlsx>` 按应用分 sheet，分别记录异常、无异常或检查失败原因。无异常日志不代表查询命中、分支执行或目标写入正确。

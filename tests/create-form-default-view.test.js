@@ -125,7 +125,9 @@ test.each(['stale', 'read-error'])('process creation returns a pending receipt a
 test('process creation still fails on an unacknowledged view write', async () => {
   client.postFormOnce.mockRejectedValueOnce(new Error('timeout'));
   await expect(apply({ allowPendingReadback: true })).rejects.toMatchObject({
-    code: 'CREATE_FORM_DEFAULT_VIEW_FAILED', details: { sideEffectState: 'unknown', retrySafe: false },
+    code: 'CREATE_FORM_DEFAULT_VIEW_FAILED', details: { sideEffectState: 'unknown', retrySafe: false,
+      nextAction: { commandId: 'form-view', args: { action: 'inspect', appType: 'APP_TEST', formUuid: 'FORM_TEST', viewUuid: 'VIEW_DATA' },
+        argv: ['form-view', 'inspect', 'APP_TEST', 'FORM_TEST', 'VIEW_DATA', '--json'] } },
   });
   expect(client.postFormOnce).toHaveBeenCalledTimes(1);
 });
