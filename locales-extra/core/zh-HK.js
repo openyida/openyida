@@ -766,6 +766,7 @@ module.exports = {
     device_missing_params: '裝置碼流程需要 authBaseUrl 和 clientId',
     device_poll_missing_params: '裝置權杖輪詢需要 authBaseUrl、clientId 和 deviceCode',
     device_invalid_code_response: '認證服務未傳回可用的裝置碼',
+    device_link_failed: '無法產生登入授權連結，請重新發起登入',
     device_code_expired: '裝置碼已過期；請重新執行 login --device',
     device_access_denied: '授權已在驗證頁面被拒絕',
     device_2xx_no_token: '認證服務傳回 2xx 但未包含 accessToken',

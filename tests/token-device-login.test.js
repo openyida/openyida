@@ -27,7 +27,8 @@ describe('tokenLogin two-step device authorization', () => {
       const chunks = [];
       request.on('data', chunk => chunks.push(chunk));
       request.on('end', () => {
-        requests.push({ path: request.url, body: JSON.parse(Buffer.concat(chunks).toString()) });
+        const body = Buffer.concat(chunks).toString();
+        requests.push({ path: request.url, body: body ? JSON.parse(body) : null });
         response.setHeader('content-type', 'application/json');
         if (request.url.endsWith('/device/code')) {
           response.end(JSON.stringify({ content: {
@@ -37,6 +38,10 @@ describe('tokenLogin two-step device authorization', () => {
             expiresIn: 600,
             interval: 0.001,
           } }));
+        } else if (request.url.includes('/device/verify/check?')) {
+          response.end(JSON.stringify({ status: 'ok', clientId: 'test-client' }));
+        } else if (request.url.includes('/device/verify/state?')) {
+          response.end(JSON.stringify({ status: 'ok', state: 'one-time-state' }));
         } else if (!holdTokenResponse) {
           // Omit baseUrl/clientId to exercise the real persistence fallback.
           response.end(JSON.stringify({ content: {
@@ -93,11 +98,15 @@ describe('tokenLogin two-step device authorization', () => {
 
     expect(result).toMatchObject({ ok: true, status: 'device_code_issued', can_auto_use: false });
     expect(stderr.mock.calls.map(call => call[0]).join('')).toContain('TEST-CODE');
+    expect(stderr.mock.calls.map(call => call[0]).join('')).toContain('https://login.dingtalk.com/oauth2/auth?');
     expect(states).toContainEqual(expect.objectContaining({
       state: 'awaiting_verification',
       verificationUri: `${options.endpoint}/verify`,
     }));
-    expect(requests).toHaveLength(1);
+    expect(requests).toHaveLength(3);
+    const link = new URL(result.verificationUriComplete);
+    expect(link.searchParams.get('redirect_uri')).toBe(`${options.endpoint}/verify?userCode=TEST-CODE`);
+    expect(link.searchParams.get('state')).toBe('one-time-state');
     expect(device.loadPendingDeviceCode(options)).toMatchObject({ clientId: 'test-client' });
     expect(listUserAuthProfiles(options)).toEqual([]);
   });
@@ -121,6 +130,8 @@ describe('tokenLogin two-step device authorization', () => {
       { path: '/openapi/cli/v1/auth/device/code', body: {
         clientId: 'test-client', scope: 'openid corpid', envHint: 'pre',
       } },
+      { path: '/openapi/cli/v1/auth/device/verify/check?userCode=TEST-CODE', body: null },
+      { path: '/openapi/cli/v1/auth/device/verify/state?userCode=TEST-CODE', body: null },
       { path: '/openapi/cli/v1/auth/device/token', body: {
         clientId: 'test-client', deviceCode: 'test-device-code', grantType: device.DEVICE_GRANT_TYPE,
       } },

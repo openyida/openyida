@@ -64,10 +64,11 @@ openyida login --check-only --json
 
 仅当快照提供 `builder_path.interactive_login.device_fallback`，且需要用户在其他设备完成登录时使用。例如 CLI 在远程沙箱、服务器或云端运行，无法打开授权页或接收本地回调；用户可在自己的电脑或手机打开链接。
 
-- 可持续等待同一进程时：`openyida login --device --json`；打开输出的 `verificationUriComplete` 一次，等待最终结果。
+- 先向用户说明本次终端登录并取得确认，再提供 `verificationUriComplete` 链接；点击后直接进入钉钉，授权完成后显示 OpenYida 成功页。只展示可点击链接，不单独展示 `state` 或底层设备码。
+- 可持续等待同一进程时：`openyida login --device --json`；使用输出的 `verificationUriComplete`，等待最终结果。
 - 需分开调用时：先执行 `openyida login --device --request-only --json`，打开返回的授权链接；用户完成后执行 `openyida login --device --poll --json`。可直接采用快照的 `device_fallback.request_command` / `poll_command`。
 - 两次调用沿用同一工作目录、endpoint、client ID 和 `--env-hint`；有效请求继续 `--poll`，过期或失效后再申请。普通登录进程仍在运行时，不并行发起设备登录。
-- Agent 有浏览器工具时用它打开链接，否则交给用户；仅有 `verificationUri` 时再按提示输入配对码。申请设备码或网页显示成功都不代表 CLI 已登录，最终须 `ok=true` 且 `can_auto_use=true`。
+- 用户在自己的电脑或手机上打开链接；仅有 `verificationUri` 时再按提示输入配对码。申请设备码或网页显示成功都不代表 CLI 已登录，最终须 `ok=true` 且 `can_auto_use=true`。
 
 ## Token 模式命令
 

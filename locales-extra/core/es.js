@@ -784,6 +784,7 @@ module.exports = {
     device_missing_params: 'El flujo de código de dispositivo requiere authBaseUrl y clientId',
     device_poll_missing_params: 'La consulta del token de dispositivo requiere authBaseUrl, clientId y deviceCode',
     device_invalid_code_response: 'El servicio de autenticación no devolvió un código de dispositivo válido',
+    device_link_failed: 'No se pudo crear el enlace de inicio de sesión. Vuelve a iniciar sesión.',
     device_code_expired: 'El código de dispositivo ha caducado; ejecuta login --device de nuevo',
     device_access_denied: 'La autorización fue rechazada en la página de verificación',
     device_2xx_no_token: 'El servicio de autenticación devolvió 2xx sin accessToken',

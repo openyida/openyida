@@ -765,6 +765,7 @@ module.exports = {
     device_missing_params: 'デバイスコードフローには authBaseUrl と clientId が必要です',
     device_poll_missing_params: 'デバイストークンのポーリングには authBaseUrl、clientId、deviceCode が必要です',
     device_invalid_code_response: '認証サービスから有効なデバイスコードが返されませんでした',
+    device_link_failed: 'ログインリンクを作成できません。ログインをやり直してください。',
     device_code_expired: 'デバイスコードの有効期限が切れました。login --device を再実行してください',
     device_access_denied: '確認ページで認証が拒否されました',
     device_2xx_no_token: '認証サービスが accessToken を含まない 2xx を返しました',

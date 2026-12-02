@@ -784,6 +784,7 @@ module.exports = {
     device_missing_params: 'डिवाइस कोड प्रवाह के लिए authBaseUrl और clientId आवश्यक हैं',
     device_poll_missing_params: 'डिवाइस टोकन पोलिंग के लिए authBaseUrl, clientId और deviceCode आवश्यक हैं',
     device_invalid_code_response: 'प्रमाणीकरण सेवा ने उपयोग योग्य डिवाइस कोड नहीं लौटाया',
+    device_link_failed: 'साइन इन लिंक नहीं बनाया जा सका। फिर से साइन इन शुरू करें।',
     device_code_expired: 'डिवाइस कोड समाप्त हो गया; login --device फिर से चलाएँ',
     device_access_denied: 'सत्यापन पृष्ठ पर प्राधिकरण अस्वीकार कर दिया गया',
     device_2xx_no_token: 'प्रमाणीकरण सेवा ने accessToken के बिना 2xx लौटाया',

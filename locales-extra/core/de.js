@@ -784,6 +784,7 @@ module.exports = {
     device_missing_params: 'Der Gerätecode-Ablauf benötigt authBaseUrl und clientId',
     device_poll_missing_params: 'Die Geräte-Token-Abfrage benötigt authBaseUrl, clientId und deviceCode',
     device_invalid_code_response: 'Der Authentifizierungsdienst hat keinen verwendbaren Gerätecode zurückgegeben',
+    device_link_failed: 'Der Anmeldelink konnte nicht erstellt werden. Starten Sie die Anmeldung erneut.',
     device_code_expired: 'Der Gerätecode ist abgelaufen; führen Sie login --device erneut aus',
     device_access_denied: 'Die Autorisierung wurde auf der Bestätigungsseite abgelehnt',
     device_2xx_no_token: 'Der Authentifizierungsdienst gab 2xx ohne accessToken zurück',

@@ -784,6 +784,7 @@ module.exports = {
     device_missing_params: 'Luồng mã thiết bị yêu cầu authBaseUrl và clientId',
     device_poll_missing_params: 'Việc thăm dò token thiết bị yêu cầu authBaseUrl, clientId và deviceCode',
     device_invalid_code_response: 'Dịch vụ xác thực không trả về mã thiết bị hợp lệ',
+    device_link_failed: 'Không thể tạo liên kết đăng nhập. Hãy bắt đầu đăng nhập lại.',
     device_code_expired: 'Mã thiết bị đã hết hạn; hãy chạy lại login --device',
     device_access_denied: 'Quyền truy cập đã bị từ chối trên trang xác minh',
     device_2xx_no_token: 'Dịch vụ xác thực trả về 2xx nhưng không có accessToken',

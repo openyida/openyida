@@ -40,6 +40,8 @@ describe('OAuth device authorization flow', () => {
           interval: 0.001,
         },
       })
+      .mockResolvedValueOnce({ status: 'ok', clientId: 'client-1' })
+      .mockResolvedValueOnce({ status: 'ok', state: 'one-time-state/&?' })
       .mockResolvedValueOnce({
         accessToken: 'access-token',
         refreshToken: 'refresh-token',
@@ -60,7 +62,13 @@ describe('OAuth device authorization flow', () => {
         clientId: 'client-1',
         envHint: 'pre',
       }, {}, expect.objectContaining({ timeoutMs: expect.any(Number) }));
-    expect(requestJson).toHaveBeenNthCalledWith(2, 'POST',
+    expect(requestJson).toHaveBeenNthCalledWith(2, 'GET',
+      'https://example.test/openapi/cli/v1/auth/device/verify/check?userCode=ABCD-EFGH',
+      undefined, {}, expect.objectContaining({ timeoutMs: expect.any(Number) }));
+    expect(requestJson).toHaveBeenNthCalledWith(3, 'GET',
+      'https://example.test/openapi/cli/v1/auth/device/verify/state?userCode=ABCD-EFGH',
+      undefined, {}, expect.objectContaining({ timeoutMs: expect.any(Number) }));
+    expect(requestJson).toHaveBeenNthCalledWith(4, 'POST',
       'https://example.test/openapi/cli/v1/auth/device/token', {
         grantType: DEVICE_GRANT_TYPE,
         deviceCode: 'device-1',
@@ -69,12 +77,36 @@ describe('OAuth device authorization flow', () => {
     expect(states[0]).toMatchObject({
       state: 'awaiting_verification',
       verificationUri: 'https://example.test/openapi/cli/v1/auth/device/verify',
-      verificationUriComplete:
-        'https://example.test/openapi/cli/v1/auth/device/verify?userCode=ABCD-EFGH',
       userCode: 'ABCD-EFGH',
       expiresIn: 60,
     });
+    const authorization = new URL(states[0].verificationUriComplete);
+    expect(authorization.origin + authorization.pathname).toBe('https://login.dingtalk.com/oauth2/auth');
+    expect(authorization.searchParams.get('client_id')).toBe('client-1');
+    expect(authorization.searchParams.get('state')).toBe('one-time-state/&?');
+    expect(authorization.searchParams.get('scope')).toBe('openid corpid');
+    expect(authorization.searchParams.get('prompt')).toBe('consent');
+    expect(authorization.searchParams.get('redirect_uri'))
+      .toBe('https://example.test/openapi/cli/v1/auth/device/verify?userCode=ABCD-EFGH');
+    expect(states[0].verificationUriComplete).not.toContain('device-1');
     expect(result).toMatchObject({ accessToken: 'access-token' });
+  });
+
+  test.each(['check', 'state'])('rejects an unusable %s response without emitting a link or polling', async step => {
+    const requestJson = jest.fn().mockResolvedValueOnce({
+      deviceCode: 'private-device', userCode: 'ABCD-EFGH', verificationUri: '/verify', expiresIn: 600,
+    });
+    if (step === 'state') {
+      requestJson.mockResolvedValueOnce({ status: 'ok', clientId: 'client-1' });
+    }
+    requestJson.mockResolvedValueOnce({ status: 'expired_token', state: '', message: 'private-device' });
+    const { runDeviceCodeFlow } = loadDeviceModule(requestJson);
+    const onState = jest.fn();
+    await expect(runDeviceCodeFlow({
+      authBaseUrl: 'https://example.test/auth', clientId: 'client-1', quiet: true, onState,
+    })).rejects.toMatchObject({ code: 'device_link_failed' });
+    expect(onState).not.toHaveBeenCalled();
+    expect(requestJson.mock.calls.some(call => call[1].endsWith('/device/token'))).toBe(false);
   });
 
   test('stops immediately for permanent OAuth errors', async () => {
@@ -151,6 +183,10 @@ describe('OAuth device authorization flow', () => {
           expiresIn: 600,
           interval: 0.001,
         }));
+      } else if (request.url.startsWith('/auth/device/verify/check?')) {
+        response.end(JSON.stringify({ status: 'ok', clientId: 'client-1' }));
+      } else if (request.url.startsWith('/auth/device/verify/state?')) {
+        response.end(JSON.stringify({ status: 'ok', state: 'one-time-state' }));
       }
       // Intentionally leave /device/token connected without a response.
     });
@@ -196,6 +232,31 @@ describe('OAuth device authorization flow', () => {
     }
   });
 
+  test.each(['check', 'state'])('bounds the real verification %s request by the device timeout', async step => {
+    const server = http.createServer((request, response) => {
+      response.setHeader('content-type', 'application/json');
+      if (request.url === '/auth/device/code') {
+        response.end(JSON.stringify({
+          deviceCode: 'device-1', userCode: 'ABCD-EFGH', verificationUri: '/verify', expiresIn: 600,
+        }));
+      } else if (request.url.startsWith('/auth/device/verify/check?') && step !== 'check') {
+        response.end(JSON.stringify({ status: 'ok', clientId: 'client-1' }));
+      }
+      // Hold the selected verification request open to exercise the HTTP deadline.
+    });
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    try {
+      jest.resetModules();
+      const { requestDeviceCode } = require('../lib/auth/oauth-device');
+      await expect(requestDeviceCode({
+        authBaseUrl: `http://127.0.0.1:${server.address().port}/auth`, clientId: 'client-1', timeoutMs: 100,
+      })).rejects.toMatchObject({ code: 'device_timeout' });
+    } finally {
+      server.closeAllConnections();
+      await new Promise(resolve => server.close(resolve));
+    }
+  });
+
   test('applies slow_down to subsequent polling', async () => {
     jest.useFakeTimers();
     const requestJson = jest.fn()
@@ -231,6 +292,8 @@ describe('OAuth device authorization flow', () => {
         expiresIn: 600,
         interval: 0.001,
       })
+      .mockResolvedValueOnce({ status: 'ok', clientId: 'client-1' })
+      .mockResolvedValueOnce({ status: 'ok', state: 'one-time-state' })
       .mockRejectedValue(oauthError(400, { error: 'authorization_pending' }));
     const { runDeviceCodeFlow } = loadDeviceModule(requestJson);
 
@@ -257,6 +320,8 @@ describe('OAuth device authorization flow', () => {
         expiresIn: 600,
         interval: 0.001,
       }), 20)))
+      .mockResolvedValueOnce({ status: 'ok', clientId: 'client-1' })
+      .mockResolvedValueOnce({ status: 'ok', state: 'one-time-state' })
       .mockResolvedValueOnce({ accessToken: 'access-token' });
     const { runDeviceCodeFlow } = loadDeviceModule(requestJson);
 
@@ -270,9 +335,44 @@ describe('OAuth device authorization flow', () => {
     await expect(resultPromise).resolves.toMatchObject({ accessToken: 'access-token' });
 
     const codeBudget = requestJson.mock.calls[0][4].timeoutMs;
-    const pollBudget = requestJson.mock.calls[1][4].timeoutMs;
+    const pollBudget = requestJson.mock.calls[3][4].timeoutMs;
     expect(codeBudget).toBe(30);
     expect(pollBudget).toBeLessThanOrEqual(10);
+  });
+
+  test('deducts link preparation from the device lifetime and preserves that expiry when saved', async () => {
+    jest.useFakeTimers();
+    const startedAt = Date.now();
+    const requestJson = jest.fn()
+      .mockResolvedValueOnce({
+        deviceCode: 'device-1', userCode: 'ABCD-EFGH', verificationUri: '/verify', expiresIn: 0.06,
+      })
+      .mockImplementationOnce(() => new Promise(resolve => setTimeout(() => resolve({
+        status: 'ok', clientId: 'client-1',
+      }), 20)))
+      .mockImplementationOnce(() => new Promise(resolve => setTimeout(() => resolve({
+        status: 'ok', state: 'one-time-state',
+      }), 20)));
+    const device = loadDeviceModule(requestJson);
+    const result = device.requestDeviceCode({
+      authBaseUrl: 'https://example.test/auth', clientId: 'client-1', timeoutMs: 1000,
+    });
+    await jest.advanceTimersByTimeAsync(40);
+    const code = await result;
+    expect(code.expiresAt).toBe(startedAt + 60);
+    expect(requestJson.mock.calls[2][4].timeoutMs).toBe(40);
+    const fs = require('fs');
+    jest.spyOn(fs, 'mkdirSync').mockImplementation(() => {});
+    const write = jest.spyOn(fs, 'writeFileSync').mockImplementation(() => {});
+    try {
+      const record = device.savePendingDeviceCode(code, {
+        authBaseUrl: 'https://example.test/auth', clientId: 'client-1',
+      }, { authDir: '/unused-device-test' });
+      expect(record.expiresAt).toBe(startedAt + 60);
+      expect(write).toHaveBeenCalled();
+    } finally {
+      jest.restoreAllMocks();
+    }
   });
 });
 
@@ -301,7 +401,9 @@ describe('Two-step device code flow (sandbox-safe)', () => {
       verificationUriComplete: 'https://example.test/verify?userCode=WXYZ-1234',
       expiresIn: 600,
       interval: 5,
-    });
+    })
+      .mockResolvedValueOnce({ status: 'ok', clientId: 'client-1' })
+      .mockResolvedValueOnce({ status: 'ok', state: 'one-time-state' });
     const mod = loadDeviceModule(requestJson);
 
     // Simulate what token-auth.js does in deviceRequestOnly mode.
@@ -316,8 +418,9 @@ describe('Two-step device code flow (sandbox-safe)', () => {
       scope: 'openid corpid',
     });
 
-    // Should not have polled at all (only 1 request for /device/code).
-    expect(requestJson).toHaveBeenCalledTimes(1);
+    // Prepare the direct link without polling for a token.
+    expect(requestJson).toHaveBeenCalledTimes(3);
+    expect(new URL(record.verificationUriComplete).hostname).toBe('login.dingtalk.com');
     expect(record.deviceCode).toBe('device-pending-1');
     expect(record.userCode).toBe('WXYZ-1234');
 

@@ -784,6 +784,7 @@ module.exports = {
     device_missing_params: 'Le flux de code d’appareil nécessite authBaseUrl et clientId',
     device_poll_missing_params: 'L’interrogation du jeton d’appareil nécessite authBaseUrl, clientId et deviceCode',
     device_invalid_code_response: 'Le service d’authentification n’a pas renvoyé de code d’appareil utilisable',
+    device_link_failed: 'Impossible de créer le lien de connexion. Recommencez la connexion.',
     device_code_expired: 'Le code d’appareil a expiré ; relancez login --device',
     device_access_denied: 'L’autorisation a été refusée sur la page de vérification',
     device_2xx_no_token: 'Le service d’authentification a renvoyé 2xx sans accessToken',

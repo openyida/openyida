@@ -784,6 +784,7 @@ module.exports = {
     device_missing_params: 'يتطلب تدفق رمز الجهاز authBaseUrl و clientId',
     device_poll_missing_params: 'يتطلب استقصاء رمز الجهاز authBaseUrl و clientId و deviceCode',
     device_invalid_code_response: 'لم تُرجع خدمة المصادقة رمز جهاز صالحًا للاستخدام',
+    device_link_failed: 'تعذر إنشاء رابط تسجيل الدخول. ابدأ تسجيل الدخول من جديد.',
     device_code_expired: 'انتهت صلاحية رمز الجهاز؛ شغّل login --device مرة أخرى',
     device_access_denied: 'تم رفض التفويض في صفحة التحقق',
     device_2xx_no_token: 'أرجعت خدمة المصادقة 2xx بدون accessToken',
