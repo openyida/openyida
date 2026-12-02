@@ -64,3 +64,18 @@ test('runtime downloads validate origin context and expiry before downloading ap
   await expect(api.downloadRuntime({ ...runtime, expiresAt: 0 }, file)).rejects.toThrow('runtime context');
   expect(httpGetCodeBundleText).toHaveBeenCalledTimes(1);
 });
+
+test('native page reads use the same test-version identity and native schema domain', async () => {
+  const info = jest.spyOn(require('../lib/app/get-form-config'), 'fetchFormSchemaInfo');
+  info.mockResolvedValue({ success: true, content: { formType: 'report' } });
+  mockClient.get.mockResolvedValue({ success: true, content: { pages: [], gmtModified: 123 } });
+  const api = createWorkspaceApi('APP_TEST');
+  try {
+    await expect(api.readPage('REPORT-A')).rejects.toThrow('native page type');
+    expect(await api.readPage('REPORT-A', { nativeComponent: true })).toMatchObject({ revision: 123 });
+    const params = mockClient.get.mock.calls.at(-1)[1]({});
+    expect(params).toEqual({ formUuid: 'REPORT-A', schemaVersion: 'V5', domainCode: 'tEXDRG' });
+    info.mockResolvedValue({ success: true, content: { formType: 'link' } });
+    await expect(api.readPage('LINK-A', { nativeComponent: true })).rejects.toThrow('native page type');
+  } finally { info.mockRestore(); }
+});

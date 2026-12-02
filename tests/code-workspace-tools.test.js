@@ -124,6 +124,10 @@ test('verify checks approved bytes and refuses corrupt resources before claiming
   const api = { get: jest.fn(async () => runtime), downloadRuntime: jest.fn(async () => bytes) };
   const opts = { ...options, 'form-uuid': 'FORM-A', 'canvas-node-id': 'canvas' };
   expect(await verifyWorkspace(opts, api)).toMatchObject({ resourcesVerified: true, runtimeVerified: false });
+  runtime.componentNodeId = 'native-picker';
+  expect(await verifyWorkspace({ ...options, 'form-uuid': 'FORM-A', 'component-node-id': 'native-picker' }, api))
+    .toMatchObject({ resourcesVerified: true, runtimeVerified: false });
+  expect(api.get).toHaveBeenLastCalledWith('resolveComponent', { formUuid: 'FORM-A', componentNodeId: 'native-picker' });
   api.downloadRuntime.mockResolvedValue(Buffer.from('corrupt'));
   await expect(verifyWorkspace(opts, api)).rejects.toThrow('frozen snapshot');
   runtime.codeBundle.assetFiles.push(file);
@@ -133,6 +137,10 @@ test('managed-page guards inspect designer nodes without mistaking business prop
   const node = { componentName: 'YidaCodeCanvas', props: { codeBundle: { version: '2', workspaceId: 'old', entryId: 'home' } } };
   const schema = { pages: [{ componentsTree: [{ componentName: 'Page', children: [node] }] }] };
   expect(() => assertSinglePageWritable(schema)).toThrow();
+  node.componentName = 'CodeComponent';
+  expect(() => assertSinglePageWritable(schema)).toThrow();
+  const remapped = require('../lib/code-workspace/portable').remapBindings(schema, 'old', 'new');
+  expect(remapped.pages[0].componentsTree[0].children[0].props.codeBundle.workspaceId).toBe('new');
   expect(() => preflightPackage({ sourceAppType: 'APP_OLD', forms: [{ formUuid: 'FORM-A', schema }] })).toThrow();
   expect(() => assertSinglePageWritable({ pages: [{ componentsTree: [{ componentName: 'Other', props: { node } }] }] })).not.toThrow();
 });

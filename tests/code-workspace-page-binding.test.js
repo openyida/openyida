@@ -48,3 +48,40 @@ test('binding requires explicit real page and declared entry arguments', () => {
     .toMatchObject({ action: 'bind', 'create-canvas': true, entry: 'home' });
   expect(parseArgs(['start-test', 'APP_A'])).toEqual({ action: 'start-test', appType: 'APP_A' });
 });
+
+test('native binding preserves fields, events, region placement and the input schema', () => {
+  const target = { id: 'picker', componentName: 'CodeComponent', props: { placement: 'overlay',
+    componentProps: { value: { type: 'JSExpression', value: 'this.state.customer' } },
+    onEvent: { type: 'JSFunction', value: 'function(e){this.setState({customer:e.payload})}' } } };
+  const schema = { actions: { module: 'keep' }, pages: [{ componentsTree: [
+    { id: 'field', componentName: 'TextField', props: { required: true, value: 'keep' } },
+    { id: 'region', componentName: 'CodeComponentRegion', children: [target] },
+  ] }] };
+  const result = bindPage(schema, { ...options, 'component-node-id': 'picker' }, 'W1');
+  expect(result.componentNodeId).toBe('picker');
+  expect(result.schema.pages[0].componentsTree[1].children[0].props).toEqual({ ...target.props,
+    codeBundle: { version: '2', workspaceId: 'W1', entryId: 'home' } });
+  expect(result.schema.pages[0].componentsTree[0]).toEqual(schema.pages[0].componentsTree[0]);
+  expect(result.schema.actions).toEqual(schema.actions);
+  expect(target.props.codeBundle).toBeUndefined();
+});
+
+test('native binding refuses ambiguous nodes, local code and floating content without a region', () => {
+  const target = { id: 'picker', componentName: 'CodeComponent', props: { placement: 'background' } };
+  const schema = { pages: [{ componentsTree: [target] }] };
+  const opts = { ...options, 'component-node-id': 'picker' };
+  expect(() => bindPage(schema, opts, 'W1')).toThrow('CodeComponentRegion');
+  target.props = { resolve: { type: 'JSFunction', value: 'local' } };
+  expect(() => bindPage(schema, opts, 'W1')).toThrow('local resolver');
+  target.props = {};
+  schema.pages[0].componentsTree.push({ id: 'picker', componentName: 'TextField' });
+  expect(() => bindPage(schema, opts, 'W1')).toThrow('exactly one existing CodeComponent');
+});
+
+test('native component flags preserve the explicit binding permission and exclude Canvas initialization', () => {
+  expect(parseArgs(['bind', 'APP_A', '/tmp/work', '--form-uuid', 'REPORT-A', '--entry', 'home', '--component-node-id', 'picker']))
+    .toMatchObject({ action: 'bind', 'component-node-id': 'picker' });
+  expect(() => parseArgs(['bind', 'APP_A', '/tmp/work', '--form-uuid', 'FORM-A', '--entry', 'home',
+    '--component-node-id', 'picker', '--create-canvas'])).toThrow('cannot be combined');
+  expect(() => parseArgs(['build', 'APP_A', '/tmp/work', '--component-node-id', 'picker'])).toThrow();
+});

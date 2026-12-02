@@ -50,6 +50,23 @@ import 在创建资源前校验包、路径、摘要、页面入口、组件元�
 
 缺少完整工程内容的旧 V2 包仍在创建前拒绝。不要手工修改包摘要绕过预检；从源应用重新导出。
 
+## 绑定原生代码组件
+
+目标页面须已包含 `CodeComponent` 节点，且宿主已接入工作区产物适配器。此操作只设置组件的工程入口引用，保留原生字段、事件、参数和布局；不会创建节点，也不会将整页改成 Canvas。
+
+```bash
+openyida code-workspace bind APP_ID ./workspace --form-uuid FORM-真实页面 --component-node-id 真实组件节点ID --entry 已声明入口 --json
+openyida code-workspace verify APP_ID --form-uuid FORM-真实页面 --component-node-id 真实组件节点ID --json
+```
+
+bind 要求本地源码与当前已保存快照一致，沿用测试版本身份与服务端 Schema 版本保存，回读确认目标节点的 V2 引用。支持表单、流程表单、自定义页、门户和报表的 V5 `pages[].componentsTree` 树；`--component-node-id` 与 `--canvas-node-id`、`--create-canvas` 互斥。先读实际 Schema 确认节点及宿主能力，不将普通字段当作代码组件。
+
+`content` 留在原生布局中；`background` 和 `overlay` 要有祖先 `CodeComponentRegion`。整页背景需要页面外壳提供根区域。带本地 `resolve`、`code` 或 `runtimeCode` 的节点须先明确处理其原有实现，再绑定工程引用，不能自动覆盖。
+
+组件引用复用 `{version:"2",workspaceId,entryId}`，入口须在构建配方中声明。公共组件目录记录源码模块，目录中的模块不自动成为可运行入口。verify 调用 `resolveComponent` 并校验批准资源字节，不执行组件代码。
+
+此链路保留现有 `yida-code-canvas/iife-v1` ABI。直接接收 React 组件的本地 resolver 与工作区产物加载器职责不同；不能把产物里的 React 18 组件直接交给原生 React 16 宿主。绑定、资源校验通过仍需宿主适配和浏览器验收，不能据此判断页面已可运行。表单产物读取采用页面新建权限；仅有记录级查看权限的详情场景不在此接口范围内。
+
 ## 依赖契约
 
 支持 react、react-dom、antd、dayjs、recharts、echarts、echarts-wordcloud 及 React JSX runtime 别名。浏览器和 CLI 共用版本、窗口映射、前置依赖与 ABI；库保持 external，按实际 import 写入每个 entry 的 importedModules，公共模块依赖也进入消费页的清单和预览消息。未收录依赖明确报错，不使用自动 CDN 猜测。

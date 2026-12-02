@@ -15,6 +15,8 @@ description: 修改已有应用代码前异步准备源码，复用云端沙箱�
 
 本地建工程、编译、预览、状态排查和 API/token 编写辅助见 [工程工具](references/tools.md)。使用 init/build/preview 完成兼容构建，guide 获取宿主类型与 token，lint 读取静态诊断；doctor/status 和 verify 保持只读。check 只检查结构，不能替代 build。传统 publish 不会覆盖已绑定 V2 的页面。
 
+已有原生页面消费工程入口时，按[绑定原生代码组件](references/tools.md#绑定原生代码组件)核实宿主适配能力，再用 bind --component-node-id 更新已有 CodeComponent 节点。该操作保留字段与布局；资源校验与浏览器渲染分别验收。
+
 用户提供或当前会话已绑定应用，且本轮要新增、修改或删除应用功能/资源（表单字段、流程、页面或应用代码）时，尽早启动下面的准备任务。仅查询、处理数据记录或调整不涉及功能结构的设置时不需要下载源码；新建空应用也不需要预取。
 
 云端 Agent 的 Builder 可能已在沙箱 `project/workspace-APP_ID`（或既有 `project/workspace`）预置源码和 `.openyida/workspace.json`。先查看目录和收据的 appType，复用匹配应用的目录。目录存在不代表准备完成，也不能假设预热必定成功。其他 Agent 使用本次项目下的新目录：

@@ -72,6 +72,25 @@ test('local check routes through the real command without initializing auth or m
   expect(result).toMatchObject({ valid: true, compilationVerified: false, fileCount: 3 });
   expect(createWorkspaceApi).not.toHaveBeenCalled();
 });
+
+test('native bind keeps the server revision and verifies the exact node after saving in test context', async () => {
+  project();
+  writeState(root, { ...identity, appType: 'APP_A', files: describe(collectFiles(root)) });
+  let schema = { pages: [{ componentsTree: [
+    { id: 'picker', componentName: 'CodeComponent', props: { componentProps: { value: null } } },
+    { id: 'native', componentName: 'TextField', props: { value: 'keep' } },
+  ] }] };
+  const api = { get: jest.fn().mockResolvedValue(identity), enterTest: jest.fn(),
+    readPage: jest.fn(async () => ({ schema, revision: 123 })),
+    savePage: jest.fn(async (_id, next, revision) => { expect(revision).toBe(123); schema = next; }) };
+  const opts = { action: 'bind', appType: 'APP_A', directory: root, 'form-uuid': 'FORM-A', entry: 'app', 'component-node-id': 'picker' };
+  expect(await execute(opts, api)).toMatchObject({ componentNodeId: 'picker', pageBindingReadbackVerified: true,
+    runtimeVerified: false, published: false });
+  expect(api.readPage).toHaveBeenCalledWith('FORM-A', { nativeComponent: true });
+  expect(schema.pages[0].componentsTree[1].props.value).toBe('keep');
+  api.savePage.mockImplementation(async () => { schema.pages[0].componentsTree[0].props.codeBundle.entryId = 'wrong'; });
+  await expect(execute(opts, api)).rejects.toThrow('readback mismatch');
+});
 test('prepare and prepare-status route without waiting for source or initializing foreground auth', async () => {
   const preparation = require('../lib/code-workspace/prepare');
   jest.spyOn(preparation, 'startPreparation').mockReturnValue({ status: 'RUNNING', jobId: 'job' });
