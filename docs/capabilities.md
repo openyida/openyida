@@ -144,6 +144,10 @@
 | 查询页面分享配置 | `openyida get-page-config <appType> <formUuid>` |
 | 规划公开表单镜像字段 | `openyida externalize-form <appType> <formUuid> [--schema-file file]` |
 
+全量查询 `data query form --all` 会以 `complete` 标明是否核实了本次请求范围的分页覆盖，`fetchedCount` 是返回行数，`sourceTotalCount` 是服务端最近有效的声明总数，缺失时为 `null`。旧字段 `totalCount` 保留原有回退行为。未核实读全时 `complete: false`，并返回 `incompleteReason`。检查依据是当前查询的回包及其中可用的记录标识。
+
+表单详情自动补读子表时，补读不完整则保留原内联行，并在 `_openyidaIncompleteSubforms` 中说明字段和原因。
+
 ## 报表、看板与可视化
 
 | 功能 | 执行操作 |
@@ -174,7 +178,6 @@
 | 创建集成自动化 | `openyida integration create <appType> ... [--spec file.json]` |
 | 批量取数、新增和复制子表明细 | `integration create --spec`；见 [批量数据配置](../yida-skills/skills/yida-integration/references/batch-data.md) |
 | 获取数据节点按字段筛选 | `dataRetrieve.conditions` / `--data-condition`，目标字段与触发记录／上游单条节点字段比较；数字操作符别名转原生码；见 [条件与变量](../yida-skills/skills/yida-flow-node-config/references/conditions-variables.md) |
-| 开始节点触发过滤、分支的字段比较（待完成） | 与取数筛选是不同消费场域，尚未通过平台保存及运行验收；见 [条件与变量](../yida-skills/skills/yida-flow-node-config/references/conditions-variables.md) |
 | 按角色发送自动化消息 | spec 的 `sendMessage.toRoles`；见 [通知节点](../yida-skills/skills/yida-flow-node-config/references/notifications.md) |
 | 已有自动化安全增量修改 | `integration update ... --patch patch.json --dry-run`，可靠基线仅支持名称、描述和消息正文补丁；见 [安全更新](../yida-skills/skills/yida-integration/references/operations.md) |
 | 定时及字段变化触发 | spec `schedule`、`changedFields`；见 [触发配置](../yida-skills/skills/yida-integration/references/triggers.md) |

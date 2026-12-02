@@ -5,7 +5,7 @@ Fast 完整应用改用 [直接创建与独立主题](../../yida-app/workflow/fa
 
 单独生成设计文档并采用已有主题时，提供项目设计决策，CLI 生成完整 token、五章正文、组件与状态索引、页面 anchor 和八项要点，并执行 `check-design` 校验。已有有效 `design.md` 时继续局部修改。
 
-1. 已有明确主题 ID 时直接复用；需要选型时读取一次 `openyida design-plan catalog --compact`。JSON 的主题数组为 `themes`，唯一标识为 `themeId`；不使用 `head`/`tail` 截断后反复查询。用户要查看完整风格说明时才读取完整 catalog；预览仍需用户明确要求。
+1. 已有明确主题 ID 时直接复用；需要选型时执行一次 `openyida design-plan catalog --compact --json`，直接消费完整 JSON。主题数组为 `themes`，唯一标识为 `themeId`；按 `styleSummary` 和导航布局限制选型，选中后用文件读取工具读取 `templatePath` 与 `cssTemplatePath`。不使用 `head`/`tail` 截断、内联解析或重定向来读取目录。用户要查看完整风格说明时才读取完整 catalog；预览仍需用户明确要求。
 2. `openyida sample yida-design fast-spec --output .cache/fast-design.json` 提取输入示例。用本次业务替换示例内容；页面、字段、权限和素材范围沿用已确认需求与 PRD。
 3. `openyida sample yida-design document --spec-file .cache/fast-design.json --output prd/<项目名>/design.md` 生成并校验，返回稳定引用和后续 CLI argv。输出已存在时保留原文档，按当前需求局部编辑。
 4. 与 PRD 合并时执行一次 `openyida check-design prd/<项目名>/design.md --prd prd/<项目名>/prd.md --json`；页面 `pageId`、`sceneKey` 和 `designRefs` 沿用生成结果。主题 CSS 按返回的 `nextThemeArgv` 生成，可与应用创建及页面源码准备同时推进。

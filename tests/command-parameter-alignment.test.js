@@ -76,6 +76,17 @@ test('all structured Skill examples are checked, including JSON samples and work
   expect(args('import', ['./application.json', '新应用'])).toEqual([]);
 });
 
+test.each([
+  ['--list', '--json'],
+  ['yida-code-workspace', 'analysis-card', '--output', 'card.jsx', '--json'],
+  ['yida-app', 'fast-theme-input', '--output', 'theme-input.json', '--json'],
+])('sample JSON invocation %j stays aligned after merging theme and workspace features', (...tokens) => {
+  expect(args('sample', tokens)).toEqual([]);
+  const usages = entry('sample').usageVariants;
+  expect(usages.some(usage => usage.includes('--list') && usage.includes('--json'))).toBe(true);
+  expect(usages.some(usage => usage.includes('fast-theme-input') && usage.includes('--json'))).toBe(true);
+});
+
 test('Skill command IDs resolve to existing manifest entries and stale IDs fail the same validator', () => {
   const index = require('../yida-skills/skills-index.json');
   expect(validateSkillCommandReferences(index, entries)).toEqual([]);
@@ -105,6 +116,8 @@ test('managed data paths contain only implemented actions and a reintroduced get
 
 test('query and get have different required instance and form parameters', () => {
   expect(args('data', ['query', 'form', 'APP', 'FORM'])).toEqual([]);
+  expect(args('data', ['query', 'form', 'APP', 'FORM', '--all', '--page', '2', '--size', '2', '--max-pages', '3', '--ids-only', '--json']))
+    .toEqual([]);
   expect(args('data', ['get', 'form', 'APP'])).toContain('data: missing instId');
   expect(args('data', ['get', 'form', 'APP', '--inst-id', 'FINST'])).toEqual([]);
   expect(args('data', ['get', 'form', 'APP', '--inst-id', 'FINST', '--quiet'])).toEqual([]);

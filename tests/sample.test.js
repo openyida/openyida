@@ -8,6 +8,63 @@ const createForm = require('../lib/app/create-form');
 const { applyTemplateVariables, run } = require('../lib/core/sample');
 
 describe('sample templates', () => {
+  test('native card config accepts JSON output and validates its real compiled source', async () => {
+    const output = path.join(tmpDir, 'analysis.json');
+    const result = await run(['openyida-page-template', 'analysis-card-config', '--output', output, '--json']);
+    expect(result).toMatchObject({ success: true, outputPath: output,
+      validation: { configVerified: true, sourceCompiled: true, runtimeQueryVerified: false } });
+    const config = JSON.parse(fs.readFileSync(output, 'utf8'));
+    expect(config.charts[0]).toMatchObject({ type: 'analysis', w: 6 });
+    expect(config.charts[0].renderCard.source).toContain('const NATIVE_REPORT_LINKS = true;');
+    expect(JSON.parse(consoleLogSpy.mock.calls.at(-1)[0])).toEqual(result);
+  });
+  test('sample-specific help is read-only and reports the native layout and binding contract', async () => {
+    await run(['openyida-page-template', 'analysis-card-config', '--help', '--json']);
+    expect(JSON.parse(consoleLogSpy.mock.calls.at(-1)[0])).toMatchObject({ layoutColumns: 6,
+      requiresBinding: ['cubeCode', 'fieldCode'], sample: 'openyida-page-template/analysis-card-config' });
+    expect(fs.readdirSync(tmpDir)).toEqual([]);
+  });
+  test.each([
+    ['theme-preview', '--theme-ids'], ['application-style', '--style-id'],
+    ['document', '--spec-file'], ['app-theme', '--design-file'],
+  ])('%s help includes its actual theme-generation options without writing', async (name, flag) => {
+    await run(['yida-design', name, '--help', '--json']);
+    const help = JSON.parse(consoleLogSpy.mock.calls.at(-1)[0]);
+    expect(help.usage).toContain(flag);
+    expect(fs.readdirSync(tmpDir)).toEqual([]);
+  });
+  test('host-resolved selector help does not advertise an output path or template variables', async () => {
+    await run(['yida-design', 'theme-selector', '--help', '--json']);
+    const help = JSON.parse(consoleLogSpy.mock.calls.at(-1)[0]);
+    expect(help.usage).not.toMatch(/--output|--var/);
+    expect(fs.readdirSync(tmpDir)).toEqual([]);
+  });
+  test('JSON listing discovers the same theme generators exposed in text help', async () => {
+    await run(['--list', '--json']);
+    const { samples } = JSON.parse(consoleLogSpy.mock.calls.at(-1)[0]);
+    expect(samples).toEqual(expect.arrayContaining([
+      { skill: 'yida-app', name: 'fast-theme' }, { skill: 'yida-app', name: 'fast-build' },
+      { skill: 'yida-app', name: 'fast-theme-input' },
+      { skill: 'yida-code-workspace', name: 'analysis-card' },
+      { skill: 'yida-design', name: 'application-style' }, { skill: 'yida-design', name: 'document' },
+    ]));
+    expect(new Set(samples.map(sample => sample.skill + '/' + sample.name)).size).toBe(samples.length);
+  });
+  test.each([
+    ['yida-code-workspace', 'analysis-card', 'card.jsx'],
+    ['yida-app', 'fast-theme-input', 'theme-input.json'],
+  ])('%s/%s returns a JSON receipt without losing either sample family', async (skill, name, filename) => {
+    const output = path.join(tmpDir, filename);
+    const result = await run([skill, name, '--output', output, '--json']);
+    expect(result).toMatchObject({ success: true, sample: skill + '/' + name, outputPath: output, outputs: [output] });
+    expect(JSON.parse(consoleLogSpy.mock.calls.at(-1)[0])).toEqual(result);
+    expect(fs.readFileSync(output, 'utf8').trim()).not.toBe('');
+    if (name === 'fast-theme-input') {
+      expect(result.requiresAuthoring).toBe(true);
+      expect(result.inputSchema.required).toEqual(['tokens', 'creativeDirection']);
+      expect(JSON.parse(fs.readFileSync(output, 'utf8')).creativeDirection).toMatchObject({ composition: '', typography: '' });
+    }
+  });
   test('empty-query is emitted as usable helpers for form and page searches', async () => {
     const output = path.join(tmpDir, 'empty-query.js');
     await run(['yida-data-management', 'empty-query', '--output', output]);

@@ -13,7 +13,7 @@ openyida create-portal <appType> "<pageName>" [--locale zh_CN|en_US|ja_JP] [--op
 
 创建后回读 `formType=portal`，输出 `pageId`、`readbackVerified`、`designerUrl` 和 `workbenchUrl`。记录真实 `pageId`，在 `designerUrl` 编辑和发布。遇到 `CREATE_PAGE_PORTAL_NOT_VERIFIED` 时，使用输出的 `recovery` 核对已创建页面，避免重复新建。
 
-按[原生门户组件与磁贴布局](references/native-portal.md)用 `portal catalog` 查可写字段，用 `portal inspect --editable` 读取配置和版本，再用 `portal configure` 保存磁贴、布局和主题。在设计器和工作台检查实际显示及权限。
+按[原生门户组件与磁贴布局](references/native-portal.md)用 `portal catalog` 查可写字段，用 `portal inspect --editable` 读取配置和版本，再用 `portal configure` 保存磁贴、布局和主题。区分外层磁贴与内部分栏；在设计器和工作台检查实际显示及权限。
 
 ### 主题与验收
 

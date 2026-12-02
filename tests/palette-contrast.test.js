@@ -45,12 +45,17 @@ test('a navigation image is pending runtime review, while opaque fills retain th
   expect(() => validatePalette(tokens, { css })).toThrow(expect.objectContaining({ code: 'DESIGN_THEME_CONTRAST_LOW' }));
 });
 
-test('main outlined-texture-duotone retains its real 4.41 secondary-text finding', () => {
+test('outlined-texture-duotone fixes its secondary text while the original 4.41 color is still rejected', () => {
   const theme = loadThemeIndex().themes.find(item => item.themeId === 'outlined-texture-duotone');
   const design = resolveThemeColors(fs.readFileSync(path.join(DESIGN_SKILL_ROOT, theme.templatePath), 'utf8').replaceAll('{{PRIMARY_COLOR}}', '#2C73A9'));
   const css = require('../lib/app/theme-source').generateThemeCss(design);
   const tokens = rootDeclarations(css.replace(/\/\*[\s\S]*?\*\//g, ''));
-  expect(auditPalette(tokens, { css }).issues).toEqual(expect.arrayContaining([expect.objectContaining({ role: 'page.secondary', ratio: 4.41, minimum: 4.5 })]));
+  expect(auditPalette(tokens, { css }).issues).toEqual([]);
+  const original = { ...tokens, '--color-text1-3': '#7C7C7C' };
+  expect(auditPalette(original, { css }).issues).toEqual(expect.arrayContaining([
+    expect.objectContaining({ role: 'page.secondary', ratio: 4.41, minimum: 4.5 }),
+  ]));
+  expect(() => validatePalette(original, { css })).toThrow(expect.objectContaining({ code: 'DESIGN_THEME_CONTRAST_LOW' }));
 });
 
 test('composites transparent hover fills on the navigation surface', () => {
