@@ -62,7 +62,7 @@ openyida login --check-only --json
 
 ## 设备授权
 
-仅在需要用户授权，且用户指定设备登录或已确认浏览器无法回调 CLI 的本地地址时使用。已有登录态直接复用；env token（包括缺 token）、千问 `cloud_token` / `desktop_ticket` 继续原流程，不切换设备登录，不按宿主名称猜测。普通浏览器模式为 `unsupported` 时，仍可由用户在其他设备授权。
+需要用户授权，且用户指定设备登录或浏览器无法回调 CLI 的本地地址时使用。普通浏览器模式为 `unsupported` 时，仍可由用户在其他设备授权。
 
 - 可持续等待同一进程时：`openyida login --device --json`；打开输出的 `verificationUriComplete` 一次，等待最终结果。
 - 需分开调用时：先执行 `openyida login --device --request-only --json`，打开返回的授权链接；用户完成后执行 `openyida login --device --poll --json`。可直接采用快照的 `device_fallback.request_command` / `poll_command`。

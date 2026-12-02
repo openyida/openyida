@@ -86,8 +86,6 @@ openyida auth logout
 
 ## Agent OAuth 登录编排
 
-已有登录态、env token 和千问免登优先；普通登录的本地回调不可达或用户指定设备登录时，按 [设备授权](../skills/yida-login/SKILL.md#设备授权) 执行，普通浏览器模式的 `unsupported` 不限制这一路径。
-
 - `openyida login` 默认自动打开系统浏览器。等待原登录命令结束，不要提取授权 URL 后再次打开。
 - `interactive_login.mode=caller_open_url` 时，先执行 `openyida login --no-browser`，再用宿主沙箱浏览器 / 内置 Browser 打开 CLI 输出 URL；不要只把 URL 贴给用户然后等待。只有无浏览器工具或工具调用失败时，才退回手动打开。
 - 用户授权可能持续到 OAuth 超时（默认约 5 分钟）。原命令仍运行时，不要固定 `sleep`，也不要重复执行 `login --check-only`。
