@@ -73,6 +73,19 @@ function makeReportSchema() {
 }
 
 describe('report command helpers', () => {
+  test('check validates source metadata and chart configuration without creating or saving a report', async () => {
+    const result = await createReport.run(['APP_XXX', '配置预检', JSON.stringify(chartConfig), '--check', '--json']);
+    expect(result).toMatchObject({ success: true, checkedOnly: true, remoteWrites: 0,
+      mutationPerformed: false, layoutColumns: 6, runtimeQueryVerified: false });
+    expect(executeAnalysis).toHaveBeenCalledTimes(1);
+    expect(utils.httpPost).not.toHaveBeenCalled();
+    expect(utils.httpGet).not.toHaveBeenCalled();
+  });
+  test.each(['--check=false', '--unknown'])('unknown report flags are rejected before any source read: %s', async flag => {
+    await expect(createReport.run(['APP_XXX', '预检', JSON.stringify(chartConfig), flag])).rejects.toMatchObject({ code: 'CREATE_REPORT_INVALID_ARGUMENTS' });
+    expect(executeAnalysis).not.toHaveBeenCalled();
+    expect(utils.httpPost).not.toHaveBeenCalled();
+  });
   let logSpy;
 
   beforeEach(() => {

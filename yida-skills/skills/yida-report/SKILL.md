@@ -45,22 +45,6 @@ description: "创建或配置宜搭原生报表，支持图表、表格、指标
 - 本技能不读写 memory，报表配置通过 `openyida create-report` 命令写入宜搭平台，不依赖跨会话的 memory 状态
 - **零值隐藏默认关闭**。仅当用户显式要求“隐藏为 0 的数据／不显示零值／去掉全零分类或全零指标图例”时，才设置 `hideZeroValues: true` 或 `--hide-zero-values true`。普通创建报表、美化、隐藏空值、截图中存在很多 0，均不构成开启授权；空值与数值 0 必须区分。
 
-## 适用场景
-
-| 用户意图 | 触发条件 |
-|---------|---------|
-| 原生报表页面 | 用户选择创建或修改宜搭原生报表 |
-| 读取报表聚合数据 | 调用 `getDataAsync.json` / `getCacheData.json` |
-| 自定义页面的数据分析 | 普通分析默认使用可编程卡片；明确复用指定原报表数据或接口时使用 `yida-report-to-custom-page` |
-
-## 触发条件
-
-**正向触发**：
-- "创建原生报表"、"配置原生报表"、"修改已有报表"
-- 在原生报表中添加图表、表格、筛选或可编程数据卡片
-
-统计口径由服务端计算。本技能配置原生报表资源；`yida-report-to-custom-page` 负责在自定义页面中复用指定报表的查询绑定。
-
 原生报表使用 **6 列栅格**：`w` 为 1–6 的整数，整行用 `6`，两张同级图并排用 `3+3`，`h` 为正整数。图表按配置顺序自动排布，省略尺寸时使用图表类型的默认值。多卡报表先按[看板布局](../yida-dashboard/references/structure-and-layout.md#多卡页面排布)确定卡片顺序，再写配置。
 
 ## 使用公式
@@ -113,49 +97,9 @@ openyida report configure <appType> <reportId> <cid> --hide-zero-values false --
 
 报表命令的 JSON 输出应完整读取，不用 `head`、`tail` 截断错误及恢复信息。
 
----
+## 报表查询
 
-
-## 概述
-
-本技能负责创建、配置宜搭原生报表，包括数据源、图表、筛选、布局和发布回读。
-
----
-
-## 核心架构
-
-```
-宜搭表单（数据源）
-    ↓ 数据写入
-宜搭原生报表（服务端聚合并展示）
-```
-
-原生报表在自己的页面展示聚合结果。自定义页面默认由可编程卡片查询提供数据；明确沿用已有报表数据或接口时，使用 `yida-report-to-custom-page`。两种路径都由页面与图表技能编写展示和交互。
-
----
-
-## 报表 API 详解
-
-### 接口地址
-
-```
-POST /alibaba/web/{appType}/visual/visualizationDataRpc/getDataAsync.json
-```
-
-### 关键参数
-
-| 参数 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `pageName` | String | 是 | 固定值 `"report"` |
-| `prdId` | String | 是 | 报表的 prdId（从报表 URL 中获取） |
-| `cid` | String | 是 | 报表组件 ID（如 `YoushuTable_mmx9ha6ar`） |
-| `cname` | String | 是 | 组件名称（如 `"按状态统计"`） |
-| `className` | String | 是 | 组件类名（如 `"YoushuTable"`、`"YoushuSimpleIndicatorCard"`） |
-| `dataSetKey` | String | 是 | 数据集 key（表格用 `"table"`，指标卡用 `"youshuData"`） |
-
-> 📖 请求示例、返回数据结构、数据解析方法、常见风险（8条）、聚合函数、常见问题详见 [references/report-api-guide.md](references/report-api-guide.md)，按需读取。
-
----
+原生报表由服务端聚合；调用前从当前应用真实 Schema 提取 reportId、cid、dataSetKey 与筛选绑定。接口参数、返回结构和空数据处理见 [报表查询与数据核对](references/report-api-guide.md)，不要复制其他应用的绑定。
 
 ## 原生报表 Schema 构建（vc-yida-report）
 
@@ -170,26 +114,13 @@ POST /alibaba/web/{appType}/visual/visualizationDataRpc/getDataAsync.json
 - **创建入口**：`openyida create-report <appType> "<报表名称>" <配置JSON文件路径> --json`
 - **字段配置参考**：[`report-field-config-guide.md`](../../references/report-field-config-guide.md)
 
+编辑配置时可执行 `openyida create-report <appType> "<报表名称>" <配置文件> --check --json`：校验结构、卡片源码编译、六列布局和真实 cube 字段，不创建或保存报表；元数据检查需要登录。普通创建执行同一预检，未改配置无需重复检查。预检结果 `runtimeQueryVerified=false`，不能替代保存后的逐图查询验收。
+
+`openyida sample openyida-page-template analysis-card-config --output <配置文件> --json` 返回文件路径和结构/源码校验结果；导出时的占位数据集与字段仍需绑定真实元数据，不代表运行查询已验证。
+
 ### 组件总览
 
-| 组件名 | 中文名 | 构建函数 | 类型 |
-|--------|--------|---------|------|
-| `YoushuSimpleIndicatorCard` | 指标卡 | `buildSchema.simpleIndicatorCard()` | KPI 展示 |
-| `YoushuLineChart` | 折线图 | `buildSchema.lineChart()` | 图表 |
-| `YoushuPieChart` | 饼图 | `buildSchema.pieChart()` | 图表 |
-| `YoushuGroupedBarChart` | 分组条形图 | `buildSchema.groupedBarChart()` | 图表 |
-| `YoushuFunnelChart` | 漏斗图 | `buildSchema.funnelChart()` | 图表 |
-| `YoushuGauge` | 仪表盘 | `buildSchema.gauge()` | 图表 |
-| `YoushuComboChart` | 组合图 | `buildSchema.comboChart()` | 图表 |
-| `YoushuCalendarHeatmap` | 日历热力图 | `type: calendarHeatmap` | 图表 |
-| `YoushuMap` | 地图 | `type: map` | 图表 |
-| `YoushuCrossPivotTable` | 交叉透视表 | `buildSchema.crossPivotTable()` | 表格 |
-| `YoushuTable` | 基础表格 | `buildSchema.table()` | 表格 |
-| `YoushuPageHeader` | 页面标题栏 | `buildSchema.pageHeader()` | 布局 |
-| `YoushuTopFilterContainer` | 顶部筛选容器 | `buildSchema.topFilterContainer()` | 筛选 |
-| `YoushuSelectFilter` | 下拉筛选器 | `buildSchema.selectFilter()` | 筛选 |
-
-上表中的图表/表格类型与 runtime capability registry 一致；页面标题和 select 筛选器是 CLI 已接入的辅助组件。雷达、普通热力、词云、数字卡等未注册 widget 即使存在于设计器组件库，也不得传给 CLI。
+CLI 注册的图表类型见上方 runtime 列表；另支持页面标题和 select 筛选器。具体组件、构建函数及字段结构见 [Schema 构建细节](references/schema-builder-details.md)。设计器组件库中存在但 CLI 未注册的 widget 不得传入，不静默降级。
 
 ### Schema 构建细节参考
 

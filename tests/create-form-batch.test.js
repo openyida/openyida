@@ -19,6 +19,7 @@ const {
   normalizeAssociationReferences,
 } = require('../lib/app/create-form/batch');
 const { validateFormFieldDefinitions } = require('../lib/app/form-field-validator');
+const { writableConfigHash } = require('../lib/app/form-view');
 
 describe('dependency-aware form batches', () => {
   let dir;
@@ -219,6 +220,59 @@ describe('dependency-aware form batches', () => {
       return { success: true, formUuid: args[2], fields: [{ label: '名称', componentName: 'TextField', fieldId: 'textField_name' }] };
     });
   }
+
+  test('acknowledged pending default views allow dependent schemas and are resumed by reads only', async () => {
+    write([form('a'), { ...form('b'), dependsOn: ['a'] }]);
+    const expected = { staticConfig: {}, defaultConfig: { showFields: ['name', 'formInstanceTitle'] } };
+    const previous = { staticConfig: {}, defaultConfig: { showFields: ['formInstanceTitle', 'name'] } };
+    let verified = false;
+    const base = executor();
+    const execute = jest.fn(async args => {
+      if (args[0] === 'form-view') {return { success: true, config: verified ? expected : previous };}
+      if (args[1] === 'create' && args[3] === 'a') {
+        throw Object.assign(new Error('view pending'), { output: { errorCode: 'CREATE_FORM_DEFAULT_VIEW_FAILED', details: {
+          formUuid: 'FORM-a', mutationAccepted: true, expectedHash: writableConfigHash(expected),
+          target: { viewUuid: 'VIEW-a' }, readbackStatus: 'stale',
+        } } });
+      }
+      return base(args);
+    });
+    const first = await run(['APP_X', file], { execute });
+    expect(first).toMatchObject({ success: false, recoveryAction: 'verify_pending_default_views',
+      results: { a: { status: 'success', schemaVerified: true, defaultViewVerified: false }, b: { status: 'success' } },
+      nextAction: [{ commandId: 'form-view.inspect', args: { appType: 'APP_X', formUuid: 'FORM-a', viewUuid: 'VIEW-a' } }] });
+    expect(execute.mock.calls.filter(([args]) => args[1] === 'create')).toHaveLength(2);
+    expect(execute.mock.calls.some(([args]) => args[1] === 'resume')).toBe(false);
+    verified = true;
+    execute.mockClear();
+    process.exitCode = 0;
+    const resumed = await run(['APP_X', file], { execute });
+    expect(resumed).toMatchObject({ success: true, results: { a: { defaultViewVerified: true } } });
+    expect(execute.mock.calls.some(([args]) => ['create', 'resume'].includes(args[1]))).toBe(false);
+    expect(JSON.parse(fs.readFileSync(file + '.state.json')).results.a.defaultViewVerified).toBe(true);
+  });
+  test('unknown default-view writes stay inspect-only even when the same plan is run again', async () => {
+    write([form('a')]);
+    const before = { staticConfig: {}, defaultConfig: { showFields: ['formInstanceTitle', 'name'] } };
+    const expected = { staticConfig: {}, defaultConfig: { showFields: ['name', 'formInstanceTitle'] } };
+    const base = executor();
+    const execute = jest.fn(async args => {
+      if (args[0] === 'form-view') {return { config: before };}
+      if (args[1] === 'create') {throw Object.assign(new Error('timeout'), { output: {
+        errorCode: 'CREATE_FORM_DEFAULT_VIEW_FAILED', details: { formUuid: 'FORM-a',
+          target: { viewUuid: 'VIEW-a' }, expectedHash: writableConfigHash(expected), sideEffectState: 'unknown' },
+      } });}
+      return base(args);
+    });
+    const first = await run(['APP_X', file], { execute });
+    expect(first.recoveryAction).toBe('verify_pending_default_views');
+    expect(execute.mock.calls.filter(([args]) => args[1] === 'create')).toHaveLength(1);
+    execute.mockClear(); process.exitCode = 0;
+    const next = await run(['APP_X', file], { execute });
+    expect(next).toMatchObject({ success: false, results: { a: { schemaVerified: true,
+      defaultViewConfigured: false, defaultViewVerified: false } } });
+    expect(execute.mock.calls.some(([args]) => ['create', 'resume'].includes(args[1]))).toBe(false);
+  });
 
   test('check performs local validation only and creates no checkpoint', async () => {
     write([form('a')]); const execute = executor();

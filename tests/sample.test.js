@@ -8,6 +8,22 @@ const createForm = require('../lib/app/create-form');
 const { applyTemplateVariables, run } = require('../lib/core/sample');
 
 describe('sample templates', () => {
+  test('native card config accepts JSON output and validates its real compiled source', async () => {
+    const output = path.join(tmpDir, 'analysis.json');
+    const result = await run(['openyida-page-template', 'analysis-card-config', '--output', output, '--json']);
+    expect(result).toMatchObject({ success: true, outputPath: output,
+      validation: { configVerified: true, sourceCompiled: true, runtimeQueryVerified: false } });
+    const config = JSON.parse(fs.readFileSync(output, 'utf8'));
+    expect(config.charts[0]).toMatchObject({ type: 'analysis', w: 6 });
+    expect(config.charts[0].renderCard.source).toContain('const NATIVE_REPORT_LINKS = true;');
+    expect(JSON.parse(consoleLogSpy.mock.calls.at(-1)[0])).toEqual(result);
+  });
+  test('sample-specific help is read-only and reports the native layout and binding contract', async () => {
+    await run(['openyida-page-template', 'analysis-card-config', '--help', '--json']);
+    expect(JSON.parse(consoleLogSpy.mock.calls.at(-1)[0])).toMatchObject({ layoutColumns: 6,
+      requiresBinding: ['cubeCode', 'fieldCode'], sample: 'openyida-page-template/analysis-card-config' });
+    expect(fs.readdirSync(tmpDir)).toEqual([]);
+  });
   test('empty-query is emitted as usable helpers for form and page searches', async () => {
     const output = path.join(tmpDir, 'empty-query.js');
     await run(['yida-data-management', 'empty-query', '--output', output]);

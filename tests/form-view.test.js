@@ -3,7 +3,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { run, execute, parseArgs, configHash, validatePatch } = require('../lib/app/form-view');
+const { run, execute, parseArgs, configHash, writableConfigHash, validatePatch } = require('../lib/app/form-view');
 
 let dir;
 let client;
@@ -241,10 +241,37 @@ test('a persistent stale save fails verification after one read-only retry', asy
     return { success: true };
   });
   await expect(execute(save({ defaultConfig: { widths: { name: 250 } } }), client)).rejects.toMatchObject({
-    code: 'FORM_VIEW_READBACK_MISMATCH', details: { mutationAccepted: true, retrySafe: false, backupPath },
+    code: 'FORM_VIEW_READBACK_MISMATCH', details: { mutationAccepted: true, retrySafe: false, backupPath,
+      readbackStatus: 'stale', expectedHash: expect.any(String), actualHash: expect.any(String),
+      differences: [{ path: '$.defaultConfig.widths.name', expectedType: 'number', actualType: 'number' }] },
   });
   expect(client.postForm).toHaveBeenCalledTimes(2);
   expect(client.postFormOnce).toHaveBeenCalledTimes(1);
+});
+
+test('writable verification hashes ignore only known derived timestamp and button i18n fields', () => {
+  const before = { staticConfig: { buttonList: [{ name: { zh_CN: '详情' } }] }, defaultConfig: { showFields: ['a', 'b'] } };
+  const after = { staticConfig: { buttonList: [{ name: { type: 'i18n', zh_CN: '详情', en_US: '详情', pureEn_US: '详情', key: null } }] }, defaultConfig: { showFields: ['a', 'b'], latestUpdateTime: 123 } };
+  expect(writableConfigHash(before)).toBe(writableConfigHash(after));
+  after.staticConfig.buttonList[0].name.customSetting = null;
+  expect(writableConfigHash(before)).not.toBe(writableConfigHash(after));
+  delete after.staticConfig.buttonList[0].name.customSetting;
+  after.defaultConfig.showFields.reverse();
+  expect(writableConfigHash(before)).not.toBe(writableConfigHash(after));
+});
+
+test('readback diagnostics expose paths and types without configuration values', async () => {
+  const write = client.postFormOnce.getMockImplementation();
+  client.postFormOnce.mockImplementationOnce(async (...args) => {
+    const result = await write(...args);
+    config.defaultConfig.privateSetting = 'do-not-log-this-value';
+    return result;
+  });
+  let failure;
+  try {await execute(save({ defaultConfig: { widths: { name: 250 } } }), client);} catch (error) {failure = error;}
+  expect(failure.details).toMatchObject({ readbackStatus: 'mismatch',
+    differences: [{ path: '$.defaultConfig.privateSetting', expectedType: 'undefined', actualType: 'string' }] });
+  expect(JSON.stringify(failure.details)).not.toContain('do-not-log-this-value');
 });
 
 test('accepts only the server-generated latestUpdateTime difference on readback', async () => {
