@@ -50,7 +50,7 @@ openyida login --check-only --json
 - snapshot 返回 `login.auth_source=env` 或 `failure_reason=env_token_missing` 时，进入运行环境注入 token 模式。凭证只来自运行环境注入的 `OPENYIDA_ACCESS_TOKEN`、`OPENYIDA_REFRESH_TOKEN` 等环境变量。
 - 千问办公按快照的 `cloud_token` / `desktop_ticket` 使用宿主准备流程；其他非 env 的 `login.auth_mode=token` 场景使用默认 OAuth token session。
 - 不要从 `.cache/cookies*.json` 推断登录态。
-- OAuth 浏览器归属以 `builder_path.interactive_login.mode` 为准：`not_required` 不触发 OAuth；`cli_auto_open` 执行 `openyida login`；`caller_open_url` 执行 `openyida login --no-browser`，由 Agent 优先调用沙箱浏览器 / 内置 Browser 打开输出 URL 一次；`unsupported` 停止并对用户说明“当前暂时无法继续操作宜搭，请稍后重试”，不要默认安装 Playwright。
+- 普通 OAuth 浏览器归属以 `builder_path.interactive_login.mode` 为准：`not_required` 不触发 OAuth；`cli_auto_open` 执行 `openyida login`；`caller_open_url` 执行 `openyida login --no-browser`，由 Agent 优先打开输出 URL 一次；`unsupported` 检查 [设备授权](../skills/yida-login/SKILL.md#设备授权) 条件，不默认安装 Playwright。
 
 ## 判断表
 
@@ -65,7 +65,7 @@ openyida login --check-only --json
 | snapshot 返回 `auth_source=env` / `failure_reason=env_token_missing` | 进入运行环境注入 token 模式；缺 token 时停止，让 Codex、yida-agent 等宿主注入 `OPENYIDA_ACCESS_TOKEN` 或 `OPENYIDA_REFRESH_TOKEN`；不要执行 OAuth |
 | `auth_mode=token`，未登录，且 `interactive_login.mode=cli_auto_open` | 只执行一次 `openyida login`，等待该命令结束，并使用其最终 JSON 判断结果 |
 | `auth_mode=token`，未登录，且 `interactive_login.mode=caller_open_url` | 只执行一次 `openyida login --no-browser`，由 Agent 优先调用沙箱浏览器 / 内置 Browser 打开输出 URL 一次，并等待原命令结束；无浏览器工具或调用失败时才让用户手动打开 |
-| `auth_mode=token`，未登录，且 `interactive_login.mode=unsupported` | 停止并对用户说明“当前暂时无法继续操作宜搭，请稍后重试” |
+| `auth_mode=token`，未登录，且 `interactive_login.mode=unsupported` | 检查设备授权条件；不适用时停止依赖操作 |
 | `auth_mode=token`，access token 过期 | 执行 `openyida auth refresh`；仍失败且 snapshot 未返回 env 注入时，再执行 `openyida login` |
 
 ## Token 模式命令
@@ -85,6 +85,8 @@ openyida auth logout
 非千问办公的多 profile 场景下优先切换已有 profile；目标 profile 不存在时，才执行 `openyida login` 新增登录态，随后重新 `openyida auth profiles` 并切换到新增 profile。
 
 ## Agent OAuth 登录编排
+
+已有登录态、env token 和千问免登优先；普通登录的本地回调不可达或用户指定设备登录时，按 [设备授权](../skills/yida-login/SKILL.md#设备授权) 执行，普通浏览器模式的 `unsupported` 不限制这一路径。
 
 - `openyida login` 默认自动打开系统浏览器。等待原登录命令结束，不要提取授权 URL 后再次打开。
 - `interactive_login.mode=caller_open_url` 时，先执行 `openyida login --no-browser`，再用宿主沙箱浏览器 / 内置 Browser 打开 CLI 输出 URL；不要只把 URL 贴给用户然后等待。只有无浏览器工具或工具调用失败时，才退回手动打开。

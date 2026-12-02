@@ -19,7 +19,7 @@ description: 宜搭登录态管理。以 OpenYida auth snapshot 为准；默认 
 - snapshot 返回 `login.auth_source=env` 或 `failure_reason=env_token_missing` 时，进入运行环境注入 token 模式。凭证只来自运行环境注入的 `OPENYIDA_ACCESS_TOKEN`、`OPENYIDA_REFRESH_TOKEN` 等环境变量。
 - 千问办公按快照的 `cloud_token` / `desktop_ticket` 使用宿主准备流程；其他非 env 的 `auth_mode=token` 场景使用默认 OAuth token session。
 - 不要从 `.cache/cookies*.json` 推断登录态。
-- 浏览器归属以 `builder_path.interactive_login.mode` 为准：`not_required` 不触发 OAuth；`cli_auto_open` 执行 `openyida login` 并等待；`caller_open_url` 执行 `openyida login --no-browser`，由 Agent 优先调用沙箱浏览器 / 内置 Browser 打开 CLI 输出的授权 URL 一次；`unsupported` 停止并说明没有可用浏览器能力，不要默认安装 Playwright。
+- 普通 OAuth 浏览器归属以 `builder_path.interactive_login.mode` 为准：`not_required` 不触发 OAuth；`cli_auto_open` 执行 `openyida login` 并等待；`caller_open_url` 执行 `openyida login --no-browser`，由 Agent 优先打开输出 URL 一次；`unsupported` 按下方设备授权条件判断，不默认安装 Playwright。
 - `caller_open_url` 模式下，Agent 不要只把 URL 贴给用户然后等待。只有当前宿主没有浏览器工具，或浏览器工具调用失败时，才退回让用户手动打开 URL。
 
 ## 千问办公网页态的后台登录
@@ -58,7 +58,16 @@ openyida login --check-only --json
 | `auth_source=env` / `failure_reason=env_token_missing` | 进入运行环境注入 token 模式；缺 token 时停止，让 Codex、yida-agent 等宿主注入 `OPENYIDA_ACCESS_TOKEN` 或 `OPENYIDA_REFRESH_TOKEN`；不要执行 OAuth |
 | `auth_mode=token`，未登录，且 `interactive_login.mode=cli_auto_open` | 只执行一次 `openyida login`，等待该命令结束，并使用其最终 JSON 判断结果 |
 | `auth_mode=token`，未登录，且 `interactive_login.mode=caller_open_url` | 只执行一次 `openyida login --no-browser`，由 Agent 优先调用沙箱浏览器 / 内置 Browser 打开输出 URL 一次，并等待原命令结束；无浏览器工具或调用失败时才让用户手动打开 |
-| `auth_mode=token`，未登录，且 `interactive_login.mode=unsupported` | 停止依赖操作，按用户可见表达说明业务影响和必要动作 |
+| `auth_mode=token`，未登录，且 `interactive_login.mode=unsupported` | 检查下方设备授权条件；不适用时停止依赖操作 |
+
+## 设备授权
+
+仅在需要用户授权，且用户指定设备登录或已确认浏览器无法回调 CLI 的本地地址时使用。已有登录态直接复用；env token（包括缺 token）、千问 `cloud_token` / `desktop_ticket` 继续原流程，不切换设备登录，不按宿主名称猜测。普通浏览器模式为 `unsupported` 时，仍可由用户在其他设备授权。
+
+- 可持续等待同一进程时：`openyida login --device --json`；打开输出的 `verificationUriComplete` 一次，等待最终结果。
+- 需分开调用时：先执行 `openyida login --device --request-only --json`，打开返回的授权链接；用户完成后执行 `openyida login --device --poll --json`。可直接采用快照的 `device_fallback.request_command` / `poll_command`。
+- 两次调用沿用同一工作目录、endpoint、client ID 和 `--env-hint`；有效请求继续 `--poll`，过期或失效后再申请。普通登录进程仍在运行时，不并行发起设备登录。
+- Agent 有浏览器工具时用它打开链接，否则交给用户；仅有 `verificationUri` 时再按提示输入配对码。申请设备码或网页显示成功都不代表 CLI 已登录，最终须 `ok=true` 且 `can_auto_use=true`。
 
 ## Token 模式命令
 
@@ -104,7 +113,7 @@ openyida login --no-browser
 OPENYIDA_NO_BROWSER=1 openyida login
 ```
 
-只有这种模式下，Agent 才能打开输出的授权 URL，并且只能打开一次。若当前宿主提供沙箱浏览器 / 内置 Browser，必须优先调用该工具打开 URL，不要把 URL 只作为聊天文本交给用户；无浏览器工具或工具失败时才提示用户手动打开。`--quiet` 只控制文本输出，不决定浏览器归属。
+普通 loopback 登录时，只有这种模式下 Agent 才能打开输出的授权 URL，并且只能打开一次。若当前宿主提供沙箱浏览器 / 内置 Browser，必须优先调用该工具打开 URL，不要把 URL 只作为聊天文本交给用户；无浏览器工具或工具失败时才提示用户手动打开。`--quiet` 只控制文本输出，不决定浏览器归属。
 
 `openyida login --check-only --json` 仅用于恢复或防御性验证。不要把固定 `sleep` 或重复执行 `check-only` 当作默认完成机制。
 
