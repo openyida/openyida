@@ -4,6 +4,33 @@
   "entry": "openyida",
   "skills": [
     {
+      "name": "yida-qwenwork-publish",
+      "path": "skills/yida-qwenwork-publish/SKILL.md",
+      "display_name": "发布到千问办公",
+      "description": "在千问办公的「应用」中打开已有宜搭应用的个人添加确认页，支持核对当前卡片。",
+      "category": "yida-skills/app",
+      "tags": [
+        "千问办公",
+        "我的应用",
+        "个人发布"
+      ],
+      "aliases": [
+        "安装到千问办公"
+      ],
+      "positive_signals": [
+        "发布到千问办公",
+        "添加到我的应用",
+        "查询千问办公中的个人应用卡片"
+      ],
+      "negative_signals": [
+        "发布自定义页面",
+        "发布到钉钉应用中心",
+        "发布到企业"
+      ],
+      "command_ids": [],
+      "requires_login": true
+    },
+    {
       "name": "yida-print-template",
       "path": "skills/yida-print-template/SKILL.md",
       "display_name": "原生打印模板",
