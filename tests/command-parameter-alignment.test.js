@@ -41,6 +41,18 @@ test('managed data paths contain only implemented actions and a reintroduced get
     '--inst-id', 'FINST_target', '--table-field-id', 'tableField_1'], { env })).toMatchObject({ appType: 'APP_BOUND' });
 });
 
+test('integration list declares the filters accepted by the parser', () => {
+  const argv = ['APP_BOUND', '--flow-types', '1,3', '--form-uuid', 'FORM_TARGET',
+    '--status', 'y', '--key', 'sync', '--size', '20', '--json'];
+  expect(args('integration.list', argv)).toEqual([]);
+  expect(args('integration.list', [])).toEqual(['integration.list: missing appType']);
+  expect(require('../lib/integration/integration-list').parseListArgs(argv)).toMatchObject({
+    appType: 'APP_BOUND', flowTypes: ['1', '3'], formUuid: 'FORM_TARGET',
+    status: 'y', key: 'sync', pageSize: 20, json: true,
+  });
+  expect(buildCommandManifest().commands.find(item => item.id === 'integration.list').usage).toContain('--key <keyword>');
+});
+
 test('query and get have different required instance and form parameters', () => {
   expect(args('data', ['query', 'form', 'APP', 'FORM'])).toEqual([]);
   expect(args('data', ['query', 'form', 'APP', 'FORM', '--all', '--page', '2', '--size', '2', '--max-pages', '3', '--ids-only', '--json']))

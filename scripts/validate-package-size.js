@@ -369,7 +369,8 @@ const MAX_UNPACKED_BYTES = 10576 * 1024;
 // The programmable-card Skill adds its entry, two host guides and a dashboard-only design reference.
 // Shared command usage definitions add exactly one runtime file; byte caps stay unchanged.
 // The native-report custom-page Skill adds one entry and two focused references.
-const MAX_ENTRY_COUNT = 865;
+// The offline form draft CLI adds one runtime module.
+const MAX_ENTRY_COUNT = 866;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
@@ -380,6 +381,7 @@ const REQUIRED_PACKAGE_FILES = [
   ...['access', 'data-and-privacy', 'operations', 'workbench']
     .map(name => `yida-skills/skills/yida-digital-employee-approval/references/${name}.md`),
   'lib/core/form-date-clear.js',
+  'lib/app/form-draft.js',
   'yida-skills/skills/report-to-native-datav/SKILL.md',
   'lib/app/datav.js',
   'lib/app/datav-designer.js',

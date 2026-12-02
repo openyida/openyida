@@ -24,6 +24,7 @@ const { COMMAND_GROUPS, buildCommandManifest, findCommandSuggestion } = require(
 const command = process.argv[2];
 const args = process.argv.slice(3);
 const rawArgs = process.argv.slice(3);
+const isOfflineFormDraft = command === 'create-form' && rawArgs[0] === 'draft';
 const { beginCommandReceipt } = require('../lib/agent/command-receipt');
 let commandReceipt;
 
@@ -505,6 +506,7 @@ function printCommandUsage(...lines) {
 
 const MANIFEST_HELP_PATHS = Object.freeze({
   'get-schema': ['get-schema'],
+  'create-form draft': ['create-form', 'draft'],
   'query-data': ['data'],
   'data-manage': ['data'],
   data: ['data'],
@@ -516,6 +518,7 @@ const MANIFEST_HELP_PATHS = Object.freeze({
   'save-share-config': ['save-share-config'],
   'verify-short-url': ['verify-short-url'],
   'integration-create': ['integration', 'create'],
+  'integration list': ['integration', 'list'],
   'save-permission': ['save-permission'],
   'get-permission': ['get-permission'],
   copy: ['copy'],
@@ -634,6 +637,16 @@ async function main() {
     return;
   }
 
+  // This command only transforms stdin and must work offline.
+  if (isOfflineFormDraft) {
+    if (hasHelpFlag(args)) {
+      printManifestCommandHelp('create-form draft');
+      return;
+    }
+    await require('../lib/app/create-form').run(args);
+    return;
+  }
+
   const { maybeAutoUpdate } = require('../lib/core/update');
   const updateResult = await maybeAutoUpdate({
     currentVersion,
@@ -657,7 +670,7 @@ async function main() {
     return;
   }
 
-  if (hasHelpFlag(args) && printManifestCommandHelp(command)) {
+  if (hasHelpFlag(args) && (printManifestCommandHelp(`${command} ${args[0]}`) || printManifestCommandHelp(command))) {
     return;
   }
 
@@ -1446,7 +1459,11 @@ async function dispatchCommand() {
   }
 }
 
-require('../lib/core/command-context').trackCommand(command, main)
+const execution = isOfflineFormDraft
+  ? main()
+  : require('../lib/core/command-context').trackCommand(command, main);
+
+execution
   .then(() => { commandReceipt.finish(process.exitCode || 0); })
   .catch((err) => {
     try {commandReceipt?.finish(err && err.exitCode ? err.exitCode : 1);} catch { /* Intent remains recoverable. */ }
