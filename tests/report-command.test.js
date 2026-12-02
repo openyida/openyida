@@ -15,8 +15,8 @@ jest.mock('../lib/core/utils', () => ({
 jest.mock('../lib/core/chalk', () => ({
   warn: jest.fn(),
 }));
-jest.mock('../lib/integration/integration-api', () => ({
-  getFormSchema: jest.fn(),
+jest.mock('../lib/app/analysis', () => ({
+  execute: jest.fn(),
 }));
 jest.mock('../lib/report/runtime-probe', () => ({
   ...jest.requireActual('../lib/report/runtime-probe'),
@@ -30,7 +30,7 @@ const { createBlankReport, saveReportSchema } = require('../lib/report/http');
 const createReport = require('../lib/report/index');
 const appendReport = require('../lib/report/append');
 const { STALE_SCHEMA_MESSAGE } = require('../lib/core/server-revision');
-const { getFormSchema } = require('../lib/integration/integration-api');
+const { execute: executeAnalysis } = require('../lib/app/analysis');
 const { probeReportSchema, repairMetadataFieldCodes } = require('../lib/report/runtime-probe');
 
 const authRef = {
@@ -87,12 +87,12 @@ describe('report command helpers', () => {
       user_id: 'user-1',
     });
     utils.requestWithAutoLogin.mockImplementation((requestFn, ref) => requestFn(ref));
-    getFormSchema.mockResolvedValue([
-      { componentName: 'TextField', props: { fieldId: 'textField_name', label: '名称' } },
-      { componentName: 'NumberField', props: { fieldId: 'numberField_amount', label: '金额' } },
-      { componentName: 'DateField', props: { fieldId: 'dateField_hireDate', label: '入职日期' } },
-      { componentName: 'SelectField', props: { fieldId: 'selectField_status', label: '状态' } },
-    ]);
+    executeAnalysis.mockResolvedValue({ fields: [
+      { fieldCode: 'textField_name' },
+      { fieldCode: 'numberField_amount' },
+      { fieldCode: 'dateField_hireDate' },
+      { fieldCode: 'selectField_status_value' },
+    ] });
     probeReportSchema.mockResolvedValue({
       success: true,
       runtimeQueryVerified: true,
@@ -419,11 +419,11 @@ describe('report command helpers', () => {
       },
     });
 
-    expect(getFormSchema).toHaveBeenCalledTimes(1);
+    expect(executeAnalysis).toHaveBeenCalledTimes(1);
     expect(utils.httpPost).not.toHaveBeenCalled();
   });
 
-  test('source preflight preserves the built-in pid COUNT measure without fetching schema', async () => {
+  test('source preflight preserves the built-in pid COUNT measure without fetching metadata', async () => {
     const configured = createReport.collectConfiguredFieldCodes([{
       type: 'indicator',
       cubeCode: 'FORM_SALES',
@@ -436,7 +436,7 @@ describe('report command helpers', () => {
       cubeCode: 'FORM_SALES',
       kpi: { fieldCode: 'pid', aggregateType: 'COUNT' },
     }], []);
-    expect(getFormSchema).not.toHaveBeenCalled();
+    expect(executeAnalysis).not.toHaveBeenCalled();
   });
 
   test('create-report never prints an inline chart config containing organization metadata', async () => {

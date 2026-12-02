@@ -61,7 +61,7 @@ description: "创建或配置宜搭原生报表，支持图表、表格、指标
 
 统计口径由服务端计算。本技能配置原生报表资源；`yida-report-to-custom-page` 负责在自定义页面中复用指定报表的查询绑定。
 
-多卡报表先按[看板布局](../yida-dashboard/references/structure-and-layout.md#多卡页面排布)确定卡片顺序及 `w`、`h`，再写配置。
+原生报表使用 **6 列栅格**：`w` 为 1–6 的整数，整行用 `6`，两张同级图并排用 `3+3`，`h` 为正整数。图表按配置顺序自动排布，省略尺寸时使用图表类型的默认值。多卡报表先按[看板布局](../yida-dashboard/references/structure-and-layout.md#多卡页面排布)确定卡片顺序，再写配置。
 
 ## 使用公式
 
@@ -105,7 +105,13 @@ openyida report configure <appType> <reportId> <cid> --hide-zero-values false --
 | reportId/datasetId 不存在 | 不得编造，必须从报表 URL 或 Schema 中提取 |
 | 报表数据 rows 为空 | 必须处理空数据情况，显示"暂无数据"而非页面崩溃 |
 | 前端直接聚合表单数据 | 改用服务端聚合；原生报表走报表接口，独立卡片走 V2 查询 API |
-| 命令执行失败 | 检查登录态（`openyida env`），确认 appType 和 formUuid 正确 |
+| `REPORT_LAYOUT_INVALID` | 按 `details.issues` 逐项修正宽高，重新读取配置确认修改生效 |
+| `REPORT_METADATA_FIELD_NOT_FOUND` | 核对报表数据集真实字段；表单 `get-schema` 中存在的字段仍需报表查询验证 |
+| 返回 `partial:true` 或 `residual.reportId` | 按 `nextAction` 检查既有报表，遵守 `retrySafe`，保留已有资源 |
+| 配置编辑返回 `old_string not found` | 重新读取实际文件后修改，确认编辑成功再执行命令 |
+| 其他命令失败 | 保留完整 `--json` 输出，按错误码定位；登录错误再检查登录态 |
+
+报表命令的 JSON 输出应完整读取，不用 `head`、`tail` 截断错误及恢复信息。
 
 ---
 
@@ -294,7 +300,9 @@ cubeCode:  FORM_AB4ACB9DD12C470D82047E05CDC19166CJSU  ← 连字符替换为下�
 
 ### fieldCode 运行时解析
 
-`get-schema` 返回 `reportFieldCodeCandidates`，但候选不等于 cube 真实元数据。配置可先使用真实 `fieldId`；`create-report` 保存后必须逐图表调用运行时数据接口验证。若平台仅对 Select/Radio/Checkbox/Employee 等字段的 raw 与 `_value` 表示存在差异，CLI 只允许在同一个 `reportId` 内做一次候选切换并重新查询；不得新建同名报表，也不得全局忽略 metadata mismatch。
+`get-schema` 返回 `reportFieldCodeCandidates`，但候选不等于 cube 真实元数据。写配置前执行 `openyida analysis fields <appType> --cube-code <cubeCode> --json`，读取目标应用和数据源的实际字段树，使用节点返回的真实 `fieldCode`。关联表单字段尤其需要核对：表单中的关联组件 ID 不能直接当作报表分组或明细字段；元数据未提供对应字段时，说明数据源或关联建模缺口，保留业务要求，不编造字段或自动删去该维度。
+
+元数据预检后仍需运行时验证。`create-report` 保存后必须逐图表调用运行时数据接口验证。若平台仅对 Select/Radio/Checkbox/Employee 等字段的 raw 与 `_value` 表示存在差异，CLI 只允许在同一个 `reportId` 内做一次候选切换并重新查询；不得新建同名报表，也不得全局忽略 metadata mismatch。
 
 ### dataSetModelMap 结构要点
 
