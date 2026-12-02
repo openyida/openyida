@@ -118,7 +118,8 @@ const path = require('path');
 // Theme preservation, card fixes and chart-colors integration on Node 22.22.3:
 // 3,004,717 packed bytes; advance only to the next 16 KiB boundary.
 // Analysis CLI and its Skill add two packaged files; next 16 KiB compressed step.
-const MAX_TARBALL_BYTES = 2960 * 1024;
+// The unified designer draft CLI measures 3,035,337 packed bytes on Linux release CI.
+const MAX_TARBALL_BYTES = 2976 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.

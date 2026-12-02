@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 海外版宜搭暂不适用当前 OAuth token 登录与创建应用链路；如需在海外版宜搭创建应用，请使用 `2026.7.14-2` 以前的版本，例如 `npm install -g openyida@2026.7.13`。
 
-## [2026.12.2-beta.1] - 2026-12-02
+## [2026.12.2-beta.2] - 2026-12-02
 
 - 统一验证表单、审批流程和集成自动化的设计器草稿编辑。`create-form draft` 和 `process draft` 从当前草稿生成完整候选，供设计器预览和应用，由用户保存。
 - 同步 `2026.12.2` 主干更新。表单草稿编辑支持原生富文本字段，并保留已有未保存配置。
