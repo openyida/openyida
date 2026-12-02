@@ -300,10 +300,11 @@ const MAX_TARBALL_BYTES = 2960 * 1024;
 // Native-display regression fixes and linked-card guide: next 16 KiB boundary.
 // Analysis command, contracts and Skill measure 10,788,569 bytes before final wording.
 // Advance two 16 KiB steps; keep the per-file cap unchanged.
-// Organization OAuth selection, profile locking and host capability guidance
-// combined with main measure 10,799,479 unpacked bytes / 865 files on Node 22.
-// Advance one 16 KiB step for this runtime content; other caps stay fixed.
-const MAX_UNPACKED_BYTES = 10560 * 1024;
+// Main's restored theme/report guidance and aligned sample contracts require
+// 10,817,736 unpacked bytes on Node 20. Organization OAuth selection, profile
+// locking and host guidance bring the combined package to 10,829,517 bytes.
+// The combined content fits main's latest 16 KiB boundary; other caps stay fixed.
+const MAX_UNPACKED_BYTES = 10576 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.

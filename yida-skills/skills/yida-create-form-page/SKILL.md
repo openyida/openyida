@@ -34,7 +34,7 @@ description: 新建或修改宜搭普通表单，添加业务字段、富文本�
 
 - 拿到或确认真实 `formUuid` 后，用于后续字段更新、数据绑定和页面入口配置。
 - create 成功后，将 formUuid 记录到 `.cache/<项目名>-schema.json`
-- `create`、`batch` 新建步骤和 `resume` 自动保存服务端默认数据视图，将已显示的实例标题置于最后一个数据列；核对回执 `defaultView.readbackVerified=true`。视图保存失败也算未完成，保留已创建的 formUuid 并 resume 恢复。用户指定列配置时，创建后再用 `yida-form-view` 保存并回读。
+- `create`、`batch` 新建步骤和 `resume` 自动保存服务端默认数据视图，将已显示的实例标题置于最后一个数据列；核对回执 `defaultView.readbackVerified=true`。视图未完成时保留已创建的 formUuid；保存已受理但回读待确认时按 `nextAction` 只读核验，不重放写入或新建表单。用户指定列配置时，创建后再用 `yida-form-view` 保存并回读。
 - 完整应用生成场景中，create 成功并记录 formUuid 后，把核心普通表单交给 `yida-data-management` 默认写入 1-3 条业务化示例记录。
 - update / add-option / bind-datasource / validation / rule 等字段级操作不要求先执行外部 `get-schema`；直接提交 compact JSON 或字段 label/fieldId，CLI 会读取当前表单、定位字段，并在成功 JSON 中输出 compact `resolved`/`updatedProps` evidence。字段解析失败或歧义时，按 `diagnostics[].candidates` 补 `tableLabel`、修正 label，或再执行一次 compact `get-schema`。
 - 字段定义或变更定义需要落盘时，必须使用 agent 的结构化文件写入工具创建到 `<projectRoot>/.cache/openyida/<项目名或任务名>/`，例如 `<projectRoot>/.cache/openyida/pm/pm-fields-team.json`
@@ -118,6 +118,7 @@ Batch 以任务文件指纹和 `<forms.json>.state.json` 共同标识一次批�
 | --- | --- | --- |
 | background pending | 原任务仍在执行，task/state/lock 保持为同一操作 | 保持当前执行单元，后续只接收该任务的最终结果 |
 | `FORM_BATCH_PARTIAL_FAILURE` + `rerun_unchanged_plan` | 已知 `formUuid` 已记录在 state，原任务指纹可安全恢复 | 后续使用原任务文件和原参数重新执行同一 batch，由 CLI 从 state 复用已知资源 |
+| `verify_pending_default_views` | 已知表单的默认视图待核验；字段状态另看 `schemaVerified` | 按 `nextAction` 检查原视图；inspect 的 `writableConfigHash` 等于保存回执 `expectedHash` 才能确认。已核验的字段依赖可继续，待验证视图不能算完成 |
 | `FORM_BATCH_PARTIAL_FAILURE` + `inspect_unknown_write_then_reconcile` | 至少一个远端写结果缺少资源 ID，当前指纹进入待核对状态 | 先回读远端资源；核对完成后建立新的 reconcile 任务，用已确认 `formUuid` 表示已有表单，仅保留确定尚未创建的任务 |
 
 CLI 在同一次 batch 内对已取得真实 `formUuid` 的空壳表单执行一次保守恢复。每个结果状态只沿表中对应的下一动作推进。
@@ -203,7 +204,7 @@ openyida create-form create <appType> <formTitle> <fieldsJsonOrFile> [--layout s
 create 命令失败后，不要立刻重复同一条 create：
 
 1. 先确认字段 JSON 文件存在，且内容是结构化写入后的最终字段数组/对象，不是半截 JSON、update changes 或 shell 拼接残留。
-2. 运行 `openyida list-forms <appType> --keyword "<表单名>"` 查同名表单；若失败结果已给出本轮创建的 `formUuid`，使用 `openyida create-form resume <appType> <formUuid> <fieldsJsonOrFile> --json` 先回读、比较并仅补缺失字段。冲突或结果未知时停止，不能重新 create；普通已知修改仍用 `update` / `patch`。
+2. 默认视图失败先执行回执 `nextAction.argv` 的只读检查，核对原视图，不用 `resume` 重放已受理或未知的视图写入。其他字段保存失败时，先按 `formUuid` 回读；缺少 ID 时用 `openyida list-forms <appType> --keyword "<表单名>"` 查找。仅字段缺失且归属明确时使用 `openyida create-form resume <appType> <formUuid> <fieldsJsonOrFile> --json` 补齐兼容字段。冲突或结果未知时停止；普通已知修改用 `update` / `patch`。
 3. 只有确认远端没有同名目标表单，并且已经修改输入文件、参数、登录态或组织后，才重试 create。
 4. 同一 create 命令最多重试 2 次；仍失败时停止并带上完整 stdout/stderr、字段文件路径、appType、表单名和已发现的 formUuid 给用户。
 
@@ -253,7 +254,7 @@ openyida create-form rule <appType> <formUuid> <rulesJsonOrFile>
 
 ## 半成功 create 恢复
 
-create 已返回真实 `formUuid`、但后续保存或回读失败时，使用保守恢复命令：
+create 已返回真实 `formUuid`、但字段保存或回读未完成时，使用以下保守恢复命令。默认视图失败先按 `nextAction.argv` 只读核验；该命令会保存默认视图，不能当作视图回读工具：
 
 ```bash
 openyida create-form resume <appType> <formUuid> <fieldsJsonOrFile> --json

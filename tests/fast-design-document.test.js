@@ -30,8 +30,25 @@ test('compact catalog is complete, machine-readable and retains restricted-theme
   expect(compact.creativeOption.themeId).toBe(full.creativeOption.themeId);
   expect(compact.themes.find(t => t.themeId === 'app-pop').selectionEligibility)
     .toEqual(full.themes.find(t => t.themeId === 'app-pop').selectionEligibility);
+  const skillRoot = path.resolve(__dirname, '../yida-skills/skills/yida-design');
+  for (const theme of [...compact.themes, compact.creativeOption]) {
+    const sourceTheme = [...full.themes, full.creativeOption].find(t => t.themeId === theme.themeId);
+    expect(theme.styleSummary).toBe(sourceTheme.styleSummary);
+    expect(theme.styleSummary.trim()).not.toBe('');
+    expect(theme.navigationSummary).toBe(sourceTheme.navigationSummary);
+    expect(theme.supportedNavigationLayouts).toEqual(sourceTheme.supportedNavigationLayouts);
+    for (const key of ['templatePath', 'cssTemplatePath', 'formLayoutPath']) {
+      expect(theme[key]).toBe(sourceTheme[key]);
+      expect(fs.readFileSync(path.join(skillRoot, theme[key]), 'utf8').trim()).not.toBe('');
+    }
+    expect(theme).not.toHaveProperty('previewImage');
+  }
+  expect(compact).not.toHaveProperty('themeSelection');
+  expect(compact).not.toHaveProperty('pagePatterns');
   expect(compact.previewDefault).toBe(false);
-  expect(JSON.stringify(compact).length).toBeLessThan(JSON.stringify(full).length / 4);
+  // Selection summaries and paired asset paths replace a second full catalog query.
+  expect(JSON.stringify(compact).length).toBeLessThan(JSON.stringify(full).length / 2);
+  expect(Buffer.byteLength(JSON.stringify(compact, null, 2))).toBeLessThan(24 * 1024);
   expect(fs.readdirSync(dir)).toEqual(before);
 });
 

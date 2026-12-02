@@ -17,6 +17,14 @@ function context() {
 }
 
 describe('managed task-grant preflight', () => {
+  test('report preflight retains the app boundary without recording a create mutation', () => {
+    const args = ['APP_BOUND', '经营报表', 'report.json', '--check', '--json'];
+    expect(assertManagedInvocation('create-report', args, { env: context() })).toMatchObject({ appType: 'APP_BOUND' });
+    expect(classifyManagedMutation('create-report', args)).toBeNull();
+    expect(classifyManagedMutation('create-report', args.filter(arg => arg !== '--check'))).toEqual({ operation: 'create_report' });
+    expect(() => assertManagedInvocation('create-report', ['APP_OTHER', ...args.slice(1)], { env: context() }))
+      .toThrow(expect.objectContaining({ code: 'MANAGED_APP_MISMATCH' }));
+  });
   test('linked resource reads are selected, read-only and produce no mutation', () => {
     const env = { ...context(), OPENYIDA_AGENT_INPUT_REFS: JSON.stringify([
       { type: 'ding_doc', docUrl: 'https://alidocs.dingtalk.com/i/nodes/test' },

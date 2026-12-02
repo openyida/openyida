@@ -43,6 +43,8 @@ test('managed data paths contain only implemented actions and a reintroduced get
 
 test('query and get have different required instance and form parameters', () => {
   expect(args('data', ['query', 'form', 'APP', 'FORM'])).toEqual([]);
+  expect(args('data', ['query', 'form', 'APP', 'FORM', '--all', '--page', '2', '--size', '2', '--max-pages', '3', '--ids-only', '--json']))
+    .toEqual([]);
   expect(args('data', ['get', 'form', 'APP'])).toContain('data: missing instId');
   expect(args('data', ['get', 'form', 'APP', '--inst-id', 'FINST'])).toEqual([]);
   expect(args('data', ['get', 'form', 'APP', '--inst-id', 'FINST', '--quiet'])).toEqual([]);
