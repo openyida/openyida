@@ -240,7 +240,8 @@ describe('dependency-aware form batches', () => {
     const first = await run(['APP_X', file], { execute });
     expect(first).toMatchObject({ success: false, recoveryAction: 'verify_pending_default_views',
       results: { a: { status: 'success', schemaVerified: true, defaultViewVerified: false }, b: { status: 'success' } },
-      nextAction: [{ commandId: 'form-view.inspect', args: { appType: 'APP_X', formUuid: 'FORM-a', viewUuid: 'VIEW-a' } }] });
+      nextAction: [{ commandId: 'form-view', args: { action: 'inspect', appType: 'APP_X', formUuid: 'FORM-a', viewUuid: 'VIEW-a' },
+        argv: ['form-view', 'inspect', 'APP_X', 'FORM-a', 'VIEW-a', '--json'] }] });
     expect(execute.mock.calls.filter(([args]) => args[1] === 'create')).toHaveLength(2);
     expect(execute.mock.calls.some(([args]) => args[1] === 'resume')).toBe(false);
     verified = true;

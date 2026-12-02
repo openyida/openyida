@@ -257,24 +257,28 @@
 
 ## 获取字段配置信息
 
-### 方法 1: 通过表单 Schema 获取
+### 查询实际报表字段
+
+```bash
+openyida analysis fields <appType> --cube-code <cubeCode> --json
+```
+
+使用返回的真实 `fieldCode` 和数据类型配置图表、筛选器及关联字段，保留字段树中的派生字段含义。
+
+### 用表单 Schema 辅助定位
 
 ```bash
 openyida get-schema <appType> <formUuid>
 ```
 
-从返回的 Schema 中提取各字段的 `fieldId` 和类型。
-
-### 方法 2: 查看表单设计器
-
-在宜搭表单设计器中,点击字段查看属性,获取 `fieldCode` 和字段类型。
+Schema 中的 `fieldId` 和组件类型用于定位业务字段，再与报表元数据核对；不能将表单组件 ID 直接作为报表可查询字段。
 
 ## 总结
 
 配置报表字段时,牢记以下三点:
 
 1. **SelectField/RadioField/MultiSelectField/CheckboxField**: raw / `_value` 候选必须由运行时查询确认
-2. **DateField**: 直接使用原始 fieldCode,不要拆分
-3. **其他字段**: 直接使用原始 fieldCode
+2. **DateField**: 使用实际元数据中的日期 `fieldCode`，按需配置时间粒度，不手工拆分字段编码
+3. **其他字段**: 使用实际报表元数据返回的 `fieldCode`
 
 遵循这些规则，可避免把“Schema 已保存”误判成“图表运行时可查询”。

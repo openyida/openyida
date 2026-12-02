@@ -79,6 +79,8 @@ hash 来自目标视图的 inspect。已有同一引用时返回 `changed=false`
 
 保存回读不一致时，`readbackStatus` 区分旧快照 `stale` 与真实差异 `mismatch`；`differences` 仅列出有界字段路径和类型，保留配置值在本地备份中。`expectedHash` 可与 inspect 的 `writableConfigHash` 对照，后者仅规范化已知服务端时间戳及按钮多语言派生字段，仍保护列顺序和无关业务配置。不能把未验证或持久旧读报告为保存成功。
 
+恢复动作使用 `commandId: "form-view"`，`args.action` 指定 `inspect` 或 `list`；将 `nextAction.argv` 作为 `openyida` 的参数执行只读检查。保存参数 `--expected-hash` 继续使用 inspect 的原始 `configHash`，不使用 `writableConfigHash`。
+
 - `FORM_VIEW_CONFLICT`：重新 inspect 后合并本轮修改；平台没有原子条件写入，避免多人同时编辑。
 - 平台版本或权限拒绝：保留平台错误，停止写入；不修改版本、授权或额度。
 - 写入传输错误或回读不一致时，保留 `backupPath`，先用 list 或 inspect 核对线上结果再决定是否重试。

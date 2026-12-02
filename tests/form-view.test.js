@@ -3,13 +3,23 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { run, execute, parseArgs, configHash, writableConfigHash, validatePatch } = require('../lib/app/form-view');
+const { run, execute, parseArgs, configHash, writableConfigHash, viewReadbackAction, validatePatch } = require('../lib/app/form-view');
 
 let dir;
 let client;
 let config;
 let views;
 let backupPath;
+test.each([undefined, 'VIEW_A'])('recovery argv resolves to a declared read-only command for view %s', async viewUuid => {
+  const action = viewReadbackAction({ appType: 'APP_TEST', formUuid: 'FORM_TEST', viewUuid });
+  const entry = require('../lib/core/command-manifest').flattenCommandManifest().find(item => item.id === action.commandId);
+  expect(entry.path).toEqual([action.argv[0]]);
+  expect(entry.sideEffect.read_actions).toContain(action.args.action);
+  const parsed = parseArgs(action.argv.slice(1));
+  expect(parsed).toMatchObject(action.args);
+  await execute(parsed, client);
+  expect(client.postFormOnce).not.toHaveBeenCalled();
+});
 const view = id => ({ viewUuid: id, viewType: 'table', name: JSON.stringify({ zh_CN: id }), status: JSON.stringify({ PC: 'ACTIVATED' }) });
 const read = (action, extra = []) => parseArgs([action, 'APP_TEST', 'FORM_TEST', ...extra, '--json']);
 function file(value) {

@@ -303,7 +303,9 @@ const MAX_TARBALL_BYTES = 2960 * 1024;
 // Restored report/theme guidance and tile/card column boundaries measure
 // 10,813,364 unpacked bytes on Node 20. Advance one 16 KiB step;
 // compressed size, entry count and per-file caps remain unchanged.
-const MAX_UNPACKED_BYTES = 10560 * 1024;
+// Aligned sample help, recovery command contracts and complete usage guidance
+// measure 10,817,736 unpacked bytes on Node 20. Advance one 16 KiB step.
+const MAX_UNPACKED_BYTES = 10576 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.

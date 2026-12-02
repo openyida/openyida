@@ -204,7 +204,7 @@ openyida create-form create <appType> <formTitle> <fieldsJsonOrFile> [--layout s
 create 命令失败后，不要立刻重复同一条 create：
 
 1. 先确认字段 JSON 文件存在，且内容是结构化写入后的最终字段数组/对象，不是半截 JSON、update changes 或 shell 拼接残留。
-2. 运行 `openyida list-forms <appType> --keyword "<表单名>"` 查同名表单；若失败结果已给出本轮创建的 `formUuid`，使用 `openyida create-form resume <appType> <formUuid> <fieldsJsonOrFile> --json` 先回读、比较并仅补缺失字段。冲突或结果未知时停止，不能重新 create；普通已知修改仍用 `update` / `patch`。
+2. 默认视图失败先执行回执 `nextAction.argv` 的只读检查，核对原视图，不用 `resume` 重放已受理或未知的视图写入。其他字段保存失败时，先按 `formUuid` 回读；缺少 ID 时用 `openyida list-forms <appType> --keyword "<表单名>"` 查找。仅字段缺失且归属明确时使用 `openyida create-form resume <appType> <formUuid> <fieldsJsonOrFile> --json` 补齐兼容字段。冲突或结果未知时停止；普通已知修改用 `update` / `patch`。
 3. 只有确认远端没有同名目标表单，并且已经修改输入文件、参数、登录态或组织后，才重试 create。
 4. 同一 create 命令最多重试 2 次；仍失败时停止并带上完整 stdout/stderr、字段文件路径、appType、表单名和已发现的 formUuid 给用户。
 
@@ -254,7 +254,7 @@ openyida create-form rule <appType> <formUuid> <rulesJsonOrFile>
 
 ## 半成功 create 恢复
 
-create 已返回真实 `formUuid`、但后续保存或回读失败时，使用保守恢复命令：
+create 已返回真实 `formUuid`、但字段保存或回读未完成时，使用以下保守恢复命令。默认视图失败先按 `nextAction.argv` 只读核验；该命令会保存默认视图，不能当作视图回读工具：
 
 ```bash
 openyida create-form resume <appType> <formUuid> <fieldsJsonOrFile> --json

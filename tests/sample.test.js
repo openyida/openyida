@@ -24,6 +24,30 @@ describe('sample templates', () => {
       requiresBinding: ['cubeCode', 'fieldCode'], sample: 'openyida-page-template/analysis-card-config' });
     expect(fs.readdirSync(tmpDir)).toEqual([]);
   });
+  test.each([
+    ['theme-preview', '--theme-ids'], ['application-style', '--style-id'],
+    ['document', '--spec-file'], ['app-theme', '--design-file'],
+  ])('%s help includes its actual theme-generation options without writing', async (name, flag) => {
+    await run(['yida-design', name, '--help', '--json']);
+    const help = JSON.parse(consoleLogSpy.mock.calls.at(-1)[0]);
+    expect(help.usage).toContain(flag);
+    expect(fs.readdirSync(tmpDir)).toEqual([]);
+  });
+  test('host-resolved selector help does not advertise an output path or template variables', async () => {
+    await run(['yida-design', 'theme-selector', '--help', '--json']);
+    const help = JSON.parse(consoleLogSpy.mock.calls.at(-1)[0]);
+    expect(help.usage).not.toMatch(/--output|--var/);
+    expect(fs.readdirSync(tmpDir)).toEqual([]);
+  });
+  test('JSON listing discovers the same theme generators exposed in text help', async () => {
+    await run(['--list', '--json']);
+    const { samples } = JSON.parse(consoleLogSpy.mock.calls.at(-1)[0]);
+    expect(samples).toEqual(expect.arrayContaining([
+      { skill: 'yida-app', name: 'fast-theme' }, { skill: 'yida-app', name: 'fast-build' },
+      { skill: 'yida-design', name: 'application-style' }, { skill: 'yida-design', name: 'document' },
+    ]));
+    expect(new Set(samples.map(sample => sample.skill + '/' + sample.name)).size).toBe(samples.length);
+  });
   test('empty-query is emitted as usable helpers for form and page searches', async () => {
     const output = path.join(tmpDir, 'empty-query.js');
     await run(['yida-data-management', 'empty-query', '--output', output]);

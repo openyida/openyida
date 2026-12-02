@@ -43,6 +43,10 @@ test('the public sample exports an explicit unfinished creative input with the s
   expect(Object.keys(input.creativeDirection)).toEqual(result.inputSchema.properties.creativeDirection.required);
   expect(Object.keys(input.tokens)).toEqual(result.inputSchema.properties.tokens.required);
   expect(Object.values(input.creativeDirection).every(value => value === '')).toBe(true);
+  await run(['yida-app', 'fast-theme-input', '--help', '--json']);
+  const help = JSON.parse(console.log.mock.calls.at(-1)[0]);
+  expect(help.requiresAuthoring).toBe(true);
+  expect(help.inputSchema).toEqual(result.inputSchema);
 });
 
 test('explicit unreadable selected text is still rejected rather than silently recolored', () => {

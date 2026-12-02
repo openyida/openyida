@@ -82,9 +82,23 @@ describe('report command helpers', () => {
     expect(utils.httpGet).not.toHaveBeenCalled();
   });
   test.each(['--check=false', '--unknown'])('unknown report flags are rejected before any source read: %s', async flag => {
-    await expect(createReport.run(['APP_XXX', '预检', JSON.stringify(chartConfig), flag])).rejects.toMatchObject({ code: 'CREATE_REPORT_INVALID_ARGUMENTS' });
+    await expect(createReport.run(['APP_XXX', '预检', JSON.stringify(chartConfig), flag])).rejects.toMatchObject({
+      code: 'CREATE_REPORT_INVALID_ARGUMENTS', message: 'openyida ' + require('../lib/core/command-usages').getCommandParameters('create-report').usage });
     expect(executeAnalysis).not.toHaveBeenCalled();
     expect(utils.httpPost).not.toHaveBeenCalled();
+  });
+  test('invalid report guidance uses cube metadata rather than form component fields', async () => {
+    await expect(createReport.run(['APP_XXX', '布局错误', JSON.stringify([{ ...chartConfig[0], w: 12 }]), '--check']))
+      .rejects.toMatchObject({ code: 'CREATE_REPORT_CHART_CONFIG_INVALID' });
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('openyida analysis fields'));
+    expect(executeAnalysis).not.toHaveBeenCalled();
+    expect(utils.httpPost).not.toHaveBeenCalled();
+    const { parseArgs } = jest.requireActual('../lib/app/analysis');
+    for (const messages of Object.values(require('../lib/report/i18n-messages'))) {
+      const command = messages.source_fields_hint.match(/openyida analysis fields <appType> --cube-code <cubeCode> --json/)[0];
+      expect(parseArgs(command.replace('<appType>', 'APP_TEST').replace('<cubeCode>', 'FORM_TEST').split(' ').slice(2)))
+        .toMatchObject({ action: 'fields', appType: 'APP_TEST', cubeCode: 'FORM_TEST' });
+    }
   });
   let logSpy;
 
