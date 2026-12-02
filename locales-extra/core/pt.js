@@ -1594,6 +1594,7 @@ module.exports = {
     canvas_icon_export_unavailable: 'Linha {2}: a biblioteca de ícones do runtime Yida {0} não exporta {1}. Escolha um ícone compatível e recompile. Alternativas: {3}.',
     canvas_unbound_identifiers: 'O código-fonte do Code Canvas contém identificadores não declarados: {0}. Adicione no mesmo arquivo a importação ou declaração de função, Ref, estado ou variável local ausente e mantenha o mesmo nome em todas as referências. Se um runtime não padrão fornecer o identificador, acesse-o explicitamente por window.<name> ou parentWindow.<name> e verifique antes se ele existe.',
     canvas_instance_api_unavailable: 'Os componentes do Code Canvas não podem usar estas APIs de instância JSX da plataforma: {0}. Use hooks do React, props ou a ponte de dados window.__OPENYIDA_YIDA_API__.',
+    canvas_workspace_mount_unsupported: 'Não é possível preservar com segurança a lógica de carregamento da página. Converta-a em uma função ou referência de ação antes de vincular o código da aplicação.',
     step_login: '\n🔑 Step 2: Ler credenciais de login',
     step_publish: '\n📤 Step 3: Publicar esquema\n',
     resend_save_csrf: '  🔄 Resending saveFormSchema request (csrf_token refreshed)...',

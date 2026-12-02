@@ -3,6 +3,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const vm = require('vm');
 const { prepareMigration, bindMigration, convertJsxSchema } = require('../lib/code-workspace/migration');
 const { parseArgs } = require('../lib/code-workspace');
 const { sha256, collectFiles, describe, writeState } = require('../lib/code-workspace/files');
@@ -90,6 +91,13 @@ test('binding migrates Canvas and rewritten JSX in test context, preserves ident
   expect(root.props).toEqual(original.pages[0].componentsTree[0].props);
   expect(schemas['FORM-B'].actions.module.source).not.toContain('function renderJsx');
   expect(root.lifeCycles.componentWillUnmount).toBe('');
+  const window = {};
+  const mounted = schemas['FORM-A'].pages[0].componentsTree[0].lifeCycles.componentDidMount;
+  const search = jest.fn(async () => [{ id: 'preserved-business-data' }]);
+  vm.runInNewContext(`(${mounted.compiled})`, { window }).call({ utils: { yida: { searchFormDatas: search } } });
+  expect(await window.__OPENYIDA_YIDA_API__.searchFormDatas({ formUuid: 'FORM-A', searchFieldJson: '{}' }))
+    .toEqual([{ id: 'preserved-business-data' }]);
+  expect(search).toHaveBeenCalledTimes(1);
   await bindMigration(bindOptions, api);
   expect(api.savePage).toHaveBeenCalledTimes(2);
 });
@@ -106,6 +114,16 @@ test('all pages preflight before writing; concurrent edits, foreign environment 
   api.enterTest.mockRejectedValue(new Error('test unavailable'));
   await expect(bindMigration(bindOptions, api)).rejects.toThrow('test unavailable');
   expect(api.savePage).not.toHaveBeenCalled();
+});
+test('an unsupported legacy Canvas mount stops every page write during migration preflight', async () => {
+  schemas['FORM-B'] = JSON.parse(JSON.stringify(schemas['FORM-A']));
+  schemas['FORM-B'].pages[0].componentsTree[0].lifeCycles = { componentDidMount: 'unsupported legacy mount' };
+  const original = JSON.parse(JSON.stringify(schemas));
+  await prepareMigration(options, api);
+  register();
+  await expect(bindMigration(options, api)).rejects.toMatchObject({ code: 'CODE_WORKSPACE_INVALID_INPUT' });
+  expect(api.savePage).not.toHaveBeenCalled();
+  expect(schemas).toEqual(original);
 });
 test('missing conversion/review, changed bytes and stale source cannot be bound', async () => {
   await prepareMigration(options, api);

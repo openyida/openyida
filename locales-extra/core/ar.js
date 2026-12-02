@@ -1592,6 +1592,7 @@ module.exports = {
     canvas_icon_export_unavailable: 'السطر {2}: مكتبة أيقونات بيئة Yida ‏{0} لا تصدّر {1}. اختر أيقونة مدعومة وأعد الترجمة. البدائل: {3}.',
     canvas_unbound_identifiers: 'يحتوي مصدر Code Canvas على معرّفات غير مصرّح بها: {0}. أضف الاستيراد أو تعريف الدالة أو Ref أو الحالة أو المتغير المحلي المفقود في الملف نفسه، واستخدم الاسم نفسه في جميع المراجع. إذا كان المعرّف مقدمًا من بيئة تشغيل غير قياسية، فاستخدم window.<name> أو parentWindow.<name> بشكل صريح وتحقق من وجوده أولًا.',
     canvas_instance_api_unavailable: 'لا يمكن لمكوّنات Code Canvas استخدام واجهات منصة JSX التالية: {0}. استخدم React hooks أو props أو جسر البيانات window.__OPENYIDA_YIDA_API__.',
+    canvas_workspace_mount_unsupported: 'لا يمكن الحفاظ على منطق تحميل الصفحة الحالية بأمان. حوّله إلى دالة أو مرجع إجراء قبل ربط كود التطبيق.',
     step_login: '\n🔑 Step 2: قراءة بيانات تسجيل الدخول',
     step_publish: '\n📤 Step 3: نشر المخطط\n',
     resend_save_csrf: '  🔄 Resending saveFormSchema request (csrf_token refreshed)...',

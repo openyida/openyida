@@ -35,4 +35,9 @@ return Card ? <Card
 
 ## 保存与检查
 
-由 `yida-canvas-custom-page` 编译和发布页面，使用 `--canvas --health-check` 回读保存内容。然后在实际访问页验证查询、已配置的交互及响应式布局；回读成功不代表浏览器渲染通过。
+- 应用代码页面：按 [应用代码工作区](../../yida-code-workspace/SKILL.md) 更新工程，先在本地构建和预览，再 `code-workspace push` 保存源码、`build` 构建、`register` 登记产物。保持原页面入口绑定，用 `save-test-draft` 保存测试版本，并在真实应用内验证卡片查询、交互和样式；按用户要求再执行 `publish`。不使用单文件 `publish --canvas` 覆盖 V2 页面。
+- 旧单文件 Canvas 页面：由 `yida-canvas-custom-page` 编译和发布，使用 `--canvas --health-check` 回读保存内容。页面已升级为应用代码时，改走上面的工作区流程。
+
+已有工程编写卡片前，运行 `code-workspace guide APP_ID --json` 核对当前接口声明。工程含 `src/workspace-host.d.ts` 时，用返回的 `types` 更新其中的平台声明，保留用户的自定义扩展；再检查卡片源码类型。该声明用于编写提示，接口是否可用仍以目标环境的能力检查为准。
+
+回读成功只说明保存内容一致。两种页面都需在实际访问页验证查询、已配置的交互及响应式布局；修改公共模块时检查所有受影响入口。

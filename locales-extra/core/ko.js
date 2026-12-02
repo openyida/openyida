@@ -1593,6 +1593,7 @@ module.exports = {
     canvas_icon_export_unavailable: '{2}행: Yida 런타임 아이콘 라이브러리 {0}에서 {1}을 내보내지 않습니다. 지원되는 아이콘을 선택하고 다시 컴파일하세요. 대안: {3}.',
     canvas_unbound_identifiers: 'Code Canvas 소스에 선언되지 않은 식별자가 있습니다: {0}. 같은 파일에 import, 함수, Ref, 상태 또는 지역 변수 선언을 추가하고 모든 참조에서 같은 이름을 사용하세요. 비표준 런타임이 제공하는 식별자는 window.<name> 또는 parentWindow.<name>을 통해 명시적으로 접근하고 먼저 존재 여부를 확인하세요.',
     canvas_instance_api_unavailable: 'Code Canvas 컴포넌트는 다음 플랫폼 JSX 인스턴스 API를 사용할 수 없습니다: {0}. React hooks, props 또는 window.__OPENYIDA_YIDA_API__ 데이터 브리지를 사용하세요.',
+    canvas_workspace_mount_unsupported: '기존 페이지의 로드 로직을 안전하게 유지할 수 없습니다. 함수 또는 액션 참조로 변환한 후 앱 코드를 연결하세요.',
     step_login: '\n🔑 Step 2: 로그인 정보 읽기',
     step_publish: '\n📤 Step 3: 스키마 배포\n',
     resend_save_csrf: '  🔄 Resending saveFormSchema request (csrf_token refreshed)...',

@@ -1541,6 +1541,7 @@ module.exports = {
     canvas_icon_export_unavailable: '第 {2} 行：宜搭執行階段圖示庫 {0} 未匯出 {1}。請選擇支援的圖示並重新編譯；可選替代：{3}。',
     canvas_unbound_identifiers: 'Code Canvas 原始碼存在未宣告識別字：{0}。請在同一檔案補齊 import、函式、Ref、狀態或區域變數宣告，並保持宣告與全部引用同名。若識別字由非標準執行環境提供，請改用 window.<name> 或 parentWindow.<name> 明確存取，並先檢查是否存在。',
     canvas_instance_api_unavailable: 'Code Canvas 元件不能使用平台 JSX 執行個體 API：{0}。請使用 React hooks、props 或 window.__OPENYIDA_YIDA_API__ 資料橋接。',
+    canvas_workspace_mount_unsupported: '舊頁面的載入邏輯無法安全保留。請將其整理為函式或動作參照後，再綁定應用程式碼。',
     step_login: '\n🔑 Step 2：讀取登入態',
     step_publish: '\n📤 Step 3：發布 Schema\n',
     resend_save_csrf: '  🔄 重新傳送 saveFormSchema 請求（csrf_token 已刷新）...',

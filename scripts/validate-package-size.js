@@ -318,7 +318,9 @@ const MAX_TARBALL_BYTES = 3008 * 1024;
 // Selection validation, conflict sync and portable source packages: 10,928,447
 // unpacked bytes / 879 files on Node 20.18.1; retain the next 16 KiB boundary.
 // Main + workspace integration: 10,983,185 unpacked bytes on Node 20.18.1.
-const MAX_UNPACKED_BYTES = 10736 * 1024;
+// Legacy Canvas bridge, card declarations and repair guidance: 10,995,126
+// unpacked bytes on Node 20.18.1; retain the next 16 KiB boundary.
+const MAX_UNPACKED_BYTES = 10752 * 1024;
 // Divider migration adds three runtime modules and one Skill; retain 16 KiB steps.
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
@@ -388,13 +390,14 @@ const MAX_UNPACKED_BYTES = 10736 * 1024;
 // Main's analysis/portal/usage modules, card composition and focused Skills
 // add 13 shipped files to the 879-file workspace package.
 // Workspace CLI parsing and metadata share one additional runtime contract.
-const MAX_ENTRY_COUNT = 893;
+// Legacy Canvas binding adds exactly one bridge runtime module.
+const MAX_ENTRY_COUNT = 894;
 // Divider migration adds exactly four shipped files.
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
   'lib/app/workspace-page-guard.js',
-  ...['build.js', 'local.js', 'inspect.js', 'authoring.js', 'compare.js', 'selection.js', 'portable.js', 'cli-contract.js', 'runtime-contract.json', 'authoring-contract.json']
+  ...['build.js', 'local.js', 'inspect.js', 'authoring.js', 'compare.js', 'selection.js', 'portable.js', 'page-bridge.js', 'cli-contract.js', 'runtime-contract.json', 'authoring-contract.json']
     .map(name => `lib/code-workspace/${name}`),
   'yida-skills/skills/yida-code-workspace/references/tools.md',
   'yida-skills/skills/yida-digital-employee-approval/SKILL.md',
