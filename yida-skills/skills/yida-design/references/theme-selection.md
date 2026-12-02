@@ -61,7 +61,7 @@ Fast、Plan 和单页设计共用 [主题索引](../templates/design-themes/inde
 
 ## 先读摘要，再读选中主题
 
-以当前 CLI 的 `openyida design-plan catalog --compact` 或 `--json` 返回的主题 ID 为准，再读取该项的模板路径。已有当前目录结果时直接复用。
+选型时执行一次当前 CLI 的 `openyida design-plan catalog --compact --json`，直接消费完整 JSON 中的主题 ID、风格摘要、导航布局限制和模板路径。已有当前目录结果时直接复用；需要效果图或完整目录说明时再读取 `openyida design-plan catalog --json`。
 
 遇到 `APPLICATION_STYLE_UNKNOWN`（也可能位于 `details.issues[].code`）时，按以下步骤恢复：
 
@@ -69,7 +69,7 @@ Fast、Plan 和单页设计共用 [主题索引](../templates/design-themes/inde
 2. 核对 CLI 与 Skill 来源。已有可核实的视觉选择时，从对应的当前目录模板重新导出或生成，保留项目定制。缺少选择记录时，按用户已明确的视觉意图选择，方案发生变化时再确认。`sourceThemeId` 记录真实模板来源。
 3. 修正输入后再校验。诊断留在执行记录，用户进度按[用户可见表达](../../../references/user-facing-summary.md)说明。
 
-1. 比较前只读取索引的 `themes[].styleSummary`，也可用 `openyida design-plan catalog --json` 获取同一摘要。主题名称用于识别，不代替摘要中的视觉事实；不预读候选模板全文。
+1. 比较前只读取索引的 `themes[].styleSummary`，也可用 `openyida design-plan catalog --compact --json` 获取同一摘要。主题名称用于识别，不代替摘要中的视觉事实；不预读候选模板全文。
 2. 对照摘要中的表面、轮廓、形状、文字、强调方式及偏离风险，选择最符合当前视觉要求的主题。不按关键词数量打分，不维护另一套权重或风格注册表。
 3. 保留摘要中的适用条件。图表、量表、记录栈等仅按真实内容启用；没有某种内容不代表主题不适用，也不能为体现风格新增业务模块。未写明的实现细节留到主题确定后处理。
 4. 选定后通过该索引记录的 `templatePath`，相对 `yida-design/` 读取一份完整主题。沿用已确认选择，不再重新推荐；用户要求比较时，按所在流程完成选择后再读全文。
@@ -81,7 +81,7 @@ Fast、Plan 和单页设计共用 [主题索引](../templates/design-themes/inde
 
 **显式预览选型优先于模式默认行为。** 例如“搭建个人作品集宜搭应用，推荐风格的预览效果，辅助我做风格选择”，同时表达了预览请求和用户自行选择；Fast 与 Plan 都须准备预览并通过同一次 `ask_human` 等待选择，不能套用 Fast 内部选定。仅“推荐风格”不自动开启预览；仅“看看已选风格效果”只展示，不重问。用户要求命名模板推荐时按真实匹配结果提供，不强插无图的自由创意来替代模板效果。
 
-已有选择、风格意向或视觉参考时跳过本节，除非用户明确要求比较。没有这些输入时，首次比较前按 [主题与导航兼容规则](navigation-decision.md#主题与导航兼容规则) 读取`openyida design-plan catalog --json` 返回的 `supportedNavigationLayouts`，排除与已确定布局不兼容的命名主题。用户只指定主题时按其允许布局规划；主题与明确布局冲突时只澄清具体冲突，不重发整套风格问题。Fast、Plan、单页和美化共用该规则。
+已有选择、风格意向或视觉参考时跳过本节，除非用户明确要求比较。没有这些输入时，首次比较前按 [主题与导航兼容规则](navigation-decision.md#主题与导航兼容规则) 读取`openyida design-plan catalog --compact --json` 返回的 `supportedNavigationLayouts`，排除与已确定布局不兼容的命名主题。用户只指定主题时按其允许布局规划；主题与明确布局冲突时只澄清具体冲突，不重发整套风格问题。Fast、Plan、单页和美化共用该规则。
 
 比较过程内部使用索引摘要，必要时读取对应效果参考图辅助判断，遵守上述完整模板读取边界；内部读图不代表向用户展示预览。
 

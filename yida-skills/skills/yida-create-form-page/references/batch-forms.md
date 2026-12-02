@@ -13,14 +13,14 @@ openyida create-form batch <appType> .cache/openyida/<项目名>/forms.json --js
 ```json
 {
   "forms": [
-    { "key": "customer", "title": "客户", "fieldsFile": "customer-fields.json", "layout": "section", "theme": "comfortable", "labelAlign": "left" },
+    { "key": "customer", "title": "客户", "fieldsFile": "customer-fields.json", "layout": "single", "theme": "comfortable", "labelAlign": "left" },
     { "key": "product", "title": "商品", "fieldsFile": "product-fields.json" },
     { "key": "order", "title": "订单", "fieldsFile": "order-fields.json", "dependsOn": ["customer", "product"] }
   ]
 }
 ```
 
-`fieldsFile` 相对任务文件所在目录，也可使用 `fields` 直接填写字段定义。每个表单可按业务设置 `layout: single|double|card|section`、`theme: default|compact|comfortable`、`labelAlign: top|left|right`；它们分别控制整表布局起点、密度和 PC 标签位置，不能代替完整组件树设计。普通 batch 项省略 `icon`，由 CLI 自动选择；只有用户明确给出表单图标目录中的合法名称时才设置，禁止写应用图标 `xian-*`。`locale` 也只在用户明确指定时设置。已有完整表单填写 `formUuid`，CLI 回读并复用。
+`fieldsFile` 相对任务文件所在目录，也可使用 `fields` 直接填写字段定义。每个表单可按业务设置 `layout: single|double`、`theme: default|compact|comfortable`、`labelAlign: top|left|right`；它们分别控制整表布局起点、密度和 PC 标签位置，不能代替完整组件树设计。普通 batch 项省略 `icon`，由 CLI 自动选择；只有用户明确给出表单图标目录中的合法名称时才设置，禁止写应用图标 `xian-*`。`locale` 也只在用户明确指定时设置。已有完整表单填写 `formUuid`，CLI 回读并复用。
 
 客户和商品同时创建。订单的前置表单完成后开始创建；其他独立任务继续执行。依赖环、未知依赖、重复 key 和无效字段会在创建前报错。
 
@@ -58,6 +58,8 @@ batch 会在预校验前把紧凑写法规范化为下面的完整结构；前�
 `field` 按字段名称或 ID 精确匹配，重名时使用 ID。关联表单完成且字段回读成功后，才解析引用并创建当前表单。紧凑写法适用于同应用内关联；需要跨应用或更多 `associationForm` 属性时使用完整写法。普通关联字段属性沿用 [关联表单配置](association-form-field.md)。
 
 ## 检查与恢复
+
+批次分别保存 `schemaVerified`、`defaultViewConfigured`（写入已受理或已有配置）和 `defaultViewVerified`。已受理视图回读不一致时，字段核验通过后允许关联依赖继续，整体回执仍为未全部完成。`verify_pending_default_views` 的 `nextAction` 为检查动作数组：`commandId` 是 `form-view`，`args.action` 为 `inspect` 或 `list`，`argv` 是传给 `openyida` 的参数数组。按回执检查原视图；后续恢复仅核验该视图，不重建表单或重放视图写入。明确复用的既有表单不自动调整视图。
 
 - `--check` 只校验字段和依赖，返回可并行的分组。
 - `--concurrency 1..4` 设置并发上限，默认 3。

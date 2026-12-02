@@ -1,0 +1,5 @@
+[
+  { "id": "analysis-query-cli", "prompt": "用 CLI 查找可编程卡片的数据源和查询字段，校验分组求和配置，并执行一次聚合查询。", "expectedSkill": "yida-analysis-query" },
+  { "id": "analysis-export", "prompt": "把已有应用当前筛选范围内的聚合统计导出为 CSV，保存到一个新文件。", "expectedSkill": "yida-analysis-query" },
+  { "id": "analysis-not-record-detail", "prompt": "查询已有表单里编号已知的那一条客户记录，读取联系电话。", "expectedSkill": "yida-data-management", "mustNotTrigger": ["yida-analysis-query"] }
+]

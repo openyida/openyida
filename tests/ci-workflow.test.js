@@ -24,7 +24,7 @@ describe('CI workflow triggers', () => {
     expect(workflow.on).not.toHaveProperty('pull_request_target');
   });
 
-  test('isolates Windows parent-lifetime probes and runs each isolated suite exactly once', () => {
+  test('isolates Windows process and installation probes and runs each suite exactly once', () => {
     const steps = workflow.jobs.test.steps;
     const probes = steps.find(step => step.name === 'Run Windows process probes');
     const remaining = steps.find(step => step.name === 'Run remaining Windows tests');
@@ -33,6 +33,7 @@ describe('CI workflow triggers', () => {
     const serialSuites = probes.run.split('--runTestsByPath ')[1].trim().split(/\s+/);
     const excludedSuites = remaining.run.split('--testPathIgnorePatterns ')[1].trim().split(/\s+/);
     expect(serialSuites).toContain('tests/agent-parent-watch.test.js');
+    expect(serialSuites).toContain('tests/postinstall-codex.test.js');
     expect(new Set(serialSuites).size).toBe(serialSuites.length);
     expect(excludedSuites.slice().sort()).toEqual(serialSuites.slice().sort());
     expect(remaining.if).toBe("(success() || failure()) && runner.os == 'Windows'");

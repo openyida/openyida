@@ -1,6 +1,6 @@
 # 看板避坑清单
 
-> 本文档汇总开发过程中实际踩过、并已修复的坑。每一条都有**现象 → 根因 → 正确做法**。
+> 按现象查找原因和处理方法，完成后核对目标页面的实际结果。
 >
 > 涉及 Recore、`_customState`、`renderJsx`、`didMount`、`this.utils`、ECharts CDN 的条目均为平台 JSX 组件页面排障资料；Canvas 优先检查 hooks cleanup、同源 DataBridge、Recharts 响应式容器和 `runtimeCode`。业务级数据、待办、截图和 URL 结论仍适用。
 >
@@ -347,7 +347,7 @@ searchCondition[FIELD.planDate] = JSON.stringify([startTs, endTs]);
 - 宜搭导航栏组件有 30 秒内存缓存
 
 **正确做法**：
-- 发布带 `--health-check` 校验首屏
+- 发布带 `--health-check` 核对保存内容回读；首屏显示与交互另用浏览器验收
 - 告诉用户**硬刷新**（macOS Cmd+Shift+R / Windows Ctrl+F5）
 - 或等 1 分钟再打开
 - 如果是组织内短链，短链指向的是最新版，直接用短链打开更准

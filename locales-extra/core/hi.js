@@ -5,6 +5,9 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  analysis_cli: require('../../lib/core/locales/en').analysis_cli,
+  form_layout_upgrade: {'description':'मौजूदा फ़ॉर्म के विभाजक और फ़ील्ड अनुमतियों का माइग्रेशन तैयार या लागू करें','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'फ़ॉर्म माइग्रेशन अधूरा है ({0})। योजना और वर्तमान कॉन्फ़िगरेशन जाँचें।'},
+  chart_colors: require('../../lib/core/locales/en').chart_colors,
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
   connector_account: require('../../lib/core/locales/en').connector_account,
   data_upgrade: require('../../lib/core/locales/en').data_upgrade,
@@ -459,7 +462,7 @@ module.exports = {
     integration_help: 'Usage: openyida integration <create|update|list|enable|disable|check|detail-log|diagnose|monitor|copy|rename|delete> ...',
     integration_unknown: 'अज्ञात integration उप-कमांड: {0}',
     integration_help_hint: 'उपलब्ध उप-कमांड देखने के लिए openyida integration --help चलाएं',
-    integration_list_usage: 'उपयोग: openyida integration list <appType> [--form-uuid <uuid>] [--status y|n] [--key <kw>] [--size <n>] [--json]',
+    integration_list_usage: 'उपयोग: {0}',
     integration_list_example: 'उदाहरण: openyida integration list APP_XXX --form-uuid FORM-XXX --json',
     integration_enable_usage: 'उपयोग: openyida integration enable <appType> <formUuid> <processCode>',
     integration_enable_example: 'उदाहरण: openyida integration enable APP_XXX FORM-XXX LPROC-XXX',
@@ -2278,6 +2281,7 @@ module.exports.upgrade_app_theme = require('../../lib/core/locales/en').upgrade_
 module.exports.help.cmd_upgrade_app_theme = require('../../lib/core/locales/en').help.cmd_upgrade_app_theme;
 
 module.exports.app_theme = require('../../lib/core/locales/en').app_theme;
+module.exports.help.cmd_app_theme_runtime = 'ऐप की लागू थीम का संदर्भ पढ़ें (केवल पढ़ने के लिए)';
 module.exports.help.cmd_app_theme_snapshot = require('../../lib/core/locales/en').help.cmd_app_theme_snapshot;
 module.exports.help.cmd_app_theme_restore = require('../../lib/core/locales/en').help.cmd_app_theme_restore;
 
@@ -2374,7 +2378,7 @@ Object.assign(module.exports.formula_v2, {
   "reference_details_unknown": "फ़ील्ड या उप-फ़ील्ड {0} की पूरी परिभाषा और प्रकार की पुष्टि नहीं हुई है।",
   "contract_not_supported": "यह जाँचकर्ता {0} के सिंटैक्स और निष्पादन का समर्थन नहीं करता। लक्ष्य कॉन्फ़िगरेशन के सत्यापन का उपयोग करें।",
   "consumer_required": "{0} के लिए लक्ष्य कॉन्फ़िगरेशन की पूर्व प्रक्रिया और डेटा संदर्भ आवश्यक है। संबंधित प्रवेश से जाँचें।",
-  "contracts_help": "प्रारूप: field-value, validation-rule, business-action और node-expression। dataset-expression और javascript के लिए जाँच एडेप्टर अभी नहीं है। एक प्रारूप कई डिज़ाइनर में उपयोग हो सकता है। विवरण: --json।"
+  "contracts_help": "समर्थित जाँच: field-value, validation-rule, business-action और node-expression। dataset-expression और javascript की जाँच समर्थित नहीं है; संबंधित कॉन्फ़िगरेशन संपादक में जाँचें। विवरण: --json।"
 });
 Object.assign(module.exports.help, {"cmd_formula_contracts": "फ़ॉर्मूला प्रारूप और जाँच का दायरा दिखाएँ"});
 
@@ -2558,3 +2562,15 @@ module.exports.data_verify = {
   "readback_failed": "लेखन स्वीकार हुआ, लेकिन दोबारा पढ़े परिणाम का सत्यापन नहीं हुआ। मौजूदा रिकॉर्ड जाँचें; लेखन दोहराएँ नहीं।",
   "mismatch": "लेखन स्वीकार हुआ, लेकिन दोबारा पढ़े फ़ील्ड भेजे गए डेटा से अलग हैं।"
 };
+
+module.exports.data_clear = {
+  preflight_failed: "तारीख फ़ील्ड सुरक्षित रूप से खाली नहीं किए जा सकते। सत्यापन नियम, मूल संस्करण और रिकॉर्ड जाँचें। मुख्य तालिका की तारीखें अन्य बदलावों और संस्करण अपग्रेड से अलग खाली करें।",
+  write_unverified: "तारीख खाली करने का परिणाम पुष्ट नहीं है। दोबारा लिखने से पहले मौजूदा रिकॉर्ड पढ़ें।",
+  readback_mismatch: "तारीख खाली होने की पुष्टि नहीं हुई, या कोई अन्य पढ़ने योग्य फ़ील्ड अथवा फ़ॉर्म संस्करण बदल गया। मौजूदा रिकॉर्ड जाँचें; लेखन दोहराएँ नहीं।",
+};
+
+Object.assign(module.exports.agent || (module.exports.agent = {}), {
+  runtime_not_configured: 'रनटाइम घटक मौजूद नहीं है या इस OpenYida संस्करण से मेल नहीं खाता। वैकल्पिक निर्भरताएँ छोड़े बिना OpenYida फिर से इंस्टॉल करें।',
+  runtime_catalog_unavailable: 'इस इंस्टॉलेशन में वर्तमान सिस्टम के लिए रनटाइम कॉन्फ़िगरेशन नहीं है। इंस्टॉलेशन तथा ऑपरेटिंग सिस्टम और प्रोसेसर आर्किटेक्चर के समर्थन की जाँच करें।',
+  development_paths_required: 'डेवलपमेंट मोड में --runtime-path और --runtime-manifest दोनों आवश्यक हैं।'
+});

@@ -5,6 +5,9 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  analysis_cli: require('../../lib/core/locales/en').analysis_cli,
+  form_layout_upgrade: {'description':'Preparar o aplicar la migración de separadores y permisos de campos','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'La migración del formulario está incompleta ({0}). Revise el plan y la configuración actual.'},
+  chart_colors: require('../../lib/core/locales/en').chart_colors,
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
   connector_account: require('../../lib/core/locales/en').connector_account,
   data_upgrade: require('../../lib/core/locales/en').data_upgrade,
@@ -459,7 +462,7 @@ module.exports = {
     integration_help: 'Usage: openyida integration <create|update|list|enable|disable|check|detail-log|diagnose|monitor|copy|rename|delete> ...',
     integration_unknown: 'Subcomando integration desconocido: {0}',
     integration_help_hint: 'Use openyida integration --help para ver los subcomandos disponibles',
-    integration_list_usage: 'Uso: openyida integration list <appType> [--form-uuid <uuid>] [--status y|n] [--key <kw>] [--size <n>] [--json]',
+    integration_list_usage: 'Uso: {0}',
     integration_list_example: 'Ejemplo: openyida integration list APP_XXX --form-uuid FORM-XXX --json',
     integration_enable_usage: 'Uso: openyida integration enable <appType> <formUuid> <processCode>',
     integration_enable_example: 'Ejemplo: openyida integration enable APP_XXX FORM-XXX LPROC-XXX',
@@ -2280,6 +2283,7 @@ module.exports.upgrade_app_theme = require('../../lib/core/locales/en').upgrade_
 module.exports.help.cmd_upgrade_app_theme = require('../../lib/core/locales/en').help.cmd_upgrade_app_theme;
 
 module.exports.app_theme = require('../../lib/core/locales/en').app_theme;
+module.exports.help.cmd_app_theme_runtime = 'Consultar el contexto del tema activo de la aplicación (solo lectura)';
 module.exports.help.cmd_app_theme_snapshot = require('../../lib/core/locales/en').help.cmd_app_theme_snapshot;
 module.exports.help.cmd_app_theme_restore = require('../../lib/core/locales/en').help.cmd_app_theme_restore;
 
@@ -2376,7 +2380,7 @@ Object.assign(module.exports.formula_v2, {
   "reference_details_unknown": "No se han verificado la definición completa ni el tipo del campo o subcampo {0}.",
   "contract_not_supported": "Este comprobador no admite la sintaxis ni la ejecución de {0}; utilice el validador de la configuración de destino.",
   "consumer_required": "{0} requiere el preprocesamiento y el contexto de datos de la configuración de destino. Valídelo en su interfaz.",
-  "contracts_help": "Formatos: field-value, validation-rule, business-action y node-expression. dataset-expression y javascript aún no tienen adaptador de comprobación. Un formato puede usarse en varios diseñadores. Detalles: --json."
+  "contracts_help": "Comprobaciones compatibles: field-value, validation-rule, business-action y node-expression. No se admite comprobar dataset-expression ni javascript; utilice el editor de configuración correspondiente. Detalles: --json."
 });
 Object.assign(module.exports.help, {"cmd_formula_contracts": "Mostrar formatos de fórmula y alcance de comprobación"});
 
@@ -2560,3 +2564,15 @@ module.exports.data_verify = {
   "readback_failed": "Escritura aceptada, pero no se verificó la lectura. Revise el registro existente; no repita la escritura.",
   "mismatch": "Escritura aceptada, pero los campos leídos difieren de los datos enviados."
 };
+
+module.exports.data_clear = {
+  preflight_failed: "No se pueden vaciar las fechas de forma segura. Compruebe la validación, la versión original y el registro. Envíe el vaciado de fechas principales por separado de otros cambios y actualizaciones de versión.",
+  write_unverified: "El resultado del vaciado de fechas no está confirmado. Lea el registro existente antes de intentar otra escritura.",
+  readback_mismatch: "No se pudo verificar el vaciado, o cambió otro campo legible o la versión del formulario. Revise el registro existente; no repita la escritura.",
+};
+
+Object.assign(module.exports.agent || (module.exports.agent = {}), {
+  runtime_not_configured: 'Falta el componente de ejecución o no coincide con esta versión de OpenYida. Reinstale OpenYida sin omitir las dependencias opcionales.',
+  runtime_catalog_unavailable: 'Esta instalación no contiene la configuración de ejecución para este sistema. Compruebe la instalación y la compatibilidad del sistema operativo y la arquitectura del procesador.',
+  development_paths_required: 'El modo de desarrollo requiere --runtime-path y --runtime-manifest.'
+});

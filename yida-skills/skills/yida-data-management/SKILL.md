@@ -1,6 +1,6 @@
 ---
 name: yida-data-management
-description: 查询和维护宜搭表单、流程、任务和子表数据；data seed form/process 批量写入示例、转换日期、核验并返回实例 ID；支持流程当前审批人统计、任务转交和普通记录删除。历史实例版本升级须用户显式选择，并回读核验版本与字段值。
+description: 查询和维护宜搭表单、流程、任务和子表数据；清空普通记录的主表日期并保留原版本；data seed form/process 批量写入示例、转换日期、核验并返回实例 ID；支持流程当前审批人统计、任务转交和普通记录删除。历史实例版本升级须用户显式选择，并回读核验版本与字段值。
 ---
 
 # 数据管理
@@ -8,13 +8,25 @@ description: 查询和维护宜搭表单、流程、任务和子表数据；data
 
 仅调整数据管理页外观、换风格或突出操作时，转 `use_skill("yida-data-manage-ui")`，不执行本技能的数据写入。
 
+## 清空历史记录的日期
+
+只清空普通表单主表的日期时，单独提交目标 `DateField` 的 JSON `null`，不传空字符串或字符串 `"null"`：
+
+```bash
+openyida data update form <appType> --inst-id <formInstId> --form-uuid <formUuid> --expect-form-name <真实名称> --expect-form-type receipt --data-json '{"dateField_xxx":null}' --json
+```
+
+CLI 使用原生单记录的局部编辑契约，只发送指定日期字段，携带记录原表单版本和修改时间，不升级版本；自动回读核对日期为空、原版本和其他返回的原生字段。核对 `readbackVerified=true`、`verification.verifiedFields`、`preservedFields` 和 `instanceVersion`。`scope=returned_native_fields` 仅覆盖可回读字段，不推断隐藏字段。
+
+日期必须已存在、可编辑且非必填。清空可包含多个主表日期，但不能与其他字段更新、子表日期或版本升级合成一次调用；遇到这些情况按报错拆分已获授权的操作，或使用原生编辑页。原生保存仍会执行服务端业务规则，其他可读字段被规则改变时回读失败。请求结果未知或回读失败后只读核对原记录，不重复写入、不改走 `ignoreEmpty=n` 或删旧建新。
+
 ## 历史记录补新增字段
 
 给已有普通表单记录填写后来新增的字段时，先说明按最新表单版本更新会升级本次指定的历史记录，由用户明确选择是否升级；未选择时不得自行添加 `y`。用户已明确要求升级或已选择 `y` 时沿用该选择，不重复确认。用户不升级时，停止本次包含新增字段的写入，不自动删字段、升级其他记录或删旧建新。仅修改既有字段时，默认不请求升级。
 
 用户选择升级后，使用 `--use-latest-version y --verify-write --json`，保留原实例 ID，只提交本次修改字段。`y` 会强制字段与实例版本回读；关联、日期、文本等字段仍按各自格式校验。
 
-CLI 的显式升级使用原生单记录编辑接口，绑定已核对的版本与记录修改时间；发生并发冲突时先只读核对，不自动重试。该转换器会忽略 `null`，因此升级补丁含明确 `null` 时会在写前拒绝整次操作；需要清空时使用字段支持的空值格式或原生编辑器，不能删去该字段后擅自继续写入。
+CLI 的显式升级使用原生单记录编辑接口，绑定已核对的版本与记录修改时间；发生并发冲突时先只读核对，不自动重试。该转换器会忽略 `null`，因此升级补丁含明确 `null` 时会在写前拒绝整次操作；主表日期按上节单独清空，其他类型按字段支持的空值格式或原生编辑器处理，不能删去该字段后擅自继续写入。
 
 ```bash
 openyida data update form <appType> --inst-id <原formInstId> --form-uuid <formUuid> --expect-form-name <真实名称> --expect-form-type receipt --data-file <patch.json> --use-latest-version y --verify-write --json
@@ -170,6 +182,8 @@ openyida data query subform <appType> <formUuid> --inst-id <formInstId> --table-
 
 > `--data-file` / `--search-file` 指向的文件先用 create_file / Write / file edit tool 创建。上方路径默认从 OpenYida project 工作目录执行；从 workspace 根执行命令时路径加 `project/` 前缀。
 
+全量表单明细使用 `openyida data query form <appType> <formUuid> --all --size 100 --max-pages 1000 --json`。核对 `complete=true` 才能确认本次从 `--page` 起的请求范围已读全；它不提供服务端快照保证。`fetchedCount` 是取得的行数，`sourceTotalCount` 是服务端声明的总数，未知时为 `null`；`totalCount` 保留兼容回退，不能据此推断完整性。`success=true, complete=false` 时保留部分结果和 `incompleteReason`，向用户说明未读全，不用部分明细计算全量统计。业务聚合统计优先使用 `yida-analysis-query` 或原生报表。
+
 当 JSON 使用宜搭组件别名作为 key 时，追加 `--resolve-aliases`，OpenYida 会先读取表单 Schema 中的 `componentAlias.items`，再将别名转换为真实 `fieldId` 后调用数据接口。更新类命令若要解析别名，必须额外传 `--form-uuid <formUuid>`。
 
 使用 `openyida data update form` 更新普通表单，仅提交当前账号可编辑的字段。权限不足时向用户反馈“您无更改该数据的权限”；其他失败根据错误提示处理。
@@ -177,6 +191,8 @@ openyida data query subform <appType> <formUuid> --inst-id <formInstId> --table-
 ### 子表超过 50 行
 
 当 `searchFormDatas` 或 `getFormDataById` 返回的 `formData.tableField_xxx` 刚好是 50 行时，优先判断为详情接口对子表内嵌数据做了截断，不要直接下结论为"没有更多数据"。
+
+详情查询带有目标 `formUuid` 时会尝试补读截断子表，只有确认补读完整且取得更多行才替换原内联行。核对 `_openyidaHydratedSubforms` 和 `_openyidaIncompleteSubforms`；后者记录字段、原行数、补读行数和不完整原因，原内联行会保留。存在未完整补读的字段时，按下方流程继续核验目标子表，不把内联行作为子表全量。
 
 正确处理流程：
 

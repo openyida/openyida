@@ -67,15 +67,15 @@ jobs:
     - name: Install dependencies
       run: npm ci --ignore-scripts
 
-    # Native-process, parent-lifetime and PowerShell ACL probes run serially so
-    # concurrent Jest workers cannot starve process readiness or directory creation.
+    # Process probes and installer migration run serially so concurrent workers
+    # cannot starve process readiness, directory creation or skill-cache copies.
     - name: Run Windows process probes
       if: runner.os == 'Windows'
-      run: npm run test:unit -- --runInBand --runTestsByPath tests/provider-preflight.test.js tests/agent-background-startup.test.js tests/agent-private-directory-windows.test.js tests/agent-parent-watch.test.js
+      run: npm run test:unit -- --runInBand --runTestsByPath tests/provider-preflight.test.js tests/agent-background-startup.test.js tests/agent-private-directory-windows.test.js tests/agent-parent-watch.test.js tests/postinstall-codex.test.js
 
     - name: Run remaining Windows tests
       if: (success() || failure()) && runner.os == 'Windows'
-      run: npm run test:unit -- --testPathIgnorePatterns tests/provider-preflight.test.js tests/agent-background-startup.test.js tests/agent-private-directory-windows.test.js tests/agent-parent-watch.test.js
+      run: npm run test:unit -- --testPathIgnorePatterns tests/provider-preflight.test.js tests/agent-background-startup.test.js tests/agent-private-directory-windows.test.js tests/agent-parent-watch.test.js tests/postinstall-codex.test.js
 
     - name: Run tests
       if: runner.os != 'Windows'
