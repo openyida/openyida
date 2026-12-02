@@ -66,6 +66,7 @@ describe('tokenLogin two-step device authorization', () => {
   });
 
   afterEach(async () => {
+    jest.useRealTimers();
     jest.restoreAllMocks();
     server.closeAllConnections();
     await new Promise(resolve => server.close(resolve));
@@ -163,13 +164,25 @@ describe('tokenLogin two-step device authorization', () => {
     ['caller option', { timeoutMs: 60 }],
     ['environment variable', { env: { OPENYIDA_OAUTH_TIMEOUT_MS: '60' } }],
   ])('honors the %s timeout during an unfinished HTTP request', async (_name, timeoutOptions) => {
+    // Keep HTTP I/O real, but do not spend the timeout budget on CI scheduling.
+    jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
     seedPending();
     holdTokenResponse = true;
-    const start = Date.now();
-    await expect(tokenLogin({ ...options, ...timeoutOptions, devicePoll: true }))
-      .rejects.toMatchObject({ code: 'device_timeout' });
-    expect(Date.now() - start).toBeLessThan(1000);
+    const received = new Promise(resolve => {
+      server.once('request', request => request.once('end', resolve));
+    });
+    let outcome;
+    const login = tokenLogin({ ...options, ...timeoutOptions, devicePoll: true }).then(
+      value => { outcome = { value }; },
+      error => { outcome = { error }; }
+    );
+    await received;
     expect(requests).toHaveLength(1);
+    await jest.advanceTimersByTimeAsync(59);
+    expect(outcome).toBeUndefined();
+    await jest.advanceTimersByTimeAsync(1);
+    expect(outcome).toMatchObject({ error: { code: 'device_timeout' } });
+    await login;
     expect(device.loadPendingDeviceCode(options)).not.toBeNull();
     expect(listUserAuthProfiles(options)).toEqual([]);
   });
