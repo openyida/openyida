@@ -4,6 +4,335 @@
   "entry": "openyida",
   "skills": [
     {
+      "name": "yida-form-layout-upgrade",
+      "path": "skills/yida-form-layout-upgrade/SKILL.md",
+      "display_name": "历史表单分组迁移",
+      "description": "将历史普通表单的卡片或分组容器改为分割线布局，保留业务字段、校验和数据，并迁移隐藏权限。先查看方案再确认执行；涉及流程表单或动态引用时先专项核查。",
+      "category": "yida-skills/form",
+      "tags": ["表单分组迁移", "分组换分割线", "字段权限迁移"],
+      "aliases": ["form-layout-upgrade"],
+      "positive_signals": ["历史表单分组替换为分割线", "升级表单布局并保留隐藏权限"],
+      "negative_signals": ["新建表单", "普通主题换色", "原生报表分组"],
+      "command_ids": ["form-layout-upgrade"],
+      "requires_login": true
+    },
+    {
+      "name": "yida-digital-employee-approval",
+      "path": "skills/yida-digital-employee-approval/SKILL.md",
+      "display_name": "数字员工审批",
+      "description": "将钉钉数字员工接入宜搭流程，按确认规则预审、补件并跟进跨应用受理记录；新建完整应用由 yida-app 编排。",
+      "category": "yida-skills/process",
+      "tags": ["钉钉数字员工", "数字员工审批", "材料预审", "补件", "审批跟进"],
+      "aliases": ["数字人审批", "AI预审", "digital-employee-approval"],
+      "positive_signals": ["把钉钉数字员工接入已有宜搭审批", "数字员工检查材料并补件", "运行数字员工预审", "排查数字员工审批与台账不同步", "汇总提交给数字员工的跨应用审批"],
+      "negative_signals": ["从零创建完整应用由yida-app编排", "普通个人待办查询", "流程代理人", "机器人群通知", "宜搭内置AI助理", "虚拟人形象或视频"],
+      "command_ids": ["get-schema", "data", "form-view", "custom-button"],
+      "requires_login": true
+    },
+    {
+      "name": "yida-print-template",
+      "path": "skills/yida-print-template/SKILL.md",
+      "display_name": "原生打印模板",
+      "description": "管理原生富文本打印模板，按真实字段生成订单、报价、交接、凭证、审批、扫码场景；新建、修改、复制、备份恢复与请求PDF。",
+      "category": "yida-skills/form",
+      "tags": ["打印模板", "打印模版", "打印设置", "订单打印", "报价单", "审批单", "打印二维码", "打印条形码", "数据详情打印"],
+      "aliases": ["单据打印", "自定义打印", "print-template"],
+      "positive_signals": ["配置打印模板", "做订单打印单据", "报价单打印", "打印模板编辑器", "复制恢复打印模板", "打印模板配置二维码和条形码", "新建不同场景的打印模板", "修改已有打印模板", "打印这条数据", "打印这个数据详情页", "按详情页链接生成PDF"],
+      "negative_signals": ["Word模板组件", "叮当打印", "浏览器window.print", "物理打印机"],
+      "command_ids": ["print-template", "sample"],
+      "requires_login": true
+    },
+    {
+      "name": "yida-custom-button",
+      "path": "skills/yida-custom-button/SKILL.md",
+      "display_name": "表单自定义按钮",
+      "description": "配置页面设置中的原生自定义按钮：修改当前记录、填写被关联表单、触发自动化、打开页面和设置显示位置。",
+      "category": "yida-skills/form",
+      "tags": [
+        "自定义按钮",
+        "页面设置",
+        "客户跟进",
+        "审批后发起订单"
+      ],
+      "aliases": [
+        "表单按钮",
+        "详情页自定义操作"
+      ],
+      "positive_signals": [
+        "配置表单自定义按钮",
+        "客户详情页添加跟进按钮",
+        "按钮触发手动自动化",
+        "审批结束后发起采购订单",
+        "表格视图中显示分配按钮"
+      ],
+      "negative_signals": [
+        "自定义页面React按钮",
+        "仅修改按钮颜色",
+        "提交表单按钮文案",
+        "仅向指定表格视图的操作列追加已有按钮"
+      ],
+      "command_ids": [
+        "custom-button"
+      ],
+      "requires_login": true
+    },
+    {
+      "name": "yida-form-message",
+      "path": "skills/yida-form-message/SKILL.md",
+      "display_name": "表单消息通知",
+      "description": "配置普通表单新增、编辑、删除或评论后的消息通知，选择接收人和七种消息样式；保存后核对配置，按用户要求执行真实发送测试。",
+      "category": "yida-skills/form",
+      "tags": ["消息通知", "表单通知", "工作通知", "消息卡片", "群置顶卡片"],
+      "aliases": ["表单消息", "页面消息通知", "form-message"],
+      "positive_signals": ["配置表单提交后消息通知", "修改页面设置里的消息通知", "表单编辑后通知发起人", "查询消息通知接收对象", "配置表单原生消息卡片"],
+      "negative_signals": ["自定义页面发送消息", "机器人群消息", "应用级通知", "集成自动化发消息", "原生酷卡片资源"],
+      "command_ids": ["form-message"],
+      "requires_login": true
+    },
+    {
+      "name": "yida-cool-card",
+      "path": "skills/yida-cool-card/SKILL.md",
+      "display_name": "宜搭原生酷卡片",
+      "description": "仅在用户明确要求宜搭原生酷卡片（交互卡片、置顶卡片），或继续该上下文时使用。集团版不支持酷卡片搭建，先核对认证环境。提供创建、读取、查询模板、导出配置和样式设计。样式限于钉钉原生组件，不能运行任意 HTML/CSS/React；超出能力时说明限制并提供替代方案。返回官方编辑器链接，由用户配置保存；CLI 不保存、发布或发送。原生数据卡片、Canvas 展示卡片及泛称卡片不触发。",
+      "category": "yida-skills/integration",
+      "tags": [
+        "宜搭原生酷卡片",
+        "交互卡片",
+        "置顶卡片",
+        "cardPageCode"
+      ],
+      "aliases": [
+        "宜搭酷卡片"
+      ],
+      "positive_signals": [
+        "明确创建宜搭原生交互卡片",
+        "明确读取宜搭原生置顶卡片配置",
+        "明确要求重做宜搭原生酷卡片样式或判断自定义代码限制",
+        "继续已明确的宜搭原生酷卡片操作"
+      ],
+      "negative_signals": [
+        "原生数据卡片CARD资源",
+        "Canvas页面指标卡",
+        "普通卡片或发送消息未明确原生酷卡片",
+        "只修改页面中的卡片外层"
+      ],
+      "command_ids": [
+        "cool-card",
+        "app-settings",
+        "sample"
+      ],
+      "requires_login": true
+    },
+    {
+      "name": "yida-plugin-lifecycle",
+      "path": "skills/yida-plugin-lifecycle/SKILL.md",
+      "display_name": "宜搭平台插件开发与管理",
+      "description": "管理宜搭平台插件的开发资源、版本配置、安装状态与运行时注册查询；前端构建、托管和加载排查交给 yida-plugin-frontend-deploy。",
+      "category": "yida-skills/integration",
+      "tags": ["宜搭插件", "开发插件", "插件版本", "已安装插件", "扩展点", "运行时注册查询"],
+      "aliases": ["平台插件管理", "OpenYida插件开发管理与使用"],
+      "positive_signals": ["创建宜搭平台插件", "修改开发插件版本", "启用或停用已安装插件", "查询插件扩展点", "验证插件运行时注册"],
+      "negative_signals": ["npm 包", "Codex 插件", "浏览器扩展", "普通 Canvas 组件", "仅插件前端资源构建托管或加载排查"],
+      "command_ids": ["plugin"],
+      "requires_login": true
+    },
+    {
+      "name": "yida-plugin-frontend-deploy",
+      "path": "skills/yida-plugin-frontend-deploy/SKILL.md",
+      "display_name": "宜搭插件前端资源部署",
+      "description": "宜搭平台插件的 remoteEntry.js 构建、第三方资源托管与宿主加载排查；优先企业静态资源服务器，无现成渠道时国内推荐码云加阿里云 OSS，GitHub 为备选；平台版本配置交回生命周期技能。",
+      "category": "yida-skills/integration",
+      "tags": ["宜搭插件", "remoteEntry.js", "Module Federation", "插件资源托管", "插件资产命名空间", "码云", "OSS", "宿主加载"],
+      "aliases": ["宜搭插件前端部署", "宜搭插件资源接入"],
+      "positive_signals": ["宜搭插件 remoteEntry.js 构建", "宜搭第三方插件资产命名空间", "宜搭插件资源部署到企业服务器", "宜搭插件码云加 OSS 托管", "宜搭插件 GitHub 部署备选", "排查宜搭插件前端资源加载失败"],
+      "negative_signals": ["仅创建或启停宜搭插件", "普通网站部署", "Canvas 页面发布", "npm 包", "Codex 插件", "没有宜搭插件上下文的 OSS 咨询"],
+      "command_ids": ["plugin"],
+      "requires_login": false
+    },
+    {
+      "name": "yida-data-card",
+      "path": "skills/yida-data-card/SKILL.md",
+      "display_name": "宜搭原生数据卡片",
+      "description": "仅在用户明确要求操作宜搭原生数据卡片资源时使用，支持创建、读取、配置保存、发布及投放播报。自定义页面展示卡片、仅修改原生卡片引用外层及泛称卡片、指标卡、看板或播报不触发；已明确的原生卡片操作可继续沿用。",
+      "category": "yida-skills/analytics",
+      "tags": [
+        "宜搭原生数据卡片",
+        "原生数据卡片配置",
+        "cardCode"
+      ],
+      "aliases": [
+        "宜搭原生数据卡片"
+      ],
+      "positive_signals": [
+        "明确要求创建宜搭原生数据卡片",
+        "明确要求读取或修改宜搭原生数据卡片配置",
+        "明确要求发布宜搭原生数据卡片",
+        "在已明确的原生数据卡片上下文中配置投放播报",
+        "用户提供原生卡片链接并明确要求操作该资源"
+      ],
+      "negative_signals": [
+        "数据卡片（未明确原生）",
+        "普通指标卡（未明确原生）",
+        "经营看板（未明确原生）",
+        "自定义页面卡片",
+        "数据播报（未明确原生）",
+        "React指标卡",
+        "钉钉酷卡片",
+        "主题配置入口",
+        "业务前后台配置入口",
+        "明确不使用宜搭原生数据卡片",
+        "仅修改页面中原生卡片引用的外层布局",
+        "自定义页面源码中的指标卡组件"
+      ],
+      "command_ids": [
+        "data-card",
+        "app-settings"
+      ],
+      "requires_login": true
+    },
+    {
+      "name": "yida-task-center",
+      "path": "skills/yida-task-center/SKILL.md",
+      "display_name": "自定义待办中心",
+      "description": "仅用户明确要求用自定义页面开发待办中心，或应用搭建中经 ask_human 明确同意后使用；接口与页面装配由 CLI 提供，沿用应用主题。",
+      "category": "yida-skills/page",
+      "tags": [
+        "自定义待办中心"
+      ],
+      "positive_signals": [
+        "用自定义页面开发待办中心",
+        "通过自定义页面实现审批任务区块",
+        "已通过 ask_human 明确选择自定义待办页面"
+      ],
+      "negative_signals": [
+        "查询我的待办",
+        "增加待办中心但未指定自定义页面",
+        "原生待办中心",
+        "普通审批工作台",
+        "已有 Canvas 但未选择自定义待办",
+        "仅选择 Fast 模式",
+        "业务工单待处理列表",
+        "管理流程代理"
+      ],
+      "command_ids": [
+        "task-center",
+        "data",
+        "compile",
+        "publish"
+      ],
+      "requires_login": true
+    },
+    {
+      "name": "yida-form-view",
+      "path": "skills/yida-form-view/SKILL.md",
+      "display_name": "原生数据管理视图配置",
+      "description": "读取原生数据管理视图，配置显示列、默认筛选与排序，新建、重命名和排序视图，向表格操作列添加已有自定义按钮。",
+      "category": "yida-skills/form",
+      "tags": [
+        "原生视图",
+        "显示列",
+        "冻结列",
+        "列宽",
+        "默认筛选"
+      ],
+      "aliases": [
+        "表格设置",
+        "数据管理字段显示配置"
+      ],
+      "positive_signals": [
+        "获取表单全部视图配置",
+        "设置数据管理页显示列",
+        "调整原生表格列宽",
+        "冻结订单名称列",
+        "新建待处理视图",
+        "配置默认筛选条件",
+        "重命名已有表格视图",
+        "把已有自定义按钮添加到指定视图的操作列"
+      ],
+      "negative_signals": [
+        "仅美化颜色边框",
+        "新增业务记录",
+        "修改表单字段结构"
+      ],
+      "command_ids": [
+        "form-view",
+        "get-schema",
+        "custom-button"
+      ],
+      "requires_login": true
+    },
+    {
+      "name": "yida-data-manage-ui",
+      "path": "skills/yida-data-manage-ui/SKILL.md",
+      "display_name": "数据管理页美化",
+      "description": "从当前页面与用户目标推导数据管理 UI 调整方向，定位实际 token 和局部 CSS，自由组合操作层级、表头、线条、配色与列强调；保留业务逻辑，配方仅为可选参考。",
+      "category": "yida-skills/design",
+      "tags": [
+        "数据管理美化",
+        "列表风格",
+        "操作优先"
+      ],
+      "aliases": [
+        "数据管理UI提升",
+        "美化数据管理页"
+      ],
+      "positive_signals": [
+        "针对当前数据管理页换一种风格",
+        "数据管理页重在操作，需要更突出操作",
+        "数据管理页只保留横线",
+        "数据管理表头看不清",
+        "用自定义页面实现简单数据管理",
+        "突出客户名称列",
+        "列级强调",
+        "状态列改成标签"
+      ],
+      "negative_signals": [
+        "修改表单字段",
+        "新增业务记录",
+        "查询数据",
+        "升级应用主题"
+      ],
+      "command_ids": [
+        "data-manage-style.guide",
+        "data-manage-style.list",
+        "data-manage-style.generate",
+        "app-theme.runtime",
+        "app-theme.snapshot",
+        "app-theme.restore",
+        "update-app",
+        "get-schema"
+      ],
+      "requires_login": true
+    },
+    {
+      "name": "yida-upgrade-app-theme",
+      "path": "skills/yida-upgrade-app-theme/SKILL.md",
+      "display_name": "老应用升级新版主题",
+      "description": "将 AI 创建的旧主题应用升级为新版主题，并按升级计划调整页面与表单样式。仅在用户明确要求升级时使用；先核验资格、备份并确认方案。普通换色或页面美化使用设计技能。",
+      "category": "yida-skills/app",
+      "tags": [
+        "升级新版主题"
+      ],
+      "positive_signals": [
+        "将老应用升级成新版主题",
+        "把应用切换到新版主题"
+      ],
+      "negative_signals": [
+        "美化页面",
+        "换颜色",
+        "创建应用",
+        "升级 CLI"
+      ],
+      "command_ids": [
+        "upgrade-app-theme",
+        "update-app",
+        "get-schema",
+        "publish",
+        "create-form.patch"
+      ],
+      "requires_login": true
+    },
+    {
       "name": "yida-agent-center",
       "path": "skills/yida-agent-center/SKILL.md",
       "display_name": "流程代理中心",
@@ -20,11 +349,24 @@
       ]
     },
     {
+      "name": "yida-solution-template",
+      "path": "skills/yida-solution-template/SKILL.md",
+      "display_name": "宜搭方案模板",
+      "description": "仅供独立本地 Agent 在用户明确要求查询、AI 定制或启用宜搭方案中心模板时使用。提供模板详情、云端 AI 搭建入口、启用摘要和状态恢复；云端原生模板 AI 搭与普通应用创建继续走原流程，受管本地任务不使用本技能。",
+      "category": "yida-skills/app",
+      "tags": ["方案中心", "方案模板", "模板启用", "模板AI搭"],
+      "aliases": ["solution-template", "宜搭方案模板"],
+      "positive_signals": ["查询宜搭方案中心模板", "用方案模板AI搭建", "直接启用宜搭方案模板", "继续已确认的方案模板任务"],
+      "negative_signals": ["云端原生模板AI搭", "已注入templateReference或template-reference.md", "网页关联的受管本地任务", "未知执行环境", "普通应用创建", "未明确方案中心的用个模板或你决定", "只引用模板或提供链接而未要求操作", "明确不使用方案中心模板", "创建空应用", "普通页面模板"],
+      "command_ids": ["solution-template"],
+      "requires_login": true
+    },
+    {
       "name": "yida-app",
       "path": "skills/yida-app/SKILL.md",
       "display_name": "宜搭完整应用开发",
-      "description": "创建完整宜搭应用，或补齐已有应用时使用。先确认核心功能和实际用法；Fast 直接搭建，Plan 先确认方案。由 yida-prd 和 yida-design 同时准备业务与基础视觉，校验后创建或复用资源；表单/流程先于自定义页面。页面 UI 按已确认设计实现，代码示例按需参考；发布后优先按 PRD 导航顺序排序，检查后交付入口。",
-      "done_when": "需求和方案已确认，业务与视觉说明一致；PRD 已写入 prd/<项目名>/prd.md，design.md 已写入 prd/<项目名>/design.md。仅修改单页时，发布成功后返回当前页面 URL；没有 publish 证据只能声明源码已修改，尚未发布。完整应用按实际范围交付一组入口：管理端按默认任务返回 {base_url}/{appType}/workbench 或已验证的 /workbench/{formUuid}（需要时带真实 viewUuid）；独立前台仅在页面配置回读 renderNav=false（仅缺少 renderNav 时兼容 isRenderNav）且访问验证通过后交付 /custom/{formUuid}；完整应用默认提供 create-app 或 app-list 返回的 adminUrl（开发者管理后台），不受宿主或登录方式影响；仅业务后台时交付业务后台与开发者管理后台，不追加前台；仅前台时不追加业务后台，交付前台与开发者管理后台；有前后台时交付三个地址，不分前后台时交付系统入口与开发者管理后台。用户明确排除的入口除外，地址生成不等于已验证访问权限。final 先用 2-3 句业务语言总结创建/复用了哪些表单、页面和流程，再给主入口链接；不默认输出表格、长列表或资源 ID。缺少真实权限或多身份验证时明确说明未完成。",
+      "description": "创建完整宜搭应用，或补齐已有应用时使用。先确认核心功能和实际用法；Fast 直接搭建，Plan 先确认方案。Fast 明确范围后立即创建或复用应用，独立生成 app_theme.css，按实际依赖推进资源和页面。Plan 物化并确认业务与视觉方案后实施。页面 UI 按已确认设计实现，代码示例按需参考；前后台都规划菜单顺序与默认页面，发布后分别验收实际入口。",
+      "done_when": "需求范围及执行方式有本次依据。Fast 根据已确认需求、主题 CSS 和真实回执完成业务与视觉交付。Plan 已确认方案，PRD 已写入 prd/<项目名>/prd.md，design.md 已写入 prd/<项目名>/design.md。仅修改单页时，发布成功后返回当前页面 URL；没有 publish 证据只能声明已完成修改，待发布。完整应用按实际范围交付一组入口：管理端按默认任务返回 {base_url}/{appType}/workbench 或已验证的 /workbench/{formUuid}（需要时带真实 viewUuid）；独立前台仅在页面配置回读 renderNav=false（仅缺少 renderNav 时兼容 isRenderNav）且访问验证通过后交付 /custom/{formUuid}；完整应用默认提供 create-app 或 app-list 返回的 adminUrl（开发者管理后台），不受宿主或登录方式影响；仅业务后台时交付业务后台与开发者管理后台，不追加前台；仅前台时不追加业务后台，交付前台与开发者管理后台；有前后台时交付三个地址，不分前后台时交付系统入口与开发者管理后台。用户明确排除的入口除外，地址生成不等于已验证访问权限。final 仅总结本轮业务变化和真实结果，简单修改一句即可，再给主入口链接；不默认输出表格、长列表或资源 ID。缺少真实权限或多身份验证时明确说明未完成。 总结遵循 references/user-facing-summary.md，命令、文件路径和验证字段保留在内部记录。",
       "category": "yida-skills/app",
       "tags": [
         "宜搭",
@@ -43,14 +385,28 @@
       "name": "yida-requirement-analysis",
       "path": "skills/yida-requirement-analysis/SKILL.md",
       "display_name": "宜搭需求分析",
-      "description": "从应用需求推导核心功能候选，尽早确认范围和实际用法，再推导入口建议，整合 .cache/openyida/<项目名>/requirement-brief.json；平台导航或自定义导航交下游 AI 判断，不生成 PRD、视觉设计或页面源码。",
+      "description": "OpenYida 应用生成前的需求分析。从简短需求推导核心功能候选，尽早确认关键范围和实际用法，再推导入口建议，Fast 直接交接已确认需求；Plan 整合 requirement-brief.json 供业务与视觉规划使用。",
       "category": "yida-skills/design",
-      "tags": ["需求分析", "整理需求", "完整应用"],
-      "aliases": ["整理用户需求", "需求分析"],
-      "positive_signals": ["整理用户需求", "完整应用需求分析"],
-      "negative_signals": ["写 PRD", "视觉设计", "页面实现"],
+      "tags": [
+        "需求分析",
+        "整理需求",
+        "完整应用"
+      ],
+      "aliases": [
+        "整理用户需求",
+        "需求分析"
+      ],
+      "positive_signals": [
+        "整理用户需求",
+        "完整应用需求分析"
+      ],
+      "negative_signals": [
+        "写 PRD",
+        "视觉设计",
+        "页面实现"
+      ],
       "command_ids": [],
-      "done_when": ".cache/openyida/<项目名>/requirement-brief.json 已写入、可解析，且没有会改变资源范围的未决问题。"
+      "done_when": "已确认影响资源范围的需求和实际用法。Fast 直接交接已确认需求。Plan 写入可解析的 .cache/openyida/<项目名>/requirement-brief.json。"
     },
     {
       "name": "yida-prd",
@@ -58,10 +414,27 @@
       "display_name": "宜搭应用 PRD",
       "description": "读取整理后的用户需求，输出 prd/<项目名>/prd.md；负责业务目标、资源蓝图、页面契约、三种顺序与验收，不生成 design.md 或页面源码。",
       "category": "yida-skills/design",
-      "tags": ["PRD", "产品设计", "资源蓝图", "页面结构"],
-      "aliases": ["应用 PRD", "产品需求文档"],
-      "positive_signals": ["写 PRD", "资源蓝图", "页面结构规划", "导航顺序"],
-      "negative_signals": ["页面美化", "视觉方向", "页面源码"],
+      "tags": [
+        "PRD",
+        "产品设计",
+        "资源蓝图",
+        "页面结构"
+      ],
+      "aliases": [
+        "应用 PRD",
+        "产品需求文档"
+      ],
+      "positive_signals": [
+        "写 PRD",
+        "资源蓝图",
+        "页面结构规划",
+        "导航顺序"
+      ],
+      "negative_signals": [
+        "页面美化",
+        "视觉方向",
+        "页面源码"
+      ],
       "command_ids": [],
       "done_when": "prd/<项目名>/prd.md 已写入，包含资源创建顺序、页面实现交付顺序、导航顺序、页面 handoff 和验收标准。"
     },
@@ -69,7 +442,7 @@
       "name": "yida-design",
       "path": "skills/yida-design/SKILL.md",
       "display_name": "宜搭应用设计",
-      "description": "设计应用外观、美化页面、调整主题色，或解决导航与页面风格不一致时使用。读取整理后的用户需求，创建或更新 prd/<项目名>/design.md，让导航、表单、详情和自定义页面使用同一套主题。本技能不写 PRD 或页面源码。",
+      "description": "基于整理后的用户需求，设计宜搭应用和页面的主题、布局与视觉效果，按任务交接主题 CSS、页面设计或 design.md。美化已有资源时，先确认方案并备份，只改 UI，不满意时恢复；不修改业务逻辑，不编写 PRD 或页面源码。",
       "category": "yida-skills/design",
       "tags": [
         "应用设计",
@@ -86,6 +459,9 @@
         "视觉规范",
         "页面结构规划",
         "页面美化",
+        "应用UI美化",
+        "优化应用外观",
+        "美化回滚",
         "应用主题",
         "品牌色"
       ],
@@ -93,6 +469,11 @@
         "主页面 UI 设计",
         "ui_skill",
         "页面美化",
+        "优化应用 UI",
+        "太乱",
+        "风格不统一",
+        "美化后不满意",
+        "恢复美化前的样子",
         "视觉方向",
         "去 AI 味",
         "高级感",
@@ -106,8 +487,12 @@
         "表单字段建模",
         "数据记录操作"
       ],
-      "command_ids": [],
-      "done_when": "输出 prd/<项目名>/design.md，写清所有页面共同遵守的主题 token、视觉 DNA、布局、材质、圆角、密度、组件、状态和响应式规则；不写 prd.md；只有走页面生成器或需要稳定交接时才派生 page-spec.json。"
+      "command_ids": [
+        "app-theme.runtime",
+        "app-theme.snapshot",
+        "app-theme.restore"
+      ],
+      "done_when": "Fast 新建应用交接主题 CSS 与页面设计。设计文档任务输出 prd/<项目名>/design.md，不写 prd.md。已有资源 UI 美化以用户验收保留或本轮修改已恢复并核验为完成；等待方案确认或效果验收时保持对应等待状态。"
     },
     {
       "name": "yida-image-assets",
@@ -115,11 +500,37 @@
       "display_name": "宜搭图片素材准备",
       "description": "按页面并发选图，允许外链的图片检查后直接使用，需托管时上传。",
       "category": "yida-skills/design",
-      "tags": ["图片素材", "联网搜图", "图片生成", "背景图", "商品图"],
-      "aliases": ["素材设计", "图片搜索", "生成图片", "商品占位图"],
-      "positive_signals": ["Hero 图", "背景图", "商品图片", "场景图片", "联网搜索图片", "生成 UI 素材"],
-      "negative_signals": ["纯表单", "审批配置", "权限设置", "普通 CRUD 台账"],
-      "command_ids": ["agent-capabilities", "asset"],
+      "tags": [
+        "图片素材",
+        "联网搜图",
+        "图片生成",
+        "背景图",
+        "商品图"
+      ],
+      "aliases": [
+        "素材设计",
+        "图片搜索",
+        "生成图片",
+        "商品占位图"
+      ],
+      "positive_signals": [
+        "Hero 图",
+        "背景图",
+        "商品图片",
+        "场景图片",
+        "联网搜索图片",
+        "生成 UI 素材"
+      ],
+      "negative_signals": [
+        "纯表单",
+        "审批配置",
+        "权限设置",
+        "普通 CRUD 台账"
+      ],
+      "command_ids": [
+        "agent-capabilities",
+        "asset"
+      ],
       "done_when": "生成 prd/<项目名>/asset-manifest.json，记录能力、来源、授权、尺寸和缺口；必需素材不完整时保持 draft。"
     },
     {
@@ -279,7 +690,7 @@
       "name": "yida-canvas-custom-page",
       "path": "skills/yida-canvas-custom-page/SKILL.md",
       "display_name": "自定义页面开发",
-      "description": "宜搭自定义页面开发规范，使用 YidaCodeCanvas 组件实现现代 React18 自定义页面。用于官网、看板、工作台、列表、详情、门户壳、可视化、表单入口和 hooks 交互；发布层自动注入 window.__OPENYIDA_YIDA_API__ 与 window.__OPENYIDA_UTILS__。",
+      "description": "编写或修改宜搭自定义页面，使用 React 实现工作台、列表、详情、门户和图表交互。可在页面中加入可编程数据卡片，配置数据源、分组、指标和筛选，由服务端查询聚合数据。也支持表单入口、门户组件、成员部门及附件上传。",
       "category": "yida-skills/page",
       "tags": [
         "YidaCodeCanvas",
@@ -301,9 +712,12 @@
         "官网首页",
         "工作台",
         "办事门户",
+        "宜搭原生门户",
         "操作队列",
         "任务看板",
         "看板页面",
+        "可编程数据卡片",
+        "自定义页面分组统计",
         ".canvas.jsx"
       ],
       "negative_signals": [
@@ -317,13 +731,13 @@
         "compile",
         "publish"
       ],
-      "done_when": ".canvas.jsx 源码生成或修改后，必须真实执行成功 openyida publish <source> <appType> <displayPageFormUuid> 写入 YidaCodeCanvas Schema；没有 publish 证据只能声明源码已修改，尚未发布。普通表单提交/详情入口必须接入 CLI 的 form-open-container 模板，绑定 openForm 并挂载 formOpenContainer；源码检查通过后，实际验证抽屉 iframe、标题栏操作、调宽及关闭刷新。"
+      "done_when": ".canvas.jsx 源码生成或修改后，必须真实执行成功 openyida publish <source> <appType> <displayPageFormUuid> 写入 YidaCodeCanvas Schema；没有 publish 证据只能声明已完成修改，待发布。普通表单提交/详情入口必须接入 CLI 的 form-open-container 模板，绑定 openForm 并挂载 formOpenContainer；源码检查通过后，实际验证抽屉 iframe、标题栏操作、调宽及关闭刷新。 总结遵循 references/user-facing-summary.md，命令、文件路径和验证字段保留在内部记录。"
     },
     {
       "name": "yida-canvas-data-binding",
       "path": "skills/yida-canvas-data-binding/SKILL.md",
       "display_name": "自定义页面数据绑定",
-      "description": "使用 YidaCodeCanvas 组件实现的自定义页面接真实数据，覆盖 dataBinding、DataBridge、发布层 yida/utils window 桥、表单与流程 API、返回体解析、totalCount 保护和静默轮询刷新。",
+      "description": "使用 YidaCodeCanvas 接真实表单、个人流程任务或连接器数据；按用户描述确定任务含义、数据来源和所需能力，复用 CLI 契约及发布层 yida/utils window 桥调用表单与流程 API，处理分页、解析和刷新。",
       "category": "yida-skills/page",
       "tags": [
         "YidaCodeCanvas",
@@ -335,6 +749,33 @@
       "aliases": [
         "自定义页面数据绑定",
         "YidaCodeCanvas 接数据"
+      ],
+      "positive_signals": [
+        "dataBinding",
+        "DataBridge",
+        "数据桥",
+        "YidaCodeCanvas 真实数据",
+        "页面显示 0 条但数据管理有数据",
+        "表单数据接入",
+        "流程数据接入",
+        "轮询刷新列表或 KPI",
+        "页面空值筛选",
+        "自定义区块展示个人流程任务",
+        "自定义内容接入我创建的或待我处理的任务数据",
+        "自定义业务详情展示关联审批进度",
+        "自定义首页个人任务数量卡片",
+        "自定义内容展示审批时间线"
+      ],
+      "negative_signals": [
+        "已有 this.dataSourceMap",
+        "设计器左侧数据源"
+      ],
+      "command_ids": [
+        "data",
+        "task-center",
+        "get-schema",
+        "sample",
+        "publish"
       ]
     },
     {
@@ -389,10 +830,21 @@
       ]
     },
     {
+      "name": "yida-chart-colors",
+      "path": "skills/yida-chart-colors/SKILL.md",
+      "display_name": "图表配色生成",
+      "description": "按主色生成图表配色，支持近似色、对比套色和连续色阶，供卡片、ECharts、Recharts 和应用主题使用。优先保留已有配色，仅在缺少配色或用户要求重新配色时生成；生成结果不自动修改主题或卡片。",
+      "category": "yida-skills/analytics",
+      "tags": ["图表配色", "分类套色", "连续色阶", "服务端配色"],
+      "positive_signals": ["生成图表套色", "按主色搭配颜色", "连续色阶", "chart-colors"],
+      "command_ids": ["chart-colors"],
+      "done_when": "真实接口返回配色及算法版本，按需求接入项目卡片或交接结果，保留已有设计。"
+    },
+    {
       "name": "yida-chart",
       "path": "skills/yida-chart/SKILL.md",
       "display_name": "ECharts 高级可视化",
-      "description": "ECharts + 普通自定义页面兼容技能。仅用于明确指定 ECharts、维护旧 ECharts 页面，或 Recharts 无法覆盖的复杂 option；聚合数据依赖宜搭原生报表接口。",
+      "description": "用户明确要求 ECharts、维护已有 ECharts 页面，或需要 Recharts 缺少的图形时使用。用 ECharts 展示可编程卡片或指定原生报表接口返回的统计结果；本技能负责绘图与交互。",
       "category": "yida-skills/analytics",
       "tags": [
         "ECharts",
@@ -414,14 +866,13 @@
       "negative_signals": [
         "原生报表",
         "完整驾驶舱交付",
-        "仅创建报表数据源",
         "未指定技术栈的高级图表",
         "Recharts"
       ],
       "command_ids": [
         "publish"
       ],
-      "done_when": "ECharts 页面源码完成并发布，必要时报表数据源已绑定。"
+      "done_when": "ECharts 图表源码完成并发布，服务端查询、数据范围及交互按实际证据核验。"
     },
     {
       "name": "yida-dingtalk-openapi",
@@ -508,11 +959,11 @@
       "name": "yida-corp-efficiency",
       "path": "skills/yida-corp-efficiency/SKILL.md",
       "display_name": "企业效能数据查询",
-      "description": "企业效能数据查询，覆盖效能概览、节省预算时间、低代码学习与认证成果、明细报表和通知群。",
+      "description": "企业效能数据查询，覆盖效能概览、节省预算时间、宜搭学习与认证成果、明细报表和通知群。",
       "category": "yida-skills/context",
       "tags": [
         "企业效能",
-        "低代码学习",
+        "宜搭学习",
         "认证",
         "corpEfficiency"
       ],
@@ -540,7 +991,7 @@
       "name": "yida-create-app",
       "path": "skills/yida-create-app/SKILL.md",
       "display_name": "创建宜搭应用",
-      "description": "仅在没有目标 app 且允许创建时创建宜搭应用并返回 appType。完整搭建已确认 PRD 和视觉设计时，将真实 appType 写入 schema 或任务资源上下文，不回写已经确认的 requirement-brief.json。",
+      "description": "创建宜搭应用并返回 appType；仅当没有目标 app 且用户意图允许新建时使用。",
       "category": "yida-skills/app",
       "tags": [
         "创建应用",
@@ -555,7 +1006,7 @@
       "name": "yida-create-form-page",
       "path": "skills/yida-create-form-page/SKILL.md",
       "display_name": "创建或更新表单页面",
-      "description": "表单页面创建与更新，支持字段类型、联动规则和数据源绑定。适用于新建表单、设计表单结构、添加或修改字段。",
+      "description": "新建或修改宜搭普通表单，添加业务字段、富文本、联动规则和数据源绑定。新建分组使用分割线，横向布局使用分栏；更新时保留未修改的字段和配置。历史分组转换使用 yida-form-layout-upgrade。",
       "category": "yida-skills/form",
       "tags": [
         "表单",
@@ -598,7 +1049,7 @@
       "name": "yida-create-page",
       "path": "skills/yida-create-page/SKILL.md",
       "display_name": "创建自定义页面",
-      "description": "创建缺失的宜搭自定义展示页面，返回 pageId（即 formUuid）；已有页面改走开发和发布。",
+      "description": "创建缺失的宜搭自定义展示页面，默认承接一般门户、首页和工作台，返回 pageId。",
       "category": "yida-skills/page",
       "tags": [
         "自定义页面",
@@ -607,8 +1058,11 @@
         "display"
       ],
       "aliases": [
-        "新建页面"
+        "新建页面",
+        "创建门户",
+        "用自定义页面做门户"
       ],
+      "negative_signals": ["宜搭原生门户", "不用自定义页面做门户"],
       "command_ids": [
         "create-page",
         "update-form-config",
@@ -617,10 +1071,34 @@
       "done_when": "取得真实 pageId；要求 --hide-nav 时还须 navigationVerification.verified=true。若 pageCreated=true 但隐藏未确认，按 recovery 修复原页面，不重复创建。"
     },
     {
+      "name": "yida-create-portal",
+      "path": "skills/yida-create-portal/SKILL.md",
+      "display_name": "宜搭原生门户",
+      "description": "创建宜搭原生门户，配置磁贴、主题和双端布局。仅在用户明确要求原生门户、明确排除用自定义页面做门户或维护已有原生门户时使用。",
+      "category": "yida-skills/page",
+      "tags": [
+        "宜搭原生门户",
+        "create-portal",
+        "原生门户磁贴"
+      ],
+      "aliases": [
+        "创建宜搭原生门户",
+        "不用自定义页面做门户",
+        "不要用自定义页面开发门户"
+      ],
+      "command_ids": [
+        "create-portal",
+        "portal.catalog",
+        "portal.inspect",
+        "portal.configure"
+      ],
+      "done_when": "创建时回读确认 formType=portal 并返回 pageId 和页面链接。配置时核对磁贴回读及实际工作台入口。"
+    },
+    {
       "name": "yida-create-process",
       "path": "skills/yida-create-process/SKILL.md",
       "display_name": "创建流程表单",
-      "description": "流程表单一体化创建，覆盖创建表单、转流程、获取 processCode 和配置流程。",
+      "description": "一次创建带审批的流程表单、配置并发布，返回真实字段和流程 ID；保留指定普通表单转流程。",
       "category": "yida-skills/process",
       "tags": [
         "流程表单",
@@ -666,13 +1144,13 @@
         "compile",
         "publish"
       ],
-      "done_when": "平台 JSX 组件页面源码通过 check-page / compile 后，必须真实执行成功 openyida publish <source> <appType> <displayPageFormUuid> 发布到目标 display 页面；没有 publish 证据只能声明源码已修改，尚未发布。"
+      "done_when": "平台 JSX 组件页面源码通过 check-page / compile 后，必须真实执行成功 openyida publish <source> <appType> <displayPageFormUuid> 发布到目标 display 页面；没有 publish 证据只能声明已完成修改，待发布。 总结遵循 references/user-facing-summary.md，命令、文件路径和验证字段保留在内部记录。"
     },
     {
       "name": "yida-dashboard",
       "path": "skills/yida-dashboard/SKILL.md",
-      "display_name": "经营看板产品化交付",
-      "description": "经营分析看板、驾驶舱和数据大屏交付，用于指标判断、趋势分析和投屏监控；普通待办工作台、操作队列和办事门户使用自定义页面技能。",
+      "display_name": "数据看板与数据大屏",
+      "description": "搭建数据看板（Dashboard）、驾驶舱和数据大屏，设计指标、图表、筛选及下钻交互。默认使用自定义页面和可编程数据卡片，通过服务端查询取得统计结果。普通待办工作台和办事门户交给页面技能；明确要求宜搭原生大屏时使用 yida-datav。",
       "category": "yida-skills/analytics",
       "tags": [
         "看板",
@@ -682,6 +1160,9 @@
       ],
       "aliases": [
         "经营看板",
+        "数据看板",
+        "Dashboard",
+        "数据大屏",
         "驾驶舱"
       ],
       "positive_signals": [
@@ -702,7 +1183,6 @@
       ],
       "command_ids": [
         "create-page",
-        "create-report",
         "publish"
       ],
       "done_when": "看板页面、数据来源和关键行动入口形成可访问交付。"
@@ -711,14 +1191,16 @@
       "name": "yida-data-management",
       "path": "skills/yida-data-management/SKILL.md",
       "display_name": "宜搭数据管理",
-      "description": "宜搭数据管理。表单实例、子表、流程实例和任务中心的查询、新增、更新，以及普通表单单实例的精确删除。",
+      "description": "查询和维护表单、流程、子表和任务数据；data seed form/process 写入示例、转换日期、核验并返回 ID；支持审批人统计、任务转交和普通记录删除。",
       "category": "yida-skills/form",
       "tags": [
         "数据查询",
         "数据新增",
         "表单实例",
         "流程实例",
-        "数据删除"
+        "数据删除",
+        "流程任务查询",
+        "管理员转交"
       ],
       "aliases": [
         "数据管理",
@@ -729,10 +1211,24 @@
         "新增记录",
         "更新记录",
         "批量导入",
+        "seed 示例数据",
+        "mock 数据",
         "表单实例",
         "子表数据",
         "任务中心",
-        "删除记录"
+        "删除记录",
+        "日期为空",
+        "日期区间筛选",
+        "表单空值查询",
+        "子表条件查询",
+        "查询流程当前任务",
+        "管理员转交",
+        "流程审批转交",
+        "把流程转交给",
+        "按当前审批人查询流程",
+        "指定审批人的待审批数据条数",
+        "查询关联流程详情和审批历史",
+        "查询个人任务数量"
       ],
       "negative_signals": [
         "新增字段",
@@ -742,15 +1238,17 @@
       ],
       "command_ids": [
         "data",
-        "task-center"
+        "task-center",
+        "get-schema",
+        "sample"
       ],
-      "done_when": "目标数据查询或写入完成，并用 query/get 抽查真实记录；删除仅在 deleted=true 且 readbackVerified=true 时完成。"
+      "done_when": "目标数据查询或写入完成，并用 query/get 抽查真实记录；删除仅在 deleted=true 且 readbackVerified=true 时完成；转交以 transferred=true 且 readbackVerified=true 为准，ALREADY_ASSIGNED 为已分配且未再次写入。"
     },
     {
       "name": "yida-data-source-connectors",
       "path": "skills/yida-data-source-connectors/SKILL.md",
       "display_name": "页面数据源连接器",
-      "description": "自定义页面接入连接器或远程 API 的数据源规范，通过 dataSourceMap 调用设计器数据源。",
+      "description": "维护历史平台 JSX 页面已有的设计器数据源，通过 this.dataSourceMap 调用。普通表单搜索共用查询条件指南；YidaCodeCanvas 的数据接入交给 yida-canvas-data-binding。",
       "category": "yida-skills/integration",
       "tags": [
         "数据源",
@@ -760,6 +1258,17 @@
       ],
       "aliases": [
         "数据源接入"
+      ],
+      "positive_signals": [
+        "已有 this.dataSourceMap",
+        "设计器左侧数据源",
+        "dataSource.online",
+        "历史 JSX 数据源搜索"
+      ],
+      "negative_signals": [
+        "YidaCodeCanvas",
+        ".canvas.jsx",
+        "轮询刷新列表或 KPI"
       ]
     },
     {
@@ -814,7 +1323,7 @@
       "name": "yida-flash-note-to-prd",
       "path": "skills/yida-flash-note-to-prd/SKILL.md",
       "display_name": "闪记转 PRD",
-      "description": "从已有钉钉闪记、会议记录或需求文档内容中提取产品需求，生成结构化 PRD。若用户只给 taskUuid，先用 yida-tingji 读取内容。",
+      "description": "从已有钉钉闪记、会议记录或需求文档内容中提取产品需求，由当前 Agent 直接生成结构化 PRD，适用于本地、远端和托管宿主。若用户只给 taskUuid，先用 yida-tingji 读取内容。",
       "category": "yida-skills/agent",
       "tags": [
         "闪记",
@@ -836,10 +1345,18 @@
       "name": "yida-form-permission",
       "path": "skills/yida-form-permission/SKILL.md",
       "display_name": "表单权限组管理",
-      "description": "宜搭表单权限组管理，覆盖成员权限、数据权限、操作权限和字段权限。",
+      "command_ids": [
+        "get-permission",
+        "save-permission",
+        "permission-manage",
+        "matrix"
+      ],
+      "description": "管理表单权限组的成员范围、数据范围、操作权限和字段权限；支持差异预览和已有矩阵引用。",
       "category": "yida-skills/access",
       "tags": [
         "表单权限",
+        "发起权限",
+        "START",
         "权限组",
         "数据权限",
         "字段权限"
@@ -852,23 +1369,35 @@
       "name": "yida-formula",
       "path": "skills/yida-formula/SKILL.md",
       "display_name": "宜搭公式编写",
-      "description": "宜搭表单公式编写规范，包含内置函数速查、语法规则和常见场景示例。",
+      "description": "宜搭公式编写与配置指南，包含常用函数速查、语法规则、字段 Schema 配置和完整嵌套示例。适用于自动计算、明细汇总、默认值、提交校验、节点筛选和报表计算；支持检查公式错误、用样例核对计算结果。",
       "category": "yida-skills/form",
       "tags": [
         "公式",
         "字段计算",
         "校验规则",
-        "默认值"
+        "默认值",
+        "节点公式",
+        "报表计算",
+        "嵌套IF",
+        "AND/OR"
       ],
       "aliases": [
         "字段公式"
+      ],
+      "command_ids": [
+        "formula.contracts",
+        "formula.functions",
+        "formula.types",
+        "formula.inspect",
+        "formula.check",
+        "formula.test"
       ]
     },
     {
       "name": "yida-formula-evaluate",
       "path": "skills/yida-formula-evaluate/SKILL.md",
-      "display_name": "公式静态检查",
-      "description": "静态检查宜搭公式语法、字段引用和常见风险。",
+      "display_name": "公式检查与试算",
+      "description": "检查宜搭公式的语法、字段引用和常见错误。适用于用户要求“检查公式”“公式是否能用”“定位公式报错”时；也可读取已有公式、查询函数，并用样例核对计算结果。",
       "category": "yida-skills/form",
       "tags": [
         "公式检查",
@@ -878,6 +1407,15 @@
       ],
       "aliases": [
         "检查公式"
+      ],
+      "command_ids": [
+        "formula.contracts",
+        "formula.functions",
+        "formula.types",
+        "formula.inspect",
+        "formula.check",
+        "formula.evaluate",
+        "formula.test"
       ]
     },
     {
@@ -916,10 +1454,14 @@
       "name": "yida-integration",
       "path": "skills/yida-integration/SKILL.md",
       "display_name": "集成自动化配置",
-      "description": "宜搭集成与自动化配置，支持创建、查询、开启、关闭集成自动化逻辑流。",
+      "description": "配置自动化何时执行、依次做哪些处理，修改已有自动化，查看日志、设置异常提醒和管理名称或副本。节点参数按需读取通用节点说明。",
       "category": "yida-skills/integration",
       "tags": [
         "集成自动化",
+        "批量取数",
+        "批量新增",
+        "子表多行复制",
+        "字段与字段比较",
         "逻辑流",
         "节点",
         "自动化"
@@ -931,6 +1473,9 @@
         "集成自动化",
         "逻辑流",
         "提交后跨表写入",
+        "子表明细复制",
+        "当前库存低于库存下限",
+        "自动化触发条件比较两个字段",
         "外部 API 自动化",
         "开启自动化",
         "关闭自动化",
@@ -943,11 +1488,17 @@
       ],
       "command_ids": [
         "integration.create",
+        "integration.update",
         "integration.list",
         "integration.enable",
         "integration.disable",
         "integration.check",
-        "integration.diagnose"
+        "integration.diagnose",
+        "integration.detail-log",
+        "integration.monitor",
+        "integration.copy",
+        "integration.rename",
+        "integration.delete"
       ],
       "done_when": "集成自动化创建/启停/诊断完成，并返回 processCode 或检查结果。"
     },
@@ -1086,13 +1637,55 @@
       ]
     },
     {
+      "name": "yida-flow-node-config",
+      "path": "skills/yida-flow-node-config/SKILL.md",
+      "display_name": "流程与自动化通用节点配置",
+      "description": "配置审批、办理、分支、并行、循环、数据和通知节点；人员、角色、条件选人、字段权限及变量各在一处说明。",
+      "category": "yida-skills/process",
+      "tags": [
+        "通用节点",
+        "指定角色",
+        "字段权限",
+        "操作按钮",
+        "条件变量",
+        "字段比较",
+        "数据节点",
+        "通知节点",
+        "扩展执行"
+      ],
+      "positive_signals": [
+        "节点指定角色",
+        "审批人条件模式",
+        "流程自动化共用节点配置",
+        "通知财务角色",
+        "审批人允许编辑单价",
+        "配置加签和转交",
+        "数据节点字段赋值",
+        "字段与字段比较",
+        "当前库存低于库存下限"
+      ],
+      "negative_signals": [
+        "表单权限组数据范围",
+        "维护角色成员",
+        "修改版本权益"
+      ]
+    },
+    {
       "name": "yida-process-rule",
       "path": "skills/yida-process-rule/SKILL.md",
       "display_name": "流程规则配置",
-      "description": "为已有流程表单配置审批规则，覆盖节点、分支、字段权限、跳转规则和官方组件节点透传。",
+      "command_ids": [
+        "configure-process",
+        "process.fields",
+        "process.preview"
+      ],
+      "description": "配置已有流程的审批、办理、抄送、条件分支和字段权限，保存发布后核对配置。人员、按条件选人和节点参数按需读取通用节点说明。",
       "category": "yida-skills/process",
       "tags": [
         "流程规则",
+        "发起节点",
+        "发起范围",
+        "字段加载诊断",
         "审批节点",
         "字段权限",
         "分支"
@@ -1109,7 +1702,7 @@
       "command_ids": [
         "publish"
       ],
-      "done_when": "final 证据只认真实执行成功的 openyida publish <source> <appType> <displayPageFormUuid> 命令结果；本地文件编辑、diff、check-page 或 compile 不能证明远端页面已更新。Canvas 普通表单入口须通过 form-open-container 源码检查；抽屉实际交互另行验收。",
+      "done_when": "final 证据只认真实执行成功的 openyida publish <source> <appType> <displayPageFormUuid> 命令结果；本地文件编辑、diff、check-page 或 compile 不能证明远端页面已更新。Canvas 普通表单入口须通过 form-open-container 源码检查；抽屉实际交互另行验收。 总结遵循 references/user-facing-summary.md，命令、文件路径和验证字段保留在内部记录。",
       "category": "yida-skills/page",
       "tags": [
         "发布",
@@ -1155,10 +1748,117 @@
       "done_when": "写操作返回 readbackVerified=true；save 的 stashGmtModified 与 publish 的 gmtModified GET readback 轴必须存在且前进，响应 revision 存在时须与对应 readback 一致；publish 后读取构建状态；runtime 与物理 cleanup 未证时明确 PLATFORM_PROBE_REQUIRED。"
     },
     {
+      "name": "yida-programmable-card",
+      "path": "skills/yida-programmable-card/SKILL.md",
+      "display_name": "可编程数据卡片",
+      "description": "编写和配置可编程数据卡片，用 React 源码展示聚合数据及交互。按承载方式分别接入原生报表的数据配置，或自定义页面 CodeCanvas 的 V2 查询；统一处理字段、筛选、下钻、状态与主题。",
+      "category": "yida-skills/analytics",
+      "tags": [
+        "可编程数据卡片",
+        "CodeCanvas",
+        "YoushuAnalysisCard",
+        "YidaAnalysisCard"
+      ],
+      "aliases": [
+        "可编程卡片"
+      ],
+      "positive_signals": [
+        "编写可编程数据卡片",
+        "原生报表可编程卡片",
+        "CodeCanvas可编程卡片",
+        "renderCard.source",
+        "YidaAnalysisCard.renderContent"
+      ],
+      "negative_signals": [
+        "仅查询聚合数据",
+        "原生数据卡片资源投放",
+        "创建完整应用"
+      ],
+      "command_ids": [
+        "sample"
+      ],
+      "requires_login": true
+    },
+    {
+      "name": "yida-report-to-custom-page",
+      "path": "skills/yida-report-to-custom-page/SKILL.md",
+      "display_name": "基于原生报表定制页面",
+      "description": "基于已有宜搭原生报表搭建或维护自定义页面，沿用报表的数据、公式、筛选和统计口径，重新设计布局与图表。用户要求复用原报表数据或接口、只换 UI，或维护已有报表绑定时使用。",
+      "category": "yida-skills/analytics",
+      "tags": [
+        "原生报表",
+        "自定义页面",
+        "报表绑定",
+        "统计口径"
+      ],
+      "aliases": [
+        "报表定制页面"
+      ],
+      "positive_signals": [
+        "沿用原报表数据只改UI",
+        "复用已有报表公式和筛选",
+        "原生报表接口自定义页面",
+        "维护已有报表绑定"
+      ],
+      "negative_signals": [
+        "仅参考报表外观重新查询",
+        "普通可编程数据卡片",
+        "创建原生报表资源"
+      ],
+      "command_ids": [
+        "report.inspect",
+        "get-schema",
+        "compile",
+        "publish"
+      ],
+      "requires_login": true
+    },
+    {
+      "name": "yida-analysis-query",
+      "path": "skills/yida-analysis-query/SKILL.md",
+      "display_name": "可编程数据分析查询",
+      "description": "查询和验证可编程数据卡片的聚合数据。通过 CLI 检查服务能力、查找数据源与字段、校验配置、执行查询、等待异步任务和导出 CSV。用于搭建卡片前的数据核对、聚合查询排障和脚本化导出。",
+      "category": "yida-skills/analytics",
+      "tags": [
+        "聚合查询",
+        "数据源",
+        "字段元数据",
+        "CSV导出"
+      ],
+      "aliases": [
+        "分析查询",
+        "可编程卡片查数"
+      ],
+      "positive_signals": [
+        "查询聚合服务能力",
+        "查找可编程卡片数据源和字段",
+        "校验聚合查询配置",
+        "执行可编程卡片统计查询",
+        "等待聚合查询任务",
+        "导出筛选范围的聚合CSV"
+      ],
+      "negative_signals": [
+        "查询单条表单记录",
+        "修改业务数据",
+        "创建原生数据卡片资源"
+      ],
+      "command_ids": [
+        "analysis.capabilities",
+        "analysis.sources",
+        "analysis.fields",
+        "analysis.validate",
+        "analysis.query",
+        "analysis.start",
+        "analysis.poll",
+        "analysis.export"
+      ],
+      "requires_login": true
+    },
+    {
       "name": "yida-report",
       "path": "skills/yida-report/SKILL.md",
-      "display_name": "原生报表创建",
-      "description": "宜搭原生报表创建，支持图表、表格、筛选器和指标卡等组件。",
+      "display_name": "原生报表创建与配置",
+      "description": "创建或配置宜搭原生报表，支持图表、表格、指标、筛选器和可编程数据卡片。用于用户选择原生报表页面的任务；自定义页面的数据分析交给页面或看板技能。零值隐藏默认关闭，仅按用户明确要求隐藏数值、全零分类或图例。",
       "category": "yida-skills/analytics",
       "tags": [
         "报表",
@@ -1171,27 +1871,31 @@
       ],
       "positive_signals": [
         "原生报表",
-        "统计报表",
-        "指标卡",
-        "表格报表",
-        "筛选器"
+        "创建原生报表",
+        "原生报表指标卡",
+        "原生报表表格",
+        "原生报表筛选器",
+        "原生报表隐藏零值"
       ],
       "negative_signals": [
         "ECharts 大屏",
         "产品化驾驶舱页面",
+        "自定义页面聚合查询",
         "自定义页面视觉实现"
       ],
       "command_ids": [
         "create-report",
-        "append-chart"
+        "append-chart",
+        "report.inspect",
+        "report.configure"
       ],
-      "done_when": "原生报表或图表创建成功并返回 reportId / 页面链接。"
+      "done_when": "原生报表或图表创建成功并返回 reportId / 页面链接；已有图表配置保存须严格回读并验证查询，浏览器效果单独验收。"
     },
     {
       "name": "yida-rechart",
       "path": "skills/yida-rechart/SKILL.md",
       "display_name": "自定义页面 Recharts 图表",
-      "description": "使用 YidaCodeCanvas 组件和 Recharts 实现高级图表、可视化和看板图表；统计聚合来自原生报表或已聚合接口，禁止前端拉全量明细聚合。",
+      "description": "在宜搭自定义页面中用 Recharts 绘制趋势、对比和组合图。展示可编程卡片或指定原生报表接口返回的统计数据，页面负责展示和交互。明确要求 ECharts、维护已有 ECharts 页面或需要其他图形时使用 yida-chart。",
       "category": "yida-skills/analytics",
       "tags": [
         "YidaCodeCanvas",
@@ -1280,6 +1984,96 @@
       "aliases": [
         "问题反馈"
       ]
+    },
+    {
+      "name": "yida-feedback",
+      "path": "skills/yida-feedback/SKILL.md",
+      "display_name": "OpenYida 问题反馈与修复贡献",
+      "description": "OpenYida 故障与建议默认提交宜搭，无需 GitHub 账号。用户明确选择公开贡献时走 Issue 或个人 Fork PR。",
+      "category": "yida-skills/ops",
+      "tags": [
+        "OpenYida故障",
+        "根因分析",
+        "Issue",
+        "PR",
+        "Fork",
+        "无账号"
+      ],
+      "aliases": [
+        "本地问题反馈",
+        "提交issue",
+        "贡献修复"
+      ],
+      "positive_signals": [
+        "OpenYida 一直报错帮我反馈",
+        "我没有 GitHub 账号怎么反馈",
+        "本地没有 OpenYida 源码想提 PR",
+        "反复登录失败整理问题",
+        "fork 后贡献技能修复"
+      ],
+      "negative_signals": [
+        "整理宜搭用户反馈清单",
+        "创建业务应用",
+        "发布业务页面"
+      ],
+      "command_ids": [
+        "feedback"
+      ],
+      "requires_login": false
+    },
+    {
+      "name": "report-to-native-datav",
+      "path": "skills/report-to-native-datav/SKILL.md",
+      "display_name": "报表转原生大屏",
+      "description": "将宜搭原生报表的分析口径搭建为对应的原生 DataV 大屏，保留两端入口，逐图对照维度、指标、聚合、时间粒度和筛选。图层创建和首次绑定通过原生设计器完成。",
+      "category": "yida-skills/analytics",
+      "tags": ["原生报表", "原生大屏", "DataV", "对照验证"],
+      "aliases": ["report-to-native-datav", "报表转原生大屏", "原生报表与大屏对照"],
+      "positive_signals": ["原生报表转原生大屏", "基于报表搭建DataV", "报表和原生大屏都搭建", "对照报表与原生大屏"],
+      "negative_signals": ["仅创建报表", "自定义大屏", "仅修改大屏名称"],
+      "command_ids": ["report.inspect", "get-schema", "create-report", "app-theme.snapshot", "datav.create", "datav.inspect", "datav.components", "datav.config", "datav.data", "datav.configure-data"],
+      "done_when": "原生报表和原生大屏均可访问，要求的图表已配置，实际查询结果按维度和指标逐项对照，明确未支持项。",
+      "requires_login": true
+    },
+    {
+      "name": "yida-datav",
+      "path": "skills/yida-datav/SKILL.md",
+      "display_name": "宜搭原生大屏",
+      "description": "仅显式宜搭原生数字大屏、原生数据大屏或 DataV 大屏时使用：模板、组件参数与图层配置查询，异步创建、复制、状态回读、改名、发布，以及已有图层的宜搭数据查询读取和更新。普通大屏使用自定义页面。",
+      "category": "yida-skills/analytics",
+      "tags": [
+        "原生大屏",
+        "DataV"
+      ],
+      "aliases": [
+        "宜搭原生数字大屏",
+        "原生数据大屏",
+        "DataV 大屏"
+      ],
+      "positive_signals": [
+        "宜搭原生大屏",
+        "DataV 大屏",
+        "原生数字大屏"
+      ],
+      "negative_signals": [
+        "普通数字大屏",
+        "自定义大屏",
+        "自定义页面",
+        "经营看板"
+      ],
+      "command_ids": [
+        "datav.templates",
+        "datav.create",
+        "datav.inspect",
+        "datav.components",
+        "datav.config",
+        "datav.data",
+        "datav.configure-data",
+        "datav.copy",
+        "datav.rename",
+        "datav.publish"
+      ],
+      "done_when": "原生大屏资源状态、设计器和预览入口已回读；布局与数据交互按实际预览结果验收。"
     }
   ],
   "route_groups": [
@@ -1304,8 +2098,10 @@
     {
       "name": "yida-skills/app",
       "display_name": "应用架构与设置",
-      "description": "从零搭建应用、应用级导航树、多语言等应用整体架构和配置。",
+      "description": "从零搭建应用、应用级导航树、多语言和已有 AI 应用主题版本升级等应用管理与配置。",
       "signals": [
+        "升级新版主题",
+        "把应用切换到新版主题",
         "创建应用",
         "完整应用",
         "管理系统",
@@ -1351,14 +2147,26 @@
         "业务关联规则",
         "批量录入",
         "数据查询",
-        "造数"
+        "按当前审批人查询",
+        "指定审批人的待审批数据条数",
+        "造数",
+        "日期为空",
+        "日期区间筛选",
+        "表单空值查询",
+        "流程任务查询",
+        "管理员转交",
+        "流程审批转交"
       ]
     },
     {
       "name": "yida-skills/process",
       "display_name": "流程审批",
-      "description": "流程表单创建、已有流程规则配置、审批节点/分支/字段权限和流程代理。",
+      "description": "流程表单创建、已有流程规则配置、审批节点/分支/字段权限、流程代理及钉钉数字员工预审接入。",
       "signals": [
+        "数字员工",
+        "数字人审批",
+        "AI预审",
+        "补件",
         "审批",
         "流程表单",
         "流程规则",
@@ -1376,6 +2184,7 @@
       "signals": [
         "工作台",
         "办事门户",
+        "宜搭原生门户",
         "操作队列",
         "任务看板",
         "自定义页面",
@@ -1386,20 +2195,31 @@
         "React",
         "发布页面",
         "导航壳",
-        "PPT页面"
+        "PPT页面",
+        "dataBinding",
+        "DataBridge",
+        "轮询刷新列表或 KPI",
+        "页面显示 0 条但数据管理有数据"
       ]
     },
     {
       "name": "yida-skills/analytics",
       "display_name": "报表与看板",
-      "description": "聚合表/虚拟视图、原生报表、自定义页面 Recharts 默认高级图表、ECharts 兼容场景、经营看板/驾驶舱/数据大屏。",
+      "description": "可编程查询、聚合表、原生报表、基于原生报表定制页面、Recharts/ECharts 图表、经营看板和数据大屏。",
       "signals": [
+        "聚合查询",
+        "聚合CSV导出",
+        "可编程查询字段",
+        "用户显式指定宜搭原生数据卡片",
         "聚合表",
         "虚拟视图",
         "virtualView",
         "报表",
         "统计",
         "图表",
+        "图表配色",
+        "套色",
+        "连续色阶",
         "Recharts",
         "ECharts",
         "经营分析看板",
@@ -1410,8 +2230,15 @@
     {
       "name": "yida-skills/integration",
       "display_name": "连接器与集成",
-      "description": "HTTP 连接器、连接器动作、页面设计器数据源、提交后集成自动化和外部 API 接入。",
+      "description": "宜搭平台插件、HTTP 连接器、连接器动作、页面设计器数据源、提交后集成自动化和外部 API 接入。",
       "signals": [
+        "宜搭平台插件",
+        "开发插件",
+        "插件管理",
+        "插件扩展点",
+        "宜搭原生酷卡片",
+        "酷卡片管理",
+        "cardPageCode",
         "连接器",
         "HTTP API",
         "执行动作",
@@ -1441,12 +2268,20 @@
     {
       "name": "yida-skills/ops",
       "display_name": "排障与支持",
-      "description": "数据库 Sequence 修复、VOC 故障/需求反馈材料整理。",
+      "description": "数据库 Sequence 修复、VOC 整理、OpenYida 本地故障根因分析与 Issue/Fork PR 贡献。",
       "signals": [
         "Sequence",
         "主键冲突",
         "VOC",
-        "反馈"
+        "反馈",
+        "OpenYida故障",
+        "反复报错",
+        "根因分析",
+        "Issue",
+        "PR",
+        "Fork",
+        "没有GitHub账号",
+        "没有源码"
       ]
     },
     {

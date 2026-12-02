@@ -5,7 +5,122 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  analysis_cli: require('../../lib/core/locales/en').analysis_cli,
+  form_layout_upgrade: {'description':'Chuẩn bị hoặc áp dụng chuyển đổi đường phân cách và quyền trường','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'Chuyển đổi biểu mẫu chưa hoàn tất ({0}). Hãy kiểm tra kế hoạch và cấu hình hiện tại.'},
+  chart_colors: require('../../lib/core/locales/en').chart_colors,
+  connector_runtime: require('../../lib/core/locales/en').connector_runtime,
+  connector_account: require('../../lib/core/locales/en').connector_account,
+  data_upgrade: require('../../lib/core/locales/en').data_upgrade,
+  workflow_cycle: {
+    invalid: "Cấu hình vòng lặp chưa đầy đủ hoặc vượt giới hạn.",
+    node_unavailable: "Nút {0} không khả dụng trong vòng lặp này. Hãy xem các nút khả dụng trong trình thiết kế YiDA.",
+    unavailable: "Vòng lặp không khả dụng trong trường hợp này của YiDA.",
+    unverified: "Không thể xác minh quyền sử dụng vòng lặp hoặc cấu hình nút. Hãy kiểm tra tổ chức đăng nhập rồi thử lại.",
+    entitlement_required: "Tổ chức chưa có quyền sử dụng vòng lặp. Hãy nhờ quản trị viên xem và nâng cấp gói trên trang YiDA chính thức: {0}",
+    published_unverified: "Không thể xác minh bản tự động hóa đã phát hành. Hãy kiểm tra trạng thái phát hành trong trình thiết kế YiDA.",
+  },
+  issue_fixes: {
+    invalid_api_key: 'API Key cần name hợp lệ và vị trí header/query; hãy kiểm tra cấu hình kết nối.',
+    repair_required: 'Cấu hình API Key cũ thiếu type/in/location. Dùng --repair-api-key-scheme để sửa rõ ràng và tạo tài khoản mới.',
+    replacement_notice: 'Tài khoản hiện có không đổi; hãy liên kết bên gọi với ID tài khoản mới được trả về.',
+    invalid_import: 'Gói di chuyển không hợp lệ; kiểm tra mã biểu mẫu, Schema hoặc alias trong details.',
+    partial_import: 'Nhập chưa hoàn tất. Kiểm tra tài nguyên trong yida-migration-report.json và lưu trữ báo cáo trước khi nhập mới.',
+  },
+  dingtalk_login: {
+    select_version: 'Chọn phiên bản DingTalk để đăng nhập YiDA ở nước ngoài:',
+    domestic: 'DingTalk Trung Quốc (YiDA ở nước ngoài, mặc định)',
+    international: 'DingTalk Quốc tế (YiDA ở nước ngoài)',
+    choose: 'Chọn [1/2, mặc định 1]: ',
+    invalid_version: '--dingtalk phải là domestic hoặc intl.',
+    invalid_origin: 'Địa chỉ xác thực phải là https://login.dingtalk.com hoặc https://login.dingtalk.io.',
+    invalid_choice: 'Nhập 1 hoặc 2; nhấn Enter để dùng DingTalk Trung Quốc.',
+    cancelled: 'Đã hủy lựa chọn; chưa bắt đầu xác thực.',
+    help: '--intl chọn www.yidaapps.com. --dingtalk domestic dùng DingTalk Trung Quốc (.com, mặc định); --dingtalk intl dùng DingTalk Quốc tế (.io). Chế độ không tương tác mặc định dùng DingTalk Trung Quốc.',
+  },
+  data_seed: {
+    optional_notes: 'Các thành phần chuẩn có thể ghi dùng seed. Địa chỉ: chỉ chế độ ADDRESS nội địa mặc định. Trường tùy chọn chưa hỗ trợ nằm trong skippedFields; bỏ tất cả thì không tạo bản ghi.',
+    failed: 'Đã dừng thao tác dữ liệu mẫu: {0}. Xem chi tiết và không lặp lại thao tác ghi đã thử.',
+    notes: 'data seed form yêu cầu --expect-form-name và --records-file (1–30 đối tượng). --check chỉ kiểm tra. Ngày dùng mili giây hoặc ISO, độ lệch mặc định +08:00. Ghi và đọc lại từng bản ghi; lưu biên nhận cạnh tệp đầu vào và tái sử dụng kết quả đã xác minh. Dừng khi kết quả ghi chưa rõ. Seed quy trình dùng data seed process với --process-code, trả về processInstanceIds và khởi tạo phê duyệt thực tế.',
+  },
+  corp_efficiency: {
+    learning_completed: 'Số người hoàn thành khóa học Yida',
+    certified_developers: 'Số nhà phát triển Yida được chứng nhận',
+  },
+  qwenwork: {
+    organization_switch_success: 'Đã chuyển tổ chức thông qua đăng nhập QwenWork.',
+    login_check_failed: 'Unable to verify the login session. Please retry.',
+    desktop_login_failed: 'Đăng nhập QwenWork trên máy tính không thành công. Hãy kiểm tra tài khoản và kênh đăng nhập trước khi thử lại.',
+    desktop_login_usage: 'Cách dùng： openyida login --qwenwork [--json] [--check-only]',
+    desktop_login_standalone: 'Run the recommended login command directly: {0}. No extra PATH or output setup is needed. After success continue the business operation silently; on failure follow the returned guidance.',
+    credential_missing: 'No cloud Agent credential is available. Run this command inside the QwenWork cloud execution environment.',
+    gateway_missing: 'QWENWORK_GATEWAY_URL or MULE_GATEWAY_URL is required.',
+    invalid_url: 'The QwenWork gateway must use HTTPS (HTTP is allowed only for loopback) and contain no credentials, query or fragment.',
+    request_failed: 'The QwenWork request failed. Check the stage and HTTP status in the diagnostic details.',
+    request_timeout: 'The QwenWork request timed out.',
+    invalid_response: 'QwenWork returned an invalid authentication or identity response.',
+    identity_mismatch: 'The returned QwenWork identity does not match the cloud execution context or exchanged credential.',
+    expired_token: 'QwenWork returned an expired user credential.',
+    usage: 'Usage: openyida auth qwenwork user-info [--json]',
+  },
+  plugin_lifecycle: { description: 'Manage YiDA platform plugin versions, installation state, and runtime registrations', failed: 'Plugin operation stopped: {0}', usage: 'Usage: openyida plugin <dev-list|get|version-list|version-get|extensions|installed-list|installed-get|runtime-list|probe|create|create-version|save-dev|configure|enable|disable|upgrade|uninstall> [pluginId] [version] [options]' },
+  solution_template: {
+    description: 'Mẫu cho Agent cục bộ độc lập: tìm kiếm, liên kết xây dựng AI đám mây và kích hoạt',
+    local_agent_only: 'Lệnh mẫu chỉ dành cho Agent cục bộ độc lập đã nhận diện. Trên đám mây, tiếp tục quy trình AI mẫu gốc.',
+    usage: "Usage: openyida solution-template search [--query <text>] [--scene <scene>] [--industry <industry>] [--page <n>] [--size <n>] [--json]\n       openyida solution-template detail <TPL_...> [--json]\n       openyida solution-template prepare <TPL_...> --name <appName> [--with-data y|n] [--request-id <id>] [--json]\n       openyida solution-template ai-build <TPL_...> [--json]\n       openyida solution-template enable <TPL_...> --name <appName> [--with-data y|n] [--request-id <id>] [--retry] [--wait <0-60>] [--json]\n       openyida solution-template status <requestId> [--wait <0-60>] [--json]",
+    failed: 'Solution Center template operation stopped: {0}',
+    ai_build_handoff: 'The template supports native AI build. Add customization requirements and submit them in the native builder. This receipt does not mean an app exists.',
+    no_progress_api: 'The platform currently exposes no pollable percentage progress. The request receipt and app-list readback are preserved, but resubmission is still unsafe.',
+    platform_decides: "Permissions and entitlements are decided by the platform when enabling. Template source availability does not confirm authorization.",
+    rejected: "The platform rejected this attempt. The platform reason is preserved. A new submission requires an explicit retry; OpenYida does not change permissions or entitlements.",
+    pending: "The application is not visible yet. The request is preserved; check its status to continue without submitting again.",
+    accepted: "The platform accepted the request. Checking for the application entry.",
+    waiting: "Waiting for the application to appear. Only checking status; no new copy request is sent.",
+    no_longer_visible: "This application was verified previously but is not visible in the current query. Creation history is preserved; current access is not confirmed.",
+    readback_failed: "The application query failed. The request and platform reason are preserved; check status again without resubmitting.",
+  },
+  print_template: {
+    "description": "Manage native YiDA print templates, generate document layouts, back up, restore and request PDFs",
+    "error": "Print template operation failed: {0}",
+    "usage": "Usage: openyida print-template <list|inspect|fields|build|create|copy|save|restore|settings|status|order|render|files> <appType> <formUuid> [templateId]. See the print-template skill for action-specific flags and examples."
+},
+  custom_button: {
+    "usage": "Usage: openyida custom-button <list|inspect|options|create|update|delete> <appType> <formUuid> [buttonUuid] [--config <file>] [--expected-hash <hash>] [--backup <file>] [--yes] [--json]",
+    "invalid_config": "Cấu hình hoặc tham số không hợp lệ: {0}",
+    "invalid_response": "Phản hồi cấu hình nút không đầy đủ: {0}",
+    "api_error": "API nút thất bại: {0}. Kiểm tra đăng nhập, quyền và phiên bản.",
+    "not_found": "Nút không có trong biểu mẫu đích: {0}",
+    "conflict": "Cấu hình đã thay đổi. Đọc lại trước khi lưu.",
+    "limit": "Mỗi biểu mẫu hỗ trợ tối đa 10 nút tùy chỉnh.",
+    "readback_mismatch": "Dữ liệu đọc lại không khớp. Giữ bản sao lưu và kiểm tra trạng thái từ xa."
+  },
+  form_message: {"usage":"Usage: openyida form-message <list|inspect|options|create|update|delete> <appType> <formUuid> [messageId] [--config <file>] [--expected-hash <hash>] [--backup <file>] [--yes] [--json]","invalid_config":"Invalid form message configuration or argument: {0}","invalid_response":"Incomplete platform form-message response: {0}","api_error":"Form message API failed: {0}. Check login, permissions and edition availability.","not_found":"The message notification does not exist in the target form: {0}","conflict":"The notification changed. Inspect again before saving.","unsupported_trigger":"Writes are not verified for this trigger: {0}.","unsupported_form":"Writes are not verified for this form type: {0}.","readback_mismatch":"Saved notification does not match readback. Keep the backup and inspect remote state."},
+  cool_card: {"unsupported_environment": "Phiên bản Alibaba Group không hỗ trợ tạo thẻ Cool Card.", "description": "Create and read native YiDA cool cards (interactive and pinned)", "usage": "Usage: openyida cool-card <list|templates|create|get> <appType> [cardPageCode] [--type im|onebox] [--name <title>] [--page <n>] [--size <n>] [--search <text>] [--out <file>] [--json]", "failed": "Native cool card operation stopped: {0}"},
+  data_card: {"description":"Create, read, save drafts and publish native YiDA data cards","usage":"Usage: openyida data-card <list|create|get|save|publish|probe|release-get|release-save|release-check|release-test|refs> <appType> [cardCode] [--name <title>] [--description <text>] [--schema <file>|--config <file>] [--expected-hash <hash>] [--backup <file>] [--out <file>] [--published|--version <version>] [--page <n>] [--size <n>] [--search <text>] [--allow-send] [--json]","failed":"Native data card operation stopped: {0}","conflict":"The draft changed. Read it again before saving or publishing.","mismatch":"Readback does not match the expected schema or published state. Keep the backup and inspect the card before retrying."},
+  app_settings: {"description":"Read theme, frontend/backend, native data card and cool card management links","usage":"Usage: openyida app-settings <appType> [--section theme|basic|data-card|cool-card] [--json]","failed":"Application settings could not be read: {0}"},
+  form_view: {
+    usage: "Cách dùng: openyida form-view <list|inspect|save|create|order|rename|add-button> <appType> <formUuid> [viewUuid] [--config <file>] [--name <title>] [--button <buttonUuid>] [--with-config] [--expected-hash <hash>] [--backup <file>] [--replace] [--json]",
+    invalid_config: "Cấu hình chế độ xem gốc hoặc đối số không hợp lệ: %s",
+    target_mismatch: "Chế độ xem không thuộc biểu mẫu đích: %s",
+    api_error: "API chế độ xem gốc bị lỗi: %s. Kiểm tra quyền và gói dịch vụ; không thử ghi lại khi chưa xác minh.",
+    unsupported: "Nền tảng không trả về danh sách chế độ xem gốc. Kiểm tra loại biểu mẫu và khả năng hỗ trợ.",
+    conflict: "Chế độ xem đã thay đổi sau khi đọc. Kiểm tra lại trước khi lưu.",
+    readback_mismatch: "Cấu hình đã lưu khác kết quả đọc lại. Giữ bản sao lưu và kiểm tra chế độ xem từ xa.",
+  },
+  integration_manage: {"failed": "Automation operation failed: {0}", "usage": "integration <monitor|copy|rename|delete> <appType> ...", "desc_monitor": "Read or save automation error monitors", "desc_copy": "Copy an automation as disabled", "desc_rename": "Rename an automation", "desc_delete": "Delete a disabled automation"},
+  permission_manage: {"failed": "Permission group operation failed: {0}", "usage": "permission-manage <copy|rename|delete> <appType> <formUuid> <packageUuid> [--name name] [--dry-run] [--confirm]", "description": "Copy, rename or delete a permission group"},
+  matrix_manage: {"failed": "Matrix operation failed: {0}", "usage": "matrix <list|detail|references|rows|create|update|delete|upsert-rows|delete-rows> [matrixId] [--file config.json] [--dry-run] [--confirm]", "description": "Manage permission matrix definitions, references and rows"},
+  integration_baseline: {"failed": "Automation update stopped: {0}"},
+  integration_update_v2: {"usage": "integration update <appType> <formUuid> <processCode> --patch patch.json [--dry-run] [--expect fingerprint] [--publish]"},
+
+  conditional_actors: { unavailable: 'Conditional actors are unavailable or could not be verified.', invalid: 'Invalid conditional actors: {0}' },
+  integration_triggers: {
+    invalid: 'Invalid automation trigger: {0}',
+    end_required: 'Chọn điều kiện kết thúc: schedule.maxCount (1–100) cho số lần chạy hoặc schedule.expireDate (thời điểm hết hạn tính bằng mili giây) cho thời gian cụ thể. Với lịch chạy lâu dài, chọn ngày kết thúc xa và hiển thị ngày thực tế trong bản tóm tắt.',
+  },
+  permission_conditions: { invalid: 'Invalid permission conditions: {0}' },
+  theme_source: { conflict: 'The theme source differs from the existing CSS or cannot be verified. Generate to a new output path, review and migrate project customizations before replacing the original file.' },
   app_entry: {
+    frontend_nav_required: 'Chưa xác minh việc ẩn điều hướng của trang {0}. Hãy lưu renderNav=false và đọc lại cấu hình trước khi đăng ký địa chỉ giao diện độc lập.',
     desc_get: 'Read frontend and management runtime entries',
     desc_set: 'Register application entries with partial update and readback',
     usage: 'Usage: openyida app-entry get <appType> [--json]\n       openyida app-entry set <appType> [--frontend <url>] [--management <url>] [--clear-frontend] [--clear-management] [--json]\nRegister only published, verified runtime URLs for this application. Omitted entries remain unchanged.',
@@ -14,9 +129,13 @@ module.exports = {
     readback_failed: 'Saved entries do not match the readback. Read and review the current entries; do not overwrite automatically.',
     frontend_display_required: 'Trang giao diện {0} phải có loại display. Với biểu mẫu, dùng URL đầy đủ đã xác minh.',
     page_not_in_app: 'Page {0} does not belong to this application and cannot be registered as an entry; confirm ownership with list-forms.',
-    page_offline: 'The frontend custom page {0} is not yet published to a standalone address; publish it before registering.',
+    page_offline: 'Menu data cannot confirm page {0} is live. If its published URL opens, pass the full URL with --frontend.',
   },
   design_plan: {
+    confirmation_header: 'Kế hoạch',
+    confirmation_build_description: 'Tạo ứng dụng, biểu mẫu, quy trình và trang theo kế hoạch này.',
+    confirmation_edit_description: 'Điều chỉnh kế hoạch trước khi xác nhận tạo ứng dụng.',
+    confirmation_required: 'Xác nhận cần bản chụp và phiên bản của kế hoạch hiện tại. Hãy tạo kế hoạch trước.',
     rebase_required: 'Trước lần tạo đầu tiên, sửa business.json/visual.json. Nếu kế hoạch chính đã thay đổi, giữ các tệp và thêm --rebase-parts vào lệnh ban đầu.',
     baseline_missing: 'Khôi phục .build-plan-base.json tương ứng từ không gian làm việc gốc. Nếu thiếu bản gốc đáng tin cậy, giữ bản nháp và báo nguyên nhân bị chặn.',
     rebase_stage_invalid: 'Chỉ hợp nhất bản nháp trước lần tạo đầu tiên. Với kế hoạch đã hiển thị hoặc tạo, dùng patch --materialize.',
@@ -24,6 +143,7 @@ module.exports = {
     repair_page_bindings: 'Sửa pageApplications trong visual.json để khớp từng mục customPageDetails trong business.json, không thêm biểu mẫu gốc. visualMemoryApplications phải là mảng; dùng [] nếu không có mục phù hợp. Giữ bản nháp, sửa các trường được liệt kê rồi chạy lại lệnh ban đầu. Không xóa thư mục hoặc chạy lại init.',
   },
   design_document: {
+    confirmation_snapshot_conflict: 'Confirmation snapshot {0} conflicts with its content address; the file was not overwritten.',
     update_conflict: "Không thể cập nhật {0} ({1}): nội dung hiện tại xung đột với phiên bản được tạo trước đó. Hãy đối chiếu thay đổi cục bộ trong phần này với dữ liệu kế hoạch rồi thử lại. Chưa lưu tệp nào.",
     theme_css_invalid: 'CSS giao diện gần dòng {0} có dấu ngoặc, chuỗi hoặc chú thích chưa đóng hoặc không khớp. Hãy sửa rồi thử lại.',
     theme_css_unresolved: 'Token CSS chủ đề {0} vẫn chứa chỗ giữ chỗ hoặc hướng dẫn tạo màu. Hoàn thiện design.md, chạy openyida sample yida-design app-theme --design-file <design.md> --output <app-theme.css>, rồi tải tệp đã tạo lên. Chỉ thay PRIMARY_COLOR là chưa đủ.',
@@ -49,12 +169,15 @@ module.exports = {
     invalidStrategy: "Yêu cầu về ảnh phải là một đối tượng liệt kê vị trí ảnh theo từng trang.",
   },
   help: {
+    cmd_custom_button: "Nút tùy chỉnh: biểu mẫu, luồng tự động và liên kết trang",
+    cmd_form_message: "Native form notifications: triggers, recipients and templates",
     cmd_check_design: 'Xác thực tài liệu thiết kế, biến giao diện và bàn giao PRD',
-    subtitle: 'Công cụ phát triển AI low-code cho Yida',
+    subtitle: 'Công cụ phát triển ứng dụng cho AI Yida',
     usage: 'Cách dùng:',
     alias: 'Bí danh:',
     group_auth: 'Môi trường & Xác thực',
     cmd_login: 'Login with OAuth token mode',
+    cmd_login_qwenwork: 'Log in to YiDA with a one-time QwenWork exchange ticket',
     cmd_logout: 'Đăng xuất / chuyển tài khoản',
     cmd_auth: 'Quản lý trạng thái đăng nhập',
     cmd_org: 'Quản lý tổ chức (liệt kê / chuyển)',
@@ -85,11 +208,26 @@ module.exports = {
     cmd_validate_form: 'Validate form field JSON locally',
     cmd_update_form: 'Cập nhật trang biểu mẫu',
     cmd_list_forms: 'List forms/pages in an app',
+    cmd_form_view: "Quản lý cột hiển thị, độ rộng, cột cố định và bộ lọc của biểu mẫu",
     cmd_aggregate_table: 'Manage aggregate tables (virtualView)',
     cmd_get_schema: 'Lấy Schema biểu mẫu',
     cmd_check_prd_completeness: 'Check PRD page/resource count risk',
     cmd_er: 'Export app entity relationship diagram',
-    cmd_create_page: 'Tạo trang hiển thị tùy chỉnh',
+    cmd_create_page: 'Tạo trang tùy chỉnh',
+    cmd_datav_templates: 'Liệt kê mẫu màn hình DataV gốc',
+    cmd_datav_create: 'Tạo màn hình DataV gốc YiDA',
+    cmd_datav_inspect: 'Kiểm tra trạng thái và URL DataV',
+    cmd_datav_components: 'Liệt kê thành phần DataV và định nghĩa tham số',
+    cmd_datav_config: 'Đọc cấu hình khung vẽ và lớp DataV',
+    cmd_datav_data: 'Đọc truy vấn YiDA và mã băm cấu hình DataV',
+    cmd_datav_configure_data: 'Cập nhật truy vấn YiDA của lớp DataV hiện có',
+    cmd_datav_copy: 'Sao chép màn hình DataV gốc',
+    cmd_datav_rename: 'Đổi tên màn hình DataV gốc',
+    cmd_datav_publish: 'Xuất bản và bật màn hình DataV gốc',
+    cmd_portal_create: 'Tạo cổng thông tin YiDA gốc',
+    cmd_portal_catalog: 'Xem thành phần và tùy chọn chủ đề của cổng thông tin gốc',
+    cmd_portal_inspect: 'Xem ô và phiên bản cổng thông tin gốc',
+    cmd_portal_configure: 'Cấu hình ô và bố cục cổng thông tin gốc',
     cmd_generate_page: 'Generate page from curated template',
     cmd_build_page: 'Build Yida-compatible page source',
     cmd_check_page: 'Check custom page standards',
@@ -99,7 +237,7 @@ module.exports = {
     cmd_get_form_config: 'Query form configuration',
     group_data: 'Dữ liệu & Quyền',
     cmd_data: 'Quản lý dữ liệu thống nhất (biểu mẫu/quy trình/tác vụ/biểu mẫu con)',
-    data_notes: "DateField dùng dấu thời gian Unix dạng số mili giây; CascadeDateField dùng mảng các giá trị đó. Chuyển đổi theo múi giờ nghiệp vụ; không chấp nhận chuỗi ngày hoặc số giây. --resolve-aliases chỉ chuyển đổi tên trường.",
+    data_notes: "Lưu ngày bằng mili giây theo múi giờ nghiệp vụ: DateField số, CascadeDateField mảng. is/is_not dùng value \"\". --resolve-aliases hỗ trợ bí danh trường, đầu mút và parentId.",
     cmd_task_center: 'Trung tâm tác vụ toàn cầu (cần làm/đã xử lý/CC v.v.)',
     cmd_basic_info: 'Truy van thong tin to chuc, dung luong, han muc va mien',
     cmd_read_dingtalk_doc: 'Lấy nội dung Markdown từ tài liệu DingTalk',
@@ -140,19 +278,17 @@ module.exports = {
     cmd_connector_more: 'Xem thêm lệnh con',
     group_integration: 'Tích hợp & DingTalk',
     cmd_integration: 'Tạo luồng tự động hóa tích hợp',
-    cmd_integration_update: 'Probe integration update capability (currently blocked without full readback)',
+    cmd_integration_update: 'Patch automation using a verified local dual-definition baseline',
     cmd_integration_list: 'List integration automation flows',
     cmd_integration_enable: 'Enable integration automation flow',
     cmd_integration_disable: 'Disable integration automation flow',
     cmd_integration_check: 'Check abnormal integration automation run logs',
+    cmd_integration_detail_log: 'View integration automation run log details',
     cmd_integration_diagnose: 'Diagnose integration automation tickets and common pitfalls',
-    cmd_dws: 'DingTalk CLI (danh bạ/lịch/việc cần làm/phê duyệt v.v.)',
     cmd_dingtalk_link: 'Tạo liên kết DingTalk AppLink / dingtalk:// cũ',
     group_utility: 'Tiện ích',
     cmd_commands: 'Output machine-readable command manifest',
     cmd_agent_capabilities: 'Output one-shot agent capability snapshot',
-    cmd_a2a: 'Start local read-only A2A adapter or print Agent Card',
-    cmd_bridge: 'Start OpenYida local web bridge service',
     cmd_copy: 'Sao chép thư mục làm việc project',
     cmd_sample: 'Xuất mẫu ví dụ/mẫu mã',
     cmd_doctor: 'Chẩn đoán môi trường và sửa tự động',
@@ -161,9 +297,8 @@ module.exports = {
     cmd_formula_evaluate: 'Static-check Yida formula syntax and field refs',
     cmd_update: 'Kiểm tra và cập nhật lên phiên bản mới nhất',
     cmd_export_conversation: 'Xuất bản ghi hội thoại AI',
-    cmd_feedback: 'Configure experience feedback form and local reminder state',
+    cmd_feedback: 'Gửi phản hồi, chuẩn bị báo cáo cục bộ và quản lý lời nhắc',
     cmd_batch: 'Run OpenYida commands in batch',
-    cmd_flash_to_prd: 'Convert flash notes or meeting notes to a PRD prompt',
     cmd_ai: 'Call Yida AI text and image recognition APIs',
     cmd_asset: 'Detect asset capability / verify image URLs / resolve materials',
     cmd_cdn: 'Quản lý hình ảnh CDN (cấu hình/tải lên/làm mới)',
@@ -263,7 +398,6 @@ module.exports = {
       '  integration check <appType...> [--json] [--output xlsx]     Check abnormal integration automation run logs\n' +
       '  create-report <appType> "<name>" <chartsJSON|file>           Create Yida report\n' +
       '  append-chart <appType> <reportId> <chartsJSON|file>          Append chart to existing report\n' +
-      '  dws <command> [args]                                         DingTalk CLI (contacts/calendar/todo/approval etc.)\n' +
       '  export-conversation [options]                                Export AI conversation records\n' +
       '    --output, -o <path>                                        Specify output file path\n' +
       '    --input, -i <file>                                         Specify input conversation file\n' +
@@ -292,9 +426,6 @@ module.exports = {
       '  openyida get-page-config APP_XXX FORM-XXX\n' +
       '  openyida update-form-config APP_XXX FORM-XXX false "Page Title"\n' +
       '  openyida data query form APP_XXX FORM-XXX --page 1 --size 20\n' +
-      '  openyida dws contact user search --keyword "wukong"\n' +
-      '  openyida dws calendar event list\n' +
-      '  openyida dws todo task create --title "Task"\n' +
       '  openyida create-report APP_XXX "Sales Report" .cache/openyida/reports/charts.json\n' +
       '  openyida append-chart APP_XXX REPORT-XXX .cache/openyida/reports/charts.json\n' +
       '  openyida configure-process APP_XXX FORM-YYY .cache/openyida/process/process-def.json\n' +
@@ -316,6 +447,7 @@ module.exports = {
       '  openyida export-conversation -o output.md       Specify output path\n' +
       '  openyida export-conversation --list             List available conversations\n',
     unknown_command: 'Unknown command: {0}',
+    flash_note_skill: 'Lệnh flash-to-prd đã được gỡ bỏ. Hãy gửi nội dung cuộc họp cho Agent hiện tại để tạo PRD trực tiếp bằng skill yida-flash-note-to-prd.',
     command_suggestion: 'Suggested command: {0}',
     forbidden_alias_list_apps: '`{0}` is not an OpenYida command; use `{1}` for application discovery.',
     forbidden_alias_get_app: '`{0}` is ambiguous; use `{1}` for app name search, `{2}` for form/schema lookup, or `{3}` for bound context preflight.',
@@ -326,7 +458,7 @@ module.exports = {
     forbidden_alias_get_schema_form_uuid_option: '`{0}` takes formUuid as the second positional argument, not `{1}`.',
     nearest_command_suggestion: 'Unknown OpenYida command root "{0}". Did you mean "{1}"?',
     run_help: 'Run openyida --help for usage',
-    integration_help: 'Usage: openyida integration <create|update|list|enable|disable|check|diagnose> ...',
+    integration_help: 'Usage: openyida integration <create|update|list|enable|disable|check|detail-log|diagnose|monitor|copy|rename|delete> ...',
     integration_unknown: 'Lenh con integration khong xac dinh: {0}',
     integration_help_hint: 'Chay openyida integration --help de xem cac lenh con kha dung',
     integration_list_usage: 'Cach dung: openyida integration list <appType> [--form-uuid <uuid>] [--status y|n] [--key <kw>] [--size <n>] [--json]',
@@ -347,7 +479,7 @@ module.exports = {
     publish_example: 'Example: openyida publish pages/src/home.canvas.jsx APP_XXX FORM-XXX --health-check --auto-nav-order',
     check_prd_completeness_usage: 'Usage: openyida check-prd-completeness <prd.md> --app-type <appType> [--build-manifest <file>] [--json]',
     check_prd_completeness_example: 'Example: openyida check-prd-completeness prd/order-management/prd.md --app-type APP_XXX --build-manifest prd/order-management/build-manifest.json --json',
-    formula_usage: 'Usage: openyida formula evaluate <formula|file> [--schema schema.json] [--json] [--strict]',
+    formula_usage: 'Usage: openyida formula <check|evaluate|contracts|functions|types|inspect|test> ...',
     formula_example: `Example: openyida formula evaluate 'IF(GT(#{numberField_total}, 100), "high", "low")' --schema .cache/schema.json`,
     verify_usage: 'Usage: openyida verify-short-url <appType> <formUuid> <url>',
     verify_example: 'Example: openyida verify-short-url APP_XXX FORM-XXX /o/myapp',
@@ -376,12 +508,12 @@ module.exports = {
       '  preview <appType> <processInstanceId> [--output <path>]  Preview process instance (generate visual flowchart)',
     process_preview_usage: 'Usage: openyida process preview <appType> <processInstanceId> [--output <path>]',
     process_preview_example: 'Example: openyida process preview APP_XXX proc-inst-id-xxx',
-    get_permission_usage: 'Usage: openyida get-permission <appType> <formUuid> [--package-uuid <packageUuid>]',
+    get_permission_usage: 'Usage: openyida get-permission <appType> <formUuid> [--package-uuid <packageUuid>] [--package-type <FORM_PACKAGE_VIEW|FORM_PACKAGE_START>]',
     get_permission_example: 'Example: openyida get-permission APP_XXX FORM-XXX',
-    save_permission_usage: 'Usage: openyida save-permission <appType> <formUuid> [--package-uuid <packageUuid>] [--data-permission <json>] [--action-permission <json>]',
+    save_permission_usage: 'Usage: openyida save-permission <appType> <formUuid> [--package-uuid <packageUuid>] [--data-permission <json>] [--action-permission <json>] [--package-type <FORM_PACKAGE_VIEW|FORM_PACKAGE_START>]',
     save_permission_example: `Example: openyida save-permission APP_XXX FORM-XXX --data-permission '{"role":"DEFAULT","dataRange":"SELF"}'`,
     exec_failed: '\n❌ Execution failed: {0}',
-    login_usage: 'Usage: openyida login [entryUrl|--public|--alibaba|--intl] [--no-browser] [--device] [--env-hint <name>] [--check-only] [--json] [--client-id <clientId>]',
+    login_usage: 'Usage: openyida login [--qwenwork] [entryUrl|--public|--alibaba|--intl] [--no-browser] [--device [--request-only|--poll]] [--env-hint <name>] [--check-only] [--json] [--client-id <clientId>] [--dingtalk <domestic|intl>]',
     login_example: 'Examples:\n  openyida login                         # Automatically open the browser via OAuth loopback login\n  openyida login --device                # Use device authorization in a headless environment\n  openyida login --device --env-hint pre # Pin device authorization to an environment profile\n  openyida login --no-browser            # Let the caller handle the authorization URL\n  openyida login --check-only --json     # Check token auth status only\n  openyida login --intl                  # Login against the international environment\n  OPENYIDA_NO_BROWSER=1 openyida login   # Let the caller handle the authorization URL via env variable\n  openyida auth login                    # Login alias',
     login_unsupported_option: 'Removed legacy login option is no longer supported: {0}. Use token/OAuth login; host-injected mode only checks the injected token.',
     first_run_title: '  🤖 OpenYida - AI Conversation Mode Activated!               ',
@@ -402,9 +534,9 @@ module.exports = {
     first_run_footer1: '  Supported AI tools: Codex / Claude Code / Cursor / OpenCode',
     first_run_footer2: '  📚 Docs: https://github.com/openyida/openyida',
     first_run_footer3: '  (This guide only shows on first run. Use openyida --help to see all commands)',
-    auth_usage: 'Usage: openyida auth <status|login|refresh|logout|profiles|profile switch>',
+    auth_usage: 'Usage: openyida auth <status|login|refresh|logout|profiles|profile switch|qwenwork user-info> [--json]',
     auth_example: 'Examples:\n  openyida auth status                         # View login status\n  openyida auth profiles                       # List existing login profiles\n  openyida auth profile switch <auth_profile>  # Switch current project to an existing profile\n  openyida auth login                          # Add a profile when the target does not exist\n  openyida auth refresh                        # Refresh login session\n  openyida auth logout                         # Unbind current project auth\n  openyida auth logout --profile <auth_profile> # Delete a shared profile explicitly',
-    org_usage: 'Usage: openyida org <list|switch> [--json] [--corp-id <corpId>]',
+    org_usage: 'Usage: openyida org <list|switch> [--json] [--corp-id <corpId>] [--no-browser]',
     org_example: 'Examples:\n' +
       '  openyida org list --json                    # List accessible organizations\n' +
       '  openyida org switch --corp-id dingXXX       # Switch by OAuth re-login'
@@ -446,6 +578,18 @@ module.exports = {
     current: ', current: {0}',
     excel_exported: 'Excel exported: {0}'
   },
+  integration_detail_log: {
+    usage: "Usage: openyida integration detail-log <appType> <procInstId> [--json] [--include-params] (known secrets are always masked; max 100 pages / 10,000 nodes; business parameters may still be sensitive)",
+    missing_args: "Run log details require appType and procInstId",
+    unknown_option: "Unsupported run log detail option: {0}",
+    params_require_json: "--include-params requires --json; known secrets are always masked, but business parameters may still be sensitive",
+    api_failed: "Failed to query run log details: {0}",
+    invalid_response: "Run log detail response has no valid node list or total count",
+    pagination_failed: "Run log detail pages are inconsistent; incomplete data was not printed",
+    pagination_limit: "Run log details exceed the pagination limit ({0} pages / {1} nodes); incomplete data was not printed",
+    summary: "Run log details: {0} nodes (parameter keys only by default)",
+  },
+
   integration: {
     spec_mixed_structural_flag: '{0} cannot be mixed with --spec. Put the complete node in the spec to prevent silently dropped parameters.',
     spec_message_node_required: 'Notification flags mixed with --spec require an explicit sendMessage node in the spec.',
@@ -481,6 +625,7 @@ module.exports = {
     create_opt_spec: '  --spec <file.json>            Use a structured flow spec for complex automation nodes (dataUpdate/route, etc.)',
     create_opt_data_form_uuid: '  --data-form-uuid <uuid>     Target form UUID for a get-single-data node',
     create_opt_data_condition: '  --data-condition <rule>     Get-data condition: targetField:label:triggerField[:component[:opCode[:valueType]]]',
+    create_opt_trigger_condition: '  --trigger-condition <rule>    Điều kiện: field:label:opCode:value[:component[:valueType]]; trường bên phải: processVar, hằng số: literal',
     create_opt_get_self: '  --get-self                    Insert a get-self node (process runtime uses pid, designer uses proc_inst_id; ordinary forms use form_inst_id on both sides)',
     create_opt_get_self_field: '  --get-self-field <field>     Override the trigger-side system field, default __masterdata_form_inst_id',
     create_opt_get_self_query_field: '  --get-self-query-field <f>  Override the query-side system field (process: pid runtime / proc_inst_id designer; ordinary: form_inst_id)',
@@ -642,6 +787,7 @@ module.exports = {
     device_code_expired: 'Mã thiết bị đã hết hạn; hãy chạy lại login --device',
     device_access_denied: 'Quyền truy cập đã bị từ chối trên trang xác minh',
     device_2xx_no_token: 'Dịch vụ xác thực trả về 2xx nhưng không có accessToken',
+    device_context_mismatch: 'Mã thiết bị đang chờ thuộc môi trường, ứng dụng khách hoặc gợi ý môi trường khác. Chạy login --device --poll với thiết lập ban đầu hoặc yêu cầu mã mới.',
     oauth_failure_title: 'Chưa hoàn tất đăng nhập',
     oauth_invalid_state: 'Không thể xác minh yêu cầu đăng nhập. Hãy quay lại terminal và thử lại.',
     oauth_missing_code: 'Không nhận được thông tin ủy quyền. Hãy quay lại terminal và thử lại.',
@@ -713,9 +859,10 @@ module.exports = {
     unknown: 'unknown'
   },
   create_app: {
+    modern_theme_unverified: "Ứng dụng đã được tạo nhưng chưa xác minh được cấu hình giao diện mới. Hãy kiểm tra ID ứng dụng được trả về; không tạo lại ứng dụng hoặc chuyển về giao diện cũ.",
     update_only_option: '{0} chỉ dùng để cập nhật. Hãy tạo ứng dụng trước rồi dùng openyida update-app <appType>.',
     title: '  create-app - Công cụ tạo ứng dụng Yida',
-    usage: 'Cách dùng: openyida create-app "<tên ứng dụng>" hoặc openyida create-app --name "<tên ứng dụng>" [--desc "..."]',
+    usage: 'Cách dùng: openyida create-app "<tên ứng dụng>" [--json] hoặc openyida create-app --name "<tên ứng dụng>" [--desc "..."] [--json]',
     example: 'Ví dụ: openyida create-app --name "Ứng dụng của tôi" --desc "Mô tả ứng dụng"',
     available_icons: '\nAvailable icons:',
     icons_list: '  xian-xinwen, xian-zhengfu, xian-yingyong, xian-xueshimao, xian-qiye,\n' +
@@ -759,7 +906,8 @@ module.exports = {
     dashboard_config_failed: '  ⚠️  Hidden navigation config failed: {0}',
     navigation_unverified: 'Trang đã được tạo nhưng việc đọc lại chưa xác nhận thanh điều hướng đã ẩn. Hãy sửa và kiểm tra cấu hình của pageId được trả về; không tạo trang khác.',
     err_mode_invalid: 'Unsupported page mode: {0}',
-    mode_hint: 'Available modes: default, dashboard. Navigation is visible by default; pass --hide-nav or --render-nav false to hide it.',
+    portal_unverified: 'Trang đã được tạo nhưng chưa xác minh được loại cổng thông tin gốc. Hãy đọc cấu hình trang trước khi thử lại.',
+    mode_hint: 'Chế độ khả dụng: default, dashboard. Dùng --hide-nav hoặc --render-nav false để ẩn điều hướng trên trang tùy chỉnh.',
     page_id_label: '  pageId: {0}',
     url_label: '  URL: {0}',
     failed: '  ❌ Tạo thất bại: {0}',
@@ -767,6 +915,7 @@ module.exports = {
     error: '\n❌ Lỗi tạo trang: {0}'
   },
   get_schema: {
+    canvas_source_unavailable: 'Để xuất, trang phải có một thành phần YidaCodeCanvas và mã nguồn có thể chỉnh sửa. Hãy kiểm tra loại trang và mã nguồn trong trình thiết kế.',
     title: '  get-schema - Công cụ lấy schema biểu mẫu Yida',
     usage: 'Cách dùng: openyida get-schema <appType> <formUuid>',
     example: 'Example: openyida get-schema "APP_XXX" "FORM-XXX"; openyida get-schema "APP_XXX" --all --output-dir .cache/schemas',
@@ -805,6 +954,7 @@ module.exports = {
     no_login: '  ❌ Unable to get valid login credentials'
   },
   create_form: {
+    create_readback_mismatch: 'The created form does not contain all requested fields. Recover this existing form ID; do not create another form.',
     divider_type_invalid: 'Kiểu đường phân cách không được hỗ trợ: {0}. Giá trị được hỗ trợ: {1}',
     batch_invalid: 'Lô biểu mẫu không hợp lệ; kiểm tra chi tiết lỗi',
     create_title: '  yida-create-form-page - Yida Form Page Creation Tool',
@@ -960,6 +1110,9 @@ module.exports = {
     failed: '  ❌ Tạo thất bại: {0}'
   },
   common: {
+    auth_profile_required: 'Có thông tin xác thực đã lưu cho nhiều tổ chức. Chạy openyida auth profiles, rồi openyida auth profile switch <auth_profile> để chọn tổ chức cho dự án này.',
+    auth_profile_not_found: 'Không tìm thấy thông tin xác thực của tổ chức được yêu cầu. Chạy openyida auth profiles để kiểm tra các tổ chức đã lưu và chọn hồ sơ phù hợp.',
+    auth_identity_changed: 'Authentication identity changed during preflight; no write was issued.',
     http_status: '  HTTP status: {0}',
     http_response: '  HTTP response: {0}',
     response_body: '  Response body: {0}',
@@ -1017,9 +1170,9 @@ module.exports = {
   },
   import_example2: '      openyida import ./yida-export.json "Quality Traceability System (Production)"',
   exec_failed: '\n❌ Execution failed: {0}',
-  auth_usage: 'Usage: openyida auth <status|login|refresh|logout|profiles|profile switch>',
+  auth_usage: 'Usage: openyida auth <status|login|refresh|logout|profiles|profile switch|qwenwork user-info> [--json]',
   auth_example: 'Examples:\n  openyida auth status                         # View login status\n  openyida auth profiles                       # List existing login profiles\n  openyida auth profile switch <auth_profile>  # Switch current project to an existing profile\n  openyida auth login                          # Add a profile when the target does not exist\n  openyida auth refresh                        # Refresh login session\n  openyida auth logout                         # Unbind current project auth\n  openyida auth logout --profile <auth_profile> # Delete a shared profile explicitly',
-  org_usage: 'Usage: openyida org <list|switch> [--json] [--corp-id <corpId>]',
+  org_usage: 'Usage: openyida org <list|switch> [--json] [--corp-id <corpId>] [--no-browser]',
   org_example: 'Examples:\n' +
     '  openyida org list --json                    # List accessible organizations\n' +
     '  openyida org switch --corp-id dingXXX       # Switch by OAuth re-login to the specified organization',
@@ -1078,8 +1231,17 @@ module.exports = {
     err_open_url_empty: 'Đường dẫn openUrl không được để trống: {0}'
   },
   update_app: {
+    settings_incomplete: 'Cài đặt ứng dụng hiện tại chưa đầy đủ. Đã dừng lưu để tránh ghi đè bằng giá trị mặc định. Hãy kiểm tra trang cài đặt ứng dụng.',
+    invalid_current_name: 'Tên ứng dụng hiện tại bị thiếu hoặc không hợp lệ. Chưa lưu cài đặt. Hãy sửa tên bằng --name trước.',
+    metadata_not_persisted: 'Yêu cầu đã được chấp nhận nhưng chưa xác minh được tên, mô tả hoặc cài đặt cũ. Kiểm tra metadataVerification trước khi thử lại.',
+    name_not_persisted: 'Tên ứng dụng đã lưu không khớp với tên yêu cầu. Hãy kiểm tra tên hiện tại trước khi thử lại; không tạo ứng dụng khác.',
+    legacy_style_confirm_required: 'Application CSS is discouraged for legacy or unverified themes. Review CSS scope and ask the human to confirm injection into this exact application (navigation, forms and visit pages may be affected). Only then pass --confirm-legacy-app-style. Otherwise use page-scoped styles.',
+    disable_theme_conflict: '--disable-custom-theme only disables CSS and cannot be combined with other application updates.',
+    custom_theme_config_invalid: 'customThemeStyle is missing, malformed, or lacks a nonempty cssUrl. No disable request was submitted; inspect the latest app configuration.',
+    custom_theme_disabled: 'Custom theme CSS is disabled and resource settings are retained; runtime page verification remains pending.',
     theme_preset_conflict: 'Không thể kết hợp colour có sẵn với CSS hoặc themeColor. Dùng --colour custom hoặc bỏ --colour.',
     custom_theme_color_required: 'colour=custom cần tệp giao diện hoặc themeColor hợp lệ. Dùng --theme-file hoặc --theme-color.',
+    theme_configuration_incomplete: 'Cấu hình giao diện chưa hoàn tất. Kiểm tra chế độ và các thiết lập còn thiếu trong themeCompletion.',
     theme_not_persisted: 'Không thể xác nhận cài đặt giao diện sau khi lưu. Kiểm tra themeVerification và thử lại bằng update-app <appType> --theme-file <css>; không tạo lại ứng dụng.',
     navigation_not_persisted: "Không thể đọc lại cài đặt điều hướng hoặc kết quả khác với yêu cầu. Xem giá trị mong đợi, giá trị thực tế và lỗi trong navigationVerification, rồi kiểm tra cài đặt hiện tại của ứng dụng.",
     usage: 'Usage: openyida update-app <appType> [--name "New Name"] [--desc "Description"] [--layout slide|ver] [--theme deepBlue]',
@@ -1166,6 +1328,8 @@ module.exports = {
   },
 
   update_form_config: {
+    unchanged: 'Tiêu đề và điều hướng không thay đổi; không gửi yêu cầu lưu.',
+    preservation_unsupported: 'Không thể giữ nguyên giá trị trường cấu hình {0}. Đã từ chối lưu; hãy đổi điều hướng trên nền tảng.',
     usage: 'Cách dùng: openyida update-form-config <appType> <formUuid> <isRenderNav> <title>',
     example: 'Example: openyida update-form-config "APP_XXX" "FORM_XXX" "keep" "My Page"',
     params_label: 'Parameters:',
@@ -1180,7 +1344,7 @@ module.exports = {
     read_ok: '  ✅ Current config loaded; settings other than title/nav will be preserved',
     read_failed_fallback: '  ⚠️  Failed to read current config; falling back to defaults (may reset some untouched settings)',
     step_update: '\n💾 Step 2: Cập nhật cấu hình biểu mẫu',
-    sending_request: '  Đang gửi yêu cầu updateFormSchemaInfo...',
+    sending_request: '  Đang gửi yêu cầu {0}...',
     update_ok: '  ✅ Cập nhật cấu hình thành công!',
     nav_shown: 'Đã hiển thị thanh điều hướng trên cùng',
     nav_hidden: 'Đã ẩn thanh điều hướng trên cùng',
@@ -1370,12 +1534,17 @@ module.exports = {
     lint_emoji_forbidden: 'Found emoji "{0}". OpenYida generated artifacts must not use emoji in UI copy, source comments, file paths, or code constants; use plain text, SVG, or icon components instead.',
     lint_searchformdata_http_post: 'Gọi trực tiếp searchFormDatas.json phải dùng GET + tham số query (đặt formUuid/appType trong query URL). Dùng POST với formUuid trong body sẽ gây lỗi «参数校验失败formUuid» và dashboard/danh sách hiển thị toàn số 0',
     lint_searchformdata_http_pagenumber: 'searchFormDatas.json phân trang bằng currentPage (không phải pageNumber); dùng pageNumber sẽ hỏng phân trang',
+    lint_association_data_contract: 'Không hiển thị giá trị liên kết thô hoặc đổi lỗi phân tích thành mảng rỗng. Dùng readCanvasAssociation và phân biệt ready, empty, error.',
     lint_searchformdata_bridge_unwrap: 'Yida searchFormDatas trả về các dòng trong payload.data và tổng số trong payload.totalCount. Không chỉ đọc payload.data.data; hãy chuẩn hóa mảng và dùng currentPage để phân trang. Xem yida-canvas-data-binding.',
     lint_searchformdata_http_unwrap: 'Phản hồi trình duyệt của searchFormDatas.json lồng danh sách trong content.data ({ content: { data: [...] } }); chỉ đọc json.data sẽ ra 0 dòng — hãy giải nén qua (json.content && json.content.data)',
     lint_searchformdata_dynamic_order_metadata: 'searchFormDatas.dynamicOrder không được dùng trường siêu dữ liệu bản ghi {0}; hãy dùng ID trường nghiệp vụ thực do get-schema trả về. Nếu không có trường ngày nghiệp vụ có thể sắp xếp, hãy xóa dynamicOrder và chỉ sắp xếp trang đã tải theo row.createTime để hiển thị',
     lint_setstate_non_timestamp: 'this.setState ghi một trường không phải timestamp. Trạng thái nghiệp vụ của trang tùy chỉnh nên nằm trong _customState và được cập nhật qua forceUpdate()/setCustomState(); this.setState chỉ nên chứa trường hợp đồng timestamp',
     lint_self_binding_missing: 'renderJsx dùng this mà không khai báo var self = this;. Thêm var self = this; ở đầu renderJsx và dùng self trong closure/callback để tránh mất this',
     lint_echarts_dom_ready: 'echarts.init chưa được bọc trong setTimeout; container có thể chưa mount nên biểu đồ có thể không render. Dùng setTimeout(function(){ /* echarts.init */ }, 300)',
+    lint_resize_observer_cleanup: 'ResizeObserver thiếu dọn dẹp disconnect()/unobserve(). Hãy giải phóng khi unmount.',
+    lint_responsive_viewport_only: 'Bố cục chỉ đổi theo viewport nên sidebar, drawer hoặc iframe hẹp có thể không hạ cấp. Dùng @container hoặc ResizeObserver có dọn dẹp. Thêm openyida-responsive-viewport-ok nếu đây là chủ ý.',
+    lint_responsive_fixed_width: 'Chiều rộng cố định %spx có thể tràn trong container hẹp. Dùng max-width, minmax(0, 1fr) hoặc cuộn cục bộ. Với canvas cố định, thêm openyida-responsive-fixed-width-ok.',
+    lint_responsive_page_scale: 'Phát hiện scale/zoom toàn trang. Hãy sắp xếp lại nội dung và giữ chữ cùng vùng bấm dễ dùng. Với trực quan cục bộ, thêm openyida-responsive-scale-ok.',
     lint_yida_api_catch: 'Lệnh gọi API this.utils.yida chưa phát hiện .catch(); hãy thêm xử lý lỗi và toast cho người dùng',
     lint_echarts_legacy_map_china: 'ECharts 5 không còn hỗ trợ echarts/map/js/china.js. Hãy tải DataV GeoJSON và gọi echarts.registerMap("china", geoJson) thay thế',
     lint_echarts_rich_label_formatter: 'Template rich text trả về từ ECharts label.formatter không ổn định trong trang tùy chỉnh Yida; nên dùng chuỗi formatter đơn giản hoặc text nhãn tính sẵn',
@@ -1432,6 +1601,8 @@ module.exports = {
     csrf_retry: '  🔄 Resending saveFormSchema request (csrf_token refreshed)...',
     relogin_retry: '  🔄 Resending saveFormSchema request after re-login...',
     publish_failed: '\n❌ Xuất bản thất bại: {0}',
+    save_security_blocked: 'Yêu cầu xuất bản bị kiểm tra bảo mật chặn. Đọc lại trang đã lưu, rồi dùng TraceId để kiểm tra quy tắc.',
+    save_non_json: 'Dịch vụ xuất bản trả về phản hồi không phải JSON; chưa xác nhận kết quả lưu. Đọc lại trang trước khi xuất bản lần nữa.',
     schema_published: '  ✅ Xuất bản schema thành công!',
     schema_success: '  ✅ Schema published successfully!',
     form_uuid_label: '  formUuid: {0}',
@@ -1493,6 +1664,10 @@ module.exports = {
     stdin_closed: 'Luồng đầu vào đã đóng, không thể chọn tổ chức'
   },
   check_prd_completeness: {
+    application_theme_mismatch: 'Chủ đề ứng dụng không khớp với chủ đề đã chọn cho dự án.',
+    application_theme_not_checked: 'Không thể xác minh cấu hình chủ đề ứng dụng; chưa xác nhận chủ đề đã được áp dụng.',
+    frontend_navigation_not_checked: 'Chưa xác minh việc ẩn trang giao diện trong menu quản trị: {0}',
+    frontend_navigation_visible: 'Trang giao diện vẫn xuất hiện trong menu quản trị trên máy tính hoặc di động: {0}',
     usage: 'Usage: openyida check-prd-completeness <prd.md> --app-type <appType> [--build-manifest <file>] [--json]',
     example: 'Example: openyida check-prd-completeness prd/order-management/prd.md --app-type APP_XXX --build-manifest prd/order-management/build-manifest.json --json',
     prd_not_found: 'PRD file not found: {0}',
@@ -1666,51 +1841,6 @@ module.exports = {
     path_refresh_success: '   ✅ Làm mới thư mục thành công, ID tác vụ: {0}',
     refresh_error: '❌ Làm mới thất bại: {0}',
     file_not_found: '❌ Không tìm thấy tệp: {0}'
-  },
-  flashNote: {
-    toPrd: {
-      title: '📋 Ghi chu nhanh DingTalk sang PRD',
-      help_usage: 'Cach dung: openyida flash-to-prd --file <duong-dan> [--name <ten-du-an>]',
-      help_usage2: '           openyida flash-to-prd --name <ten-du-an>  (doc tu stdin)',
-      help_args_title: 'Tham so:',
-      help_arg_file: '  --file, -f <duong dan>  Duong dan file ghi chu nhanh (.txt / .md)',
-      help_arg_name: '  --name, -n <ten>        Ten du an (tuy chon, tu dong trich xuat)',
-      help_arg_max_tokens: '  --max-tokens <so>       Token dau ra AI toi da (mac dinh 8000)',
-      help_examples_title: 'Vi du:',
-      help_example1: '  openyida flash-to-prd --file ./meeting-notes.txt --name "Kiem tra thiet bi"',
-      help_example2: '  cat meeting.txt | openyida flash-to-prd --name "Kiem tra thiet bi"',
-      step_read: '[Buoc 1] Dang doc noi dung ghi chu nhanh...',
-      file_not_found: 'Khong tim thay file: {0}',
-      no_input: 'Khong co noi dung ghi chu nhanh. Dung --file de chi dinh file hoac chuyen huong noi dung qua stdin.',
-      stdin_empty: 'Dau vao tieu chuan trong',
-      read_success: '✅ Doc thanh cong, {0} ky tu',
-      step_load_module: '[Buoc 2] Dang tai module xay dung prompt...',
-      module_loaded_builtin: '✅ Da tai module prompt tich hop',
-      module_loaded_local: '✅ Da tai module prompt cuc bo: {0}',
-      module_not_found: '❌ Khong tim thay module build-flash-note-prompt.js',
-      module_path_tried: '  Duong dan da thu {0}: {1}',
-      step_preprocess: '[Buoc 3] Tien xu ly + nhan dang cuoc hop...',
-      preprocess_result: '  Tien xu ly: {0} ky tu -> {1} ky tu',
-      meeting_meta: '  Thong tin cuoc hop: {0} truong{1}',
-      a1_sections: '  Phan tom tat A1: {0}{1}',
-      speakers: '  Nguoi phat bieu: {0}{1}',
-      speakers_with_role: ' (co {0} chu thich vai tro)',
-      step_login: '[Buoc 4] Kiem tra trang thai dang nhap...',
-      no_login: '  Khong tim thay phien dang nhap, bat dau dang nhap...',
-      login_ready: '✅ Dang nhap san sang ({0})',
-      step_ai: '[Buoc 5] Goi AI de tao PRD...',
-      single_segment: '  Che do doan don, do dai prompt: {0} ky tu',
-      multi_segment: '  Che do da doan, tong cong {0} doan',
-      extracting_segment: '  Dang trich xuat doan {0}/{1} ({2} ky tu)...',
-      merging_segments: '  Dang hop nhat ket qua cac doan...',
-      ai_success: '✅ Tao PRD thanh cong',
-      ai_error: 'Goi API AI that bai: {0}',
-      done: '✅ Chuyen doi ghi chu nhanh sang PRD hoan tat',
-      done_project: '  Ten du an: {0}',
-      done_file: '  File dau ra: {0}',
-      done_size: '  Kich thuoc file: {0} ky tu',
-      done_meeting: '  Nhan dang cuoc hop: {0} thong tin, {1} phan A1, {2} nguoi phat bieu'
-    }
   },
   preview_process: {
     usage: 'Usage: openyida process preview <appType> <processInstanceId> [--output <path>]',
@@ -1979,6 +2109,19 @@ Object.assign(module.exports.app_permission || (module.exports.app_permission = 
   verify_failed: 'Lỗi xác minh lưu của quản trị viên ứng dụng',
 });
 
+module.exports.permission_scope = {
+  roles_summary: 'Roles: {0}',
+  options_help: '--owner-field restricts records to those whose top-level member field contains the current user; --roles selects ordinary Yida roles; --field-access is repeatable. Initial custom field access requires --field-default and shorthand updates require --package-uuid. --dry-run previews without writes.',
+  invalid: 'Invalid permission options: {0}. Shorthand updates require --package-uuid; do not mix member scopes or field defaults.',
+  owner_invalid: '--owner-field must identify a real top-level EmployeeField in the target form, not a creator alias, text or subtable field.',
+  field_default_required: 'Initial --field-access requires --field-default view|edit|hidden|encrypt for all other fields; form-dependent behavior cannot be inferred.',
+  overlap_notice: 'Other permission groups or overlapping roles may grant broader access. Saving this group does not verify effective row isolation or field access for all users.',
+  matrix_notice: 'Native matrices use the OA enhancement entitlement package. Available does not prove purchase; unavailable requires an administrator to check or enable entitlement. Business APIs remain authoritative.',
+  matrix_unavailable: 'Matrix usage is unavailable for this app. Ask an administrator to check or enable the OA enhancement entitlement package before retrying. No writes performed.',
+  matrix_unknown: 'Matrix availability could not be established. Resolve the returned account-access or API error first. No writes performed.',
+};
+
+
 Object.assign(module.exports.corp_manager || (module.exports.corp_manager = {}), {
   address_book_verify_failed: 'Xác minh lưu thư mục địa chỉ thất bại: mong đợi={0}, thực tế={1}',
   admin_verify_failed: 'Xác minh lưu quản trị viên thất bại: {0} không có trong danh sách {1}',
@@ -2044,6 +2187,11 @@ Object.assign(module.exports.publish || (module.exports.publish = {}), {
 });
 
 Object.assign(module.exports.query_data || (module.exports.query_data = {}), {
+  approver_query_help: 'Người phê duyệt hiện tại: --current-approver <userId> [--count]. Đọc mọi trang có quyền xem và đếm các phiên bản không trùng lặp. Truy vấn chưa hoàn tất hoặc thiếu quyền sẽ báo lỗi.',
+  approver_option_invalid: 'Tùy chọn truy vấn người phê duyệt hiện tại không hợp lệ: {0}. Dùng userId chính xác và đọc các phiên bản RUNNING từ trang 1.',
+  approver_incomplete: 'Không thể hoàn tất thống kê theo người phê duyệt hiện tại. Chưa trả về tổng đầy đủ; hãy kiểm tra lỗi, quyền và phạm vi phân trang.',
+  approver_response_invalid: 'Không xác minh được cấu trúc phản hồi API quy trình nên không thể xác định số lượng theo người phê duyệt hiện tại.',
+  approver_scope_note: 'Chỉ đếm các phiên bản mà máy chủ cho phép người đang đăng nhập xem; điều này không có nghĩa là có quyền xem toàn bộ dữ liệu ứng dụng.',
   command_unsupported: 'Lệnh dữ liệu không được hỗ trợ: {0} {1}. Chạy openyida commands --json để xem năng lực thực tế.',
   delete_confirmation_required: 'Trước khi xóa bản ghi biểu mẫu, hãy đọc mục tiêu, hiển thị tóm tắt cho người dùng và chỉ thêm --confirm sau khi được xác nhận rõ ràng. Chưa thực hiện xóa.',
   delete_preflight_failed: 'Không thể đọc bản ghi biểu mẫu {0} để kiểm tra trước khi xóa. Chưa thực hiện xóa.',
@@ -2127,6 +2275,8 @@ module.exports.connector_action_update = connectorSafetyMessages.connector_actio
 module.exports.connector_update_action = connectorSafetyMessages.connector_update_action;
 module.exports.connector_action_e2e = connectorSafetyMessages.connector_action_e2e;
 module.exports.help.cmd_connector_update_action = connectorSafetyMessages.help.cmd_connector_update_action;
+module.exports.agent = connectorSafetyMessages.agent;
+module.exports.help.cmd_agent = connectorSafetyMessages.help.cmd_agent;
 
 Object.assign(module.exports.process_errors || (module.exports.process_errors = {}), {
   action_config_invalid: 'Cấu hình thao tác phê duyệt không hợp lệ cho nút {0}: {1}',
@@ -2138,3 +2288,301 @@ module.exports.sample_options = {
   'theme_help': 'app-theme: --output là tệp CSS; --design-file đọc thiết kế hoàn chỉnh. Bỏ qua thiết kế sẽ đặt lại CSS. Khai báo giá trị giao diện trong thiết kế.',
   'style_help': 'application-style: bắt buộc --style-id, hỗ trợ mọi giao diện trong danh mục; --output là thư mục chứa ba tệp. Tệp đã tồn tại sẽ gây lỗi.'
 };
+
+module.exports.upgrade_app_theme = require('../../lib/core/locales/en').upgrade_app_theme;
+module.exports.help.cmd_upgrade_app_theme = require('../../lib/core/locales/en').help.cmd_upgrade_app_theme;
+
+module.exports.app_theme = require('../../lib/core/locales/en').app_theme;
+module.exports.help.cmd_app_theme_runtime = 'Đọc ngữ cảnh giao diện đang áp dụng của ứng dụng (chỉ đọc)';
+module.exports.help.cmd_app_theme_snapshot = require('../../lib/core/locales/en').help.cmd_app_theme_snapshot;
+module.exports.help.cmd_app_theme_restore = require('../../lib/core/locales/en').help.cmd_app_theme_restore;
+
+Object.assign(module.exports.process_tasks || (module.exports.process_tasks = {}), {
+  arguments_invalid: 'Tham số không hợp lệ: query cần appType và --process-inst-id; transfer còn cần --form-uuid, --to-user-id, --expect-form-name và --expect-form-type process. taskId phải là số nguyên dương; không hỗ trợ tùy chọn không xác định.',
+  query_failed: 'Truy vấn tác vụ thất bại; chưa thực hiện chuyển giao.',
+  response_invalid: 'Không thể xác minh cấu trúc phản hồi, ID tác vụ hoặc tác vụ thuộc quy trình.',
+  not_running: 'Tác vụ được chỉ định không đang chạy trong quy trình đích, hoặc không có tác vụ đang chạy; chưa chuyển giao.',
+  ambiguous: 'Có nhiều tác vụ đang chạy. Truy vấn danh sách và chỉ định --task-id; chưa chuyển giao.',
+  rejected: 'Nền tảng từ chối chuyển giao của quản trị viên. Kiểm tra quyền và trạng thái.',
+  result_unknown: 'Chưa rõ kết quả chuyển giao. Đọc tác vụ bằng nextStep; không tự động thử chuyển giao lại.',
+  unverified: 'Yêu cầu chuyển giao đã được chấp nhận nhưng chưa xác minh được người nhận khi đọc lại. Dùng nextStep; không tự động thử lại.',
+});
+module.exports.data_manage_style = {
+  'usage': 'openyida data-manage-style guide [--json]\nopenyida data-manage-style list [--json]\nopenyida data-manage-style generate --app APP_ID --form FORM-ID --style <id> --base-css <snapshot/theme.css> --output <new.css> [--focus balanced|actions] [--field-id <actualId>]... [--emphasize-field <actualId>]... [--tag-field <selectFieldId>]... [--follow-shell] [--json]',
+  'data_style_invalid': 'Tham số kiểu không hợp lệ. Dùng ID thực và kiểu trong danh mục.',
+  'data_style_base': 'Cung cấp CSS ứng dụng hiện có với màu chính, tối đa 20 MB.',
+  'data_style_marker': 'Dấu kiểu bị hỏng hoặc trùng lặp. Kiểm tra tệp gốc.',
+  'data_style_output': 'Đầu ra phải là tệp CSS mới, không ghi đè tệp hiện có.',
+  'generated': 'Đã tạo kiểu: {0}. Chưa xuất bản; hãy sao lưu, xuất bản và kiểm tra trang thực tế.'
+};
+module.exports.help.cmd_data_manage_style_list = 'Liệt kê ví dụ kiểu giao diện quản lý dữ liệu tùy chọn';
+module.exports.help.cmd_data_manage_style_generate = 'Tạo CSS từ ví dụ tùy chọn (chỉ cục bộ)';
+
+module.exports.help.cmd_data_manage_style_guide = 'Xem hướng cải tiến UI, token và CSS cho quản lý dữ liệu';
+
+// Process fields and submission permission packages.
+Object.assign(module.exports.permission_common || (module.exports.permission_common = {}), {
+  "package_type_invalid": "Use FORM_PACKAGE_VIEW or FORM_PACKAGE_START for --package-type.",
+  "start_scope_invalid": "START supports submission members, fields and OPERATE_CREATE only; configure record data ranges and matrices separately."
+});
+Object.assign(module.exports.process_errors || (module.exports.process_errors = {}), {
+  "field_permissions_invalid": "Field permissions contain invalid or duplicate field IDs or behaviors.",
+  "field_source_failed": "Could not read the form fields. Check the process binding and schema response.",
+  "fields_empty": "The bound form has no readable fields. Check its saved schema.",
+  "designer_fields_missing": "The process designer cannot load all bound form fields. Check its schema and process binding before publishing.",
+  "field_not_found": "A process permission references a field missing from the bound form.",
+  "fields_verified": "Field IDs were checked; browser behavior and runtime permissions remain unverified."
+});
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  "cmd_process_fields": "Check process designer field loading and subtable field paths"
+});
+module.exports.cli.process_usage += '\n  fields <appType> <formUuid> [--json]  Inspect process designer field loading';
+
+// Batch data nodes.
+Object.assign(module.exports.integration, {
+  batch_invalid: 'Invalid batch configuration. Check source, quantity and fields using details.reason.',
+  message_roles_invalid: 'Message roles require a non-empty role ID and NORMAL message type.',
+  message_roles_readback_mismatch: 'Persisted message roles differ from the submitted recipients.',
+  batch_retrieve_name: 'Get multiple records',
+  batch_readback_mismatch: 'Persisted batch node type, source or quantity differs from the submitted configuration.',
+  create_opt_spec: '  --spec <file.json>            Configure batch retrieve/create, updates and branches with a structured spec',
+});
+
+module.exports.formula_v2 = {
+  trigger_formula: 'Use fixed values or fields in event trigger conditions. Put formula checks in a branch after the trigger.',
+  branch_choose: 'Choose conditions or expression for a branch.',
+  branch_formula: 'Use expression for formula-based branch conditions.',
+  expression_required: 'Enter a non-empty formula expression.',
+  failed: 'Invalid formula configuration: {0}',
+  syntax_invalid: 'Invalid or unsupported formula syntax: {0}',
+  bare_identifier: 'Unbound name {0}. Read the field ID from the form and use #{}.',
+  reference_context: 'Use form field references here; node paths are unsupported: {0}',
+  field_missing: 'Field not found in the form: {0}',
+  argument_type: 'Argument {1} of {0} requires {2}.',
+  function_unknown: 'Formula function {0} is not in the selected list. Query metadata and copy an available formula function name exactly.',
+  function_case: 'Copy the formula function name exactly, including case: {0}',
+  context_unknown: 'Availability of {0} in this context is unknown.',
+  function_context: '{0} is not in the function list for {1}.',
+  argument_count: '{0} requires {1} to {2} arguments; received {3}.',
+  same_type: 'These arguments of {0} must use the same type.',
+  operator_invalid: 'Operator {0} is unsupported here. Use GT, GE, LT, LE, EQ or NE for comparisons.',
+  target_type: 'Formula result {0} does not match target field {1}.',
+  target_unknown: 'Unknown target field type: {0}',
+  schema_missing: 'Load the form schema to check field existence and types.',
+  local_pass: 'Local checks passed; platform execution is not verified.',
+  test_blocked: 'Formula was not executed: {0}. Testing accepts only known non-writing functions.',
+  expect_failed: 'Actual result differs from the expected result.',
+  usage: 'Usage: formula types APP [--component NumberField]; formula functions APP [--name IF]; formula inspect APP FORM [--field ID]; formula test APP FORM <formula|file> --data-file file [--expect JSON]. Use formula check for local checks.',
+};
+Object.assign(module.exports.help, {
+  cmd_formula_check: 'Check formula syntax, fields, arguments and types',
+  cmd_formula_functions: 'Read Yida formula functions and signatures',
+  cmd_formula_types: 'Tra cứu kiểu giá trị của thành phần công thức',
+  cmd_formula_inspect: 'Inspect configured form field formulas',
+  cmd_formula_test: 'Evaluate a non-writing formula in Yida and compare its result',
+});
+
+Object.assign(module.exports.formula_v2, {
+  "config_text": "Cung cấp công thức không rỗng. Để khôi phục nhập thủ công, đặt valueType thành custom và formula thành chuỗi rỗng.",
+  "config_conflict": "formula và complexValue.formula khác nhau. Đặt chúng giống nhau hoặc chỉ cung cấp formula để CLI đồng bộ.",
+  "config_mode": "Dùng valueType: formula hoặc bỏ valueType khi đặt công thức. Để nhập thủ công, dùng valueType: custom và formula: \"\".",
+  "config_cycle": "Phát hiện tham chiếu vòng: {0}. Sắp xếp phụ thuộc từ đầu vào đến kết quả, tránh tự tham chiếu trực tiếp hoặc gián tiếp.",
+  "reference_details_unknown": "Chưa xác minh định nghĩa đầy đủ và kiểu của trường hoặc trường con {0}.",
+  "contract_not_supported": "Trình kiểm tra này chưa hỗ trợ cú pháp và cách thực thi của {0}; hãy dùng trình xác thực của cấu hình đích.",
+  "consumer_required": "{0} cần bước tiền xử lý và ngữ cảnh dữ liệu của cấu hình đích. Hãy kiểm tra tại giao diện tương ứng.",
+  "contracts_help": "Hỗ trợ kiểm tra: field-value, validation-rule, business-action và node-expression. Không hỗ trợ kiểm tra dataset-expression và javascript; hãy dùng trình chỉnh sửa cấu hình tương ứng. Chi tiết: --json."
+});
+Object.assign(module.exports.help, {"cmd_formula_contracts": "Xem định dạng công thức và phạm vi kiểm tra"});
+
+Object.assign(module.exports.formula_v2, {"parallel_formula": "Dùng conditions/rules hoặc all:true cho nhánh song song; expression hiện chỉ được hỗ trợ cho nhánh route."});
+
+Object.assign(module.exports.formula_v2, {"conversion_empty":"Chuyển đổi sang trường đích tạo ra giá trị rỗng. Với ngày, dùng TIMESTAMP(công thức ngày) và kiểm tra giá trị gốc cùng kiểu dữ liệu.","result_missing":"Yêu cầu đã hoàn tất nhưng thiếu giá trị trường đích. Trường ngày thường cần TIMESTAMP(công thức ngày).","conversion_partial":"Giá trị chỉ được chuyển một phần thành số hoặc không hữu hạn. Hãy trả về số đầy đủ hoặc mili giây.","target_branches":"Một số kiểu kết quả {0} không phù hợp với {1}. Hãy thử từng nhánh.","date_timestamp":"Đối tượng ngày khác với giá trị lưu. Thường dùng TIMESTAMP(công thức ngày) để trả về mili giây.","numeric_result_text":"Kết quả có thể là văn bản. Dùng --field thử từng nhánh để phát hiện chuyển đổi rỗng hoặc chỉ một phần."});
+
+module.exports.feedback_intake = {
+  confirmation_required: 'Kiểm tra nội dung rồi dùng --confirm. Dùng --preview trước nếu kèm tệp hoặc thông tin môi trường.',
+  setup_retired: 'Đã ngừng thiết lập biểu mẫu phản hồi công khai. Chạy openyida feedback url để xem cách gửi hiện tại.',
+  endpoint_invalid: 'Phản hồi yêu cầu môi trường HTTPS YiDA hợp lệ.',
+  submitted: 'Đã gửi phản hồi. Mã tham chiếu {0}.',
+  pending: 'Feedback is pending. Keep request ID {0} and check its receipt before submitting again.',
+  outcome_unknown: 'The submission result is unknown. Keep request ID {0} and the original content, then check its receipt before submitting again.',
+  invalid_request: 'Cần có loại và mô tả. Dùng ISO 8601 có múi giờ cho thời gian xảy ra và UUID cho mã chẩn đoán.',
+  unauthenticated: 'Chạy openyida login với tài khoản và tổ chức ban đầu, sau đó dùng lại mã yêu cầu cũ.',
+  feedback_blocked: 'Tài khoản này không thể gửi phản hồi.',
+  feedback_not_enabled: 'Tổ chức này chưa được bật tính năng phản hồi.',
+  idempotency_conflict: 'Mã yêu cầu này đã được dùng cho nội dung khác. Kiểm tra nội dung ban đầu hoặc dùng mã mới.',
+  request_too_large: 'Feedback text can be up to 16 KiB and the complete JSON request up to 6 MiB.',
+  rate_limited: 'Bạn đã gửi phản hồi quá thường xuyên. Hãy thử lại sau với mã {0} và nội dung ban đầu.',
+  feedback_unavailable: 'Dịch vụ phản hồi tạm thời không khả dụng. Hãy thử lại sau với mã {0} và nội dung ban đầu.',
+  review_required: 'Dùng --preview để kiểm tra rồi dùng --confirm --review-digest <mã>. Xem trước lại khi nội dung thay đổi.',
+  attachment_limit: 'Select up to three screenshots and one log. Each screenshot can be up to 2 MiB, the log up to 512 KiB, and all evidence up to 4 MiB. Gzip logs must also decompress to at most 512 KiB.',
+  attachment_file: 'Chọn tệp thông thường có thể đọc.',
+  attachment_sensitive: 'Có dấu hiệu chứa thông tin xác thực. Xóa thông tin hoặc chọn bản sao đã che.',
+  attachment_image: 'Chọn ảnh chụp PNG hoặc JPEG.',
+  attachment_log: 'Chọn đoạn nhật ký văn bản UTF-8 có nội dung liên quan.',
+  invalid_attachment: 'Máy chủ đã từ chối tệp đính kèm. Kiểm tra loại và nội dung tệp.',
+  feedback_attachments_unavailable: 'Môi trường này chưa hỗ trợ tệp đính kèm. Hãy thử lại với cùng mã yêu cầu và nội dung.',
+};
+
+module.exports.feedback_report = {
+  body: {
+    summary: 'Mục tiêu của bạn',
+    actual: 'Điều đã xảy ra',
+    expected: 'Kết quả mong đợi',
+    incident: 'Môi trường khi xảy ra vấn đề',
+    command: 'Thao tác liên quan',
+    steps: 'Cách tái hiện',
+    impact: 'Ảnh hưởng',
+    evidence: 'Bằng chứng quan sát được',
+    attempts: 'Các cách đã thử và kết quả',
+    cause: 'Nguyên nhân và mức độ chắc chắn',
+    cause_evidence: 'Căn cứ đánh giá',
+    next: 'Kiểm tra tiếp theo',
+    screenshots: 'Ảnh chụp màn hình',
+    review_image: 'Kiểm tra ảnh trước khi chia sẻ',
+    limitations: 'Phạm vi chưa kiểm chứng',
+    generator: 'Môi trường tạo báo cáo (không phải môi trường xảy ra vấn đề)',
+    unknown: 'Không rõ / chưa xác minh',
+    draft: 'Bản nháp cục bộ, chưa gửi. Kiểm tra văn bản và ảnh để loại bỏ dữ liệu khách hàng, thông tin đăng nhập và thông tin nội bộ trước khi chia sẻ.',
+  },
+  comparison: 'Test pass/fail requires a command, actual result and evidence.',
+  screenshots: 'Choose at most five PNG/JPEG/WebP screenshots of at most 10 MiB each.',
+  text: 'Feedback text fields must be strings of at most 12000 characters.',
+  list: 'Feedback lists must contain at most 40 text items.',
+  object: 'Feedback input must be a JSON object.',
+  required: 'Feedback input requires title and actual.',
+  count: 'occurrenceCount must be a positive integer when known.',
+  cause: 'cause must be an object.',
+  confirmed: 'A confirmed cause requires a summary and evidence.',
+  usage: 'Usage: openyida feedback report --input <summary.json> --output-dir <new-directory>',
+  duplicate: 'Duplicate feedback report option.',
+  options: 'Both --input and --output-dir are required.',
+  file: 'Feedback input must be a JSON file of at most 1 MiB.',
+  json: 'Feedback input is not valid JSON.',
+  help: 'report prepares local review drafts without login, a source checkout or network submission.',
+  login_hint: 'Ask your AI to prepare local feedback with yida-feedback; no GitHub account or source checkout is required.',
+};
+
+module.exports.task_center = {
+  'invalid_spec': 'Invalid task center configuration: {0}',
+  'confirmation_required': 'Custom task pages require an explicit user request or an affirmative ask_human choice. Record customPage.source (explicit-user-request or ask_human) and confirmed=true for this application.',
+  'page_title': 'Task center',
+  'kind_todo': 'To do',
+  'kind_created': 'Created by me',
+  'kind_done': 'Processed by me',
+  'kind_cc': 'Copied to me',
+  'time_todo': 'Arrived at',
+  'time_created': 'Submitted at',
+  'time_done': 'Processed at',
+  'time_cc': 'Copied at',
+  'status_running': 'In progress',
+  'status_completed': 'Completed',
+  'status_terminated': 'Terminated',
+  'status_agree': 'Agreed',
+  'status_disagree': 'Rejected',
+  'title': 'Title',
+  'originator': 'Initiator',
+  'status': 'Process status',
+  'result': 'Task result',
+  'action': 'Action',
+  'handle': 'Handle',
+  'view': 'View',
+  'detail': 'Details',
+  'untitled': 'Untitled',
+  'search': 'Search title',
+  'refresh': 'Refresh',
+  'retry': 'Retry',
+  'empty': 'No matching tasks',
+  'unavailable': 'Task data is unavailable',
+  'previous': 'Previous',
+  'next': 'Next',
+  'total': 'Matching total',
+  'totalUnknown': 'Total unavailable',
+  'apiUnavailable': 'Your tasks are temporarily unavailable. Please sign in again or contact the application administrator.',
+  'loginRequired': 'Sign in to view your tasks.',
+  'invalidResponse': 'Task data could not be verified. Please retry.',
+  'requestFailed': 'Tasks could not be loaded. Please retry.',
+  'missingDetail': 'Required details are missing; this item cannot be opened.',
+  'stale': 'Showing the last successful result; it may not match the current filters.',
+  'updated': 'Updated',
+  'unknown': 'Unknown',
+  'progress': 'Approval progress',
+  'instanceRequired': 'Provide the linked process instance to view its progress',
+  'processResult': 'Final process result',
+  'submittedAt': 'Initiated at',
+  'processFinishedAt': 'Process ended at',
+  'progressUnknown': 'Current step information is unavailable',
+  'taskResult': 'Selected task result',
+  'historyUnavailable': 'Approval history could not be fully loaded. Process details are retained; please retry.',
+  'noHistory': 'No approval operations',
+  'summary': 'Summary',
+  'status_error': 'Error',
+  'status_unknown': 'Unknown',
+  'filter_originators': 'Initiator',
+  'filter_processCodes': 'Process or form',
+  'filter_instanceStatus': 'Process status',
+  'filter_instanceCreateFrom': 'Initiated from',
+  'filter_instanceCreateTo': 'Initiated to',
+  'filter_taskCreateFrom': 'Arrived from',
+  'filter_taskCreateTo': 'Arrived to',
+  'filter_taskFinishFrom': 'Processed from',
+  'filter_taskFinishTo': 'Processed to',
+  'filter_carbonCreateFrom': 'Copied from',
+  'filter_carbonCreateTo': 'Copied to'
+};
+
+module.exports.feedback_github = {
+  setup_inspect_installation: 'Chưa xác minh kết quả cài đặt. Kiểm tra gh --version, trình quản lý gói hoặc mở lại terminal trước khi quyết định thử lại; giữ bản nháp.',
+  setup_check_execution: 'Không thể chạy gh. Kiểm tra quyền thực thi hoặc môi trường máy; không tự cài lại hay đổi tài khoản.',
+  setup_confirm_install: 'Có thể cài GitHub CLI. Giải thích kế hoạch và xin đồng ý trước khi chạy openyida feedback github setup --install --confirm --json; vẫn có thể dùng web.',
+  setup_manual_install: 'Không có cách cài tự động khả dụng. Dùng hướng dẫn chính thức, trình kết nối sẵn có hoặc web; giữ bản nháp.',
+  setup_ready: 'Đã xác minh GitHub CLI và tài khoản hiện tại. Tiếp tục bản nháp; xác nhận nội dung công khai và quyền cần thiết trước khi gửi.',
+  setup_browser_login: 'GitHub CLI đã sẵn sàng và cần đăng nhập. Sau khi được đồng ý, hướng dẫn cấp quyền qua trình duyệt rồi kiểm tra lại bằng setup --json.',
+  setup_check_account: 'GitHub CLI khả dụng nhưng tài khoản chưa được xác minh. Kiểm tra mạng, quyền hoặc giới hạn; không suy ra thiếu tài khoản hay yêu cầu cài lại.',
+  setup_consent: 'Chỉ dùng --install --confirm sau khi đồng ý cài GitHub CLI và phụ thuộc cần thiết vào vị trí mặc định của trình quản lý gói. Windows chấp nhận thỏa thuận nguồn và phần mềm WinGet, có thể cần người dùng duyệt quyền hệ thống. Không tự cài trình quản lý, nâng quyền hay đăng nhập.',
+  setup_privacy: 'Cài đặt không có nghĩa là đồng ý công khai. Người dùng cấp quyền trong trình duyệt; không yêu cầu mật khẩu, mã hay Token. Nếu gh không lưu thông tin xác thực an toàn, dùng web hoặc trình kết nối an toàn. Không đưa chẩn đoán tài khoản và công cụ vào báo cáo.',
+  usage: 'Usage: openyida feedback github setup [--install --confirm] [--json]; openyida feedback github <status|star|fork> [--confirm] [--json]',
+  confirmation: 'Star or Fork requires the user to explicitly choose that action before --confirm. Neither is required to submit an Issue.',
+  failed: 'The GitHub action could not be verified. Inspect its status before retrying; this does not block Issue submission.',
+};
+
+module.exports.process_dynamic_actors = { invalid: "Cấu hình người xử lý không hợp lệ. Kiểm tra details.reason, phạm vi chọn và trường thành viên thực tế." };
+
+module.exports.permission_guidance = {
+  platform_access_link: 'Yêu cầu quyền sử dụng YiDA',
+  create_app_link: 'Yêu cầu quyền tạo ứng dụng YiDA',
+  platform_access: 'Tài khoản hiện tại chưa được cấp quyền sử dụng YiDA trong tổ chức này.',
+  create_app: 'Tài khoản hiện tại không có quyền tạo ứng dụng trong tổ chức này.',
+  unknown: 'Không có quyền; chưa xác định được loại quyền. Hãy liên hệ quản trị viên và tạm dừng thao tác này.',
+  next_step: 'Mở trang yêu cầu cấp quyền: [{0}]({1}). Sau khi xử lý, xác nhận tổ chức và quyền hiện tại rồi mới tiếp tục.',
+};
+
+Object.assign(module.exports.query_data || (module.exports.query_data = {}), {
+  edit_context_unverified: 'Không thể xác minh các trường có thể chỉnh sửa cho tài khoản và bản ghi này. Chưa gửi cập nhật. Hãy kiểm tra quyền trong trình chỉnh sửa gốc.',
+  fields_not_editable: 'Bản cập nhật chứa trường không thể chỉnh sửa hoặc không thể xác minh: {0}. Chưa gửi cập nhật. Hãy dùng trình chỉnh sửa gốc cho hành vi động hoặc biểu mẫu con bị hạn chế.',
+  form_update_forbidden: 'Bạn không có quyền thay đổi dữ liệu này.',
+});
+
+module.exports.batch = {
+  "invalid_concurrency": "--concurrency phải là số nguyên từ 1 đến 4.",
+  "executing": "Đang thực hiện các tác vụ độc lập (giới hạn đồng thời {0})"
+};
+
+module.exports.data_verify = {
+  'binding_invalid': 'Liên kết dữ liệu không khớp trường hoặc tùy chọn thực tế. Xem details.',
+  "invalid_usage": "--verify-write chỉ là cờ dành cho create/update biểu mẫu thông thường.",
+  "preflight_failed": "Kiểm tra dữ liệu trước khi ghi thất bại ({0} vấn đề).",
+  "readback_failed": "Đã chấp nhận ghi nhưng chưa xác minh được dữ liệu đọc lại. Kiểm tra bản ghi hiện có; không ghi lại.",
+  "mismatch": "Đã chấp nhận ghi nhưng các trường đọc lại khác với dữ liệu đã gửi."
+};
+
+module.exports.data_clear = {
+  preflight_failed: "Không thể xóa giá trị ngày an toàn. Kiểm tra quy tắc xác thực, phiên bản gốc và bản ghi. Gửi thao tác xóa ngày ở bảng chính riêng với các cập nhật khác và nâng cấp phiên bản.",
+  write_unverified: "Chưa xác nhận kết quả xóa ngày. Đọc lại bản ghi hiện có trước khi thử ghi lần nữa.",
+  readback_mismatch: "Không thể xác minh việc xóa ngày, hoặc trường khác có thể đọc hay phiên bản biểu mẫu đã thay đổi. Kiểm tra bản ghi hiện có; không ghi lại.",
+};
+
+Object.assign(module.exports.agent || (module.exports.agent = {}), {
+  runtime_not_configured: 'Thành phần thực thi bị thiếu hoặc không khớp với phiên bản OpenYida hiện tại. Hãy cài đặt lại OpenYida và không bỏ qua các phụ thuộc tùy chọn.',
+  runtime_catalog_unavailable: 'Bản cài đặt này thiếu cấu hình thực thi cho hệ thống hiện tại. Hãy kiểm tra bản cài đặt và khả năng hỗ trợ hệ điều hành, kiến trúc bộ xử lý.',
+  development_paths_required: 'Chế độ phát triển yêu cầu cả --runtime-path và --runtime-manifest.'
+});

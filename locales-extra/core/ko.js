@@ -5,7 +5,122 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  analysis_cli: require('../../lib/core/locales/en').analysis_cli,
+  form_layout_upgrade: {'description':'기존 양식의 구분선 및 필드 권한 이전 준비 또는 실행','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'양식 이전이 완료되지 않았습니다({0}). 계획과 현재 설정을 확인하세요.'},
+  chart_colors: require('../../lib/core/locales/en').chart_colors,
+  connector_runtime: require('../../lib/core/locales/en').connector_runtime,
+  connector_account: require('../../lib/core/locales/en').connector_account,
+  data_upgrade: require('../../lib/core/locales/en').data_upgrade,
+  workflow_cycle: {
+    invalid: "반복 설정이 불완전하거나 제한을 초과했습니다.",
+    node_unavailable: "이 반복에서는 {0} 노드를 지원하지 않습니다. YiDA 디자이너에서 사용 가능한 노드를 확인하세요.",
+    unavailable: "이 YiDA 시나리오에서는 반복을 사용할 수 없습니다.",
+    unverified: "조직의 반복 이용 권한 또는 노드 설정을 확인할 수 없습니다. 로그인한 조직을 확인하고 다시 시도하세요.",
+    entitlement_required: "이 조직에는 반복 이용 권한이 없습니다. 조직 관리자에게 YiDA 공식 사이트에서 요금제를 확인하고 업그레이드하도록 요청하세요: {0}",
+    published_unverified: "게시된 자동화를 확인할 수 없습니다. YiDA 디자이너에서 게시 상태를 확인하세요.",
+  },
+  issue_fixes: {
+    invalid_api_key: 'API Key에는 유효한 name과 header/query 위치가 필요합니다. 연결기 정의를 확인하세요.',
+    repair_required: '이전 API Key 설정에 type/in/location이 없습니다. --repair-api-key-scheme으로 명시적으로 수정하고 새 계정을 만드세요.',
+    replacement_notice: '기존 계정은 변경되지 않습니다. 호출 대상을 반환된 새 계정 ID에 연결하세요.',
+    invalid_import: '잘못된 마이그레이션 패키지입니다. details의 양식 ID, Schema, alias를 확인하세요.',
+    partial_import: '가져오기가 완료되지 않았습니다. yida-migration-report.json의 기존 리소스를 확인하고 보고서를 보관한 후 새로 가져오세요.',
+  },
+  dingtalk_login: {
+    select_version: '해외 YiDA에 로그인할 DingTalk 버전을 선택하세요:',
+    domestic: '중국 DingTalk (해외 YiDA, 기본값)',
+    international: 'DingTalk International (해외 YiDA)',
+    choose: '선택 [1/2, 기본값 1]: ',
+    invalid_version: '--dingtalk 값은 domestic 또는 intl이어야 합니다.',
+    invalid_origin: '인증 주소는 https://login.dingtalk.com 또는 https://login.dingtalk.io여야 합니다.',
+    invalid_choice: '1 또는 2를 입력하세요. Enter는 중국 버전을 선택합니다.',
+    cancelled: '선택이 취소되었습니다. 인증을 시작하지 않았습니다.',
+    help: '--intl은 www.yidaapps.com을 선택합니다. --dingtalk domestic은 중국 버전(기본 .com), --dingtalk intl은 국제 버전(.io)입니다. 비대화형 호출은 중국 버전이 기본값입니다.',
+  },
+  data_seed: {
+    optional_notes: '표준 쓰기 컴포넌트는 seed를 사용합니다. 주소는 기본 국내 ADDRESS만 지원합니다. 미지원 선택 필드는 skippedFields에 표시하며, 모두 생략되면 레코드를 생성하지 않습니다.',
+    failed: '예제 데이터 작업이 중지되었습니다: {0}. 상세 정보를 확인하고 쓰기를 시도한 레코드를 다시 생성하지 마세요.',
+    notes: 'data seed form에는 --expect-form-name과 --records-file(1~30개 레코드)이 필요합니다. --check는 사전 검사만 수행합니다. 날짜는 밀리초 또는 ISO 문자열이며 기본 시차는 +08:00입니다. 각 레코드를 쓰고 다시 읽어 검증합니다. 입력 파일 옆에 결과를 저장하며 재실행 시 완료된 항목을 재사용하고 쓰기 결과가 불확실하면 중지합니다. 프로세스 seed는 data seed process와 --process-code를 사용하며 processInstanceIds를 반환하고 실제 승인을 시작합니다.',
+  },
+  corp_efficiency: {
+    learning_completed: 'Yida 학습 완료 인원',
+    certified_developers: 'Yida 인증 개발자 수',
+  },
+  qwenwork: {
+    organization_switch_success: 'QwenWork 로그인으로 조직을 전환했습니다.',
+    login_check_failed: 'Unable to verify the login session. Please retry.',
+    desktop_login_failed: 'QwenWork 데스크톱 로그인에 실패했습니다. 데스크톱 계정과 로그인 채널을 확인한 후 다시 시도하세요.',
+    desktop_login_usage: '사용법： openyida login --qwenwork [--json] [--check-only]',
+    desktop_login_standalone: 'Run the recommended login command directly: {0}. No extra PATH or output setup is needed. After success continue the business operation silently; on failure follow the returned guidance.',
+    credential_missing: 'No cloud Agent credential is available. Run this command inside the QwenWork cloud execution environment.',
+    gateway_missing: 'QWENWORK_GATEWAY_URL or MULE_GATEWAY_URL is required.',
+    invalid_url: 'The QwenWork gateway must use HTTPS (HTTP is allowed only for loopback) and contain no credentials, query or fragment.',
+    request_failed: 'The QwenWork request failed. Check the stage and HTTP status in the diagnostic details.',
+    request_timeout: 'The QwenWork request timed out.',
+    invalid_response: 'QwenWork returned an invalid authentication or identity response.',
+    identity_mismatch: 'The returned QwenWork identity does not match the cloud execution context or exchanged credential.',
+    expired_token: 'QwenWork returned an expired user credential.',
+    usage: 'Usage: openyida auth qwenwork user-info [--json]',
+  },
+  plugin_lifecycle: { description: 'Manage YiDA platform plugin versions, installation state, and runtime registrations', failed: 'Plugin operation stopped: {0}', usage: 'Usage: openyida plugin <dev-list|get|version-list|version-get|extensions|installed-list|installed-get|runtime-list|probe|create|create-version|save-dev|configure|enable|disable|upgrade|uninstall> [pluginId] [version] [options]' },
+  solution_template: {
+    description: '독립 로컬 Agent용 템플릿 검색, 클라우드 AI 구축 링크 및 직접 활성화',
+    local_agent_only: '템플릿 명령은 확인된 독립 로컬 Agent 전용입니다. 클라우드에서는 기존 템플릿 AI 구축을 계속하세요.',
+    usage: "Usage: openyida solution-template search [--query <text>] [--scene <scene>] [--industry <industry>] [--page <n>] [--size <n>] [--json]\n       openyida solution-template detail <TPL_...> [--json]\n       openyida solution-template prepare <TPL_...> --name <appName> [--with-data y|n] [--request-id <id>] [--json]\n       openyida solution-template ai-build <TPL_...> [--json]\n       openyida solution-template enable <TPL_...> --name <appName> [--with-data y|n] [--request-id <id>] [--retry] [--wait <0-60>] [--json]\n       openyida solution-template status <requestId> [--wait <0-60>] [--json]",
+    failed: 'Solution Center template operation stopped: {0}',
+    ai_build_handoff: 'The template supports native AI build. Add customization requirements and submit them in the native builder. This receipt does not mean an app exists.',
+    no_progress_api: 'The platform currently exposes no pollable percentage progress. The request receipt and app-list readback are preserved, but resubmission is still unsafe.',
+    platform_decides: "Permissions and entitlements are decided by the platform when enabling. Template source availability does not confirm authorization.",
+    rejected: "The platform rejected this attempt. The platform reason is preserved. A new submission requires an explicit retry; OpenYida does not change permissions or entitlements.",
+    pending: "The application is not visible yet. The request is preserved; check its status to continue without submitting again.",
+    accepted: "The platform accepted the request. Checking for the application entry.",
+    waiting: "Waiting for the application to appear. Only checking status; no new copy request is sent.",
+    no_longer_visible: "This application was verified previously but is not visible in the current query. Creation history is preserved; current access is not confirmed.",
+    readback_failed: "The application query failed. The request and platform reason are preserved; check status again without resubmitting.",
+  },
+  print_template: {
+    "description": "Manage native YiDA print templates, generate document layouts, back up, restore and request PDFs",
+    "error": "Print template operation failed: {0}",
+    "usage": "Usage: openyida print-template <list|inspect|fields|build|create|copy|save|restore|settings|status|order|render|files> <appType> <formUuid> [templateId]. See the print-template skill for action-specific flags and examples."
+},
+  custom_button: {
+    "usage": "Usage: openyida custom-button <list|inspect|options|create|update|delete> <appType> <formUuid> [buttonUuid] [--config <file>] [--expected-hash <hash>] [--backup <file>] [--yes] [--json]",
+    "invalid_config": "잘못된 설정 또는 인수: {0}",
+    "invalid_response": "불완전한 버튼 설정 응답: {0}",
+    "api_error": "버튼 API 실패: {0}. 로그인, 권한 및 버전을 확인하세요.",
+    "not_found": "대상 양식에 버튼이 없습니다: {0}",
+    "conflict": "설정이 변경되었습니다. 다시 조회하세요.",
+    "limit": "양식당 최대 10개의 버튼을 지원합니다.",
+    "readback_mismatch": "저장 내용과 재조회 결과가 다릅니다. 백업을 보관하고 원격 상태를 확인하세요."
+  },
+  form_message: {"usage":"Usage: openyida form-message <list|inspect|options|create|update|delete> <appType> <formUuid> [messageId] [--config <file>] [--expected-hash <hash>] [--backup <file>] [--yes] [--json]","invalid_config":"Invalid form message configuration or argument: {0}","invalid_response":"Incomplete platform form-message response: {0}","api_error":"Form message API failed: {0}. Check login, permissions and edition availability.","not_found":"The message notification does not exist in the target form: {0}","conflict":"The notification changed. Inspect again before saving.","unsupported_trigger":"Writes are not verified for this trigger: {0}.","unsupported_form":"Writes are not verified for this form type: {0}.","readback_mismatch":"Saved notification does not match readback. Keep the backup and inspect remote state."},
+  cool_card: {"unsupported_environment": "Alibaba Group 버전은 쿨 카드 생성을 지원하지 않습니다.", "description": "Create and read native YiDA cool cards (interactive and pinned)", "usage": "Usage: openyida cool-card <list|templates|create|get> <appType> [cardPageCode] [--type im|onebox] [--name <title>] [--page <n>] [--size <n>] [--search <text>] [--out <file>] [--json]", "failed": "Native cool card operation stopped: {0}"},
+  data_card: {"description":"Create, read, save drafts and publish native YiDA data cards","usage":"Usage: openyida data-card <list|create|get|save|publish|probe|release-get|release-save|release-check|release-test|refs> <appType> [cardCode] [--name <title>] [--description <text>] [--schema <file>|--config <file>] [--expected-hash <hash>] [--backup <file>] [--out <file>] [--published|--version <version>] [--page <n>] [--size <n>] [--search <text>] [--allow-send] [--json]","failed":"Native data card operation stopped: {0}","conflict":"The draft changed. Read it again before saving or publishing.","mismatch":"Readback does not match the expected schema or published state. Keep the backup and inspect the card before retrying."},
+  app_settings: {"description":"Read theme, frontend/backend, native data card and cool card management links","usage":"Usage: openyida app-settings <appType> [--section theme|basic|data-card|cool-card] [--json]","failed":"Application settings could not be read: {0}"},
+  form_view: {
+    usage: "사용법: openyida form-view <list|inspect|save|create|order|rename|add-button> <appType> <formUuid> [viewUuid] [--config <file>] [--name <title>] [--button <buttonUuid>] [--with-config] [--expected-hash <hash>] [--backup <file>] [--replace] [--json]",
+    invalid_config: "기본 보기 설정 또는 인수가 잘못되었습니다: %s",
+    target_mismatch: "대상 양식에 속하지 않는 보기입니다: %s",
+    api_error: "기본 보기 API 실패: %s. 권한과 요금제 지원을 확인하고 쓰기를 무조건 재시도하지 마세요.",
+    unsupported: "기본 보기 목록이 반환되지 않았습니다. 양식 유형과 지원 여부를 확인하세요.",
+    conflict: "읽은 후 보기가 변경되었습니다. 저장 전에 다시 확인하세요.",
+    readback_mismatch: "저장 설정이 다시 읽은 결과와 다릅니다. 백업을 보관하고 원격 보기를 확인하세요.",
+  },
+  integration_manage: {"failed": "Automation operation failed: {0}", "usage": "integration <monitor|copy|rename|delete> <appType> ...", "desc_monitor": "Read or save automation error monitors", "desc_copy": "Copy an automation as disabled", "desc_rename": "Rename an automation", "desc_delete": "Delete a disabled automation"},
+  permission_manage: {"failed": "Permission group operation failed: {0}", "usage": "permission-manage <copy|rename|delete> <appType> <formUuid> <packageUuid> [--name name] [--dry-run] [--confirm]", "description": "Copy, rename or delete a permission group"},
+  matrix_manage: {"failed": "Matrix operation failed: {0}", "usage": "matrix <list|detail|references|rows|create|update|delete|upsert-rows|delete-rows> [matrixId] [--file config.json] [--dry-run] [--confirm]", "description": "Manage permission matrix definitions, references and rows"},
+  integration_baseline: {"failed": "Automation update stopped: {0}"},
+  integration_update_v2: {"usage": "integration update <appType> <formUuid> <processCode> --patch patch.json [--dry-run] [--expect fingerprint] [--publish]"},
+
+  conditional_actors: { unavailable: 'Conditional actors are unavailable or could not be verified.', invalid: 'Invalid conditional actors: {0}' },
+  integration_triggers: {
+    invalid: 'Invalid automation trigger: {0}',
+    end_required: '타이머 종료 조건을 선택하세요. 실행 횟수는 schedule.maxCount(1–100), 지정 시간은 schedule.expireDate(종료 시각의 밀리초)를 설정합니다. 장기 실행은 먼 미래의 종료일을 선택하고 설정 요약에 실제 날짜를 표시하세요.',
+  },
+  permission_conditions: { invalid: 'Invalid permission conditions: {0}' },
+  theme_source: { conflict: 'The theme source differs from the existing CSS or cannot be verified. Generate to a new output path, review and migrate project customizations before replacing the original file.' },
   app_entry: {
+    frontend_nav_required: '페이지 {0}의 탐색 숨김 설정이 확인되지 않았습니다. renderNav=false를 저장하고 다시 조회한 후 독립 프런트 주소를 등록하세요.',
     desc_get: 'Read frontend and management runtime entries',
     desc_set: 'Register application entries with partial update and readback',
     usage: 'Usage: openyida app-entry get <appType> [--json]\n       openyida app-entry set <appType> [--frontend <url>] [--management <url>] [--clear-frontend] [--clear-management] [--json]\nRegister only published, verified runtime URLs for this application. Omitted entries remain unchanged.',
@@ -14,9 +129,13 @@ module.exports = {
     readback_failed: 'Saved entries do not match the readback. Read and review the current entries; do not overwrite automatically.',
     frontend_display_required: '프런트 페이지 {0}은 display 페이지여야 합니다. 양식에는 검증된 전체 URL을 사용하세요.',
     page_not_in_app: 'Page {0} does not belong to this application and cannot be registered as an entry; confirm ownership with list-forms.',
-    page_offline: 'The frontend custom page {0} is not yet published to a standalone address; publish it before registering.',
+    page_offline: 'Menu data cannot confirm page {0} is live. If its published URL opens, pass the full URL with --frontend.',
   },
   design_plan: {
+    confirmation_header: '구축 계획',
+    confirmation_build_description: '이 계획에 따라 앱, 양식, 워크플로 및 페이지를 만듭니다.',
+    confirmation_edit_description: '계획을 수정한 후 구축을 승인합니다.',
+    confirmation_required: '확인하려면 현재 계획 스냅샷과 버전이 필요합니다. 먼저 계획을 생성하세요.',
     rebase_required: '최초 생성 전에는 business.json/visual.json을 수정하세요. 원본 계획이 변경되었다면 파일을 유지하고 기존 명령에 --rebase-parts를 추가하세요.',
     baseline_missing: '원래 작업 공간에서 일치하는 .build-plan-base.json을 복원하세요. 신뢰할 기준이 없으면 초안을 유지하고 차단 사유를 보고하세요.',
     rebase_stage_invalid: '기준 병합은 최초 생성 전 초안에만 적용됩니다. 이미 표시하거나 생성한 계획에는 patch --materialize를 사용하세요.',
@@ -24,6 +143,7 @@ module.exports = {
     repair_page_bindings: 'visual.json의 pageApplications를 business.json의 customPageDetails와 일대일로 맞추고 기본 폼은 제외하세요. visualMemoryApplications는 배열이어야 하며 해당 항목이 없으면 []를 사용하세요. 기존 초안을 유지하고 표시된 필드를 수정한 뒤 원래 명령을 다시 실행하세요. 디렉터리를 삭제하거나 init을 다시 실행하지 마세요.',
   },
   design_document: {
+    confirmation_snapshot_conflict: 'Confirmation snapshot {0} conflicts with its content address; the file was not overwritten.',
     update_conflict: "{0}({1})을 업데이트할 수 없습니다. 현재 내용이 이전 생성 결과와 충돌합니다. 해당 부분의 로컬 변경 사항과 계획 데이터를 일치시킨 후 다시 시도하세요. 파일은 저장되지 않았습니다.",
     theme_css_invalid: '테마 CSS의 {0}행 근처에 닫히지 않았거나 짝이 맞지 않는 괄호, 문자열 또는 주석이 있습니다. 수정 후 다시 시도하세요.',
     theme_css_unresolved: '테마 CSS의 {0}에 템플릿 자리 표시자 또는 색상 생성 지침이 남아 있습니다. design.md를 완성하고 openyida sample yida-design app-theme --design-file <design.md> --output <app-theme.css> 명령을 실행한 뒤 생성된 파일을 업로드하세요. PRIMARY_COLOR만 바꾸면 안 됩니다.',
@@ -49,12 +169,15 @@ module.exports = {
     invalidStrategy: "이미지 요구사항은 페이지별 이미지 위치를 나열한 객체로 입력하세요.",
   },
   help: {
+    cmd_custom_button: "사용자 지정 버튼: 양식 편집, 자동화 흐름 및 페이지 링크 설정",
+    cmd_form_message: "Native form notifications: triggers, recipients and templates",
     cmd_check_design: '디자인 문서, 테마 변수 및 PRD 인계 검증',
-    subtitle: 'Yida 로우코드 AI 개발 도구',
+    subtitle: 'AI Yida 앱 개발 도구',
     usage: '사용법:',
     alias: '별칭:',
     group_auth: '환경 & 인증',
     cmd_login: 'Login with OAuth token mode',
+    cmd_login_qwenwork: 'Log in to YiDA with a one-time QwenWork exchange ticket',
     cmd_logout: '로그아웃 / 계정 전환',
     cmd_auth: '로그인 상태 관리',
     cmd_org: '조직 관리 (목록 / 전환)',
@@ -85,11 +208,26 @@ module.exports = {
     cmd_validate_form: 'Validate form field JSON locally',
     cmd_update_form: '양식 페이지 업데이트',
     cmd_list_forms: 'List forms/pages in an app',
+    cmd_form_view: "양식 보기의 표시 열, 너비, 고정 열 및 필터 관리",
     cmd_aggregate_table: 'Manage aggregate tables (virtualView)',
     cmd_get_schema: '양식 Schema 가져오기',
     cmd_check_prd_completeness: 'Check PRD page/resource count risk',
     cmd_er: 'Export app entity relationship diagram',
-    cmd_create_page: '사용자 정의 표시 페이지 생성',
+    cmd_create_page: '사용자 정의 페이지 생성',
+    cmd_datav_templates: '기본 대시보드 템플릿 조회',
+    cmd_datav_create: 'YiDA 기본 대시보드 생성',
+    cmd_datav_inspect: '대시보드 상태 및 URL 확인',
+    cmd_datav_components: 'DataV 구성 요소 및 매개변수 정의 조회',
+    cmd_datav_config: 'DataV 캔버스 및 레이어 설정 조회',
+    cmd_datav_data: 'DataV YiDA 데이터 쿼리 및 설정 해시 조회',
+    cmd_datav_configure_data: '기존 DataV 레이어의 YiDA 데이터 쿼리 업데이트',
+    cmd_datav_copy: '기본 대시보드 복사',
+    cmd_datav_rename: '기본 대시보드 이름 변경',
+    cmd_datav_publish: '기본 DataV 대시보드 게시 및 활성화',
+    cmd_portal_create: '宜搭 네이티브 포털 생성',
+    cmd_portal_catalog: '기본 포털의 구성 요소와 테마 옵션 보기',
+    cmd_portal_inspect: '네이티브 포털 타일 및 버전 확인',
+    cmd_portal_configure: '네이티브 포털 타일 및 레이아웃 설정',
     cmd_generate_page: 'Generate page from curated template',
     cmd_build_page: 'Build Yida-compatible page source',
     cmd_check_page: 'Check custom page standards',
@@ -99,7 +237,7 @@ module.exports = {
     cmd_get_form_config: 'Query form configuration',
     group_data: '데이터 & 권한',
     cmd_data: '통합 데이터 관리 (양식/프로세스/작업/하위양식)',
-    data_notes: "DateField는 밀리초 숫자 타임스탬프, CascadeDateField는 해당 타임스탬프 배열을 사용합니다. 업무 시간대로 변환하세요. 날짜 문자열과 초 단위 값은 사용할 수 없습니다. --resolve-aliases는 필드 이름만 변환합니다.",
+    data_notes: "날짜 저장은 업무 시간대의 밀리초: DateField 숫자, CascadeDateField 배열. is/is_not의 value는 \"\". --resolve-aliases는 필드, 구간 끝점, parentId 별칭을 지원합니다.",
     cmd_task_center: '글로벌 작업 센터 (할일/처리됨/참조 등)',
     cmd_basic_info: '조직 기본 정보, 용량, 할당량 및 도메인 설정 조회',
     cmd_read_dingtalk_doc: 'DingTalk 문서의 Markdown 내용 가져오기',
@@ -140,19 +278,17 @@ module.exports = {
     cmd_connector_more: '더 많은 하위 명령 보기',
     group_integration: '통합 & DingTalk',
     cmd_integration: '통합 자동화 플로우 생성',
-    cmd_integration_update: 'Probe integration update capability (currently blocked without full readback)',
+    cmd_integration_update: 'Patch automation using a verified local dual-definition baseline',
     cmd_integration_list: '통합 자동화 플로우 목록',
     cmd_integration_enable: '통합 자동화 플로우 활성화',
     cmd_integration_disable: '통합 자동화 플로우 비활성화',
     cmd_integration_check: 'Check abnormal integration automation run logs',
+    cmd_integration_detail_log: 'View integration automation run log details',
     cmd_integration_diagnose: 'Diagnose integration automation tickets and common pitfalls',
-    cmd_dws: 'DingTalk CLI (연락처/캘린더/할일/승인 등)',
     cmd_dingtalk_link: 'DingTalk AppLink / 기존 dingtalk:// 페이지 링크 생성',
     group_utility: '유틸리티',
     cmd_commands: 'Output machine-readable command manifest',
     cmd_agent_capabilities: 'Output one-shot agent capability snapshot',
-    cmd_a2a: 'Start local read-only A2A adapter or print Agent Card',
-    cmd_bridge: 'Start OpenYida local web bridge service',
     cmd_copy: 'project 작업 디렉토리 복사',
     cmd_sample: '코드 샘플/템플릿 출력',
     cmd_doctor: '환경 진단 및 자동 수정',
@@ -161,9 +297,8 @@ module.exports = {
     cmd_formula_evaluate: 'Static-check Yida formula syntax and field refs',
     cmd_update: '최신 버전으로 업데이트',
     cmd_export_conversation: 'AI 대화 기록 내보내기',
-    cmd_feedback: '경험 피드백 양식 및 로컬 알림 상태 구성',
+    cmd_feedback: '피드백 제출, 로컬 보고서 작성 및 알림 관리',
     cmd_batch: 'OpenYida 명령 일괄 실행',
-    cmd_flash_to_prd: 'Convert flash notes or meeting notes to a PRD prompt',
     cmd_ai: 'Call Yida AI text and image recognition APIs',
     cmd_asset: '소재 기능 감지 / 이미지 URL 검증 / 소재 해결',
     cmd_cdn: 'CDN 이미지 관리 (설정/업로드/새로고침)',
@@ -263,7 +398,6 @@ module.exports = {
       '  integration check <appType...> [--json] [--output xlsx]     Check abnormal integration automation run logs\n' +
       '  create-report <appType> "<name>" <chartsJSON|file>           Create Yida report\n' +
       '  append-chart <appType> <reportId> <chartsJSON|file>          Append chart to existing report\n' +
-      '  dws <command> [args]                                         DingTalk CLI (contacts/calendar/todo/approval etc.)\n' +
       '  export-conversation [options]                                Export AI conversation records\n' +
       '    --output, -o <path>                                        Specify output file path\n' +
       '    --input, -i <file>                                         Specify input conversation file\n' +
@@ -292,9 +426,6 @@ module.exports = {
       '  openyida get-page-config APP_XXX FORM-XXX\n' +
       '  openyida update-form-config APP_XXX FORM-XXX false "Page Title"\n' +
       '  openyida data query form APP_XXX FORM-XXX --page 1 --size 20\n' +
-      '  openyida dws contact user search --keyword "wukong"\n' +
-      '  openyida dws calendar event list\n' +
-      '  openyida dws todo task create --title "Task"\n' +
       '  openyida create-report APP_XXX "Sales Report" .cache/openyida/reports/charts.json\n' +
       '  openyida append-chart APP_XXX REPORT-XXX .cache/openyida/reports/charts.json\n' +
       '  openyida configure-process APP_XXX FORM-YYY .cache/openyida/process/process-def.json\n' +
@@ -316,6 +447,7 @@ module.exports = {
       '  openyida export-conversation -o output.md       Specify output path\n' +
       '  openyida export-conversation --list             List available conversations\n',
     unknown_command: 'Unknown command: {0}',
+    flash_note_skill: 'flash-to-prd 명령이 제거되었습니다. 현재 Agent에 회의 내용을 전달하고 yida-flash-note-to-prd 스킬로 PRD를 직접 생성하세요.',
     command_suggestion: 'Suggested command: {0}',
     forbidden_alias_list_apps: '`{0}` is not an OpenYida command; use `{1}` for application discovery.',
     forbidden_alias_get_app: '`{0}` is ambiguous; use `{1}` for app name search, `{2}` for form/schema lookup, or `{3}` for bound context preflight.',
@@ -326,7 +458,7 @@ module.exports = {
     forbidden_alias_get_schema_form_uuid_option: '`{0}` takes formUuid as the second positional argument, not `{1}`.',
     nearest_command_suggestion: 'Unknown OpenYida command root "{0}". Did you mean "{1}"?',
     run_help: 'Run openyida --help for usage',
-    integration_help: 'Usage: openyida integration <create|update|list|enable|disable|check|diagnose> ...',
+    integration_help: 'Usage: openyida integration <create|update|list|enable|disable|check|detail-log|diagnose|monitor|copy|rename|delete> ...',
     integration_unknown: '알 수 없는 integration 하위 명령: {0}',
     integration_help_hint: '사용 가능한 하위 명령은 openyida integration --help로 확인하세요',
     integration_list_usage: '사용법: openyida integration list <appType> [--form-uuid <uuid>] [--status y|n] [--key <kw>] [--size <n>] [--json]',
@@ -347,7 +479,7 @@ module.exports = {
     publish_example: 'Example: openyida publish pages/src/home.canvas.jsx APP_XXX FORM-XXX --health-check --auto-nav-order',
     check_prd_completeness_usage: 'Usage: openyida check-prd-completeness <prd.md> --app-type <appType> [--build-manifest <file>] [--json]',
     check_prd_completeness_example: 'Example: openyida check-prd-completeness prd/order-management/prd.md --app-type APP_XXX --build-manifest prd/order-management/build-manifest.json --json',
-    formula_usage: 'Usage: openyida formula evaluate <formula|file> [--schema schema.json] [--json] [--strict]',
+    formula_usage: 'Usage: openyida formula <check|evaluate|contracts|functions|types|inspect|test> ...',
     formula_example: `Example: openyida formula evaluate 'IF(GT(#{numberField_total}, 100), "high", "low")' --schema .cache/schema.json`,
     verify_usage: 'Usage: openyida verify-short-url <appType> <formUuid> <url>',
     verify_example: 'Example: openyida verify-short-url APP_XXX FORM-XXX /o/myapp',
@@ -376,12 +508,12 @@ module.exports = {
       '  preview <appType> <processInstanceId> [--output <path>]  Preview process instance (generate visual flowchart)',
     process_preview_usage: 'Usage: openyida process preview <appType> <processInstanceId> [--output <path>]',
     process_preview_example: 'Example: openyida process preview APP_XXX proc-inst-id-xxx',
-    get_permission_usage: 'Usage: openyida get-permission <appType> <formUuid> [--package-uuid <packageUuid>]',
+    get_permission_usage: 'Usage: openyida get-permission <appType> <formUuid> [--package-uuid <packageUuid>] [--package-type <FORM_PACKAGE_VIEW|FORM_PACKAGE_START>]',
     get_permission_example: 'Example: openyida get-permission APP_XXX FORM-XXX',
-    save_permission_usage: 'Usage: openyida save-permission <appType> <formUuid> [--package-uuid <packageUuid>] [--data-permission <json>] [--action-permission <json>]',
+    save_permission_usage: 'Usage: openyida save-permission <appType> <formUuid> [--package-uuid <packageUuid>] [--data-permission <json>] [--action-permission <json>] [--package-type <FORM_PACKAGE_VIEW|FORM_PACKAGE_START>]',
     save_permission_example: `Example: openyida save-permission APP_XXX FORM-XXX --data-permission '{"role":"DEFAULT","dataRange":"SELF"}'`,
     exec_failed: '\n❌ Execution failed: {0}',
-    login_usage: 'Usage: openyida login [entryUrl|--public|--alibaba|--intl] [--no-browser] [--device] [--env-hint <name>] [--check-only] [--json] [--client-id <clientId>]',
+    login_usage: 'Usage: openyida login [--qwenwork] [entryUrl|--public|--alibaba|--intl] [--no-browser] [--device [--request-only|--poll]] [--env-hint <name>] [--check-only] [--json] [--client-id <clientId>] [--dingtalk <domestic|intl>]',
     login_example: 'Examples:\n  openyida login                         # Automatically open the browser via OAuth loopback login\n  openyida login --device                # Use device authorization in a headless environment\n  openyida login --device --env-hint pre # Pin device authorization to an environment profile\n  openyida login --no-browser            # Let the caller handle the authorization URL\n  openyida login --check-only --json     # Check token auth status only\n  openyida login --intl                  # Login against the international environment\n  OPENYIDA_NO_BROWSER=1 openyida login   # Let the caller handle the authorization URL via env variable\n  openyida auth login                    # Login alias',
     login_unsupported_option: 'Removed legacy login option is no longer supported: {0}. Use token/OAuth login; host-injected mode only checks the injected token.',
     first_run_title: '  🤖 OpenYida - AI Conversation Mode Activated!               ',
@@ -402,9 +534,9 @@ module.exports = {
     first_run_footer1: '  Supported AI tools: Codex / Claude Code / Cursor / OpenCode',
     first_run_footer2: '  📚 Docs: https://github.com/openyida/openyida',
     first_run_footer3: '  (This guide only shows on first run. Use openyida --help to see all commands)',
-    auth_usage: 'Usage: openyida auth <status|login|refresh|logout|profiles|profile switch>',
+    auth_usage: 'Usage: openyida auth <status|login|refresh|logout|profiles|profile switch|qwenwork user-info> [--json]',
     auth_example: 'Examples:\n  openyida auth status                         # View login status\n  openyida auth profiles                       # List existing login profiles\n  openyida auth profile switch <auth_profile>  # Switch current project to an existing profile\n  openyida auth login                          # Add a profile when the target does not exist\n  openyida auth refresh                        # Refresh login session\n  openyida auth logout                         # Unbind current project auth\n  openyida auth logout --profile <auth_profile> # Delete a shared profile explicitly',
-    org_usage: 'Usage: openyida org <list|switch> [--json] [--corp-id <corpId>]',
+    org_usage: 'Usage: openyida org <list|switch> [--json] [--corp-id <corpId>] [--no-browser]',
     org_example: 'Examples:\n' +
       '  openyida org list --json                    # List accessible organizations\n' +
       '  openyida org switch --corp-id dingXXX       # Switch by OAuth re-login'
@@ -446,6 +578,18 @@ module.exports = {
     current: ', current: {0}',
     excel_exported: 'Excel exported: {0}'
   },
+  integration_detail_log: {
+    usage: "Usage: openyida integration detail-log <appType> <procInstId> [--json] [--include-params] (known secrets are always masked; max 100 pages / 10,000 nodes; business parameters may still be sensitive)",
+    missing_args: "Run log details require appType and procInstId",
+    unknown_option: "Unsupported run log detail option: {0}",
+    params_require_json: "--include-params requires --json; known secrets are always masked, but business parameters may still be sensitive",
+    api_failed: "Failed to query run log details: {0}",
+    invalid_response: "Run log detail response has no valid node list or total count",
+    pagination_failed: "Run log detail pages are inconsistent; incomplete data was not printed",
+    pagination_limit: "Run log details exceed the pagination limit ({0} pages / {1} nodes); incomplete data was not printed",
+    summary: "Run log details: {0} nodes (parameter keys only by default)",
+  },
+
   integration: {
     spec_mixed_structural_flag: '{0} cannot be mixed with --spec. Put the complete node in the spec to prevent silently dropped parameters.',
     spec_message_node_required: 'Notification flags mixed with --spec require an explicit sendMessage node in the spec.',
@@ -481,6 +625,7 @@ module.exports = {
     create_opt_spec: '  --spec <file.json>            Use a structured flow spec for complex automation nodes (dataUpdate/route, etc.)',
     create_opt_data_form_uuid: '  --data-form-uuid <uuid>     Target form UUID for a get-single-data node',
     create_opt_data_condition: '  --data-condition <rule>     Get-data condition: targetField:label:triggerField[:component[:opCode[:valueType]]]',
+    create_opt_trigger_condition: '  --trigger-condition <rule>    조건: field:label:opCode:value[:component[:valueType]]; 우측 필드: processVar, 상수: literal',
     create_opt_get_self: '  --get-self                    Insert a get-self node (process runtime uses pid, designer uses proc_inst_id; ordinary forms use form_inst_id on both sides)',
     create_opt_get_self_field: '  --get-self-field <field>     Override the trigger-side system field, default __masterdata_form_inst_id',
     create_opt_get_self_query_field: '  --get-self-query-field <f>  Override the query-side system field (process: pid runtime / proc_inst_id designer; ordinary: form_inst_id)',
@@ -642,6 +787,7 @@ module.exports = {
     device_code_expired: '기기 코드가 만료되었습니다. login --device를 다시 실행하세요',
     device_access_denied: '확인 페이지에서 인증이 거부되었습니다',
     device_2xx_no_token: '인증 서비스가 accessToken 없이 2xx를 반환했습니다',
+    device_context_mismatch: '대기 중인 기기 코드의 환경, 클라이언트 또는 환경 힌트가 현재 명령과 다릅니다. 발급 시 설정으로 login --device --poll을 실행하거나 새 코드를 요청하세요.',
     oauth_failure_title: '로그인이 완료되지 않았습니다',
     oauth_invalid_state: '로그인 요청을 확인할 수 없습니다. 터미널로 돌아가 다시 시도하세요.',
     oauth_missing_code: '인증 정보를 받지 못했습니다. 터미널로 돌아가 다시 시도하세요.',
@@ -713,9 +859,10 @@ module.exports = {
     unknown: 'unknown'
   },
   create_app: {
+    modern_theme_unverified: "앱이 생성되었지만 새 테마 설정을 확인하지 못했습니다. 반환된 앱 ID를 확인하세요. 앱을 다시 만들거나 이전 테마로 전환하지 마세요.",
     update_only_option: '{0}은 업데이트 전용 옵션입니다. 앱을 만든 후 openyida update-app <appType>을 사용하세요.',
     title: '  create-app - Yida 앱 생성 도구',
-    usage: '사용법: openyida create-app "<앱 이름>" 또는 openyida create-app --name "<앱 이름>" [--desc "..."]',
+    usage: '사용법: openyida create-app "<앱 이름>" [--json] 또는 openyida create-app --name "<앱 이름>" [--desc "..."] [--json]',
     example: '예시: openyida create-app --name "내 앱" --desc "앱 설명"',
     available_icons: '\nAvailable icons:',
     icons_list: '  xian-xinwen, xian-zhengfu, xian-yingyong, xian-xueshimao, xian-qiye,\n' +
@@ -759,7 +906,8 @@ module.exports = {
     dashboard_config_failed: '  ⚠️  Hidden navigation config failed: {0}',
     navigation_unverified: '페이지가 생성되었지만 설정을 다시 읽어도 탐색 숨김이 확인되지 않았습니다. 반환된 pageId의 설정을 수정하고 확인하세요. 페이지를 다시 만들지 마세요.',
     err_mode_invalid: 'Unsupported page mode: {0}',
-    mode_hint: 'Available modes: default, dashboard. Navigation is visible by default; pass --hide-nav or --render-nav false to hide it.',
+    portal_unverified: '페이지를 만들었지만 기본 포털 유형을 확인할 수 없습니다. 다시 시도하기 전에 페이지 구성을 조회하세요.',
+    mode_hint: '사용 가능한 모드: default, dashboard. 사용자 정의 페이지에서 탐색을 숨기려면 --hide-nav 또는 --render-nav false를 사용하세요.',
     page_id_label: '  pageId: {0}',
     url_label: '  URL: {0}',
     failed: '  ❌ 커스텀 페이지 생성 실패: {0}',
@@ -767,6 +915,7 @@ module.exports = {
     error: '\n❌ 커스텀 페이지 생성 오류: {0}'
   },
   get_schema: {
+    canvas_source_unavailable: '내보내려면 페이지에 YidaCodeCanvas 구성요소 하나와 편집 가능한 소스가 필요합니다. 디자이너에서 페이지 유형과 소스를 확인하세요.',
     title: '  get-schema - Yida 폼 스키마 조회 도구',
     usage: '사용법: openyida get-schema <appType> <formUuid>',
     example: '예시: openyida get-schema "APP_XXX" "FORM-XXX"',
@@ -805,6 +954,7 @@ module.exports = {
     no_login: '  ❌ Unable to get valid login credentials'
   },
   create_form: {
+    create_readback_mismatch: 'The created form does not contain all requested fields. Recover this existing form ID; do not create another form.',
     divider_type_invalid: '지원하지 않는 구분선 스타일: {0}. 지원 값: {1}',
     batch_invalid: '양식 일괄 설정이 잘못되었습니다. 오류 세부 정보를 확인하세요',
     create_title: '  yida-create-form-page - Yida Form Page Creation Tool',
@@ -961,6 +1111,9 @@ module.exports = {
     failed: '  ❌ 폼 페이지 생성 실패: {0}'
   },
   common: {
+    auth_profile_required: '여러 조직의 인증 정보가 저장되어 있습니다. openyida auth profiles 실행 후 openyida auth profile switch <auth_profile> 명령으로 이 프로젝트의 조직을 선택하세요.',
+    auth_profile_not_found: '지정한 조직의 인증 정보를 찾을 수 없습니다. openyida auth profiles 명령으로 저장된 조직을 확인하고 올바른 프로필을 선택하세요.',
+    auth_identity_changed: 'Authentication identity changed during preflight; no write was issued.',
     http_status: '  HTTP status: {0}',
     http_response: '  HTTP response: {0}',
     response_body: '  Response body: {0}',
@@ -1018,9 +1171,9 @@ module.exports = {
   },
   import_example2: '      openyida import ./yida-export.json "Quality Traceability System (Production)"',
   exec_failed: '\n❌ Execution failed: {0}',
-  auth_usage: 'Usage: openyida auth <status|login|refresh|logout|profiles|profile switch>',
+  auth_usage: 'Usage: openyida auth <status|login|refresh|logout|profiles|profile switch|qwenwork user-info> [--json]',
   auth_example: 'Examples:\n  openyida auth status                         # View login status\n  openyida auth profiles                       # List existing login profiles\n  openyida auth profile switch <auth_profile>  # Switch current project to an existing profile\n  openyida auth login                          # Add a profile when the target does not exist\n  openyida auth refresh                        # Refresh login session\n  openyida auth logout                         # Unbind current project auth\n  openyida auth logout --profile <auth_profile> # Delete a shared profile explicitly',
-  org_usage: 'Usage: openyida org <list|switch> [--json] [--corp-id <corpId>]',
+  org_usage: 'Usage: openyida org <list|switch> [--json] [--corp-id <corpId>] [--no-browser]',
   org_example: 'Examples:\n' +
     '  openyida org list --json                    # List accessible organizations\n' +
     '  openyida org switch --corp-id dingXXX       # Switch by OAuth re-login to the specified organization',
@@ -1079,8 +1232,17 @@ module.exports = {
     err_open_url_empty: 'openUrl 경로가 비어 있습니다: {0}'
   },
   update_app: {
+    settings_incomplete: '현재 앱 설정이 불완전하여 저장을 중단했습니다. 기본값으로 덮어쓰지 않도록 앱 설정 페이지를 확인하세요.',
+    invalid_current_name: '현재 앱 이름이 없거나 잘못되었습니다. 설정을 저장하지 않았습니다. 먼저 --name으로 이름을 복구하세요.',
+    metadata_not_persisted: '쓰기 요청이 수락되었지만 이름, 설명 또는 기존 설정을 확인할 수 없습니다. 다시 제출하기 전에 metadataVerification을 확인하세요.',
+    name_not_persisted: '저장된 앱 이름이 요청한 이름과 일치하지 않습니다. 다시 시도하기 전에 현재 이름을 확인하세요. 다른 앱을 만들지 마세요.',
+    legacy_style_confirm_required: 'Application CSS is discouraged for legacy or unverified themes. Review CSS scope and ask the human to confirm injection into this exact application (navigation, forms and visit pages may be affected). Only then pass --confirm-legacy-app-style. Otherwise use page-scoped styles.',
+    disable_theme_conflict: '--disable-custom-theme only disables CSS and cannot be combined with other application updates.',
+    custom_theme_config_invalid: 'customThemeStyle is missing, malformed, or lacks a nonempty cssUrl. No disable request was submitted; inspect the latest app configuration.',
+    custom_theme_disabled: 'Custom theme CSS is disabled and resource settings are retained; runtime page verification remains pending.',
     theme_preset_conflict: '프리셋 colour는 CSS 또는 themeColor와 함께 사용할 수 없습니다. --colour custom을 사용하거나 --colour를 생략하세요.',
     custom_theme_color_required: 'colour=custom에는 테마 파일 또는 유효한 themeColor가 필요합니다. --theme-file 또는 --theme-color를 지정하세요.',
+    theme_configuration_incomplete: '테마 설정이 미완료입니다. themeCompletion에서 모드와 누락된 설정을 확인하세요.',
     theme_not_persisted: '저장 후 앱 테마 설정을 확인하지 못했습니다. themeVerification을 확인하고 update-app <appType> --theme-file <css>로 다시 시도하세요. 앱을 다시 만들지 마세요.',
     navigation_not_persisted: "내비게이션 설정을 다시 읽지 못했거나 요청한 값과 다릅니다. navigationVerification의 예상값, 실제 값, 조회 오류를 확인한 다음 현재 앱 설정을 확인하세요.",
     usage: 'Usage: openyida update-app <appType> [--name "New Name"] [--desc "Description"] [--layout slide|ver] [--theme deepBlue]',
@@ -1167,6 +1329,8 @@ module.exports = {
   },
 
   update_form_config: {
+    unchanged: '제목과 탐색 설정이 변경되지 않아 저장 요청을 보내지 않았습니다.',
+    preservation_unsupported: '설정 필드 {0}의 값을 그대로 보존할 수 없어 저장을 거부했습니다. 플랫폼에서 탐색 설정을 변경하세요.',
     usage: '사용법: openyida update-form-config <appType> <formUuid> <isRenderNav> <title>',
     example: 'Example: openyida update-form-config "APP_XXX" "FORM_XXX" "keep" "My Page"',
     params_label: 'Parameters:',
@@ -1181,7 +1345,7 @@ module.exports = {
     read_ok: '  ✅ Current config loaded; settings other than title/nav will be preserved',
     read_failed_fallback: '  ⚠️  Failed to read current config; falling back to defaults (may reset some untouched settings)',
     step_update: '\n💾 Step 2: 폼 설정 업데이트',
-    sending_request: '  updateFormSchemaInfo 요청 전송 중...',
+    sending_request: '  {0} 요청 전송 중...',
     update_ok: '  ✅ 설정 업데이트 성공!',
     nav_shown: '상단 내비게이션 표시됨',
     nav_hidden: '상단 내비게이션 숨겨짐',
@@ -1371,12 +1535,17 @@ module.exports = {
     lint_emoji_forbidden: 'Found emoji "{0}". OpenYida generated artifacts must not use emoji in UI copy, source comments, file paths, or code constants; use plain text, SVG, or icon components instead.',
     lint_searchformdata_http_post: 'searchFormDatas.json을 직접 호출할 때는 GET + 쿼리 파라미터가 필수입니다(formUuid/appType을 URL 쿼리에 넣기). POST로 formUuid를 body에 넣으면 "参数校验失败formUuid" 오류가 발생하고 대시보드/목록이 모두 0으로 표시됩니다',
     lint_searchformdata_http_pagenumber: 'searchFormDatas.json의 페이지 파라미터 이름은 currentPage입니다(pageNumber 아님). pageNumber를 쓰면 페이징이 작동하지 않습니다',
+    lint_association_data_contract: '연결 필드의 원시 값을 표시하거나 파싱 오류를 빈 배열로 바꾸지 마세요. readCanvasAssociation을 사용하고 ready, empty, error 상태를 구분하세요.',
     lint_searchformdata_bridge_unwrap: 'Yida searchFormDatas의 행은 payload.data, 개수는 payload.totalCount에 있습니다. payload.data.data만 읽지 말고 배열을 정규화하며 페이지 지정에는 currentPage를 사용하세요. yida-canvas-data-binding을 참고하세요.',
     lint_searchformdata_http_unwrap: '브라우저 searchFormDatas.json 응답은 목록이 content.data에 중첩됩니다({ content: { data: [...] } }). json.data만 읽으면 0건이 됩니다. (json.content && json.content.data)로 언랩하세요',
     lint_searchformdata_dynamic_order_metadata: 'searchFormDatas.dynamicOrder에는 레코드 메타데이터 필드 {0}을 사용할 수 없습니다. get-schema가 반환한 실제 비즈니스 필드 ID를 사용하세요. 정렬 가능한 비즈니스 날짜 필드가 없으면 dynamicOrder를 제거하고 가져온 현재 페이지만 표시용으로 row.createTime 기준 정렬하세요',
     lint_setstate_non_timestamp: 'this.setState가 timestamp가 아닌 필드를 씁니다. 사용자 정의 페이지의 비즈니스 상태는 _customState에 두고 forceUpdate()/setCustomState()로 업데이트해야 합니다. this.setState는 timestamp 계약 필드만 담아야 합니다',
     lint_self_binding_missing: 'renderJsx가 var self = this; 선언 없이 this를 사용합니다. renderJsx 상단에 var self = this;를 추가하고 closures/callbacks 안에서는 self를 사용해 this 손실을 피하세요',
     lint_echarts_dom_ready: 'echarts.init이 setTimeout으로 감싸져 있지 않습니다. 컨테이너가 아직 마운트되지 않아 차트가 렌더링되지 않을 수 있습니다. setTimeout(function(){ /* echarts.init */ }, 300)을 사용하세요',
+    lint_resize_observer_cleanup: 'ResizeObserver에 disconnect()/unobserve() 정리가 없습니다. 언마운트 정리에서 observer를 해제하세요.',
+    lint_responsive_viewport_only: '레이아웃이 뷰포트 너비만 따르므로 좁은 사이드바, 드로어 또는 iframe에서 축소되지 않을 수 있습니다. @container 또는 정리되는 ResizeObserver를 사용하세요. 의도된 경우 openyida-responsive-viewport-ok를 추가하세요.',
+    lint_responsive_fixed_width: '%spx 고정 너비는 좁은 컨테이너에서 넘칠 수 있습니다. max-width, minmax(0, 1fr) 또는 로컬 스크롤을 사용하세요. 고정 캔버스라면 openyida-responsive-fixed-width-ok를 추가하세요.',
+    lint_responsive_page_scale: '페이지 전체 scale/zoom이 감지되었습니다. 글자와 클릭 영역을 유지하며 재배치하세요. 로컬 시각화라면 openyida-responsive-scale-ok를 추가하세요.',
     lint_yida_api_catch: 'this.utils.yida API 호출에 .catch()가 감지되지 않았습니다. 오류 처리를 추가하고 사용자에게 toast를 표시하세요',
     lint_echarts_legacy_map_china: 'ECharts 5는 더 이상 echarts/map/js/china.js를 지원하지 않습니다. 대신 DataV GeoJSON을 로드하고 echarts.registerMap("china", geoJson)을 호출하세요',
     lint_echarts_rich_label_formatter: 'ECharts label.formatter가 반환하는 rich text 템플릿은 Yida 사용자 정의 페이지에서 불안정합니다. 일반 formatter 문자열이나 미리 계산한 라벨 텍스트를 권장합니다',
@@ -1433,6 +1602,8 @@ module.exports = {
     csrf_retry: '  🔄 Resending saveFormSchema request (csrf_token refreshed)...',
     relogin_retry: '  🔄 Resending saveFormSchema request after re-login...',
     publish_failed: '\n❌ 배포 실패: {0}',
+    save_security_blocked: '보안 검사에서 게시 요청을 차단했습니다. 페이지를 다시 읽고 TraceId로 규칙을 확인하세요.',
+    save_non_json: '게시 API가 JSON이 아닌 응답을 반환하여 저장 결과를 확인할 수 없습니다. 다시 게시하기 전에 페이지를 읽어 확인하세요.',
     schema_published: '  ✅ 스키마 배포 성공!',
     schema_success: '  ✅ Schema published successfully!',
     form_uuid_label: '  formUuid: {0}',
@@ -1494,6 +1665,10 @@ module.exports = {
     stdin_closed: '입력 스트림이 닫혔습니다. 조직을 선택할 수 없습니다'
   },
   check_prd_completeness: {
+    application_theme_mismatch: '앱 테마가 선택한 프로젝트 테마와 일치하지 않습니다.',
+    application_theme_not_checked: '앱 테마 설정을 확인할 수 없어 테마 적용이 검증되지 않았습니다.',
+    frontend_navigation_not_checked: '프런트 페이지의 관리 메뉴 숨김이 확인되지 않았습니다: {0}',
+    frontend_navigation_visible: '프런트 페이지가 PC 또는 모바일 관리 메뉴에 표시됩니다: {0}',
     usage: 'Usage: openyida check-prd-completeness <prd.md> --app-type <appType> [--build-manifest <file>] [--json]',
     example: 'Example: openyida check-prd-completeness prd/order-management/prd.md --app-type APP_XXX --build-manifest prd/order-management/build-manifest.json --json',
     prd_not_found: 'PRD file not found: {0}',
@@ -1667,51 +1842,6 @@ module.exports = {
     path_refresh_success: '   ✅ 디렉토리 새로 고침 성공, 작업 ID: {0}',
     refresh_error: '❌ 새로 고침 실패: {0}',
     file_not_found: '❌ 파일을 찾을 수 없습니다: {0}'
-  },
-  flashNote: {
-    toPrd: {
-      title: '📋 DingTalk 플래시 노트를 PRD로 변환',
-      help_usage: '사용법: openyida flash-to-prd --file <경로> [--name <프로젝트명>]',
-      help_usage2: '        openyida flash-to-prd --name <프로젝트명>  (표준 입력에서 읽기)',
-      help_args_title: '인수:',
-      help_arg_file: '  --file, -f <경로>       플래시 노트 파일 경로 (.txt / .md)',
-      help_arg_name: '  --name, -n <이름>       프로젝트 이름 (선택, 내용에서 자동 추출)',
-      help_arg_max_tokens: '  --max-tokens <수>       AI 최대 출력 토큰 수 (기본값 8000)',
-      help_examples_title: '예시:',
-      help_example1: '  openyida flash-to-prd --file ./meeting-notes.txt --name "장비점검시스템"',
-      help_example2: '  cat meeting.txt | openyida flash-to-prd --name "장비점검시스템"',
-      step_read: '[Step 1] 플래시 노트 내용 읽는 중...',
-      file_not_found: '파일을 찾을 수 없습니다: {0}',
-      no_input: '플래시 노트 내용이 제공되지 않았습니다. --file로 파일을 지정하거나 파이프로 입력하세요.',
-      stdin_empty: '표준 입력이 비어 있습니다',
-      read_success: '✅ 읽기 성공, {0}자',
-      step_load_module: '[Step 2] 프롬프트 빌더 모듈 로딩 중...',
-      module_loaded_builtin: '✅ 내장 프롬프트 모듈 로드됨',
-      module_loaded_local: '✅ 로컬 프롬프트 모듈 로드됨: {0}',
-      module_not_found: '❌ build-flash-note-prompt.js 모듈을 찾을 수 없습니다',
-      module_path_tried: '  시도한 경로 {0}: {1}',
-      step_preprocess: '[Step 3] 전처리 + 회의 인식...',
-      preprocess_result: '  전처리: {0}자 → {1}자',
-      meeting_meta: '  회의 메타정보: {0}개 항목{1}',
-      a1_sections: '  A1 요약 섹션: {0}개{1}',
-      speakers: '  발언자 식별: {0}명{1}',
-      speakers_with_role: ' (역할 주석 {0}명 포함)',
-      step_login: '[Step 4] 로그인 상태 확인 중...',
-      no_login: '  로그인 세션을 찾을 수 없습니다, 로그인 시작...',
-      login_ready: '✅ 로그인 준비 완료 ({0})',
-      step_ai: '[Step 5] AI로 PRD 생성 중...',
-      single_segment: '  단일 세그먼트 모드, 프롬프트 길이: {0}자',
-      multi_segment: '  다중 세그먼트 모드, 총 {0}개 세그먼트',
-      extracting_segment: '  세그먼트 {0}/{1} 추출 중 ({2}자)...',
-      merging_segments: '  세그먼트 결과 병합 중...',
-      ai_success: '✅ PRD 생성 성공',
-      ai_error: 'AI API 호출 실패: {0}',
-      done: '✅ 플래시 노트에서 PRD 변환 완료',
-      done_project: '  프로젝트 이름: {0}',
-      done_file: '  출력 파일: {0}',
-      done_size: '  파일 크기: {0}자',
-      done_meeting: '  회의 인식: 메타정보 {0}개, A1 요약 {1}개, 발언자 {2}명'
-    }
   },
   preview_process: {
     usage: 'Usage: openyida process preview <appType> <processInstanceId> [--output <path>]',
@@ -1980,6 +2110,19 @@ Object.assign(module.exports.app_permission || (module.exports.app_permission = 
   verify_failed: '앱 관리자 저장 검증 실패',
 });
 
+module.exports.permission_scope = {
+  roles_summary: 'Roles: {0}',
+  options_help: '--owner-field restricts records to those whose top-level member field contains the current user; --roles selects ordinary Yida roles; --field-access is repeatable. Initial custom field access requires --field-default and shorthand updates require --package-uuid. --dry-run previews without writes.',
+  invalid: 'Invalid permission options: {0}. Shorthand updates require --package-uuid; do not mix member scopes or field defaults.',
+  owner_invalid: '--owner-field must identify a real top-level EmployeeField in the target form, not a creator alias, text or subtable field.',
+  field_default_required: 'Initial --field-access requires --field-default view|edit|hidden|encrypt for all other fields; form-dependent behavior cannot be inferred.',
+  overlap_notice: 'Other permission groups or overlapping roles may grant broader access. Saving this group does not verify effective row isolation or field access for all users.',
+  matrix_notice: 'Native matrices use the OA enhancement entitlement package. Available does not prove purchase; unavailable requires an administrator to check or enable entitlement. Business APIs remain authoritative.',
+  matrix_unavailable: 'Matrix usage is unavailable for this app. Ask an administrator to check or enable the OA enhancement entitlement package before retrying. No writes performed.',
+  matrix_unknown: 'Matrix availability could not be established. Resolve the returned account-access or API error first. No writes performed.',
+};
+
+
 Object.assign(module.exports.corp_manager || (module.exports.corp_manager = {}), {
   address_book_verify_failed: '주소록 권한 저장 검증 실패: 예상={0}, 실제={1}',
   admin_verify_failed: '관리자 저장 검증 실패: {0}이/가 {1} 목록에 존재하지 않음',
@@ -2045,6 +2188,11 @@ Object.assign(module.exports.publish || (module.exports.publish = {}), {
 });
 
 Object.assign(module.exports.query_data || (module.exports.query_data = {}), {
+  approver_query_help: '현재 승인자: --current-approver <userId> [--count]. 조회 가능한 모든 페이지에서 중복 인스턴스를 제외하여 집계합니다. 조회 미완료 또는 권한 오류 시 건수를 반환하지 않습니다.',
+  approver_option_invalid: '현재 승인자 조회 옵션이 잘못되었습니다: {0}. 실제 userId를 사용하고 1페이지부터 RUNNING 인스턴스를 조회하세요.',
+  approver_incomplete: '현재 승인자 집계를 완료하지 못했습니다. 전체 건수는 반환되지 않았습니다. 오류 내용, 권한 및 페이지 범위를 확인하세요.',
+  approver_response_invalid: '프로세스 API 응답 구조를 확인할 수 없어 현재 승인자 건수를 확정할 수 없습니다.',
+  approver_scope_note: '서버가 현재 로그인 사용자에게 조회를 허용한 인스턴스만 집계하며, 전체 앱 데이터 권한을 의미하지 않습니다.',
   command_unsupported: '지원하지 않는 데이터 명령입니다: {0} {1}. 실제 기능은 openyida commands --json으로 확인하세요.',
   delete_confirmation_required: '폼 레코드를 삭제하기 전에 대상을 조회하고 요약을 사용자에게 보여 준 뒤 명시적 승인 후에만 --confirm을 추가하세요. 삭제는 실행되지 않았습니다.',
   delete_preflight_failed: '삭제 전 확인을 위해 폼 레코드 {0}을(를) 읽을 수 없습니다. 삭제는 실행되지 않았습니다.',
@@ -2128,6 +2276,8 @@ module.exports.connector_action_update = connectorSafetyMessages.connector_actio
 module.exports.connector_update_action = connectorSafetyMessages.connector_update_action;
 module.exports.connector_action_e2e = connectorSafetyMessages.connector_action_e2e;
 module.exports.help.cmd_connector_update_action = connectorSafetyMessages.help.cmd_connector_update_action;
+module.exports.agent = connectorSafetyMessages.agent;
+module.exports.help.cmd_agent = connectorSafetyMessages.help.cmd_agent;
 
 Object.assign(module.exports.process_errors || (module.exports.process_errors = {}), {
   action_config_invalid: '노드 {0}의 승인 작업 설정이 잘못되었습니다: {1}',
@@ -2139,3 +2289,301 @@ module.exports.sample_options = {
   'theme_help': 'app-theme: --output은 CSS 파일이고 --design-file은 완성된 디자인입니다. 디자인을 생략하면 CSS가 초기화됩니다. 테마 값은 디자인에 입력하세요.',
   'style_help': 'application-style: --style-id는 필수이며 모든 카탈로그 테마를 지원합니다. --output 디렉터리에 파일 3개를 만들며 동일한 파일이 있으면 오류가 납니다.'
 };
+
+module.exports.upgrade_app_theme = require('../../lib/core/locales/en').upgrade_app_theme;
+module.exports.help.cmd_upgrade_app_theme = require('../../lib/core/locales/en').help.cmd_upgrade_app_theme;
+
+module.exports.app_theme = require('../../lib/core/locales/en').app_theme;
+module.exports.help.cmd_app_theme_runtime = '앱에 적용된 테마 컨텍스트 조회 (읽기 전용)';
+module.exports.help.cmd_app_theme_snapshot = require('../../lib/core/locales/en').help.cmd_app_theme_snapshot;
+module.exports.help.cmd_app_theme_restore = require('../../lib/core/locales/en').help.cmd_app_theme_restore;
+
+Object.assign(module.exports.process_tasks || (module.exports.process_tasks = {}), {
+  arguments_invalid: '잘못된 인수입니다. query에는 appType과 --process-inst-id가, transfer에는 --form-uuid, --to-user-id, --expect-form-name, --expect-form-type process가 추가로 필요합니다. taskId는 양의 정수여야 하며 알 수 없는 옵션은 지원하지 않습니다.',
+  query_failed: '프로세스 작업 조회에 실패했습니다. 이전은 실행되지 않았습니다.',
+  response_invalid: '작업 응답 구조, 작업 ID 또는 프로세스 소속을 확인할 수 없습니다.',
+  not_running: '대상 프로세스에 지정된 실행 중 작업이 없습니다. 이전은 실행되지 않았습니다.',
+  ambiguous: '실행 중인 작업이 여러 개입니다. 목록을 조회하고 --task-id를 지정하세요. 이전은 실행되지 않았습니다.',
+  rejected: '플랫폼이 관리자 이전을 거부했습니다. 권한과 작업 상태를 확인하세요.',
+  result_unknown: '이전 결과를 알 수 없습니다. nextStep으로 읽기 조회하세요. 이전을 자동 재시도하지 마세요.',
+  unverified: '이전 요청은 수락되었지만 수신자를 재조회로 확인하지 못했습니다. nextStep으로 확인하고 자동 재시도하지 마세요.',
+});
+module.exports.data_manage_style = {
+  'usage': 'openyida data-manage-style guide [--json]\nopenyida data-manage-style list [--json]\nopenyida data-manage-style generate --app APP_ID --form FORM-ID --style <id> --base-css <snapshot/theme.css> --output <new.css> [--focus balanced|actions] [--field-id <actualId>]... [--emphasize-field <actualId>]... [--tag-field <selectFieldId>]... [--follow-shell] [--json]',
+  'data_style_invalid': '잘못된 스타일 인수입니다. 실제 ID와 목록의 스타일을 사용하세요.',
+  'data_style_base': '브랜드 기본색을 포함하는 기존 앱 CSS(20 MB 이하)를 지정하세요.',
+  'data_style_marker': '스타일 마커가 손상되었거나 중복되었습니다. 기준 파일을 확인하세요.',
+  'data_style_output': '새 CSS 파일을 출력 경로로 지정하세요. 기존 파일은 덮어쓸 수 없습니다.',
+  'generated': '스타일 생성 완료: {0}. 아직 게시되지 않았습니다. 백업, 게시 및 실제 화면 검증을 완료하세요.'
+};
+module.exports.help.cmd_data_manage_style_list = '선택 가능한 데이터 관리 스타일 예시 표시';
+module.exports.help.cmd_data_manage_style_generate = '선택한 스타일 예시로 CSS 로컬 생성';
+
+module.exports.help.cmd_data_manage_style_guide = '데이터 관리 UI 개선 방향, 토큰 및 CSS 적용 지침 조회';
+
+// Process fields and submission permission packages.
+Object.assign(module.exports.permission_common || (module.exports.permission_common = {}), {
+  "package_type_invalid": "Use FORM_PACKAGE_VIEW or FORM_PACKAGE_START for --package-type.",
+  "start_scope_invalid": "START supports submission members, fields and OPERATE_CREATE only; configure record data ranges and matrices separately."
+});
+Object.assign(module.exports.process_errors || (module.exports.process_errors = {}), {
+  "field_permissions_invalid": "Field permissions contain invalid or duplicate field IDs or behaviors.",
+  "field_source_failed": "Could not read the form fields. Check the process binding and schema response.",
+  "fields_empty": "The bound form has no readable fields. Check its saved schema.",
+  "designer_fields_missing": "The process designer cannot load all bound form fields. Check its schema and process binding before publishing.",
+  "field_not_found": "A process permission references a field missing from the bound form.",
+  "fields_verified": "Field IDs were checked; browser behavior and runtime permissions remain unverified."
+});
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  "cmd_process_fields": "Check process designer field loading and subtable field paths"
+});
+module.exports.cli.process_usage += '\n  fields <appType> <formUuid> [--json]  Inspect process designer field loading';
+
+// Batch data nodes.
+Object.assign(module.exports.integration, {
+  batch_invalid: 'Invalid batch configuration. Check source, quantity and fields using details.reason.',
+  message_roles_invalid: 'Message roles require a non-empty role ID and NORMAL message type.',
+  message_roles_readback_mismatch: 'Persisted message roles differ from the submitted recipients.',
+  batch_retrieve_name: 'Get multiple records',
+  batch_readback_mismatch: 'Persisted batch node type, source or quantity differs from the submitted configuration.',
+  create_opt_spec: '  --spec <file.json>            Configure batch retrieve/create, updates and branches with a structured spec',
+});
+
+module.exports.formula_v2 = {
+  trigger_formula: 'Use fixed values or fields in event trigger conditions. Put formula checks in a branch after the trigger.',
+  branch_choose: 'Choose conditions or expression for a branch.',
+  branch_formula: 'Use expression for formula-based branch conditions.',
+  expression_required: 'Enter a non-empty formula expression.',
+  failed: 'Invalid formula configuration: {0}',
+  syntax_invalid: 'Invalid or unsupported formula syntax: {0}',
+  bare_identifier: 'Unbound name {0}. Read the field ID from the form and use #{}.',
+  reference_context: 'Use form field references here; node paths are unsupported: {0}',
+  field_missing: 'Field not found in the form: {0}',
+  argument_type: 'Argument {1} of {0} requires {2}.',
+  function_unknown: 'Formula function {0} is not in the selected list. Query metadata and copy an available formula function name exactly.',
+  function_case: 'Copy the formula function name exactly, including case: {0}',
+  context_unknown: 'Availability of {0} in this context is unknown.',
+  function_context: '{0} is not in the function list for {1}.',
+  argument_count: '{0} requires {1} to {2} arguments; received {3}.',
+  same_type: 'These arguments of {0} must use the same type.',
+  operator_invalid: 'Operator {0} is unsupported here. Use GT, GE, LT, LE, EQ or NE for comparisons.',
+  target_type: 'Formula result {0} does not match target field {1}.',
+  target_unknown: 'Unknown target field type: {0}',
+  schema_missing: 'Load the form schema to check field existence and types.',
+  local_pass: 'Local checks passed; platform execution is not verified.',
+  test_blocked: 'Formula was not executed: {0}. Testing accepts only known non-writing functions.',
+  expect_failed: 'Actual result differs from the expected result.',
+  usage: 'Usage: formula types APP [--component NumberField]; formula functions APP [--name IF]; formula inspect APP FORM [--field ID]; formula test APP FORM <formula|file> --data-file file [--expect JSON]. Use formula check for local checks.',
+};
+Object.assign(module.exports.help, {
+  cmd_formula_check: 'Check formula syntax, fields, arguments and types',
+  cmd_formula_functions: 'Read Yida formula functions and signatures',
+  cmd_formula_types: '수식 컴포넌트의 값 유형 조회',
+  cmd_formula_inspect: 'Inspect configured form field formulas',
+  cmd_formula_test: 'Evaluate a non-writing formula in Yida and compare its result',
+});
+
+Object.assign(module.exports.formula_v2, {
+  "config_text": "비어 있지 않은 수식 문자열을 입력하세요. 수동 입력으로 복원하려면 valueType을 custom으로, formula를 빈 문자열로 설정하세요.",
+  "config_conflict": "formula와 complexValue.formula가 다릅니다. 같은 수식으로 맞추거나 formula만 제공하여 CLI가 동기화하도록 하세요.",
+  "config_mode": "수식 설정 시 valueType: formula를 사용하거나 생략하세요. 수동 입력 복원 시 valueType: custom과 formula: \"\"를 사용하세요.",
+  "config_cycle": "순환 참조 발견: {0}. 입력에서 결과 순서로 의존 관계를 설정하고 직접 또는 간접 자기 참조를 피하세요.",
+  "reference_details_unknown": "필드 또는 하위 필드 {0}의 전체 정의와 유형이 확인되지 않았습니다.",
+  "contract_not_supported": "이 검사기는 {0}의 구문과 실행 방식을 지원하지 않습니다. 대상 설정의 검사 기능을 사용하세요.",
+  "consumer_required": "{0}에는 대상 설정의 전처리와 데이터 문맥이 필요합니다. 해당 진입점에서 검사하세요.",
+  "contracts_help": "검사 지원: field-value, validation-rule, business-action, node-expression. dataset-expression과 javascript 검사는 지원하지 않습니다. 해당 설정 화면에서 확인하세요. 자세한 내용은 --json."
+});
+Object.assign(module.exports.help, {"cmd_formula_contracts": "수식 저장 형식 및 검사 범위 보기"});
+
+Object.assign(module.exports.formula_v2, {"parallel_formula": "병렬 분기에는 conditions/rules 또는 all:true를 사용하세요. expression은 현재 route 분기에서만 지원됩니다."});
+
+Object.assign(module.exports.formula_v2, {"conversion_empty":"수식 결과가 대상 필드 변환 후 빈 값이 되었습니다. 날짜에는 TIMESTAMP(날짜 수식)를 사용하고 원래 값과 유형을 확인하세요.","result_missing":"요청은 완료되었지만 대상 필드 값이 없습니다. 날짜에는 일반적으로 TIMESTAMP(날짜 수식)가 필요합니다.","conversion_partial":"숫자가 일부만 변환되었거나 유한수가 아닙니다. 완전한 숫자나 밀리초 타임스탬프를 반환하세요.","target_branches":"반환 유형 {0} 중 일부는 {1}과 맞지 않습니다. 각 분기를 시험하세요.","date_timestamp":"날짜 객체와 저장 값은 다릅니다. 일반적으로 TIMESTAMP(날짜 수식)로 밀리초를 반환하세요.","numeric_result_text":"결과가 텍스트일 수 있습니다. --field로 각 분기의 빈 값과 부분 숫자 변환을 확인하세요."});
+
+module.exports.feedback_intake = {
+  confirmation_required: '내용을 검토한 뒤 --confirm을 사용하세요. 파일이나 환경 정보를 포함하려면 먼저 --preview를 사용하세요.',
+  setup_retired: '공개 피드백 양식 설정이 종료되었습니다. openyida feedback url로 현재 접수 방법을 확인하세요.',
+  endpoint_invalid: '피드백에는 유효한 HTTPS YiDA 환경이 필요합니다.',
+  submitted: '피드백이 접수되었습니다. 접수 번호 {0}.',
+  pending: 'Feedback is pending. Keep request ID {0} and check its receipt before submitting again.',
+  outcome_unknown: 'The submission result is unknown. Keep request ID {0} and the original content, then check its receipt before submitting again.',
+  invalid_request: '유형과 설명은 필수입니다. 발생 시각에는 시간대가 포함된 ISO 8601을, 진단 번호에는 UUID를 사용하세요.',
+  unauthenticated: '원래 계정과 조직으로 openyida login을 실행한 뒤 같은 요청 ID를 사용하세요.',
+  feedback_blocked: '이 계정은 피드백을 제출할 수 없습니다.',
+  feedback_not_enabled: '이 조직에는 아직 피드백이 열려 있지 않습니다.',
+  idempotency_conflict: '이 요청 ID는 다른 내용에 사용되었습니다. 원래 내용을 확인하거나 새 ID를 사용하세요.',
+  request_too_large: 'Feedback text can be up to 16 KiB and the complete JSON request up to 6 MiB.',
+  rate_limited: '피드백을 너무 자주 제출했습니다. 나중에 같은 내용과 요청 ID {0}으로 다시 시도하세요.',
+  feedback_unavailable: '피드백 서비스를 일시적으로 사용할 수 없습니다. 나중에 같은 내용과 요청 ID {0}으로 다시 시도하세요.',
+  review_required: '--preview로 목록을 확인한 뒤 --confirm --review-digest <코드>를 사용하세요. 내용이 바뀌면 다시 미리 보세요.',
+  attachment_limit: 'Select up to three screenshots and one log. Each screenshot can be up to 2 MiB, the log up to 512 KiB, and all evidence up to 4 MiB. Gzip logs must also decompress to at most 512 KiB.',
+  attachment_file: '읽을 수 있는 일반 파일을 선택하세요.',
+  attachment_sensitive: '인증 정보나 인증 파일로 보입니다. 인증 정보를 지우거나 마스킹된 복사본을 선택하세요.',
+  attachment_image: 'PNG 또는 JPEG 스크린샷을 선택하세요.',
+  attachment_log: '비어 있지 않은 UTF-8 로그에서 관련 부분만 선택하세요.',
+  invalid_attachment: '서버에서 첨부 파일을 거부했습니다. 유형과 내용을 확인하세요.',
+  feedback_attachments_unavailable: '이 환경에서는 첨부 파일을 제출할 수 없습니다. 나중에 같은 요청 ID와 내용으로 다시 시도하세요.',
+};
+
+module.exports.feedback_report = {
+  body: {
+    summary: '하려던 작업',
+    actual: '실제로 발생한 일',
+    expected: '기대하는 결과',
+    incident: '문제 발생 당시 환경',
+    command: '관련 작업',
+    steps: '재현 방법',
+    impact: '영향',
+    evidence: '관찰한 증거',
+    attempts: '시도한 방법과 결과',
+    cause: '원인과 확신 수준',
+    cause_evidence: '판단 근거',
+    next: '다음 확인',
+    screenshots: '스크린샷',
+    review_image: '공유 전에 이미지를 확인하세요',
+    limitations: '미검증 범위',
+    generator: '보고서 생성 환경(문제 발생 당시 환경이 아님)',
+    unknown: '알 수 없음 / 미확인',
+    draft: '로컬 초안이며 아직 제출되지 않았습니다. 공개 전에 글과 이미지에서 고객 데이터, 인증 정보 및 내부 정보를 확인하세요.',
+  },
+  comparison: 'Test pass/fail requires a command, actual result and evidence.',
+  screenshots: 'Choose at most five PNG/JPEG/WebP screenshots of at most 10 MiB each.',
+  text: 'Feedback text fields must be strings of at most 12000 characters.',
+  list: 'Feedback lists must contain at most 40 text items.',
+  object: 'Feedback input must be a JSON object.',
+  required: 'Feedback input requires title and actual.',
+  count: 'occurrenceCount must be a positive integer when known.',
+  cause: 'cause must be an object.',
+  confirmed: 'A confirmed cause requires a summary and evidence.',
+  usage: 'Usage: openyida feedback report --input <summary.json> --output-dir <new-directory>',
+  duplicate: 'Duplicate feedback report option.',
+  options: 'Both --input and --output-dir are required.',
+  file: 'Feedback input must be a JSON file of at most 1 MiB.',
+  json: 'Feedback input is not valid JSON.',
+  help: 'report prepares local review drafts without login, a source checkout or network submission.',
+  login_hint: 'Ask your AI to prepare local feedback with yida-feedback; no GitHub account or source checkout is required.',
+};
+
+module.exports.task_center = {
+  'invalid_spec': 'Invalid task center configuration: {0}',
+  'confirmation_required': 'Custom task pages require an explicit user request or an affirmative ask_human choice. Record customPage.source (explicit-user-request or ask_human) and confirmed=true for this application.',
+  'page_title': 'Task center',
+  'kind_todo': 'To do',
+  'kind_created': 'Created by me',
+  'kind_done': 'Processed by me',
+  'kind_cc': 'Copied to me',
+  'time_todo': 'Arrived at',
+  'time_created': 'Submitted at',
+  'time_done': 'Processed at',
+  'time_cc': 'Copied at',
+  'status_running': 'In progress',
+  'status_completed': 'Completed',
+  'status_terminated': 'Terminated',
+  'status_agree': 'Agreed',
+  'status_disagree': 'Rejected',
+  'title': 'Title',
+  'originator': 'Initiator',
+  'status': 'Process status',
+  'result': 'Task result',
+  'action': 'Action',
+  'handle': 'Handle',
+  'view': 'View',
+  'detail': 'Details',
+  'untitled': 'Untitled',
+  'search': 'Search title',
+  'refresh': 'Refresh',
+  'retry': 'Retry',
+  'empty': 'No matching tasks',
+  'unavailable': 'Task data is unavailable',
+  'previous': 'Previous',
+  'next': 'Next',
+  'total': 'Matching total',
+  'totalUnknown': 'Total unavailable',
+  'apiUnavailable': 'Your tasks are temporarily unavailable. Please sign in again or contact the application administrator.',
+  'loginRequired': 'Sign in to view your tasks.',
+  'invalidResponse': 'Task data could not be verified. Please retry.',
+  'requestFailed': 'Tasks could not be loaded. Please retry.',
+  'missingDetail': 'Required details are missing; this item cannot be opened.',
+  'stale': 'Showing the last successful result; it may not match the current filters.',
+  'updated': 'Updated',
+  'unknown': 'Unknown',
+  'progress': 'Approval progress',
+  'instanceRequired': 'Provide the linked process instance to view its progress',
+  'processResult': 'Final process result',
+  'submittedAt': 'Initiated at',
+  'processFinishedAt': 'Process ended at',
+  'progressUnknown': 'Current step information is unavailable',
+  'taskResult': 'Selected task result',
+  'historyUnavailable': 'Approval history could not be fully loaded. Process details are retained; please retry.',
+  'noHistory': 'No approval operations',
+  'summary': 'Summary',
+  'status_error': 'Error',
+  'status_unknown': 'Unknown',
+  'filter_originators': 'Initiator',
+  'filter_processCodes': 'Process or form',
+  'filter_instanceStatus': 'Process status',
+  'filter_instanceCreateFrom': 'Initiated from',
+  'filter_instanceCreateTo': 'Initiated to',
+  'filter_taskCreateFrom': 'Arrived from',
+  'filter_taskCreateTo': 'Arrived to',
+  'filter_taskFinishFrom': 'Processed from',
+  'filter_taskFinishTo': 'Processed to',
+  'filter_carbonCreateFrom': 'Copied from',
+  'filter_carbonCreateTo': 'Copied to'
+};
+
+module.exports.feedback_github = {
+  setup_inspect_installation: '설치 결과를 확인하지 못했습니다. gh --version, 패키지 관리자 상태 또는 터미널 재시작 후 확인한 다음 재시도를 결정하세요. 초안은 유지합니다.',
+  setup_check_execution: 'gh 를 실행할 수 없습니다. 실행 권한이나 로컬 환경을 확인하고 자동 재설치나 계정 변경은 하지 마세요.',
+  setup_confirm_install: 'GitHub CLI 를 설치할 수 있습니다. 계획을 설명하고 동의받은 뒤 openyida feedback github setup --install --confirm --json 을 실행하세요. 웹도 사용할 수 있습니다.',
+  setup_manual_install: '자동 설치를 사용할 수 없습니다. 공식 안내, 기존 커넥터 또는 웹을 사용하고 초안을 유지하세요.',
+  setup_ready: 'GitHub CLI 와 현재 계정을 확인했습니다. 원래 초안을 이어가고 제출 전에 공개 내용과 필요한 권한을 확인하세요.',
+  setup_browser_login: 'GitHub CLI 를 사용할 수 있으며 로그인이 필요합니다. 동의를 받은 뒤 브라우저 인증을 안내하고 setup --json 으로 다시 확인하세요.',
+  setup_check_account: 'GitHub CLI 는 사용 가능하지만 계정은 미확인 상태입니다. 네트워크, 인증 또는 호출 제한을 확인하고 계정이 없다고 판단하거나 재설치하지 마세요.',
+  setup_consent: '패키지 관리자의 기본 위치에 GitHub CLI 와 필요한 의존성을 설치하는 데 동의한 경우에만 --install --confirm 을 사용하세요. Windows 에서는 WinGet 소스 및 소프트웨어 약관에 동의하며 사용자의 시스템 권한 승인이 필요할 수 있습니다. 관리자 도구 설치, 권한 상승, 로그인은 자동으로 하지 않습니다.',
+  setup_privacy: '설치 동의는 공개 동의가 아닙니다. 사용자가 브라우저에서 인증하며 비밀번호, 코드, Token 을 요구하지 않습니다. gh 가 자격 증명을 안전하게 저장하지 못하면 웹이나 안전한 커넥터를 사용하고 계정 및 도구 진단은 보고서에 넣지 않습니다.',
+  usage: 'Usage: openyida feedback github setup [--install --confirm] [--json]; openyida feedback github <status|star|fork> [--confirm] [--json]',
+  confirmation: 'Star or Fork requires the user to explicitly choose that action before --confirm. Neither is required to submit an Issue.',
+  failed: 'The GitHub action could not be verified. Inspect its status before retrying; this does not block Issue submission.',
+};
+
+module.exports.process_dynamic_actors = { invalid: "프로세스 담당자 설정이 잘못되었습니다. details.reason, 선택 범위 및 실제 구성원 필드를 확인하세요." };
+
+module.exports.permission_guidance = {
+  platform_access_link: 'YiDA 사용 권한 요청',
+  create_app_link: 'YiDA 앱 생성 권한 요청',
+  platform_access: '현재 계정에는 이 조직에서 YiDA를 사용할 권한이 없습니다.',
+  create_app: '현재 계정에는 이 조직에서 앱을 만들 권한이 없습니다.',
+  unknown: '권한이 거부되었으며 권한 유형은 확인되지 않았습니다. 관리자에게 문의하고 작업을 일시 중지하세요.',
+  next_step: '권한 요청 페이지를 여세요: [{0}]({1}). 처리 후 현재 조직과 권한을 확인한 다음 계속하세요.',
+};
+
+Object.assign(module.exports.query_data || (module.exports.query_data = {}), {
+  edit_context_unverified: '이 계정과 레코드의 편집 가능한 필드를 확인할 수 없습니다. 업데이트를 보내지 않았습니다. 기본 편집기에서 권한을 확인하세요.',
+  fields_not_editable: '편집할 수 없거나 편집 가능 여부를 확인할 수 없는 필드가 있습니다: {0}. 업데이트를 보내지 않았습니다. 동적 동작이나 제한된 하위 폼은 기본 편집기를 사용하세요.',
+  form_update_forbidden: '이 데이터를 변경할 권한이 없습니다.',
+});
+
+module.exports.batch = {
+  "invalid_concurrency": "--concurrency는 1부터 4까지의 정수여야 합니다.",
+  "executing": "독립 작업 실행 중 (동시 실행 제한 {0})"
+};
+
+module.exports.data_verify = {
+  'binding_invalid': '페이지 데이터 바인딩이 실제 필드 또는 옵션과 일치하지 않습니다. details를 확인하세요.',
+  "invalid_usage": "--verify-write는 일반 폼 create/update 전용 플래그입니다.",
+  "preflight_failed": "데이터 쓰기 사전 검증 실패 ({0}개 문제).",
+  "readback_failed": "쓰기가 수락되었지만 다시 읽은 결과를 검증할 수 없습니다. 기존 레코드를 확인하고 쓰기를 반복하지 마세요.",
+  "mismatch": "쓰기가 수락되었지만 다시 읽은 필드가 제출한 데이터와 다릅니다."
+};
+
+module.exports.data_clear = {
+  preflight_failed: "날짜를 안전하게 비울 수 없습니다. 검증 규칙, 원래 버전과 레코드를 확인하세요. 주 테이블 날짜 비우기는 다른 업데이트나 버전 변경과 별도로 제출하세요.",
+  write_unverified: "날짜 비우기 결과가 확인되지 않았습니다. 기존 레코드를 다시 읽고 쓰기를 반복하지 마세요.",
+  readback_mismatch: "날짜 비우기를 확인할 수 없거나 다른 읽기 가능한 필드 또는 폼 버전이 변경되었습니다. 기존 레코드를 확인하고 쓰기를 반복하지 마세요.",
+};
+
+Object.assign(module.exports.agent || (module.exports.agent = {}), {
+  runtime_not_configured: '실행 구성 요소가 없거나 현재 OpenYida 버전과 일치하지 않습니다. 선택적 종속성을 제외하지 말고 OpenYida를 다시 설치하세요.',
+  runtime_catalog_unavailable: '현재 시스템의 실행 구성 요소 설정이 없습니다. 설치가 완료되었는지, 운영 체제와 프로세서 아키텍처가 지원되는지 확인하세요.',
+  development_paths_required: '개발 모드에는 --runtime-path와 --runtime-manifest가 모두 필요합니다.'
+});

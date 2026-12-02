@@ -16,8 +16,22 @@ const {
   verifyLogicflowFinalState,
 } = require('../lib/integration/integration-readback');
 const { setLanguage } = require('../lib/core/i18n');
+const { buildSpecProcessAndViewJson } = require('../lib/integration/integration-spec-builder');
+const { projectBatchData } = require('../lib/integration/integration-batch-data');
+const { batchFixture } = require('./helpers/integration-batch-fixture');
 
 describe('integration control-plane readback', () => {
+  test('verifies persisted batch controls and rejects a silent batch-to-single downgrade', async () => {
+    const built = buildSpecProcessAndViewJson({ ...batchFixture(), appType: 'APP-TEST', formUuid: 'FORM-QUOTE' });
+    const detail = JSON.parse(JSON.stringify(built.viewJson));
+    const input = { appType: 'APP-TEST', formUuid: 'FORM-QUOTE', processCode: 'LPROC-BATCH', expectedBatchData: projectBatchData(built.viewJson) };
+    const dependencies = { listAllLogicflows: async () => [{ formUuid: 'FORM-QUOTE', processCode: 'LPROC-BATCH', status: 'y' }],
+      getLogicflowDetail: async () => ({ success: true, content: detail }) };
+    expect(await verifyLogicflowFinalState({}, input, dependencies)).toMatchObject({ batchDataProjection: 'EXACT' });
+    detail.schema.children.find(node => node.componentName === 'GetBatchDataNode').props.type = 'single';
+    await expect(verifyLogicflowFinalState({}, input, dependencies)).rejects.toMatchObject({ code: 'INTEGRATION_READBACK_BATCH_MISMATCH' });
+  });
+
   beforeEach(() => {
     setLanguage('zh');
     jest.clearAllMocks();
@@ -111,6 +125,25 @@ describe('integration control-plane readback', () => {
       connectionId: '7',
       assignments: [],
     }]);
+  });
+
+  test('native rule tree is authoritative over stale childList metadata', () => {
+    const detail = { schema: { children: [{ id: 'connector-1', componentName: 'ConnectorNode', props: { connectorRules: {
+      connectorId: 'Http_owned', actionId: 'owned', rules: [{ name: 'Body', valueType: 'Object',
+        childList: [{ name: 'systemToken', rules: [{ valueType: 'literal', value: 'stale-secret' }] }],
+        rules: [
+          null,
+          { name: 'systemToken', valueType: 'literal', value: '' },
+          { name: 'options', valueType: 'Object', rules: [{ name: 'count', valueType: 'literal', value: 7 }] },
+        ],
+      }],
+    } } }] } };
+    expect(projectConnectorAssignments(detail)[0].assignments).toEqual([
+      { path: 'Body.options.count', valueType: 'literal', value: 7 },
+      { path: 'Body.systemToken', valueType: 'literal', bound: false },
+    ]);
+    expect(projectSystemTokenBindings(detail)[0].bindings).toEqual([{ target: 'body.systemToken', bound: false }]);
+    expect(JSON.stringify(projectConnectorAssignments(detail))).not.toContain('stale-secret');
   });
 
   test('requires exact connector assignment readback when requested', async () => {

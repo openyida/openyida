@@ -37,6 +37,7 @@ tokens:
         "--input-focus-bg-color": "var(--input-bg-color)"
         "--pod-form-label-color": "var(--color-text1-4)"
         "--form-top-label-margin-b": "var(--s-2)"
+        "--yida-divider-secondary-color": "var(--color-brand1-2)"
         "--yida-form-content-bgcolor": "var(--pod-page-bg-color)"
         "--pod-page-footer-bg-color": "var(--pod-card-bg-color)"
         "--pod-page-footer-border-radius": "var(--corner-5)"
@@ -59,12 +60,13 @@ tokens:
       "--color-brand1-6": "{{PRIMARY_COLOR}}" # 唯一品牌种子；由项目输入与 {{COLOR_SOURCE}} 确定，不设固定兜底色
       "--color-brand1-9": "<生成实际色值：--color-brand1-6 76% + #000000 24%，sRGB 逐通道混合>" # 品牌交互按下
       "--color-brand1-10": "<生成实际色值：--color-brand1-6 26% + #FFFFFF 74%，sRGB 逐通道混合>" # 品牌交互禁用
-      "--color-line1-1": "<生成实际色值：--color-brand1-6 3% + #EFEFEF 97%，sRGB 逐通道混合>" # theme-gray；主题色微染弱边界
+      "--color-line1-1": "<生成实际色值：--color-brand1-6 3% + #E8E8E8 97%，sRGB 逐通道混合>" # theme-gray；主题色微染弱边界
       "--color-line1-2": "<生成实际色值：--color-brand1-6 4% + #E3E3E3 96%，sRGB 逐通道混合>" # theme-gray；主题色微染控件边界
-      "--color-fill1-1": "#FFFFFF" # neutral-gray；输入默认表面、中性悬停角色
+      "--color-fill1-1": "<生成实际色值：--color-brand1-6 1% + #FCFCFC 99%，sRGB 逐通道混合>" # theme-gray；输入默认表面、中性悬停角色，比 fill1-2 更浅的品牌微染填充
       "--color-fill1-2": "<生成实际色值：--color-brand1-6 2% + #F7F7F7 98%，sRGB 逐通道混合>" # theme-gray；中性按下与选中的主题微染填充
       "--color-fill1-3": "<生成实际色值：--color-brand1-6 4% + #F0F0F0 96%，sRGB 逐通道混合>" # theme-gray；较重填充、轨道与骨架
       "--color-fill1-5": "#FFFFFF" # neutral-gray；下拉、浮层、气泡、抽屉、弹窗与图表读数
+      "--color-fill1-6": "var(--color-text1-3)" # 弱图标与辅助操作 glyph 前景色
       "--color-fill1-10": "#262626" # neutral-gray；短 Tooltip 固定深底
       "--color-text1-5": "#FFFFFF" # neutral-gray；短 Tooltip 固定反色文字
       "--color-text1-4": "#191919" # neutral-gray；主标题、正文、核心数值
@@ -152,6 +154,8 @@ tokens:
 ## 2. 页面视觉系统
 
 ### 2.1 表面、区块与层次
+
+弱分隔线 `--color-line1-1` 与填充色使用不同的灰阶基底，避免更换主色后因混色取整而与背景重合；常规边框继续使用较强的 `--color-line1-2`，维持两档边界层次。
 
 层次优先来自背景微差、边界与留白。局部阴影只提供轻微分离感，不让页面变成一组高悬卡片。以下线宽、阴影和图形局部尺寸属于实施推断，不把图片导出尺寸当作 CSS 尺寸。
 
@@ -241,7 +245,7 @@ tokens:
 
 品牌实底只用于确需强调的主要动作，背景用 `--color-brand1-6`，沿用浅色前景 `--oyd-on-dark-color`；不能让同一工具组的每个动作都成为主按钮。下拉箭头与主体之间可加一条弱竖分隔，但只有真正的分裂按钮才将两侧表现为独立操作。
 
-输入默认表面使用 `--color-fill1-1`，不借用同为白色的卡片或 pop-up 背景。高度采用 `--s-8` 至 `--s-10`，圆角用 `--corner-2`，边框用 `--color-line1-2`，placeholder 用 `--color-text1-10`。日期图标、范围文本与展开箭头沿同一水平中线排布；选项列表使用白色覆盖层与对应前景。
+输入默认表面使用 `--color-fill1-1`，它是比 `--color-fill1-2` 更浅一档的品牌微染近白面，不借用卡片或 pop-up 的纯白背景。高度采用 `--s-8` 至 `--s-10`，圆角用 `--corner-2`，边框用 `--color-line1-2`，placeholder 用 `--color-text1-10`。日期图标、范围文本与展开箭头沿同一水平中线排布；选项列表使用白色覆盖层与对应前景。
 
 ### 指标、选择状态与图标盒
 

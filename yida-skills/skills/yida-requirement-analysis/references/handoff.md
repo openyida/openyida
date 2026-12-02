@@ -1,5 +1,8 @@
 # requirement-brief 交接契约
 
+Fast 完整应用直接沿用已确认事实和范围，按 yida-app 的 [Fast 直接搭建](../../yida-app/workflow/fast-build.md) 立即创建/复用应用并独立生成 app_theme.css，不等待完整 JSON、requirement-brief、PRD 或 design.md；下方文件输出约定用于 Plan/已有文档任务。需求确认、禁止项、实际并行能力与验收要求不变。
+
+
 保存或更新 brief 时读取。写入 `.cache/openyida/<项目名>/requirement-brief.json`，供 PRD 与视觉设计共用。
 
 ## 兼容现有字段
@@ -26,10 +29,12 @@
 
 来源统一区分 `user_explicit`（用户直接说明）、`user_selected`（可见选项的回答）、`ai_inferred`（有业务依据的推导）、`ai_default`（技能默认建议）。导航沿用既有兼容规则：AI 决策写 `ai_default` 并在 reason 说明依据，用户明确指定归属才写 `user_selected`。用户委托的具体方案仍是 AI 推导，reason 保留委托依据。
 
+按 [需求确认与续做](../workflow/prepare-brief.md#适用阶段与续做) 核对来源。使用现有 `evidence[].reason` 记录原话、回答或引用范围。Fast 在当前任务中直接传递这些依据。
+
 ## 保留式更新
 
 - 按首轮分析得到的有效范围更新变化字段，保留其余已确认内容，同步移除失效角色、关系、入口及来源引用。
-- `intake.designMode` 保留用户最后一次明确选择；用户改选时更新，尚未确定时为 null。具体路由按 [模式规则](../../yida-design/references/design-mode.md) 执行。
+- `intake.designMode` 保留用户最后一次明确选择，仅限同任务有原始回答依据的选择；委托保留依据，不标为用户选择。跨会话记忆、历史偏好不写入模式；无依据时为 null，来源用 `evidence` 保留。具体路由按 [模式规则](../../yida-design/references/design-mode.md) 执行。
 - 短需求保存简短事实及关系；已有字段、流程与页面细项完整保留。
 - 用户禁止事项作为执行约束；与要求的结果直接冲突时说明并澄清。
 - 明确只完成一个表单并交付链接时，`explicitScope.pages=[]`，仅保留对应 forms/delivery，Plan 按此资源范围执行。
@@ -39,9 +44,13 @@
 
 由 `yida-app` 按 [规划准备](../../yida-app/workflow/step-2-design.md#规划准备) 补齐页面场景、导航和主题，AI 新增内容记录来源并遵守 explicitScope。
 
-Plan 在 `design-plan init` 前必须补齐合法的导航结构（见下节）及 `visualSelection.themeId`。视觉沿用 `visualSelection` 的 `themeId/visualDirection/colorStrategy/navigationStyle.structure`，AI 补齐颜色或主题时标记 `ai_default`。`navigationStyle.tone` 不在 brief 中推导，由 CLI 从所选主题模板的 `navTheme` 派生；Fast 共用同一规则。主题 ID 尚未确定时，通过 `openyida design-plan catalog --json` 查询合法主题及页面模式，复用本轮查询结果。
+Plan 在 `design-plan init` 前必须补齐合法的导航结构（见下节）及 `visualSelection.themeId`。视觉沿用 `visualSelection` 的 `themeId/visualDirection/colorStrategy/navigationStyle.structure`，AI 补齐颜色等细节时只在对应新增字段标记 `ai_default`，保留已选 themeId 及用户选择来源；不能重置整个 visualSelection。仅无任何已选风格时才由选型流程确定主题。`navigationStyle.tone` 不在 brief 中推导，由 CLI 从所选主题模板的 `navTheme` 派生；Fast 共用同一规则。主题 ID 尚未确定时，通过 `openyida design-plan catalog --json` 查询合法主题及页面模式，复用本轮查询结果。
 
-补齐主题和颜色前，按[设计方向比较](../../yida-design/references/theme-selection.md#设计方向比较)生成共用的三套方向；Fast 内部选择，Plan 在没有明确完整风格时通过 `ask_human` 选择。保留用户明确的风格，AI 建议记录具体业务依据。
+先按[已选风格只确认一次](../../yida-design/references/theme-selection.md#已选风格只确认一次)检查原始需求、最新补充、视觉参考和已有选择。保留用户的风格原话与参考 URL 或图片标识 到 `visualSelection.visualDirection.description`；自然语言意向用 `user_explicit`，实际提取的参考视觉事实用 `material_extracted`。没有 themeId 或色值不代表需要用户重新选择；由 AI 映射合法主题，无合适模板时用 `free-creative`。
+
+用户显式要求“预览效果辅助风格选择”时，先匹配 catalog 中的模板原图，以对话内 HTML 卡片与 `ask_human` 同轮展示；该请求优先于 Fast 内部选型，不能只返回链接或替用户选定。仅查看效果不重新提问。
+
+已有风格意向直接推演；视觉参考网站或设计图按[视觉 DNA 提取](../../yida-design/references/reference-visual-dna.md)实际读取后生成设计与 CSS。仅没有风格意向、视觉参考或可复用选择时，按[设计方向比较](../../yida-design/references/theme-selection.md#设计方向比较)生成三套方向；Fast 内部选择，Plan 未获 AI 决策委托时按[宿主展示规则](../../yida-design/references/theme-selection.md#选择时展示名称与效果图)获得选择。AI 建议记录具体依据，不伪造用户选项回答。
 
 `visualSelection.colorStrategy` 使用对象：`primaryColor` 填本项目选定的 6 位 HEX 色值，`primaryColorName` 填对应色名，`usage` 写配色依据及背景、主操作和强调色的关系。只有文字配色要求时也可先保存字符串；CLI 将原文放入 `usage`，并提示补齐 `primaryColor`。
 
@@ -59,7 +68,7 @@ Plan 在 `design-plan init` 前必须补齐合法的导航结构（见下节）�
 
 例如：报修前台为 standalone + custom，维修后台为根级 platform-side。Plan 初始化保留 pageSpecHandoff，PRD、design 和计划分别展示各入口方案。导航执行和验证按 [导航壳配置](../../yida-nav-shell/SKILL.md#必做配置) 完成；页面访问范围和数据权限按用户要求独立配置。
 
-规划阶段按 [访问态入口契约](../../yida-app/references/entry-navigation.md) 补齐 entryRecommendation.entries 的 role、menu、defaultMenuKey 和权限依赖。Plan 初始化保留建议并要求业务片段补齐；Fast PRD 使用同一结构。
+规划阶段按 [访问态入口契约](../../yida-app/references/entry-navigation.md) 补齐 entryRecommendation.entries 的 role、menu、defaultMenuKey 和权限依赖。Plan 初始化保留建议并要求业务片段补齐；Fast 在当前任务中按同一结构交接。入口为 `presentationHint: "workbench"` 时，先在 `pageScenes` 登记对应自定义页（`scene: "workbench"`），然后用同一个 `sceneKey` 关联，`defaultMenuKey` 指向工作台菜单。
 
 ## 保存校验
 

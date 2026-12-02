@@ -2,7 +2,7 @@
 
 ## 设计槽位
 
-Fast 和 Plan 在 `design.md` 的 frontmatter 保留主题等字段，并用一行 JSON 写 `assetStrategy`：
+Fast 将 `assetStrategy` 放入 `--input` 指定的素材草稿。Plan 和已有设计文档通过 `design.md` 的 frontmatter 提供同一字段：
 
 ```yaml
 ---
@@ -16,6 +16,8 @@ assetStrategy: {"pages":[{"pageId":"home","imageNeed":"required","slots":[{"slot
 - `minSize` 为 `宽x高`，也可填非负整数 `minWidth/minHeight`。CLI 使用设计和草稿中较高的尺寸要求。
 - `generationAllowed=false` 只接受真实素材。
 - `imageNeed=none` 省略 slots 时 CLI 补空数组；required/beneficial 页面显式填写 slots。Plan 生成方案时即校验位置、用途和尺寸；required 页面空 slots 时保持 draft。
+
+动态记录图片由真实字段绑定，不进入静态槽位清单；只含动态图片的页面使用 `imageNeed=none`、`slots=[]`，并在设计正文与数据绑定中记录图片来源和无图降级。`none` 仅表示没有固定素材采集任务，不能据此删除业务图片。详见[任务驱动的视觉设计](../../yida-design/references/task-driven-visual-design.md)。
 
 ## 输入草稿
 
@@ -65,12 +67,15 @@ assetStrategy: {"pages":[{"pageId":"home","imageNeed":"required","slots":[{"slot
 ## 按页面执行
 
 ```bash
+# Fast 的素材草稿包含 assetStrategy
+openyida asset resolve --input asset-manifests/home.draft.json --manifest asset-manifests/home.json --page-id home --json
+# Plan 或已有设计文档
 openyida asset resolve --input asset-manifests/home.draft.json --manifest asset-manifests/home.json --design design.md --page-id home --json
 ```
 
-完整应用带 `--design` 校验槽位。`--page-id` 只处理指定页；省略时处理整份清单。各页使用不同的 `--manifest` 文件，同时运行、独立交接。第二轮更新失败项 input，再将页面清单同时作为输入和输出。轮次和并发规则见 [主流程](../SKILL.md#3-最多两轮按页面并发)。
+Plan 和已有文档任务使用 `--design` 校验槽位。Fast 将 `assetStrategy` 和 `assets` 一起放入草稿，省略 `--design`。`--page-id` 只处理指定页；省略时处理整份清单。各页使用不同的 `--manifest` 文件，同时运行、独立交接。第二轮更新失败项 input，再将页面清单同时作为输入和输出。轮次和并发规则见 [主流程](../SKILL.md#3-最多两轮按页面并发)。
 
-独立图片可用 `--slot home.hero=<图片> --source user` 检查；这只验证传入图片，完整应用仍需设计槽位校验。
+独立图片可用 `--slot home.hero=<图片> --source user` 检查；这只验证传入图片，完整应用仍按本节的对应输入校验槽位。
 
 ## 链接检查与上传
 

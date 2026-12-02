@@ -14,7 +14,8 @@ const guidance = fs.readFileSync(path.join(ROOT, 'yida-skills/skills/yida-design
 const editorialTokens = JSON.parse(guidance.match(/```json\n([\s\S]*?)\n```/)[1]);
 const formGuidance = fs.readFileSync(path.join(ROOT,
   'yida-skills/skills/yida-design/references/native-form-styles.md'), 'utf8');
-const formTokens = JSON.parse(formGuidance.match(/```json\n([\s\S]*?)\n```/)[1]);
+const formTokenExample = formGuidance.split('## 写入现有主题源\n')[1];
+const formTokens = JSON.parse(formTokenExample.match(/```json\n([\s\S]*?)\n```/)[1]);
 const DETAIL_FIELD_PREVIEW_TOKENS = [
   '--pod-field-preview-bg-color', '--pod-field-preview-border-radius',
   '--pod-field-preview-indicator-color', '--pod-field-preview-shadow',
@@ -32,8 +33,8 @@ describe('shared application theme', () => {
     input = path.join(directory, 'build-plan.json');
     plan = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/design-plan.json'), 'utf8'));
     plan.visualStyle.forUser.selectedTheme = {
-      themeId: 'warm-canvas-contrast-panels', source: 'user_selected',
-      templatePath: 'templates/design-themes/warm-canvas-contrast-panels/design.md',
+      themeId: 'soft-outline-rhythm', source: 'user_selected',
+      templatePath: 'templates/design-themes/soft-outline-rhythm/design.md',
     };
     plan.visualStyle.forUser.colorStrategy = {
       source: 'user_selected', primaryColor: '#1B1B1B', primaryColorName: '编辑墨黑',

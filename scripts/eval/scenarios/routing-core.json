@@ -1,5 +1,29 @@
 [
   {
+    "id": "native-form-view-rename",
+    "prompt": "把客户表的「全部数据」表格视图重命名为「客户跟进」。",
+    "expectedSkill": "yida-form-view",
+    "note": "原地修改已有视图名称"
+  },
+  {
+    "id": "native-form-view-append-button",
+    "prompt": "把已建好的「分配」按钮添加到客户表「待跟进」视图的操作列末尾。",
+    "expectedSkill": "yida-form-view",
+    "note": "配置已有视图的操作列按钮引用"
+  },
+  {
+    "id": "native-custom-button-current-form",
+    "prompt": "给现有客户表单的页面设置加一个自定义分配按钮，点击后只允许改跟进人，并显示在表格视图和详情页。",
+    "expectedSkill": "yida-custom-button",
+    "note": "表单原生按钮定义与显示引用"
+  },
+  {
+    "id": "native-custom-button-automation",
+    "prompt": "在采购审批已结束的数据详情页加个自定义按钮，点击执行已发布的手动触发集成自动化。",
+    "expectedSkill": "yida-custom-button",
+    "note": "按钮绑定已有自动化，不是新建自动化"
+  },
+  {
     "id": "dashboard-vs-report-vs-chart-1",
     "prompt": "帮我做一个公司经营看板/驾驶舱，要能产品化交付给老板看",
     "expectedSkill": "yida-dashboard",
@@ -148,5 +172,53 @@
     "prompt": "我要退出登录切换到另一个组织",
     "expectedSkill": "yida-logout",
     "note": "切换账号/组织 → logout"
+  },
+  {
+    "id": "canvas-polling-data",
+    "prompt": "现有 YidaCodeCanvas 页面需要轮询刷新列表或 KPI，刷新时保留旧数据。",
+    "expectedSkill": "yida-canvas-data-binding",
+    "note": "Canvas 数据桥负责轮询静默刷新与请求清理"
+  },
+  {
+    "id": "canvas-empty-filter",
+    "prompt": "现有 .canvas.jsx 页面接真实表单数据，增加日期为空和日期区间端点筛选，并使用服务端分页。",
+    "expectedSkill": "yida-canvas-data-binding",
+    "note": "已有 Canvas 页面查询接入和筛选"
+  },
+  {
+    "id": "form-empty-query",
+    "prompt": "用 CLI 查询普通表单里日期为空的记录，给出 searchFieldJson 多条件组合。",
+    "expectedSkill": "yida-data-management",
+    "note": "普通表单数据查询"
+  },
+  {
+    "id": "jsx-datasource-search",
+    "prompt": "已有 renderJsx 页面需要维护 this.dataSourceMap 搜索参数，设计器左侧数据源保持可见。",
+    "expectedSkill": "yida-data-source-connectors",
+    "note": "历史平台 JSX 设计器数据源维护"
+  },
+  {
+    "id": "data-manage-ui-style",
+    "prompt": "针对当前数据管理页换一种风格，只保留横线。",
+    "expectedSkill": "yida-data-manage-ui",
+    "note": "已有原生数据管理外观，不修改业务记录"
+  },
+  {
+    "id": "data-manage-ui-actions",
+    "prompt": "数据管理页重在操作，需要更突出新增、筛选和行操作。",
+    "expectedSkill": "yida-data-manage-ui",
+    "note": "操作优先的原生管理页 UI"
+  },
+  {
+    "id": "data-manage-ui-custom",
+    "prompt": "用自定义页面实现简单的数据管理，希望卡片和看板差异大一些。",
+    "expectedSkill": "yida-data-manage-ui",
+    "note": "明确自定义数据管理布局"
+  },
+  {
+    "id": "data-manage-ui-column-emphasis",
+    "prompt": "当前数据管理页突出客户名称列，用浅底色和加粗文字，不要左侧竖线；合作状态列改成标签。",
+    "expectedSkill": "yida-data-manage-ui",
+    "note": "列级外观调整，先读取真实字段，不修改业务数据或推断条件颜色"
   }
 ]

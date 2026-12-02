@@ -38,8 +38,9 @@ test('reconciles changed main source with completed part facts without deleting 
   expect([businessFile, visualFile].map(file => fs.readFileSync(file, 'utf8'))).toEqual(parts);
   expect(fs.existsSync(result.outputs.html)).toBe(true);
   expect(result.confirmation.revision).toBe(final.meta.revision);
-  expect(result.confirmation.attachments[0].path).toBe(result.outputs.html);
+  expect(result.confirmation.attachments[0].path).toBe(result.outputs.confirmationHtml);
   expect(result.confirmation.options.map(option => option.value)).toEqual(['confirm_build', 'continue_editing']);
+  expect(result.confirmationPolicy).toMatchObject({ tool: 'ask_human', requiredBeforeExecution: true, payloadField: 'confirmation' });
   // Replaying the initial parts over the materialized plan reconciles to the current plan.
   merge({ rebaseParts: true });
   expect(read(input).meta.revision).toBe(final.meta.revision);
@@ -69,11 +70,43 @@ test('patch materialization returns current confirmation on both actual and no-o
   for (let attempt = 0; attempt < 2; attempt++) {
     const result = patchPlan(input, ['overview.summary=本轮调整后的概要'], { materialize: true });
     expect(result.confirmation.revision).toBe(read(input).meta.revision);
-    expect(result.confirmation.attachments[0].path).toBe(result.outputs.html);
+    expect(result.confirmation.attachments[0].path).toBe(result.outputs.confirmationHtml);
+    expect(result.confirmationPolicy).toMatchObject({ tool: 'ask_human', requiredBeforeExecution: true, payloadField: 'confirmation' });
+    expect(result.confirmation).not.toHaveProperty('confirmationPolicy');
+    expect(read(input).meta.planState.planConfirmed).toBe(false);
     expect(result.changed).toBe(attempt === 0);
   }
 });
 
+test('materialization delivers the approval policy without treating generated files as consent', () => {
+  const result = merge();
+  expect(result.confirmationPolicy).toMatchObject({ tool: 'ask_human', requiredBeforeExecution: true, payloadField: 'confirmation' });
+  expect(result.confirmation.revision).toBe(result.revision);
+  expect(result.confirmation.attachments[0].path).toBe(result.outputs.confirmationHtml);
+  expect(read(input).meta.planState?.planConfirmed).not.toBe(true);
+  const check = materialize(input, { check: true });
+  expect(check).not.toHaveProperty('confirmation');
+  expect(check).not.toHaveProperty('confirmationPolicy');
+});
+
+
+test('QwenWork materialize and patch retain snapshot confirmation without approving the plan', () => {
+  const environment = jest.replaceProperty(process, 'env', { ...process.env, QWENWORK: '1' });
+  try {
+    const first = merge();
+    const second = patchPlan(input, ['overview.summary=调整后的搭建方案'], { materialize: true });
+    for (const result of [first, second]) {
+      expect(result.confirmation.attachments).toEqual([{ name: '搭建方案.html', path: result.outputs.confirmationHtml }]);
+      expect(result.confirmation.revision).toBe(result.revision);
+      expect(fs.existsSync(result.outputs.confirmationHtml)).toBe(true);
+    }
+    expect(second.outputs.confirmationHtml).not.toBe(first.outputs.confirmationHtml);
+    expect(read(input).meta.planState?.planConfirmed).not.toBe(true);
+    expect(materialize(input, { check: true })).not.toHaveProperty('confirmation');
+  } finally {
+    environment.restore();
+  }
+});
 
 test('CLI accepts rebase-parts and delivers confirmation for the reconciled draft', async () => {
   const source = read(input);
@@ -89,7 +122,7 @@ test('CLI accepts rebase-parts and delivers confirmation for the reconciled draf
     expect(read(input).overview.summary).toBe(source.overview.summary);
     expect(read(input).overview.businessGoals).toEqual(business.facts.overview.businessGoals);
     expect(result.confirmation.revision).toBe(read(input).meta.revision);
-    expect(result.confirmation.attachments[0].path).toBe(result.outputs.html);
+    expect(result.confirmation.attachments[0].path).toBe(result.outputs.confirmationHtml);
   } finally {
     log.mockRestore();
   }

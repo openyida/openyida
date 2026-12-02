@@ -7,6 +7,11 @@ const path = require('path');
 const configureProcess = require('../lib/process/configure-process');
 const { _private } = configureProcess;
 
+test('accepts the shared JSON output flag with an explicit process code and replacement', () => {
+  expect(configureProcess.parseArgs(['APP_X', 'FORM-X', 'final.json', 'PROC-X', '--replace', '--json']))
+    .toMatchObject({ appType: 'APP_X', formUuid: 'FORM-X', processCodeArg: 'PROC-X', replace: true });
+});
+
 function getApprovalNodes(result) {
   return result.processJson.nodes.filter(function (node) {
     return node.type === 'approval';
@@ -75,14 +80,14 @@ describe('configure-process approver DSL', () => {
     expect(processNode.props).toMatchObject({
       mode: 'multi',
       multiApprove: expectedMode,
-      multiRules: [{ status: '0', rules: [] }],
+      multiRules: [{ status: '0', rules: [expect.objectContaining({ type: 'ext_target_approval_originator', approvals: [['originator']] })] }],
     });
     const viewNode = result.viewJson.schema.children.find(function (node) {
       return node.componentName === 'MultiApprovalNode';
     });
-    expect(viewNode.props.multiApproverRules).toEqual({
+    expect(viewNode.props.multiApproverRules).toMatchObject({
       approvalType_multi: expectedMode,
-      multiRules: [{ status: '0', rules: [] }],
+      multiRules: [expect.objectContaining({ type: 'ext_target_approval_originator' })],
     });
     expect(viewNode.props).not.toHaveProperty('approverRules');
   });
@@ -334,7 +339,10 @@ describe('configure-process parallel DSL', () => {
     expect(branchNode.props.calculate).toBe('condition');
     expect(branchNode.props.conditions.condition).toBe('OR');
     expect(branchNode.props.conditions.conditionCode).toBe('||');
-    expect(branchNode.props.conditions.rules[0].formula).toBe('${numberField_amount}>1000');
+    expect(branchNode.props.conditions.rules[0]).toMatchObject({
+      ruleType: 'rule_text', componentType: 'NumberField', opCode: 'Bigger', value: 1000,
+    });
+    expect(branchNode.props.conditions.rules[0]).not.toHaveProperty('formula');
   });
 });
 
@@ -503,10 +511,15 @@ describe('configure-process command runner', () => {
     expect(exitSpy).not.toHaveBeenCalled();
   });
 
-  test('uses yida-client and returns the published process result', async () => {
+  test.each([false, true])('uses yida-client and returns the published process result (inline: %s)', async inline => {
     const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openyida-configure-process-'));
     const definitionFile = path.join(tempDir, 'process.json');
-    fs.writeFileSync(definitionFile, JSON.stringify({ nodes: [] }));
+    const definition = inline ? { nodes: [{ type: 'approval', name: '本人审批', approver: 'originator' }] } : { nodes: [] };
+    if (!inline) {fs.writeFileSync(definitionFile, JSON.stringify(definition));}
+    const observed = inline
+      ? { success: true, content: _private.buildProcessAndViewJson(
+        definition, 'TPROC_TEST', 'FORM_TEST', 'https://www.aliwork.com', 'APP_TEST').viewJson }
+      : platformView('FORM_TEST');
 
     const mockAuthRef = {
       baseUrl: 'https://www.aliwork.com',
@@ -526,7 +539,7 @@ describe('configure-process command runner', () => {
         success: true,
         content: { data: [{ id: 101, version: '4', status: 'PUBLISHED' }] },
       })
-      .mockResolvedValueOnce(platformView('FORM_TEST'));
+      .mockResolvedValueOnce(observed);
     const mockPostForm = jest.fn();
     const mockPostFormOnce = jest.fn()
       .mockResolvedValueOnce({ success: true, content: { processId: 101, processVersion: 4 } })
@@ -554,10 +567,10 @@ describe('configure-process command runner', () => {
     const result = await freshConfigureProcess.run([
       'APP_TEST',
       'FORM_TEST',
-      definitionFile,
+      ...(inline ? [] : [definitionFile]),
       'TPROC_TEST',
       '--replace',
-    ]);
+    ], inline ? { processDefinition: definition } : undefined);
 
     expect(result).toEqual({
       success: true,

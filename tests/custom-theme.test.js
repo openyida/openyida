@@ -2,19 +2,41 @@
 
 const fs = require('fs');
 const path = require('path');
+const tokenAuth = require('../lib/auth/token-auth');
 const {
   REQUIRED_APPLICATION_BRAND_TOKENS,
   validateThemeCssContent,
   normalizeThemeColor,
   normalizeCssColorToHex,
   extractThemeColor,
+  readThemeCssFile,
   unwrapUploadResponse,
   buildCustomThemeStyle,
+  uploadCustomThemeFile,
 } = require('../lib/app/custom-theme');
+
+describe('application primary color bridge', () => {
+  const fs = require('fs'), os = require('os');
+  let directory;
+  beforeEach(() => {directory = fs.mkdtempSync(path.join(os.tmpdir(), 'oyd-brand-bridge-'));});
+  afterEach(() => fs.rmSync(directory, { recursive: true, force: true }));
+  test.each(['var(--color-brand1-6)', '#897253', 'rgb(137, 114, 83)'])('accepts equivalent mobile primary %s', value => {
+    const file = path.join(directory, 'app_theme.css');
+    fs.writeFileSync(file, `:root {${buildBrandScale({ '--color-brand1-6': '#897253', '--color-brand-3': value })}}`);
+    expect(readThemeCssFile(file).themeColor).toBe('#897253');
+  });
+  test('blocks divergent primary colors before any upload', () => {
+    const file = path.join(directory, 'app_theme.css');
+    fs.writeFileSync(file, `:root {${buildBrandScale({ '--color-brand1-6': '#2563EB', '--color-brand-3': '#897253' })}}`);
+    expect(() => readThemeCssFile(file)).toThrow(expect.objectContaining({ code: 'THEME_BRAND_SCALE_INVALID',
+      details: expect.objectContaining({ issues: expect.arrayContaining([expect.objectContaining({ reason: 'PRIMARY_BRAND_MISMATCH' })]) }) }));
+  });
+});
 
 function buildBrandScale(overrides = {}) {
   return REQUIRED_APPLICATION_BRAND_TOKENS
-    .map((token, index) => `    ${token}: ${overrides[token] || `rgb(${index + 1}, ${index + 2}, ${index + 3})`};`)
+    .map((token, index) => `    ${token}: ${overrides[token] || (token === '--color-brand-3'
+      ? 'var(--color-brand1-6)' : `rgb(${index + 1}, ${index + 2}, ${index + 3})`)};`)
     .join('\n');
 }
 
@@ -211,5 +233,98 @@ ${buildBrandScale({ '--color-brand1-6': '#1677FF' })}
       cssUrl: 'https://cdn.example.com/app-theme.css',
       cssFileName: 'app-theme.css',
     });
+  });
+});
+
+describe('custom theme authenticated multipart upload', () => {
+  const originalEnv = process.env;
+  let fetchImpl;
+  const authRef = { baseUrl: 'https://platform.example.test', projectRoot: '/synthetic/project' };
+  const grant = 'task_' + 'g'.repeat(48);
+  function managedEnv() {
+    return {
+      ...process.env, OPENYIDA_MANAGED_RUN: '1',
+      OPENYIDA_AGENT_APP_TYPE: 'APP_BOUND', OPENYIDA_AGENT_CORP_ID: 'corp-test',
+      OPENYIDA_AGENT_USER_ID: 'user-test', OPENYIDA_AGENT_RUN_ID: 'run-test',
+      OPENYIDA_AGENT_ATTEMPT_ID: 'attempt-test', OPENYIDA_AGENT_BASE_URL: authRef.baseUrl,
+      OPENYIDA_AGENT_TASK_GRANT: grant,
+    };
+  }
+  beforeEach(() => {
+    process.env = { ...originalEnv };
+    for (const key of Object.keys(process.env)) {
+      if (key === 'OPENYIDA_MANAGED_RUN' || key.startsWith('OPENYIDA_AGENT_')) {delete process.env[key];}
+    }
+    const content = Buffer.from(`:root { ${buildBrandScale()} }`);
+    jest.spyOn(fs, 'statSync').mockReturnValue({ isFile: () => true, size: content.length });
+    jest.spyOn(fs, 'readFileSync').mockReturnValue(content);
+    fetchImpl = jest.fn().mockResolvedValue({ status: 200, ok: true,
+      json: async () => ({ success: true, content: { url: 'https://cdn.example/theme.css', name: 'theme.css' } }) });
+  });
+  afterEach(() => {
+    process.env = originalEnv;
+    jest.restoreAllMocks();
+  });
+  test('managed upload uses only the Task Grant and run identity', async () => {
+    process.env = managedEnv();
+    const ordinaryToken = jest.spyOn(tokenAuth, 'getAccessToken').mockRejectedValue(new Error('must not read ordinary auth'));
+    await uploadCustomThemeFile('APP_BOUND', './theme.css', authRef, { fetchImpl });
+    expect(ordinaryToken).not.toHaveBeenCalled();
+    expect(fetchImpl).toHaveBeenCalledWith(expect.any(URL), expect.objectContaining({
+      redirect: 'error',
+      headers: expect.objectContaining({
+        Authorization: `Bearer ${grant}`,
+        'X-OpenYida-Local-Run-Id': 'run-test',
+        'X-OpenYida-Local-Attempt-Id': 'attempt-test',
+        'X-OpenYida-Local-App-Type': 'APP_BOUND',
+      }),
+    }));
+    expect(fetchImpl.mock.calls[0][0].href).toBe(`${authRef.baseUrl}/query/app/customTheme/upload.json`);
+  });
+  test('ordinary upload retains normal getAccessToken authentication', async () => {
+    const ordinaryToken = jest.spyOn(tokenAuth, 'getAccessToken').mockResolvedValue('synthetic-ordinary-token');
+    await uploadCustomThemeFile('APP_ORDINARY', './theme.css', authRef, { fetchImpl });
+    expect(ordinaryToken).toHaveBeenCalledWith({ projectRoot: authRef.projectRoot });
+    const request = fetchImpl.mock.calls[0][1];
+    expect(request.headers.Authorization).toBe('Bearer synthetic-ordinary-token');
+    expect(request.headers['X-OpenYida-Local-Run-Id']).toBeUndefined();
+    expect(request.redirect).toBe('error');
+  });
+  test('upload evidence hashes the actual multipart bytes and cannot be supplied by the server', async () => {
+    jest.spyOn(tokenAuth, 'getAccessToken').mockResolvedValue('synthetic-token');
+    fetchImpl.mockResolvedValue({ status: 200, ok: true, json: async () => ({ success: true,
+      content: { url: 'https://cdn.example/theme.css', name: 'stored.css' },
+      themeUpload: { appType: 'APP_OTHER', sourceSha256: 'forged', resourceContentVerified: true },
+    }) });
+    const result = await uploadCustomThemeFile('APP_ORDINARY', './theme.css', authRef, { fetchImpl });
+    const bytes = Buffer.from(await fetchImpl.mock.calls[0][1].body.get('uploadInput').arrayBuffer());
+    expect(result.themeUpload).toMatchObject({ requested: true, status: 'uploaded', uploadedThisRun: true,
+      appType: 'APP_ORDINARY', sourceFileName: 'theme.css', sourceBytes: bytes.length,
+      sourceSha256: require('crypto').createHash('sha256').update(bytes).digest('hex'),
+      cssUrl: 'https://cdn.example/theme.css', cssFileName: 'stored.css', resourceContentVerified: false });
+  });
+  test('a business rejection cannot supply successful upload evidence', async () => {
+    jest.spyOn(tokenAuth, 'getAccessToken').mockResolvedValue('synthetic-token');
+    fetchImpl.mockResolvedValue({ status: 200, ok: true,
+      json: async () => ({ success: false, errorMsg: 'scan rejected' }) });
+    await expect(uploadCustomThemeFile('APP_ORDINARY', './theme.css', authRef, { fetchImpl }))
+      .resolves.toEqual({ success: false, errorMsg: 'scan rejected',
+        themeUpload: { requested: true, status: 'rejected', uploadedThisRun: false, appType: 'APP_ORDINARY' } });
+  });
+  test.each([
+    ['APP_OTHER', authRef, 'MANAGED_APP_MISMATCH'],
+    ['APP_BOUND', { ...authRef, baseUrl: 'https://other.example.test' }, 'MANAGED_OVERRIDE_FORBIDDEN'],
+  ])('managed upload refuses changed app or target before sending', async (appType, ref, code) => {
+    process.env = managedEnv();
+    await expect(uploadCustomThemeFile(appType, './theme.css', ref, { fetchImpl })).rejects.toMatchObject({ code });
+    expect(fetchImpl).not.toHaveBeenCalled();
+    expect(fs.statSync).not.toHaveBeenCalled();
+  });
+  test('an expired Task Grant reports auth failure without ordinary auth fallback', async () => {
+    process.env = managedEnv();
+    const ordinaryToken = jest.spyOn(tokenAuth, 'getAccessToken').mockRejectedValue(new Error('must not read ordinary auth'));
+    fetchImpl.mockResolvedValue({ status: 401 });
+    await expect(uploadCustomThemeFile('APP_BOUND', './theme.css', authRef, { fetchImpl })).resolves.toEqual({ __needLogin: true, __httpStatus: 401 });
+    expect(ordinaryToken).not.toHaveBeenCalled();
   });
 });

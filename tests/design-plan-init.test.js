@@ -6,13 +6,14 @@ const path = require('path');
 const { initialize } = require('../lib/design-plan/init');
 const { materialize, normalizePlan } = require('../lib/design-plan/materialize');
 const { collectIssues } = require('../lib/design-plan/validate');
+const { buildEntryNavigation } = require('../lib/design-plan/entry-navigation');
 
 const fixture = () => JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/design-plan.json'), 'utf8'));
 let dir;
 let briefPath;
 let brief;
 const save = () => fs.writeFileSync(briefPath, JSON.stringify(brief));
-const init = () => initialize(briefPath, { themeId: 'soft-inset-surfaces', outputDir: path.join(dir, 'prd') });
+const init = () => initialize(briefPath, { themeId: 'soft-outline-rhythm', outputDir: path.join(dir, 'prd') });
 const colorExample = result => JSON.parse(fs.readFileSync(result.context, 'utf8')
   .split('## 输入格式示例')[1].match(/```json\n([\s\S]*?)\n```/)[1]).colorStrategy;
 
@@ -38,6 +39,41 @@ beforeEach(() => {
   save();
 });
 afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+test.each(fs.readdirSync(path.join(__dirname, '../yida-skills/skills/yida-design/templates/design-themes'))
+  .filter(id => id.startsWith('app-') && !['app-pop', 'app-platinum', 'app-sage', 'app-teal', 'app-terminal'].includes(id)))('unlisted %s cannot initialize or export even though its files remain', themeId => {
+  const { exportApplicationStyle } = require('../lib/app/application-style');
+  const before = fs.readdirSync(dir);
+  brief.visualSelection.themeId = themeId;
+  save();
+  expect(() => initialize(briefPath, { outputDir: path.join(dir, 'prd') }))
+    .toThrow(expect.objectContaining({ code: 'DESIGN_PLAN_THEME_UNKNOWN' }));
+  expect(() => initialize(briefPath, { themeId, outputDir: path.join(dir, 'prd') }))
+    .toThrow(expect.objectContaining({ code: 'DESIGN_PLAN_THEME_UNKNOWN' }));
+  expect(() => exportApplicationStyle(themeId, path.join(dir, 'style')))
+    .toThrow(expect.objectContaining({ code: 'APPLICATION_STYLE_UNKNOWN' }));
+  expect(fs.readdirSync(dir)).toEqual(before);
+});
+
+test('restoring a retained bundle to the index restores catalog, initialization and export', () => {
+  const { DESIGN_SKILL_ROOT, loadThemeIndex } = require('../lib/design-plan/themes');
+  const { catalog } = require('../lib/design-plan/init');
+  const { exportApplicationStyle } = require('../lib/app/application-style');
+  const indexFile = path.join(DESIGN_SKILL_ROOT, 'templates/design-themes/index.json');
+  const index = loadThemeIndex();
+  index.themes.push({ themeId: 'app-amber', label: '琥珀工单', mode: 'template', contentTone: 'light', navTheme: 'light',
+    templatePath: 'templates/design-themes/app-amber/design.md', cssTemplatePath: 'templates/design-themes/app-amber/app_theme.css',
+    formLayoutPath: 'templates/design-themes/app-amber/form-layout.json', styleSummary: '浅色导航，浅色内容界面。紧凑工单。' });
+  const originalRead = fs.readFileSync;
+  const spy = jest.spyOn(fs, 'readFileSync').mockImplementation((file, ...args) =>
+    file === indexFile ? JSON.stringify(index) : originalRead(file, ...args));
+  try {
+    expect(catalog().themes.some(theme => theme.themeId === 'app-amber')).toBe(true);
+    expect(initialize(briefPath, { themeId: 'app-amber', outputDir: path.join(dir, 'prd') }).success).toBe(true);
+    const exported = exportApplicationStyle('app-amber', path.join(dir, 'style'));
+    expect(exported.outputs.every(file => fs.existsSync(file))).toBe(true);
+  } finally {spy.mockRestore();}
+});
 
 test.each([
   ['workbench', '采购工作台', '处理待确认订单与待收货队列', 'workbench'],
@@ -80,6 +116,40 @@ test('does not add a custom homepage for an entry that uses only native business
   expect(plan.execution.entryRecommendation).toEqual(brief.entryRecommendation);
 });
 
+test.each([
+  [false, 'customers', /必须关联已规划的自定义业务工作台/],
+  [true, 'customers', /默认菜单必须指向业务工作台/],
+  [true, 'workspace', null],
+])('checks the CRM workbench and default menu (page: %s, default: %s)', (hasWorkbench, defaultMenuKey, error) => {
+  const formNames = ['客户', '跟进', '商机', '合同'];
+  const workbench = { name: '客户工作台', sceneKey: 'crm', pageSpecHandoff: { scene: 'workbench', entryMode: 'platform-shell' } };
+  const menuItem = (key, name) => ({ key, label: name, resource: name, targetType: 'page',
+    access: [{ resource: name, operation: 'OPERATE_VIEW', dataScope: '本人负责' }] });
+  brief.intake.sourceDetail = 'brief';
+  brief.explicitScope = { forms: formNames, allowInferredResources: true };
+  brief.pageScenes = hasWorkbench ? [{ key: workbench.sceneKey, name: workbench.name, kind: 'custom-page', scene: 'workbench' }] : [];
+  brief.entryRecommendation = { mode: 'unified', entries: [{
+    key: 'sales', name: '销售', role: 'workspace', presentationHint: 'workbench',
+    ...(hasWorkbench ? { sceneKey: workbench.sceneKey } : {}),
+    defaultMenuKey,
+    menu: [menuItem('customers', formNames[0]), ...(hasWorkbench ? [menuItem('workspace', workbench.name)] : [])],
+  }] };
+  save();
+  const plan = JSON.parse(fs.readFileSync(init().output, 'utf8'));
+  expect(plan.execution.explicitScope.allowInferredResources).toBe(true);
+  const resources = formNames.map(name => ({ name, type: 'normal-form' }));
+  const pages = plan.pages.customPageDetails.map(page => ({
+    name: page.name, sceneKey: page.sceneKey, pageSpecHandoff: { scene: page.scene, entryMode: 'platform-shell' },
+  }));
+  if (hasWorkbench) {resources.push({ name: workbench.name, type: 'display-page' });}
+  const makeNavigation = () => buildEntryNavigation(plan, resources, pages);
+  if (error) {
+    expect(makeNavigation).toThrow(error);
+  } else {
+    expect(makeNavigation().platformOrder[0]).toBe(workbench.name);
+  }
+});
+
 test.each(['visualDirection', 'navigationStyle'])('rejects string %s before creating draft files', field => {
   brief.visualSelection[field] = '顶部导航';
   save();
@@ -90,12 +160,12 @@ test.each(['visualDirection', 'navigationStyle'])('rejects string %s before crea
   expect(fs.existsSync(path.join(dir, 'prd', 'build-plan.json'))).toBe(false);
 });
 
-test.each(['#6F4E37', '#1677FF'])('color examples preserve the project choice %s instead of proposing a preset', primaryColor => {
+test.each(['#6F4E37', '#1677FF', '#7C3AED', '#C2410C'])('color examples preserve the project choice %s instead of proposing a preset', primaryColor => {
   brief.visualSelection.colorStrategy = { primaryColor, primaryColorName: '项目主色', usage: '来自用户提供的品牌规范' };
   save();
   const result = init();
   expect(colorExample(result)).toEqual(brief.visualSelection.colorStrategy);
-  expect(result.authoring.visualDecision).toEqual(require('../lib/design-plan/visual-policy').getVisualDecisionPolicy());
+  expect(result.authoring.visualDecision).toEqual(require('../lib/design-plan/visual-policy').getVisualDecisionPolicy({ themeId: 'soft-outline-rhythm', source: 'ai_default' }));
   const plan = JSON.parse(fs.readFileSync(result.output, 'utf8'));
   expect(plan.visualStyle.forUser.colorStrategy.primaryColor).toBe(primaryColor);
 });
@@ -110,9 +180,10 @@ test('missing color uses the existing visual-design task and leaves the example 
   ]));
   expect(result.parallelTasks.map(task => task.id)).toEqual(['business', 'visual-design']);
   expect(result.authoring.visualDecision).toMatchObject({
-    comparison: { candidateCount: 3, baseline: 'first_instinct', alternatives: 2, distinctDimensions: 2 },
-    execution: 'one_shared_three_direction_generation_pass_for_fast_and_plan',
-    presentation: 'fast_selects_internally; plan_asks_user_when_no_explicit_visual_direction',
+    comparison: { enabled: false, candidateCount: 0, baseline: null, alternatives: 0 },
+    execution: 'refine_selected_style_without_comparison_or_question',
+    presentation: 'continue_design_without_style_question',
+    themeSelection: { allowStyleQuestion: false },
   });
 });
 
@@ -129,7 +200,7 @@ test('initialization derives navigation tone from the selected theme and replace
   expect(fs.readFileSync(result.context, 'utf8')).toContain('tone=light 由已选主题模板派生，不要修改');
 });
 
-test.each([undefined, 'ai_default', 'user_selected'])('visual selection preserves its actual source: %s', source => {
+test.each([undefined, 'ai_default', 'user_selected', 'user_explicit', 'material_extracted'])('visual selection preserves its actual source: %s', source => {
   brief.visualSelection.visualDirection.source = source;
   save();
   const result = init();
@@ -145,10 +216,14 @@ test('initializes stable references, preserves explicit facts and returns a boun
   expect(plan.meta).toMatchObject({ projectName: 'procurement', appName: '采购协作', status: 'draft' });
   expect(plan.pages.customPageDetails).toHaveLength(1);
   expect(plan.pages.customPageDetails[0]).toMatchObject({ pageId: 'dashboard', sceneKey: 'dashboard', name: '采购工作台' });
-  expect(plan.dataModels[0].fields).toEqual(brief.businessObjects[0].fields);
+  expect(plan.dataModels[0].fields).toMatchObject(brief.businessObjects[0].fields);
+  expect(plan.dataModels[0].fields[0]).toMatchObject({ defaultOrOptions: '', relation: '', group: '', description: '' });
   expect(plan.execution.appConfig.appType).toBe('APP_EXISTING');
   expect(plan.execution.explicitScope.navigation.variant).toBe('top');
   expect(result.parallelTasks.map(task => [task.id, task.dependsOn])).toEqual([['business', []]]);
+  expect(result.taskExecution).toMatchObject({ capabilitySource: 'agent-capabilities.task_execution',
+    dependencyField: 'parallelTasks[].dependsOn', exclusiveOutputs: expect.any(Array) });
+  expect(result.taskExecution.orchestration).toContain('host subagents');
   expect(result.preparedInputs.visual).toBe(result.parallelTasks[0].output.replace('business.json', 'visual.json'));
   expect(result.materialize).toMatchObject({ mode: 'complete_files_once', maxSuccessfulCalls: 1,
     repairPolicy: { unchangedRetryAllowed: false, maxAttemptsWithoutProgress: 2 } });
@@ -164,11 +239,15 @@ test('initializes stable references, preserves explicit facts and returns a boun
   expect(visualPart.base).toEqual(businessPart.base);
   expect(visualPart.ready).toBe(true);
   expect(visualPart.facts.visualStyle).toEqual(plan.visualStyle);
-  expect(visualPart.facts.visualStyle.tokens).toEqual(brief.visualSelection.tokens);
+  expect(visualPart.facts.visualStyle.tokens).toEqual({ '--color-brand1-6': '#6F4E37', ...brief.visualSelection.tokens });
   expect(visualPart.facts.visualStyle.forUser.colorStrategy).toEqual({ source: '', usage: '', ...brief.visualSelection.colorStrategy });
   const context = fs.readFileSync(result.context, 'utf8');
   expect(context).toContain('## 1. 风格摘要');
   expect(context).toContain('compact-workbench');
+  expect(context).toContain('全局概况、业务管理、分析判断、异常处理和常用快捷入口');
+  expect(context).toContain('8-10 个有独立价值的区块');
+  expect(context).toContain('不套固定列表组合');
+  expect(context).not.toContain('工作台按需求组织待办、操作队列、业务列表和常用入口');
   expect(context).not.toContain('"--color-brand1-1"');
   expect(fs.readFileSync(briefPath, 'utf8')).toBe(original);
   expect(() => materialize(result.output)).toThrow();
@@ -345,6 +424,30 @@ test('resource-only execution excludes theme, seed and navigation work', () => {
   expect(prd).toContain('本轮显式窄范围不执行导航排序');
 });
 
+test('materializes an explicitly requested native portal without treating it as a Canvas page', () => {
+  const plan = fixture();
+  const portal = { name: '采购门户', type: 'native-portal', purpose: '查看采购事项' };
+  plan.execution = {
+    resourceBlueprint: [
+      ...plan.dataModels.map(model => ({ name: model.name, type: model.formType.includes('流程') ? 'process-form' : 'normal-form' })),
+      ...plan.pages.customPageDetails.map(page => ({ name: page.name, type: 'display-page' })),
+      portal,
+    ],
+    entryRecommendation: { mode: 'frontend-only', entries: [{
+      key: 'supplier', role: 'service', name: '门户入口', defaultMenuKey: 'portal',
+      menu: [{ key: 'portal', label: portal.name, resource: portal.name, targetType: 'page',
+        access: [{ resource: portal.name, operation: 'OPERATE_VIEW', dataScope: '已授权访客' }] }],
+    }] },
+  };
+  const input = path.join(dir, 'native-portal-plan.json');
+  fs.writeFileSync(input, JSON.stringify(plan));
+  const result = materialize(input);
+  const prd = fs.readFileSync(result.outputs.prd, 'utf8');
+  expect(prd).toContain('| 采购门户 | native-portal | 查看采购事项 |');
+  expect(prd).toMatch(/^\s*- 采购门户$/m);
+  expect(prd).not.toMatch(/"type": "native-portal",\s*"isRenderNav"/);
+});
+
 test('normalizes omitted sample data to an explicit skip for resource-only plans', () => {
   const plan = fixture();
   plan.schemaVersion = '2.0';
@@ -393,7 +496,46 @@ test('preserves an explicit neutral reference palette at intake', () => {
   save();
   const result = init();
   const plan = JSON.parse(fs.readFileSync(result.output, 'utf8'));
-  expect(plan.visualStyle.tokens).toEqual(brief.visualSelection.tokens);
+  expect(plan.visualStyle.tokens).toEqual({ '--color-brand1-6': '#6F4E37', ...brief.visualSelection.tokens });
+});
+
+test.each(['#6F4E37', '#7C3AED', '#C2410C'])('selected theme and explicit brand %s survive intake and CSS materialization', primaryColor => {
+  brief.visualSelection.themeId = 'app-sage';
+  brief.visualSelection.source = 'user_explicit';
+  brief.visualSelection.colorStrategy.primaryColor = primaryColor;
+  brief.visualSelection.tokens = { '--color-brand1-6': primaryColor, '--pod-card-border-radius': '19px' };
+  save();
+  const initialized = initialize(briefPath, { outputDir: path.join(dir, 'prd') });
+  const draft = JSON.parse(fs.readFileSync(initialized.output, 'utf8'));
+  const plan = fixture();
+  plan.schemaVersion = draft.schemaVersion;
+  // Supply the completed business/page facts; keep the selected theme, color and
+  // explicit token delta produced by intake rather than reconstructing them.
+  Object.assign(plan.visualStyle.forUser, {
+    colorStrategy: draft.visualStyle.forUser.colorStrategy,
+    navigationStyle: draft.visualStyle.forUser.navigationStyle,
+  });
+  delete plan.visualStyle.forUser.selectedTheme;
+  plan.visualStyle.internal = draft.visualStyle.internal;
+  plan.visualStyle.tokens = draft.visualStyle.tokens;
+  fs.writeFileSync(initialized.output, JSON.stringify(plan));
+  const built = materialize(initialized.output);
+  const design = fs.readFileSync(built.outputs.design, 'utf8');
+  const css = fs.readFileSync(built.outputs.theme, 'utf8');
+  const tokens = require('../lib/app/theme-from-design').readDesignTokens(design);
+  const profile = require('js-yaml').load(design.match(/^---\n([\s\S]*?)\n---/)[1]).themeProfile;
+  expect(profile.sourceThemeId).toBe('app-sage');
+  expect(tokens).toMatchObject(brief.visualSelection.tokens);
+  const rules = require('../lib/app/theme-scope').topLevelRules(css);
+  const shared = rules.find(rule => rule.selector.split(',').some(selector => selector.trim() === ':root')
+    && /--color-brand1-6\s*:/.test(rule.body));
+  expect(shared.body).toContain(`--color-brand1-6: ${primaryColor};`);
+  expect(shared.body).toContain('--pod-card-border-radius: 19px;');
+  for (const mode of ['.pod-premium.is-light', '.pod-premium.is-dark',
+    '.pod-premium.nav-light', '.pod-premium.nav-dark', '.pod-premium.nav-white', '.pod-premium.nav-gray']) {
+    expect(shared.selector).toContain(mode);
+  }
+  expect(rules.filter(rule => /--color-brand1-6\s*:/.test(rule.body))).toHaveLength(1);
 });
 
 test('keeps incomplete visual choices unready and schedules only the missing selection work', () => {
@@ -424,12 +566,12 @@ test('init reports only missing authoring fields and keeps type examples outside
   ]));
   expect(pending.some(item => item.file === result.preparedInputs.visual)).toBe(false);
   expect(pending.some(item => item.path.endsWith('.permissionSummary') || item.path === 'facts.overview.summary')).toBe(false);
-  expect(business.facts.dataModels[0].fields).toEqual(brief.businessObjects[0].fields);
+  expect(business.facts.dataModels[0].fields).toMatchObject(brief.businessObjects[0].fields);
   expect(business.facts.execution.interactionStates).toBeUndefined();
   expect(business.ready).toBe(false);
   expect(fs.readFileSync(result.context, 'utf8')).toContain('"interactionStates": {');
   expect(business.facts.pages.customPageDetails[0]).not.toHaveProperty('contentPriority');
-  expect(business.facts.pages.customPageDetails[0]).not.toHaveProperty('contentRichness');
+  expect(business.facts.pages.customPageDetails[0].contentRichness).toEqual({ requirement: 'rich-but-relevant' });
   expect(pending.some(item => /contentPriority|contentLayers/.test(item.path))).toBe(false);
   expect(fs.readFileSync(result.context, 'utf8')).toContain('"purpose":');
 });
@@ -445,11 +587,32 @@ test('catalog is read-only and its theme IDs initialize through the public CLI w
   const patterns = require('../yida-skills/skills/yida-design/sub_skill/yida-design-plan/templates/page-patterns/index.json');
   expect(result.themes.map(theme => theme.themeId)).toEqual(themeIndex.themes.filter(theme => theme.mode !== 'creative').map(theme => theme.themeId));
   expect(result.creativeOption).toMatchObject({ themeId: 'free-creative', mode: 'creative' });
+  const restricted = {
+    'soft-inset-surfaces': ['side'], 'hairline-soft-blocks': ['side'],
+    'dark-rail-fine-lines': ['side'], 'ink-glow-soft-panels': ['top'],
+  };
+  for (const [themeId, layouts] of Object.entries(restricted)) {
+    expect(result.themes.find(theme => theme.themeId === themeId).supportedNavigationLayouts).toEqual(layouts);
+  }
   for (const theme of result.themes) {
     expect(theme.styleSummary).toMatch(/(?:深色|浅色)导航/);
     expect(theme.styleSummary).toMatch(/(?:深色|浅色)内容界面/);
     expect(theme.styleSummary).not.toMatch(/navTheme\s*=|contentTheme\s*=/);
   }
+  const previews = require('../yida-skills/skills/yida-design/references/theme-preview-images.json');
+  expect(Object.keys(previews)).toHaveLength(17);
+  expect(result.themes.filter(theme => theme.previewImage)).toHaveLength(16);
+  for (const theme of result.themes) {
+    if (previews[theme.themeId]) {
+      expect(theme.previewImage).toEqual({ url: previews[theme.themeId], alt: `${theme.label} · 效果参考图` });
+    } else {
+      expect(theme).not.toHaveProperty('previewImage');
+    }
+  }
+  expect(result.themes.find(theme => theme.themeId === 'soft-inset-surfaces').previewImage.url)
+    .toBe('https://img.alicdn.com/imgextra/i3/O1CN01UEEmuLlMF3I5pHky_!!6000000006290-2-tps-2870-1798.png');
+  expect(result.creativeOption).not.toHaveProperty('previewImage');
+  expect(result.themes.filter(theme => theme.themeId.startsWith('app-')).map(theme => theme.themeId).sort()).toEqual(['app-platinum', 'app-pop', 'app-sage', 'app-teal', 'app-terminal']);
   expect(result.pagePatterns).toEqual(patterns.patterns.map(({ id, label, mustKeep }) => ({ id, label, mustKeep })));
   const initialized = JSON.parse(execFileSync(process.execPath, [bin, 'design-plan', 'init', briefPath,
     '--theme-id', result.themes[0].themeId, '--output-dir', path.join(dir, 'catalog-plan'), '--json'], options));
@@ -476,7 +639,7 @@ test('collects interaction state format errors alongside other missing facts', (
 
 test('returned materialize command handles spaces, quotes and shell expressions in paths', () => {
   const { spawnSync } = require('child_process');
-  const result = initialize(briefPath, { themeId: 'soft-inset-surfaces', outputDir: path.join(dir, "plan ' $(touch unwanted)") });
+  const result = initialize(briefPath, { themeId: 'soft-outline-rhythm', outputDir: path.join(dir, "plan ' $(touch unwanted)") });
   const source = fixture();
   source.pages.customPageDetails[0].pageId = 'dashboard';
   source.pages.customPageDetails[0].sceneKey = 'dashboard';
@@ -507,6 +670,9 @@ test('returned materialize command handles spaces, quotes and shell expressions 
 test.each(require('../yida-skills/skills/yida-design/templates/design-themes/index.json').themes)(
   'initializes and materializes shared theme $themeId with its current summary and token contract', theme => {
     delete brief.visualSelection.visualDirection;
+    const authored = require('../lib/design/document').parseDesignDocument(fs.readFileSync(
+      require('../lib/design-plan/themes').themeTemplatePath(theme), 'utf8')).metadata.tokens['application-global'].colors['--color-brand1-6'];
+    if (/^#[0-9a-f]{6}$/i.test(authored)) {brief.visualSelection.colorStrategy.primaryColor = authored;}
     if (theme.mode === 'creative') {
       const { CREATIVE_TOKENS } = require('../lib/app/application-style');
       const { resolveThemeColors, themeTemplatePath } = require('../lib/design-plan/themes');
@@ -536,14 +702,24 @@ test.each(require('../yida-skills/skills/yida-design/templates/design-themes/ind
     business.ready = true;
     business.facts = { overview: source.overview, dataModels: source.dataModels, businessFlows: source.businessFlows, pages: source.pages };
     fs.writeFileSync(businessFile, JSON.stringify(business));
+    if (['outlined-texture-duotone', 'soft-inset-surfaces', 'soft-rail-bold-band', 'warm-canvas-contrast-panels'].includes(theme.themeId)) {
+      expect(() => materialize(result.output, { businessFile, visualFile: result.preparedInputs.visual }))
+        .toThrow(expect.objectContaining({ code: 'DESIGN_THEME_CONTRAST_LOW' }));
+      expect(fs.existsSync(path.join(path.dirname(result.output), 'app-theme.css'))).toBe(false);
+      return;
+    }
     const output = materialize(result.output, { businessFile, visualFile: result.preparedInputs.visual });
     expect(output.success).toBe(true);
     expect(output).toMatchObject({ previousRevision: '1', revision: '1' });
     const design = fs.readFileSync(output.outputs.design, 'utf8');
     expect(design).toContain('dashboard');
-    expect(design).toContain('#6F4E37');
+    if (theme.themeId === 'app-terminal') {
+      expect(design).not.toMatch(/DEV\.LOG|首页 Hero|作品集|关于我|dev\.local/);
+      expect(require('../lib/design/document').parseDesignDocument(design).metadata.name).toBe(brief.appName);
+    }
+    expect(design).toContain(brief.visualSelection.colorStrategy.primaryColor);
     expect(design).not.toMatch(/<生成实际色值|\{\{[A-Z_]+\}\}/);
-    expect(require('../lib/app/theme-from-design').readDesignTokens(design)['--color-brand1-6']).toBe('#6F4E37');
+    expect(require('../lib/app/theme-from-design').readDesignTokens(design)['--color-brand1-6']).toBe(brief.visualSelection.colorStrategy.primaryColor);
     expect(fs.readFileSync(output.outputs.prd, 'utf8')).toContain('采购');
   });
 
@@ -643,7 +819,7 @@ test('CLI init is permitted locally, documents every argument and runs through t
   expect(command.notes.join(' ')).toContain('toneSource=theme_derived');
   const { execFileSync } = require('child_process');
   const result = JSON.parse(execFileSync(process.execPath, [path.join(__dirname, '../bin/yida.js'), 'design-plan', 'init', briefPath,
-    '--theme-id', 'soft-inset-surfaces', '--output-dir', path.join(dir, 'cli-prd'), '--json'], {
+    '--theme-id', 'soft-outline-rhythm', '--output-dir', path.join(dir, 'cli-prd'), '--json'], {
     cwd: dir, encoding: 'utf8', env: { ...process.env, OPENYIDA_SKIP_UPDATE_CHECK: '1' },
   }));
   expect(result.success).toBe(true);
@@ -652,7 +828,7 @@ test('CLI init is permitted locally, documents every argument and runs through t
 
 test('CLI init rejects undeclared navigation tone overrides', async () => {
   const { run } = require('../lib/design-plan/design-plan');
-  await expect(run(['init', briefPath, '--theme-id', 'soft-inset-surfaces', '--nav-theme', 'dark', '--json']))
+  await expect(run(['init', briefPath, '--theme-id', 'soft-outline-rhythm', '--nav-theme', 'dark', '--json']))
     .rejects.toMatchObject({ code: 'DESIGN_PLAN_INVALID_ARGUMENT' });
 });
 
@@ -700,4 +876,86 @@ test.each(['dark', undefined])('free creative preserves authored tone without in
   expect(plan.visualStyle.forUser.navigationStyle).toMatchObject({ tone: tone || '', toneSource: 'project_defined' });
   expect(result.authoring.pendingFields.some(field => field.path === 'facts.visualStyle.forUser.navigationStyle.tone')).toBe(!tone);
   expect(fs.readFileSync(result.context, 'utf8')).toContain('自由创意需明确填写');
+});
+
+test.each([
+  ['soft-outline-rhythm', 'user_selected'],
+  ['soft-outline-rhythm', 'user_explicit'],
+  ['free-creative', 'user_selected'],
+  ['free-creative', 'user_explicit'],
+  ['free-creative', 'material_extracted'],
+])('reuses %s (%s) while design details are still incomplete', (themeId, source) => {
+  brief.visualSelection = {
+    themeId,
+    visualDirection: { label: '用户已选方向', source },
+    navigationStyle: { structure: 'top', tone: 'light' },
+  };
+  save();
+  const result = initialize(briefPath, { outputDir: path.join(dir, 'reuse') });
+  const plan = JSON.parse(fs.readFileSync(result.output, 'utf8'));
+  expect(plan.visualStyle.internal.selectedTheme).toMatchObject({ themeId, source });
+  expect(result.authoring.visualDecision.themeSelection.currentSelection).toEqual({
+    themeId, source, action: 'reuse', askStyleAgain: false, compareFirstInstinct: false,
+  });
+  const visual = JSON.parse(fs.readFileSync(result.parallelTasks.find(task => task.id === 'visual-design').output, 'utf8'));
+  expect(visual.facts.visualStyle.internal.selectedTheme).toMatchObject({ themeId, source });
+  expect(result.authoring.pendingFields.length).toBeGreaterThan(0);
+  expect(result.authoring.visualDecision.comparison).toEqual({ enabled: false, candidateCount: 0, baseline: null, alternatives: 0 });
+  expect(result.authoring.visualDecision.themeSelection.allowStyleQuestion).toBe(false);
+  expect(result.authoring.visualDecision.presentation).toBe('continue_design_without_style_question');
+  expect(fs.readFileSync(result.context, 'utf8')).toContain('PRD 编写前后均不再比较候选');
+});
+
+
+test('initialization rejects a conflicting theme flag without writing or resetting the recorded selection', () => {
+  brief.visualSelection.themeId = 'soft-outline-rhythm';
+  brief.visualSelection.visualDirection.source = 'user_selected';
+  save();
+  const before = fs.readFileSync(briefPath, 'utf8');
+  expect(() => initialize(briefPath, { themeId: 'free-creative', outputDir: path.join(dir, 'conflict') }))
+    .toThrow(expect.objectContaining({ code: 'DESIGN_PLAN_THEME_SELECTION_CONFLICT' }));
+  expect(fs.existsSync(path.join(dir, 'conflict'))).toBe(false);
+  expect(fs.readFileSync(briefPath, 'utf8')).toBe(before);
+  expect(initialize(briefPath, { themeId: 'soft-outline-rhythm', outputDir: path.join(dir, 'same') }).authoring.visualDecision.themeSelection.allowStyleQuestion).toBe(false);
+});
+
+test('unselected catalog still describes initial comparison without reopening a selected plan', () => {
+  const { getVisualDecisionPolicy } = require('../lib/design-plan/visual-policy');
+  expect(getVisualDecisionPolicy().comparison).toMatchObject({ enabled: true, candidateCount: 3, baseline: 'first_instinct' });
+  expect(getVisualDecisionPolicy().themeSelection.allowStyleQuestion).toBe(true);
+});
+
+test.each([
+  ['user_explicit', '清爽浅色商务风格，指标与图表有主次，异常标签醒目，明细表紧凑易读。'],
+  ['material_extracted', '参考 https://reference.example.test/workspace 的视觉记录：浅色画布、细线分区、紧凑表格；圆角取 6px 为项目推导值。'],
+  ['material_extracted', '参考用户喜欢的网站设计图「工作台参考.png」：浅色画布、细线分区、紧凑表格；圆角取 6px，未展示的悬停和窄屏布局按业务推导。'],
+])('materialization retains %s intent and generates its CSS without reopening selection', (source, description) => {
+  // References represent already-observed fixture evidence; this test performs no web or image extraction.
+  brief.visualSelection.themeId = 'soft-outline-rhythm';
+  brief.visualSelection.visualDirection = { label: '清爽浅色商务', description, source };
+  brief.visualSelection.colorStrategy.source = 'ai_default';
+  brief.visualSelection.tokens['--pod-card-border-radius'] = '6px';
+  save();
+  const initialized = init();
+  const businessFile = initialized.preparedInputs.business;
+  const business = JSON.parse(fs.readFileSync(businessFile, 'utf8'));
+  const facts = fixture();
+  facts.pages.customPageDetails[0].pageId = 'dashboard';
+  facts.pages.customPageDetails[0].sceneKey = 'dashboard';
+  delete facts.pages.customPageDetails[0].pageSpecHandoff;
+  business.ready = true;
+  business.facts = { overview: facts.overview, dataModels: facts.dataModels, businessFlows: facts.businessFlows, pages: facts.pages };
+  fs.writeFileSync(businessFile, JSON.stringify(business));
+
+  const result = materialize(initialized.output, { businessFile, visualFile: initialized.preparedInputs.visual });
+  const plan = JSON.parse(fs.readFileSync(initialized.output, 'utf8'));
+  expect(plan.visualStyle.forUser.visualDirection).toMatchObject({ description, source });
+  expect(plan.visualStyle.forUser.colorStrategy.source).toBe('ai_default');
+  expect(plan.visualStyle.internal.selectedTheme).toMatchObject({ themeId: 'soft-outline-rhythm', source });
+  expect(initialized.authoring.visualDecision.themeSelection.allowStyleQuestion).toBe(false);
+  expect(initialized.authoring.visualDecision.comparison.enabled).toBe(false);
+  const design = fs.readFileSync(result.outputs.design, 'utf8');
+  expect(design).toContain(description);
+  expect(require('../lib/app/theme-from-design').readDesignTokens(design)['--pod-card-border-radius']).toBe('6px');
+  expect(fs.readFileSync(result.outputs.theme, 'utf8')).toContain('--pod-card-border-radius: 6px;');
 });

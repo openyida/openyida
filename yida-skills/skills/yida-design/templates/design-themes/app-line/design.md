@@ -37,6 +37,7 @@ tokens:
         "--input-focus-bg-color": "#ffffff"
         "--pod-form-label-color": "var(--color-text1-4)"
         "--form-top-label-margin-b": "8px"
+        "--yida-divider-secondary-color": "var(--color-brand1-2)"
         "--yida-form-content-bgcolor": "#ffffff"
         "--pod-page-content-max-width": "680px"
         "--pod-page-border-radius": "0px"
@@ -67,19 +68,20 @@ tokens:
       "--color-brand1-6": "{{PRIMARY_COLOR}}"
       "--color-brand1-9": "<生成实际色值：--color-brand1-6 76% + #000000 24%，sRGB 逐通道混合>"
       "--color-brand1-10": "<生成实际色值：--color-brand1-6 26% + #202020 74%，sRGB 逐通道混合>"
-      "--color-line1-1": "#aaa5a0"
-      "--color-line1-2": "#aaa5a0"
-      "--color-fill1-1": "#f2f1ee"
-      "--color-fill1-2": "#f2f1ee"
-      "--color-fill1-3": "#aaa5a0"
+      "--color-line1-1": "<生成实际色值：--color-brand1-6 8% + #969696 92%，sRGB 逐通道混合>"
+      "--color-line1-2": "<生成实际色值：--color-brand1-6 8% + #868686 92%，sRGB 逐通道混合>"
+      "--color-fill1-1": "<生成实际色值：--color-brand1-6 4% + #F8F8F8 96%，sRGB 逐通道混合>"
+      "--color-fill1-2": "<生成实际色值：--color-brand1-6 4% + #F1F1F1 96%，sRGB 逐通道混合>"
+      "--color-fill1-3": "<生成实际色值：--color-brand1-6 8% + #A6A6A6 92%，sRGB 逐通道混合>"
       "--color-fill1-5": "#ffffff"
+      "--color-fill1-6": "var(--color-text1-3)" # 弱图标与辅助操作 glyph 前景色
       "--color-fill1-10": "#262626"
       "--color-text1-5": "#FFFFFF"
-      "--color-text1-4": "#30302E"
+      "--color-text1-4": "<生成实际色值：--color-brand1-6 4% + #303030 96%，sRGB 逐通道混合>"
       "--color-text1-10": "var(--color-text1-3)"
-      "--color-text1-3": "#64635E"
-      "--color-text1-2": "#858781"
-      "--color-text1-1": "#aaa5a0"
+      "--color-text1-3": "<生成实际色值：--color-brand1-6 4% + #636363 96%，sRGB 逐通道混合>"
+      "--color-text1-2": "<生成实际色值：--color-brand1-6 4% + #868686 96%，sRGB 逐通道混合>"
+      "--color-text1-1": "<生成实际色值：--color-brand1-6 4% + #A6A6A6 96%，sRGB 逐通道混合>"
     typography:
       "--font-family-base": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
       "--font-size-subhead": "18px"
@@ -158,6 +160,8 @@ themeProfile:
 ## 2. 页面视觉系统
 
 ### 2.1 表面、区块与层次
+
+弱分隔线使用 `--color-line1-1`，常规边框使用 `--color-line1-2`；两档边界分别配色，不与 `--color-fill1-3` 的 active 填充共用色值或生成公式。边界同时用于普通表面与 active 表面时，需保留可辨识的明暗差；组件已单独定义的材质边框继续沿用原设计。
 
 正文、字段标签和详情值使用内容文字色，说明与占位文字使用辅助文字色；品牌色用于局部操作和数据强调，不把整页文字染成主色。
 

@@ -24,11 +24,17 @@ tokens:
         "--pod-nav-menu-item-radius": "8px"
         "--pod-nav-menu-item-selected-font-weight": "500"
         "--pod-nav-popup-bg-color": "var(--pod-shell-theme-bg-color)"
+        "--pod-nav-menu-item-border": "none"
+        "--pod-nav-menu-item-hover-border": "var(--pod-nav-menu-item-border)"
+        "--pod-nav-menu-item-selected-border": "var(--pod-nav-menu-item-border)"
+        "--pod-nav-menu-item-gap": "4px"
+        "--pod-nav-menu-gap": "8px"
+        "--pod-nav-search-menu-gap": "8px"
       native-form:
         "--form-element-medium-corner": "var(--corner-2)"
         "--form-element-medium-height": "var(--s-8)"
         "--form-element-medium-font-size": "var(--font-size-body-1)"
-        "--input-bg-color": "var(--color-fill1-1)"
+        "--input-bg-color": "transparent"
         "--input-border-width": "1px"
         "--input-border-color": "var(--color-line1-2)"
         "--input-hover-border-color": "var(--color-brand1-6)"
@@ -37,6 +43,7 @@ tokens:
         "--input-focus-bg-color": "var(--input-bg-color)"
         "--pod-form-label-color": "var(--color-text1-4)"
         "--form-top-label-margin-b": "var(--s-2)"
+        "--yida-divider-secondary-color": "var(--color-brand1-2)"
         "--yida-form-content-bgcolor": "var(--pod-page-bg-color)"
         "--pod-page-footer-bg-color": "var(--pod-card-bg-color)"
         "--pod-page-footer-border-radius": "var(--corner-5)"
@@ -61,10 +68,11 @@ tokens:
       "--color-brand1-10": "<生成实际色值：--color-brand1-6 26% + #FFFFFF 74%，sRGB 逐通道混合>" # 品牌交互元素禁用
       "--color-line1-1": "#EEEEEE" # neutral-gray；弱边界、图表辅助线、行分隔线
       "--color-line1-2": "#E3E3E3" # neutral-gray；按钮、输入框与容器常规边界
-      "--color-fill1-1": "#FAFAFA" # neutral-gray；控件内部默认浅填充、菜单悬停与弱状态
+      "--color-fill1-1": "#FAFAFA" # neutral-gray；只读字段、表头与中性控件弱填充，编辑输入另用透明底
       "--color-fill1-2": "#F3F3F3" # neutral-gray；点击或中性选中填充
       "--color-fill1-3": "#D6D6D6" # neutral-gray；更重中性填充、进度轨道
       "--color-fill1-5": "#FFFFFF" # neutral-gray；pop-up 背景：下拉、浮层、气泡、抽屉、弹窗
+      "--color-fill1-6": "var(--color-text1-3)" # 弱图标与辅助操作 glyph 前景色
       "--color-fill1-10": "#262626" # neutral-gray；固定深色 Tooltip 背景，不随品牌或明暗主题变化
       "--color-text1-5": "#FFFFFF" # neutral-gray；固定 Tooltip 反色文字，与 --color-fill1-10 配套
       "--color-text1-4": "#202020" # neutral-gray；一级文字、标题、核心数字，文字对比最强
@@ -118,12 +126,12 @@ tokens:
     colors:
       "--oyd-page-bg": "var(--pod-page-bg-color)" # 固定入口桥接；单向继承全局页面画布
       "--oyd-on-brand-light": "#FFFFFF" # neutral-gray；设计稿主按钮的浅字前景，与基础表面和 Tooltip 独立
-      "--chart-series-main": "<生成实际色值：--color-brand1-6 72% + #171717 28%，sRGB 逐通道混合>" # 持续显示的主数据序列与强度最高档；不是交互按下色
+      "--chart-series-main": "#28603F" # 固定深绿色主数据序列；独立于品牌与成功状态
       "--chart-series-comparison": "#00B8A9" # 独立对比数据序列；不作通用主题强调或成功色
       "--chart-category-accent": "#F2A000" # 独立分类序列强调，不表达警告；必须与真实分类稳定绑定
-      "--chart-heat-step-1": "<生成实际色值：--color-brand1-6 14% + #FFFFFF 86%，sRGB 逐通道混合>" # 同色相强度阶第一级；非交互状态
-      "--chart-heat-step-2": "<生成实际色值：--color-brand1-6 32% + #FFFFFF 68%，sRGB 逐通道混合>" # 同色相强度阶第二级
-      "--chart-heat-step-3": "<生成实际色值：--color-brand1-6 58% + #FFFFFF 42%，sRGB 逐通道混合>" # 同色相强度阶第三级
+      "--chart-heat-step-1": "#E2EDE6" # 固定绿色热力中间阶 1
+      "--chart-heat-step-2": "#BCD5C7" # 固定绿色热力中间阶 2
+      "--chart-heat-step-3": "#86B499" # 固定绿色热力中间阶 3
     typography:
       "--font-size-metric-primary": "24px" # inferred；独立核心数值语义，不覆盖页面标题
       "--font-weight-metric-primary": 600
@@ -175,21 +183,19 @@ YAML 定义变量值；本部分说明变量用于哪些视觉对象，以及对
 - **文字：** 业务表面的文字沿用 2.4 的对应角色；短提示 Tooltip 使用表中的专用文字色。
 - **材质边界：** 普通表面不使用玻璃、发光、大面积渐变或纹理；不在页面底部加遮挡内容的渐隐遮罩。
 
+菜单下拉以弱分隔色绘制 1px 外框；账户菜单边框沿用气泡表面角色，保持低对比轮廓。这是原生菜单的局部规则，不要求所有内容容器使用同样的边框。
+
 ### 2.2 应用导航
 
-近白导航延续柔边内容区，菜单使用小圆角与舒展间距，浅灰选中底配清晰深色文字。
+浅色导航保留既有普通、hover 与 selected 配色；菜单圆角、高度、边框和间距与输入、轮廓面板协调。侧导与顶部 tab 使用同一套菜单状态，顶部当前项需按主题显式应用背景与文字。
 
-常驻导航优先沿用平台原始样式，通过主题文字、背景与字重区分状态。菜单 border、box-shadow 是可选覆盖，没有明确用途就不声明；不为了统一风格给每项加框或投影。普通入口融入同一侧栏，按连续目录组织；分组靠留白与文字层级，不把导航复制成输入框、独立按钮或卡片堆叠。内容卡片、主按钮和表单可以使用更强的形状与材质，同一主题不意味着所有组件装饰强度相同。业务确有触控或特殊展示需求时，在本 design.md 调整并验收，不在运行时限制项目自定义值。
+顶部组内左右留白按 `--pod-nav-menu-gap` 分配，侧栏搜索下方保留间距。导航形状由主题 CSS 落实到原生组件，不因导航有圆角就将正文列表和字段组全部包成胶囊。
 
-菜单圆角可通过 --pod-nav-menu-item-radius 与内容层级配套。只有明确需要自定义边界时才声明 --pod-nav-menu-item-border、--pod-nav-menu-item-hover-border、--pod-nav-menu-item-selected-border，并检查状态切换不引起文字跳动；省略时保留平台原始表现。
+侧栏搜索下方保留 8px 局部间距，搜索圆角与菜单圆角配套；顶部容器若采用独立形状，必须补齐其高度、内距与底面的实际绑定，未声明变量不能视为已生效。
 
-导航与应用框架、表单、自定义页面和详情页共用设计语言。先按业务入口安排菜单、分组、搜索、品牌区与常用操作，再一起确定导航与正文的明暗、表面、字体、边界、圆角和密度。平台导航使用真实页面菜单；自绘导航按同一套导航 Token 实现。导航外观属于这份完整应用主题，颜色、三态边框、圆角、阴影与表单、详情和自定义页面一起设计。业务决定入口组织、操作频率与交互需求；主题决定这些需求的视觉表达。主色只是颜色角色之一，辅助色和材质色可以独立存在；仅显式 var 引用建立联动，不按主色批量染色。项目更换配色时，回到同一份 design.md 成组调整实际受影响的 Token，并核对五类界面的整体搭配。
+平台导航使用真实页面菜单，业务决定分组与入口，主题定义文字、底面、形状与状态。普通、hover 与 selected 的前景和背景按 navigation Token 成组消费；顶部与侧栏切换保持尺寸稳定，选中优先于 hover。已有品牌区、搜索和折叠操作保留真实能力，不为造型增加无功能入口。
 
-导航底色使用 --pod-shell-theme-bg-color；普通、悬停和选中文字分别使用 --pod-nav-item-text-color、--pod-nav-item-text-hover-color、--pod-nav-item-text-selected-color；悬停和选中背景使用 --pod-nav-menu-bg-hover-color、--pod-nav-menu-bg-selected-color。图标跟随对应文字状态，当前入口同时用背景或字重表达。
-
-菜单高度、圆角与间距使用 --pod-nav-menu-item-height、--pod-nav-menu-item-radius、--pod-nav-menu-gap；搜索、品牌区、分组和操作优先沿用平台已有的变量绑定，navigation 分组只声明本主题需要覆盖的差异。弹出菜单的底色、文字与搜索状态成组配套，导航与内容可以分别选择明暗。选中项通常沿用平台样式；仅需额外位置标记时才声明 --pod-nav-menu-item-selected-shadow，显式 none 用于有意关闭阴影。省略时不生成额外 box-shadow 规则；该 Token 独立于导航明暗。菜单高度、文字行高、内距和框架留白一起调整，给外阴影、长标题与键盘焦点留出空间。
-
-桌面检查菜单、搜索、选中态与表单的协调；折叠后保留可识别图标和入口名称；窄屏保持菜单可展开、当前页面可定位、键盘焦点可见。提交、编辑、详情与自定义页都沿用这一导航设计。
+菜单边框、圆角与选中阴影属于原生导航的主题覆盖，自绘导航也沿用同一角色。折叠及窄屏保留入口名称、当前项和键盘焦点，长标题不能被固定高度裁掉。弹出菜单需按自己的背景核对文字，不直接复制侧栏前景。
 
 ### 2.3 页面标题与操作
 
@@ -225,7 +231,7 @@ YAML 定义变量值；本部分说明变量用于哪些视觉对象，以及对
 
 **形状关系**
 
-外层面板使用舒展的大圆角，内部输入和菜单使用较小圆角，按钮保留胶囊轮廓；图标盒和小标签依各自用途选档，不对所有元素套同一圆角。YAML 保留各档用途注释，自绘导航的组件样式见 2.2，基础组件见第三部分，配方中的特殊轮廓见第四部分。
+外层面板使用舒展的大圆角，内部输入和菜单使用较小圆角，按钮保留胶囊轮廓；图标盒和小标签依各自用途选档，不对所有元素套同一圆角。YAML 保留各档用途注释，原生与自绘导航的组件样式见 2.2，基础组件见第三部分，配方中的特殊轮廓见第四部分。
 
 普通内部分段不增加独立圆角；贴边拼接可使用 `--corner-zero`。浅底辅助带沿外容器底部裁切，焦点轮廓、展开内容和浮层不可被误裁切。
 
@@ -258,7 +264,7 @@ YAML 定义变量值；本部分说明变量用于哪些视觉对象，以及对
 
 ### 3.3 输入与字段反馈
 
-- 紧凑、常规、宽松输入高度分别用 `--s-8`、`--s-9`、`--s-10`；多行输入随行数增长。背景用 `--color-fill1-1`，边界用 `--color-line1-2`，圆角用 `--corner-2`。
+- 紧凑、常规、宽松输入高度分别用 `--s-8`、`--s-9`、`--s-10`；多行输入随行数增长。编辑背景用 `--input-bg-color` 透明底，承接所在容器；只读背景用 `--pod-field-preview-bg-color` 浅灰底。边界用 `--color-line1-2`，圆角用 `--corner-2`。
 - 正文沿用正文排版，placeholder 用 `--color-text1-10`。标签、帮助说明和校验信息保持稳定顺序。
 - 错误信息位于对应字段下方。聚焦、禁用和选中分别遵循 3.7 的状态视觉，边框宽度始终不变。
 - 日期选择器的输入部分继承本节，弹出日历的表面规则见 2.1；组件的具体数据结构与操作由需求决定。
@@ -285,7 +291,7 @@ YAML 定义变量值；本部分说明变量用于哪些视觉对象，以及对
 
 ### 3.6 图表与数据读数
 
-- 主序列用 `--chart-series-main`，独立对比序列用 `--chart-series-comparison`，分类强调用 `--chart-category-accent`；颜色与同一序列或类别稳定绑定。对比色不表达成功，分类色不表达警告。
+- 主序列和热力中间阶保留固定绿色，不表示成功，也不随品牌重算。主序列用 `--chart-series-main`，独立对比序列用 `--chart-series-comparison`，分类强调用 `--chart-category-accent`；颜色与同一序列或类别稳定绑定。对比色不表达成功，分类色不表达警告。
 - 持续数据序列不借用交互按下色，热力阶不借用 hover 或 disabled 色。更多真实类别通过平台图表调色方案、文字及图例补足辨识，不静默合并。
 - 日期、数值、单位、图例、提示值和可读数据入口保持同源；缺失与零分开处理。不同量纲或比较口径先拆分或明确标识，折线不能平滑超调制造未出现极值。
 - 轴标签与图例使用说明排版；图表预留稳定绘图区并提供同源文字摘要或数据表。读数浮卡使用 2.1 的图表读数浮层，不另建一套背景和文字颜色。
@@ -329,7 +335,9 @@ YAML 定义变量值；本部分说明变量用于哪些视觉对象，以及对
 
 ### 表单组件与版式结构
 
-原生表单与详情通过 appearance.native-form明确接入本主题：输入基础面使用 --color-fill1-1，边界使用 --color-line1-2，控件和只读数据框使用 --corner-2；焦点使用品牌交互角色。表单主面延续页面画布，操作底栏使用卡片表面与 --corner-5，详情保持正文前景与控件密度，不额外添加默认胶囊底栏或数据框阴影。项目有其他材质与状态需求时，在同一份 design.md 中调整对应 Token。
+原生详情外衬承接 Shell，编辑输入透明、只读框浅灰。画布、白面板与覆盖层按自己的角色消费，不重绑输入底色统一染色。图表采用明确的页面数据角色，不依赖已移除的显式平台色组声明。
+
+原生表单与详情通过 appearance.native-form 接入主题：编辑字段消费 `--input-bg-color`，当前为透明底；只读框消费 `--pod-field-preview-bg-color`，当前为 `--color-fill1-1` 浅灰，两者不混用。透明输入承接容器背景，边界用 `--color-line1-2`，控件与只读框用 `--corner-2`，焦点沿用品牌交互角色。表单主面延续页面画布，详情外衬承接 Shell。底栏沿用卡片表面和既定圆角，详情保持正文前景和控件密度，不额外增加默认胶囊底栏或数据框阴影。
 
 表单使用与自定义页面相同的应用全局样式，字体、色彩、表面、边界、圆角、密度和状态延续本主题。表单支持在顶部、左侧、主体、右侧和字段之间组合 Tab/切换、按钮组/操作入口、图片/图形、状态区、标题与 `Divider`、`ColumnContainer`、辅助内容和业务字段。各组件承担导航、操作、视觉焦点、反馈、层级、节奏、装饰或采集作用。普通业务分组和章节分隔使用 `Divider`，横向字段组合使用 `ColumnContainer`。每张表单在项目 `design.md` 写清组件位置与作用、列比例、标签位置、字段与章节间距、底栏、详情延续和窄屏重排。
 
@@ -403,10 +411,10 @@ YAML 定义变量值；本部分说明变量用于哪些视觉对象，以及对
 
 ### 数值来源、平台接口与规则优先级
 
-- front matter 保留 `name`、`description`、`themeId`、`tokens` 四个顶层字段；品牌生成期标记是模板占位，实例化后替换为实际值。
+- front matter 保留 `name`、`description`、`themeId`、`navTheme`、`tokens` 等机器字段；品牌生成期标记是模板占位，实例化后替换为实际值。
 - YAML 是已有变量值的唯一来源，实现使用 `var(--完整变量名)`。全局阴影档位由 `--shadow-1`、`--shadow-2`、`--shadow-3` 定义；正文明确给出的局部弱阴影保留其参数，不自动替换为全局档位。尺寸范围、线型及局部弱阴影在同一项目中统一使用，不逐组件随意变化。
 - `tokens.application-global` 作用于原生页面和自定义页面；字体 16 项与间距 10 项保持平台固定值。自定义页仅补充已有背景桥接、核心数值与数据颜色语义，不新增同义别名。
-- `appearance.surfaces` 的 5 项与 `appearance.navigation` 的 6 项分别注入对应作用域；`colors` 与 `appearance` 同级。递归读取以 `--` 开头的变量，分组名不拼入变量名。
+- `appearance.surfaces` 与 `appearance.navigation` 按实际声明注入对应作用域，包含本主题的表面、菜单形状与间距差异；`colors` 与 `appearance` 同级。递归读取以 `--` 开头的变量，分组名不拼入变量名。
 - 应用根背景用于兜底；导航壳层、页面画布、卡片和 pop-up 分别使用各自的背景变量，不因导航换色而联动。`--oyd-page-bg` 单向引用 `--pod-page-bg-color`，平台基础与项目扩展均在主题中声明，可无环引用，并按实际设计补充变量。
 - 导航配色变量映射以 2.2 为准，实现时成组应用；组件状态视觉以 3.7 为准，不再定义另一套导航配色。
 - 导航六色沿用设计稿中普通、悬停和选中状态的文字与背景配对；主题相关角色关联 Brand Token，其余配色保持原样。
@@ -414,10 +422,12 @@ YAML 定义变量值；本部分说明变量用于哪些视觉对象，以及对
 
 ### 品牌色与数据色实例化
 
-- 色彩来源：{{COLOR_SOURCE}}。解析 `{{PRIMARY_COLOR}}` 后，在 sRGB 编码通道按 YAML 比例加权并四舍五入，生成七个 Brand Token 及主序列、三个热力中间阶的实际 Hex。
-- `{{PRIMARY_COLOR}}` 由用户、项目品牌或平台当前主题确定；缺少输入时在项目阶段确定并记录来源，不回填参考图固定色。主题强调及相近色均直接或间接关联 `--color-brand1-6`，派生基底只使用黑、白或无色相灰，保留设计稿的明暗层次。
+- 色彩来源：{{COLOR_SOURCE}}。解析 `{{PRIMARY_COLOR}}` 后，在 sRGB 编码通道按 YAML 比例加权并四舍五入，生成七个 Brand Token 的实际 Hex；主序列与三个热力中间阶保留固定绿色值。
+- `{{PRIMARY_COLOR}}` 由用户、项目品牌或平台当前主题确定；缺少输入时在项目阶段确定并记录来源，不回填参考图固定色。品牌交互强调关联 `--color-brand1-6`；固定绿色主序列及热力阶、独立对比色和分类色保留自身身份，不随品牌重算。
 - 固定中性 Hex 保持三通道相等；本主题不默认给画布和普通面板染上品牌浅色。`--color-brand1-2` 保留平台预留语义，自定义页不主动重绑用途。
 - 任意品牌种子的派生结果都需检查文字、焦点及图形对比和热力顺序；公式输出不等于视觉验证已经通过。
+
+主题交接时分别核对 YAML Token 与 CSS 选择器规则。Token 生成不能代替侧栏背景、搜索位置、顶部容器和原生表格的局部实现；重新生成可能重写导航形状块，维护工具全量构建也可能覆盖手写规则。当前配对 CSS 的这些覆盖需保留并核对，文档同步不代表生成和页面验收已完成。
 
 ### 项目页面设计
 

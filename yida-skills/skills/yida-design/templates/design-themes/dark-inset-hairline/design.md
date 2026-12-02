@@ -28,7 +28,7 @@ tokens:
         "--form-element-medium-corner": "var(--corner-2)"
         "--form-element-medium-height": "var(--s-9)"
         "--form-element-medium-font-size": "var(--font-size-body-1)"
-        "--input-bg-color": "var(--color-fill1-1)"
+        "--input-bg-color": "transparent"
         "--input-border-width": "1px"
         "--input-border-color": "var(--color-line1-2)"
         "--input-hover-border-color": "var(--color-brand1-6)"
@@ -37,6 +37,7 @@ tokens:
         "--input-focus-bg-color": "var(--input-bg-color)"
         "--pod-form-label-color": "var(--color-text1-4)"
         "--form-top-label-margin-b": "var(--s-2)"
+        "--yida-divider-secondary-color": "var(--color-brand1-2)"
         "--yida-form-content-bgcolor": "var(--pod-page-bg-color)"
         "--pod-page-footer-bg-color": "var(--pod-card-bg-color)"
         "--pod-page-footer-border-radius": "var(--corner-5)"
@@ -53,18 +54,19 @@ tokens:
     colors:
       "--color-white": "var(--pod-card-bg-color)" # 全应用基础表面，随暗色内容面；不是固定白字或亮色按钮背景
       "--color-brand1-1": "<生成实际色值：--color-brand1-6 88% + #FFFFFF 12%，sRGB 逐通道混合>" # 品牌悬停
-      "--color-brand1-2": "<生成实际色值：--color-brand1-6 12% + #FFFFFF 88%，sRGB 逐通道混合>" # 平台预留品牌浅色
+      "--color-brand1-2": "<生成实际色值：--color-brand1-6 12% + --pod-page-bg-color 88%，sRGB 逐通道混合>"
       "--color-brand1-3": "<生成实际色值：--color-brand1-6 4% + #FFFFFF 96%，sRGB 逐通道混合>" # 品牌派生浅色；需要主题浅色的角色可引用
       "--color-brand1-5": "<生成实际色值：--color-brand1-6 38% + #171717 62%，sRGB 逐通道混合>" # 品牌派生深色；需要主题深色的角色可引用
       "--color-brand1-6": "{{PRIMARY_COLOR}}" # 唯一主题主色种子；按项目输入实例化，不保留固定色相兜底
       "--color-brand1-9": "<生成实际色值：--color-brand1-6 76% + #000000 24%，sRGB 逐通道混合>" # 品牌按下
       "--color-brand1-10": "<生成实际色值：--color-brand1-6 26% + #202020 74%，sRGB 逐通道混合>" # 品牌禁用
       "--color-line1-1": "#202020" # neutral-gray；分区、行分隔、辅助网格
-      "--color-line1-2": "#303030" # neutral-gray；控件与浮层常规边界
-      "--color-fill1-1": "#111111" # neutral-gray；输入基础表面、中性悬停及弱填充
+      "--color-line1-2": "#555555" # neutral-gray；控件与浮层常规边界，亮于 pop-up 表面
+      "--color-fill1-1": "#111111" # neutral-gray；只读数据框、中性悬停及弱填充；编辑输入另用透明底
       "--color-fill1-2": "#242424" # neutral-gray；中性按下、选中填充
       "--color-fill1-3": "#333333" # neutral-gray；较重中性填充、进度轨道
       "--color-fill1-5": "#303030" # neutral-gray；独立 pop-up 表面
+      "--color-fill1-6": "var(--color-text1-3)" # 弱图标与辅助操作 glyph 前景色
       "--color-fill1-10": "#262626" # neutral-gray；固定短 Tooltip 表面
       "--color-text1-5": "#FFFFFF" # neutral-gray；固定短 Tooltip 前景
       "--color-text1-4": "#E6E6E6" # neutral-gray；标题、正文重点、核心数值
@@ -72,6 +74,7 @@ tokens:
       "--color-text1-3": "#A0A0A0" # neutral-gray；说明、坐标、元信息
       "--color-text1-2": "#646464" # neutral-gray；仅禁用文字
       "--color-text1-1": "#383838" # neutral-gray；仅水印文字
+      "--color-group": "#5B8CFF, #6F9AFF, #31436F, #0B111F, #456AC2, #F8FAFF" # 固定蓝色图表与分类色组；不随品牌重算
     typography:
       "--font-family-base": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
       "--font-size-subhead": "18px"
@@ -121,8 +124,11 @@ tokens:
       "--oyd-bright-action-bg": "#E6E6E6" # neutral-gray；局部明亮中性操作底，不承担基础表面
       "--oyd-on-bright-color": "#111111" # neutral-gray；设计稿中亮底操作的深色前景，与根背景独立
       "--oyd-chart-series-1": "#9278D0" # 独立紫色数据序列，不是品牌或状态色
-      "--oyd-chart-series-2": "<生成实际色值：--color-brand1-6 70% + #A0A0A0 30%，sRGB 逐通道混合>" # 主题派生数据序列；独立数据角色，同源于品牌主色，不借用交互状态
+      "--oyd-chart-series-2": "#7092E3" # 独立蓝色数据序列；固定色，不随品牌种子重算
       "--oyd-chart-series-3": "#8A8A8A" # neutral-gray；第三数据序列
+      "--oyd-risk-color": "#FF6B6B" # 业务风险；固定红色，需明确含义
+      "--oyd-warning-color": "#E8B04A" # 小型提醒；固定琥珀色，不表示分类
+      "--oyd-success-color": "#59C78B" # 小型成功反馈；固定绿色，不表示分类
     typography:
       "--oyd-font-size-metric": "28px" # 核心指标独立规格，推断
       "--oyd-font-weight-metric": 500
@@ -171,6 +177,10 @@ YAML 是变量值事实源。本节定义视觉对象如何消费变量；局部
 细边界默认 1 CSS px（推断）。普通卡片不使用全局阴影；`--shadow-3` 保留为平台档位，本主题默认不启用。内凹感来自表面交替，不叠加 inset 阴影、内发光或立体倒角。
 
 普通页面直接使用黑色画布与炭灰卡片两层。只有内容确实需要分组时，才在同一炭灰容器内安排黑色内嵌面；卡片内部不继续机械增加层级。`--color-white` 随常规卡片表面，明亮操作底仍使用自己的角色。持久内容面不借用覆盖层背景。
+
+常规边界 `--color-line1-2` 比浮层表面 `--color-fill1-5` 更亮，确保透明输入及细边框在浮层内仍可辨认；两者不能使用同一色值。分区与辅助网格继续使用较弱的 `--color-line1-1`。
+
+菜单下拉以弱分隔色绘制 1px 外框；账户菜单边框沿用气泡表面角色，保持低对比轮廓。这是原生菜单的局部规则，不要求所有内容容器使用同样的边框。
 
 ### 2.2 应用导航
 
@@ -221,7 +231,9 @@ YAML 是变量值事实源。本节定义视觉对象如何消费变量；局部
 
 内容中性色采用固定 `neutral-gray`，不随主色染色。数据序列使用 `--oyd-chart-series-1`、`--oyd-chart-series-2`、`--oyd-chart-series-3`，映射在同一项目内保持稳定；三色不是强制序列数量。真实数据需要更多类别时另行确定可区分的调色板，不循环套色造成歧义。
 
-成功、警告、错误与信息反馈使用平台已有状态色及其暗色配套前景；不在页面层复制同义 Token。数值变动方向不自动等于好坏，只有业务语义成立时才使用对应状态色。`--oyd-chart-series-2` 与主题主色同源并随其重算；紫色比较序列与无色相灰序列保留独立分类身份。项目主色若与独立比较色接近，应以线型和直接标签保持区分，必要时按真实类别重新选定对比色。
+平台表单校验与状态反馈继续使用原生语义接口。自定义页面的小型风险、提醒与成功反馈分别消费 `--oyd-risk-color`、`--oyd-warning-color`、`--oyd-success-color`，需配明确状态文案；这些角色不替换平台变量，也不用于普通分类图。
+
+三条图表序列保留固定紫、蓝、灰配色，换品牌不自动重算。平台 `--color-group` 保留固定蓝色组，仅在真实多系列或分类任务需要时使用；它与三条页面序列、状态色分别映射，不通过数组位置猜测业务。品牌与数据色接近时用线型和标签补足辨识。
 
 图标采用同一家族的细线样式，视觉尺寸建议 16–20 CSS px、线宽 1.5 CSS px（推断）。导航及记录行通常不设底盒；用于识别小型指标或快捷操作时，允许弱填充圆底，尺寸取 `--s-6` 或 `--s-7`。图标不逐项染成不同颜色。
 
@@ -244,7 +256,7 @@ YAML 是变量值事实源。本节定义视觉对象如何消费变量；局部
 | 常规中性按钮       | 使用 `--color-fill1-3` 与 `--color-text1-4`，边界 `--color-line1-2`，圆角 `--corner-2`；次要操作可弱化为弱填充或透明底                    |
 | 品牌主操作         | 只在任务需要时使用 `--color-brand1-6`，前景使用 `--oyd-on-bright-color`；这是未展示的品牌实底按钮表达推断，现有中性操作仍保持原稿灰底浅字 |
 | 图标按钮           | 等宽高，轮廓清晰；矩形更多菜单用 `--corner-2`，圆形发送等局部操作用 `--corner-semicircle`；不得仅凭亮色暗示未知功能                       |
-| 输入、筛选与选择器 | 默认背景 `--color-fill1-1`，常规边界 `--color-line1-2`，输入文字 `--color-text1-4`，placeholder `--color-text1-10`，圆角 `--corner-2`     |
+| 输入、筛选与选择器 | 默认背景 `--input-bg-color` 透明底，承接所在容器，常规边界 `--color-line1-2`，输入文字 `--color-text1-4`，placeholder `--color-text1-10`，圆角 `--corner-2`     |
 | 搜索框             | 沿用输入语义，可使用 `--corner-semicircle`；图标与文本同基线，避免默认填入示例查询                                                        |
 | 多行输入           | 沿用输入基础表面，按真实输入长度增长；工具区和正文以 `--s-3` 留白区隔                                                                     |
 
@@ -286,7 +298,7 @@ YAML 是变量值事实源。本节定义视觉对象如何消费变量；局部
 
 ### 表单组件与版式结构
 
-原生表单与详情通过 appearance.native-form明确接入本主题：输入基础面使用 --color-fill1-1，边界使用 --color-line1-2，控件和只读数据框使用 --corner-2；焦点使用品牌交互角色。表单主面延续页面画布，操作底栏使用卡片表面与 --corner-5，详情保持正文前景与控件密度，不额外添加默认胶囊底栏或数据框阴影。项目有其他材质与状态需求时，在同一份 design.md 中调整对应 Token。
+原生表单与详情通过 appearance.native-form明确接入本主题：编辑输入消费 `--input-bg-color` 透明底，承接所在容器；只读数据框保持 `--pod-field-preview-bg-color` 的独立底色，边界使用 --color-line1-2，控件和只读数据框使用 --corner-2；焦点使用品牌交互角色。表单主面延续页面画布，操作底栏使用卡片表面与 --corner-5，详情保持正文前景与控件密度，不额外添加默认胶囊底栏或数据框阴影。项目有其他材质与状态需求时，在同一份 design.md 中调整对应 Token。
 
 表单使用与自定义页面相同的应用全局样式，字体、色彩、表面、边界、圆角、密度和状态延续本主题。表单支持在顶部、左侧、主体、右侧和字段之间组合 Tab/切换、按钮组/操作入口、图片/图形、状态区、标题与 `Divider`、`ColumnContainer`、辅助内容和业务字段。各组件承担导航、操作、视觉焦点、反馈、层级、节奏、装饰或采集作用。普通业务分组和章节分隔使用 `Divider`，横向字段组合使用 `ColumnContainer`。每张表单在项目 `design.md` 写清组件位置与作用、列比例、标签位置、字段与章节间距、底栏、详情延续和窄屏重排。
 
@@ -328,7 +340,7 @@ YAML 是变量值事实源。本节定义视觉对象如何消费变量；局部
 
 **继承基础：** 沿用 2.1 的工作区表面、黑色内嵌面和第三部分文字状态，不改变页面全局表面规则。
 
-**特殊组合：** 用稍亮的 `--oyd-workspace-surface` 形成单个工作区，头部标题与正文以细线分隔。发起方短消息靠右，使用较重中性填充 `--color-fill1-3` 与 `--corner-3`；回复方直接排在工作区底面上，小型标识只用于识别来源。底部编辑区使用黑色 `--oyd-inset-surface`，输入本体透明，正文与工具行共用这一底面；这是对话编辑区的局部组合，普通表单输入仍使用 `--color-fill1-1`。已有附加功能以小图标放在工具行，发送使用明亮中性圆按钮，表面 `--oyd-bright-action-bg` 与前景 `--oyd-on-bright-color` 配对。通过对齐、表面差和文字间距区分角色，不把每段回复包进气泡。工作区的位置由项目内容决定。
+**特殊组合：** 用稍亮的 `--oyd-workspace-surface` 形成单个工作区，头部标题与正文以细线分隔。发起方短消息靠右，使用较重中性填充 `--color-fill1-3` 与 `--corner-3`；回复方直接排在工作区底面上，小型标识只用于识别来源。底部编辑区使用黑色 `--oyd-inset-surface`，输入本体透明，正文与工具行共用这一底面；这是对话编辑区的局部组合，普通表单输入同样使用 `--input-bg-color` 透明底，承接各自容器背景。已有附加功能以小图标放在工具行，发送使用明亮中性圆按钮，表面 `--oyd-bright-action-bg` 与前景 `--oyd-on-bright-color` 配对。通过对齐、表面差和文字间距区分角色，不把每段回复包进气泡。工作区的位置由项目内容决定。
 
 **无匹配时：** 没有真实对话能力时不渲染聊天窗口；只有静态说明时使用普通文本面板。麦克风、附件与发送动作只在实际功能可用时出现，不展示不可用的示范输入。
 
@@ -338,15 +350,17 @@ YAML 是变量值事实源。本节定义视觉对象如何消费变量；局部
 
 YAML 是 Token 数值的唯一来源。全局变量供原生及自定义页面使用，本模板的扩展包含黑色内嵌面、工作区表面、操作前景、明亮中性操作底、数据序列和独立指标字号等缺失语义；递归读取以 `--` 开头的标量叶子，分组名不拼入 CSS 变量名，不重复定义同一变量。平台基础与项目扩展均在主题中声明，可无环引用，并按实际设计补充变量。
 
-需求决定内容和操作，平台约束限定可用能力，主题负责视觉表达。原生导航仅消费开放的六项颜色；项目确定自绘导航时才应用相应补充。不因暗色截图新增导航、设置入口、付费推广或助理功能。
+需求决定内容和操作，平台约束限定可用能力，主题负责视觉表达。原生导航的配色与局部形状按第二部分落实，自绘导航复用同一角色。不因暗色截图新增导航、设置入口、付费推广或助理功能。
 
 - 色彩来源：{{COLOR_SOURCE}}。
 - 品牌种子为 `{{PRIMARY_COLOR}}`。用户未提供时从项目已选品牌或明确的色彩来源确定种子并记录，不从本模板读取固定色相兜底；用户提供的种子不静默替换。
 - 品牌派生色按 YAML 指定比例生成：把种子与基底解析为 8 位 sRGB 通道，每通道计算 round(a × seed + b × base)，a + b = 1，限制在 0–255 并输出六位十六进制。该算法直接混合编码后的 sRGB 值，不做线性光转换；所有生成标记在项目阶段替换为实际颜色。
-- 七个 Brand Token 保留各自用途；中性表面与中性导航保持灰阶；主题数据序列随主色重算，独立比较序列及平台状态保留自身语义。换主色保留设计稿确定的导航、内容及 pop-up 明暗配对，只更新已经关联主题色的角色。
+- 七个 Brand Token 保留各自用途；中性表面与中性导航保持灰阶；固定图表序列、平台色组及小型状态角色保留各自语义，只有显式品牌引用随主色更新。换主色保留设计稿确定的导航、内容及 pop-up 明暗配对，只更新已经关联主题色的角色。
 - 换色保留设计稿既定的文字、底色和状态配对；主题值按既定公式关联主色，不按主色亮度自动挑选黑白前景、反转明暗或修改中性色值。文字、边界与状态表达仍按各自角色消费。
 
 正文中的局部尺寸与动效推断可按平台能力调整，但保留黑色页面、炭灰常规卡片及按内容启用的黑色内嵌面。固定全局字体及间距档位保持不变；没有图表或特色配方的页面仍需体现基础风格。
+
+主题交接时分别核对 YAML Token 与 CSS 选择器规则。Token 生成不能代替侧栏背景、搜索位置、顶部容器和原生表格的局部实现；重新生成可能重写导航形状块，维护工具全量构建也可能覆盖手写规则。当前配对 CSS 的这些覆盖需保留并核对，文档同步不代表生成和页面验收已完成。
 
 ### 项目页面设计
 

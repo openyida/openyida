@@ -39,6 +39,124 @@ const mockAuthData = {
   user_id: 'user-1',
 };
 
+describe('administrator process tasks and transfer', () => {
+  const transferArgs = ['transfer', 'task', 'APP_XXX', '--process-inst-id', 'PROC-1',
+    '--form-uuid', 'FORM-XXX', '--to-user-id', '00042', '--remark', 'Transfer', ...PROCESS_EXPECTATIONS];
+  const makeTask = (overrides = {}) => ({ id: 101, processInstanceId: 'PROC-1',
+    actualActionerId: '00001', status: 'RUNNING', activityCode: 'node-A', taskGroupId: 201, ...overrides });
+  let log;
+
+  beforeEach(() => {
+    utils.httpGet.mockReset();
+    utils.httpPost.mockReset();
+    utils.requestWithAutoLogin.mockImplementation((fn, session) => fn(session));
+    formNavigation.fetchFormPageList.mockResolvedValue([{
+      formUuid: 'FORM-XXX', formName: '目标流程', formType: 'process',
+    }]);
+    log = jest.spyOn(console, 'log').mockImplementation(() => {});
+  });
+
+  afterEach(() => { log.mockRestore(); });
+
+  function setupTransfer(after = [makeTask({ actualActionerId: '00042' })]) {
+    utils.httpGet.mockResolvedValueOnce({ success: true,
+      content: { processInstanceId: 'PROC-1', formUuid: 'FORM-XXX' } })
+      .mockResolvedValueOnce({ success: true, content: [makeTask()] })
+      .mockResolvedValueOnce({ success: true, content: after });
+    utils.httpPost.mockResolvedValue({ success: true, content: null });
+  }
+
+  test('new task query uses the exact administrator endpoint and returns taskId', async () => {
+    utils.httpGet.mockResolvedValue({ success: true, content: [makeTask()] });
+    await run(['query', 'process-tasks', 'APP_XXX', '--process-inst-id', 'PROC-1', '--json']);
+    expect(utils.httpGet).toHaveBeenCalledWith('https://www.aliwork.com',
+      '/dingtalk/web/APP_XXX/query/formProcInstData/getInstTaskDatas.json',
+      expect.objectContaining({ _api: 'DataManage.getInstTasks', procInstId: 'PROC-1' }));
+    expect(getLoggedJson(log).content[0].taskId).toBe('101');
+    expect(utils.httpPost).not.toHaveBeenCalled();
+  });
+
+  test('existing process list endpoint remains unchanged', async () => {
+    utils.httpGet.mockResolvedValue({ success: true, content: { data: [] } });
+    await run(['query', 'process', 'APP_XXX', 'FORM-XXX']);
+    expect(utils.httpGet.mock.calls[0][1]).toBe('/dingtalk/web/APP_XXX/v1/process/getInstances.json');
+  });
+
+  test.each([
+    ['query', 'process-tasks', 'APP_XXX'],
+    ['query', 'process-tasks', 'APP_XXX', '--process-inst-id'],
+    ['query', 'process-tasks', 'APP_XXX', '--process-inst-id', 'PROC;other'],
+    [...transferArgs, '--task-id', '201-invalid'],
+    [...transferArgs, '--by-manager', 'false'],
+    [...transferArgs, '--task-id', '101', '--task-id', '102'],
+    [...transferArgs, '--to-user-id', 'OTHER'],
+    transferArgs.filter(value => value !== '00042'),
+    [...transferArgs.filter(value => value !== 'Transfer'), '--json'],
+    transferArgs.map(value => value === 'Transfer' ? '' : value),
+  ].map(args => [args]))('new command invalid arguments fail before authentication %j', async args => {
+    await expect(run(args)).rejects.toMatchObject({ code: 'DATA_INVALID_ARGUMENTS' });
+    expect(utils.loadAuthData).not.toHaveBeenCalled();
+    expect(utils.httpGet).not.toHaveBeenCalled();
+    expect(utils.httpPost).not.toHaveBeenCalled();
+  });
+
+  test('transfer validates resource and instance then posts once and verifies readback', async () => {
+    setupTransfer();
+    await run(transferArgs);
+    expect(formNavigation.fetchFormPageList).toHaveBeenCalled();
+    expect(utils.httpGet.mock.calls[0][1]).toBe('/dingtalk/web/APP_XXX/v1/process/getInstanceById.json');
+    expect(utils.httpPost).toHaveBeenCalledTimes(1);
+    expect(utils.httpPost.mock.calls[0][1]).toContain('/query/instance/redirectTask.json?_api=DataManage.redirectTask');
+    const body = new URLSearchParams(utils.httpPost.mock.calls[0][2]);
+    expect(body.get('taskId')).toBe('101');
+    expect(body.get('nowActionerId')).toBe('00042');
+    expect(body.get('byManager')).toBe('true');
+    // Only the instance query and the two task reads use auto-login, never the write.
+    expect(utils.requestWithAutoLogin).toHaveBeenCalledTimes(3);
+    expect(getLoggedJson(log)).toMatchObject({ transferred: true, readbackVerified: true });
+  });
+
+  test('transfer without --remark posts the default note and still verifies readback', async () => {
+    setupTransfer();
+    await run(transferArgs.filter(value => value !== '--remark' && value !== 'Transfer'));
+    expect(new URLSearchParams(utils.httpPost.mock.calls[0][2]).get('remark')).toBe('转交');
+    expect(getLoggedJson(log)).toMatchObject({ transferred: true, readbackVerified: true });
+  });
+
+  test('resource name mismatch prevents task lookup and submission', async () => {
+    formNavigation.fetchFormPageList.mockResolvedValue([{
+      formUuid: 'FORM-XXX', formName: 'Other', formType: 'process',
+    }]);
+    await expect(run(transferArgs)).rejects.toMatchObject({ code: 'DATA_TARGET_IDENTITY_MISMATCH' });
+    expect(utils.httpPost).not.toHaveBeenCalled();
+    expect(utils.httpGet).not.toHaveBeenCalled();
+  });
+
+  test('foreign instance prevents task lookup and submission', async () => {
+    utils.httpGet.mockResolvedValue({ success: true,
+      content: { processInstanceId: 'PROC-1', formUuid: 'FORM-OTHER' } });
+    await expect(run(transferArgs)).rejects.toMatchObject({ code: 'DATA_INSTANCE_TARGET_MISMATCH' });
+    expect(utils.httpPost).not.toHaveBeenCalled();
+    expect(utils.httpGet).toHaveBeenCalledTimes(1);
+  });
+
+  test('ended process is rejected even if a stale task query might report RUNNING', async () => {
+    utils.httpGet.mockResolvedValue({ success: true, content: {
+      processInstanceId: 'PROC-1', formUuid: 'FORM-XXX', instanceStatus: 'COMPLETED',
+    } });
+    await expect(run(transferArgs)).rejects.toMatchObject({ code: 'DATA_PROCESS_TASK_NOT_RUNNING' });
+    expect(utils.httpPost).not.toHaveBeenCalled();
+    expect(utils.httpGet).toHaveBeenCalledTimes(1);
+  });
+
+  test('unverified readback throws without printing success', async () => {
+    setupTransfer([]);
+    await expect(run(transferArgs)).rejects.toMatchObject({ code: 'DATA_PROCESS_TRANSFER_UNVERIFIED' });
+    expect(log).not.toHaveBeenCalled();
+    expect(utils.httpPost).toHaveBeenCalledTimes(1);
+  });
+});
+
 async function expectCliError(promise, message, exitCode = 1) {
   let error;
   try {
@@ -186,6 +304,25 @@ describe('run() 未登录场景', () => {
 // ── query form 场景 ───────────────────────────────────────────────────
 
 describe('run() query form', () => {
+  const guide = fs.readFileSync(path.join(__dirname, '../yida-skills/references/query-condition-guide.md'), 'utf8');
+  const guideConditions = [...guide.matchAll(/```json\n([\s\S]*?)\n```/g)]
+    .map(match => JSON.parse(match[1]))
+    .filter(conditions => conditions.every(condition => ['TEXT', 'DOUBLE', 'STRING', 'ARRAY'].includes(condition.type)));
+
+  test.each(guideConditions.map((conditions, index) => [index + 1, conditions]))('preserves query guide example %s and server pagination in the API request', async (index, conditions) => {
+    utils.requestWithAutoLogin.mockImplementation((fn, session) => fn(session));
+    utils.httpGet.mockResolvedValueOnce({ success: true, content: { totalCount: 0, data: [] } });
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      await run(['query', 'form', 'APP_XXX', 'FORM-XXX', '--page', '2', '--size', '7', '--search-json', JSON.stringify(conditions)]);
+      const [, endpoint, params] = utils.httpGet.mock.calls[0];
+      expect(endpoint).toBe('/dingtalk/web/APP_XXX/v1/form/searchFormDatas.json');
+      expect(params).toMatchObject({ currentPage: '2', pageSize: '7' });
+      expect(JSON.parse(params.searchFieldJson)).toEqual(conditions);
+    } finally {
+      log.mockRestore();
+    }
+  });
   test('查询成功时输出 JSON 结果', async () => {
     utils.requestWithAutoLogin.mockResolvedValue({
       success: true,
@@ -322,6 +459,45 @@ describe('run() query form', () => {
     );
   });
 
+  test('查询解析区间端点与子表父字段别名，并保留空值及零值', async () => {
+    const schema = buildAliasSchema();
+    const page = schema.content.pages[0];
+    page.componentAlias.items.push({ fieldId: 'cascadeDateField_period', alias: 'period' });
+    page.componentsTree[0].children[0].children.push({
+      componentName: 'CascadeDateField', props: { fieldId: 'cascadeDateField_period' },
+    });
+    utils.requestWithAutoLogin.mockImplementation((fn, session) => fn(session));
+    utils.httpGet.mockResolvedValueOnce(schema).mockResolvedValueOnce({ success: true, content: { totalCount: 0, data: [] } });
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      const conditions = [
+        { key: 'period.start', componentName: 'DateField', type: 'DOUBLE', operator: 'is', value: '' },
+        { key: 'period.end', componentName: 'DateField', type: 'DOUBLE', operator: 'is_not', value: '' },
+        { key: 'amount', parentId: 'items', operator: 'eq', value: 0 },
+      ];
+      await run(['query', 'form', 'APP_XXX', 'FORM-XXX', '--search-json', JSON.stringify(conditions), '--resolve-aliases']);
+      expect(JSON.parse(utils.httpGet.mock.calls[1][2].searchFieldJson)).toEqual([
+        { ...conditions[0], key: 'cascadeDateField_period.start' },
+        { ...conditions[1], key: 'cascadeDateField_period.end' },
+        { ...conditions[2], key: 'numberField_amount', parentId: 'tableField_items' },
+      ]);
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  test('查询端点解析保留普通字段的点号与字面值', async () => {
+    utils.requestWithAutoLogin.mockImplementation((fn, session) => fn(session));
+    utils.httpGet.mockResolvedValueOnce(buildAliasSchema()).mockResolvedValueOnce({ success: true, content: { totalCount: 0, data: [] } });
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      await run(['query', 'form', 'APP_XXX', 'FORM-XXX', '--search-json', '[{"key":"phone.start","value":"items"}]', '--resolve-aliases']);
+      expect(JSON.parse(utils.httpGet.mock.calls[1][2].searchFieldJson)).toEqual([{ key: 'phone.start', value: 'items' }]);
+    } finally {
+      log.mockRestore();
+    }
+  });
+
   test('传入 --search-file 时读取文件作为查询条件', async () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openyida-search-'));
     const searchPath = path.join(tmpDir, 'search.json');
@@ -380,6 +556,103 @@ describe('run() query form', () => {
 
     mockLog.mockRestore();
     mockError.mockRestore();
+  });
+
+  test.each([
+    {
+      name: 'page limit reached with only 4 of 6 records',
+      pages: [
+        { totalCount: 6, data: ['A', 'B'] },
+        { totalCount: 6, data: ['C', 'D'] },
+      ],
+      maxPages: 2, fetchedCount: 4, sourceTotalCount: 6, reason: 'max_pages_reached',
+    },
+    {
+      name: 'a duplicate page reaches the declared total',
+      pages: [
+        { totalCount: 4, data: [{ formInstId: 'A' }, { formInstId: 'B' }] },
+        { totalCount: 4, data: [{ formInstId: 'A' }, { formInstId: 'B' }] },
+      ],
+      fetchedCount: 4, sourceTotalCount: 4, reason: 'duplicate_record',
+    },
+    {
+      name: 'a short page ends before the declared total',
+      pages: [
+        { totalCount: 6, data: ['A', 'B'] },
+        { totalCount: 6, data: ['C'] },
+      ],
+      fetchedCount: 3, sourceTotalCount: 6, reason: 'premature_end',
+    },
+    {
+      name: 'the last page has no declared total',
+      pages: [{ data: ['A'] }],
+      fetchedCount: 1, sourceTotalCount: null, reason: 'source_total_unavailable',
+    },
+    {
+      name: 'an unrecognized payload is not a verified empty page',
+      pages: [{ records: [] }],
+      fetchedCount: 0, sourceTotalCount: null, reason: 'invalid_page',
+    },
+    {
+      name: 'the declared total changes while reading',
+      pages: [
+        { totalCount: 4, data: ['A', 'B'] },
+        { totalCount: 3, data: ['C'] },
+      ],
+      fetchedCount: 3, sourceTotalCount: 3, reason: 'source_total_changed',
+    },
+    {
+      name: 'a requested page is returned with a different page number',
+      pages: [{ currentPage: 2, totalCount: 1, data: ['A'] }],
+      fetchedCount: 0, sourceTotalCount: 1, reason: 'unexpected_page',
+    },
+  ])('--all reports an incomplete read when $name', async ({ pages, maxPages, fetchedCount, sourceTotalCount, reason }) => {
+    utils.requestWithAutoLogin.mockImplementation((fn, session) => fn(session));
+    for (const page of pages) {
+      utils.httpGet.mockResolvedValueOnce({ success: true, content: page });
+    }
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      const args = ['query', 'form', 'APP_XXX', 'FORM-XXX', '--all', '--size', '2', '--ids-only'];
+      if (maxPages) {args.push('--max-pages', String(maxPages));}
+      await run(args);
+      expect(utils.httpGet).toHaveBeenCalledTimes(pages.length);
+      expect(getLoggedJson(log)).toMatchObject({
+        success: true, complete: false, fetchedCount, sourceTotalCount, incompleteReason: reason,
+      });
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  test.each([
+    { startPage: '1', page: { totalCount: '0', data: [] }, fetchedCount: 0, sourceTotalCount: 0 },
+    { startPage: '2', page: { totalCount: 3, data: ['C'] }, fetchedCount: 1, sourceTotalCount: 3 },
+  ])('--all verifies the requested range from page $startPage', async ({
+    startPage, page, fetchedCount, sourceTotalCount,
+  }) => {
+    utils.requestWithAutoLogin.mockImplementation((fn, session) => fn(session));
+    utils.httpGet.mockResolvedValueOnce({ success: true, content: page });
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      await run(['query', 'form', 'APP_XXX', 'FORM-XXX', '--all', '--page', startPage, '--size', '2']);
+      expect(getLoggedJson(log)).toMatchObject({
+        success: true, data: page.data, totalCount: sourceTotalCount, fetchedCount, sourceTotalCount, complete: true,
+      });
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  test('--all preserves remote failures and reports rows already read', async () => {
+    utils.requestWithAutoLogin.mockImplementation((fn, session) => fn(session));
+    utils.httpGet
+      .mockResolvedValueOnce({ success: true, content: { totalCount: 4, data: ['A', 'B'] } })
+      .mockResolvedValueOnce({ success: false, errorCode: '403', errorMsg: 'Permission denied' });
+    await expect(run(['query', 'form', 'APP_XXX', 'FORM-XXX', '--all', '--size', '2'])).rejects.toMatchObject({
+      code: 'DATA_API_ERROR',
+      details: { errorCode: '403', complete: false, fetchedCount: 2, sourceTotalCount: 4, incompleteReason: 'request_failed' },
+    });
   });
 
   test('--resolve-aliases 会映射 dynamicOrder 中的别名', async () => {
@@ -539,6 +812,31 @@ describe('run() get form', () => {
     mockError.mockRestore();
   });
 
+  test('incomplete subform hydration preserves the inline rows and reports the gap', async () => {
+    const inlineRows = Array.from({ length: 50 }, (_, index) => ({ rowId: `inline-${index}` }));
+    const fetchedRows = Array.from({ length: 60 }, (_, index) => ({ rowId: `fetched-${index}` }));
+    utils.requestWithAutoLogin.mockImplementation((fn, session) => fn(session));
+    utils.httpGet
+      .mockResolvedValueOnce({
+        success: true,
+        content: { formInstId: 'INST-001', formData: { tableField_1: inlineRows } },
+      })
+      .mockResolvedValueOnce({ success: true, content: { totalCount: 80, data: fetchedRows } });
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      await run(['get', 'form', 'APP_XXX', '--inst-id', 'INST-001', '--form-uuid', 'FORM-XXX']);
+      const result = getLoggedJson(log);
+      expect(result.content.formData.tableField_1).toEqual(inlineRows);
+      expect(result.content._openyidaHydratedSubforms).toBeUndefined();
+      expect(result.content._openyidaIncompleteSubforms).toEqual([{
+        fieldId: 'tableField_1', originalCount: 50, fetchedCount: 60, sourceTotalCount: 80,
+        complete: false, incompleteReason: 'premature_end',
+      }]);
+    } finally {
+      log.mockRestore();
+    }
+  });
+
   test('--inst-id 查询失败时打印错误并退出', async () => {
     utils.requestWithAutoLogin.mockResolvedValue({
       success: false,
@@ -557,6 +855,31 @@ describe('run() get form', () => {
 // ── create form 场景 ──────────────────────────────────────────────────
 
 describe('run() create form', () => {
+  test('subform association values use the same normalization without adding schema requests', async () => {
+    utils.httpPost.mockResolvedValue({ success: true, content: 'FINST-NEW' });
+    const mockLog = jest.spyOn(console, 'log').mockImplementation(() => {});
+    const ref = { appType: 'APP_SOURCE', formUuid: 'FORM-SOURCE', formType: 'receipt', instanceId: 'FINST-SOURCE', title: '客户' };
+    try {
+      await run(['create', 'form', 'APP_XXX', 'FORM-XXX', '--data-json', JSON.stringify({
+        tableField_lines: [{ associationFormField_customer: [ref], textField_note: '[ordinary text]' }],
+      }), ...FORM_EXPECTATIONS]);
+      expect(JSON.parse(new URLSearchParams(utils.httpPost.mock.calls[0][2]).get('formDataJson'))).toEqual({
+        tableField_lines: [{ associationFormField_customer: [{ ...ref, subTitle: '' }], textField_note: '[ordinary text]' }],
+      });
+      expect(utils.httpGet.mock.calls.filter(call => call[1].includes('getFormSchema'))).toHaveLength(0);
+    } finally {mockLog.mockRestore();}
+  });
+
+  test.each([
+    { associationFormField_customer: [{ appType: 'APP_SOURCE', formUuid: 'FORM-SOURCE', formType: 'receipt', instanceId: 'FINST-SOURCE', title: '客户', subTitle: {} }] },
+    { associationFormField_customer_id: '[]' },
+  ])('invalid child association values fail before POST: %j', async row => {
+    await expectCliError(run(['create', 'form', 'APP_XXX', 'FORM-XXX', '--data-json', JSON.stringify({
+      tableField_lines: [row],
+    }), ...FORM_EXPECTATIONS]));
+    expect(utils.httpPost).not.toHaveBeenCalled();
+  });
+
   test('关联表单完整五字段按真实写入契约提交并补全空 subTitle', async () => {
     utils.httpPost.mockResolvedValue({ success: true, content: 'FINST-NEW' });
     const mockLog = jest.spyOn(console, 'log').mockImplementation(() => {});
@@ -1336,6 +1659,58 @@ describe('run() query subform alias resolution', () => {
 // ── query tasks 场景 ──────────────────────────────────────────────────
 
 describe('run() query tasks', () => {
+  test('显式应用查询固定范围并透传真实服务端筛选', async () => {
+    utils.httpGet.mockResolvedValue({ success: true, content: { totalCount: 4, currentPage: 2, values: [
+      { appType: 'APP_XXX', processInstanceId: 'instance-a', taskId: 'task-a', title: '申请' },
+    ] } });
+    utils.requestWithAutoLogin.mockImplementation((request, auth) => request(auth));
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    await run(['query', 'tasks', 'APP_XXX', '--type', 'todo', '--transport', 'app-query', '--normalized', '--page', '2', '--size', '8',
+      '--originators', '["person-a"]', '--process-codes', '["process-a"]', '--instance-create-from', '1792195200000', '--task-create-to', '1792281599999']);
+    expect(utils.httpGet.mock.calls[0][1]).toBe('/query/task/getTodoTasksInCorp.json');
+    expect(JSON.parse(utils.httpGet.mock.calls[0][2].query)).toEqual({ appKeys: ['APP_XXX'], page: 2, limit: 8,
+      originators: ['person-a'], processCodes: ['process-a'], instanceCreateFrom: 1792195200000, taskCreateTo: 1792281599999 });
+    expect(getLoggedJson(log).content).toMatchObject({ total: 4, page: 2, pageSize: 8, items: [{ appType: 'APP_XXX', kind: 'todo' }] });
+    log.mockRestore();
+  });
+
+  test.each([
+    ['--app-keys', '["APP_OTHER"]'], ['--user-id', 'other'], ['--query', '{}'],
+    ['--data-type', 'finst'], ['--task-finish-from', '1792195200000'], ['--transport', 'automatic'],
+  ])('应用高级查询不接受范围身份覆盖或不支持字段 %j', async (...flags) => {
+    await expect(run(['query', 'tasks', 'APP_XXX', '--type', 'todo', '--transport', 'app-query', ...flags])).rejects.toHaveProperty('isCliError', true);
+    expect(utils.requestWithAutoLogin).not.toHaveBeenCalled();
+  });
+
+  test('高级查询原始输出也校验每行应用范围', async () => {
+    utils.httpGet.mockResolvedValue({ success: true, content: { values: [{ appType: 'APP_OTHER', taskId: 'other' }], totalCount: 1 } });
+    utils.requestWithAutoLogin.mockImplementation((request, auth) => request(auth));
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    await expect(run(['query', 'tasks', 'APP_XXX', '--type', 'todo', '--transport', 'app-query'])).rejects.toHaveProperty('code', 'TASK_SCOPE_MISMATCH');
+    expect(log).not.toHaveBeenCalled();
+    log.mockRestore();
+  });
+
+  test('created 别名读取混合实例并输出统一分页和详情目标', async () => {
+    utils.httpGet.mockResolvedValue({ success: true, content: { totalCount: 21, currentPage: 2, data: [
+      { dataType: 'finst', formInstId: 'FINST_A', formUuid: 'FORM_A', title: '申请' },
+    ] } });
+    utils.requestWithAutoLogin.mockImplementation((request, auth) => request(auth));
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    await run(['query', 'tasks', 'APP_XXX', '--type', 'created', '--normalized', '--page', '2', '--size', '20']);
+    expect(utils.httpGet.mock.calls[0][1]).toBe('/dingtalk/web/APP_XXX/v1/process/getMySubmitInApp.json');
+    expect(utils.httpGet.mock.calls[0][2]).toMatchObject({ currentPage: 2, pageSize: 20, appType: 'APP_XXX' });
+    expect(getLoggedJson(log).content).toMatchObject({ total: 21, page: 2, pageSize: 20, items: [{ kind: 'created', detailTarget: { type: 'detail', formInstId: 'FINST_A' } }] });
+    log.mockRestore();
+  });
+
+  test.each([
+    ['--process-codes', '["p"]'], ['--instance-status', 'RUNNING'], ['--size', '0'], ['--all'],
+  ])('不支持的筛选或分页不发送请求 %j', async (...flags) => {
+    await expect(run(['query', 'tasks', 'APP_XXX', '--type', 'todo', ...flags])).rejects.toHaveProperty('isCliError', true);
+    expect(utils.requestWithAutoLogin).not.toHaveBeenCalled();
+  });
+
   test('查询待办任务成功时输出结果', async () => {
     utils.requestWithAutoLogin.mockResolvedValue({
       success: true,
@@ -1359,5 +1734,42 @@ describe('run() query tasks', () => {
 
   test('缺少 --type 时打印错误并退出', async () => {
     await expectCliError(run(['query', 'tasks', 'APP_XXX']), '缺少必填参数');
+  });
+});
+
+describe('declared form/process query filters reach the native API', () => {
+  const { flattenCommandManifest } = require('../lib/core/command-manifest');
+  const declared = new Set(flattenCommandManifest().find(entry => entry.id === 'data')
+    .args.flatMap(arg => arg.builder_options || []));
+  let log;
+
+  beforeEach(() => {
+    log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    utils.requestWithAutoLogin.mockImplementation((request, session) => request(session));
+    utils.httpGet.mockReset().mockResolvedValue({ success: true, content: { totalCount: 0, data: [] } });
+  });
+
+  afterEach(() => {log.mockRestore();});
+
+  test.each([
+    ['form', false, '/dingtalk/web/APP_XXX/v1/form/searchFormDatas.json'],
+    ['form', true, '/dingtalk/web/APP_XXX/v1/form/searchFormDataIds.json'],
+    ['process', false, '/dingtalk/web/APP_XXX/v1/process/getInstances.json'],
+    ['process', true, '/dingtalk/web/APP_XXX/v1/process/getInstanceIds.json'],
+  ])('%s query with idsOnly=%s preserves identity, date bounds and pagination', async (resource, idsOnly, endpoint) => {
+    const args = ['query', resource, 'APP_XXX', 'FORM-XXX', '--page', '3', '--size', '7',
+      '--originator-id', '00042', '--create-from', '1796083200000', '--create-to', '1796169599999',
+      '--modified-from', '1796083200001', '--modified-to', '1796169599998', ...(idsOnly ? ['--ids-only'] : [])];
+    await run(args);
+    for (const option of args.filter(arg => arg.startsWith('--'))) {expect(declared.has(option)).toBe(true);}
+    expect(utils.httpGet).toHaveBeenCalledTimes(1);
+    expect(utils.httpGet.mock.calls[0][1]).toBe(endpoint);
+    expect(utils.httpGet.mock.calls[0][2]).toMatchObject({
+      formUuid: 'FORM-XXX', currentPage: '3', pageSize: '7', originatorId: '00042',
+      createFrom: '1796083200000', createTo: '1796169599999',
+      modifiedFrom: '1796083200001', modifiedTo: '1796169599998',
+    });
+    expect(utils.httpPost).not.toHaveBeenCalled();
+    expect(JSON.parse(log.mock.calls.at(-1)[0]).success).toBe(true);
   });
 });

@@ -71,7 +71,7 @@ YidaCodeCanvas 里的平台运行态组件按“先探测、可用增强、fallb
 
 ### DataCard 使用边界
 
-数据卡片采用 Canvas 自绘卡片 + `fetch`/连接器/`yida-report` 取数。`DataCard` 需要完整门户数据卡片上下文，只有目标运行态确认该上下文可用时才接入。
+统计卡片使用 `YidaAnalysisCard` 配置服务端查询，并在页面中编写展示；查询方式见[卡片查询 API](../../yida-programmable-card/references/independent-query-api.md)。门户内置的 `DataCard` 依赖门户上下文，仅在目标运行态确认该上下文可用时复用。
 
 页面只需要「门户风格」时，使用 Canvas 自绘卡片并通过 fetch/连接器取数据；需要复用宜搭门户内置的快捷/最近应用卡片时，按上面方式启用 `QuickAccessCard` / `RecentlyUsedCard`。
 
@@ -174,7 +174,7 @@ Smoke 页验证方式：编写最小 YidaCodeCanvas 探测页，只包含组件�
 
 ## 上传组件接入规则
 
-需要上传时，优先探测：
+附件和图片默认使用 [OpenAPI 文件上传](file-upload.md) 与 `canvas-file-upload` 示例，发布层注入 `window.__OPENYIDA_FILE_API__`，不依赖原生组件存在。需要复用已验证的原生字段交互时，可探测：
 
 - `AttachmentField`
 - `ImageField`
@@ -183,9 +183,10 @@ Smoke 页验证方式：编写最小 YidaCodeCanvas 探测页，只包含组件�
 
 使用要求：
 
-- 原生上传作为增强能力；组件缺失或上传失败时，fallback 到链接录入或业务连接器上传。
-- Cookie、CSRF、OSS key 或内部上传密钥由平台、连接器或后端服务管理，Canvas 只消费安全返回结果。
+- 原生上传作为增强能力；组件缺失时使用 Canvas 文件选择器和 OpenAPI 文件桥，上传失败展示错误并按失败阶段重试，不改成链接录入或伪装上传成功。
+- Cookie、CSRF 由当前登录会话管理；临时 OSS 签名和 uploadToken 由文件客户端处理，不写入源码或持久化状态。保留服务端返回的 objectName，用于实例绑定和刷新文件地址；OSS 请求不携带平台凭据。
 - 提交数据只使用归一化后的文件数组，`raw` 仅用于检查。
+- OpenAPI 返回保留 objectName/fileUuid、fileUploadId、downloadUrl/previewUrl；confirm 完成后按真实 Schema 保存字段，保存成功再 bindFiles，绑定失败只重试绑定。
 
 推荐归一化结构：
 

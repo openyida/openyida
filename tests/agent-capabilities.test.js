@@ -18,6 +18,36 @@ describe('agent-capabilities summary', () => {
     jest.dontMock('../lib/core/utils');
   });
 
+  test('task policy changes affect the manifest digest and capability output', () => {
+    const capabilities = require('../lib/core/agent-capabilities');
+    const manifest = require('../lib/core/command-manifest').buildCommandManifest({ version: 'test', t: key => key });
+    const before = capabilities.buildCommandManifestDigest(manifest);
+    manifest.commands.find(entry => entry.id === 'publish').task_concurrency.sourcePosition = 7;
+    expect(capabilities.buildCommandManifestDigest(manifest)).not.toBe(before);
+    expect(capabilities.buildAgentCapabilitiesSummary().task_execution).toMatchObject({
+      delegation: { optional: true, status: 'host_tool_inventory_required' }, cli_batch: { default_concurrency: 1 },
+    });
+  });
+
+  test('summary exposes Fast-only reading and dependency policies alongside unchanged Plan contracts', () => {
+    const { buildAgentCapabilitiesSummary } = require('../lib/core/agent-capabilities');
+    const manifest = require('../lib/core/command-manifest').buildCommandManifest({ version: 'test', t: key => key });
+    const workflow = manifest.summary.core_workflows.full_app_build;
+    const route = buildAgentCapabilitiesSummary().full_app_artifact_route;
+    expect(route.fast_build).toEqual(workflow.fast_build);
+    expect(route.fast_build).toMatchObject({
+      scope: 'Fast_only',
+      workflow_file: 'yida-skills/skills/yida-app/workflow/fast-build.md',
+      outputs: ['app_theme.css'],
+    });
+    expect(route.fast_build.reading_policy).toContain('Do not traverse the nine stage workflows');
+    expect(route.fast_build.parallel_policy).toContain('actual host tools and task_concurrency');
+    expect(route.fast_build.parallel_policy).toContain('serialize shared writes and unaudited commands');
+    expect(route.plan_confirmation_policy).toEqual(workflow.plan_confirmation_policy);
+    expect(route.plan_command_ids).toEqual(workflow.plan_command_ids);
+    expect(route.plan_command_ids).toContain('design-plan.materialize');
+  });
+
   test('exposes non-cloud search and QwenWork generation runtime defaults', () => {
     const { buildAssetCapabilities } = require('../lib/core/agent-capabilities');
     const local = buildAssetCapabilities({ tool: 'codex', runtime: 'desktop_shell', subtype: 'codex' }, {});
@@ -90,6 +120,101 @@ describe('agent-capabilities summary', () => {
       environment: 'non_cloud_agent',
       entries: { admin: 'include' },
     });
+  });
+
+  test.each([
+    ['qwenwork', 'qwenwork_desktop', 'host_show_link', 'artifact_show_link'],
+    ['qwenwork', 'qwenwork_web', 'host_show_link', 'show_link'],
+    ['qwenwork', null, 'host_show_link', null],
+    ['codex', 'codex', 'host_default', null],
+    [null, null, 'host_default', null],
+  ])('summary and full diagnostics route link presentation for %s/%s', (tool, subtype, mode, preferredTool) => {
+    jest.doMock('../lib/core/env', () => ({
+      buildEnvironmentSnapshot: () => ({ active: { projectRoot: os.tmpdir(), projectRootExists: true } }),
+    }));
+    jest.doMock('../lib/core/utils', () => ({
+      findProjectRoot: () => os.tmpdir(),
+      getAuthStatus: () => ({ status: 'ok', can_auto_use: true }),
+      detectRuntimeCapabilities: () => ({ tool, subtype, runtime: subtype === 'qwenwork_web' ? 'web_sandbox' : 'desktop_shell' }),
+    }));
+    const { buildAgentCapabilities, buildAgentCapabilitiesSummary } = require('../lib/core/agent-capabilities');
+    const summary = buildAgentCapabilitiesSummary();
+    const full = buildAgentCapabilities();
+    expect(summary.link_presentation_policy).toEqual(full.link_presentation_policy);
+    expect(summary.link_presentation_policy.mode).toBe(mode);
+    // A host marker must not claim the actual tool is installed or a card rendered.
+    if (mode === 'host_show_link') {
+      expect(summary.link_presentation_policy).toMatchObject({
+        applies_to: 'current_yida_entry_at_end_of_each_turn',
+        timing: 'before_final_reply',
+        max_calls_per_turn: 1,
+        target: 'single_updated_page_workbench_entry_otherwise_adminUrl',
+        target_selection: {
+          single_page_update: {
+            count_by: 'distinct_appType_and_formUuid_in_this_turn',
+            repeated_updates: 'count_same_page_once',
+            read_only_operations: 'do_not_count',
+            target: 'modified_page_confirmed_workbench_entry',
+            target_path: '/workbench/{formUuid}',
+          },
+          otherwise: { target: 'current_application_confirmed_adminUrl', target_path: '/admin' },
+        },
+        other_links: 'preserve_existing_delivery_and_workflow',
+        preferred_tool: preferredTool,
+        tool_availability: 'unknown_until_declared_by_host',
+        requires_host_tool_inventory_check: true,
+        success_means: 'presentation_request_accepted_only_not_registration_or_rendering',
+        completion_gate: {
+          host: 'qwenwork',
+          required_when: 'verified_target_and_available_host_link_tool_unless_user_excludes_target',
+          evidence: 'actual_host_tool_result_for_selected_url_in_current_turn',
+          enforcement_owner: 'host_agent',
+        },
+      });
+      const { buildCommandManifest } = require('../lib/core/command-manifest');
+      expect(buildCommandManifest().summary.core_workflows.full_app_build.link_presentation_gate)
+        .toEqual(summary.link_presentation_policy.completion_gate);
+      expect(summary.application_entry_policy.entries.admin).toBe('include');
+      expect(summary.application_entry_policy.entry_delivery.max_count).toBe(3);
+    } else {
+      expect(summary.link_presentation_policy).toEqual({ mode: 'host_default' });
+    }
+  });
+
+  test.each([
+    ['qwenwork_desktop', 'token_oauth_session'],
+    ['codex', 'token_oauth_session'],
+    ['mulerun', 'env_token_bootstrap'],
+  ])('reports verified runtime and developer entries with host-managed presentation for %s', (tool, authRuntime) => {
+    const { buildApplicationEntryPolicy } = require('../lib/core/agent-capabilities');
+    const { buildCommandManifest } = require('../lib/core/command-manifest');
+    const policy = buildApplicationEntryPolicy({
+      auth: { auth_runtime: authRuntime, can_auto_use: true },
+      runtime: { tool },
+    });
+    const manifestPolicy = buildCommandManifest().summary.core_workflows.full_app_build.application_entry_policy;
+
+    expect(policy.delivery_unit).toBe('application_entries');
+    expect(policy.entries.admin).toBe('include');
+    expect(policy.entry_delivery).toEqual(manifestPolicy.entry_delivery);
+    expect(policy.entry_delivery).toEqual({
+      max_count: 3,
+      deduplicate_by: 'verified_url',
+      order: ['frontend', 'management', 'admin'],
+      by_scope: {
+        'service-management': ['frontend', 'management', 'admin'],
+        'frontend-only': ['frontend', 'admin'],
+        'backend-only': ['management', 'admin'],
+        unified: ['management', 'admin'],
+      },
+      explicit_user_exclusions: 'take_precedence',
+      resource_only: 'current_resource_only',
+      missing_entry: 'report_incomplete_without_guessing',
+    });
+    // 消费方调整本次结果时，不能污染后续能力查询或其他宿主。
+    policy.entry_delivery.by_scope['service-management'].pop();
+    expect(buildApplicationEntryPolicy({}).entry_delivery.by_scope['service-management'])
+      .toEqual(['frontend', 'management', 'admin']);
   });
 
   test('YIDA_AUTH_ENABLED does not skip environment snapshot or auth status checks', () => {
@@ -189,9 +314,12 @@ describe('agent-capabilities summary', () => {
       expect(summary.application_entry_policy).toEqual({
         schema_version: 1,
         environment: 'managed_cloud_agent',
-        delivery_unit: 'single_application_entry_group',
+        delivery_unit: 'application_entries',
+        presentation: 'host_managed',
+        entry_delivery: expect.objectContaining({ max_count: 3 }),
         resource_delivery: 'summary_only',
         internal_artifact_delivery: 'never',
+        frontend_delivery: expect.stringContaining('verified publish/get-form-config standaloneUrl'),
         entries: {
           workbench: 'when_workspace_in_scope',
           custom: 'when_entry_mode_standalone_and_is_render_nav_false_readback',

@@ -5,6 +5,8 @@ description: 为应用或独立前台页面编写自己的顶部、侧边等导�
 
 # yida-nav-shell
 
+导航形态必须与所选主题兼容：按 [主题与导航兼容规则](../yida-design/references/navigation-decision.md#主题与导航兼容规则) 核对`openyida design-plan catalog --json` 返回的 `supportedNavigationLayouts`。自绘菜单也按实际 `variant` 检查；只支持侧边的主题不能改成顶部或 mixed，不能通过隐藏平台导航绕过限制。
+
 ## 先判断
 
 先看需求和方案：只有需要编写自己的导航菜单时才使用本技能。调整已有导航的颜色、圆角、边框或阴影用 `yida-design`；整理菜单分组和顺序用 `yida-nav-group`。同一个应用可以让前台使用自己的菜单、管理端继续使用宜搭菜单。用户已有明确要求时直接沿用；尚未确定时按 [导航决策](../yida-design/references/navigation-decision.md) 选择。
@@ -22,7 +24,7 @@ description: 为应用或独立前台页面编写自己的顶部、侧边等导�
 关键区别：
 
 - 应用导航隐藏：`hideAppNav='y'`，通过应用基础设置控制。
-- 页面导航隐藏：`isRenderNav=false`，只控制某个页面/表单页的导航显示。
+- 页面持久配置：写入 `isRenderNav=false`，回读 `renderNav=false`；与原生提交/详情 URL 上的 `isRenderNav` 参数分开，见[字段口径](../yida-app/references/entry-navigation.md#区分-url-参数写入字段与回读字段)。
 - 不要用 `isRenderNav=false` 代替 `hideAppNav`。
 - 不要让平台应用导航和自绘应用级导航同时出现。
 
@@ -34,9 +36,11 @@ description: 为应用或独立前台页面编写自己的顶部、侧边等导�
 
 ### 仅独立前台菜单
 
-需要让应用管理员返回业务管理时，使用 [管理员工作台入口](../yida-canvas-custom-page/references/navigation-and-entry-guide.md#管理员返回业务工作台) 的 `canvas-admin-entry`，放在导航操作区并跟随主题。按当前访问者与当前应用的身份展示，指向真实业务管理页面；这只是访问态入口，不是开发后台按钮，不自动授予或调整管理员权限。
+前后台场景默认考虑在前台导航操作区或头像菜单提供按身份可见的业务后台入口，见 [设计建议](../yida-app/references/entry-navigation.md#前台返回业务后台设计建议)；已有入口复用，不增加按钮存在性检查或发布门禁。需要让应用管理员返回业务管理时，使用 [管理员工作台入口](../yida-canvas-custom-page/references/navigation-and-entry-guide.md#管理员返回业务工作台) 的 `canvas-admin-entry`，放在导航操作区并跟随主题。按当前访问者与当前应用的身份展示，指向真实业务管理页面；这只是访问态入口，不是开发后台按钮，不自动授予或调整管理员权限。
 
 应用为 platform-top/platform-side/platform-l-shape、当前页为 standalone 时，只对该页面执行下面的 `update-form-config` 和回读；不调用 `update-app --hide-app-nav`，不批量隐藏后台表单或其他页面。需要应用级主题更新时继续保留平台导航。发布后分别验证前台页面链接与后台 workbench 链接；前台仍出现平台菜单时，先排查实际访问路径与页面配置，不能通过全局隐藏“修复”。
+
+独立自定义页用回读返回的 `standaloneUrl`（`/custom/{formUuid}`）交付和配置菜单链接。直接打开 `/workbench/{formUuid}` 时，工作台入口默认显示平台导航，即使该页已保存 `renderNav=false`。
 
 ### 整个应用自定义导航
 
@@ -79,7 +83,7 @@ openyida get-form-config <appType> <formUuid> --json
 - 自定义侧边导航（含顶部＋侧边）的 PC 端必须支持折叠/展开和拖拽调宽；展开恢复折叠前宽度，宽度变化时内容区同步调整。移动端改为可展开/收起的菜单，详见 [侧栏交互](references/nav-shell-patterns.md#侧栏交互)。
 - 菜单数量、名称、顺序、分组和入口用途来自 PRD，默认落点按当前入口任务确定；平台模式用当前访问者的 `getAccessableNavs.json` 过滤展示，独立资源菜单及任何声明 access 的菜单必须接入真实权限适配，详见 [导航数据来源](references/nav-shell-patterns.md#导航数据来源)。数据逻辑可直接复用，不要求采用同一套 UI。
 - 只在当前页切视图时用 React 状态；需要分享、刷新恢复、前进后退时同步 URL hash。跨真实页面时沿用应用路由与数据桥，详见 [菜单契约](references/nav-shell-patterns.md#菜单契约)。`hashchange`、`matchMedia` 等监听必须 cleanup。
-- **满足导航壳保留条件后的跨页跳转，避免重复应用前缀**：完整的 `/APP_xxx/workbench/FORM_xxx` 地址通过数据桥调用 `router.push(href, params, false, true)`，第三参 `false` 表示不新开标签，第四参 `true` 表示 URL 模式。数据桥已修复省略第四参时的自动识别，但不会覆盖显式传入的 `false`；生成代码仍须明确传 `true`，详见 [路由模式与数据桥兜底](references/nav-shell-patterns.md#路由模式与数据桥兜底)。
+- **满足导航壳保留条件后的跨页跳转，避免重复应用前缀**：完整的 `/APP_xxx/workbench/FORM_xxx` 地址通过数据桥调用 `router.push(href, params, false, true)`，第三参 `false` 表示不新开标签，第四参 `true` 表示 URL 模式。第四参显式传入 `false` 时不使用 URL 模式；跨完整 URL 跳转时传 `true`，详见 [路由模式与数据桥兜底](references/nav-shell-patterns.md#路由模式与数据桥兜底)。
 - 导航项保存真实资源 ID、入口用途和 `params`；办理任务、数据管理与页面内新增/详情按钮按 [入口用途与嵌入页面](references/nav-shell-patterns.md#入口用途与嵌入页面) 分别处理。用 `URL` / `URLSearchParams` 保留 `corpid`、`locale` 和业务参数。
 
 ## UI 和验收

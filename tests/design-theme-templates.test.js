@@ -15,15 +15,38 @@ const PYTHON = [['python3', []], ['python', []], ['py', ['-3']]].find(([command,
   return !result.error && result.status === 0 && match && Number(match[1]) === 3 && Number(match[2]) >= 9;
 });
 
-test('shipped themes inherit project color and declare the selected-item shadow contract', () => {
+test('explicit selected-item shadows stay paired without requiring every theme to declare one', () => {
   const index = JSON.parse(fs.readFileSync(path.join(THEMES, 'index.json'), 'utf8'));
   for (const theme of index.themes) {
     const source = fs.readFileSync(path.join(SKILL, theme.templatePath), 'utf8');
-    expect(source).not.toMatch(/(?:无品牌色|没有品牌色)[^。\n]*(?:默认[^。\n]*(?:蓝色|冷色|纯黑)|(?:蓝色|冷色|纯黑)[^。\n]*默认)/);
-    expect(source).toContain('{{PRIMARY_COLOR}}');
     const shadow = /"--pod-nav-menu-item-selected-shadow":\s*"([^"]+)"/.exec(source);
     const css = fs.readFileSync(path.join(SKILL, theme.cssTemplatePath), 'utf8');
-    expect(css).toContain(`--pod-nav-menu-item-selected-shadow: ${shadow ? shadow[1] : 'none'};`);
+    if (shadow) {expect(css).toContain(`--pod-nav-menu-item-selected-shadow: ${shadow[1]};`);}
+  }
+});
+
+test('native form divider secondary color matches the runtime brand-surface alias', () => {
+  const index = JSON.parse(fs.readFileSync(path.join(THEMES, 'index.json'), 'utf8'));
+  const sharedTemplate = fs.readFileSync(path.join(SKILL, 'references/theme/app-custom-theme-template.css'), 'utf8');
+  expect(sharedTemplate).toContain('--yida-divider-secondary-color: var(--color-brand1-2);');
+  for (const theme of index.themes) {
+    const expected = 'var(--color-brand1-2)';
+    const design = fs.readFileSync(path.join(SKILL, theme.templatePath), 'utf8');
+    const css = fs.readFileSync(path.join(SKILL, theme.cssTemplatePath), 'utf8');
+    expect(design).toContain(`"--yida-divider-secondary-color": "${expected}"`);
+    expect(css).toContain(`--yida-divider-secondary-color: ${expected};`);
+  }
+});
+
+test('shared themes declare the platform weak icon color', () => {
+  const index = JSON.parse(fs.readFileSync(path.join(THEMES, 'index.json'), 'utf8'));
+  const sharedTemplate = fs.readFileSync(path.join(SKILL, 'references/theme/app-custom-theme-template.css'), 'utf8');
+  expect(sharedTemplate).toContain('--color-fill1-6: var(--color-text1-3, #878f95);');
+  for (const theme of index.themes) {
+    const design = fs.readFileSync(path.join(SKILL, theme.templatePath), 'utf8');
+    const css = fs.readFileSync(path.join(SKILL, theme.cssTemplatePath), 'utf8');
+    expect(design).toContain('"--color-fill1-6": "var(--color-text1-3)"');
+    expect(css).toContain('--color-fill1-6: var(--color-text1-3);');
   }
 });
 
@@ -49,14 +72,14 @@ with patch.object(Path, 'relative_to', lambda self, *args, **kwargs: PureWindows
   });
 }
 
-function withFixture(run) {
+function withFixture(run, themeId) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'openyida-theme-contract-'));
   try {
     const skill = path.join(dir, 'yida-design');
     const themes = path.join(skill, 'templates/design-themes');
     fs.mkdirSync(themes, { recursive: true });
     const index = JSON.parse(fs.readFileSync(path.join(THEMES, 'index.json'), 'utf8'));
-    index.themes = index.themes.slice(0, 1);
+    index.themes = themeId ? index.themes.filter(theme => theme.themeId === themeId) : index.themes.slice(0, 1);
     fs.copyFileSync(path.join(THEMES, 'basic-tokens.json'), path.join(themes, 'basic-tokens.json'));
     fs.mkdirSync(path.join(skill, 'references/theme'), { recursive: true });
     fs.copyFileSync(path.join(SKILL, 'references/theme/app-custom-theme-template.css'), path.join(skill, 'references/theme/app-custom-theme-template.css'));
@@ -98,16 +121,14 @@ test.each([
   ['missing appearance token', source => source.replace(/^.*"--pod-page-bg-color":.*\n/m, ''), '全局变量集合'],
   ['missing nav theme', source => source.replace(/^navTheme:.*\n/m, ''), 'navTheme 必须是 light 或 dark'],
   ['invalid nav theme', source => source.replace(/^navTheme:.*$/m, 'navTheme: auto'), 'navTheme 必须是 light 或 dark'],
-  ['cross-group cycle', source => source.replace('"--pod-page-bg-color": "#000000"', '"--pod-page-bg-color": "var(--oyd-inset-surface)"').replace('"--oyd-inset-surface": "#000000"', '"--oyd-inset-surface": "var(--pod-page-bg-color)"'), '变量循环引用'],
+  ['cross-group cycle', source => source.replace(/("--pod-page-bg-color": )"[^"\n]+"/, '$1"var(--oyd-page-bg)"'), '变量循环引用'],
   ['unsupported brand slot', source => source.replace('  custom-page:\n', '  custom-page:\n    "--color-brand1-4": "#FFFFFF"\n'), '不支持的品牌色阶'],
   ['duplicate variable across scopes', source => source.replace('  custom-page:\n', '  custom-page:\n    "--color-white": "#FFFFFF"\n'), '页面层重复定义全局变量'],
   ['duplicate YAML property', source => source.replace('    shadow:\n', '    shadow:\n      "--shadow-1": "none"\n'), '重复定义 --shadow-1'],
   ['malformed token value', source => source.replace('"--s-5": 20px', '"--s-5": [20px, 22px]'), '仅支持映射和非空 CSS 标量'],
   ['renamed token', source => source.replace(/"--s-5":/g, '"--S-5":'), '无效 Token 声明'],
-  ['token reference cycle', source => source.replace('"--oyd-inset-surface": "#000000"', '"--oyd-inset-surface": "var(--oyd-workspace-surface)"').replace('"--oyd-workspace-surface": "#141414"', '"--oyd-workspace-surface": "var(--oyd-inset-surface)"'), '变量循环引用'],
-  ['primary seed', source => source.replace('"--color-brand1-6": "{{PRIMARY_COLOR}}"', '"--color-brand1-6": "#123456"'), '必须使用项目主色占位符'],
-  ['brand derivative', source => source.replace(/("--color-brand1-1": )"[^"]+"/, '$1"#123456"'), '必须与 --color-brand1-6 同源'],
-  ['page bridge', source => source.replace('"--oyd-page-bg": "var(--pod-page-bg-color)"', '"--oyd-page-bg": "#000000"'), '必须单向继承'],
+  ['token reference cycle', source => source.replace(/("--color-line1-1": )"[^"\n]+"/, '$1"var(--color-line1-2)"').replace(/("--color-line1-2": )"[^"\n]+"/, '$1"var(--color-line1-1)"'), '变量循环引用'],
+  ['page bridge', source => source.replace('"--oyd-page-bg": "var(--pod-page-bg-color)"', '"--oyd-page-bg": "#000000"'), '必须继承或等于'],
   ['missing section', source => source.replace('## 4. 特色表达配方', '## 4. 其他'), 'V2 五个章节'],
   ['unknown placeholder', source => source + '\n{{UNKNOWN_VALUE}}\n', '未知'],
   ['missing placeholder', source => source.replace('{{PAGE_APPLICATIONS}}', ''), '缺少'],
@@ -158,13 +179,14 @@ test.each([
   });
 });
 
-test('validator requires every template to be indexed and every entry to exist', () => {
+test('validator permits unlisted templates but requires every indexed entry to exist', () => {
   withFixture(({ skill, themes, template, original }) => {
     fs.writeFileSync(path.join(themes, 'unlisted.md'), original);
+    expect(validate(skill).status).toBe(0);
     fs.unlinkSync(template);
     const result = validate(skill);
     expect(result.status).toBe(1);
-    expect(result.stdout).toContain('主题模板未登记到索引');
+    expect(result.stdout).not.toContain('主题模板未登记到索引');
     expect(result.stdout).toContain('索引引用了不存在的主题模板');
   });
 });
@@ -176,12 +198,12 @@ test.each(['design.md', 'app_theme.css', 'form-layout.json'])('validator rejects
   });
 });
 
-test.each(['--color-brand1-1', '--color-brand1-6'])('validator rejects a fixed CSS template brand color: %s', name => {
+test.each(['--color-brand1-1', '--color-brand1-6'])('validator rejects a CSS brand declaration that conflicts with its own design: %s', name => {
   withFixture(({ skill, template }) => {
     const cssFile = path.join(path.dirname(template), 'app_theme.css');
     const css = fs.readFileSync(cssFile, 'utf8').replace(new RegExp(`(${name}: )[^;]+;`), '$1#123456;');
     fs.writeFileSync(cssFile, css);
-    expect(validate(skill).stdout).toContain(`${name} 必须保留项目颜色占位`);
+    expect(validate(skill).stdout).toContain(`${name} 与 design.md 的声明不一致`);
   });
 });
 
@@ -221,4 +243,46 @@ test('check:skills rejects a missing public CSS root closure', () => {
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+
+test.each([
+  ['duplicate sequence property', source => source.replace('- name: "default"', '- name: "default"\n      name: "duplicate"'), '重复定义 name'],
+])('default palette validation rejects %s', (_name, change, expected) => {
+  withFixture(({ skill, template, original }) => {
+    fs.writeFileSync(template, change(original));
+    expect(validate(skill).stdout).toContain(expected);
+    expect(validate(skill).status).toBe(1);
+  }, 'app-platinum');
+});
+
+test('default palette CSS must remain paired with the design palette', () => {
+  withFixture(({ skill, template }) => {
+    const file = path.join(path.dirname(template), 'app_theme.css');
+    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('--color-brand1-6: #897253;', '--color-brand1-6: #123456;'));
+    expect(validate(skill).stdout).toContain('--color-brand1-6 与 design.md 的声明不一致');
+  }, 'app-platinum');
+});
+
+
+test.each(['#123456', 'rgb(18, 52, 86)', 'var(--color-text1-4)'])(
+  'a theme may use fixed, functional or referenced brand colors without a special theme ID: %s', value => {
+    withFixture(({ skill, template, original }) => {
+      const cssFile = path.join(path.dirname(template), 'app_theme.css');
+      const design = original.replace(/("--color-brand1-[0-9]+": )"[^"\n]+"/g, `$1"${value}"`)
+        .replaceAll('{{PRIMARY_COLOR}}', value).replaceAll('{{COLOR_SOURCE}}', '模板配色');
+      const css = fs.readFileSync(cssFile, 'utf8').replace(/(--color-brand1-[0-9]+: )[^;\n]+;/g, `$1${value};`);
+      fs.writeFileSync(template, design);
+      fs.writeFileSync(cssFile, css);
+      expect(validate(skill).stdout.trim()).toBe('主题索引与完整 design.md 模板校验通过。');
+    });
+  });
+
+test('a template may inherit a platform brand slot without declaring the complete palette', () => {
+  withFixture(({ skill, template, original }) => {
+    const cssFile = path.join(path.dirname(template), 'app_theme.css');
+    fs.writeFileSync(template, original.replace(/^.*"--color-brand1-9":.*\n/m, ''));
+    fs.writeFileSync(cssFile, fs.readFileSync(cssFile, 'utf8').replace(/^.*--color-brand1-9:.*\n/m, ''));
+    expect(validate(skill).status).toBe(0);
+  });
 });

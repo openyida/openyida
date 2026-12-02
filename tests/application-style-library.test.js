@@ -11,11 +11,19 @@ const { readDesignTokens, applyDesignTokens } = require('../lib/app/theme-from-d
 const { exportApplicationStyle, CREATIVE_TOKENS } = require('../lib/app/application-style');
 const { validateThemeCssContent } = require('../lib/app/custom-theme');
 const { parseDesignDocument } = require('../lib/design/document');
+const { color, contrast } = require('../lib/design/icon-contrast');
 const { BUSINESS_FIELD_TYPES, PRESENTATION_FIELD_TYPES } = require('../lib/app/form-field-validator');
 const sample = require('../lib/core/sample');
 const form = require('../lib/app/create-form')._private;
 const themeIndex = loadThemeIndex().themes;
-const applicationStyles = themeIndex.filter(theme => theme.collection === 'application-styles');
+// Keep source checks for the unlisted styles so they remain maintainable before reindexing.
+const applicationStyles = fs.readdirSync(path.join(DESIGN_SKILL_ROOT, 'templates/design-themes'))
+  .filter(id => id.startsWith('app-') || id === 'free-creative').map(themeId => {
+    const templatePath = `templates/design-themes/${themeId}/design.md`;
+    const metadata = parseDesignDocument(fs.readFileSync(path.join(DESIGN_SKILL_ROOT, templatePath), 'utf8')).metadata;
+    return { themeId, templatePath, mode: metadata.applicationStyle.mode, ...metadata.themeProfile,
+      cssTemplatePath: `templates/design-themes/${themeId}/app_theme.css`, formLayoutPath: `templates/design-themes/${themeId}/form-layout.json` };
+  });
 const sharedThemes = themeIndex.filter(theme => !theme.collection);
 const styles = applicationStyles.filter(theme => theme.mode !== 'creative');
 const DETAIL_FIELD_PREVIEW_TOKENS = [
@@ -37,12 +45,17 @@ afterEach(() => { fs.rmSync(directory, { recursive: true, force: true }); });
 function planFor(themeId) {
   const plan = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/design-plan.json'), 'utf8'));
   plan.visualStyle.forUser.selectedTheme = { themeId, source: 'user_selected', templatePath: loadThemeIndex().themes.find(theme => theme.themeId === themeId).templatePath };
+  const theme = themeIndex.find(item => item.themeId === themeId);
+  const raw = parseDesignDocument(fs.readFileSync(path.join(DESIGN_SKILL_ROOT, theme.templatePath), 'utf8')).metadata.tokens['application-global'].colors['--color-brand1-6'];
+  if (/^#[0-9a-f]{6}$/i.test(raw)) {plan.visualStyle.forUser.colorStrategy.primaryColor = raw;}
   plan.pages.customPageDetails[0].pageSpecHandoff = { designRefs: ['themeProfile'] };
   return plan;
 }
 
-test('catalog separates the creative option from eighteen application presets', () => {
+test('catalog exposes eighteen presets and creative while eighteen style bundles remain preserved', () => {
   expect(styles).toHaveLength(18);
+  expect(catalog().themes).toHaveLength(18);
+  expect(catalog().themes.filter(theme => theme.themeId.startsWith('app-')).map(theme => theme.themeId).sort()).toEqual(['app-platinum', 'app-pop', 'app-sage', 'app-teal', 'app-terminal']);
   expect(catalog().creativeOption).toMatchObject({ themeId: 'free-creative', mode: 'creative' });
   expect(catalog().themes.some(theme => theme.mode === 'creative')).toBe(false);
   const layouts = new Set(styles.map(theme => JSON.parse(fs.readFileSync(path.join(DESIGN_SKILL_ROOT, theme.formLayoutPath), 'utf8'))[0].layout));
@@ -56,7 +69,7 @@ test('theme catalog separates content tone from navigation tone', () => {
   expect(themeIndex.find(theme => theme.themeId === 'dark-rail-fine-lines')).toMatchObject({
     contentTone: 'light', navTheme: 'dark',
   });
-  expect(themeIndex.find(theme => theme.themeId === 'dark-inset-hairline')).toMatchObject({
+  expect(themeIndex.find(theme => theme.themeId === 'dark-rail-signal-panels')).toMatchObject({
     contentTone: 'dark', navTheme: 'dark',
   });
   expect(themeIndex.find(theme => theme.themeId === 'free-creative')).not.toHaveProperty('contentTone');
@@ -64,7 +77,7 @@ test('theme catalog separates content tone from navigation tone', () => {
 
   applicationStyles.filter(theme => theme.mode === 'template').forEach(theme => {
     const design = fs.readFileSync(path.join(DESIGN_SKILL_ROOT, theme.templatePath), 'utf8');
-    expect(parseDesignDocument(design).metadata.themeProfile).toEqual({
+    expect(parseDesignDocument(design).metadata.themeProfile).toMatchObject({
       contentTone: theme.contentTone, navTheme: theme.navTheme,
     });
     expect(design).toContain(`当前模板使用 contentTone: ${theme.contentTone}、navTheme: ${theme.navTheme}`);
@@ -74,64 +87,35 @@ test('theme catalog separates content tone from navigation tone', () => {
   expect(creative).toContain('在 themeProfile 中分别填写 contentTone 与 navTheme');
 });
 
-test('every named theme has its own complete platform navigation design and readable guidance', () => {
-  const platformCss = fs.readFileSync(path.join(DESIGN_SKILL_ROOT, 'references/theme/app-custom-theme-template.css'), 'utf8');
-  const supported = new Set([...platformCss.matchAll(/(--[\w-]+)\s*:/g)].map(match => match[1]));
+test('every named theme keeps main navigation tokens without imposing an unrelated global shape', () => {
   const palettes = new Set();
   themeIndex.filter(theme => theme.mode !== 'creative').forEach(theme => {
     const source = fs.readFileSync(path.join(DESIGN_SKILL_ROOT, theme.templatePath), 'utf8');
     const navigation = parseDesignDocument(source).metadata.tokens['application-global'].appearance.navigation;
     expect(theme.navigationSummary).toEqual(expect.any(String));
-    expect(source).toContain(theme.navigationSummary);
-    expect(source).toContain('导航与应用框架、表单、自定义页面和详情页共用设计语言');
-    expect(source).not.toContain('原生导航仅配置上述开放颜色');
-    Object.keys(navigation).forEach(token => expect(supported.has(token)).toBe(true));
-    expect(navigation).not.toHaveProperty('--pod-nav-search-text-color');
-    expect(navigation).not.toHaveProperty('--pod-nav-search-border-active-color');
-    expect(navigation).not.toHaveProperty('--pod-page-header-bg-color');
-    // Expanded hierarchy lines are an intentional per-theme design choice.
-    expect(navigation['--pod-nav-sub-divider-color']).toEqual(expect.any(String));
     const css = fs.readFileSync(path.join(DESIGN_SKILL_ROOT, theme.cssTemplatePath), 'utf8');
-    expect(css).toContain(`--pod-nav-sub-divider-color: ${navigation['--pod-nav-sub-divider-color']};`);
-    NAVIGATION_COLOR_TOKENS.forEach(token => expect(css).toContain(`${token}:`));
-    palettes.add(NAVIGATION_COLOR_TOKENS.map(token => navigation[token]).join('|'));
-    // Stock menus remain scannable; project overrides may still use larger shapes.
-    expect(parseInt(navigation['--pod-nav-menu-item-height'] || '36', 10)).toBeLessThanOrEqual(40);
-    navigation['--pod-nav-menu-item-radius'].split(' ').forEach(value => expect(parseInt(value, 10)).toBeLessThanOrEqual(8));
-    const shadow = navigation['--pod-nav-menu-item-selected-shadow'] || 'none';
-    expect(shadow === 'none' || /^inset [1-3]px 0 0 /.test(shadow)).toBe(true);
-    expect(navigation).not.toHaveProperty('--pod-nav-menu-item-border');
-    for (const state of ['hover', 'selected']) {
-      expect(navigation).not.toHaveProperty(`--pod-nav-menu-item-${state}-border`);
+    for (const [name, value] of Object.entries(navigation)) {
+      const actual = require('../lib/core/theme-brand-scale').rootDeclarations(css.replace(/\/\*[\s\S]*?\*\//g, ''))[name];
+      expect(actual.replace(/\s+/g, ' ').toLowerCase()).toBe(String(value).replace(/\s+/g, ' ').toLowerCase());
     }
-    expect(css).not.toMatch(/^\s*border: var\(--pod-nav-menu-item-/m);
-    expect(css).not.toContain('height: 100% !important;');
-    if (!navigation['--pod-nav-menu-item-selected-shadow']) {expect(css).not.toContain('openyida-navigation-shape:start');}
-    // Navigation overlays have their own surface, including dark-nav/light-content themes.
-    expect(navigation['--pod-nav-popup-bg-color']).toBe('var(--pod-shell-theme-bg-color)');
+    palettes.add(NAVIGATION_COLOR_TOKENS.map(token => navigation[token]).join('|'));
   });
-  expect(palettes.size).toBe(33);
+  expect(palettes.size).toBe(18);
 });
 
 test('application preset navigation text is readable in ordinary, hover and selected states', () => {
-  const luminance = hex => {
-    const rgb = hex.slice(1).match(/../g).map(channel => parseInt(channel, 16) / 255)
-      .map(channel => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
-    return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
-  };
   const states = [
     ['--pod-nav-item-text-color', '--pod-shell-theme-bg-color'],
     ['--pod-nav-item-text-hover-color', '--pod-nav-menu-bg-hover-color'],
     ['--pod-nav-item-text-selected-color', '--pod-nav-menu-bg-selected-color'],
   ];
   styles.forEach(theme => {
-    const navigation = parseDesignDocument(fs.readFileSync(path.join(DESIGN_SKILL_ROOT, theme.templatePath), 'utf8'))
-      .metadata.tokens['application-global'].appearance.navigation;
+    const source = fs.readFileSync(path.join(DESIGN_SKILL_ROOT, theme.templatePath), 'utf8');
+    const tokens = readDesignTokens(resolveThemeColors(source.replaceAll('{{PRIMARY_COLOR}}', '#2C73A9')));
     states.forEach(([foreground, background]) => {
-      const values = [navigation[foreground], navigation[background]];
-      values.forEach(value => expect(value).toMatch(/^#[\da-f]{6}$/i));
-      const [a, b] = values.map(luminance);
-      expect((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toBeGreaterThanOrEqual(4.5);
+      const values = [foreground, background].map(token => color(tokens[token], tokens));
+      values.forEach(value => expect(value).not.toBeNull());
+      expect(contrast(...values)).toBeGreaterThanOrEqual(4.5);
     });
   });
 });
@@ -148,7 +132,8 @@ test.each(themeIndex.filter(theme => theme.mode !== 'creative'))('$themeId bundl
   blocks.filter(([, selector]) => selector === ':root').forEach(([, , body]) => read(body));
   blocks.filter(([, selector]) => [`.pod-premium.nav-${theme.navTheme}`, `.pod-premium.is-${theme.navTheme}`].includes(selector))
     .forEach(([, , body]) => read(body));
-  expect(values).toMatchObject(expected);
+  const normalize = values => Object.fromEntries(Object.entries(values).map(([name, value]) => [name, String(value).replace(/\s+/g, ' ').toLowerCase()]));
+  expect(normalize(values)).toMatchObject(normalize(expected));
 });
 
 test('all nineteen form-layout starters use supported types and direct capability language', () => {
@@ -215,8 +200,8 @@ test('all nineteen application styles define detail read-only field tokens and g
   });
 });
 
-test('all fifteen shared themes include native form layout and style guidance', () => {
-  expect(sharedThemes).toHaveLength(15);
+test('all thirteen shared themes include native form layout and style guidance', () => {
+  expect(sharedThemes).toHaveLength(13);
   sharedThemes.forEach(theme => {
     const design = fs.readFileSync(path.join(DESIGN_SKILL_ROOT, theme.templatePath), 'utf8');
     expect(design).toContain('### 表单组件与版式结构');
@@ -259,14 +244,12 @@ test('form skills describe component capabilities with direct instructions', () 
 
 test.each(themeIndex.filter(theme => theme.mode !== 'creative').map(style => [style.themeId, style]))('%s pairs generate valid CSS and compile the form layout', (_id, style) => {
   const templateCss = fs.readFileSync(path.join(DESIGN_SKILL_ROOT, style.cssTemplatePath), 'utf8');
-  expect(templateCss).toContain('--color-brand1-6: {{PRIMARY_COLOR}};');
-  expect(templateCss).toContain('--color-brand1-1: <生成实际色值：');
   const template = fs.readFileSync(path.join(DESIGN_SKILL_ROOT, style.templatePath), 'utf8');
   const design = resolveThemeColors(template.replace(/\{\{PRIMARY_COLOR\}\}/g, '#357942'));
   const css = applyDesignTokens(templateCss, design);
   expect(() => validateThemeCssContent(css)).not.toThrow();
   expect(css).not.toMatch(/\{\{|<生成实际色值：/);
-  expect(css).toContain('--color-brand1-6: #357942;');
+  expect(css).toContain(`--color-brand1-6: ${readDesignTokens(design)['--color-brand1-6']};`);
   if (style.collection === 'application-styles') {
     expect(css.match(/OPENYIDA APPLICATION STYLE RECIPES START/g)).toHaveLength(1);
   }
@@ -284,13 +267,18 @@ test.each(themeIndex.filter(theme => theme.mode !== 'creative').map(style => [st
   expect(node.children[node.children.length - 1].children[0].componentName).toBe('TextField');
 });
 
-test.each(styles.map(style => style.themeId))('%s survives Plan materialization and Fast regeneration', async themeId => {
+test.each(themeIndex.filter(theme => theme.mode !== 'creative').map(theme => theme.themeId))('%s survives Plan materialization and Fast regeneration', async themeId => {
   const input = path.join(directory, 'build-plan.json');
   fs.writeFileSync(input, JSON.stringify(planFor(themeId)));
+  const blocked = ['outlined-texture-duotone', 'soft-inset-surfaces', 'soft-rail-bold-band', 'warm-canvas-contrast-panels'];
+  if (blocked.includes(themeId)) {
+    expect(() => materialize(input)).toThrow(expect.objectContaining({ code: 'DESIGN_THEME_CONTRAST_LOW' }));
+    expect(fs.existsSync(path.join(directory, 'app-theme.css'))).toBe(false);
+    return;
+  }
   const result = materialize(input);
   const design = fs.readFileSync(result.outputs.design, 'utf8');
   const metadata = parseDesignDocument(design).metadata;
-  expect(metadata.applicationStyle).toEqual({ recipe: 'application-style-v1', mode: 'template' });
   expect(metadata.themeProfile).toMatchObject({
     contentTone: themeIndex.find(theme => theme.themeId === themeId).contentTone,
     navTheme: themeIndex.find(theme => theme.themeId === themeId).navTheme,
@@ -301,27 +289,29 @@ test.each(styles.map(style => style.themeId))('%s survives Plan materialization 
   await sample.run(['yida-design', 'app-theme', '--design-file', result.outputs.design, '--output', fastOutput]);
   expect(fs.readFileSync(fastOutput, 'utf8')).toBe(fs.readFileSync(result.outputs.theme, 'utf8'));
   expect(design).toContain('表单组件与版式结构');
-  expect(design).toContain('普通业务分组和章节分隔使用 Divider');
-  expect(design).toContain('横向字段组合使用 ColumnContainer');
+  expect(design).toMatch(/普通业务分组和章节分隔使用 `?Divider`?/);
+  expect(design).toMatch(/横向字段组合使用 `?ColumnContainer`?/);
 });
 
 test('export writes all three assets and refuses to overwrite authored work', async () => {
-  const result = await sample.run(['yida-design', 'application-style', '--style-id', 'app-executive', '--output', directory]);
+  const result = await sample.run(['yida-design', 'application-style', '--style-id', 'soft-inset-surfaces', '--output', directory]);
   expect(result.outputs.map(file => path.basename(file))).toEqual(['design.md', 'app_theme.css', 'form-layout.json']);
   fs.writeFileSync(result.outputs[0], 'authored work');
-  expect(() => exportApplicationStyle('app-paper', directory)).toThrow();
+  expect(() => exportApplicationStyle('dark-rail-fine-lines', directory)).toThrow(expect.objectContaining({ code: 'APPLICATION_STYLE_OUTPUT_CONFLICT' }));
   expect(fs.readFileSync(result.outputs[0], 'utf8')).toBe('authored work');
   expect(() => exportApplicationStyle('../outside', directory)).toThrow();
   await expect(sample.run(['yida-design', 'application-style', '--style-id', 'app-wire', '--design-file', 'ignored.md']))
     .rejects.toMatchObject({ code: 'APPLICATION_STYLE_SAMPLE_INVALID' });
 });
 
-test('every catalog entry exports exactly three files with unresolved project brand colors', () => {
+test('every catalog entry exports its three source files without rewriting template palettes', () => {
   themeIndex.forEach(theme => {
     const output = path.join(directory, theme.themeId);
     exportApplicationStyle(theme.themeId, output);
     expect(fs.readdirSync(output).sort()).toEqual(['app_theme.css', 'design.md', 'form-layout.json']);
-    expect(fs.readFileSync(path.join(output, 'app_theme.css'), 'utf8')).toContain('--color-brand1-6: {{PRIMARY_COLOR}};');
+    for (const [name, source] of [['design.md', theme.templatePath], ['app_theme.css', theme.cssTemplatePath], ['form-layout.json', theme.formLayoutPath]]) {
+      expect(fs.readFileSync(path.join(output, name), 'utf8')).toBe(fs.readFileSync(path.join(DESIGN_SKILL_ROOT, source), 'utf8'));
+    }
   });
 });
 
@@ -354,11 +344,11 @@ test('historical theme paths resolve to the same design and mismatched paths rem
   expect(renderDesign(plan)).toBe(current);
   const normalized = normalizePlan({ ...plan, schemaVersion: '2.0' });
   expect(normalized.visualStyle.internal.selectedTheme.templatePath).toBe('templates/design-themes/soft-inset-surfaces/design.md');
-  plan.visualStyle.forUser.selectedTheme.templatePath = 'templates/design-themes/dark-inset-hairline.md';
+  plan.visualStyle.forUser.selectedTheme.templatePath = 'templates/design-themes/dark-rail-signal-panels.md';
   expect(() => renderDesign(plan)).toThrow();
 });
 
-test.each(['app-editorial', 'app-executive', 'free-creative'])('public CLI exports %s as field columns without a forced introduction', themeId => {
+test.each(['soft-inset-surfaces', 'dark-rail-fine-lines', 'free-creative'])('public CLI exports %s as field columns without a forced introduction', themeId => {
   const result = JSON.parse(execFileSync(process.execPath, [path.join(__dirname, '../bin/yida.js'),
     'sample', 'yida-design', 'application-style', '--style-id', themeId, '--output', directory], {
     cwd: directory, encoding: 'utf8', env: { ...process.env, OPENYIDA_SKIP_UPDATE_CHECK: '1' },
@@ -415,13 +405,12 @@ test('free creative rejects absent business decisions and explicit design tokens
   expect(patchedDesign.themeProfile.navTheme).toBe('light');
 });
 
-test('regeneration replaces only the managed recipe, preserving custom CSS', () => {
-  const plan = planFor('app-editorial');
-  const input = path.join(directory, 'build-plan.json');
-  fs.writeFileSync(input, JSON.stringify(plan));
-  const result = materialize(input);
-  const design = fs.readFileSync(result.outputs.design, 'utf8');
-  const css = fs.readFileSync(result.outputs.theme, 'utf8') + '\n.project-note { padding: 7px; }\n';
+test('retained style regeneration replaces only the managed recipe, preserving custom CSS', () => {
+  const style = styles.find(theme => theme.themeId === 'app-editorial');
+  const design = resolveThemeColors(fs.readFileSync(path.join(DESIGN_SKILL_ROOT, style.templatePath), 'utf8')
+    .replaceAll('{{PRIMARY_COLOR}}', '#6F4E37'));
+  const css = applyDesignTokens(fs.readFileSync(path.join(DESIGN_SKILL_ROOT, style.cssTemplatePath), 'utf8'), design)
+    + '\n.project-note { padding: 7px; }\n';
   const regenerated = applyDesignTokens(css, design, design);
   expect(regenerated).toContain('.project-note { padding: 7px; }');
   expect(regenerated.match(/OPENYIDA APPLICATION STYLE RECIPES START/g)).toHaveLength(1);

@@ -27,6 +27,8 @@ function cliEnv() {
     USERPROFILE: tempHome,
     OPENYIDA_LANG: 'zh',
     CI: '1',
+    // Keep Node runtime diagnostics separate from the CLI JSON error contract.
+    NODE_NO_WARNINGS: '1',
     // 清除可能从父进程继承的 AI 工具环境变量，避免干扰测试
     QODER_IDE: '',
     QODER_AGENT: '',
@@ -115,6 +117,12 @@ function runAnyWithEnv(args, extraEnv, cwd = ROOT, options = {}) {
       .replace(/^\(Use `node --trace-warnings \.\.\.` to show where the warning was created\)\n?/gm, ''),
   };
 }
+
+test('integration help includes detail-log in an extra locale', () => {
+  const result = runAnyWithEnv(['integration', '--help'], { OPENYIDA_LANG: 'ja' });
+  expect(result.status).toBe(0);
+  expect(result.output).toContain('integration <create|update|list|enable|disable|check|detail-log|diagnose|monitor|copy|rename|delete>');
+});
 
 function createCodexWorkspace() {
   const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'openyida-codex-login-'));
@@ -218,6 +226,65 @@ function classifyManifestInvocation(commands, args) {
   return { entry, decision: permission.unknown_action_mode || permission.mode };
 }
 
+test('actual data help options and mixed-command actions are represented in the manifest', async () => {
+  const { flattenCommandManifest } = require('../lib/core/command-manifest');
+  const commands = flattenCommandManifest();
+  const data = commands.find(entry => entry.id === 'data');
+  const declared = new Set(data.args.flatMap(arg => arg.builder_options || []));
+  const error = await require('../lib/core/query-data').run([]).catch(value => value);
+  expect(error.code).toBe('DATA_INVALID_ARGUMENTS');
+  for (const option of new Set(error.usage.match(/--[a-z][a-z0-9-]*/g))) {
+    expect(declared.has(option)).toBe(true);
+  }
+  for (const id of ['data', 'i18n', 'agent']) {
+    const entry = commands.find(command => command.id === id);
+    const group = entry.usage.match(/^[a-z][a-z0-9-]* <([^>]*\|[^>]*)>/);
+    const actions = new Set(group ? group[1].split('|') : []);
+    const prefix = `openyida ${entry.path.join(' ')} `;
+    for (const usage of entry.usageVariants || []) {
+      const action = usage.startsWith(prefix) ? usage.slice(prefix.length).match(/^[a-z][a-z0-9-]*/)?.[0] : undefined;
+      if (action) {actions.add(action);}
+    }
+    const help = id === 'data' ? error.usage : id === 'i18n'
+      ? require('../lib/i18n-management/i18n-management').USAGE : runOk([id, '--help']);
+    for (const line of help.split('\n')) {
+      const action = line.match(new RegExp(`openyida ${id} ([a-z][a-z0-9-]*) `))?.[1];
+      if (action) {expect(actions.has(action)).toBe(true);}
+    }
+  }
+  expect(data.sideEffect.mutating_actions).toContain('execute');
+  expect(classifyManifestInvocation(commands, ['data', 'execute', 'task', 'APP_TEST']).decision).toBe('ask');
+  const i18n = commands.find(entry => entry.id === 'i18n');
+  expect(i18n.sideEffect.read_actions).not.toContain('config');
+  for (const args of [['config', 'get'], ['list'], ['translate']]) {
+    expect(classifyManifestInvocation(commands, ['i18n', ...args, 'APP_TEST']).decision).toBe('allow');
+  }
+  for (const args of [['config', 'set'], ['batch-upsert'], ['bind'], ['remove'], ['unknown']]) {
+    expect(classifyManifestInvocation(commands, ['i18n', ...args, 'APP_TEST']).decision).toBe('ask');
+  }
+  expect(i18n.sideEffect.read_actions).toContain('translate');
+  expect(i18n.sideEffect.mutating_actions).not.toContain('translate');
+});
+
+test('manifest validation detects a missing option and a missing action effect', () => {
+  const script = `
+    const manifest = require('./lib/core/command-manifest');
+    const flatten = manifest.flattenCommandManifest;
+    manifest.flattenCommandManifest = () => flatten().map(entry => entry.id === 'batch'
+      ? { ...entry, args: entry.args.filter(arg => arg.name !== 'quiet') }
+      : entry.id === 'i18n'
+        ? { ...entry, sideEffect: { ...entry.sideEffect,
+            mutating_actions: entry.sideEffect.mutating_actions.filter(action => !['batch-upsert', 'config set'].includes(action)) } }
+        : entry);
+    require('./scripts/validate-command-manifest');
+  `;
+  const result = spawnSync(process.execPath, ['-e', script], { cwd: ROOT, encoding: 'utf8' });
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain('uses undeclared option "--quiet"');
+  expect(result.stderr).toContain('uses action "batch-upsert" without side-effect metadata');
+  expect(result.stderr).toContain('uses action "config set" without side-effect metadata');
+});
+
 describe('CLI offline smoke', () => {
   test('--version prints package version without requiring login', () => {
     expect(runOk(['--version']).trim()).toBe(version);
@@ -227,7 +294,7 @@ describe('CLI offline smoke', () => {
     const output = runOk(['--help']);
     expect(output).toContain('OpenYida');
     expect(output).toContain('env [--json|setup|list|show|switch|add|remove] [options]');
-    expect(output).toContain('login [target-url] [--env <name>|--intl|--overseas|--global|--yidaapps|--alibaba] [--client-id <clientId>] [--endpoint <url>] [--no-browser]');
+    expect(output).toContain('login [--qwenwork] [target-url] [--env <name>|--intl|--overseas|--global|--yidaapps|--alibaba] [--dingtalk <domestic|intl>] [--client-id <clientId>] [--endpoint <url>] [--no-browser]');
     expect(output).toContain('org <list|switch> [--json] [--corp-id <corpId>]');
     expect(output).toContain('corp-efficiency');
     expect(output).toContain('create-form');
@@ -239,9 +306,10 @@ describe('CLI offline smoke', () => {
     expect(output).toContain('integration update <appType>');
     expect(output).toContain('corp-manager');
     expect(output).toContain('agent-center');
-    expect(output).toContain('dws');
+    expect(output).not.toContain('dws');
     expect(output).toContain('dingtalk-link');
-    expect(output).toContain('a2a <serve|agent-card> [options]');
+    expect(output).not.toContain('a2a');
+    expect(output).not.toContain('mcp');
     expect(output).toContain('sample [--list]');
     expect(output).toContain('build-page <sourceFile>');
     expect(output).toContain('check-page <src>');
@@ -254,8 +322,31 @@ describe('CLI offline smoke', () => {
     expect(result.status).toBe(0);
     expect(output).toContain('create-app');
     expect(output).toContain('--name');
+    expect(output).toContain('--json');
+    // Each positional/named usage has its own format flag; printUsage adds none.
+    expect(output.match(/\[--json\]/g)).toHaveLength(2);
     expect(output).not.toContain('--theme');
     expect(output).not.toContain('读取登录态');
+  });
+
+  test.each([
+    ['--json'],
+    ['CRM', '--unknown', '--json'],
+  ])('create-app JSON argument errors use the unified handler: %j', (...args) => {
+    const result = runAny(['create-app', ...args]);
+    expect(result.status).toBe(1);
+    expect(result.stdout).toBe('');
+    expect(JSON.parse(result.stderr)).toMatchObject({ success: false, errorCode: 'INVALID_ARGUMENTS' });
+    expect(result.stderr).not.toContain('读取登录态');
+  });
+
+  // Eligibility comes before approval/preparation, so offline calls require authentication first.
+  test.each([[], ['--explicit-request'], ['--confirm'], ['--explicit-request', '--confirm'],
+    ['--prepare'], ['--explicit-request', '--prepare', '--output-dir', 'unused-theme-backup']]
+    .map(flags => ({ flags })))('theme upgrade requires login before checking eligibility: $flags', ({ flags }) => {
+    const result = runAny(['upgrade-app-theme', 'APP_TEST', ...flags, '--json']);
+    expect(result.status).toBe(1);
+    expect(JSON.parse(result.jsonOutput)).toMatchObject({ success: false, errorCode: 'TOKEN_AUTH_REQUIRED' });
   });
 
   test('resource command --help probes exit successfully without requiring login', () => {
@@ -264,6 +355,7 @@ describe('CLI offline smoke', () => {
       { args: ['create-page', '--help'], text: 'create-page' },
       { args: ['app-online', '--help'], text: 'openyida app-online' },
       { args: ['app-offline', '--help'], text: 'openyida app-offline' },
+      { args: ['upgrade-app-theme', '--help'], text: 'openyida upgrade-app-theme' },
       { args: ['sample', '--help'], text: 'Code Templates' },
       { args: ['publish', '--help'], text: 'openyida publish' },
       { args: ['copy', '--help'], text: 'openyida copy' },
@@ -310,7 +402,7 @@ describe('CLI offline smoke', () => {
     expect(runOk(['data', 'create', '--help'])).toContain(data.notes[0]);
     const englishHelp = runOkWithEnv(['create-process', '--help'], { OPENYIDA_LANG: 'en' });
     expect(englishHelp).toContain('formTitle and fieldCount are null');
-    expect(runOkWithEnv(['data', '--help'], { OPENYIDA_LANG: 'en' })).toContain('CascadeDateField uses an array');
+    expect(runOkWithEnv(['data', '--help'], { OPENYIDA_LANG: 'en' })).toContain('CascadeDateField array');
     const { parseArgs } = require('../lib/process/create-process');
     expect(parseArgs(['APP', '审批表', 'fields.json', 'process.json', '--replace'])).toMatchObject({
       appType: 'APP', formTitle: '审批表', fieldsJsonFile: 'fields.json', processDefinitionFile: 'process.json', existingFormUuid: null, replace: true,
@@ -464,12 +556,17 @@ describe('CLI offline smoke', () => {
       expect(entry).toBeDefined();
       const documented = [...new Set(entry.usage.match(/--[a-z][a-z-]*/g))].sort();
       const registered = entry.args.filter(arg => arg.source === 'option').flatMap(arg => arg.builder_options).sort();
-      expect({ id, options: registered }).toEqual({ id, options: documented });
+      // The README keeps the legacy inline summary; typed file input is documented in argument metadata.
+      const expected = id === 'design-plan.patch' ? [...documented, '--set-file'].sort() : documented;
+      expect({ id, options: registered }).toEqual({ id, options: expected });
       expect(entry.permission).toMatchObject({ mode: 'allow', effect: 'write' });
       expect(entry.side_effect.kind).toBe(id === 'create-form.batch' ? 'remote_write' : 'local_write');
     }
     expect(entries['create-form.batch'].side_effect.mutates_local).toBe(true);
-    expect(entries['design-plan.patch'].args.find(arg => arg.name === 'set')).toMatchObject({ required: true, repeatable: true });
+    const setArgument = entries['design-plan.patch'].args.find(arg => arg.name === 'set');
+    expect(setArgument).toMatchObject({ repeatable: true });
+    expect(Boolean(setArgument.required)).toBe(false);
+    expect(entries['design-plan.patch'].args.find(arg => arg.name === 'setFile')).toMatchObject({ type: 'file', source: 'option', builder_options: ['--set-file'] });
     expect(entries.sample.args.find(arg => arg.name === 'var')).toMatchObject({ repeatable: true });
     expect(entries['create-form.batch'].args.find(arg => arg.name === 'concurrency')).toMatchObject({ type: 'integer', default: 3 });
   });
@@ -555,11 +652,6 @@ describe('CLI offline smoke', () => {
         message_key: 'cli.forbidden_alias_get_app',
       }),
       expect.objectContaining({
-        pattern: 'create-app --json',
-        matcher: { type: 'command_has_option', command: 'create-app', option: '--json' },
-        suggested_command_id: 'create-app',
-      }),
-      expect.objectContaining({
         pattern: 'create-page --app-type',
         suggested_usage: expect.stringContaining('create-page <appType>'),
       }),
@@ -578,6 +670,10 @@ describe('CLI offline smoke', () => {
         suggested_usage: expect.stringContaining('get-schema <appType>'),
       }),
     ]));
+    const createApp = parsed.commands.find(entry => entry.id === 'create-app');
+    expect(createApp).toMatchObject({ output: 'json' });
+    expect(createApp.usage).toContain('[--json]');
+    expect(parsed.forbidden_aliases.some(entry => entry.pattern === 'create-app --json')).toBe(false);
     expect(parsed.summary).toMatchObject({
       command_count: parsed.commands.length,
       group_count: parsed.groups.length,
@@ -585,10 +681,11 @@ describe('CLI offline smoke', () => {
       forbidden_alias_patterns: expect.arrayContaining([
         'list-apps',
         'get-app',
-        'create-app --json',
         'create-form <appType> --name <formTitle> --fields <fieldsJson>',
       ]),
     });
+    expect(parsed.forbidden_aliases.some(alias => alias.pattern === 'create-app --json')).toBe(false);
+    expect(parsed.commands.find(command => command.id === 'create-app').usage).toContain('--json');
     expect(parsed.summary.side_effect_counts.remote_write).toBeGreaterThan(0);
     expect(parsed.summary.permission_mode_counts.allow).toBeGreaterThan(0);
     expect(parsed.summary.permission_mode_counts.ask).toBeGreaterThan(0);
@@ -610,9 +707,13 @@ describe('CLI offline smoke', () => {
       'formula.evaluate',
     ]));
     expect(parsed.summary.ask_command_ids).toEqual([
+      'form-layout-upgrade',
+      'app-theme.restore',
+      'upgrade-app-theme',
       'app-offline',
       'connector.delete',
       'connector.delete-action',
+      'integration.delete',
     ]);
     expect(parsed.summary.core_workflows.full_app_build).toMatchObject({
       mode: 'unified_build',
@@ -690,18 +791,17 @@ describe('CLI offline smoke', () => {
     expect(commands).toContain('export');
     expect(commands).toContain('externalize-form');
     expect(commands).toContain('db-seq-fix');
+    expect(commands).not.toContain('bridge');
     expect(commands).toContain('commands');
     expect(commands).toContain('agent-capabilities');
-    expect(commands).toContain('a2a');
+    expect(commands).not.toContain('a2a');
+    expect(commands).not.toContain('mcp');
+    expect(commands).not.toContain('dws');
+    expect(commands).not.toContain('dws.contact-user-search');
     expect(commands).toContain('ai');
     expect(commands).toContain('batch');
     expect(commands).not.toContain('batch.file');
     expect(commands).not.toContain('batch.inline');
-    expect(parsed.commands.find(entry => entry.id === 'a2a')).toMatchObject({
-      usage: 'openyida a2a <serve|agent-card> [options]',
-      output: 'text|json',
-      requires_login: false,
-    });
     expect(parsed.commands.find(entry => entry.id === 'commands')).toMatchObject({
       usage: 'openyida commands [--json]',
       output: 'json',
@@ -713,7 +813,7 @@ describe('CLI offline smoke', () => {
       requires_login: false,
     });
     expect(parsed.commands.find(entry => entry.id === 'auth')).toMatchObject({
-      usage: 'openyida auth <status|login|refresh|logout|profiles|profile switch>',
+      usage: 'openyida auth <status|login|refresh|logout|profiles|profile switch|qwenwork user-info> [--json]',
       requires_login: false,
     });
     expect(parsed.commands.find(entry => entry.id === 'dingtalk-link')).toMatchObject({
@@ -745,11 +845,11 @@ describe('CLI offline smoke', () => {
     });
     expect(parsed.commands.find(entry => entry.id === 'integration.create').usage).toContain('--spec file.json');
     expect(parsed.commands.find(entry => entry.id === 'integration.update')).toMatchObject({
-      usage: 'openyida integration update <appType> <formUuid> <processCode> --spec <desired-spec.json> [--publish]',
+      usage: 'openyida integration update <appType> <formUuid> <processCode> --patch <patch.json> [--dry-run] [--expect <fingerprint>] [--publish]',
       output: 'json',
-      requires_login: false,
-      side_effect: { kind: 'local_write', mutates_yida: false, mutates_local: true },
-      permission: { mode: 'allow', effect: 'write' },
+      requires_login: true,
+      side_effect: { kind: 'mixed', mutates_yida: true, mutates_local: true },
+      permission: { mode: 'allow', effect: 'unknown' },
     });
     expect(parsed.commands.find(entry => entry.id === 'externalize-form')).toMatchObject({
       usage: 'openyida externalize-form <appType> <formUuid> [--schema-file file]',
@@ -796,7 +896,7 @@ describe('CLI offline smoke', () => {
           source: 'option',
           builder_options: ['--layout'],
           default: 'single',
-          values: ['single', 'double', 'card', 'section'],
+          values: ['single', 'double'],
         }),
         expect.objectContaining({
           name: 'theme',
@@ -828,6 +928,7 @@ describe('CLI offline smoke', () => {
         }),
         expect.objectContaining({ name: 'open', source: 'option', builder_options: ['--open'] }),
         expect.objectContaining({ name: 'noOpen', source: 'option', builder_options: ['--no-open'] }),
+        expect.objectContaining({ name: 'json', source: 'option', builder_options: ['--json'] }),
       ],
       canonical: {
         command_id: 'create-form.create',
@@ -871,11 +972,6 @@ describe('CLI offline smoke', () => {
       },
     });
     expect(commandById['generate-page']).toBeUndefined();
-    expect(commandById['dws.contact-user-search'].side_effect).toMatchObject({
-      kind: 'remote_read',
-      mutates_yida: false,
-      mutates_local: false,
-    });
     expect(commandById['create-form.validate']).toBeUndefined();
     expect(commandById['create-form.validate-fields'].requires_login).toBe(false);
     expect(commandById['create-form.validate-fields'].side_effect).toMatchObject({
@@ -1530,16 +1626,18 @@ describe('CLI offline smoke', () => {
         },
       });
       expect(summary.builder_path.interactive_login).toMatchObject({
-        mode: 'caller_open_url',
-        browser_default: 'caller_open_url',
-        browser_owner: 'agent_browser',
-        recommended_command: 'openyida login --no-browser',
-        agent_action: 'open_cli_printed_url_once_with_agent_browser',
-        url_source: 'login_command_stderr',
-        manual_user_open_fallback: 'only_when_agent_browser_tool_unavailable_or_failed',
-        must_not_only_print_url_when_agent_browser_available: true,
-        reason: 'web_sandbox_agent_browser_available',
+        mode: 'cloud_token',
+        browser_owner: 'cli_if_auth_required',
+        oauth_fallback: {
+          mode: 'caller_open_url',
+          browser_owner: 'agent_browser',
+          url_source: 'login_command_stderr',
+        },
+        recommended_command: 'openyida login --qwenwork --json',
         playwright_required: false,
+      });
+      expect(summary.builder_path.browser_verification).toMatchObject({
+        execution_location: 'remote', allowed: false, action: 'do_not_open_browser',
       });
     } finally {
       fs.rmSync(workspace, { recursive: true, force: true });
@@ -1551,6 +1649,8 @@ describe('CLI offline smoke', () => {
     const projectDir = path.join(workspace, 'project');
     try {
       const summary = JSON.parse(runOkWithEnv(['agent-capabilities', '--summary-json'], {
+        QWENWORK_CLIENT: 'acp',
+        QWENWORK_INTEGRATION_MODE: 'desktop',
         QODER_IDE: '1',
         QODER_AGENT: '1',
         QODERCLI_INTEGRATION_MODE: 'qoder_work',
@@ -1578,12 +1678,12 @@ describe('CLI offline smoke', () => {
         },
       });
       expect(summary.builder_path.interactive_login).toMatchObject({
-        mode: 'cli_auto_open',
-        browser_default: 'cli_auto_open',
-        browser_owner: 'cli',
-        recommended_command: 'openyida login',
-        agent_action: 'wait_for_login_command',
-        reason: 'desktop_shell_available',
+        mode: 'desktop_ticket',
+        browser_default: 'not_required',
+        browser_owner: 'cli_if_auth_required',
+        recommended_command: 'openyida login --qwenwork --json',
+        agent_action: 'run_login_qwenwork_and_wait',
+        reason: 'qwenwork_desktop_host',
         playwright_required: false,
       });
     } finally {
@@ -1715,9 +1815,13 @@ describe('CLI offline smoke', () => {
     ]));
     expect(parsed.commands.allow_command_ids).toContain('create-app');
     expect(parsed.commands.ask_command_ids).toEqual([
+      'form-layout-upgrade',
+      'app-theme.restore',
+      'upgrade-app-theme',
       'app-offline',
       'connector.delete',
       'connector.delete-action',
+      'integration.delete',
     ]);
     expect(parsed.commands.read_only_command_ids).toContain('agent-capabilities');
     expect(parsed.commands.core_workflows.full_app_build).toMatchObject({
@@ -1771,9 +1875,11 @@ describe('CLI offline smoke', () => {
       mode: 'unified_build',
       completion_contract: expect.stringContaining('create or reuse app'),
     });
-    expect(parsed.recommended.default_full_app_workflow.completion_contract).toContain('one named application entry group');
+    expect(parsed.recommended.default_full_app_workflow.completion_contract).toContain('up to three verified application entry URLs');
     expect(parsed.recommended.default_full_app_workflow.application_entry_policy).toEqual({
-      delivery_unit: 'single_application_entry_group',
+      delivery_unit: 'application_entries',
+      presentation: 'host_managed',
+      entry_delivery: expect.objectContaining({ max_count: 3 }),
       persistence: {
         command_ids: ['app-entry.get', 'app-entry.set'],
         policy: expect.stringContaining('Conflicts require reread and review'),
@@ -1788,6 +1894,8 @@ describe('CLI offline smoke', () => {
       custom: {
         include: 'when_entry_mode_standalone_and_is_render_nav_false_readback',
         url: '{base_url}/{appType}/custom/{formUuid}',
+        default_policy: expect.stringContaining('Persist page navigation hiding and read it back'),
+        url_source: expect.stringContaining('navigationVerification.renderNav=false and verified=true'),
       },
       admin: {
         include: 'default_for_complete_application',
@@ -1856,6 +1964,10 @@ describe('CLI offline smoke', () => {
       'create-form.create',
       'create-form.icons',
       'create-page',
+      'create-portal',
+      'portal.catalog',
+      'portal.inspect',
+      'portal.configure',
       'publish',
     ]));
     const builderCommands = new Map(parsed.builder_path.command_contract.canonical_builder_commands
@@ -1867,7 +1979,13 @@ describe('CLI offline smoke', () => {
       usage: 'openyida create-form icons [--json]',
       args: [expect.objectContaining({ name: 'json', source: 'option' })],
     });
-    expect(builderCommands.get('data').examples[0]).toContain('1787932800000');
+    const dataExamples = builderCommands.get('data').examples;
+    expect(dataExamples.find(example => example.includes('data create form'))).toContain('1787932800000');
+    const emptyQueryExample = dataExamples.find(example => example.includes('data query form'));
+    expect(emptyQueryExample).toContain('--search-json');
+    expect(JSON.parse(emptyQueryExample.match(/--search-json '([^']+)'/)[1])).toEqual([
+      { key: 'dateField_due', componentName: 'DateField', type: 'DOUBLE', operator: 'is', value: '' },
+    ]);
     expect(builderCommands.get('nav-group').examples).toContain('openyida nav-group move APP_XXX FORM_XXX --to NAV_XXX');
     expect(builderCommands.get('save-permission').examples[0]).toContain('get-permission APP_XXX FORM_XXX');
     expect(parsed.recommended.preflight_command).toBe('openyida agent-capabilities --summary-json');
@@ -1900,7 +2018,7 @@ describe('CLI offline smoke', () => {
     expect(parsed.sideEffects.read_only_preflight).toContain('openyida agent-capabilities --summary-json');
     expect(parsed.sideEffects.read_only_preflight).not.toContain('openyida agent-capabilities --json');
     expect(parsed.sideEffects.completion_contracts.full_app).toContain('creating or reusing the app');
-    expect(parsed.sideEffects.completion_contracts.full_app).toContain('one named application entry group');
+    expect(parsed.sideEffects.completion_contracts.full_app).toContain('up to three verified application entry URLs');
     expect(parsed.sideEffects.completion_contracts.full_app).toContain('do not deliver one artifact or link card per resource');
     expect(parsed.sideEffects.full_app_data_contract).toContain('this.dataSourceMap');
     const commandIds = parsed.command_manifest.commands.map(entry => entry.id);
@@ -1938,11 +2056,6 @@ describe('CLI offline smoke', () => {
       mutates_local: false,
     });
     expect(commandById['generate-page']).toBeUndefined();
-    expect(commandById['dws.contact-user-search'].side_effect).toMatchObject({
-      kind: 'remote_read',
-      mutates_yida: false,
-      mutates_local: false,
-    });
     expect(commandById.ai.side_effect).toMatchObject({
       kind: 'mixed',
       mutates_yida: true,
@@ -1960,7 +2073,7 @@ describe('CLI offline smoke', () => {
       mutates_yida: false,
       mutates_local: true,
       read_actions: ['status', 'profiles', 'profile list'],
-      mutating_actions: ['login', 'refresh', 'logout', 'profile switch'],
+      mutating_actions: ['login', 'refresh', 'logout', 'profile switch', 'qwenwork user-info'],
     });
     expect(commandById.org.side_effect).toMatchObject({
       kind: 'mixed',
@@ -1999,19 +2112,49 @@ describe('CLI offline smoke', () => {
     });
   });
 
-  test('a2a agent-card renders a valid Agent Card without requiring login', () => {
-    const output = runOk(['a2a', 'agent-card']);
-    const parsed = JSON.parse(output);
+  test.each([
+    ['flash-to-prd'],
+    ['flash-to-prd', '--help'],
+    ['flash-to-prd', '--file', 'meeting.md'],
+    ['a2a'],
+    ['a2a', 'agent-card'],
+    ['a2a', 'serve'],
+    ['a2a', '--help'],
+    ['mcp'],
+    ['mcp', '--help'],
+    ['bridge'],
+    ['bridge', 'start'],
+    ['bridge', '--help'],
+    ['dws'],
+    ['dws', '--help'],
+    ['dws', 'install'],
+    ['dws', 'contact', 'user', 'search', '--keyword', '张三'],
+  ])('removed command is rejected: %p', (...args) => {
+    const result = runAny([...args, '--json']);
 
-    expect(parsed).toMatchObject({
-      protocolVersion: '1.0',
-      name: 'OpenYida Local Adapter',
-      capabilities: {
-        streaming: false,
-        pushNotifications: false,
-      },
+    expect(result.status).toBe(1);
+    expect(JSON.parse(result.jsonOutput)).toMatchObject({
+      success: false,
+      errorCode: 'INVALID_ARGUMENTS',
+      errorMsg: expect.stringContaining(`未知命令: ${args[0]}`),
     });
-    expect(parsed.skills.map(skill => skill.id)).toContain('openyida.command_manifest');
+  });
+
+  test('removed flash-to-prd directs callers to agent skill generation', () => {
+    const result = runAny(['flash-to-prd', '--file', 'meeting.md', '--json']);
+    const error = JSON.parse(result.jsonOutput);
+
+    expect(result.status).toBe(1);
+    expect(error.errorCode).toBe('INVALID_ARGUMENTS');
+    expect(error.errorMsg).toContain('yida-flash-note-to-prd');
+    expect(error.errorMsg).toContain('当前 Agent');
+  });
+
+  test('db-seq-fix help remains available without database access', () => {
+    const output = runOk(['db-seq-fix', '--help']);
+    expect(output).toContain('openyida db-seq-fix');
+    expect(output).toContain('--dry-run');
+    expect(output).toContain('--fix');
   });
 
   test('sample --list renders available templates without network access', () => {
@@ -2633,8 +2776,15 @@ test('command and agent navigation policies align with AI intake decisions', () 
     expect(route.navigation_policy).toContain('floating requires an explicit design');
     expect(route.navigation_policy).not.toContain('offer exactly two');
     expect(route.design_mode_policy).toBe(workflow.design_mode_policy);
-    expect(route.design_mode_policy).toContain('Fast and Plan share one three-direction visual generation rule');
-    expect(route.design_mode_policy).toContain('generate exactly three directions and use ask_human');
+    expect(route.plan_confirmation_policy).toEqual(require('../lib/design-plan/confirmation').confirmationPolicy);
+    expect(route.plan_confirmation_policy).toEqual(workflow.plan_confirmation_policy);
+    expect(route.design_mode_policy).toContain('Only without intent, visual reference or reusable choice do Fast and Plan share the three-direction comparison rule');
+    expect(route.design_mode_policy).toContain('generate exactly three directions and follow visual_decision_policy.themeSelection');
+    expect(route.design_mode_policy).toContain('use ask_human on every host');
+    expect(route.design_mode_policy).not.toContain('use ask_human for the style choice');
+    const catalog = JSON.parse(runOk(['design-plan', 'catalog', '--json']));
+    expect(catalog.themeSelection).toEqual(route.visual_decision_policy.themeSelection);
+    expect(catalog.themeSelection.qwenwork).toMatchObject({ activeToolId: 'qwenwork', tool: 'qoder_show_widget', purpose: 'preview_only', response: 'none' });
     expect(route.design_mode_policy).not.toContain('Confirm unresolved navigation');
     expect(route.product_design_policy).toBe(workflow.product_design_policy);
     expect(route.product_design_policy).toContain('Fast, Plan and single-page design share yida-design/templates/design-themes');
@@ -2680,6 +2830,7 @@ test('plain user-facing guidance is available from manifest and both agent capab
     wording: expect.stringContaining('everyday language'),
     failures: expect.stringContaining('pending verification'),
     diagnostics: expect.stringContaining('exact technical fields and error codes'),
+    browser_acceptance: expect.stringContaining('not applicable, not failed delivery work'),
     todo: {
       templates: 'yida-skills/skills/yida-design/references/ask-human-interaction-contract.md#步骤列表与进度',
       titles: expect.stringContaining('separate items'),
@@ -2694,6 +2845,26 @@ test('plain user-facing guidance is available from manifest and both agent capab
   expect(fs.existsSync(path.join(ROOT, policy.reference))).toBe(true);
   const visual = manifest.summary.core_workflows.full_app_build.visual_decision_policy;
   expect(visual).toEqual(require('../lib/design-plan/visual-policy').getVisualDecisionPolicy());
+  const selection = visual.themeSelection;
+  expect(selection.qwenwork.prepareCommand).toBe('openyida sample yida-design theme-selector --json');
+  expect(selection.qwenwork.widgetPathSource).toContain('relative to the host skills root');
+  expect(selection.interactionOrder).toMatchObject({
+    sequence: ['prepare_known_candidates_and_requested_html', 'present_requested_html_with_batched_ask_human_if_needed', 'confirm_plan_if_required'],
+    maxPendingInteractions: 1,
+    batchStyleWithOtherQuestions: true,
+  });
+  const [orderFile, orderAnchor] = selection.interactionOrder.reference.split('#');
+  expect(fs.readFileSync(path.join(ROOT, orderFile), 'utf8')).toContain(`## ${orderAnchor}`);
+  expect(manifest.summary.core_workflows.full_app_build.design_mode_policy).toContain('themeSelection.interactionOrder');
+  expect(selection.reuse.checkBeforePresentation).toEqual([
+    'original_user_request', 'current_user_reply', 'user_visual_references', 'brief.visualSelection', 'visualStyle.internal.selectedTheme', 'design.md themeProfile.sourceThemeId',
+  ]);
+  expect(selection.reuse.policy).toContain('First-instinct comparison runs only before an initial choice');
+  expect(selection.reuse.policy).toContain('fill missing design details without reopening the chooser');
+  expect(selection).not.toHaveProperty('currentSelection');
+  const [reuseFile, reuseAnchor] = selection.reuse.reference.split('#');
+  expect(fs.readFileSync(path.join(ROOT, reuseFile), 'utf8')).toContain(`## ${reuseAnchor}`);
+  expect(JSON.parse(runOk(['design-plan', 'catalog', '--json'])).themeSelection).toEqual(selection);
   expect(summary.full_app_artifact_route.visual_decision_policy).toEqual(visual);
   expect(capabilities.commands.core_workflows.full_app_build.visual_decision_policy).toEqual(visual);
   expect(capabilities.recommended.default_full_app_workflow.visual_decision_policy).toEqual(visual);
@@ -2705,7 +2876,7 @@ test('plain user-facing guidance is available from manifest and both agent capab
   const [navigationReference, navigationAnchor] = visual.applicationStyle.navigationShape.reference.split('#');
   expect(fs.readFileSync(path.join(ROOT, navigationReference), 'utf8')).toContain(`### ${navigationAnchor}`);
   expect(fs.existsSync(path.join(ROOT, visual.reference.split('#')[0]))).toBe(true);
-  expect(visual.reference).toBe('yida-skills/skills/yida-design/references/theme-selection.md#设计方向比较');
+  expect(visual.reference).toBe('yida-skills/skills/yida-design/references/theme-selection.md#已选风格只确认一次');
   expect(fs.readFileSync(path.join(ROOT, visual.reference.split('#')[0]), 'utf8')).toContain('## 设计方向比较');
   expect(visual.nativeFormLayout).toMatchObject({
     model: 'component_based_native_form_layout',
@@ -2734,9 +2905,10 @@ test('asset fallback and completion policies are shared by the CLI, manifest and
   const scheduling = sources.guidance.schedulingPolicy;
   expect(scheduling).toMatchObject({ searchConcurrency: 4, searchUnit: 'slot', resultWriter: 'one_per_page',
     dispatchMode: 'host_capability_adaptive', afterDispatch: 'continue_resource_and_page_work',
-    resumeRunning: 'attach_existing_host_task', waitAt: 'own_page_image_binding_and_acceptance',
-    waitPolicy: 'own_page_only_after_independent_work',
-    timeBudget: { owner: 'host_agent', requestTimeoutMs: 30000, pageDeadlineMs: 180000, startsAt: 'first_search_dispatch', resume: 'keep_original_deadline' },
+    resumeRunning: 'attach_existing_host_task', waitAt: 'final_asset_acceptance_only',
+    waitPolicy: 'after_first_preview_within_shared_deadline',
+    timeBudget: { owner: 'host_agent', requestTimeoutMs: 15000, pageDeadlineMs: 60000, collectionDeadlineMs: 60000,
+      startsAt: 'first_search_dispatch', resume: 'keep_original_deadline' },
   });
   expect(scheduling.runAlongside).toEqual(expect.arrayContaining(['page_creation', 'image_page_layout', 'page_data_binding', 'page_interactions']));
   expect(manifest.summary.core_workflows.full_app_build.optional_asset_branch.scheduling_policy).toEqual(scheduling);
@@ -2745,6 +2917,7 @@ test('asset fallback and completion policies are shared by the CLI, manifest and
   expect(manifest.summary.core_workflows.full_app_build.optional_asset_branch.collection_policy).toEqual(collection);
   expect(summary.full_app_artifact_route.optional_asset_branch.collection_policy).toEqual(collection);
   expect(manifest.commands.find(command => command.id === 'asset').args).toContainEqual(expect.objectContaining({ name: 'pageId', builder_options: ['--page-id'] }));
+  expect(manifest.commands.find(command => command.id === 'asset').args).toContainEqual(expect.objectContaining({ name: 'deadlineAt', builder_options: ['--deadline-at'] }));
   const completion = sources.guidance.completionPolicy;
   expect(completion).toMatchObject({ resultSource: 'asset-manifests/<pageId>.json', planApproval: 'reuse_existing_approval', nextStep: 'continue_ready_pages' });
   expect(manifest.summary.core_workflows.full_app_build.optional_asset_branch.completion_policy).toEqual(completion);
@@ -2798,6 +2971,9 @@ test('Plan CLI and design-file sample work locally without a login', () => {
     const contract = require('../yida-skills/skills/yida-design/templates/design-themes/basic-tokens.json');
     const design = fs.readFileSync(path.join(dir, 'design.md'), 'utf8');
     const tokens = readDesignTokens(design);
+    const { parseDesignDocument } = require('../lib/design/document');
+    const metadata = parseDesignDocument(design).metadata;
+    const customTokens = new Set(Object.values(metadata.tokens['custom-page']).flatMap(group => Object.keys(group)));
     const template = fs.readFileSync(path.join(ROOT, 'yida-skills/skills/yida-design/references/theme/app-custom-theme-template.css'), 'utf8');
     const platformTokens = new Set([...template.matchAll(/(--[\w-]+)\s*:/g)]
       .map(match => match[1]));
@@ -2806,10 +2982,10 @@ test('Plan CLI and design-file sample work locally without a login', () => {
     platformTokens.add('--input-hover-bg-color');
     expect(Object.keys(tokens)).toEqual(expect.arrayContaining(Object.values(contract.groups).flat()));
     expect(Object.keys(tokens).filter(name => !Object.values(contract.groups).flat().includes(name))
-      .every(name => name.startsWith('--oyd-') || platformTokens.has(name))).toBe(true);
+      .every(name => customTokens.has(name) || platformTokens.has(name))).toBe(true);
     expect(platformTokens.has('--pod-nav-unknown-token')).toBe(false);
-    for (const [name, value] of Object.entries(contract.fixedValues)) {
-      expect(tokens[name]).toBe(value);
+    for (const name of ['--color-fill1-10', '--color-text1-5']) {
+      expect(tokens[name]).toBe(contract.fixedValues[name]);
     }
     const selectedShadow = 'inset 0 -3px 0 var(--color-brand1-6)';
     const result = JSON.parse(runOk(['design-plan', 'patch', input,
@@ -2826,13 +3002,16 @@ test('Plan CLI and design-file sample work locally without a login', () => {
     expect(readDesignTokens(patchedDesign)['--pod-nav-menu-item-selected-shadow']).toBe(selectedShadow);
     expect(patchedDesign).toContain(`| 选中项阴影 | --pod-nav-menu-item-selected-shadow | ${selectedShadow} |`);
     expect(css).toContain(`--pod-nav-menu-item-selected-shadow: ${selectedShadow};`);
-    const globalRules = topLevelRules(css).filter(rule => rule.selector.split(',').map(x => x.trim()).includes(':root'));
-    expect(globalRules).toHaveLength(1);
-    for (const tone of ['light', 'dark', 'white', 'gray']) {
-      expect(globalRules[0].selector).toContain(`.pod-premium.nav-${tone}`);
-      expect(globalRules[0].body).toContain(`--pod-shell-theme-bg-color: ${tokens['--pod-shell-theme-bg-color']};`);
-    }
-    expect(css).not.toMatch(/\.pod-premium\.(?:is|nav)-(?:light|dark|white|gray)\s*\{/);
+    // Defaults precede the authored rules so conditional declarations retain
+    // priority; the authored selector sequence itself remains unchanged.
+    const sourceId = metadata.themeProfile.sourceThemeId;
+    const paired = fs.readFileSync(path.join(ROOT,
+      `yida-skills/skills/yida-design/templates/design-themes/${sourceId}/app_theme.css`), 'utf8');
+    const selectors = text => topLevelRules(text).map(rule => rule.selector.replace(/\s+/g, ' ').trim());
+    expect(selectors(css)).toEqual([':root', '.report-theme-card', ...selectors(paired)]);
+    expect(css).toContain(`openyida-theme-source: ${sourceId}`);
+    runOk(['sample', 'yida-design', 'app-theme', '--design-file', path.join(dir, 'design.md'), '--output', cssPath]);
+    expect(fs.readFileSync(cssPath, 'utf8')).toBe(css);
   } finally {fs.rmSync(dir, { recursive: true, force: true });}
 });
 
@@ -2859,4 +3038,15 @@ test('QwenWork declares Bash background separately from synchronous Agent in bot
       execution: { selected_mode: 'background_shell', shell: { foregroundWork: expect.arrayContaining(['visual_image_review']) } },
     });
   }
+});
+
+
+test('catalog and manifest expose the same conditional pop art eligibility', () => {
+  const result = JSON.parse(runOk(['design-plan', 'catalog', '--json']));
+  const manifest = JSON.parse(runOk(['commands', '--json']));
+  const constraint = result.themeSelection.eligibility['app-pop'];
+  expect(constraint).toMatchObject({ defaultEligible: false, allowedContexts: ['explicit-request', 'showcase'] });
+  expect(result.themes.find(theme => theme.themeId === 'app-pop').selectionEligibility).toEqual(constraint);
+  expect(manifest.summary.core_workflows.full_app_build.visual_decision_policy.themeSelection.eligibility['app-pop']).toEqual(constraint);
+  expect(manifest.summary.core_workflows.full_app_build.design_mode_policy).toContain('batch ready independent style, scope and mode questions in one ask_human call');
 });

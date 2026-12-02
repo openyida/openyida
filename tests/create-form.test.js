@@ -6,6 +6,12 @@ const path = require('path');
 const querystring = require('querystring');
 const { spawnSync } = require('child_process');
 
+// Schema/field tests isolate the view boundary; transport and view failures are
+// exercised without this mock in create-form-default-view and scoped-cli tests.
+jest.mock('../lib/app/create-form/default-view', () => ({
+  configureCreatedFormView: jest.fn(async () => ({ viewUuid: 'VIEW_TEST', readbackVerified: true, changed: false })),
+}));
+
 const CREATE_FORM_PATH = path.join(__dirname, '..', 'lib', 'app', 'create-form.js');
 const BIN_PATH = path.join(__dirname, '..', 'bin', 'yida.js');
 const FORM_COMPILER_PATH = path.join(__dirname, '..', 'lib', 'app', 'services', 'form-compiler.js');
@@ -31,6 +37,246 @@ const { createDefinitionReaders } = require('../lib/app/create-form/definition-r
 const formCompiler = require('../lib/app/services/form-compiler');
 const { verifyFieldBindings } = require('../lib/app/services/field-bindings');
 
+describe('native rich text fields', () => {
+  const title = { type: 'TextField', label: '缺陷标题' };
+  const editor = { type: 'EditorField', label: '复现步骤', placeholder: '填写复现步骤', required: true };
+
+  function formChildren(schema) {
+    const root = schema.pages[0].componentsTree[0];
+    function findFormContainer(node) {
+      if (node.componentName === 'FormContainer') { return node; }
+      return (node.children || []).map(findFormContainer).find(Boolean);
+    }
+    return findFormContainer(root).children;
+  }
+
+  test.each([['create-form', createForm._private.buildFormSchema], ['shared compiler', formCompiler.buildFormSchema]])(
+    '%s emits the native rich text editor and its registry entry', (_name, buildFormSchema) => {
+      const schema = buildFormSchema('缺陷反馈', [title, editor], 'FORM_TEST', 'corp', 'APP_TEST');
+      const [text, richText] = formChildren(schema);
+      expect(text.componentName).toBe('TextField');
+      expect(richText).toMatchObject({
+        componentName: 'EditorField',
+        props: {
+          fieldId: expect.stringMatching(/^editorField_/),
+          label: { zh_CN: '复现步骤' },
+          placeholder: { zh_CN: '填写复现步骤' },
+          value: '',
+          saveType: 'asl',
+          imagePreview: 'ALL',
+          submittable: 'ALWAYS',
+          validation: expect.arrayContaining([expect.objectContaining({ type: 'required' })]),
+        },
+      });
+      expect(richText.props).not.toHaveProperty('maxLength');
+      expect(schema.pages[0].componentsMap).toContainEqual({
+        package: '@ali/vc-deep-yida', componentName: 'EditorField',
+      });
+      const { extractFieldSummary } = require('../lib/app/get-schema');
+      expect(extractFieldSummary({ content: schema })).toContainEqual(expect.objectContaining({
+        fieldId: richText.props.fieldId, componentName: 'EditorField', label: '复现步骤',
+      }));
+    }
+  );
+
+  test('appends a rich text field without changing existing fields and preserves a saved native value on rename', () => {
+    const schema = createForm._private.buildFormSchema('缺陷反馈', [title], 'FORM_TEST', 'corp', 'APP_TEST');
+    const original = JSON.parse(JSON.stringify(formChildren(schema)[0]));
+    createForm._private.applyChangesToSchema(schema, [{ action: 'add', field: editor }]);
+    const [text, richText] = formChildren(schema);
+    expect(text).toEqual(original);
+    expect(richText.props.saveType).toBe('asl');
+    richText.props.value = '["root",{},["p",{},"已有默认内容"]]';
+    createForm._private.applyChangesToSchema(schema, [
+      { action: 'update', fieldId: richText.props.fieldId, changes: { label: '详细复现步骤' } },
+    ]);
+    expect(formChildren(schema)[1]).toMatchObject({ componentName: 'EditorField', props: {
+      fieldId: richText.props.fieldId, label: { zh_CN: '详细复现步骤' },
+      saveType: 'asl', value: '["root",{},["p",{},"已有默认内容"]]',
+    } });
+    expect(schema.pages[0].componentsMap.filter(component => component.componentName === 'EditorField')).toHaveLength(1);
+  });
+});
+
+describe('server-generated serial numbers do not require frontend input', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.dontMock('../lib/core/utils');
+    jest.dontMock('../lib/core/chalk');
+    jest.resetModules();
+  });
+
+  function fields() {
+    return [
+      { type: 'SerialNumberField', label: '申请编号', required: true, serialNumberRule: [
+        { ruleType: 'character', content: 'SQ' },
+        { ruleType: 'autoCount', digitCount: 4, initialValue: 1 },
+      ] },
+      { type: 'ColumnContainer', children: [[{ type: 'SerialNumberField', label: '布局编号', required: true }]] },
+      { type: 'TableField', label: '明细', children: [{ type: 'SerialNumberField', label: '明细编号',
+        validation: [{ type: 'required' }] }] },
+      { type: 'TextField', label: '申请部门', required: true },
+    ];
+  }
+
+  function serials(schema, componentName = 'SerialNumberField') {
+    const result = [];
+    function visit(node) {
+      if (node.componentName === componentName) { result.push(node); }
+      (node.children || []).forEach(visit);
+    }
+    schema.pages[0].componentsTree.forEach(visit);
+    return result;
+  }
+
+  test.each(['create', 'resume'])('%s saves serial fields without inline required rules', async mode => {
+    const formUuid = 'FORM_SERIAL_REQUIRED';
+    const mocks = createSuccessfulFormHttpMocks(formUuid);
+    const originalGet = mocks.httpGet;
+    mocks.httpGet = jest.fn(async (...args) => {
+      const response = await originalGet(...args);
+      return mode === 'resume' && args[1].includes('getFormSchema') && !response.content?.pages
+        ? { success: true, appType: 'APP_TEST', formUuid, gmtModified: 100,
+          content: { pages: [{ componentsTree: [] }] } }
+        : response;
+    });
+    const { isolatedCreateForm, mockUtils, consoleSpy } = loadIsolatedCreateFormCommand(mocks);
+    try {
+      await isolatedCreateForm.run(mode === 'create'
+        ? ['create', 'APP_TEST', '流水号验证', JSON.stringify(fields()), '--no-open']
+        : ['resume', 'APP_TEST', formUuid, JSON.stringify(fields()), '--json']);
+      const saves = mockUtils.httpPost.mock.calls.filter(call => call[1].includes('/saveFormSchema.json'));
+      expect(saves).toHaveLength(1);
+      const schema = JSON.parse(querystring.parse(saves[0][2]).content);
+      expect(serials(schema)).toHaveLength(3);
+      expect(serials(schema)[0].props.serialNumberRule).toEqual(fields()[0].serialNumberRule);
+      for (const field of serials(schema)) {
+        expect(field.props.validation).toEqual([]);
+        expect(field.props.serialNumberRule.some(rule => rule.ruleType === 'autoCount')).toBe(true);
+        expect(field.props.formula).toEqual(expect.objectContaining({ expression: expect.any(String) }));
+      }
+      expect(serials(schema, 'TextField')[0].props.validation)
+        .toEqual(expect.arrayContaining([expect.objectContaining({ type: 'required' })]));
+    } finally { consoleSpy.mockRestore(); }
+  });
+
+  test.each(['required', 'conditionalRequired'])('explicit %s skips serials and preserves their formula', async type => {
+    const schema = createForm._private.buildFormSchema('流水号验证', fields(), 'FORM_TEST', 'corp', 'APP_TEST');
+    schema.gmtModified = 100;
+    const serial = serials(schema)[0];
+    const originalFormula = JSON.parse(JSON.stringify(serial.props.formula));
+    serial.props.validation = [{ type: 'required' }]; // Repair an already invalid definition too.
+    const { isolatedCreateForm, mockUtils, consoleSpy } = loadIsolatedLegacyForm(schema);
+    try {
+      await isolatedCreateForm.run(['validation', 'APP_TEST', 'FORM_TEST', JSON.stringify([
+        { field: serial.props.fieldId, type, ...(type === 'conditionalRequired'
+          ? { when: { field: '申请部门', operator: 'notEmpty' } } : {}) },
+        { field: '申请部门', type: 'required' },
+      ]), '--json']);
+      const save = mockUtils.httpPost.mock.calls.find(call => call[1].includes('/saveFormSchema.json'));
+      const saved = serials(JSON.parse(querystring.parse(save[2]).content))[0];
+      expect(saved.props.validation).toEqual([]);
+      expect(saved.props.formula).toEqual(originalFormula);
+    } finally { consoleSpy.mockRestore(); }
+  });
+
+  test.each(['update', 'field-props'])('%s cannot add required to serials or replace generation settings', action => {
+    const schema = createForm._private.buildFormSchema('流水号验证', fields(), 'FORM_TEST', 'corp', 'APP_TEST');
+    const serial = serials(schema)[2];
+    const originalFormula = JSON.parse(JSON.stringify(serial.props.formula));
+    const originalRules = JSON.parse(JSON.stringify(serial.props.serialNumberRule));
+    const props = { required: true, validation: [{ type: 'required' }] };
+    if (action === 'update') {
+      createForm._private.applyChangesToSchema(schema, [{ action, fieldId: serial.props.fieldId, changes: props }]);
+    } else {
+      createForm._private.applySchemaPatchOperations(schema, [{ action, fieldId: serial.props.fieldId, props }]);
+    }
+    expect(serial.props.validation).toEqual([]);
+    expect(serial.props.required).not.toBe(true);
+    expect(serial.props.formula).toEqual(originalFormula);
+    expect(serial.props.serialNumberRule).toEqual(originalRules);
+  });
+
+  test('updating a serial removes old required rules while retaining other validation', () => {
+    const schema = createForm._private.buildFormSchema('流水号验证', fields(), 'FORM_TEST', 'corp', 'APP_TEST');
+    const serial = serials(schema)[0];
+    const formatRule = { type: 'regex', param: '^SQ' };
+    serial.props.validation = [{ type: 'required' }, formatRule];
+    createForm._private.applyChangesToSchema(schema, [{ action: 'update', fieldId: serial.props.fieldId,
+      changes: { label: '新申请编号' } }]);
+    expect(serial.props.validation).toEqual([formatRule]);
+  });
+});
+
+describe('inline validation respects main and table field scopes', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.dontMock('../lib/core/utils');
+    jest.dontMock('../lib/core/chalk');
+    jest.resetModules();
+  });
+
+  test('keeps same-scope label ambiguity on the no-save error path', async () => {
+    const mocks = createSuccessfulFormHttpMocks('FORM_INLINE_AMBIGUOUS');
+    const { isolatedCreateForm, mockUtils, consoleSpy } = loadIsolatedCreateFormCommand(mocks);
+    try {
+      await expect(isolatedCreateForm.run(['create', 'APP_TEST', '歧义校验', JSON.stringify([
+        { type: 'TextField', label: '名称', required: true },
+        { type: 'NumberField', label: '名称' },
+      ]), '--no-open'])).rejects.toMatchObject({ code: 'CREATE_FORM_FIELD_RESOLUTION_FAILED' });
+      expect(mockUtils.httpPost.mock.calls.filter(call => call[1].includes('/saveFormSchema.json'))).toHaveLength(0);
+    } finally { consoleSpy.mockRestore(); }
+  });
+
+  test.each(['create', 'resume'])('binds required and regex to each actual field in %s', async mode => {
+    const fields = [
+      { type: 'ColumnContainer', children: [[{ type: 'TextField', label: '名称', required: true,
+        validation: [{ type: 'regex', pattern: '^MAIN', message: '主表格式' }] }]] },
+      { type: 'TableField', label: '交付', children: [{ type: 'TextField', label: '名称', required: true,
+        validation: [{ type: 'regex', pattern: '^CHILD', message: '子表格式' }] }] },
+      { type: 'TableField', label: '收款', children: [{ type: 'TextField', label: '名称',
+        validation: [{ type: 'regex', pattern: '^OTHER', message: '另一个子表格式' }] }] },
+    ];
+    const formUuid = 'FORM_INLINE_SCOPED';
+    const mocks = createSuccessfulFormHttpMocks(formUuid);
+    const originalGet = mocks.httpGet;
+    mocks.httpGet = jest.fn(async (...args) => {
+      const result = await originalGet(...args);
+      if (mode === 'resume' && args[1].includes('getFormSchema') && !result.content?.pages) {
+        return { success: true, appType: 'APP_TEST', formUuid, gmtModified: 100,
+          content: { pages: [{ componentsTree: [] }] } };
+      }
+      return result;
+    });
+    const { isolatedCreateForm, mockUtils, consoleSpy } = loadIsolatedCreateFormCommand(mocks);
+    try {
+      await isolatedCreateForm.run(mode === 'create'
+        ? ['create', 'APP_TEST', '内联校验', JSON.stringify(fields), '--no-open']
+        : ['resume', 'APP_TEST', formUuid, JSON.stringify(fields), '--json']);
+      const saves = mockUtils.httpPost.mock.calls.filter(call => call[1].includes('/saveFormSchema.json'));
+      expect(saves).toHaveLength(1);
+      const schema = JSON.parse(querystring.parse(saves[0][2]).content);
+      const values = [];
+      const scan = (node, parent = null) => {
+        if (!node || typeof node !== 'object') { return; }
+        if (node.componentName === 'TextField') { values.push({ parent, props: node.props }); }
+        (node.children || []).forEach(child => scan(child, node.componentName === 'TableField' ? node.props.label.zh_CN : parent));
+      };
+      schema.pages[0].componentsTree.forEach(node => scan(node));
+      expect(values).toHaveLength(3);
+      for (const [parent, pattern, required] of [[null, '^MAIN', true], ['交付', '^CHILD', true], ['收款', '^OTHER', false]]) {
+        const props = values.find(item => item.parent === parent).props;
+        expect(props.validation.some(rule => rule.type === 'required')).toBe(required);
+        const serialized = JSON.stringify(props.validation);
+        expect(serialized).toContain(pattern);
+        for (const other of ['^MAIN', '^CHILD', '^OTHER'].filter(value => value !== pattern)) {
+          expect(serialized).not.toContain(other);
+        }
+      }
+    } finally { consoleSpy.mockRestore(); }
+  });
+});
+
 function stripNodeRuntimeWarnings(output) {
   return String(output || '')
     .replace(/^\(node:\d+\) ExperimentalWarning:.*\n?/gm, '')
@@ -48,6 +294,7 @@ async function requestNonIdempotentOnce(requestFn, preflightFn, authRef) {
 function createSuccessfulFormHttpMocks(formUuid, options = {}) {
   let created = false;
   let navigationIcon = '';
+  let savedSchema = null;
   const navigationNode = function () {
     return {
       id: 101,
@@ -84,17 +331,25 @@ function createSuccessfulFormHttpMocks(formUuid, options = {}) {
       if (requestPath.includes('getFormNavigationListByOrder')) {
         return Promise.resolve({ success: true, content: created ? [navigationNode()] : [] });
       }
-      return Promise.resolve({ success: true, content: { gmtModified: 100 } });
+      return Promise.resolve({ success: true, content: savedSchema || { gmtModified: 100 } });
     }),
     httpPost: jest.fn((baseUrl, requestPath, postData) => {
       if (requestPath.includes('saveFormSchemaInfo')) {
         created = true;
         return Promise.resolve({ success: true, content: { formUuid } });
       }
+      if (requestPath.includes('/saveFormSchema.json')) {
+        const schema = JSON.parse(querystring.parse(postData).content);
+        savedSchema = options.dropSavedFields
+          ? { ...schema, pages: [{ componentsTree: [{ componentName: 'Page', children: [] }] }] }
+          : schema;
+        savedSchema.gmtModified = 101;
+      }
       if (requestPath.includes('updateFormNavigation')) {
         if (!options.ignoreNavigationUpdate) {
           navigationIcon = querystring.parse(postData).icon;
         }
+        if (options.dropFieldsOnNavigation) { savedSchema.pages[0].componentsTree = []; }
         return Promise.resolve({ success: true });
       }
       if (requestPath.includes('updateFormConfig') && options.updateFormConfigResponse) {
@@ -129,6 +384,32 @@ describe('create-form.js imports', () => {
     expect(postBody).not.toContain('authRef && authRef.cookies');
     expect(postBody).not.toContain('Cookie:');
     expect(sourceCode).not.toContain('updateFormConfig');
+  });
+});
+
+describe('create exact remote schema verification', () => {
+  test.each(['dropSavedFields', 'dropFieldsOnNavigation'])('rejects successful ACK with missing fields: %s', async fault => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openyida-create-readback-'));
+    const fieldsPath = path.join(tmpDir, 'fields.json');
+    fs.writeFileSync(fieldsPath, JSON.stringify({ fields: [{ type: 'TextField', label: '申请人' }] }));
+    jest.resetModules();
+    const mocks = createSuccessfulFormHttpMocks('FORM_READBACK', { [fault]: true });
+    jest.doMock('../lib/core/utils', () => ({
+      httpGet: mocks.httpGet, httpPost: mocks.httpPost,
+      requestWithAutoLogin: (fn, auth) => fn(auth),
+      requestNonIdempotentWithAuthPreflight: requestNonIdempotentOnce,
+    }));
+    try {
+      await expect(require('../lib/app/create-form').createFormForLegacyProcess({
+        baseUrl: 'https://example.test', authData: { corp_id: 'corp' },
+      }, { appType: 'APP_TEST', formTitle: '核验表单', fieldsJsonFile: fieldsPath }))
+        .rejects.toMatchObject({ code: 'CREATE_FORM_CREATE_READBACK_MISMATCH', details: { formUuid: 'FORM_READBACK', missingFieldCount: 1 } });
+      expect(mocks.httpPost.mock.calls.filter(call => call[1].includes('saveFormSchemaInfo'))).toHaveLength(1);
+      expect(mocks.httpPost.mock.calls.filter(call => call[1].includes('/saveFormSchema.json'))).toHaveLength(1);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+      jest.dontMock('../lib/core/utils'); jest.resetModules();
+    }
   });
 });
 
@@ -2102,6 +2383,7 @@ describe('create-form create recovery guardrails', () => {
         'add_missing_fields',
         'save_schema',
         'verify_final_schema',
+        'configure_default_view',
       ],
       url: 'https://example.test/APP_TEST/workbench/FORM_HALF_CREATED',
       formUrl: 'https://example.test/APP_TEST/workbench/FORM_HALF_CREATED',
@@ -2176,7 +2458,8 @@ describe('create-form create recovery guardrails', () => {
     consoleSpy.mockRestore();
   });
 
-  test('create-form resume accepts a server-side save failure when exact readback proves the write was applied', async () => {
+  test.each([{ success: false, errorMsg: 'HTTP 500', __httpStatus: 500 },
+    { success: false, errorMsg: 'business 500', __httpStatus: 200, errorCode: 500 }])('resume verifies an applied write after server failure %j', async failure => {
     let currentSchema = formCompiler.compileFormDefinition({
       formTitle: '半成功表单',
       fields: [{ key: 'name', type: 'TextField', label: '姓名' }],
@@ -2194,7 +2477,7 @@ describe('create-form create recovery guardrails', () => {
     const mockHttpPost = jest.fn((baseUrl, requestPath, postData) => {
       if (requestPath.includes('/saveFormSchema.json')) {
         currentSchema = JSON.parse(querystring.parse(postData).content);
-        return Promise.resolve({ success: false, errorMsg: 'HTTP 500', __httpStatus: 500 });
+        return Promise.resolve(failure);
       }
       return Promise.resolve({ success: true });
     });
@@ -2360,6 +2643,156 @@ describe('create-form create recovery guardrails', () => {
     consoleSpy.mockRestore();
   });
 
+  const scopedAssociationFields = () => {
+    const association = key => ({ key, type: 'AssociationFormField', label: '关联商机',
+      associationForm: { appType: 'APP_TARGET', formUuid: 'FORM-TARGET' } });
+    return [
+      association('opportunity'),
+      { key: 'amount', type: 'NumberField', label: '金额' },
+      { key: 'delivery', type: 'TableField', label: '交付明细', children: [
+        association('opportunity'), { key: 'amount', type: 'NumberField', label: '金额' },
+      ] },
+      { key: 'payment', type: 'TableField', label: '回款明细', children: [
+        association('opportunity'), { key: 'amount', type: 'TextField', label: '金额' },
+      ] },
+    ];
+  };
+
+  test('create accepts the same field labels in the main form and two different tables without recovery writes', async () => {
+    const mocks = createSuccessfulFormHttpMocks('FORM_SCOPED');
+    const { isolatedCreateForm, consoleSpy } = loadIsolatedCreateFormCommand(mocks);
+    try {
+      await isolatedCreateForm.run(['create', 'APP_TEST', '主子表同名', JSON.stringify(scopedAssociationFields()), '--json']);
+      expect(mocks.httpPost.mock.calls.filter(call => call[1].includes('saveFormSchemaInfo'))).toHaveLength(1);
+      expect(mocks.httpPost.mock.calls.filter(call => call[1].includes('/saveFormSchema.json'))).toHaveLength(1);
+    } finally {consoleSpy.mockRestore();}
+  });
+
+  test('resume treats main/table scope as identity and does not write a fully saved form', async () => {
+    const fields = scopedAssociationFields();
+    const currentSchema = formCompiler.compileFormDefinition({ formTitle: '同名字段', fields }, {
+      appType: 'APP_TEST', formUuid: 'FORM_SCOPED',
+    }).schema;
+    const { isolatedCreateForm, mockUtils, consoleSpy } = loadIsolatedCreateFormCommand({
+      httpGet: jest.fn(async () => ({ success: true, appType: 'APP_TEST', formUuid: 'FORM_SCOPED', content: currentSchema })),
+    });
+    try {
+      const result = await isolatedCreateForm.run(['resume', 'APP_TEST', 'FORM_SCOPED', JSON.stringify(fields), '--json']);
+      expect(result).toMatchObject({ success: true, existingFieldCount: 4, addedFieldCount: 0, finalFieldCount: 8 });
+      expect(mockUtils.httpGet).toHaveBeenCalledTimes(2);
+      expect(mockUtils.httpPost).not.toHaveBeenCalled();
+    } finally {consoleSpy.mockRestore();}
+  });
+
+  test.each(['missing', 'wrong-type', 'duplicate'])('a %s child cannot be verified by a same-named main/other-table field', async fault => {
+    const fields = scopedAssociationFields(), observed = scopedAssociationFields();
+    if (fault === 'missing') {observed[2].children.shift();}
+    if (fault === 'wrong-type') {observed[2].children[0] = { key: 'opportunity', type: 'TextField', label: '关联商机' };}
+    if (fault === 'duplicate') {observed[2].children.push({ ...observed[2].children[0], key: 'otherOpportunity' });}
+    const currentSchema = formCompiler.compileFormDefinition({ formTitle: '故障子表', fields: observed }, {
+      appType: 'APP_TEST', formUuid: 'FORM_SCOPED',
+    }).schema;
+    const { isolatedCreateForm, mockUtils, consoleSpy } = loadIsolatedCreateFormCommand({
+      httpGet: jest.fn(async () => ({ success: true, appType: 'APP_TEST', formUuid: 'FORM_SCOPED', content: currentSchema })),
+    });
+    try {
+      await expect(isolatedCreateForm.run(['resume', 'APP_TEST', 'FORM_SCOPED', JSON.stringify(fields), '--json']))
+        .rejects.toMatchObject({ code: 'CREATE_FORM_RESUME_READBACK_MISMATCH', details: fault === 'missing'
+          ? { missingFieldCount: 1 } : { diagnostics: expect.arrayContaining([
+            expect.objectContaining({ label: '关联商机', tablePath: ['交付明细'] }),
+          ]) } });
+      expect(mockUtils.httpPost).not.toHaveBeenCalled();
+    } finally {consoleSpy.mockRestore();}
+  });
+
+  test('duplicate desired labels within the same table remain a conflict', async () => {
+    const fields = scopedAssociationFields();
+    const currentSchema = formCompiler.compileFormDefinition({ formTitle: '重复子字段', fields }, {
+      appType: 'APP_TEST', formUuid: 'FORM_SCOPED',
+    }).schema;
+    fields[2].children.push({ ...fields[2].children[0], key: 'otherOpportunity' });
+    const { isolatedCreateForm, mockUtils, consoleSpy } = loadIsolatedCreateFormCommand({
+      httpGet: jest.fn(async () => ({ success: true, appType: 'APP_TEST', formUuid: 'FORM_SCOPED', content: currentSchema })),
+    });
+    try {
+      await expect(isolatedCreateForm.run(['resume', 'APP_TEST', 'FORM_SCOPED', JSON.stringify(fields), '--json']))
+        .rejects.toMatchObject({ code: 'CREATE_FORM_RESUME_READBACK_MISMATCH', details: {
+          diagnostics: expect.arrayContaining([expect.objectContaining({
+            code: 'CREATE_FORM_RESUME_DUPLICATE_DESIRED_FIELD', label: '关联商机', tablePath: ['交付明细'],
+          })]),
+        } });
+      expect(mockUtils.httpPost).not.toHaveBeenCalled();
+    } finally {consoleSpy.mockRestore();}
+  });
+
+  test('layout containers stay transparent and punctuation in labels cannot collide with a table path', async () => {
+    const fields = [
+      { key: 'one', type: 'TableField', label: '交付.明细', children: [{ key: 'item', type: 'TextField', label: '金额' }] },
+      { key: 'two', type: 'TableField', label: '交付', children: [{ key: 'item', type: 'TextField', label: '明细.金额' }] },
+    ];
+    const observed = [{ type: 'ColumnContainer', children: [[fields[0]], [fields[1]]] }];
+    const currentSchema = createForm._private.buildFormSchema('布局范围', observed, 'FORM_SCOPED', 'corp', 'APP_TEST');
+    const { isolatedCreateForm, mockUtils, consoleSpy } = loadIsolatedCreateFormCommand({
+      httpGet: jest.fn(async () => ({ success: true, appType: 'APP_TEST', formUuid: 'FORM_SCOPED', content: currentSchema })),
+    });
+    try {
+      const result = await isolatedCreateForm.run(['resume', 'APP_TEST', 'FORM_SCOPED', JSON.stringify(fields), '--json']);
+      expect(result).toMatchObject({ success: true, addedFieldCount: 0, finalFieldCount: 4 });
+      expect(mockUtils.httpPost).not.toHaveBeenCalled();
+    } finally {consoleSpy.mockRestore();}
+  });
+
+  test('resume adds a missing whole table with its original scoped children', async () => {
+    const fields = scopedAssociationFields();
+    let currentSchema = formCompiler.compileFormDefinition({ formTitle: '缺少子表', fields: fields.slice(0, 3) }, {
+      appType: 'APP_TEST', formUuid: 'FORM_SCOPED',
+    }).schema;
+    const { isolatedCreateForm, mockUtils, consoleSpy } = loadIsolatedCreateFormCommand({
+      httpGet: jest.fn(async () => ({ success: true, appType: 'APP_TEST', formUuid: 'FORM_SCOPED', gmtModified: 100, content: currentSchema })),
+      httpPost: jest.fn(async (_base, url, body) => {
+        if (url.includes('/saveFormSchema.json')) {currentSchema = JSON.parse(querystring.parse(body).content);}
+        return { success: true };
+      }),
+    });
+    try {
+      const result = await isolatedCreateForm.run(['resume', 'APP_TEST', 'FORM_SCOPED', JSON.stringify(fields), '--json']);
+      expect(result).toMatchObject({ success: true, existingFieldCount: 3, addedFieldCount: 1, finalFieldCount: 8 });
+      expect(mockUtils.httpPost.mock.calls.filter(call => call[1].includes('/saveFormSchema.json'))).toHaveLength(1);
+      expect(mockUtils.httpPost.mock.calls.some(call => call[1].includes('saveFormSchemaInfo'))).toBe(false);
+      expect(JSON.stringify(currentSchema)).not.toContain('"tablePath":');
+    } finally {consoleSpy.mockRestore();}
+  });
+
+  test.each(['saved', 'missing-child'])('server failure readback respects scoped children: %s', async scenario => {
+    const fields = scopedAssociationFields();
+    let currentSchema = formCompiler.compileFormDefinition({ formTitle: '故障回读', fields: fields.slice(0, 1) }, {
+      appType: 'APP_TEST', formUuid: 'FORM_SCOPED',
+    }).schema;
+    const { isolatedCreateForm, mockUtils, consoleSpy } = loadIsolatedCreateFormCommand({
+      httpGet: jest.fn(async () => ({ success: true, appType: 'APP_TEST', formUuid: 'FORM_SCOPED', gmtModified: 100, content: currentSchema })),
+      httpPost: jest.fn(async (_base, url, body) => {
+        if (!url.includes('/saveFormSchema.json')) {return { success: true };}
+        currentSchema = JSON.parse(querystring.parse(body).content);
+        if (scenario === 'missing-child') {
+          const remove = nodes => nodes.forEach(node => {
+            if (node.componentName === 'TableField' && node.props.label.zh_CN === '交付明细') {node.children.shift();}
+            else if (node.children) {remove(node.children);}
+          });
+          remove(currentSchema.pages[0].componentsTree);
+        }
+        return { success: false, errorMsg: 'server unavailable', __httpStatus: 503 };
+      }),
+    });
+    try {
+      const operation = isolatedCreateForm.run(['resume', 'APP_TEST', 'FORM_SCOPED', JSON.stringify(fields), '--json']);
+      if (scenario === 'saved') {
+        expect(await operation).toMatchObject({ success: true,
+          completedStages: expect.arrayContaining(['save_schema_recovered_by_readback']) });
+      } else {await expect(operation).rejects.toMatchObject({ code: 'CREATE_FORM_SAVE_SCHEMA_FAILED' });}
+      expect(mockUtils.httpPost.mock.calls.filter(call => call[1].includes('/saveFormSchema.json'))).toHaveLength(1);
+    } finally {consoleSpy.mockRestore();}
+  });
+
   test('create-form resume rebuilds a verified blank shell without creating a replacement form', async () => {
     let currentSchema = {
       schemaType: 'superform',
@@ -2419,6 +2852,7 @@ describe('create-form create recovery guardrails', () => {
         'rebuild_blank_schema',
         'save_schema',
         'verify_final_schema',
+        'configure_default_view',
       ],
     });
     expect(mockHttpGet).toHaveBeenCalledTimes(2);
@@ -3369,6 +3803,24 @@ describe('form compiler field bindings', () => {
     expect(compiled.fieldBindingComponents.customer).toBe('AssociationFormField');
   });
 
+  test.each(['receipt', 'process'])('association builders preserve the configured target form type: %s', formType => {
+    const definition = { key: 'customer', type: 'AssociationFormField', label: '关联记录', multiple: true,
+      associationForm: { appType: 'APP_REMOTE', formUuid: 'FORM-REMOTE', formType } };
+    const direct = createForm._private.buildFormNodeComponent(definition);
+    expect(direct.props).toMatchObject({ multiple: true, associationForm: { formType, appType: 'APP_REMOTE', formUuid: 'FORM-REMOTE' } });
+    const compiled = formCompiler.compileFormDefinition({ formTitle: '关联格式', fields: [definition] });
+    const relations = [];
+    const visit = value => {
+      if (!value || typeof value !== 'object') {return;}
+      if (value.componentName === 'AssociationFormField' && value.props?.fieldId) {relations.push(value.props.associationForm);}
+      Object.values(value).forEach(child => { if (typeof child === 'object') {visit(child);} });
+    };
+    visit(compiled.schema);
+    expect(relations).toEqual([expect.objectContaining({ formType, appType: 'APP_REMOTE', formUuid: 'FORM-REMOTE' })]);
+    expect(createForm._private.buildFormNodeComponent({ ...definition, associationForm: { formUuid: 'FORM-REMOTE' } })
+      .props.associationForm.formType).toBe('receipt');
+  });
+
   test('compileFormDefinition rejects dots inside semantic keys', () => {
     expect(() => formCompiler.compileFormDefinition({
       formTitle: '访客登记',
@@ -3786,12 +4238,14 @@ describe('legacy create-form compatibility', () => {
             mainRules: [{
               source: 'remoteCustomerName',
               target: '@label:客户名称',
+              targetFieldId: '@label:客户名称',
             }],
             tableRules: [{
               tableId: 'remoteLines',
               rules: [{
                 source: 'remoteLineItems',
                 target: '@label:明细子表',
+                targetFieldId: '@label:明细子表',
               }],
             }],
           },
@@ -3815,7 +4269,7 @@ describe('legacy create-form compatibility', () => {
     expect(JSON.stringify(fillingRules)).not.toContain('@label:');
   });
 
-  test('create mode reads only the shell revision and does not discover semantic keys', async () => {
+  test('create mode verifies saved and final schemas without discovering semantic keys', async () => {
     jest.resetModules();
     const consoleSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
     const formHttpMocks = createSuccessfulFormHttpMocks('FORM_TEST', { formTitle: '访客登记' });
@@ -3859,13 +4313,15 @@ describe('legacy create-form compatibility', () => {
       JSON.stringify([{ key: 'visitorName', type: 'TextField', label: '访客姓名' }]),
     ]);
 
-    expect(mockUtils.httpGet).toHaveBeenCalledTimes(4);
+    expect(mockUtils.httpGet).toHaveBeenCalledTimes(6);
     expect(mockUtils.httpGet.mock.calls[0][1]).toContain(
       'getFormNavigationListByOrder.json'
     );
     expect(mockUtils.httpGet.mock.calls[1][1]).toContain('getFormSchema.json');
-    expect(mockUtils.httpGet.mock.calls[2][1]).toContain('getFormNavigationListByOrder.json');
+    expect(mockUtils.httpGet.mock.calls[2][1]).toContain('getFormSchema.json');
     expect(mockUtils.httpGet.mock.calls[3][1]).toContain('getFormNavigationListByOrder.json');
+    expect(mockUtils.httpGet.mock.calls[4][1]).toContain('getFormNavigationListByOrder.json');
+    expect(mockUtils.httpGet.mock.calls[5][1]).toContain('getFormSchema.json');
     expect(
       mockUtils.httpPost.mock.calls.filter((call) =>
         call[1].includes('saveFormSchemaInfo.json')
@@ -3890,4 +4346,46 @@ describe('legacy create-form compatibility', () => {
     jest.dontMock('../lib/core/chalk');
     jest.resetModules();
   });
+});
+
+describe('option defaults survive schema construction', () => {
+  test.each([
+    [{ options: [{ value: 'low' }, { value: 'mid', defaultChecked: true }] }, 'mid'],
+    [{ options: ['low', 'mid'], defaultValue: 'mid' }, 'mid'],
+    [{ options: ['low', 'mid'], value: 'mid' }, 'mid'],
+    [{ options: ['low', 'mid'], props: { value: 'mid' } }, 'mid'],
+    [{ options: [{ value: 0, defaultChecked: true }] }, 0],
+    [{ options: ['mid'], value: '' }, ''],
+  ])('SelectField persists the effective default %j', (definition, expected) => {
+    const component = createForm._private.buildFormNodeComponent({ type: 'SelectField', label: 'priority', ...definition });
+    expect(component.props.value).toEqual(expected);
+    expect(component.props.complexValue.value).toEqual(expected);
+  });
+  test('MultiSelect defaults preserve all selected values', () => {
+    const component = createForm._private.buildFormNodeComponent({ type: 'MultiSelectField', label: 'tags', options: [
+      { value: 'a', defaultChecked: true }, { value: 'b' }, { value: 'c', defaultChecked: true },
+    ] });
+    expect(component.props.value).toEqual(['a', 'c']);
+    expect(component.props.complexValue.value).toEqual(['a', 'c']);
+  });
+});
+
+
+test.each(['missing', 'unavailable'])('business 500 uses readback without retrying writes: %s', async readbackState => {
+  const schema = formCompiler.compileFormDefinition({ formTitle: 'existing', fields: [{ key: 'name', type: 'TextField', label: 'name' }] }, { appType: 'APP_TEST', formUuid: 'FORM_BUSINESS_500' }).schema;
+  let reads = 0;
+  const httpGet = jest.fn(async () => {
+    reads++;
+    if (reads > 1 && readbackState === 'unavailable') { throw new Error('read unavailable'); }
+    return { success: true, appType: 'APP_TEST', formUuid: 'FORM_BUSINESS_500', gmtModified: 100, content: JSON.parse(JSON.stringify(schema)) };
+  });
+  const httpPost = jest.fn(async () => ({ success: false, errorCode: 500, __httpStatus: 200, errorMsg: 'save rejected' }));
+  const { isolatedCreateForm, consoleSpy } = loadIsolatedCreateFormCommand({ httpGet, httpPost });
+  try {
+    await expect(isolatedCreateForm.run(['resume', 'APP_TEST', 'FORM_BUSINESS_500', JSON.stringify([
+      { key: 'name', type: 'TextField', label: 'name' }, { key: 'phone', type: 'TextField', label: 'phone' },
+    ]), '--json'])).rejects.toMatchObject({ code: 'CREATE_FORM_SAVE_SCHEMA_FAILED', details: { remoteSaveState: readbackState === 'missing' ? 'not_saved' : 'unknown' } });
+    expect(httpGet).toHaveBeenCalledTimes(2);
+    expect(httpPost).toHaveBeenCalledTimes(1);
+  } finally { consoleSpy.mockRestore(); }
 });

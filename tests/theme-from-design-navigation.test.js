@@ -5,6 +5,7 @@ const path = require('path');
 const { applyDesignTokens, readDesignTokens } = require('../lib/app/theme-from-design');
 const { parseDesignDocument } = require('../lib/design/document');
 const { renderDesign } = require('../lib/design-plan/materialize');
+const { resolveThemeColors } = require('../lib/design-plan/themes');
 const { validateThemeCssContent } = require('../lib/app/custom-theme');
 const { topLevelRules, THEME_SELECTORS } = require('../lib/app/theme-scope');
 const fixture = require('./fixtures/design-plan.json');
@@ -17,7 +18,7 @@ const navigationColorNames = [
 
 const themeTones = {
   'soft-inset-surfaces': 'light',
-  'dark-inset-hairline': 'dark',
+  'dark-rail-signal-panels': 'dark',
   'dark-rail-fine-lines': 'dark',
 };
 
@@ -48,6 +49,7 @@ function cascade(css, navigation, tone = navigation) {
 function navigationOverrides(overrides, tone = 'light') {
   const metadata = parseDesignDocument(design('soft-inset-surfaces')).metadata;
   metadata.themeProfile.navTheme = tone;
+  delete metadata.tokens['application-global'].appearance.surfaces['--pod-page-header-bg-color'];
   metadata.tokens['application-global'].appearance.navigation = overrides;
   return `---\n${JSON.stringify(metadata)}\n---\n`;
 }
@@ -122,7 +124,7 @@ test('removing borders drops the managed layout overrides and retains project CS
 
 test.each([
   ['soft-inset-surfaces', 'light'],
-  ['dark-inset-hairline', 'dark'],
+  ['dark-rail-signal-panels', 'dark'],
 ])('%s uses its %s design palette in every platform mode', (themeId, tone) => {
   const markdown = design(themeId);
   const tokens = readDesignTokens(markdown);
@@ -142,7 +144,7 @@ test.each([
   expect(applyDesignTokens(css, markdown, markdown)).toBe(css);
 });
 
-test.each(['soft-inset-surfaces', 'dark-inset-hairline'])('%s preserves template navigation and content despite stale caller tone', themeId => {
+test.each(['soft-inset-surfaces', 'dark-rail-signal-panels'])('%s preserves template navigation and content despite stale caller tone', themeId => {
   const lightNavigation = design(themeId, '#6F4E37', 'light');
   const darkNavigation = design(themeId, '#6F4E37', 'dark');
   const lightMetadata = parseDesignDocument(lightNavigation).metadata;
@@ -161,7 +163,7 @@ test.each(['soft-inset-surfaces', 'dark-inset-hairline'])('%s preserves template
 });
 
 test.each(['light', 'dark'])('Fast documents infer %s navigation from their shell without Plan metadata', tone => {
-  const theme = tone === 'dark' ? 'dark-inset-hairline' : 'soft-inset-surfaces';
+  const theme = tone === 'dark' ? 'dark-rail-signal-panels' : 'soft-inset-surfaces';
   const markdown = design(theme).replace(/^themeProfile:.*\n/m, '');
   const css = applyDesignTokens(template, markdown);
   const active = cascade(css, tone);
@@ -171,7 +173,7 @@ test.each(['light', 'dark'])('Fast documents infer %s navigation from their shel
 
 test('changing the design updates every mode and preserves unrelated custom CSS', () => {
   const previous = design('soft-inset-surfaces');
-  const next = design('dark-inset-hairline');
+  const next = design('dark-rail-signal-panels');
   const custom = '\n.local-detail { padding: 7px; }\n';
   const css = applyDesignTokens(applyDesignTokens(template, previous) + custom, next, previous);
   for (const name of navigationColorNames) {
@@ -205,6 +207,8 @@ test('extended navigation tokens share one palette across modes and update incre
   };
   const withTokens = (markdown, values) => {
     const metadata = parseDesignDocument(markdown).metadata;
+    const visit = node => { for (const [key, value] of Object.entries(node)) { if (key in values) {delete node[key];} else if (value && typeof value === 'object') {visit(value);} } };
+    visit(metadata.tokens);
     Object.assign(metadata.tokens['application-global'].appearance.navigation, values);
     return `---\n${Object.entries(metadata).map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join('\n')}\n---\n${markdown.split(/\n---\n/).slice(1).join('\n---\n')}`;
   };
@@ -264,12 +268,13 @@ test('older generated CSS gains menu shape consumers once and keeps project rule
 });
 
 test.each([
-  ['app-pop', 'light', '0px', '8px'],
-  ['app-nordic', 'light', '8px', '8px'],
-  ['app-ticket', 'light', '0px', '8px'],
-  ['app-terminal', 'dark', '0px', '4px'],
-])('%s retains the restrained menu shape in Plan, bundled CSS and Fast generation', (id, tone, radius, gap) => {
-  const markdown = design(id);
+  ['app-pop', 'light', '0px', '8px', false],
+  ['app-nordic', 'light', '8px', '8px', false],
+  ['app-ticket', 'light', '0px', '8px', false],
+  ['app-terminal', 'dark', '0px', '4px', true],
+])('%s retained source keeps the restrained menu shape in bundled CSS and Fast generation', (id, tone, radius, gap, instantiated) => {
+  const markdown = resolveThemeColors(fs.readFileSync(path.join(__dirname,
+    `../yida-skills/skills/yida-design/templates/design-themes/${id}/design.md`), 'utf8').replaceAll('{{PRIMARY_COLOR}}', '#6F4E37'));
   const expected = {
     '--pod-nav-sub-divider-color': readDesignTokens(markdown)['--pod-nav-sub-divider-color'],
     '--pod-nav-menu-item-radius': radius,
@@ -277,8 +282,14 @@ test.each([
   };
   expect(readDesignTokens(markdown)).toMatchObject(expected);
   const bundle = fs.readFileSync(path.join(__dirname, `../yida-skills/skills/yida-design/templates/design-themes/${id}/app_theme.css`), 'utf8');
-  // Authoring CSS must be instantiated before it is valid for upload.
-  expect(() => validateThemeCssContent(bundle)).toThrow(expect.objectContaining({ code: 'THEME_CSS_UNRESOLVED_TOKEN' }));
+  // The retained DEV.LOG snapshot already contains its complete green palette.
+  // Other authoring bundles still require project color instantiation.
+  if (instantiated) {
+    expect(() => validateThemeCssContent(bundle)).not.toThrow();
+    expect(cascade(bundle, tone)['--color-brand1-6']).toBe('#22C55E');
+  } else {
+    expect(() => validateThemeCssContent(bundle)).toThrow(expect.objectContaining({ code: 'THEME_CSS_UNRESOLVED_TOKEN' }));
+  }
   expect(cascade(applyDesignTokens(template, markdown), tone)).toMatchObject(expected);
   expect(cascade(applyDesignTokens(bundle, markdown), tone)).toMatchObject(expected);
   expect(readDesignTokens(markdown)).not.toHaveProperty('--pod-nav-menu-item-selected-border');
@@ -287,7 +298,7 @@ test.each([
 
 test('project overrides replace case measurements in the navigation prose and generated CSS', () => {
   const plan = JSON.parse(JSON.stringify(fixture));
-  plan.visualStyle.forUser.selectedTheme = { themeId: 'app-nordic', templatePath: 'templates/design-themes/app-nordic/design.md' };
+  plan.visualStyle.forUser.selectedTheme = { themeId: 'soft-inset-surfaces', templatePath: 'templates/design-themes/soft-inset-surfaces/design.md' };
   plan.visualStyle.tokens = {
     '--pod-nav-menu-item-radius': '12px', '--pod-nav-menu-item-selected-border': '2px solid #123456',
     '--pod-nav-menu-item-height': '48px', '--pod-nav-menu-item-padding': '10px 16px',
@@ -304,7 +315,7 @@ test('project overrides replace case measurements in the navigation prose and ge
 
 
 test('one declaration block covers root, light/dark and legacy shell mode nodes', () => {
-  const css = applyDesignTokens(template, design('app-neon'));
+  const css = applyDesignTokens(template, design('dark-rail-signal-panels'));
   const rules = topLevelRules(css).filter(rule => rule.selector.split(',').map(x => x.trim()).includes(':root'));
   expect(rules).toHaveLength(1);
   expect(rules[0].selector.split(',').map(x => x.trim())).toEqual(THEME_SELECTORS);
@@ -312,13 +323,13 @@ test('one declaration block covers root, light/dark and legacy shell mode nodes'
   expect(new Set(names).size).toBe(names.length);
   for (const nav of ['light', 'dark', 'white', 'gray']) {
     for (const tone of ['light', 'dark']) {
-      expect(cascade(css, nav, tone)).toMatchObject(readDesignTokens(design('app-neon')));
+      expect(cascade(css, nav, tone)).toMatchObject(readDesignTokens(design('dark-rail-signal-panels')));
     }
   }
 });
 
 test('upgrades legacy mode blocks without a token delta and preserves local and conditional rules', () => {
-  const previous = design('app-neon');
+  const previous = design('dark-rail-signal-panels');
   const rootBody = applyDesignTokens(template, previous).match(/^:root\s*\{([\s\S]*?)^\}/m)[1];
   const custom = '\n.project-only { color: #123456; }\n@media (min-width: 900px) { :root { --project-wide: 1; } }';
   const old = `:root {${rootBody}\n}

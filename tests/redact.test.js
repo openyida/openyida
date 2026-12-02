@@ -8,6 +8,24 @@ const {
 } = require('../lib/core/redact');
 
 describe('redact utilities', () => {
+  test('fullMask removes long and short secrets recursively without mutating input', () => {
+    const input = {
+      systemToken: 'a-long-system-token-value',
+      nested: [{ Authorization: 'Bearer a-long-access-token', cookie: 'short', password: 'p', count: 7 }],
+      credentials: { api_key: { value: 'hidden' } },
+      name: 'safe',
+    };
+    const original = JSON.parse(JSON.stringify(input));
+    expect(redactSensitive(input, { fullMask: true })).toEqual({
+      systemToken: '***',
+      nested: [{ Authorization: '***', cookie: '***', password: '***', count: 7 }],
+      credentials: { api_key: '***' },
+      name: 'safe',
+    });
+    expect(input).toEqual(original);
+    expect(redactSensitive(input).systemToken).toBe('a-lo***alue');
+  });
+
   test('masks sensitive keys recursively', () => {
     const input = {
       Authorization: 'Bearer abcdefghijklmnopqrstuvwxyz',
@@ -39,6 +57,27 @@ describe('redact utilities', () => {
   test('redacts systemToken in serialized JSON strings', () => {
     expect(redactString('{"systemToken":"owned-secret","name":"safe"}'))
       .toBe('{"systemToken":"***","name":"safe"}');
+  });
+
+  test('fully masks connector credential blobs, AppKeys and permission-application links', () => {
+    expect(redactSensitive({ securityValue: '{"custom-header":"fake-secret"}', appKey: 'fake-application-key' }))
+      .toEqual({ securityValue: '***', appKey: '***' });
+    expect(redactString('{"appKey":"fake-key","appSecret":"fake-secret"}'))
+      .toBe('{"appKey":"***","appSecret":"***"}');
+    expect(redactString('Missing [Contact.Org.Read]: https://open-dev.dingtalk.com/appscope/apply?content=fake-key%23Contact.Org.Read'))
+      .toBe('Missing [Contact.Org.Read]: https://open-dev.dingtalk.com/appscope/apply?content=***');
+    expect(redactSensitive({ jsapiTicket: 'fake-ticket', expireIn: 7200 }))
+      .toEqual({ jsapiTicket: '***', expireIn: 7200 });
+    expect(redactString('{"jsapiTicket":"fake-ticket","expireIn":7200}'))
+      .toBe('{"jsapiTicket":"***","expireIn":7200}');
+    const nested = JSON.stringify({ content: JSON.stringify({ jsapiTicket: 'nested-fake-ticket', expireIn: 7200 }),
+      securityValue: JSON.stringify({ customHeader: 'nested-fake-value' }) });
+    const masked = JSON.parse(redactString(nested));
+    expect(masked.securityValue).toBe('***');
+    expect(JSON.parse(masked.content)).toEqual({ jsapiTicket: '***', expireIn: 7200 });
+    expect(redactString('jsapiTicket=query-fake-ticket&expireIn=7200')).toBe('jsapiTicket=***&expireIn=7200');
+    const schema = '{"properties":{"appKey":{"type":"string"}},"name":"safe"}';
+    expect(redactString(schema)).toBe(schema);
   });
 
   test('handles circular references for JSON output', () => {

@@ -17,11 +17,73 @@ describe('npm package smoke', () => {
     expect(getPackageBudgetErrors(budgetLimit)).toEqual([]);
   });
 
+  test('package budget covers AI Yida terminology and localized metric labels on CI Node 20', () => {
+    expect(getPackageBudgetErrors({ size: 2736203, unpackedSize: 10058604, entryCount: 800 })).toEqual([]);
+  });
+
+  test('package budget covers the Windows Node 20 measurement from PR 614', () => {
+    expect(getPackageBudgetErrors({ ...budgetLimit, unpackedSize: 8358003 })).toEqual([]);
+  });
+
+  test('package budget covers the task-center package measured on CI Node 20', () => {
+    expect(getPackageBudgetErrors({ size: 2439886, unpackedSize: 9099864, entryCount: 707 })).toEqual([]);
+  });
+
+  test('package budget includes portable workflow readers and optional components on Node 20', () => {
+    expect(getPackageBudgetErrors({ size: 2452398, unpackedSize: 9144691, entryCount: 712 })).toEqual([]);
+  });
+
+  test('package budget covers merged formula and workflow capabilities on Node 20', () => {
+    expect(getPackageBudgetErrors({ size: 2504841, unpackedSize: 9309589, entryCount: 726 })).toEqual([]);
+  });
+
+  test('package budget covers task-driven responsive guidance on Node 26', () => {
+    expect(getPackageBudgetErrors({ size: 2588870, unpackedSize: 9676590, entryCount: 764 })).toEqual([]);
+  });
+
+  test('package budget covers responsive guidance merged with dynamic personnel sources', () => {
+    expect(getPackageBudgetErrors({ size: 2594266, unpackedSize: 9694016, entryCount: 766 })).toEqual([]);
+  });
+
+  test('package budget covers account/tool guidance measured on CI Node 20', () => {
+    expect(getPackageBudgetErrors({ size: 2627647, unpackedSize: 9710118, entryCount: 767 })).toEqual([]);
+  });
+
+  test('package budget covers responsive feedback merged with main task transfer on Node 20', () => {
+    expect(getPackageBudgetErrors({ size: 2634130, unpackedSize: 9733108, entryCount: 769 })).toEqual([]);
+  });
+
+  test('package budget covers stacked templates, messages and responsive features on Node 20', () => {
+    expect(getPackageBudgetErrors({ size: 2654371, unpackedSize: 9808079, entryCount: 774 })).toEqual([]);
+  });
+
+  test('package budget covers consent-based GitHub setup on Node 20', () => {
+    expect(getPackageBudgetErrors({ size: 2637999, unpackedSize: 9746094, entryCount: 770 })).toEqual([]);
+  });
+
+  test('package budget covers templates and messages merged with GitHub setup on Node 20', () => {
+    expect(getPackageBudgetErrors({ size: 2659151, unpackedSize: 9821065, entryCount: 775 })).toEqual([]);
+  });
+
+  test('package budget covers templates merged with scoped task navigation on Node 20', () => {
+    expect(getPackageBudgetErrors({ size: 2665928, unpackedSize: 9840407, entryCount: 777 })).toEqual([]);
+  });
+
+  test.each([
+    ['original PR 638', { size: 2444722, unpackedSize: 9113751, entryCount: 707 }],
+    ['PR 638 merged with main', { size: 2496932, unpackedSize: 9278325, entryCount: 721 }],
+    ['native cards combined with personal workflow', { size: 2528519, unpackedSize: 9387803, entryCount: 733 }],
+    ['data and cool cards combined with personal workflow', { size: 2552878, unpackedSize: 9493590, entryCount: 738 }],
+  ])('package budget covers the native data-card Node 20 artifact: %s', (_name, artifact) => {
+    expect(getPackageBudgetErrors(artifact)).toEqual([]);
+  });
+
   test.each(['size', 'unpackedSize', 'entryCount'])('package budgets reject %s above its boundary', field => {
     expect(getPackageBudgetErrors({ ...budgetLimit, [field]: budgetLimit[field] + 1 })).toHaveLength(1);
   });
 
   test('runtime dependencies stay lightweight for agent installs', () => {
+    expect(packageJson.dependencies).not.toHaveProperty('@babel/standalone');
     expect(packageJson.dependencies).not.toHaveProperty('playwright');
     expect(packageJson.dependencies).not.toHaveProperty('playwright-core');
     expect(packageJson.dependencies).not.toHaveProperty('qrcode');
@@ -86,6 +148,7 @@ describe('npm package smoke', () => {
       expect(files).toContain('lib/app/theme-scope.js');
       expect(files).toContain('lib/core/theme-brand-scale.js');
       expect(files).toContain('lib/design/palette-contrast.js');
+      expect(files).toContain('yida-skills/skills/yida-design/references/theme-preview-images.json');
       expect(files).not.toContain('yida-skills/skills/yida-design/templates/application-styles.json');
       expect(files).not.toContain('yida-skills/skills/yida-design/templates/navigation-styles.json');
       expect(files).toContain('lib/core/locales/zh.js');

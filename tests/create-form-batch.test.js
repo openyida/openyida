@@ -3,6 +3,8 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+jest.mock('child_process', () => ({ execFile: jest.fn() }));
+const { execFile } = require('child_process');
 const {
   run,
   parseArgs,
@@ -71,6 +73,15 @@ describe('dependency-aware form batches', () => {
       mainFieldLabel: '客户名称',
     });
     expect(validateFormFieldDefinitions(preflight)).toEqual([]);
+  });
+
+  test('compact association reference retains target type and presentation metadata', () => {
+    const input = { type: 'AssociationFormField', associationForm: { $form: 'flow', field: '申请名称',
+      formType: 'process', formTitle: '申请', tableShowType: 'custom', customTableFields: ['textField_name'] } };
+    const result = normalizeAssociationReferences(input, 'APP_X');
+    expect(result.associationForm).toMatchObject({ formType: 'process', formTitle: '申请', tableShowType: 'custom',
+      customTableFields: ['textField_name'], formUuid: { $form: 'flow' } });
+    expect(mapReferences(result, (_, field) => field ? 'textField_real' : 'FORM-REAL').associationForm.formType).toBe('process');
   });
 
   test('compact association reference infers a dependency and resolves real IDs', () => {
@@ -182,6 +193,14 @@ describe('dependency-aware form batches', () => {
     expect(results.c.status).toBe('blocked');
     expect(results.b.status).toBe('blocked');
     expect(worker).toHaveBeenCalledTimes(1);
+  });
+
+  test('failed child diagnostics preserve the safe error code in batch results', async () => {
+    const error = Object.assign(new Error('save failed'), { output: {
+      errorCode: 'CREATE_FORM_SAVE_FAILED', formUuid: 'FORM-A',
+    } });
+    const results = await schedule([{ key: 'a', dependsOn: [] }], 1, {}, async () => { throw error; }, () => {});
+    expect(results.a).toMatchObject({ status: 'failed', error: 'save failed', errorCode: 'CREATE_FORM_SAVE_FAILED', formUuid: 'FORM-A' });
   });
 
   test('an interrupted task is blocked from recreation on restart', async () => {
@@ -403,6 +422,94 @@ describe('dependency-aware form batches', () => {
     expect(() => parseArgs(['APP_X', file, '--concurrency', '0'])).toThrow();
   });
 
+  test('machine children request JSON once and parse existing success output', async () => {
+    execFile.mockImplementation((_node, argv, _options, callback) => {
+      expect(argv.filter(arg => arg === '--json')).toHaveLength(1);
+      expect(argv.filter(arg => arg === '--quiet')).toHaveLength(1);
+      callback(null, '{\n"success":true,"formUuid":"FORM-A"\n}', '');
+    });
+    await expect(execute(['create-form', 'create', 'APP_X', 'A', '[]', '--json', '--quiet']))
+      .resolves.toEqual({ success: true, formUuid: 'FORM-A' });
+    execFile.mockImplementationOnce((_node, _argv, _options, callback) => {
+      callback(null, 'progress\n{"success":true,"formUuid":"FORM-B"}', '');
+    });
+    await expect(execute(['create-form', 'create', 'APP_X', 'B', '[]']))
+      .resolves.toEqual({ success: true, formUuid: 'FORM-B' });
+  });
+
+  test('stderr failure retains error code and an earlier created ID without argv', async () => {
+    execFile.mockImplementation((_node, _argv, _options, callback) => {
+      callback(new Error('Command failed: private argv'), '{"success":true,"formUuid":"FORM-A"}',
+        JSON.stringify({ success: false, errorCode: 'CREATE_FORM_SAVE_FAILED', errorMsg: 'save failed', details: { token: 'private-token' } }));
+    });
+    await expect(execute(['create-form', 'create', 'APP_X', 'A', '[]'])).rejects.toMatchObject({
+      message: 'save failed', output: { success: false, errorCode: 'CREATE_FORM_SAVE_FAILED', errorMsg: 'save failed', formUuid: 'FORM-A' },
+    });
+  });
+
+  test('failure diagnostics redact grant and bearer secrets before truncating', async () => {
+    const previous = process.env.OPENYIDA_AGENT_TASK_GRANT;
+    process.env.OPENYIDA_AGENT_TASK_GRANT = 'fixture-secret-grant';
+    execFile.mockImplementation((_node, _argv, _options, callback) => {
+      callback(new Error('Command failed: private argv'), '', JSON.stringify({ success: false, errorCode: 'CREATE_FORM_FAILED',
+        errorMsg: 'fixture-secret-grant Authorization: Bearer private-access-token password=private-password ' + 'x'.repeat(5000) }));
+    });
+    try {
+      expect.assertions(3);
+      await execute(['create-form', 'create', 'APP_X', 'A', '[]']).catch(error => {
+        expect(error.message).toHaveLength(2048);
+        expect(error.message).toContain('***');
+        expect(JSON.stringify(error.output)).not.toMatch(/fixture-secret-grant|private-access-token|private-password|private argv/);
+      });
+    } finally {
+      if (previous === undefined) { delete process.env.OPENYIDA_AGENT_TASK_GRANT; }
+      else { process.env.OPENYIDA_AGENT_TASK_GRANT = previous; }
+    }
+  });
+
+  test('non-JSON stderr is bounded and redacted; empty failures omit argv', async () => {
+    execFile.mockImplementationOnce((_node, _argv, _options, callback) => {
+      callback(new Error('Command failed: private argv'), '', 'Bearer private-access-token');
+    });
+    await expect(execute(['create-form', 'validate-fields', '[]']))
+      .rejects.toMatchObject({ message: 'Bearer ***' });
+    execFile.mockImplementationOnce((_node, _argv, _options, callback) => {
+      callback(Object.assign(new Error('Command failed: private argv'), { code: 'ETIMEDOUT' }), '', '');
+    });
+    await expect(execute(['create-form', 'validate-fields', '[]']))
+      .rejects.toMatchObject({ message: 'Missing command result', output: { errorCode: 'ETIMEDOUT' } });
+  });
+
+  test.each([
+    'request failed: {"accessToken":"private-access"}',
+    'request failed: {"refresh_token":"private-refresh","other":"private-tail"}',
+    'request failed: {"authorization":{"value":"private-nested"}}',
+    'request failed: {"accessToken":"private-incomplete',
+    'request failed: {"access\\u0054oken":"private-escaped-key"}',
+    'request failed: {\\"accessToken\\":\\"private-escaped-json\\"}',
+  ])('embedded quoted credentials never enter structured failure summaries: %s', async message => {
+    execFile.mockImplementationOnce((_node, _argv, _options, callback) => {
+      callback(new Error('Command failed: private argv'), '',
+        JSON.stringify({ success: false, errorCode: 'CREATE_FORM_FAILED', errorMsg: message }));
+    });
+    expect.assertions(3);
+    await execute(['create-form', 'validate-fields', '[]']).catch(error => {
+      expect(error.message).toMatch(/^request failed: \{\\?\[REDACTED\]$/);
+      expect(error.output.errorCode).toBe('CREATE_FORM_FAILED');
+      expect(JSON.stringify(error.output)).not.toContain('private-');
+    });
+  });
+
+  test('unparseable stderr with quoted secrets is discarded before batch state persistence', async () => {
+    execFile.mockImplementationOnce((_node, _argv, _options, callback) => {
+      callback(new Error('Command failed: private argv'), '', 'network failed: {"apiKey":"private-key"}\nbroken JSON');
+    });
+    const results = await schedule([{ key: 'a', dependsOn: [] }], 1, {},
+      () => execute(['create-form', 'create', 'APP_X', 'A', '[]']), () => {});
+    expect(results.a.error).toBe('network failed: {[REDACTED]');
+    expect(JSON.stringify(results)).not.toContain('private-key');
+  });
+
   test('merges partial resource identity with structured child diagnostics on failure', async () => {
     const stdout = 'progress\n{"formUuid":"FORM-HALF-A"}\n';
     const stderr = '{"success":false,"errorCode":"SAVE_FAILED","message":"schema save failed"}\n';
@@ -435,6 +542,6 @@ describe('dependency-aware form batches', () => {
     });
 
     await expect(execute(['create-form', 'create'], { execFile: execFileImpl }))
-      .rejects.toMatchObject({ message, output: { success: false, [field]: message } });
+      .rejects.toMatchObject({ message, output: { success: false, errorMsg: message } });
   });
 });

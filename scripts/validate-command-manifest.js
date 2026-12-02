@@ -11,6 +11,10 @@ const {
   listCommandSideEffectIds,
 } = require('../lib/core/command-manifest');
 
+const { validateManagedPolicy } = require('../lib/core/managed-policy');
+const { getSupportedDataCommandPaths } = require('../lib/core/query-data');
+const { validateManagedCommandPaths, validateDeclaredCommandPaths, validateParameterDeclarations, validateDeclaredUsages } = require('./lib/command-alignment');
+
 const ROOT = path.resolve(__dirname, '..');
 const ROUTER_FILE = path.join(ROOT, 'bin/yida.js');
 const README_FILES = [
@@ -190,8 +194,8 @@ function validatePermissions(commands) {
     if (!allowedEffects.has(permission.effect)) {
       errors.push(`Command manifest id "${entry.id}" has invalid permission.effect "${permission.effect}"`);
     }
-    if (permission.mode === 'ask' && permission.effect !== 'destructive') {
-      errors.push(`Command manifest id "${entry.id}" permission.mode ask must use permission.effect destructive`);
+    if (permission.mode === 'ask' && !['destructive', 'write'].includes(permission.effect)) {
+      errors.push(`Command manifest id "${entry.id}" permission.mode ask must use permission.effect destructive or write`);
     }
     if (permission.effect === 'destructive' && permission.mode !== 'ask') {
       errors.push(`Command manifest id "${entry.id}" permission.effect destructive must use permission.mode ask`);
@@ -377,6 +381,40 @@ function validatePatternList(commandId, fieldName, patterns, allowedPatternTypes
   }
 }
 
+function validateInvocationCoverage(commands) {
+  for (const entry of commands) {
+    if (entry.args?.length) {
+      const declared = new Set(entry.args.flatMap(arg => arg.builder_options || []));
+      const prefix = `openyida ${entry.path.join(' ')}`;
+      // Builder examples invoke commands build, not the target CLI parser.
+      const examples = (entry.examples || []).filter(example => example.startsWith(`${prefix} `));
+      for (const text of [entry.usage, ...(entry.usageVariants || []), ...examples]) {
+        for (const option of new Set(text.match(/--[a-zA-Z][a-zA-Z0-9-]*/g) || [])) {
+          if (option !== '--help' && !declared.has(option)) {
+            errors.push(`Command manifest id "${entry.id}" uses undeclared option "${option}"`);
+          }
+        }
+      }
+    }
+    if (entry.sideEffect.kind === 'mixed') {
+      const actionGroup = entry.usage.match(/^[a-z][a-z0-9-]* <([^>]*\|[^>]*)>/);
+      const actions = new Set(actionGroup ? actionGroup[1].split('|') : []);
+      const prefix = `openyida ${entry.path.join(' ')} `;
+      for (const usage of entry.usageVariants || []) {
+        const action = usage.startsWith(prefix)
+          ? usage.slice(prefix.length).match(/^([a-z][a-z0-9-]*(?: [a-z][a-z0-9-]*)*)/)?.[1] : undefined;
+        if (action) {actions.add(action);}
+      }
+      const declared = [...entry.sideEffect.read_actions, ...entry.sideEffect.mutating_actions];
+      for (const action of actions) {
+        if (!declared.some(value => value === action || value.startsWith(`${action} `) || action.startsWith(`${value} `))) {
+          errors.push(`Command manifest id "${entry.id}" uses action "${action}" without side-effect metadata`);
+        }
+      }
+    }
+  }
+}
+
 function run() {
   const commands = flattenCommandManifest();
 
@@ -387,6 +425,22 @@ function run() {
   validateReadmeCoverage(commands);
   validateSideEffects(commands);
   validatePermissions(commands);
+  validateInvocationCoverage(commands);
+  for (const entry of commands) {
+    errors.push(...validateParameterDeclarations(entry), ...validateDeclaredUsages(entry));
+  }
+  const dataCommand = commands.find(entry => entry.id === 'data');
+  errors.push(...validateManagedCommandPaths(dataCommand, getSupportedDataCommandPaths()),
+    ...validateDeclaredCommandPaths(dataCommand, getSupportedDataCommandPaths()));
+  for (const entry of commands) {
+    try {validateManagedPolicy(entry.managedRun, entry.id);} catch (error) {errors.push(error.message);}
+    if (entry.managedRun?.scope === 'app' && entry.sideEffect.kind === 'remote_write' && !entry.managedRun.mutation) {
+      errors.push(`Command manifest id "${entry.id}" requires mutation receipt metadata for remote writes`);
+    }
+    if (entry.managedRun?.scope === 'local' && entry.sideEffect.mutates_yida) {
+      errors.push(`Command manifest id "${entry.id}" cannot declare remote effects as local managed scope`);
+    }
+  }
   validateForbiddenAliases();
 
   if (errors.length > 0) {

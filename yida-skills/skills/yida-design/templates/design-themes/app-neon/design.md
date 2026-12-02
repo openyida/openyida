@@ -37,6 +37,7 @@ tokens:
         "--input-focus-bg-color": "#111b31"
         "--pod-form-label-color": "#DCE6F2"
         "--form-top-label-margin-b": "8px"
+        "--yida-divider-secondary-color": "var(--color-brand1-2)"
         "--yida-form-content-bgcolor": "#111b31"
         "--pod-page-content-max-width": "1040px"
         "--pod-page-border-radius": "10px"
@@ -61,25 +62,26 @@ tokens:
     colors:
       "--color-white": "var(--pod-card-bg-color)"
       "--color-brand1-1": "<生成实际色值：--color-brand1-6 88% + #FFFFFF 12%，sRGB 逐通道混合>"
-      "--color-brand1-2": "<生成实际色值：--color-brand1-6 12% + #FFFFFF 88%，sRGB 逐通道混合>"
+      "--color-brand1-2": "<生成实际色值：--color-brand1-6 12% + --pod-page-bg-color 88%，sRGB 逐通道混合>"
       "--color-brand1-3": "<生成实际色值：--color-brand1-6 4% + #FFFFFF 96%，sRGB 逐通道混合>"
       "--color-brand1-5": "<生成实际色值：--color-brand1-6 38% + #171717 62%，sRGB 逐通道混合>"
       "--color-brand1-6": "{{PRIMARY_COLOR}}"
       "--color-brand1-9": "<生成实际色值：--color-brand1-6 76% + #000000 24%，sRGB 逐通道混合>"
       "--color-brand1-10": "<生成实际色值：--color-brand1-6 26% + #202020 74%，sRGB 逐通道混合>"
-      "--color-line1-1": "#356274"
-      "--color-line1-2": "#356274"
-      "--color-fill1-1": "#080f21"
-      "--color-fill1-2": "#080f21"
-      "--color-fill1-3": "#356274"
-      "--color-fill1-5": "#111b31"
+      "--color-line1-1": "<生成实际色值：--color-brand1-6 8% + #727272 92%，sRGB 逐通道混合>"
+      "--color-line1-2": "<生成实际色值：--color-brand1-6 8% + #828282 92%，sRGB 逐通道混合>"
+      "--color-fill1-1": "<生成实际色值：--color-brand1-6 6% + #131313 94%，sRGB 逐通道混合>"
+      "--color-fill1-2": "<生成实际色值：--color-brand1-6 6% + #0F0F0F 94%，sRGB 逐通道混合>"
+      "--color-fill1-3": "<生成实际色值：--color-brand1-6 8% + #5A5A5A 92%，sRGB 逐通道混合>"
+      "--color-fill1-5": "<生成实际色值：--color-brand1-6 4% + #1A1A1A 96%，sRGB 逐通道混合>"
+      "--color-fill1-6": "var(--color-text1-3)" # 弱图标与辅助操作 glyph 前景色
       "--color-fill1-10": "#262626"
       "--color-text1-5": "#FFFFFF"
-      "--color-text1-4": "#DCE6F2"
-      "--color-text1-10": "#8798AE"
-      "--color-text1-3": "#A3B3C8"
-      "--color-text1-2": "#8798AE"
-      "--color-text1-1": "#356274"
+      "--color-text1-4": "<生成实际色值：--color-brand1-6 4% + #E5E5E5 96%，sRGB 逐通道混合>"
+      "--color-text1-10": "<生成实际色值：--color-brand1-6 4% + #969696 96%，sRGB 逐通道混合>"
+      "--color-text1-3": "<生成实际色值：--color-brand1-6 4% + #B1B1B1 96%，sRGB 逐通道混合>"
+      "--color-text1-2": "<生成实际色值：--color-brand1-6 4% + #969696 96%，sRGB 逐通道混合>"
+      "--color-text1-1": "<生成实际色值：--color-brand1-6 4% + #5A5A5A 96%，sRGB 逐通道混合>"
     typography:
       "--font-family-base": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
       "--font-size-subhead": "18px"
@@ -158,6 +160,8 @@ themeProfile:
 ## 2. 页面视觉系统
 
 ### 2.1 表面、区块与层次
+
+弱分隔线使用 `--color-line1-1`，常规边框使用 `--color-line1-2`；两档边界分别配色，不与 `--color-fill1-3` 的 active 填充共用色值或生成公式。边界同时用于普通表面与 active 表面时，需保留可辨识的明暗差；组件已单独定义的材质边框继续沿用原设计。
 
 横向监控总览与双列任务区。深海蓝层次、局部青色微光。画布消费 --oyd-page-bg，内容消费 --oyd-surface，文字消费 --oyd-ink，边界消费 --oyd-border。内容最大宽度 --oyd-content-width，内距 --oyd-content-padding；宽屏不放大成空白 KPI 卡。
 

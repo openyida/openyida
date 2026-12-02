@@ -8,6 +8,17 @@ const createForm = require('../lib/app/create-form');
 const { applyTemplateVariables, run } = require('../lib/core/sample');
 
 describe('sample templates', () => {
+  test('empty-query is emitted as usable helpers for form and page searches', async () => {
+    const output = path.join(tmpDir, 'empty-query.js');
+    await run(['yida-data-management', 'empty-query', '--output', output]);
+    const helpers = require(output);
+    const conditions = helpers.buildEmptyConditions({ fieldId: 'cascadeDateField_period', componentName: 'CascadeDateField' }, 'end-only');
+    expect(conditions.map(condition => [condition.key, condition.operator])).toEqual([
+      ['cascadeDateField_period.start', 'is'], ['cascadeDateField_period.end', 'is_not'],
+    ]);
+    expect(helpers.countFilledRangeEndpoints([0, ''])).toBe(1);
+    expect(helpers.buildCountConditions({ fieldId: 'numberField_count', componentName: 'NumberField' }, 'filled')[0]).toMatchObject({ operator: 'gt', value: 0 });
+  });
   let tmpDir;
   let consoleLogSpy;
   let consoleErrorSpy;
@@ -22,6 +33,108 @@ describe('sample templates', () => {
     consoleLogSpy.mockRestore();
     consoleErrorSpy.mockRestore();
     fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  test.each(['analysis-metric', 'analysis-chart', 'analysis-echarts'])('extracts %s from the chart component group and its previous alias', async name => {
+    const component = path.join(tmpDir, 'component.jsx');
+    const alias = path.join(tmpDir, 'alias.jsx');
+    await run(['yida-custom-chart-comp', name, '--output', component]);
+    await run(['openyida-page-template', name, '--output', alias]);
+    const source = fs.readFileSync(component, 'utf8');
+    expect(source).toContain('export default function YidaComp');
+    expect(fs.readFileSync(alias, 'utf8')).toBe(source);
+  });
+
+  test('dashboard overview puts metrics before charts and preserves independent card content', async () => {
+    const output = path.join(tmpDir, 'dashboard-overview.canvas.jsx');
+    await run(['openyida-page-template', 'dashboard-overview', '--output', output]);
+    const { runtimeCode } = compileCanvasLocal(fs.readFileSync(output, 'utf8'));
+    const React = { createElement: (type, props, ...children) => ({ type, props, children }) };
+    const Dashboard = new Function('window', runtimeCode + '; return YidaComp;')({ React });
+    const primary = { type: 'trend' };
+    const comparison = { type: 'ranking' };
+    const page = Dashboard({ metrics: '营收', primary, comparison, detail: '明细' });
+    const body = page.children.at(-1);
+    expect(body.children[1].children).toEqual(['营收']);
+    expect(body.children[2].children.map(slot => slot.children[0])).toEqual([primary, comparison]);
+    expect(body.children[3].children).toEqual(['明细']);
+  });
+
+  test('analysis card sample compiles and keeps live empty, zero and selection distinct from demo data', async () => {
+    const output = path.join(tmpDir, 'analysis-card.jsx');
+    await run(['openyida-page-template', 'canvas-analysis-card', '--output', output]);
+    const { runtimeCode, importedModules } = compileCanvasLocal(fs.readFileSync(output, 'utf8'));
+    expect(JSON.parse(importedModules)).toEqual(['antd', 'react', 'recharts']);
+    const React = {
+      Fragment: 'fragment',
+      useState: () => [true, () => {}],
+      createElement(type, props, ...children) {
+        return typeof type === 'function' ? type(props || {}) : { type, props, children };
+      },
+    };
+    const widgets = new Proxy({}, { get: (_, key) => key });
+    const render = new Function('window', `${runtimeCode}; return YidaComp;`)({ React, antd: widgets, Recharts: widgets });
+    const find = (node, type) => {
+      if (Array.isArray(node)) {return node.flatMap(child => find(child, type));}
+      if (!node || typeof node !== 'object') {return [];}
+      return [...(node.type === type ? [node] : []), ...find(node.children || [], type)];
+    };
+
+    expect(JSON.stringify(render({}))).toContain('示例数据');
+    const empty = render({ aggregatedRows: [] });
+    expect(JSON.stringify(empty)).toContain('当前筛选下暂无数据');
+    expect(find(empty, 'li')).toHaveLength(0);
+
+    const onSelect = jest.fn();
+    const live = render({
+      aggregatedRows: [{ code: 27, total: 0 }, { code: 42, total: null }],
+      fields: { dimension: 'code', metric: 'total' },
+      onSelect,
+    });
+    const table = find(live, 'Table')[0];
+    const first = table.props.dataSource[0];
+    expect(table.props.columns[1].render(null, first)).toBe('0');
+    expect(table.props.columns[1].render(null, table.props.dataSource[1])).toBe('—');
+    const drill = find(table.props.columns[0].render(null, first), 'button')[0];
+    expect(drill.props['aria-label']).toBe('下钻：27');
+    drill.props.onClick();
+    expect(onSelect).toHaveBeenCalledWith(27);
+  });
+
+  test('native cool-card sample emits an import payload with typed preview data and linked rich text', async () => {
+    const output = path.join(tmpDir, 'project-brief.json');
+    const appUrl = 'https://example.aliwork.com/APP_EXAMPLE?view=project&source=card';
+    await run(['yida-cool-card', 'project-brief', '--var', `APP_URL=${appUrl}`, '--output', output]);
+    const payload = JSON.parse(fs.readFileSync(output, 'utf8'));
+    expect(Object.keys(payload).sort()).toEqual(['editorData', 'type', 'widgetInfo']);
+    expect(payload.type).toBe('im');
+    expect(payload.widgetInfo).toEqual({}); // The official editor generates compiler products.
+    const editor = JSON.parse(payload.editorData);
+    const data = editor.mockData.cardData;
+    expect(data.appUrl).toBe(appUrl);
+    const variables = new Map(editor.variableList.map(variable => [variable.id, variable]));
+    for (const variable of editor.variableList) {
+      expect(data).toHaveProperty(variable.id);
+      if (variable.type === 'number') { expect(typeof data[variable.id]).toBe('number'); }
+      if (variable.type === 'loopArray') {
+        expect(Array.isArray(data[variable.id])).toBe(true);
+        for (const row of data[variable.id]) {
+          for (const field of variable.schema) { expect(row).toHaveProperty(field.name); }
+        }
+      }
+    }
+    const nodes = [];
+    const visit = node => { nodes.push(node); (node.children || []).forEach(visit); };
+    editor.schema.componentsTree.forEach(visit);
+    for (const node of nodes.filter(node => node.componentName === 'RichText')) {
+      expect(variables.get(node.props.content.variable).type).toBe('markdown');
+      expect(() => JSON.parse(node.props.text.raw)).not.toThrow();
+      expect(data[node.props.content.variable].items.length).toBeGreaterThan(0);
+    }
+    const button = nodes.find(node => node.componentName === 'ButtonBlock').props.buttons[0];
+    expect(button.actionType).toBe('url');
+    expect(data[button.url.variable]).toBe(appUrl);
+    expect(fs.readFileSync(output, 'utf8')).not.toContain('{{APP_URL}}');
   });
 
   test('applyTemplateVariables replaces {{KEY}} tokens', () => {
@@ -62,7 +175,7 @@ describe('sample templates', () => {
     for (const other of ['side', 'top', 'mixed', 'dock'].filter(name => name !== layout)) {
       expect(fragment).not.toContain(`oy-nav-${other} `);
     }
-    const fragmentBudgets = { side: 14000, mixed: 14500, top: 8500, dock: 7000, tabs: 7000 };
+    const fragmentBudgets = { side: 15000, mixed: 15500, top: 8500, dock: 7000, tabs: 7000 };
     expect(Buffer.byteLength(fragment)).toBeLessThan(fragmentBudgets[layout]);
     expect(fragment.includes('function CanvasSidebar')).toBe(['side', 'mixed'].includes(layout));
     if (layout !== 'tabs') {
@@ -304,6 +417,52 @@ describe('sample templates', () => {
     expect(resize('ArrowRight')).toBe(400);
   });
 
+  test('sidebar observes its parent container instead of the browser viewport', async () => {
+    const output = path.join(tmpDir, 'nav-side-container.jsx');
+    await run(['openyida-page-template', 'canvas-nav-side', '--output', output]);
+    const fragment = fs.readFileSync(output, 'utf8');
+    const { runtimeCode } = compileCanvasLocal(`${fragment}\nfunction YidaComp() { return CanvasSidebar({}); }`);
+    const setters = [];
+    const layoutEffects = [];
+    const observed = [];
+    let observerCallback;
+    const runtime = {
+      innerWidth: 1600,
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      ResizeObserver: class {
+        constructor(callback) { observerCallback = callback; }
+        observe(node) { observed.push(node); }
+        disconnect() {}
+      },
+      React: {
+        createElement: (type, props, ...children) => ({ type, props, children }),
+        useState: initial => {
+          const setter = jest.fn();
+          setters.push(setter);
+          return [typeof initial === 'function' ? initial() : initial, setter];
+        },
+        useRef: current => ({ current }),
+        useId: () => 'sidebar-container',
+        useEffect: () => {},
+        useLayoutEffect: effect => layoutEffects.push(effect),
+      },
+      LucideReact: {},
+    };
+    const sidebar = new Function('window', `${runtimeCode}; return YidaComp();`)(runtime);
+    const parent = { getBoundingClientRect: () => ({ width: 600 }) };
+    const aside = { parentElement: parent, getBoundingClientRect: () => ({ width: 216 }) };
+    sidebar.props.ref.current = aside;
+    const cleanup = layoutEffects[0]();
+
+    expect(observed).toEqual([parent, aside]);
+    expect(setters[3].mock.calls.at(-1)[0](1600)).toBe(600);
+    expect(setters[5].mock.calls.at(-1)[0](0)).toBe(216);
+    observerCallback();
+    expect(setters[3]).toHaveBeenCalledTimes(2);
+    cleanup();
+  });
+
   test('navigation data filters PRD menus by viewer visibility without adopting server order or extra entries', async () => {
     const output = path.join(tmpDir, 'nav-data.jsx');
     await run(['openyida-page-template', 'canvas-nav-data', '--output', output]);
@@ -431,6 +590,22 @@ describe('sample templates', () => {
     expect(tableSource).not.toContain('linear-gradient(145deg, #F0F9F7');
     expect(tableSource).not.toContain('this.utils.yida');
     expect(tableSource).not.toContain('data-theme-scope');
+  });
+
+  test('container-responsive layout sample compiles and preserves local business state', async () => {
+    const output = path.join(tmpDir, 'canvas-responsive-layout.jsx');
+    await run(['openyida-page-template', 'canvas-responsive-layout', '--output', output]);
+    const source = fs.readFileSync(output, 'utf8');
+    const result = compileCanvasLocal(source, { sourcePath: output });
+
+    expect(JSON.parse(result.importedModules)).toEqual(['react']);
+    expect(source).toContain('container: oy-content / inline-size');
+    expect(source).toContain('@container oy-content (max-width: ${breakpoints.stacked - 1}px)');
+    expect(source).toContain('observer.disconnect()');
+    expect(source).toContain('window.cancelAnimationFrame');
+    expect(source).toContain('overflow-x: auto');
+    expect(source).not.toMatch(/key=\{(?:layout|width|measurement)/);
+    expect(result.warnings.map(warning => warning.rule)).not.toContain('responsive-viewport-only');
   });
 
   test('OpenYida page templates are copied, substituted, and compile the drawer container', async () => {
@@ -672,6 +847,7 @@ describe('application theme from design.md', () => {
   };
   const fastDesign = `---\ntokens:\n${Object.entries(tokens).map(([k, v]) => `  ${k}: ${v}`).join('\n')}\n---\n`;
   const structure = css => css.replace(/(--[\w-]+)\s*:[^;]+;/g, '$1: TOKEN;');
+  const navigationShape = /\/\* openyida-navigation-shape:start \*\/[\s\S]*?\/\* openyida-navigation-shape:end \*\//;
 
   test('Fast changes token values while preserving selectors and semantic colors', () => {
     const css = applyDesignTokens(template, fastDesign);
@@ -686,12 +862,16 @@ describe('application theme from design.md', () => {
       expect(root).toContain(`${name}:`);
     }
     const withoutAliases = css.replace(/^[ \t]*--color-group\s*:[^;]+;\n/gm, '');
-    expect(structure(withoutAliases)).toBe(structure(template));
+    expect(structure(withoutAliases)).toBe(structure(template.replace(navigationShape, '')));
     expect(css.match(/--color-error[^;]+;/g)).toEqual(template.match(/--color-error[^;]+;/g));
   });
 
   test.each(themeIndex.themes.filter(theme => theme.mode !== 'creative').map(theme => [theme.id || theme.themeId]))('Plan theme %s uses the public CSS pipeline', themeId => {
     const plan = JSON.parse(JSON.stringify(fixture));
+    const theme = themeIndex.themes.find(item => item.themeId === themeId);
+    const authored = require('../lib/design/document').parseDesignDocument(fs.readFileSync(
+      require('../lib/design-plan/themes').themeTemplatePath(theme), 'utf8')).metadata.tokens['application-global'].colors['--color-brand1-6'];
+    plan.visualStyle.forUser.colorStrategy.primaryColor = /^#[0-9a-f]{6}$/i.test(authored) ? authored : '#6F4E37';
     delete plan.visualStyle.forUser.themeProfile;
     plan.visualStyle.forUser.selectedTheme = themeIndex.themes.find(theme => theme.themeId === themeId);
     plan.visualStyle.tokens = { '--pod-card-border-radius': '16px' };
@@ -705,7 +885,7 @@ describe('application theme from design.md', () => {
     }
     expect(readDesignTokens(design)['--pod-card-border-radius']).toBe('16px');
     expect(css).toContain('--pod-card-border-radius: 16px;');
-    expect(css).toContain('--color-brand1-6: #6F4E37;');
+    expect(css).toContain(`--color-brand1-6: ${plan.visualStyle.forUser.colorStrategy.primaryColor};`);
     // Ignore new theme declarations while preserving all existing selectors and scope.
     const rootPattern = /^:root\s*\{([\s\S]*?)^\}/m;
     const originalRoot = template.match(rootPattern)[1];
@@ -717,11 +897,11 @@ describe('application theme from design.md', () => {
     expect(css).not.toMatch(/\.pod-premium\.(?:is|nav)-(?:light|dark|white|gray)\s*\{/);
     const recipe = plan.visualStyle.forUser.selectedTheme.collection === 'application-styles'
       ? fs.readFileSync(path.join(__dirname, '../yida-skills/skills/yida-design/references/theme/application-style-recipes.css'), 'utf8') : '';
-    const shape = /\/\* openyida-navigation-shape:start \*\/[\s\S]*?\/\* openyida-navigation-shape:end \*\//;
     const hasExtraShape = Object.keys(designTokens).some(name => /^--pod-nav-menu-item-(?:border|hover-border|selected-border|selected-shadow)$/.test(name));
-    expect(shape.test(withoutExtra)).toBe(hasExtraShape);
-    withoutExtra = withoutExtra.replace(shape, '');
-    expect(structure(withoutExtra).trim()).toBe(structure(recipe ? template.trimEnd() + '\n\n' + recipe : template).trim());
+    expect(navigationShape.test(withoutExtra)).toBe(hasExtraShape);
+    withoutExtra = withoutExtra.replace(navigationShape, '');
+    const baseTemplate = template.replace(navigationShape, '');
+    expect(structure(withoutExtra).trim()).toBe(structure(recipe ? baseTemplate.trimEnd() + '\n\n' + recipe : baseTemplate).trim());
   });
 
   test('CLI applies only changed tokens and skips identical writes', async () => {

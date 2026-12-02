@@ -37,6 +37,7 @@ tokens:
         "--input-focus-bg-color": "#222826"
         "--pod-form-label-color": "var(--color-text1-4)"
         "--form-top-label-margin-b": "8px"
+        "--yida-divider-secondary-color": "var(--color-brand1-2)"
         "--yida-form-content-bgcolor": "#222826"
         "--pod-page-content-max-width": "1080px"
         "--pod-page-border-radius": "4px"
@@ -61,25 +62,26 @@ tokens:
     colors:
       "--color-white": "var(--pod-card-bg-color)"
       "--color-brand1-1": "<生成实际色值：--color-brand1-6 88% + #FFFFFF 12%，sRGB 逐通道混合>"
-      "--color-brand1-2": "<生成实际色值：--color-brand1-6 12% + #FFFFFF 88%，sRGB 逐通道混合>"
+      "--color-brand1-2": "<生成实际色值：--color-brand1-6 12% + --pod-page-bg-color 88%，sRGB 逐通道混合>"
       "--color-brand1-3": "<生成实际色值：--color-brand1-6 4% + #FFFFFF 96%，sRGB 逐通道混合>"
       "--color-brand1-5": "<生成实际色值：--color-brand1-6 38% + #171717 62%，sRGB 逐通道混合>"
       "--color-brand1-6": "{{PRIMARY_COLOR}}"
       "--color-brand1-9": "<生成实际色值：--color-brand1-6 76% + #000000 24%，sRGB 逐通道混合>"
       "--color-brand1-10": "<生成实际色值：--color-brand1-6 26% + #202020 74%，sRGB 逐通道混合>"
-      "--color-line1-1": "#596054"
-      "--color-line1-2": "#596054"
-      "--color-fill1-1": "#151919"
-      "--color-fill1-2": "#151919"
-      "--color-fill1-3": "#596054"
-      "--color-fill1-5": "#222826"
+      "--color-line1-1": "<生成实际色值：--color-brand1-6 8% + #767676 92%，sRGB 逐通道混合>"
+      "--color-line1-2": "<生成实际色值：--color-brand1-6 8% + #868686 92%，sRGB 逐通道混合>"
+      "--color-fill1-1": "<生成实际色值：--color-brand1-6 6% + #1C1C1C 94%，sRGB 逐通道混合>"
+      "--color-fill1-2": "<生成实际色值：--color-brand1-6 6% + #181818 94%，sRGB 逐通道混合>"
+      "--color-fill1-3": "<生成实际色值：--color-brand1-6 8% + #5E5E5E 92%，sRGB 逐通道混合>"
+      "--color-fill1-5": "<生成实际色值：--color-brand1-6 4% + #272727 96%，sRGB 逐通道混合>"
+      "--color-fill1-6": "var(--color-text1-3)" # 弱图标与辅助操作 glyph 前景色
       "--color-fill1-10": "#262626"
       "--color-text1-5": "#FFFFFF"
-      "--color-text1-4": "#E5E5DD"
+      "--color-text1-4": "<生成实际色值：--color-brand1-6 4% + #E4E4E4 96%，sRGB 逐通道混合>"
       "--color-text1-10": "var(--color-text1-3)"
-      "--color-text1-3": "#A8B5AE"
-      "--color-text1-2": "#7f8986"
-      "--color-text1-1": "#596054"
+      "--color-text1-3": "<生成实际色值：--color-brand1-6 4% + #B2B2B2 96%，sRGB 逐通道混合>"
+      "--color-text1-2": "<生成实际色值：--color-brand1-6 4% + #878787 96%，sRGB 逐通道混合>"
+      "--color-text1-1": "<生成实际色值：--color-brand1-6 4% + #5E5E5E 96%，sRGB 逐通道混合>"
     typography:
       "--font-family-base": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
       "--font-size-subhead": "18px"
@@ -158,6 +160,8 @@ themeProfile:
 ## 2. 页面视觉系统
 
 ### 2.1 表面、区块与层次
+
+弱分隔线使用 `--color-line1-1`，常规边框使用 `--color-line1-2`；两档边界分别配色，不与 `--color-fill1-3` 的 active 填充共用色值或生成公式。边界同时用于普通表面与 active 表面时，需保留可辨识的明暗差；组件已单独定义的材质边框继续沿用原设计。
 
 正文、字段标签和详情值使用内容文字色，说明与占位文字使用辅助文字色；品牌色用于局部操作和数据强调，不把整页文字染成主色。
 

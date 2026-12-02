@@ -15,6 +15,17 @@ Fast（直接搭建）与 Plan（先确认方案）使用同一份入口规划�
 
 管理端选择自定义页面默认仍使用平台导航；管理 `menu` 用于组织平台入口，不直接变成页面内的导航栏。页面只实现当前任务内容，按[管理页面边界](../../yida-canvas-custom-page/references/navigation-and-entry-guide.md#平台导航下的管理页面)区分跨模块菜单、同任务 Tab 与上下文动作。
 
+## 前台返回业务后台（设计建议）
+
+`service-management` 场景设计前台导航时，默认考虑为兼具管理身份的访问者提供一个“进入后台”“业务工作台”或符合业务名称的次级入口。它是前后台之间的便利通道，不把整套后台菜单放到前台。用户明确不要、已有等效入口或没有后台场景时沿用现状，不为了这个建议新增后台。
+
+- **放在哪里**：优先页头右侧操作区、头像菜单或现有导航末端，移动端收进菜单；复用当前主题，不与前台主任务争抢强调，不重复放多个入口。
+- **谁能看见**：依据当前访问者、当前应用的真实身份或目标后台访问权限。普通前台用户、匿名用户和身份尚未确定时不显示；不要先显示再隐藏。应用管理员可复用 [管理员工作台片段](../../yida-canvas-custom-page/references/navigation-and-entry-guide.md#管理员返回业务工作台)；业务运营、审核等角色不等同于应用管理员，使用项目已接通的真实角色/权限适配，不能只检查登录状态、角色名称字符串或 CLI 操作者。
+- **跳到哪里**：复用已登记并回读的 `urls.management` 及该入口的真实默认任务，保留页面和视图参数；这不是开发者 `/admin`。用户点击后进入后台，不自动跳走，也不把后台嵌入前台内容区。若使用按页面 ID 配置的片段，核对它生成的目标与登记地址一致；不要为了迁就片段丢失公开域名、路由或参数。
+- **如何交接**：在现有 PRD 入口说明、页面操作或 design.md 中简记展示对象、位置、目标与身份来源即可，不新增必填字段。实现时复用已有入口/身份逻辑；账号或应用切换时清掉旧判定，未知或查询失败时保持隐藏。按钮显隐只是引导，后台页面和数据接口继续独立鉴权。
+
+这是设计与实现提示，不是结构校验或发布门禁；不新增 CLI 参数、Schema 必填项、linter 规则或完成条件。身份能力暂未接通时保持入口隐藏并记录待完善，不据此阻断其他搭建工作，也不为显示按钮而调整用户权限。评审时可顺带查看管理员、普通用户和匿名状态的体验。
+
 ## 每个入口都确定首页与菜单顺序
 
 无论是否分前后台，每个入口都要完成菜单排序。逐入口确定以下内容，写入已有 `menu`、`defaultMenuKey` 和需求依据，不新增另一份顺序清单：
@@ -41,25 +52,53 @@ Fast（直接搭建）与 Plan（先确认方案）使用同一份入口规划�
 
 | 要改变什么 | 对应设置 | 同时有前台和管理端时怎么做 |
 | --- | --- | --- |
-| 整个应用是否显示平台导航 | `hideAppNav` | 保留 `n`，让管理端继续使用平台导航 |
-| 某一页是否显示平台导航 | `isRenderNav` | 独立前台页设为 `false`，其他页面按需配置 |
+| 整个应用是否显示平台导航 | `hideAppNav` | 后台沿用平台导航时保留 `n`；只有整套应用自绘导航才隐藏 |
+| 某一页是否显示平台导航 | 写入 `isRenderNav`，回读 `renderNav` | 独立前台页设为 `false`，其他页面按需配置 |
 | 某个菜单项是否显示 | `hidden/mobileHidden` | 分别设置电脑端、移动端的显示范围 |
 | 某个人能访问和操作什么 | 页面、数据、视图和操作权限 | 按业务角色配置，并重新查询确认 |
 
 隐藏菜单不会撤销权限；显示菜单也不会授予权限。页面隐藏导航后，仍需满足原有登录和访问要求。公开访问或组织内分享要单独配置。
 
+### 区分 URL 参数、写入字段与回读字段
+
+- **URL 参数 `isRenderNav=false`**：用于原生提交页、详情页等本次打开的导航显示，可与持久配置并存，不代表页面配置已保存。混合前后台共用表单时，嵌入参数不应改成永久隐藏该表单导航。
+- **页面配置写入字段 `isRenderNav`**：`update-form-config` 仍按接口约定提交这个字段，不能改名为 `renderNav`。
+- **页面配置回读字段 `renderNav`**：创建、发布、查询、入口解析和 `keep` 都优先读取它；仅缺少该字段时兼容读取返回对象中的 `isRenderNav`。这不是从 URL 读取参数。布尔值及字符串 `true/false` 均可；缺失或无效值保持未知。
+
+三者不冲突。独立自定义前台采用持久化配置及干净的 `standaloneUrl`，原生提交/详情仍保留所需 URL 参数。写入成功、配置回读通过、实际访问验证是三种证据，不能相互替代。
+
+页面内跳转链接与应用访问地址登记也有不同边界：`app-entry` 只接受平台支持的入口路径和参数，不表示任意页面 URL 都能登记。完整地址被拒绝时，不删除必要参数冒充等价入口；保留原地址并说明登记未完成。
+
 ### 使用正确的入口链接
 
 以下路径均接在当前应用地址后：
 
-- **独立前台**：使用 `/custom/{formUuid}`。先查询页面配置，确认 `isRenderNav=false`，再打开链接检查效果。
+- **独立前台**：先查询页面配置，确认 `renderNav=false`（兼容规则见上），使用 CLI 返回的 `standaloneUrl`，即 `/custom/{formUuid}`，再打开链接检查效果。
+- **明确保留平台导航的前台**：沿用用户决定和 `platform-shell`，使用已验证的 `workbenchUrl` 登记前台地址，不强制隐藏导航或改成独立页。前后台身份由用途决定，不仅由 URL 路径判断。
 - **业务管理端**：使用 `/workbench`，或指定任务的 `/workbench/{formUuid}?viewUuid=...`。使用应用根入口时，要确认它确实打开了预期任务。
 - **管理端的“查看前台”**：如有需要，使用独立前台链接。不要把带有另一套导航的完整页面嵌进管理端内容区。
 - **前台嵌入共用表单**：只设置本次打开链接的嵌入参数，不永久隐藏该表单在管理端的导航。
 
 页面设置和访问路径都可能影响显示效果。保存后既要重新查询配置，也要打开准备交付的链接检查；不能用 `/workbench/{formUuid}` 代替独立前台链接。
 
+### 访问地址配置与最终链接
+
+完整搭建时，先将已验证的前台/业务后台完整 URL 默认登记到应用“访问地址设置”，再输出给用户；见 [登记应用访问入口](../workflow/step-9-output-finish.md#登记应用访问入口)。页面发布或生成 URL 不会自动保存这两个字段。分前后台登记两端，单端只登记该端，不分前后台登记业务后台字段作为系统入口。保留公开域名、页面 ID、视图参数；最终链接取同次登记回读的 `urls.frontend/management`。业务后台与开发者 `/admin` 分开。
+
 ### 整理管理菜单
+
+前后台分离时，前台专用 display 页面默认不出现在后台平台菜单。Plan 的结构化交接自动生成 `navigationVisibility`（不是 build-plan 输入字段），Fast 从相同的入口用途生成同样清单；覆盖全部前台专用子页，不只首页。将名称解析成真实页面 ID 后执行：
+
+```bash
+openyida nav-group hide <appType> <frontendDisplayFormUuid>
+openyida nav-group list <appType> --flat
+```
+
+逐项回读 PC `hidden=true` 与移动端 `mobileHidden=true`；页面配置的 `renderNav=false` 另行核验。排序不会删除或隐藏未列出的项；只给后台资源排序仍会把前台留在菜单中。共用业务表单、管理端明确引用的页面不自动隐藏，不用菜单隐藏代替权限。自定义前台菜单若仍需访问已隐藏资源，不能直接依赖 platform 模式的隐藏过滤；按下文 local/independent 的真实权限边界组织。
+
+将真实页面 ID 写入 build-manifest。收尾用 `check-prd-completeness` 回读已声明的应用设置、独立页设置和后台菜单显隐。实际入口、首页和样式另行打开验收。
+
+遇到“后台侧栏包住前台”时先对比实际打开的 URL：`workbench` 打开前台页就核对管理默认任务与菜单隐藏；独立 `custom` 入口再核对页面配置。单应用可以同时支持独立前台与原生后台，不因双导航直接改成公开免登、全局隐藏平台导航或拆应用。公开访问改变访问范围，与视觉独立展示分开决定。
 
 有独立入口规划时，从业务后台或不分前后台的系统菜单生成平台导航顺序：默认任务在前，同一资源只排一次。访客菜单不自动加入。
 
@@ -76,7 +115,7 @@ Fast（直接搭建）与 Plan（先确认方案）使用同一份入口规划�
 3. 按权限技能要求完成授权、保存，再重新查询确认；保留本次未涉及的权限。
 4. 使用实际访客和管理者账号检查结果。业务管理者需要的是业务权限，不要自动给他应用管理员身份。
 
-`yida-form-permission` 当前只管理 `FORM_PACKAGE_VIEW`。提交权限包 `FORM_PACKAGE_START`、视图权限绑定和页面人员白名单尚不属于该技能已支持的能力。遇到这些需求，记录具体任务、缺少的权限和平台处理入口，不能靠放宽其他权限完成。
+`yida-form-permission` 支持 VIEW 和 START 权限组：查看、管理已有数据用 `FORM_PACKAGE_VIEW`；谁能发起用 `FORM_PACKAGE_START`，查询和保存都传 `--package-type FORM_PACKAGE_START`。视图权限绑定和页面人员白名单仍未支持，需记录具体任务和平台处理入口，不能靠放宽其他权限完成。
 
 菜单隐藏、方案里的权限说明和页面上的筛选，都不能作为权限配置成功的证据。单条记录的操作权限也不能用来判断整个菜单或管理视图是否允许访问。
 
@@ -123,14 +162,16 @@ Fast（直接搭建）与 Plan（先确认方案）使用同一份入口规划�
 
 ## 规划字段速查（Fast / Plan）
 
-需求文件中的 `entryRecommendation` 在 Plan 初始化后保存在 `execution.entryRecommendation`；Fast 在 PRD 中使用同一结构。旧计划没有此字段时仍可使用；首次完整生成时应明确入口规划。保留已有 `source/reason/taskRefs` 等需求依据。
+前台用途已经确定时，自定义承载页面默认采用独立入口。`role=service` 与页面 `sceneKey` 对应后，Plan 自动推导遗漏的 `entryMode=standalone`，Fast 执行同样规则；不靠页面名称猜测，不新增 CLI 参数。用户明确保留平台导航时沿用 `platform-shell` 和已验证的 `workbenchUrl`。独立前台取得页面 ID 后持久化隐藏页面导航并回读，发布后交付 `publish` 或 `get-form-config` 返回的 `standaloneUrl`，不追加导航 URL 参数。前台入口属于交付范围时不能因字段漏写或只拿到工作台地址而静默省略；未确认成功须明确列为未完成。
+
+需求文件中的 `entryRecommendation` 在 Plan 初始化后保存在 `execution.entryRecommendation`；Fast 在当前任务中按同一结构交接。旧计划没有此字段时仍可使用；首次完整生成时应明确入口规划。保留已有 `source/reason/taskRefs` 等需求依据。
 
 | 字段 | 含义和要求 |
 | --- | --- |
 | `mode` | `unified`：不分前后台；`service-management`：分前后台；`frontend-only`：只有访问前台；`backend-only`：只有访问后台。实施前必须选定，不能为 `undetermined`；旧 unified 计划保留原字段、值和角色，不自动改分类 |
 | `entries[]` | backend-only 的每个入口 role 必须为 management；新建 unified 入口通常使用 workspace。每个入口填写 `key/name/role/menu/defaultMenuKey`；访客入口或包含 `local` 菜单的任意入口还需 `sceneKey` |
 | `role` | `service`：前台使用者，如客户或报修员工，不表示匿名访问；`management`：业务处理人员；`workspace`：不分前后台时的使用者。实际数据和操作按权限配置 |
-| `sceneKey` | 关联唯一承载页面的顶层 `sceneKey`；service 入口必须关联 `entryMode=standalone`；management/workspace 含 local 菜单时也必须填写 |
+| `sceneKey` | 关联唯一承载页面的顶层 `sceneKey`；service 入口默认 `entryMode=standalone`，明确保留平台导航时可为 `platform-shell`；management/workspace 含 local 菜单时也必须填写 |
 | `menu[]` | 数组及 children 的先后就是本入口展示顺序；分组用 `{key,label,children}`；可点击菜单用 `{key,label,resource,targetType,viewUuid?,viewKey?,access}` |
 | `resource` | 规划中的资源名称；实施时创建或查询资源，换成真实 ID |
 | `targetType` | `local`：本页业务视图，入口 sceneKey 关联承载页面、resource 等于页面 name、viewKey 非空；`submission`：原生填写页；`page`：原生管理工作区；`custom`：独立自定义页面 |

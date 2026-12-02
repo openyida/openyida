@@ -37,6 +37,7 @@ tokens:
         "--input-focus-bg-color": "#eaf1ea"
         "--pod-form-label-color": "var(--color-text1-4)"
         "--form-top-label-margin-b": "8px"
+        "--yida-divider-secondary-color": "var(--color-brand1-2)"
         "--yida-form-content-bgcolor": "#eaf1ea"
         "--pod-page-content-max-width": "900px"
         "--pod-page-border-radius": "16px"
@@ -67,19 +68,20 @@ tokens:
       "--color-brand1-6": "{{PRIMARY_COLOR}}"
       "--color-brand1-9": "<生成实际色值：--color-brand1-6 76% + #000000 24%，sRGB 逐通道混合>"
       "--color-brand1-10": "<生成实际色值：--color-brand1-6 26% + #202020 74%，sRGB 逐通道混合>"
-      "--color-line1-1": "#bfcebf"
-      "--color-line1-2": "#bfcebf"
-      "--color-fill1-1": "#dce7df"
-      "--color-fill1-2": "#dce7df"
-      "--color-fill1-3": "#bfcebf"
-      "--color-fill1-5": "#eaf1ea"
+      "--color-line1-1": "<生成实际色值：--color-brand1-6 8% + #CACACA 92%，sRGB 逐通道混合>"
+      "--color-line1-2": "<生成实际色值：--color-brand1-6 8% + #CACACA 92%，sRGB 逐通道混合>"
+      "--color-fill1-1": "<生成实际色值：--color-brand1-6 4% + #F2F2F2 96%，sRGB 逐通道混合>"
+      "--color-fill1-2": "<生成实际色值：--color-brand1-6 4% + #E4E4E4 96%，sRGB 逐通道混合>"
+      "--color-fill1-3": "<生成实际色值：--color-brand1-6 8% + #CACACA 92%，sRGB 逐通道混合>"
+      "--color-fill1-5": "<生成实际色值：--color-brand1-6 2% + #EFEFEF 98%，sRGB 逐通道混合>"
+      "--color-fill1-6": "var(--color-text1-3)" # 弱图标与辅助操作 glyph 前景色
       "--color-fill1-10": "#262626"
       "--color-text1-5": "#FFFFFF"
-      "--color-text1-4": "#294438"
+      "--color-text1-4": "<生成实际色值：--color-brand1-6 4% + #3D3D3D 96%，sRGB 逐通道混合>"
       "--color-text1-10": "var(--color-text1-3)"
-      "--color-text1-3": "#486352"
-      "--color-text1-2": "#858781"
-      "--color-text1-1": "#bfcebf"
+      "--color-text1-3": "<生成实际色值：--color-brand1-6 4% + #5C5C5C 96%，sRGB 逐通道混合>"
+      "--color-text1-2": "<生成实际色值：--color-brand1-6 4% + #868686 96%，sRGB 逐通道混合>"
+      "--color-text1-1": "<生成实际色值：--color-brand1-6 4% + #CACACA 96%，sRGB 逐通道混合>"
     typography:
       "--font-family-base": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
       "--font-size-subhead": "18px"
@@ -221,7 +223,47 @@ themeProfile:
 
 ### 材质与信息密度
 
-柔绿表面、轻内凹、圆润控件。宽松双列、纵向状态清单与柔和分区。图表、图片、时间线只为真实内容出现；没有媒体时以排版与章节构图成立，不为“丰富”捏造指标或入口。
+柔绿表面、轻内凹、圆润控件。宽松双列、纵向状态清单与柔和分区。图表、图片、时间线只为真实内容出现；没有媒体时以排版与章节构图成立，不为"丰富"捏造指标或入口。
+
+### 组件布局与交互
+
+自定义页面使用以下布局与交互规则；项目有明确差异化设计时，在页面说明中记录并验收。
+
+#### 间距五档制
+
+页面间距只允许五个档位，禁止 10/14/18 等混用值：
+
+| 档位 | 用途 |
+| --- | --- |
+| 8px | 微图标与文字间距、抽屉标题操作组 |
+| 12px | 卡内元素微间距（标题→内容、图标/文字/按钮组内） |
+| 16px | 卡片级垂直间距（列表卡片、KPI 卡、面板、右侧栏卡片统一） |
+| 20px | 后台工作台主副列栅格列间距 |
+| 24px | 前台门户主副列栅格列间距 |
+
+#### 按钮自适应基线
+
+- 所有按钮（`.ge-btn` 类）必须 `white-space: nowrap` + `flex: 0 0 auto`，文字任何宽度下禁止折行竖排。
+- 含按钮的卡片一律 `flex-wrap: wrap` 或 grid 布局，窄屏（≤768px）按钮独占一行全宽居中。
+- 表格内按钮随表格 `overflow-x: auto` 横向滚动，不做竖排。
+- 发布前自检：grep 确认 nowrap 覆盖全部按钮类。
+
+#### 卡片结构基线
+
+- 入口卡/快捷操作卡用固定三列 grid：图标（44px）| 标题+描述（自适应）| 按钮；描述 `line-clamp: 2` 截断，同类卡片高度一致。
+- 列表卡（活动/工单等）描述 `line-clamp: 1`，不因文案长短产生高度参差。
+
+#### 排行榜徽章
+
+Top3 序号用金/银/铜金属渐变徽章（金 #e6b422 系、银 #c2cbd4 系、铜 #cf8f5e 系），28px 比普通名次 24px 大一档，带金属投影+内高光；4 名以后保持中性灰圆点。奖牌色不随主色换肤。
+
+#### 横幅实景图遮罩
+
+横幅使用实景照片背景时，叠加深色品牌渐变遮罩（文字侧 78% → 对侧 30%，色值取 rgba(brand1-6)），文案改白色、描边按钮改白描边透明底；遮罩浓度以文字对比度 ≥4.5:1 为准。
+
+#### iframe 内的分割线
+
+在抽屉 iframe 内打开提交或详情表单时，检查应用主题 CSS、分割线变量及实际颜色。按 [iframe 内的分割线](../../../references/native-form-styles.md#iframe-内的分割线)先排查主题加载与样式覆盖，确需局部调整时再配置自定义配色；应用换肤后同步复核。
 
 ## 5. 项目应用与调整规则
 
@@ -237,3 +279,5 @@ YAML Token 是唯一数值源。沿用当前主题的构图与材质语言，按
 - [ ] 正文与底栏对齐；四类容器与移动端无横向溢出。
 - [ ] 文字/焦点/禁用/错误在实际背景上可辨，长说明与表格未裁切。
 - [ ] 表单布局与逐页设计一致；组件、字段、主题和响应式规则均已核对。
+- [ ] 第 4 节布局与交互规则已核对：间距档位、按钮换行、卡片文本截断和窄屏展示。
+- [ ] 使用抽屉 iframe 时，已检查其中的分割线主题与实际颜色；换肤后已复核自定义配色。
