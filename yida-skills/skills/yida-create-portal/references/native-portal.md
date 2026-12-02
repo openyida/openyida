@@ -27,7 +27,7 @@
 | 轮播图 | `CC_PortalCarouselView` | `titleConfig`、`styleConfig.zoomRule` 支持 `cover/contain` 等目标样式。静态项使用 `content`，每项有 `__sid`、`title`、`src` 及链接语义。动态配置通过目标设计器选择表单并回读 `dataConfig`，核对图片比例、链接和移动端裁切。 |
 | 资讯列表 | `CC_PortalNewsListView` | `theme`、`titleConfig`、`dataType`、`dataConfig`、`content`。静态项含标题、摘要 `subTitle`、`image`、作者、日期及链接。动态来源用实际表单字段映射及筛选，配图不足时选文字布局。 |
 | 公告栏 | `CC_PortalNoticeBoardView` | `titleConfig`、`theme`、`dataType`、`dataConfig`、`content`、`showBanner`、`banner`、`zoomRule`、配图 `link`。用少量有效公告核对日期排序、阅读入口及配图跳转。 |
-| 快捷入口 | `CC_PortalQuickEntryView` | `theme`、`columnConfig.pcCount/mobileCount`、`titleConfig`、`groupConfig`、`content`。每个静态项用 `linkType` 区分应用、页面和 URL，分别提供真实 `app`、`page` 选择器对象或 `url`，再配标题、说明、图标和分组。桌面与手机分别核对列数和跳转目标。 |
+| 快捷入口 | `CC_PortalQuickEntryView` | `theme`、`columnConfig.pcCount/mobileCount`、`titleConfig`、`groupConfig`、`content`。内部 PC 分栏 `pcCount` 支持 `"auto"` 或 `"1"`–`"12"`；其他物料与移动端按各自契约。静态条目按下文配置真实链接与图标。 |
 | 待办指标 | `CC_PortalTodoIndicatorView` | `titleConfig`、`theme`、`backgroundImage`、`compConfig`。开关为 `taskTodo/taskCreated/taskDone/taskCopy`，保留实际 `dataSourceFrom` 和过滤条件。应用门户只有一张，对照真实待办计数。用 `portal catalog CC_PortalTodoIndicatorView` 查看 9 个外观。磁贴级 `"stylePreset":"transparentLight"` 选择「透明背景」，同时省略 `props.theme`；未配置背景时填入官方浅蓝图。用 `props.backgroundImage` 换图或传空串清空；切换其他样式保留已有背景。 |
 | 待办清单 | `CC_PortalTodoListView` | `titleConfig`、`theme`、`compConfig`。可配置同一组状态、`taskCopyUnread`、过滤条件、`limit` 和 `displayFields`。应用门户只有一张，用同一账号核对数据、空态和详情跳转。 |
 | 钉钉日程 | `CC_PortalTodoOverviewView` | `titleConfig` 与显示设备，组件读取当前访问者钉钉日程。应用门户只有一张，在已获日历访问的环境看日程、空态和下钻。 |
@@ -57,7 +57,9 @@
   "tiles": [{
     "key": "entry",
     "componentName": "CC_PortalQuickEntryView",
+    "layout": {"w": 6},
     "props": {
+      "columnConfig": {"pcCount": "12", "mobileCount": "auto"},
       "content": [{
         "title": {"type": "i18n", "zh_CN": "客户管理", "en_US": "Customers"},
         "linkType": "url",
@@ -69,7 +71,7 @@
 }
 ```
 
-将示例 URL 换成已核实的业务入口。修改已有磁贴时，先通过 `portal inspect --editable` 保留它的 `fieldId`、现有条目、布局和主题，再执行预检与保存。重新提交缺图标的快捷入口磁贴即可补齐默认图标；只调整页面主题时保留其他磁贴原样。
+示例 `w:6` 为满宽磁贴，`pcCount:"12"` 为内部十二分栏。将 URL 换成已核实的业务入口。修改已有磁贴时，先通过 `portal inspect --editable` 保留它的 `fieldId`、现有条目、布局和主题，再执行预检与保存。重新提交缺图标的快捷入口磁贴即可补齐默认图标；只调整页面主题时保留其他磁贴原样。
 
 ## 布局与应用主题
 
@@ -81,7 +83,7 @@
 
 - 先确定访问者第一屏要判断什么、下一步去哪办事。只选有真实资源的磁贴，以主任务决定分区，磁贴清单不决定页面顺序。
 - 应用主题的「属性」页不展示空的「卡片样式」分组。门户数据卡片外框由外层容器负责，内嵌报表默认不叠加第二层外框；保留卡片本身明确自定义的 CSS，独立卡片样式不受影响。
-- 桌面是 6 列。用 **6** 列放数据管理视图，**4+2** 放主任务与辅助信息，**3+3** 放同类应用列表，**2+2+2** 放同口径指标。业务门户有多个页面时，统一品牌强调色、卡片样式和背景纹理，可用同色系深浅区分页面。素材应服务于内容，首屏优先留给主要动作。
+- 当前桌面**外层磁贴**是 6 列，`layout.w`、`x+w` 不超过 6；不限制卡片内部分栏或项目总数。用 **6** 列放数据管理视图，**4+2** 放主任务与辅助信息，**3+3** 放同类应用列表，**2+2+2** 放同口径指标。业务门户有多个页面时，统一品牌强调色、卡片样式和背景纹理，可用同色系深浅区分页面。素材应服务于内容，首屏优先留给主要动作。
 - RGL 会压缩纵向空位，自适应磁贴会按真实内容重算高度。不要靠空行留白，也别把两条快捷入口拉到待办列表高度。相同用途且内容相近的组件才等高。固定高度以 `portal catalog` 为准；表格验收是否能看到足够记录。数据卡片还有一层内部网格，单指标卡检查内部指标是否铺满，别只调外层磁贴。
 - `layout: {"x":0,"y":0,"w":4,"h":13}` 的坐标从零开始，`h` 是网格单位。新增磁贴省略坐标会追加到底部，设计完整首页时应先规划每个分区的宽、高和起点。RGL 垂直尺寸随主题间距变化，使用实际工作台核对裁切、滚动和间距。
 - 数据管理视图按实际主题和行高调节磁贴高度：检查工具栏、表头、可见记录数、分页和最后一行。至少用超过一页的数据检查两页，并核对总数；只有一行可见时增高磁贴后复验。固定高度不使用统一的大数值代替验收，移动端另行检查。
