@@ -37,6 +37,20 @@ const AGENT_ENV_KEYS = [
 const originalEnv = { ...process.env };
 
 describe('create-app argument parsing', () => {
+  test('explicit app translations are preserved and omitted translations are not fabricated', () => {
+    const fs = require('fs'), os = require('os'), path = require('path');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'app-translations-'));
+    try {
+      const file = path.join(dir, 'texts.json');
+      fs.writeFileSync(file, JSON.stringify({ appName: { zh_CN: '客户', en_US: 'Customers' }, description: { zh_CN: '客户资料', en_US: 'Customer details' } }));
+      const params = parseCreateAppArgs(['--name', '客户', '--i18n-file', file]);
+      const payload = buildCreateAppPayload(params, {}, 'zh_CN', 'n', 'n');
+      expect(JSON.parse(payload.appName)).toMatchObject({ zh_CN: '客户', en_US: 'Customers', ja_JP: '' });
+      expect(JSON.parse(payload.description).en_US).toBe('Customer details');
+      const plain = buildCreateAppPayload(parseCreateAppArgs(['--name', '客户']), {}, 'zh_CN', 'n', 'n');
+      expect(JSON.parse(plain.appName)).toMatchObject({ zh_CN: '客户', en_US: '', ja_JP: '' });
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  });
   beforeEach(() => {
     AGENT_ENV_KEYS.forEach((key) => {
       delete process.env[key];

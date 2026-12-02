@@ -1,6 +1,6 @@
 ---
 name: yida-i18n
-description: 应用多语言管理。按平台权益读取和设置语言配置，维护词条及绑定，提取页面文案、回填引用、迁移旧词条，查询或等待平台翻译任务；支持当前 Agent 提供译文。
+description: 应用多语言管理。按平台权益配置语言，维护词条，提取和写回应用、页面、按钮、消息、卡片与流程文案；改造 JSX/TSX 文案，迁移旧词条，等待和核对翻译任务。译文可由当前 Agent 提供。
 ---
 
 # 应用多语言
@@ -40,6 +40,23 @@ apply 核对应用、组织、环境和资源快照，保存前备份当前内�
 
 表单、自定义页面、门户及报表的 Schema 文案使用该流程；CodeCanvas 的代码位置交给当前 Agent 显式修改，按[代码文案规则](references/local-translation.md#codecanvas-自定义页面)处理。
 
+应用信息、独立按钮、通知、卡片及流程按[资源文案改造](references/resource-translation.md)操作：
+
+```bash
+openyida i18n scan <appType> --resources all --write-locale en_US --out .cache/openyida/i18n/app-plan.json
+```
+
+默认 scan 仍扫描页面；`--resources` 可选择 `pages,app,buttons,messages,cards,flows`。通知等原生纯文本字段按 `--write-locale` 写入一种语言，输出 `nativeLanguageSwitch:false`；原生国际化对象保留各语种。流程只保存译文草稿，沿用源定义核对和发布边界。
+
+## 改造自定义页面源码
+
+```bash
+openyida i18n source-scan <appType> --source pages/src/workspace.canvas.jsx --out .cache/openyida/i18n/source-plan.json
+openyida i18n source-apply <appType> --file .cache/openyida/i18n/source-plan.json --confirm --out pages/src/workspace-i18n.canvas.jsx
+```
+
+Agent 检查提取位置并只编辑 `i18nText`。AST 提取 JSX 文本、展示属性、带变量的 JSX 模板及已识别展示配置，保留 URL、业务值和代码表达式。source-apply 检查源码和语言配置快照，写入文案访问函数和字典；省略 `--out` 时先备份再改原文件。完成后按页面技能编译、发布并切换语言验收；本地改造不会自动发布。
+
 ## 维护词条
 
 ```bash
@@ -67,7 +84,7 @@ openyida i18n status <appType> --targets en_US,ja_JP --wait --timeout 120
 
 translate 只返回译文。translate-all 会提交保存译文的异步任务；不传 `--wait` 只代表已受理。status 不重新提交翻译。等待超时后继续查 status，避免重复任务。
 
-完成时回读普通文案覆盖情况；`missingKeys` 表示缺少目标译文，`sameAsSourceKeys` 需要人工判断翻译质量。平台会保留已有非空译文，并可能跳过超长或特殊格式内容。任务结束不代表所有文案都已翻译。
+完成时回读所有格式的文案覆盖；`missingKeys` 表示缺少目标译文，`sameAsSourceKeys` 需要 Agent 判断翻译质量，`manualAssetKeys` 列出图片词条。平台批量翻译主要处理普通文案，可能跳过已有非空译文、超长或特殊内容；特殊格式可由 Agent 生成后写入。HTML 保留标签和属性，ASL 保留结构，图片提供对应语言的真实 HTTP(S) 地址，占位符保留。任务结束不代表所有文案都已翻译。
 
 ## 迁移旧词条
 

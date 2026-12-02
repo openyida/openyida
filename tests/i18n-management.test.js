@@ -24,7 +24,7 @@ const mockClient = {
     if (endpoint.endsWith('get18nItem.json')) {return response(state.items[query.i18nKey] || null);}
     if (endpoint.endsWith('getBinded18nItems.json') || endpoint.endsWith('queryI18nItems.json')) {
       const keys = endpoint.endsWith('getBinded18nItems.json') ? state.bindings[query.catalog1] || [] : Object.keys(state.items);
-      const rows = keys.map(key => state.items[key]).filter(Boolean);
+      const rows = keys.map(key => state.items[key]).filter(Boolean).filter(item => !query.textFormat || (item.textFormat || 'plain') === query.textFormat);
       return response({ data: rows.slice((query.pageIndex - 1) * query.pageSize, query.pageIndex * query.pageSize), totalCount: rows.length });
     }
     throw new Error('Unexpected read: ' + endpoint);
@@ -82,6 +82,16 @@ test('Agent-supplied title and field translations retain all explicit languages 
   expect(buildYidaI18n({ zh_CN: '客户', en_US: 'Customer', zh_HK: '客戶' })).toMatchObject({
     zh_CN: '客户', en_US: 'Customer', zh_HK: '客戶', ja_JP: '',
   });
+});
+
+test('scalar form text keeps its historical source slot regardless of CLI display language', () => {
+  const before = process.env.OPENYIDA_LANG;
+  try {
+    process.env.OPENYIDA_LANG = 'en';
+    expect(buildYidaI18n('客户', {}, { sourceOnly: true })).toMatchObject({ zh_CN: '客户', en_US: '', ja_JP: '' });
+  } finally {
+    if (before === undefined) { delete process.env.OPENYIDA_LANG; } else { process.env.OPENYIDA_LANG = before; }
+  }
 });
 
 test('making a disabled language the default enables it; explicitly disabling it fails', () => {
@@ -175,6 +185,29 @@ test('task submission is distinguished from completion and completion exposes mi
   state.items.title = { i18nKey: 'title', i18nText: { zh_CN: '标题' } };
   const checked = await tasks.status('APP_1', { targets: 'en_US', wait: true }, api);
   expect(checked).toMatchObject({ success: false, results: [{ missingKeys: ['title'], coverageVerified: false }] });
+});
+
+test('completion audits HTML, ASL and image entries and identifies assets requiring translation', async () => {
+  state.task.status = 'finish';
+  state.items.html = { i18nKey: 'html', textFormat: 'html', i18nText: { zh_CN: '<b>欢迎</b>', en_US: '<b>Welcome</b>' } };
+  state.items.asl = { i18nKey: 'asl', textFormat: 'asl', i18nText: { zh_CN: '["root",{},"内容"]' } };
+  state.items.image = { i18nKey: 'image', textFormat: 'image', i18nText: { zh_CN: 'https://example.test/zh.png' } };
+  const result = await tasks.status('APP_1', { targets: 'en_US' }, api);
+  expect(result).toMatchObject({ success: false, results: [{ checkedCount: 3, missingKeys: ['asl', 'image'], formats: ['html', 'asl', 'image'], manualAssetKeys: ['image'] }] });
+});
+
+test('nonplain upsert verifies both translations and the persisted format', async () => {
+  await expect(api.upsertI18nItem('APP_1', { key: 'html', textFormat: 'html', i18nText: { zh_CN: '<b>欢迎</b>', en_US: '<b>Welcome</b>' } }))
+    .resolves.toMatchObject({ readbackVerified: true });
+  expect(mockClient.get.mock.calls.some(([endpoint, params]) => endpoint.endsWith('queryI18nItems.json') && params({}).textFormat === 'html')).toBe(true);
+});
+
+test('native responses without format metadata still flag untranslated image and ASL copy', async () => {
+  state.task.status = 'finish';
+  state.items.image = { i18nKey: 'image', i18nText: { zh_CN: 'https://example.test/zh.png' } };
+  state.items.asl = { i18nKey: 'asl', i18nText: { zh_CN: '["root",{},"内容"]' } };
+  expect(await tasks.status('APP_1', { targets: 'en_US' }, api)).toMatchObject({ success: false,
+    results: [{ missingKeys: ['image', 'asl'], manualAssetKeys: ['image'], formatsInferred: true, formats: ['image', 'asl'] }] });
 });
 
 test('waiting timeout only polls status and does not resubmit translation', async () => {

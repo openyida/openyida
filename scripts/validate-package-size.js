@@ -120,7 +120,9 @@ const path = require('path');
 // Analysis CLI and its Skill add two packaged files; next 16 KiB compressed step.
 // App i18n measures 3,038,728 compressed bytes on Node 20.18.1;
 // advance one 16 KiB step for the shipped runtime and guidance.
-const MAX_TARBALL_BYTES = 2976 * 1024;
+// Resource translation adapters, JSX/TSX migration and format guidance add six
+// shipped files. Node 20 measures 3,052,057 compressed bytes; next 16 KiB step.
+const MAX_TARBALL_BYTES = 2992 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -310,7 +312,8 @@ const MAX_TARBALL_BYTES = 2976 * 1024;
 // App i18n extraction, guarded migration, task verification and Canvas guidance:
 // Node 20.18.1 measures 10,863,123 unpacked bytes / 872 files.
 // Round to the next 16 KiB boundary; keep the single-file limit unchanged.
-const MAX_UNPACKED_BYTES = 10624 * 1024;
+// The same resource/source additions measure 10,909,053 unpacked bytes.
+const MAX_UNPACKED_BYTES = 10656 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -375,7 +378,7 @@ const MAX_UNPACKED_BYTES = 10624 * 1024;
 // Shared command usage definitions add exactly one runtime file; byte caps stay unchanged.
 // The native-report custom-page Skill adds one entry and two focused references.
 // App i18n adds five runtime modules, one Canvas sample and one focused guide.
-const MAX_ENTRY_COUNT = 872;
+const MAX_ENTRY_COUNT = 878;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
