@@ -327,7 +327,9 @@ const MAX_UNPACKED_BYTES = 10224 * 1024;
 // Measured on Node 26: 2,834,173 packed / 10,436,340 unpacked bytes, 824 files.
 // Byte and per-file budgets remain unchanged; account only for these two shipped files.
 // The report-to-native-datav orchestration skill adds one packaged entry.
-const MAX_ENTRY_COUNT = 825;
+// QwenWork personal-app publishing adds one standalone skill (826 packaged files).
+// Keep compressed, unpacked and per-file byte limits unchanged.
+const MAX_ENTRY_COUNT = 826;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
