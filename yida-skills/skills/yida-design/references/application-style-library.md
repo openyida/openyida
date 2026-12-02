@@ -11,7 +11,7 @@ openyida sample yida-design application-style --style-id soft-inset-surfaces --o
 openyida sample yida-design application-style --style-id free-creative --output prd/my-app/creative-start
 ```
 
-选型先读取`openyida design-plan catalog --json` 返回的 `supportedNavigationLayouts`，按 [主题与导航兼容规则](navigation-decision.md#主题与导航兼容规则) 与实际布局匹配；`navTheme` 不能代替布局限制。
+选型先读取`openyida design-plan catalog --compact --json` 返回的 `styleSummary` 与 `supportedNavigationLayouts`，按 [主题与导航兼容规则](navigation-decision.md#主题与导航兼容规则) 与实际布局匹配；`navTheme` 不能代替布局限制。
 
 每套导出 `design.md`、`app_theme.css`、`form-layout.json`；目标目录中任一同名文件已存在时，CLI 报错并保留原文件。每份 `design.md` 同时包含自定义页面的逐页设计引导，以及表单的组件位置、布局、样式、状态和响应式引导。设计与 CSS 按所选模板保留配色；固定值、变量引用和主色推导可以按主题组合使用，不要求每套模板都有主色占位、相同的色阶声明或图标配色数组。声明了图标配色时才校验对应颜色与对比度。`app-platinum` 默认使用雾面灰金、`app-teal` 使用青绿、`app-terminal` 使用终端绿的已实例化色阶；需要品牌化时成组调整，并检查文字与状态的对比度。有品牌占位或推导公式时，只按该模板的实际表达生成色值，不要求其他色阶跟随主色变化。设计文件可以沿用配对 CSS 中已有的色阶，无需重复声明；最终生成的应用主题文件仍需通过上传前的格式与色值校验。项目占位符与空字段布局是项目化起点；使用时替换真实项目内容、完成最终设计并生成项目主题与表单布局。上传主题时使用项目实际生成的 CSS 路径，`app-theme.css` 与 `app_theme.css` 均可。
 
@@ -42,7 +42,7 @@ openyida sample yida-design application-style --style-id free-creative --output 
 
 | 步骤 | 命令与参数 | 输入与结果 |
 | --- | --- | --- |
-| 查询主题 | `openyida design-plan catalog --json` | 从 `themes[].themeId` 或 `creativeOption.themeId` 取值 |
+| 查询主题 | `openyida design-plan catalog --compact --json` | 从 `themes[].themeId` 或 `creativeOption.themeId` 取值，选中后读取配对模板路径 |
 | Fast 独立主题 | `openyida sample yida-app fast-theme --style-id <themeId> --primary-color <HEX> --output <CSS路径> --json` | 生成并校验主题 CSS，返回导航明暗和应用主题配置 |
 | 导出三文件 | `openyida sample yida-design application-style --style-id <themeId> --output <目录>` | `--style-id` 必填，支持目录中的全部主题；`--output` 缺省为当前目录下 `.cache/samples/application-style` |
 | 生成或更新 CSS | `openyida sample yida-design app-theme --design-file <design.md> --output <CSS路径>` | 设计中的品牌色和派生颜色先填成实际值；同路径更新保留自定义 CSS，并维护旁边的 `<CSS路径>.tokens.md` 更新记录 |

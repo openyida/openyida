@@ -28,7 +28,7 @@ Plan 的已选主色与最终 `--color-brand1-6` 必须相符，冲突返回 `DE
 
 设计应用时，同时确定导航、应用框架、提交与编辑表单、记录详情、自定义页面的视觉关系。导航负责说明应用身份、业务层级和当前位置；框架负责组织内容宽度、背景与滚动区域。它们与业务内容共用字体、形状、间距和状态语言，各区域按用途选择表面与强调程度。
 
-先按 [导航决策](navigation-decision.md) 确定菜单、层级、顺序、默认页面及顶部、侧边或 L 型布局，筛选兼容主题后再写入外观。三个设置各管一件事：`navigationType` / `layoutDirection` 表示入口组织和布局，`navTheme` 表示导航明暗模式，导航 token 表示实际颜色、边界、形状、文字与间距。业务布局保持已确认的选择；模板须满足`openyida design-plan catalog --json` 返回的 `supportedNavigationLayouts`，不能假定每套主题都支持所有布局。
+先按 [导航决策](navigation-decision.md) 确定菜单、层级、顺序、默认页面及顶部、侧边或 L 型布局，筛选兼容主题后再写入外观。三个设置各管一件事：`navigationType` / `layoutDirection` 表示入口组织和布局，`navTheme` 表示导航明暗模式，导航 token 表示实际颜色、边界、形状、文字与间距。业务布局保持已确认的选择；模板须满足`openyida design-plan catalog --compact --json` 返回的 `supportedNavigationLayouts`，不能假定每套主题都支持所有布局。
 
 | 设计对象 | 写清的内容 | 与其他页面的关系 |
 | --- | --- | --- |
@@ -84,6 +84,8 @@ Fast 在当前任务记录导航规则，主题覆盖传给 `fast-theme --tokens
 CLI 按多个 `:root` 声明的顺序和 `!important` 检查最终值，同时按该值提取持久化主色。缺档返回 `THEME_BRAND_SCALE_INCOMPLETE`；空值、不可用颜色、缺失引用或循环引用返回 `THEME_BRAND_SCALE_INVALID`，details 给出具体 token 和原因。色阶优先输出实际 HEX、rgb(a)、hsl(a)；辅助档支持 HEX alpha、根级 var 引用及矩形色彩空间的 color-mix。复杂或未支持的颜色表达式先在设计阶段求成实际色值，不能用文字说明代替。第 6 档必须满足应用 themeColor 接口的直接颜色格式。
 
 目录中的 app_theme.css 是编写模板，`{{PRIMARY_COLOR}}` 和 `<生成实际色值：…>` 都不是可上传的最终颜色。仅替换主色会让未解析说明覆盖平台色阶，AI 问办渐变、hover 等消费属性随之失效；变量存在但值类型无效时，`var()` 的 fallback 不会生效。
+
+模板可声明 `<生成实际色值：在 --底色变量 上选择黑白对比度更高的文字色>`，CLI 根据不透明实际底色生成 HEX 前景；它只作用于该模板显式声明的派生文字，不重写项目的显式颜色覆盖。图片、渐变和未解析表面仍需实际页面核验。
 
 先完成项目 design.md 的颜色值，再运行 `openyida sample yida-design app-theme --design-file <design.md> --output <app-theme.css>`，最后使用 `update-app --theme-file` 上传生成文件。CLI 在生成后及上传前拒绝残留模板值，错误码为 `THEME_CSS_UNRESOLVED_TOKEN`，并返回具体 token。已经上传的错误资源需要重新生成、绑定并在线核验，修改本地模板不会自动更新现有应用。
 
