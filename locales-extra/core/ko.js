@@ -5,6 +5,7 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  i18n_management: require('../../lib/core/locales/en').i18n_management,
   analysis_cli: require('../../lib/core/locales/en').analysis_cli,
   form_layout_upgrade: {'description':'기존 양식의 구분선 및 필드 권한 이전 준비 또는 실행','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'양식 이전이 완료되지 않았습니다({0}). 계획과 현재 설정을 확인하세요.'},
   chart_colors: require('../../lib/core/locales/en').chart_colors,

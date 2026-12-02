@@ -462,16 +462,20 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida app-permission <get\|set\|add\|remove\|search-user> ...` | 管理应用主管理员、数据管理员和开发成员 |
 | `openyida i18n overview <appType>` | 管理应用多语言文案和语言配置 |
 | `openyida i18n config get <appType>` |  |
-| `openyida i18n config set <appType> [--default <locale>] [--languages <locale1,locale2>]` |  |
+| `openyida i18n config set <appType> [--default <locale>] [--languages <locale1,locale2>] [--enable <locales>] [--disable <locales>]` |  |
 | `openyida i18n languages <appType> [--extend]` |  |
-| `openyida i18n list <appType> [--keyword <text>] [--page N] [--size N] [--form-uuid <formUuid>] [--target-type page\|flow\|views\|other\|ALL]` |  |
+| `openyida i18n list <appType> [--keyword <text>] [--page N] [--size N] [--form-uuid <formUuid>] [--target-type page\|flow\|views\|other\|ALL] [--language-tag <locale>] [--text-format <format>] [--catalog2 <id>] [--catalog3 <id>]` |  |
 | `openyida i18n get <appType> <i18nKey>` |  |
 | `openyida i18n upsert <appType> <i18nKey> --<locale> <text> [--<locale> <text>] [--bind <formUuid>] [--target-type page]` |  |
 | `openyida i18n batch-upsert <appType> --file <items.json>` |  |
 | `openyida i18n bind <appType> --bind <formUuid> --keys <key1,key2> [--target-type page]` |  |
 | `openyida i18n delete <appType> <i18nKey> --confirm` |  |
 | `openyida i18n translate <appType> --text <text> --targets <locale1,locale2> [--source <locale>]` |  |
-| `openyida i18n translate-all <appType> --targets <locale1,locale2> --confirm` |  |
+| `openyida i18n translate-all <appType> --targets <locale1,locale2> --confirm [--wait] [--timeout <seconds>] [--interval <seconds>]` |  |
+| `openyida i18n status <appType> [--targets <locales>] [--wait] [--timeout <seconds>] [--interval <seconds>]` |  |
+| `openyida i18n scan <appType> [--form-uuid <formUuid>] [--legacy] [--out <plan.json>]` |  |
+| `openyida i18n apply <appType> --file <plan.json> --confirm` |  |
+| `openyida i18n migrate <appType> --file <plan.json> --confirm` |  |
 | `openyida i18n upgrade <appType> --confirm` |  |
 | `openyida export <appType> [output]` | 导出应用（生成迁移包） |
 | `openyida import <file> [name]` | 导入迁移包，重建应用 |

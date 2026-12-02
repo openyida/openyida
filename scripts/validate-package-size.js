@@ -118,7 +118,9 @@ const path = require('path');
 // Theme preservation, card fixes and chart-colors integration on Node 22.22.3:
 // 3,004,717 packed bytes; advance only to the next 16 KiB boundary.
 // Analysis CLI and its Skill add two packaged files; next 16 KiB compressed step.
-const MAX_TARBALL_BYTES = 2960 * 1024;
+// App i18n measures 3,038,728 compressed bytes on Node 20.18.1;
+// advance one 16 KiB step for the shipped runtime and guidance.
+const MAX_TARBALL_BYTES = 2976 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -305,7 +307,10 @@ const MAX_TARBALL_BYTES = 2960 * 1024;
 // compressed size, entry count and per-file caps remain unchanged.
 // Aligned sample help, recovery command contracts and complete usage guidance
 // measure 10,817,736 unpacked bytes on Node 20. Advance one 16 KiB step.
-const MAX_UNPACKED_BYTES = 10576 * 1024;
+// App i18n extraction, guarded migration, task verification and Canvas guidance:
+// Node 20.18.1 measures 10,863,123 unpacked bytes / 872 files.
+// Round to the next 16 KiB boundary; keep the single-file limit unchanged.
+const MAX_UNPACKED_BYTES = 10624 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -369,7 +374,8 @@ const MAX_UNPACKED_BYTES = 10576 * 1024;
 // The programmable-card Skill adds its entry, two host guides and a dashboard-only design reference.
 // Shared command usage definitions add exactly one runtime file; byte caps stay unchanged.
 // The native-report custom-page Skill adds one entry and two focused references.
-const MAX_ENTRY_COUNT = 865;
+// App i18n adds five runtime modules, one Canvas sample and one focused guide.
+const MAX_ENTRY_COUNT = 872;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [

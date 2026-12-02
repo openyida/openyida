@@ -5,6 +5,7 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  i18n_management: require('../../lib/core/locales/en').i18n_management,
   analysis_cli: require('../../lib/core/locales/en').analysis_cli,
   form_layout_upgrade: {'description':'Chuẩn bị hoặc áp dụng chuyển đổi đường phân cách và quyền trường','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'Chuyển đổi biểu mẫu chưa hoàn tất ({0}). Hãy kiểm tra kế hoạch và cấu hình hiện tại.'},
   chart_colors: require('../../lib/core/locales/en').chart_colors,
