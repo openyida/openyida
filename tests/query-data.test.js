@@ -553,6 +553,8 @@ describe('run() query form', () => {
     expect(utils.httpGet.mock.calls[1][2]).toMatchObject({ currentPage: '2', pageSize: '2' });
     expect(mockLog.mock.calls[0][0]).toContain('"pagesFetched": 2');
     expect(mockLog.mock.calls[0][0]).toContain('"id": "C"');
+    expect(getLoggedJson(mockLog)).toMatchObject({ complete: true, fetchedCount: 3, sourceTotalCount: 3 });
+    expect(getLoggedJson(mockLog).incompleteReason).toBeUndefined();
 
     mockLog.mockRestore();
     mockError.mockRestore();
@@ -589,6 +591,16 @@ describe('run() query form', () => {
       fetchedCount: 1, sourceTotalCount: null, reason: 'source_total_unavailable',
     },
     {
+      name: 'rows exceed the declared total',
+      pages: [{ totalCount: 1, data: ['A', 'B'] }],
+      fetchedCount: 2, sourceTotalCount: 1, reason: 'source_total_mismatch',
+    },
+    {
+      name: 'the final page omits a previously declared total',
+      pages: [{ totalCount: 4, data: ['A', 'B'] }, { data: ['C', 'D'] }],
+      fetchedCount: 4, sourceTotalCount: 4, reason: 'source_total_unavailable',
+    },
+    {
       name: 'an unrecognized payload is not a verified empty page',
       pages: [{ records: [] }],
       fetchedCount: 0, sourceTotalCount: null, reason: 'invalid_page',
@@ -623,6 +635,31 @@ describe('run() query form', () => {
     } finally {
       log.mockRestore();
     }
+  });
+
+  test('nested dataList remains queryable when the data member is not an array', async () => {
+    utils.requestWithAutoLogin.mockImplementation((fn, session) => fn(session));
+    utils.httpGet.mockResolvedValueOnce({ success: true, content: {
+      data: {}, dataList: [{ formInstId: 'A' }, { formInstId: 'B' }], totalCount: 2,
+    } });
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      await run(['query', 'form', 'APP_XXX', 'FORM-XXX', '--all', '--size', '2']);
+      expect(getLoggedJson(log)).toMatchObject({ complete: true, fetchedCount: 2, sourceTotalCount: 2,
+        data: [{ formInstId: 'A' }, { formInstId: 'B' }] });
+      expect(utils.httpGet).toHaveBeenCalledTimes(1);
+    } finally { log.mockRestore(); }
+  });
+
+  test.each([-1, 1.5, false, 'unknown'])('an invalid declared total %s never proves a complete query', async totalCount => {
+    utils.requestWithAutoLogin.mockImplementation((fn, session) => fn(session));
+    utils.httpGet.mockResolvedValueOnce({ success: true, content: { totalCount, data: ['A'] } });
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      await run(['query', 'form', 'APP_XXX', 'FORM-XXX', '--all', '--size', '2', '--ids-only']);
+      expect(getLoggedJson(log)).toMatchObject({ success: true, data: ['A'], complete: false,
+        sourceTotalCount: null, fetchedCount: 1, incompleteReason: 'source_total_unavailable' });
+    } finally { log.mockRestore(); }
   });
 
   test.each([
@@ -807,12 +844,16 @@ describe('run() get form', () => {
     });
     expect(mockLog.mock.calls[0][0]).toContain('"hydratedCount": 60');
     expect(mockLog.mock.calls[0][0]).toContain('"rowId": "new-59"');
+    expect(getLoggedJson(mockLog).content.formData).toEqual({ textField_1: 'ok', tableField_1: hydratedRows });
+    expect(getLoggedJson(mockLog).content._openyidaIncompleteSubforms).toBeUndefined();
 
     mockLog.mockRestore();
     mockError.mockRestore();
   });
 
-  test('incomplete subform hydration preserves the inline rows and reports the gap', async () => {
+  test.each([
+    ['premature_end', 80, 60], ['source_total_unavailable', null, 60], ['request_failed', null, 0],
+  ])('incomplete subform hydration preserves inline rows on %s', async (reason, sourceTotalCount, fetchedCount) => {
     const inlineRows = Array.from({ length: 50 }, (_, index) => ({ rowId: `inline-${index}` }));
     const fetchedRows = Array.from({ length: 60 }, (_, index) => ({ rowId: `fetched-${index}` }));
     utils.requestWithAutoLogin.mockImplementation((fn, session) => fn(session));
@@ -821,16 +862,19 @@ describe('run() get form', () => {
         success: true,
         content: { formInstId: 'INST-001', formData: { tableField_1: inlineRows } },
       })
-      .mockResolvedValueOnce({ success: true, content: { totalCount: 80, data: fetchedRows } });
+      .mockResolvedValueOnce(reason === 'request_failed'
+        ? { success: false, errorCode: '403', errorMsg: 'Permission denied' }
+        : { success: true, content: { ...(sourceTotalCount === null ? {} : { totalCount: sourceTotalCount }), data: fetchedRows } });
     const log = jest.spyOn(console, 'log').mockImplementation(() => {});
     try {
       await run(['get', 'form', 'APP_XXX', '--inst-id', 'INST-001', '--form-uuid', 'FORM-XXX']);
       const result = getLoggedJson(log);
+      expect(result.success).toBe(true);
       expect(result.content.formData.tableField_1).toEqual(inlineRows);
       expect(result.content._openyidaHydratedSubforms).toBeUndefined();
       expect(result.content._openyidaIncompleteSubforms).toEqual([{
-        fieldId: 'tableField_1', originalCount: 50, fetchedCount: 60, sourceTotalCount: 80,
-        complete: false, incompleteReason: 'premature_end',
+        fieldId: 'tableField_1', originalCount: 50, fetchedCount, sourceTotalCount,
+        complete: false, incompleteReason: reason,
       }]);
     } finally {
       log.mockRestore();
