@@ -40,6 +40,8 @@ Fast / Plan 确定主题后，Step 3 的应用主题同步和 Step 7 的页面�
 
 已有任务先按 [续做与恢复](#续做与恢复) 定位当前阶段。
 
+修改已有应用的表单字段、流程、页面或应用代码时，先加载 `yida-code-workspace`，用 prepare 在后台准备源码。云端复用属于目标应用的已有目录，其他 Agent 下载到新目录，保留本地修改。拿到任务编号后继续需求、数据模型和表单等独立工作，编辑源码前再查 prepare-status。仅查询、维护数据记录或调整不涉及功能结构的设置时，无需下载源码。
+
 千问办公按 [模式路由](../yida-design/references/design-mode.md) 判断 Fast / Plan 及是否 `ask_human`，不依据跨会话记忆或历史偏好代选。
 
 需求确认不能替代当前 Plan revision 的批准或工具权限确认。`intake.designMode` 沿用用户最后一次明确选择，其他问题的回答只更新对应字段。Plan 必须实际调用 `ask_human` 或宿主允许的等价结构化工具；千问办公客户端可用 `AskUserQuestion`，先展示不可变方案，再由 Agent 记录版本、快照摘要和真实问答关联，工具无需 attachments/revision 参数，详见 [Plan 交付](workflow/plan/step-4-deliver.md)。收到该次交互与当前 revision、快照内容匹配的 `confirm_build` 后继续 CLI 资源实施；普通文字询问、展示文件或手写 confirmed 状态不能替代确认。无可用工具时停在待确认，不切换 Fast，不转浏览器找入口或另建网页任务；同版有效确认复用，选择 `continue_editing` 时修改当前计划，生成新 revision 后再确认。素材进度更新不改变已有的需求确认和模式选择。

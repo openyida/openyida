@@ -240,4 +240,4 @@ openyida integration create APP_XXX FORM_TRIGGER "复杂取数" --spec .cache/op
 openyida integration create APP_XXX FORM_TRIGGER "嵌套复核分支" --spec .cache/openyida/formula-demo/integration/review-spec.json
 ```
 
-保存后对照 `value/__source/__display` 和节点输出回读。需要运行验收时，按授权范围核对上表的实际匹配和写入结果；用户暂停测试时仅保留示例与待验收状态。
+保存后重新读取配置，核对 `value/__source/__display` 和节点输出。只有用户授权启用时才运行自动化。

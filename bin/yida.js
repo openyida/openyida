@@ -504,6 +504,9 @@ function printCommandUsage(...lines) {
 }
 
 const MANIFEST_HELP_PATHS = Object.freeze({
+  'code-workspace': ['code-workspace'],
+  export: ['export'],
+  import: ['import'],
   'get-schema': ['get-schema'],
   'query-data': ['data'],
   'data-manage': ['data'],
@@ -921,6 +924,12 @@ async function dispatchCommand() {
     }
     case 'aggregate-table': {
       const { run } = require('../lib/aggregate-table/aggregate-table');
+      await run(args);
+      break;
+    }
+
+    case 'code-workspace': {
+      const { run } = require('../lib/code-workspace');
       await run(args);
       break;
     }

@@ -10,6 +10,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 海外版宜搭暂不适用当前 OAuth token 登录与创建应用链路；如需在海外版宜搭创建应用，请使用 `2026.7.14-2` 以前的版本，例如 `npm install -g openyida@2026.7.13`。
 
+## [2026.12.3] - 2026-12-03
+
+- **支持自定义页面多文件开发**。页面、公共组件和样式可以分文件编写，再统一保存、构建和发布。各页面可复用公共组件，同时保留自己的入口和原生卡片引用。
+- **优化已有应用的源码准备与修改**。后台下载源码，复用已有工程并保留本地修改。按代码选区意见修改前，会核对文件和原文；组件源码与名称、位置等信息可以一起保存。
+- **支持本地构建、预览和状态检查**。可初始化工程、编译代码并在本地预览，支持 React、antd、Recharts、ECharts 和页面 CSS。也可检查源码、测试版本、发布状态和页面文件。
+- **按操作说明命令参数**。多文件工程的帮助分别列出各操作的必填参数，参数用错操作时会在执行前提示；补齐导入和主题示例的参数说明。
+- **修复大写扩展名文件的构建问题**。引用 `.CSS`、`.MJS` 等文件时可正确编译，只有公共组件、尚无页面入口的工程也可正常检查状态。工作区和导出命令可通过 `--help` 查看用法。
+- **提供卡片接口与样式编写指引**。编写卡片时可查看接口类型、查询参数、样式变量（token）和多文件示例。检查工具会提示全局样式覆盖、未知变量和图表颜色写法中的常见问题。
+- **支持旧 Canvas 和 JSX 页面迁移为应用代码**。迁移前备份源码和页面配置，保留应用与页面 ID、样式和卡片配置。旧 JSX 需先转换并审查源码，再切换测试页验证业务。
+- **支持完整源码工程导入导出**。导出源码、样式、构建配置、公共组件目录和页面结构，在目标应用重新构建并绑定页面。创建前校验工程包，中途失败时保留进度；业务记录、权限和外部卡片资源需另行配置。
+- **支持比较和合并代码，防止误覆盖页面**。将本地修改与服务端草稿比较，无冲突时合并到新目录并保留原工程，有冲突时列出差异并停止。单文件发布命令会拦截已由应用代码管理的页面。
+
 ## [2026.12.2] - 2026-12-02
 
 - **减少主题与报表搭建的重复试错**。主题输入一次报告多项结构问题，并提供自由创意输入骨架；修复四套主题的文字、导航弹出层和搜索配色。普通样例支持 JSON 回执，报表卡片样例在输出前校验并编译；报表提供不创建资源的配置预检。
@@ -414,12 +426,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - 新增 `feedback github setup`，检测 GitHub CLI 和账号状态；经用户同意后使用已有 Homebrew 或 WinGet 安装工具，并单独引导浏览器授权，继续原反馈草稿。
 - 写入前备份并二次核对完整绑定列表，更新和删除可使用当前配置哈希防止覆盖并发修改；写请求不自动重放，写后严格回读。
 - 日期字段定时和流程节点等已有通知支持查询；这些规则的修改使用宜搭页面。移除通知使用删除操作，平台当前没有独立启停接口。
-- 真实测试沿用用户已明确的接收对象和测试授权，分别核对配置保存、表单事件和接收端送达结果；测试结束后按用户要求保留或清理配置和数据。
 
 ### 修复
 
 - 修正工作通知示例的变量格式为 `$!{serialNo}`，首个示例直接发送给发起人，便于按步骤配置和测试。
-- 按 Node 20 CI 的实际压缩结果对齐合并后的 npm 包体积预算，兼容不同 Node/npm 打包结果；保留解压体积、文件数和单文件限制。
 
 ### 使用范围
 
@@ -536,8 +546,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - 对齐宜搭原生 `taskCenter.html` 高级筛选使用的流程/表单候选接口及参数，修复该端点忽略关键词与分页参数时 CLI 静默返回全量表单设计的问题。
 - 保留原生页面用 `formTypes=process` 回填流程标识的协议，在共享候选查询层显式按表单类型和标题过滤、去重并执行 `--size` 限制；不存在的关键词返回空集，返回的 `total` 表示筛选后的候选总数。
-- 保持人员候选的服务端模糊搜索行为不变，并补充端点返回全量、类型字段混杂、关键词无匹配和分页限制的回归测试。（#87905152）
-- 已通过真实宜搭测试应用中的普通表单与已发布流程完成候选验收，确认流程/表单类型隔离、关键词命中与无匹配空集、`--size` 截断均按预期生效。
 
 ## [2026.10.20-1] - 2026-10-20
 
@@ -584,7 +592,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - 原生报表技能要求用户明确提出隐藏零值；分类轴或图例的保留范围不明确时通过 `ask_human` 确认，已有明确选择时直接执行，不重复询问。
 - 配置已有图表时保护自定义返回数据处理代码，使用服务器版本防止覆盖并发修改，保存后严格回读整个报表并验证所选图表的数据查询；保存结果不确定时不自动重放。
-- 补充零值与空值混合、全零分类保留或隐藏、全零指标图例开关、非零恢复、负数、自定义代码保护及受管应用范围等回归测试，并在真实原生报表中验证展示效果。
 
 ## [2026.10.19-3] - 2026-10-19
 
@@ -609,7 +616,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **按需使用自定义待办**：仅在用户明确选择自定义实现后使用；应用搭建中建议采用该方式时先取得确认，普通待办查询和原生任务入口继续沿用现有能力。
 - **按需求接入任务数据**：自定义内容可单独接入“我创建的”“待我处理”等能力，按实际业务含义选择数据来源、筛选和交互，区分个人流程任务与订单、工单等待处理记录；沿用当前布局和应用主题，不强制生成完整待办中心或四类栏目。
 - **任务筛选示例**：补充四类个人任务的筛选支持表、候选项查询、关键词与人员及时间范围组合示例，以及自定义展示的初始筛选配置；相关技能按需引用，明确状态取值、分页和各任务类型的使用限制。
-- **任务能力契约回归**：通过真实 CLI 处理器回放 Skill 与命令清单示例，核对筛选、计数、流程读取、装配确认和受管应用范围；补齐任务相关技能的测试覆盖登记。
 - **按需装配任务与进度**：任务列表可选择字段和筛选控件，默认只装配待我处理；新增可嵌入业务详情的审批进度组件，实例切换隔离旧响应，复用原生详情及应用主题。审批历史和行展开按需启用，不默认逐条补查列表。
 - **处理结果与时间语义**：区分本人处理结果、指定任务结果和流程最终结果；分别返回任务处理与流程结束时间，缺失或冲突保留未知。
 - **应用风格与办理体验一致**：任务页面复用应用主题和共享详情抽屉，区分普通表单、流程与抄送详情；办理返回后刷新列表，切换栏目保留搜索条件，刷新失败保留上次结果并提示。
@@ -618,8 +624,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### 修复
 
-- 修复卡片回归测试对系统语言和 POSIX 文件权限位的依赖，兼容 Windows、macOS 与 Linux；保留快照完整性、独占创建和文件写入权限参数校验。
-- 修复 Node 20 CI 下任务筛选相关内容打包后超过压缩体积预算的问题，校准预算并补充实测回归，保留解压体积、文件数量和单文件大小限制。
 - 恢复自定义数据绑定技能的数据桥、轮询刷新和空结果排查路由提示，保留个人任务按需接入引导。
 - 修正全局任务中心查询的分页参数，统一使用 `page/limit` 协议。
 - 兼容任务总数为零且省略列表字段的返回，避免将正常空态误判为查询异常。
@@ -645,7 +649,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **独立技能与类型区分**：新增 `yida-data-card` 和 `yida-cool-card`，仅在用户明确选择对应原生能力时触发；区分原生数据卡片、原生酷卡片和自定义页面展示卡片。
 - **写入与回读核验**：数据卡片保存、发布和投放配置写入前检查原配置摘要并备份，写后回读核对；写请求不自动重放。完善组件数量、真实字段、数据类型、筛选范围及常见错误引导。
 - **外部 dws 安装指引**：钉钉 Workspace CLI 保持为独立可选工具，`openyida dws install/setup` 仅展示官方安装和登录指引；缺少 dws 时给出说明并退出，不自动下载安装。
-- **命令与文档一致性**：补齐卡片命令和配置入口的参数定义，同步技能索引、12 种语言帮助与测试覆盖，增加文档命令、实际参数解析、托管执行范围和本地样例输出的契约回归。
+- **完善卡片命令帮助**：补充配置入口的参数说明，并同步技能索引和 12 种语言帮助。
 
 ### 使用范围
 
@@ -722,7 +726,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### 使用说明
 
-- 生成报告不等于已提交；公开提交和上传附件须取得用户对最终内容的确认。缺少截图或无法复现时如实说明，不编造证据、根因或测试通过结果。
+- 反馈草稿可补充截图和复现结果，公开提交前确认正文与附件内容。
 - 仅针对公开 OpenYida 的 CLI、技能和文档准备修复；平台内部问题整理可观察现象和排查证据，不要求用户获取内部源码。
 - 报告按白名单收集摘要并过滤常见敏感信息，分享前仍需复核正文和截图；不会自动收集完整会话、业务目录或登录缓存。
 
@@ -899,7 +903,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **业务空值语义**：多选是否选择、子表是否有行、区间任一端是否填写，通过同步维护的数量字段查询。技能统一给出经过真实表单验证的正向用法。
 - **CLI 与查询模板**：新增 `sample yida-data-management empty-query`，提供空值条件、业务计数条件和区间端点计数构造器；修复日期区间端点和子表父字段的别名解析。CLI 帮助、各语言数据说明与 command manifest 同步查询类型、空值参数、端点及父字段别名和模板入口。
 - **统一技能引导**：数据管理、Canvas 数据绑定及历史 JSX 数据源技能共用查询条件指南，保留基础格式、组件操作符和多条件组合；字段表直接列出 `componentName`、查询 `type`、操作符和值及保存格式。按页面运行时选择接入方式，区分区间“完整”与“任一端已填”。机器搜索索引与安装入口同步空值筛选及轮询刷新引导。
-- **验证覆盖**：真实应用覆盖 13 类组件，40 项浏览器查询校验全部通过，包含空值、有值、零值、半填区间、组合筛选与服务端分页；本地测试覆盖条件构造、别名解析、manifest 契约和模板输出。
 
 ### 工程维护
 
@@ -1060,13 +1063,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - **补齐原生表单 Divider 辅助色**：应用主题新增 `--yida-divider-secondary-color`，共享主题模板同步声明并引用 `--color-brand1-2`。深色内容模板将品牌弱背景调整为与深色画布协调的颜色，兼顾原生组件内联绑定和直接消费品牌弱背景的内嵌标题，避免仅修改根级辅助色仍出现亮底浅字。
 - **补齐平台弱图标色阶**：基础 token 合约新增 `--color-fill1-6`，公共主题模板默认映射到 `var(--color-text1-3, #878f95)`，各应用主题的 `design.md` 与 `app_theme.css` 同步输出。成员选择、树形展开和选择器末尾按钮等原生图标不再依赖固定 fallback，在暗色主题下跟随当前辅助前景色。
-- **主题契约文档和回归测试同步更新**：设计技能、表单技能和主题模板 README 增加 Divider 与弱图标 token 语义说明；主题模板测试覆盖辅助色绑定、`--color-fill1-6` 和公共 CSS 模板，不新增分割线配色的运行时校验或阻断。
+- **补充分割线与弱图标样式说明**：明确 Divider 和弱图标样式变量的作用及继承方式。
 
 ### 前台独立页面入口
 
 - **按业务场景补齐前台入口**：面向办事用户的自定义页面可根据服务入口角色与页面场景推导独立入口；保留显式导航选择，不将业务后台一并隐藏。搭建流程要求保存页面导航设置、回读确认并交付前台访问地址，不再因遗漏 `entryMode` 静默跳过前台。
 - **发布和查询返回已验证的页面地址**：`publish` 与 `get-form-config` 根据平台保存的页面类型及导航状态返回 `standaloneUrl`、`workbenchUrl` 和 `navigationVerification`。已确认隐藏导航的自定义页面优先返回 `/custom/<页面ID>`，不依赖 URL 参数隐藏导航；状态未知或导航未隐藏时不声称已获得独立入口。
-- **区分发布成功与入口验证结果**：发布后的导航回读失败会返回警告，不把已成功保存的页面误报为发布失败，也不将后台地址冒充前台交付。相关命令契约、Skill 与回归测试同步更新。
+- **区分发布成功与入口验证结果**：发布后的导航回读失败会返回警告，不把已成功保存的页面误报为发布失败，也不将后台地址冒充前台交付。
 
 ### 深色表单设计引导
 
@@ -1112,8 +1115,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### CLI 稳定性与发布检查
 
-- **修复管道中的错误 JSON 被截断**：CLI 失败时设置退出码并等待输出排空，避免立即退出导致较长诊断只输出一部分，修复 macOS / Node 20 CI 的 JSON 解析失败；新增超过管道缓冲区的中文长诊断回归，验证内容完整且保留原退出码。
-- **同步主题改造后的文件数预算**：新增 3 个主题运行时模块、移除 2 个旧样式清单后，发布包文件数上限由 607 调整为 608，修复 CI 的文件数超限错误；补充必需模块及旧清单排除检查，压缩包、解压体积和单文件大小限制保持不变。
+- **修复管道输出被截断**：CLI 失败时等待完整诊断输出后退出，保留原退出码。
 
 ### 升级说明
 
@@ -1287,14 +1289,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### 问题修复
 
-- 减少业务管理页面的重复导航：已有平台菜单时，自定义页面默认只生成业务内容，跨模块切换交给平台菜单；保留同一任务的分类、状态 Tab 和上下文操作。同步 Fast/Plan、页面交接、模板提示与验收规则，并修正笼统要求隐藏页面导航的指引。CLI manifest 与页面交接共用导航策略，独立页未规划菜单时不再默认生成菜单；导航按整体页面设计确定，Fast 不增加额外确认步骤。
+- 减少业务管理页面的重复导航：已有平台菜单时，自定义页面只显示本页业务内容，跨模块切换使用平台菜单，保留同一任务的分类、状态 Tab 和上下文操作。
 - 编译和发布前校验受支持图标包的实际导出，拦截不存在的图标引用并提示位置与替代项，减少由未定义组件引起的 React 渲染错误。
 - 新增统一页面跳转模板，区分本页切换、独立前台、业务管理页和表单入口；编译前拦截可确定的缺少应用前缀的跳转，减少按钮和链接打开错误地址的问题。
 - 加强主题接入检查，拦截 ConfigProvider 中可确定的固定品牌交互色和尚未展开的主题装配标记，明确不同主题接入方式的适用范围。
 - 修复本页视图菜单被平台导航过滤后显示“无可用导航”、连续展示页高度压缩导致无法滚动等问题，完善嵌套滚动容器中的导航遮罩与顶部留白处理。
 - 修复首次生成和内部补全导致方案提前升版的问题；相同内容重复生成保持已有确认，同时继续校验过期规划片段。
 - 完成度检查增加素材执行记录核验，将后台派发证据不足、宣称并行但没有时间重叠，以及同步流程把素材整包前置等情况标记为待复核。
-- 完善视觉字段对象格式、本页菜单承载页面、视图与权限依赖的提示；兼容 `auth profile list`，正式入口仍为 `auth profiles`。同步相关 CLI、模板、技能、12 种语言提示和回归测试。
+- 完善视觉字段、页内菜单、视图和权限依赖的提示；兼容 `auth profile list`，正式入口仍为 `auth profiles`。
 
 ### 升级说明
 
@@ -1883,10 +1885,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - 收拢移动端颜色、页面背景、图文丰富度和样式主题规则，减少生成页面在不同端上的视觉漂移。
 - 修正文案与输出约束，强化 emoji、样例信息和文件干扰等生成规范。
 
-### Tests
-- 新增或更新 `canvas-compile`、`create-form`、`sample`、`page-linter`、`skill-contracts`、`eval-routing` 和设计 PRD 质量相关测试。
-- 同步更新路由测评、技能覆盖矩阵和构建包测试，覆盖新的 `yida-design` 编排与技能发布态契约。
-
 ## [2026.8.4] - 2026-08-04
 
 ### Fixed
@@ -1912,11 +1910,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - 修复 AI 能力、环境检测、Doctor、bridge handoff、postinstall 注入和命令清单中的品牌与环境描述漂移。
 - 调整 `publish`、`canvas-compile`、复制和更新应用相关校验，提升 Code Canvas / 自定义页面发布链路在边界参数下的稳定性。
 
-### Tests
-- 新增或扩展 `nav-group`、`create-page`、`generate-page`、`page-ir`、`publish`、`canvas-compile`、`skill-contracts`、`utils`、`env`、`doctor`、`bridge` 等测试，覆盖导航排序、隐藏平台导航、主题元信息、技能契约和发布参数。
-- 同步更新路由测评、技能覆盖矩阵和构建包测试，校验新增导航、主题和 UI 引导契约。
-
-
 ## [2026.7.27-beta.1] - 2026-07-27
 
 ### Added
@@ -1927,11 +1920,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Changed
 - HTTP GET 请求工具支持显式读取文本响应，以兼容文档 Markdown 接口。
 - 文档读取支持多种返回格式，可正确提取 Markdown 或 JSON 中的正文内容。
-
-### Tests
-- 新增文档与听记 CLI 单元测试，覆盖接口路径和参数、文档 URL 与听记 ID 校验、Markdown 响应解包、失败响应及听记结构解析。
-- 使用真实钉钉文档链接与听记任务 ID 完成接口联调，两个只读命令均返回 HTTP 200 和有效内容。
-
 
 ## [2026.7.19] - 2026-07-20
 
@@ -1963,29 +1951,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - 从默认 npm 发布内容中移除非中英 CLI UI 语言包，保留在源码态 `locales-extra/core/` 作为可选语言包。
 
 ### Fixed
-- 修复 Jest 全量测试结束后的 open-handle / worker 未优雅退出提示：`scripts/eval/parallel.js` 统一 child process timeout 清理，避免 spawn 原生 timeout 与自定义 timeout 叠加。
-- 修复 `tests/utils.test.js`、`tests/token-auth.test.js` 中本地 HTTP server 未等待 `close` 完成的问题，避免测试资源释放滞后。
+- 修复技能评测任务超时后子进程未及时退出的问题。
 - 补齐 `en` 顶层历史 key 和非中英可选语言包结构缺失，`npm run check:i18n` 中核心语言与可选语言均达到缺失 0。
-- `npm pack --dry-run` 的 package smoke 测试增加核心语言包、能力文档和可选语言包排除校验，并放宽超时时间，减少 CI 假失败。
-
-### Tests
-- 新增或扩展 asset、safe-json、generate-page、page-ir、page-linter、canvas-compile、create-form、CLI smoke、package smoke、i18n、skill contract 和 eval 系列测试。
-- 新增 Skill eval CI workflow、命令文档校验、i18n 棘轮校验和发布包体积校验适配，覆盖本次 UI 生成与技能评测链路。
-- 补充业务模块抛错、可选语言加载、技能索引自动匹配字段、长技能文档校验、package smoke 和 Jest open-handle 相关回归测试。
-- 验证 `npm test` 默认并行模式下 111 个 suite / 1303 个用例全绿，且不再出现 Jest open-handle 或 worker 退出提示。
 
 ## [2026.7.18-2] - 2026-07-19
 
 ### Changed
 - 优化 `openyida login` 与 `openyida bridge` 的浏览器登录体验：新增跨平台默认浏览器检测。
-
-### Tests
-- `tests/oauth-loopback.test.js`：新增默认浏览器检测（依赖可注入）、三平台新窗口命令、未知/不支持浏览器回退等用例，共 20 个用例。
-- 新增 `tests/check-release-risks.test.js`：覆盖 HARD 反模式命中、注释/字符串误判排除，以及「当前 `lib/` 源码零 HARD 反模式」的仓库守卫。
-- `tests/check-release-risks.test.js`：补充普通业务枚举值 `open` 不触发 soft warning 的回归用例。
-- `tests/process-small.test.js`：补充流程预览三端打开命令与路径 argv 传递用例。
-- `npm run check:structure`：新增锁文件版本一致性校验。
-
 
 ## [2026.7.18-1] - 2026-07-18
 
@@ -2034,9 +2006,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Removed
 - 移除旧的 `docs/custom-page-solutions.md`，相关页面链路和组件使用说明已迁移到 README、能力清单和 yida-skills。
 
-### Tests
-- 新增或扩展 asset、safe-json、generate-page、page-ir、page-linter、canvas-compile、create-form、CLI smoke、package smoke 和 skill contract 测试，覆盖本次页面生成、素材、表单和命令路由调整。
-
 ## [2026.7.17-3] - 2026-07-17
 
 ### Fixed
@@ -2064,9 +2033,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Removed
 - 移除旧 Cookie 登录、二维码登录、Codex 浏览器登录和相关 Cookie 缓存链路，降低本地明文 Cookie 持久化风险。
 
-### Tests
-- 更新 CLI、请求层、登录态、MCP、环境诊断和各业务命令的离线测试，覆盖 token session 读取、刷新、登出、组织列表和 Bearer 请求封装。
-
 ## [2026.7.8] - 2026-07-08
 
 ### Added
@@ -2077,10 +2043,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Changed
 - 自定义页面技能路由调整为默认优先使用 Code Canvas；仅在强依赖原生页面实例数据桥时回退到 native 自定义页面链路。
 - 自定义页面模板和设计 token 强化“主色跟随应用品牌”的约束，减少固定蓝色、统一圆角卡片等模板化视觉。
-- npm 包校验和 CI 校验使用隔离 npm cache，并同步放宽技能包文件数量阈值，降低本地环境缓存对发布校验的影响。
-
-### Tests
-- 新增 Code Canvas 本地编译测试，覆盖依赖提取、window alias 改写、React 自动注入、TypeScript 剥离和编译错误提示。
 
 ## [2026.7.7] - 2026-07-07
 
@@ -2106,10 +2068,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - 公式校验支持子表字段前缀检测和自动修复，降低公式配置错误。
 - 修复集成自动化在 HTTP 连接器模式和 PR 评审中暴露的若干稳定性问题。
 
-### Tests
-- 新增 ER 图、集成自动化结构构建、Skill 测评、页面兼容性、登录、导航、公式校验和工具函数相关测试。
-- 扩展 CLI smoke、真实 E2E 技能覆盖矩阵和 npm 包校验相关脚本。
-
 ## [2026.5.21] - 2026-05-21
 
 ### Highlights
@@ -2130,9 +2088,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - 修复 `openyida publish` 参数顺序处理，避免 source/appType/formUuid 识别错位。
 - 优化 Windows 登录二维码打开方式，并补充终端二维码无法扫码时的排查文档。
 
-### Tests
-- 新增 Bridge、Feedback、流程并行分支、发布预检和二维码登录相关测试，并让 DWS 集成测试使用当前 Node 可执行文件，提升 CI 一致性。
-
 ## [2026.5.18] - 2026-05-18
 
 ### Highlights
@@ -2143,10 +2098,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - 新增 `openyida app-permission` 命令，支持 `search-user`、`get`、`set`、`add`、`remove`，可查询人员并维护 `main`、`data`、`dev` 三类应用成员。
 - 新增 `yida-app-permission` 技能，并同步注册到根技能索引、命令清单、README 和 CLI 路由。
 - 12 种语言帮助文案补齐 `app-permission` 命令入口，保持 OpenYida 多语言命令发现一致。
-
-### Tests
-- 新增 `tests/app-permission.test.js`，覆盖权限配置查询、保存参数解析、成员配置、错误处理和命令发现。
-- 更新真实 E2E 技能覆盖矩阵，将 `yida-app-permission` 标记为离线单测覆盖，避免共享真实应用权限被 CI 修改。
 
 ## [2026.5.17-1] - 2026-05-17
 
@@ -2186,10 +2137,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - 多环境配置支持更稳健的 base URL 解析、Cookie 文件隔离和旧缓存迁移。
 - README、帮助文案和技能文档统一推荐将临时 JSON / CSV / JS / Python 工件写入 `.cache/openyida/`。
 
-### Tests
-- 新增 AI、basic-info、DingTalk AppLink、file-based data 参数、多环境 Cookie、QR 登录和强制重登相关测试。
-- 更新 e2e 技能覆盖矩阵，纳入 `yida-basic-info`。
-
 ## [2026.5.12] - 2026-05-12
 
 ### Highlights
@@ -2207,19 +2154,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Changed
 - 优化 GitHub Issue 和 PR 模板，补充复现信息、环境诊断、变更清单、测试验证、兼容性风险和 DWS / 钉钉 CLI 集成检查项。
 
-### Tests
-- 新增 `corp-manager` API 与 CLI smoke 测试，覆盖用户搜索、管理员管理、通讯录配置和命令发现等核心路径。
-- 新增 A2A Agent Card、`message:send`、任务查询和 unsupported streaming 的离线测试，并补充 CLI smoke 覆盖。
-
 ## [2026.5.12-beta.1] - 2026-05-12
 
 ### Added
 - 新增 `openyida corp-manager` 平台权限管理命令，支持搜索企业成员、查询应用/平台/子管理员列表，以及新增或移除管理员。
 - `corp-manager` 支持通讯录可见性配置查询与更新，可用于查看和调整全员可见、管理员可见等平台通讯录权限。
 - 新增 `yida-corp-manager` 子技能，并同步注册 CLI 路由、命令清单、README 和 12 种语言的帮助文案。
-
-### Tests
-- 新增 `corp-manager` API 与 CLI smoke 测试，覆盖用户搜索、管理员管理、通讯录配置和命令发现等核心路径。
 
 ## [2026.5.9] - 2026-05-09
 
@@ -2326,7 +2266,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 - `create-form.js`：`buildFormSchema` 添加缺失的 `componentDidMount` 生命周期配置，修复表单初始化异常
-- CI：`validate-ci.sh` 改用 `find` 递归检查 `lib/` 子目录，修复子目录 JS 文件语法检查遗漏问题
 - 修复多语言 README 链接路径错误（`zh-Hant`、`pt`）
 
 ### Refactored
@@ -2363,9 +2302,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - `yida-data-management/templates/form-field-template.js`
   - `yida-create-app/templates/ipd-app-template.js`
 
-### Tests
-- 重写 `tests/query-data.test.js`：更新为新接口格式（`query form / get form / create form / query tasks`），新增 19 个测试用例，覆盖参数校验、未登录、查询/创建/错误场景
-
 ## [2026.03.26] - 2026-03-26
 
 ### Added
@@ -2393,15 +2329,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [2026.03.24] - 2026-03-24
 
-### Added
-- 新增登录和 Cookie 存储 Mock 测试 (`tests/login.test.js`)
-  - 25 个测试用例覆盖 Cookie 解析、加载、保存逻辑
-  - 测试多 AI 工具环境检测（Qoder/Claude Code/悟空/OpenCode）
-  - 测试项目根目录解析逻辑
-  - 验证 Cookie 存储路径兼容性
-
 ### Changed
-- 更新 Jest 到 `^29.7.0`
 - 完善 `.gitignore`，忽略根目录 `.cache/` 缓存文件
 
 ## [2026.03.19] - 2026-03-19
@@ -2409,7 +2337,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Added
 - 多语言 README 支持（13 种语言）：简体中文、繁體中文（台灣/香港）、日本語、한국어、Français、Deutsch、Español、Português、Tiếng Việt、हिन्दी、العربية
 - i18n 国际化扩展：新增 ko、fr、de、es、pt、vi、hi、ar、zh-HK 语言包，支持 12 种语言
-- CI 新增 `concurrency` 配置（自动取消重复运行）和 `permissions: contents: read` 最小权限声明
+- 重复的检查任务会自动取消，并使用只读仓库权限。
 - README 顶部添加封面图和 Vernor Vinge 引言
 
 ### Changed
@@ -2446,7 +2374,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - `openyida create-form` 创建 / 更新表单页面
 - `openyida publish` 编译并发布自定义页面
 - `openyida get-schema` 获取表单 Schema
-- GitHub Actions CI/CD 流程（多平台测试 + npm 发布）
+- 提供基于 GitHub Actions 的 npm 自动发布流程。
 - 最佳实践文档和留资表单完整示例
 
 ### Fixed

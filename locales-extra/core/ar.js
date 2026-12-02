@@ -5,6 +5,17 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  code_workspace: {
+    sync_conflict: 'توجد تعارضات. راجع الفروق وعالج الملفات المتعارضة قبل المزامنة إلى مجلد جديد.',
+    selection_conflict: 'يختلف التحديد عن الملف الحالي أو يطابق عدة مواضع. راجع المسودة المحلية أو حدد الكود مجدداً.',
+    portable_failed: 'لم يكتمل التحقق من حزمة المشروع أو ترحيلها. راجع التفاصيل واحتفظ بتقرير الترحيل قبل المتابعة.',
+    single_page_blocked: "تُدار هذه الصفحة عبر مساحة عمل كود التطبيق. استخدم code-workspace أو محرر كود التطبيق.",
+    import_package_blocked: 'تفتقد هذه الحزمة مشروع مصدر التطبيق الكامل. أعد تصديره من التطبيق الأصلي ثم حاول الاستيراد مجددًا. لم يتم إنشاء أي موارد.',
+    description: 'إدارة ملفات مصدر التطبيق والمكونات المشتركة، وبناء الكود ومعاينته محليًا وحفظه ونشر إصدارات التطبيق.',
+    invalid_module: 'فشل التحقق من إعدادات المكون أو الكود المصدري. راجع تفاصيل الخطأ وملفات الدخول والإعدادات قبل المحاولة مجددًا.',
+    prepare_failed: "تعذر إعداد شيفرة التطبيق. تم الاحتفاظ بالملفات المحلية؛ تحقق من حالة المهمة وصلاحيات الوصول.",
+    local_receipt_changed: 'تغيّر سجل إصدار المشروع المحلي. تم الاحتفاظ بملفات المصدر. تحقق من مجلد المشروع وإصداره قبل المحاولة مجددًا.',
+  },
   analysis_cli: require('../../lib/core/locales/en').analysis_cli,
   form_layout_upgrade: {'description':'إعداد أو تنفيذ ترحيل فواصل النماذج وأذونات الحقول','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'لم يكتمل ترحيل النموذج ({0}). راجع الخطة والإعدادات الحالية.'},
   chart_colors: require('../../lib/core/locales/en').chart_colors,
@@ -1581,6 +1592,7 @@ module.exports = {
     canvas_icon_export_unavailable: 'السطر {2}: مكتبة أيقونات بيئة Yida ‏{0} لا تصدّر {1}. اختر أيقونة مدعومة وأعد الترجمة. البدائل: {3}.',
     canvas_unbound_identifiers: 'يحتوي مصدر Code Canvas على معرّفات غير مصرّح بها: {0}. أضف الاستيراد أو تعريف الدالة أو Ref أو الحالة أو المتغير المحلي المفقود في الملف نفسه، واستخدم الاسم نفسه في جميع المراجع. إذا كان المعرّف مقدمًا من بيئة تشغيل غير قياسية، فاستخدم window.<name> أو parentWindow.<name> بشكل صريح وتحقق من وجوده أولًا.',
     canvas_instance_api_unavailable: 'لا يمكن لمكوّنات Code Canvas استخدام واجهات منصة JSX التالية: {0}. استخدم React hooks أو props أو جسر البيانات window.__OPENYIDA_YIDA_API__.',
+    canvas_workspace_mount_unsupported: 'لا يمكن الحفاظ على منطق تحميل الصفحة الحالية بأمان. حوّله إلى دالة أو مرجع إجراء قبل ربط كود التطبيق.',
     step_login: '\n🔑 Step 2: قراءة بيانات تسجيل الدخول',
     step_publish: '\n📤 Step 3: نشر المخطط\n',
     resend_save_csrf: '  🔄 Resending saveFormSchema request (csrf_token refreshed)...',

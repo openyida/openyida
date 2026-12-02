@@ -515,6 +515,34 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 
 | Command | Description |
 |---------|-------------|
+| `openyida code-workspace limits <appType> [<directory>] [--json]` | Manage app source files and shared components; build and preview locally, save code and publish app versions. |
+| `openyida code-workspace current <appType> [<directory>] [--json]` |  |
+| `openyida code-workspace modules <appType> [<directory>] [--json]` |  |
+| `openyida code-workspace module-source <appType> <directory> --module-id <module-id> [--json]` |  |
+| `openyida code-workspace prepare <appType> <directory> [--json]` |  |
+| `openyida code-workspace prepare-status <appType> <directory> [--json]` |  |
+| `openyida code-workspace pull <appType> <directory> [--snapshot <snapshot>] [--json]` |  |
+| `openyida code-workspace check <appType> <directory> [--json]` |  |
+| `openyida code-workspace push <appType> <directory> [--expected-revision <expected-revision>] [--module-changes <module-changes>] [--json]` |  |
+| `openyida code-workspace register <appType> <directory> --build-dir <build-dir> [--json]` |  |
+| `openyida code-workspace save-test-draft <appType> <directory> --draft-version <draft-version> --publish-id <publish-id> [--json]` |  |
+| `openyida code-workspace publish <appType> <directory> --draft-version <draft-version> --publish-id <publish-id> [--json]` |  |
+| `openyida code-workspace restore <appType> <directory> [--expected-revision <expected-revision>] --snapshot <snapshot> [--json]` |  |
+| `openyida code-workspace bind <appType> <directory> --form-uuid <form-uuid> [--canvas-node-id <canvas-node-id>] --entry <entry> [--create-canvas] [--json]` |  |
+| `openyida code-workspace start-test <appType> [<directory>] [--json]` |  |
+| `openyida code-workspace migrate <appType> <directory> --template <template> [--json]` |  |
+| `openyida code-workspace migrate-bind <appType> <directory> [--jsx-review <jsx-review>] [--json]` |  |
+| `openyida code-workspace init <appType> <directory> [--json]` |  |
+| `openyida code-workspace build <appType> <directory> [--build-dir <build-dir>] [--json]` |  |
+| `openyida code-workspace preview <appType> <directory> [--build-dir <build-dir>] [--entry <entry>] [--port <port>] [--json]` |  |
+| `openyida code-workspace guide <appType> [<directory>] [--json]` |  |
+| `openyida code-workspace lint <appType> <directory> [--json]` |  |
+| `openyida code-workspace doctor <appType> [<directory>] [--form-uuid <form-uuid>] [--host-report <host-report>] [--json]` |  |
+| `openyida code-workspace status <appType> [<directory>] [--form-uuid <form-uuid>] [--host-report <host-report>] [--json]` |  |
+| `openyida code-workspace verify <appType> [<directory>] --form-uuid <form-uuid> --canvas-node-id <canvas-node-id> [--json]` |  |
+| `openyida code-workspace diff <appType> <directory> [--json]` |  |
+| `openyida code-workspace sync <appType> <directory> --output <output> [--json]` |  |
+| `openyida code-workspace resolve-selection <appType> <directory> --reference-file <reference-file> [--json]` |  |
 | `openyida app-settings <appType> [--section theme\|basic\|data-card\|cool-card] [--json]` | Read theme, frontend/backend, native data card and cool card management links |
 | `openyida form-layout-upgrade <prepare\|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> \| --plan <plan.json> --plan-hash <sha256> --confirm] [--json]` | Prepare or apply a historical form Divider and field-permission migration |
 | `openyida chart-colors <appType> --primary-color <color> [--mode analogous\|contrast\|sequential] [--count 1-12] [--background-color <color>] [--output <file>] [--json]` | Generate chart palettes or sequential scales using the server API |
@@ -557,7 +585,7 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | `openyida i18n translate <appType> --text <text> --targets <locale1,locale2> [--source <locale>]` |  |
 | `openyida i18n translate-all <appType> --targets <locale1,locale2> --confirm` |  |
 | `openyida i18n upgrade <appType> --confirm` |  |
-| `openyida export <appType> [output]` | Export app (generate migration package) |
+| `openyida export <appType> [output] [--with-workspace]` | Export app (generate migration package) |
 | `openyida import <file> [name]` | Import migration package, rebuild app |
 
 ### Forms & Pages
@@ -716,7 +744,16 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | `openyida agent-capabilities [--json] [--summary-json\|--compact]` | Output one-shot agent capability snapshot |
 | `openyida agent <doctor\|diagnose\|status\|connect\|run\|disconnect\|logout\|logs\|ask-human> [options]` | Connect a local Agent (Go runtime, development preview) |
 | `openyida copy [--force]` | Copy project working directory |
-| `openyida sample [--list] [<skill> <name>] [--output <file-or-directory>] [--var KEY=VALUE ...] [--design-file <design.md>] [--spec-file <spec.json>] [--primary-color <color>] [--tokens-file <theme.json>] [--nav-theme light\|dark] [--check] [--style-id <themeId\|free-creative>] [--theme-ids <id,...>] [--pop-art-context <explicit-request\|showcase>] [--json]` | Output code samples/templates |
+| `openyida sample --list [--json]` | Output code samples/templates |
+| `openyida sample <skill> <name> [--output <file>] [--var KEY=VALUE ...] [--json]` |  |
+| `openyida sample yida-design app-theme [--design-file <file>] [--output <file>] [--json]` |  |
+| `openyida sample yida-design application-style --style-id <themeId> [--output <directory>] [--json]` |  |
+| `openyida sample yida-design document --spec-file <file> [--output <file>] [--json]` |  |
+| `openyida sample yida-app fast-theme-input [--output <file>] [--json]` |  |
+| `openyida sample yida-app fast-theme --style-id <themeId> --primary-color <color> [--output <file>] [--tokens-file <file>] [--nav-theme light\|dark] [--pop-art-context explicit-request\|showcase] [--check] [--json]` |  |
+| `openyida sample yida-app fast-build --spec-file <file> [--output <directory>] [--check] [--json]` |  |
+| `openyida sample yida-design theme-preview --theme-ids <ids> --output <file> [--pop-art-context explicit-request\|showcase] [--json]` |  |
+| `openyida sample yida-design theme-selector [--json]` |  |
 | `openyida doctor [--fix]` | Environment diagnostics & auto-fix |
 | `openyida db-seq-fix [--fix]` | Detect and repair PostgreSQL sequence drift |
 | `openyida formula evaluate <formula\|file> [--schema file] [--contract field-value\|validation-rule\|business-action\|node-expression] [--context form\|validation\|automation\|business] [--target-type NumberField] [--metadata file] [--strict] [--json]` | Static-check Yida formula syntax and field refs |
@@ -802,7 +839,7 @@ Form field definitions can include `alias` or `componentAlias` to populate Yida 
 
 Custom pages use the programmable data card query API to compute metrics, trends, and grouped statistics on the server. Recharts is the default chart library; use `yida-chart` for explicit ECharts requirements. Use `yida-report` when the user chooses a native Yida report page.
 
-`openyida integration create` supports form events (`insert`, `update`, `delete`, `comment`) and approval events (`processFinish`, `activityTask`; aliases: `approval`, `approvalNode`). Approval events require `--approval-actions agree,disagree,terminated`; `activityTask` also requires `--approval-node-ids <nodeId,...>`. Passing `--process-code` selects a full graph replacement and now requires explicit `--replace`; it is not a safe update. `integration update` supports previewing and applying limited node patches to disabled automations with a trusted local baseline, including node names, descriptions and message titles/bodies. It checks the remote version, saves a backup and verifies the saved result. Without a trusted baseline or when the patch exceeds the supported fields, it returns `PLATFORM_PROBE_REQUIRED` without writing. See the [maintenance guide](yida-skills/skills/yida-integration/references/operations.md) for preview, fingerprint and publication examples.
+`openyida integration create` supports form events (`insert`, `update`, `delete`, `comment`) and approval events (`processFinish`, `activityTask`; aliases: `approval`, `approvalNode`). Approval events require `--approval-actions agree,disagree,terminated`; `activityTask` also requires `--approval-node-ids <nodeId,...>`. Passing `--process-code` selects a full graph replacement and now requires explicit `--replace`; it is not a safe update. `integration update` supports previewing and applying limited node patches to disabled automations with a trusted local baseline, including node names, descriptions and message titles/bodies. It checks the remote version, saves a backup and verifies the saved result. Without a trusted baseline or when the patch exceeds the supported fields, it returns `INTEGRATION_BASELINE_UNSAFE` before writing. If saving or readback fails after a write attempt, inspect `remoteWrites`, `retrySafe` and the saved journal before taking further action; do not retry automatically. See the [maintenance guide](yida-skills/skills/yida-integration/references/operations.md) for preview, fingerprint and publication examples.
 
 ### Connect a Local Agent
 

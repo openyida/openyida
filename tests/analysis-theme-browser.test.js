@@ -141,10 +141,17 @@ browserTest('analysis templates resolve application themes and explicit override
     const file = path.join(directory, 'index.html');
     const data = JSON.stringify(fixtures).replace(/</g, '\\u003c');
     fs.writeFileSync(file, `<main></main><output></output><script>(${inspectThemes})(${data})</script>`);
-    const result = spawnSync(browser, ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-background-networking',
-      '--no-first-run', `--user-data-dir=${path.join(directory, 'profile')}`, '--dump-dom', pathToFileURL(file).href],
-    { encoding: 'utf8', timeout: 30000, maxBuffer: 2 * 1024 * 1024 });
-    if (result.error || result.status !== 0) { throw result.error || new Error(result.stderr); }
+    const args = ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-background-networking',
+      '--disable-component-update', '--no-default-browser-check', '--no-first-run'];
+    // Fresh macOS runners must not wait on an interactive keychain prompt.
+    if (process.platform === 'darwin') { args.push('--use-mock-keychain'); }
+    args.push(`--user-data-dir=${path.join(directory, 'profile')}`, '--dump-dom', pathToFileURL(file).href);
+    const result = spawnSync(browser, args, { encoding: 'utf8', timeout: 30000, maxBuffer: 2 * 1024 * 1024 });
+    if (result.error || result.status !== 0) {
+      const error = result.error || new Error(`Chrome exited with status ${result.status}`);
+      error.message += `\nChrome stderr: ${(result.stderr || '').slice(-4000)}\nChrome stdout: ${(result.stdout || '').slice(-1000)}`;
+      throw error;
+    }
     const output = result.stdout.match(/<output>([A-Za-z0-9+/=]+)<\/output>/);
     expect(output).not.toBeNull();
     const checks = JSON.parse(Buffer.from(output[1], 'base64').toString('utf8'));
