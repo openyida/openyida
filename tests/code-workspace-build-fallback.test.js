@@ -85,6 +85,23 @@ test('code and recipe errors never trigger a remote retry', async () => {
   await expect(buildWithFallback(options, api, noEnvironment)).rejects.toThrow('Lockfile hash');
   expect(api).not.toHaveBeenCalled();
 });
+test('the FC handler returns logical source locations for compiler errors', async () => {
+  fs.writeFileSync(path.join(options.directory, 'src/pages/home.jsx'), 'export default (');
+  const input = frozen();
+  const requestId = 'a'.repeat(32), prefix = `code-workspace/v1/CORP/APP_BUILD/temporary/${requestId}/`;
+  const objects = new Map();
+  objects.set(prefix + 'input.json', Buffer.from(JSON.stringify({ appType: options.appType,
+    inputDigest: input.inputDigest, builderDigest: input.builderDigest, recipe: input.recipe,
+    expiresAt: Date.now() + 60_000, files: Object.fromEntries(Object.entries(input.files).map(([name, bytes]) =>
+      [name, { size: bytes.length, sha256: sha256(bytes) }])) })));
+  Object.values(input.files).forEach(bytes => objects.set(prefix + 'source/' + sha256(bytes), bytes));
+  const handler = createBuildHandler({ createStorage: () => ({ read: async key => objects.get(key) }) });
+  const result = await handler({ action: 'buildTemporary', build: { ownerCorpId: 'CORP', appType: options.appType,
+    buildRequestId: requestId, inputDigest: input.inputDigest } });
+  expect(result.success).toBe(false);
+  expect(result.code).toBe('CODE_WORKSPACE_BUILD_FAILED');
+  expect(result.diagnostics[0]).toMatchObject({ path: 'src/pages/home.jsx', line: 1, severity: 'error' });
+});
 test('environment failure transfers the unchanged input once to the matching worker', async () => {
   const objects = new Map();
   const handler = createBuildHandler({ createStorage: () => ({

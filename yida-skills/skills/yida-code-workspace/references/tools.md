@@ -1,5 +1,7 @@
 # 应用代码工程工具
 
+独立应用预览使用 `app-preview APP_ID 目录 --base-version VERSION --json`，返回应用和页面链接；逐入口运行通过、用户确认后，使用 `save-preview APP_ID 目录 --preview-id PREVIEW_ID --source-digest SOURCE_DIGEST --json` 保存相同源码与产物。`preview` 仍是本地独立入口预览。应用预览和源码保存不创建或绑定应用测试 DRAFT。
+
 APP_ID 填真实应用编码。init、preview、guide 和 lint 在本地执行。build 优先复用已校验产物，再由当前 Agent 构建；环境不可用时，登录后交给匹配的服务端构建器。构建不会保存源码草稿或发布应用。
 
 使用 `openyida code-workspace --help` 查看各动作的完整用法。参数放在所属动作后：register 需要 --build-dir，save-test-draft/publish 同时需要 --draft-version 和固定的 --publish-id。所有动作均支持 --json；参数名和值用空格分开。

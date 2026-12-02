@@ -1,9 +1,11 @@
 ---
 name: yida-code-workspace
-description: 修改已有应用功能前准备多文件源码；按代码选区意见修改，管理公共组件，统一保存、构建、送测和发布；将旧单文件 Canvas 或 JSX 页面迁移为应用代码。
+description: 准备和修改应用多文件源码，管理公共组件，生成独立应用预览并保存已确认的源码与构建；按现有条件送测、发布，或迁移旧单文件 Canvas 和 JSX 页面。
 ---
 
 # 多文件代码工作区
+
+已有应用修改时，先确认是否生成临时应用预览链接。按 [应用预览与源码保存](references/preview.md) 构建、生成独立链接、逐入口检查，再按用户确认保存同一份源码和产物。预览及源码保存不要求开启应用测试环境；提交应用版本与发布继续遵守现有前提。
 
 代码工作区集中管理一个应用的页面源码、公共组件和样式。先确认目标应用、组织、登录环境、工作区功能是否已启用，以及当前账号的应用开发权限。单文件 Canvas 页面按原单页流程发布。
 
@@ -44,7 +46,7 @@ openyida code-workspace prepare-status APP_ID ./workspace-APP_ID --json
 1. 复用匹配目标应用的预置或已有编辑目录，保留本地修改；缺少可用工程时沿用上面的异步准备流程。准备期间继续独立工作，实际读写源码前再确认就绪。
 2. 将单条代码引用原样保存到工程外的 `reference.json`，运行 `openyida code-workspace resolve-selection APP_ID ./workspace-APP_ID --reference-file ./reference.json --json`。命令校验当前服务端版本、本地版本记录和选中原文，返回文件路径、准确选区和校验摘要，不修改源码。每次处理意见都要校验，不能沿用上次的 READY 结果。
 3. 读取完整文件及必要依赖，再按意见修改。旧选区的原文在当前文件中唯一时可重新定位。原文缺失、出现多次或本地版本过期时，先比较同步或请用户重新选择。意见来自未保存内容时，先取得完整草稿；只有选中片段时，不用它覆盖整份服务端文件。
-4. 汇总本轮修改后运行 lint；已有页面入口时，用 build 检查。构建自动选择执行位置；仅在本地检查时加 --build-location local。统一 push 后重新读取源码确认保存结果。更新测试版或正式版时，继续下文的构建和发布流程。
+4. 汇总本轮修改后运行 lint；已有页面入口时，用 build 检查。构建自动选择执行位置；仅在本地检查时加 --build-location local。用户选择临时应用预览时，先按 [应用预览与源码保存](references/preview.md) 逐入口验证，再用 save-preview 保存；未选择实际预览时，按授权统一 push 并回读。更新测试版或正式版时，继续下文的构建和发布流程。
 
 ## 公共组件：编辑读草稿，新页读正式目录
 
@@ -115,6 +117,8 @@ pull 下载一个固定版本的完整源码包，核对 workspace.json、文件
 project.json 记录构建器 toolchainRef、依赖锁文件 lockfilePath 及其摘要 lockfileHash、运行协议 runtimeAbi 和页面入口 entries。entries 将入口 ID 对应到源码路径。没有 project.json 时，使用源码包中已保存的 buildRecipe 和 entries，记录在 .openyida/workspace.json。锁文件摘要必须匹配实际文件；配置缺失时先说明缺少哪一项，再补充可核实的配置。check 只检查文件和配置。
 
 ## 完成本轮修改后统一保存
+
+选择独立应用预览时，用 save-preview 保存已确认的同一份源码与产物；以下 push 适用于用户直接授权的源码草稿保存。两者均不要求启用应用测试环境。
 
 ```bash
 openyida code-workspace push APP_ID ./new-workspace --json

@@ -394,7 +394,8 @@ const MAX_UNPACKED_BYTES = 10784 * 1024;
 // add 13 shipped files to the 879-file workspace package.
 // Workspace CLI parsing and metadata share one additional runtime contract.
 // Legacy Canvas binding adds exactly one bridge runtime module.
-const MAX_ENTRY_COUNT = 901;
+// Independent preview adds two runtime helpers and one self-contained Skill reference.
+const MAX_ENTRY_COUNT = 904;
 // Divider migration adds exactly four shipped files.
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
