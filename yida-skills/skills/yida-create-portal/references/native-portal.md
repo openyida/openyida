@@ -5,7 +5,7 @@
 1. 明确门户所在应用、使用人、第一屏任务及现有数据资源。已有原生门户先读回，缺少门户时用 `create-portal` 创建。目标应用的实际主题通过主题设置或 `app-theme snapshot` 读取。
 2. 用 `openyida portal catalog [componentName]` 查看可写字段、默认布局和实例上限。运行 `openyida portal inspect <appType> <formUuid> --editable`。记录 `revision`、现有 `fieldId`、布局、主题及使用中的物料。`catalog` 是 CLI 的本地配置目录，无需登录。目标应用的实际物料和选择器以设计器或同场景门户的回读为准。
 3. 编写 `{"tiles":[...]}` JSON。每个磁贴填写稳定的 `key`、准确的 `componentName`、需要写入的 `props`、可选的 `layout`。编辑已有门户时，可将回执的 `config` 对象直接另存为配置文件。修改设计器创建的磁贴时传回读得到的 `fieldId` 并保持组件类型，避免添加重复节点。保留 `key` 以识别同一磁贴，重跑前重新读取版本。
-4. 用 `openyida portal configure <appType> <formUuid> portal.json --dry-run --json` 查看预计配置，再执行 `openyida portal configure <appType> <formUuid> portal.json --expected-revision <revision> --json`。版本冲突时重新 inspect，按最新布局重做变更。保存后使用设计器预览和工作台核对真实渲染、权限、链接及移动端顺序。
+4. 用 `openyida portal configure <appType> <formUuid> portal.json --dry-run --json` 查看预计配置，再执行 `openyida portal configure <appType> <formUuid> portal.json --expected-revision <revision> --json`。版本冲突时重新 inspect，按最新布局重做变更。`readbackVerified` 表示配置保存与回读一致；交付前在工作台逐项检查图标、标题、跳转及移动端顺序，确认没有组件错误占位。
 5. 按门户设计器的页面发布流程核对访问范围。对外分享或配置播报是独立操作。只有用户明确指定门户为应用首页或调整导航顺序时才配置导航，并回读实际首屏入口。AI 对话入口依赖业务关系图谱。设计器首次保存可能提示生成图谱，生成中访问态可暂时隐藏入口，验收需等可用后再做。
 
 ## 应用场景与能力限制
@@ -47,6 +47,29 @@
 | 顶部横幅 | `PortalTopBanner` | 使用 `bannerImage/mainTitle/subTitle` 形成全宽主题视觉区。确认桌面与手机文字对比度和图像裁切。 |
 
 「我的应用」在宜搭导航中是页面入口。门户需要当前访问者的应用列表时，按任务选择快捷访问或最近使用；固定应用入口交给快捷入口。门户分组容器 `PortalTabs`、`PortalContainer` 可由模板或组合物料在内部创建，保存既有页面时保留结构。`TabsLayoutRgl` 的面板入口要求空间应用与组织灰度，选项卡、语雀和 Teambition 物料还可能有权益校验。
+
+## 快捷入口条目
+
+`CC_PortalQuickEntryView` 与 `PortalQuickEntry` 的每条 `content` 配置包含标题、链接和图标。省略 `icon` 或传 `null` 时，CLI 自动补平台应用图标；已有图标对象保留。自定义图标使用 `type: "icon"` 与图标编码，图片和 SVG 使用 `type: "img" | "svg"` 与非空资源地址 `value`。非法图标在预检和保存前报错。
+
+```json
+{
+  "tiles": [{
+    "key": "entry",
+    "componentName": "CC_PortalQuickEntryView",
+    "props": {
+      "content": [{
+        "title": {"type": "i18n", "zh_CN": "客户管理", "en_US": "Customers"},
+        "linkType": "url",
+        "url": "https://example.com/customers",
+        "icon": {"type": "icon", "value": "yingyong"}
+      }]
+    }
+  }]
+}
+```
+
+将示例 URL 换成已核实的业务入口。修改已有磁贴时，先通过 `portal inspect --editable` 保留它的 `fieldId`、现有条目、布局和主题，再执行预检与保存。重新提交缺图标的快捷入口磁贴即可补齐默认图标；只调整页面主题时保留其他磁贴原样。
 
 ## 布局与应用主题
 
