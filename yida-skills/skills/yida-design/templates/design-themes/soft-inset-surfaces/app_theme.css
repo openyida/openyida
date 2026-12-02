@@ -265,12 +265,12 @@
   --pod-nav-search-bg-color: rgba(255, 255, 255, 0.12);
   --pod-nav-search-bg-hover-color: rgba(255, 255, 255, 0.12);
   --pod-nav-search-bg-active-color: rgba(255, 255, 255, 0.12);
-  --pod-nav-search-placeholder-color: rgba(255, 255, 255, 0.08);
+  --pod-nav-search-placeholder-color: rgba(255, 255, 255, 0.65);
   --pod-nav-search-text-color: rgba(255, 255, 255, 0.4);
   --pod-nav-search-icon-color: rgba(255, 255, 255, 0.2);
   --pod-nav-search-border-hover-color: var(--color-brand1-6, rgba(155, 136, 121, 1));
   --pod-nav-search-border-active-color: var(--color-brand1-6, rgba(155, 136, 121, 1));
-  --pod-nav-popup-bg-color: var(--pod-shell-theme-bg-color);
+  --pod-nav-popup-bg-color: var(--pod-page-header-bg-color);
 
   /* 导航：主题表面、文字与状态 */
   --pod-nav-page-bg-color: var(--color-white, #fff);
@@ -279,7 +279,7 @@
   --pod-nav-avater-border-radius: 6px;
   --pod-nav-item-text-color: rgba(255, 255, 255, 0.6);
   --pod-nav-item-text-hover-color: rgba(255, 255, 255, 0.8);
-  --pod-nav-item-text-selected-color:rgba(255, 255, 255, 0.8);
+  --pod-nav-item-text-selected-color: <生成实际色值：在 --pod-nav-menu-bg-selected-color 上选择黑白对比度更高的文字色>;
   --pod-nav-item-text-disabled-color: rgba(255, 255, 255, 0.8);
   --pod-page-header-bg-color: #181c1f;
   --pod-theme-text-color: var(--pod-nav-item-text-color, var(--color-text1-4, #202020));

@@ -48,45 +48,9 @@
       ]
     },
     {
-      "themeId": "outlined-texture-duotone",
-      "sourceHash": "bcfd633a66c1b1fa71cfcb686f5ffcdf88a42f2d7450eb4895f41a4a49e48281",
-      "issues": [
-        {
-          "role": "page.secondary",
-          "foreground": "--color-text1-3",
-          "background": "--pod-page-bg-color",
-          "minimum": 4.5,
-          "ratio": 4.41
-        },
-        {
-          "role": "card.secondary",
-          "foreground": "--color-text1-3",
-          "background": "--pod-card-bg-color",
-          "minimum": 4.5,
-          "ratio": 4.41
-        }
-      ],
-      "unresolved": []
-    },
-    {
       "themeId": "soft-inset-surfaces",
-      "sourceHash": "37f921802300f9c0ab3a23d3dfee52ed4584e57b0ba17ba72e549d8b6e084d16",
-      "issues": [
-        {
-          "role": "nav.selected",
-          "foreground": "--pod-nav-item-text-selected-color",
-          "background": "--pod-nav-menu-bg-selected-color",
-          "minimum": 4.5,
-          "ratio": 3.88
-        },
-        {
-          "role": "nav.popup",
-          "foreground": "--pod-nav-item-text-color",
-          "background": "--pod-nav-popup-bg-color",
-          "minimum": 4.5,
-          "ratio": 1.04
-        }
-      ],
+      "sourceHash": "cac6e180061a8531759cf5759bd37d4729ab2308ff94d0f9c21f4e688dbdd5f2",
+      "issues": [],
       "unresolved": [
         {
           "role": "nav.item",
@@ -199,62 +163,6 @@
           ]
         }
       ]
-    },
-    {
-      "themeId": "soft-rail-bold-band",
-      "sourceHash": "4d1c5b9413429c807cc0a26d00b285b0d7166503aff289fa79835fe67d3c2007",
-      "issues": [
-        {
-          "role": "search.placeholder",
-          "foreground": "--pod-nav-search-placeholder-color",
-          "background": "--pod-nav-search-bg-color",
-          "minimum": 4.5,
-          "ratio": 2.3
-        },
-        {
-          "role": "search-hover.placeholder",
-          "foreground": "--pod-nav-search-placeholder-color",
-          "background": "--pod-nav-search-bg-hover-color",
-          "minimum": 4.5,
-          "ratio": 2.3
-        },
-        {
-          "role": "search-active.placeholder",
-          "foreground": "--pod-nav-search-placeholder-color",
-          "background": "--pod-nav-search-bg-active-color",
-          "minimum": 4.5,
-          "ratio": 2.3
-        }
-      ],
-      "unresolved": []
-    },
-    {
-      "themeId": "warm-canvas-contrast-panels",
-      "sourceHash": "210113566fb69dcda71b9af238de6955dcd075b925274f3c26d1e15e53137ffc",
-      "issues": [
-        {
-          "role": "search.value",
-          "foreground": "--pod-nav-search-text-color",
-          "background": "--pod-nav-search-bg-color",
-          "minimum": 4.5,
-          "ratio": 1.57
-        },
-        {
-          "role": "search-hover.value",
-          "foreground": "--pod-nav-search-text-color",
-          "background": "--pod-nav-search-bg-hover-color",
-          "minimum": 4.5,
-          "ratio": 1.57
-        },
-        {
-          "role": "search-active.value",
-          "foreground": "--pod-nav-search-text-color",
-          "background": "--pod-nav-search-bg-active-color",
-          "minimum": 4.5,
-          "ratio": 1.57
-        }
-      ],
-      "unresolved": []
     }
   ]
 }

@@ -119,7 +119,9 @@ const path = require('path');
 // Theme preservation, card fixes and chart-colors integration on Node 22.22.3:
 // 3,004,717 packed bytes; advance only to the next 16 KiB boundary.
 // Analysis CLI and its Skill add two packaged files; next 16 KiB compressed step.
-const MAX_TARBALL_BYTES = 2960 * 1024;
+// Device login plus main's theme/report guidance: Node 20 measures 3,032,129
+// compressed bytes. Advance one 16 KiB step; the per-file cap stays unchanged.
+const MAX_TARBALL_BYTES = 2976 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -301,9 +303,14 @@ const MAX_TARBALL_BYTES = 2960 * 1024;
 // Native-display regression fixes and linked-card guide: next 16 KiB boundary.
 // Analysis command, contracts and Skill measure 10,788,569 bytes before final wording.
 // Advance two 16 KiB steps; keep the per-file cap unchanged.
-// Device login merged with main (Node 20): 10,813,229 unpacked bytes.
-// Advance one 16 KiB step; keep compressed and single-file limits unchanged.
-const MAX_UNPACKED_BYTES = 10560 * 1024;
+// Restored report/theme guidance and tile/card column boundaries measure
+// 10,813,364 unpacked bytes on Node 20. Advance one 16 KiB step;
+// compressed size, entry count and per-file caps remain unchanged.
+// Aligned sample help, recovery command contracts and complete usage guidance
+// measure 10,817,736 unpacked bytes on Node 20. Advance one 16 KiB step.
+// Device login plus main's theme/report guidance: 10,843,081 unpacked bytes.
+// Advance one 16 KiB step; the per-file cap stays unchanged.
+const MAX_UNPACKED_BYTES = 10592 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
