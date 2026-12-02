@@ -320,7 +320,10 @@ const MAX_TARBALL_BYTES = 3008 * 1024;
 // Main + workspace integration: 10,983,185 unpacked bytes on Node 20.18.1.
 // Legacy Canvas bridge, card declarations and repair guidance: 10,995,126
 // unpacked bytes on Node 20.18.1; retain the next 16 KiB boundary.
-const MAX_UNPACKED_BYTES = 10752 * 1024;
+// Shared Node compilation, dependency preparation, verified cache and the FC worker add
+// seven runtime modules. Node 26 measures 11,023,672 unpacked bytes / 901 files;
+// advance by two 16 KiB steps, retaining the compressed and single-file caps.
+const MAX_UNPACKED_BYTES = 10784 * 1024;
 // Divider migration adds three runtime modules and one Skill; retain 16 KiB steps.
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
@@ -391,7 +394,7 @@ const MAX_UNPACKED_BYTES = 10752 * 1024;
 // add 13 shipped files to the 879-file workspace package.
 // Workspace CLI parsing and metadata share one additional runtime contract.
 // Legacy Canvas binding adds exactly one bridge runtime module.
-const MAX_ENTRY_COUNT = 894;
+const MAX_ENTRY_COUNT = 901;
 // Divider migration adds exactly four shipped files.
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 

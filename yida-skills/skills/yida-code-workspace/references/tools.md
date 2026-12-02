@@ -1,6 +1,6 @@
 # 应用代码工程工具
 
-APP_ID 填真实应用编码。init、build、preview、guide 和 lint 在本地执行，无需登录或安装工程依赖，也不会保存或发布应用。
+APP_ID 填真实应用编码。init、preview、guide 和 lint 在本地执行。build 优先复用已校验产物，再由当前 Agent 构建；环境不可用时，登录后交给匹配的服务端构建器。构建不会保存源码草稿或发布应用。
 
 使用 `openyida code-workspace --help` 查看各动作的完整用法。参数放在所属动作后：register 需要 --build-dir，save-test-draft/publish 同时需要 --draft-version 和固定的 --publish-id。所有动作均支持 --json；参数名和值用空格分开。
 
@@ -14,7 +14,9 @@ openyida code-workspace preview APP_ID ./workspace --entry home --port 0 --json
 
 init 在新目录生成构建配置、依赖锁文件、页面入口、局部 CSS 和平台 API 类型。构建器固定为 esbuild 0.25.12，运行协议为 iife-v1；使用前核对目标环境支持情况。已有应用用 prepare/pull 获取工程，保留已有文件。
 
-build 校验本地文件、构建配置和锁文件摘要，编译各页面入口及其引用的文件。共享模块构建模式会先编译公共入口。React 等依赖由平台提供，不重复打包。产物默认保存到 .openyida/build-构建编码，实际目录由 buildDirectory 返回。未保存到服务端的源码也能构建，但 registerable=false，只能本地预览。
+build 校验本地文件、构建配置和锁文件摘要，编译各页面入口及其引用的文件。共享模块构建模式会先编译公共入口。React 等依赖由平台提供，不重复打包。产物默认保存到 .openyida/build-构建编码，实际目录由 buildDirectory 返回。未保存到服务端的源码也能构建，但 registerable=false，不能直接登记为保存后的构建。
+
+构建默认自动选择位置。需要保证仅在本地执行时，加 `--build-location local`；明确使用服务端时加 `--build-location server`。服务端必须支持当前构建器和运行协议，否则明确报错。语法、入口和依赖配置错误直接返回；只有编译器不可用、依赖网络或凭证不可用等环境问题才转到服务端。不要因代码错误反复换环境。
 
 push 保存源码并确认结果后，再执行 build。本地文件与已保存版本完全一致时，build 返回 registerable=true，并生成 runtime.manifest.json 和 files/，可上传给 register。下面以新工程首次上传为例，显式指定初始版本和新输出目录：
 
@@ -58,7 +60,9 @@ import 先校验工程包、路径、文件摘要、页面入口和组件信息�
 
 ## 可直接导入的依赖
 
-支持 react、react-dom、antd、dayjs、recharts、echarts、echarts-wordcloud 及 React JSX runtime 别名。浏览器和 CLI 使用相同版本、运行协议和 window 全局对象。这些库由平台提供，构建时不打入产物；各入口的 importedModules 记录实际使用的库，也包含公共模块的依赖。引用未支持的库时会报错，先核实支持情况再使用。
+支持 react、react-dom、antd、dayjs、recharts、echarts、echarts-wordcloud 及 React JSX runtime 别名。浏览器和 CLI 使用相同版本、运行协议和 window 全局对象。这些库由平台提供，构建时不打入产物；各入口的 importedModules 记录实际使用的库，也包含公共模块的依赖。
+
+额外的浏览器兼容 npm 依赖写入工程 package.json 的 dependencies，并提供对应的 package-lock.json（版本 2 或 3）。project.json 的 lockfilePath 指向 package-lock.json，lockfileHash 使用该文件实际字节的 SHA-256。构建器按锁文件准备依赖，不执行安装脚本或应用构建脚本；JS/CSS 随应用打包，小资源内联。宿主 React 在第三方包中仍使用同一个运行时。工程的 .npmrc 只供本地安装使用，不上传到服务端。
 
 目标页面运行环境需支持所用依赖。出现缺少导出或平台能力的错误时，先核对环境支持的版本，再继续构建。
 

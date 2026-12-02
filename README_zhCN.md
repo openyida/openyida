@@ -449,7 +449,7 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida code-workspace migrate <appType> <directory> --template <template> [--json]` |  |
 | `openyida code-workspace migrate-bind <appType> <directory> [--jsx-review <jsx-review>] [--json]` |  |
 | `openyida code-workspace init <appType> <directory> [--json]` |  |
-| `openyida code-workspace build <appType> <directory> [--build-dir <build-dir>] [--json]` |  |
+| `openyida code-workspace build <appType> <directory> [--build-dir <build-dir>] [--build-location <build-location>] [--json]` |  |
 | `openyida code-workspace preview <appType> <directory> [--build-dir <build-dir>] [--entry <entry>] [--port <port>] [--json]` |  |
 | `openyida code-workspace guide <appType> [<directory>] [--json]` |  |
 | `openyida code-workspace lint <appType> <directory> [--json]` |  |
