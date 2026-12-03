@@ -1484,6 +1484,7 @@ module.exports = {
     failed: 'Page lint check failed'
   },
   publish: {
+    lint_analysis_card_double_surface: 'Host của thẻ lập trình và phần gốc nội dung đều vẽ nền bo góc. Nếu Host đảm nhiệm khung thẻ, hãy bỏ nền, đường viền và bán kính bo góc của toàn bộ nội dung. Với bảng do trang tự vẽ dùng query Host, hãy đặt rõ appearance={{ background: "transparent", borderRadius: 0 }}. Kiểm tra mọi trạng thái và chiều cao vùng chứa.',
     canvas_path_missing_app_type: 'Dòng {0}: đích điều hướng thiếu appType. Dùng canvas-navigation và ID đã xác minh để tạo /{appType}/{pageType}/{formUuid}, không dùng riêng /custom/.',
     canvas_theme_fixed_brand_allowed: 'Giữ màu thương hiệu cố định ở dòng {0} ({1}); giá trị này không theo chủ đề ứng dụng.',
     canvas_theme_fixed_brand_relaxed: 'Dòng {0}: ConfigProvider mã hóa cứng màu tương tác thương hiệu ({1}). Việc xuất bản không còn bị chặn theo mặc định và tiếp tục như hiện trạng, nhưng màu này sẽ không theo chủ đề ứng dụng. Thêm --fix-theme để tự động di chuyển, hoặc di chuyển thủ công sang canvas-theme; dùng --strict-theme để thất bại cứng trong CI.',

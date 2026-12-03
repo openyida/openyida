@@ -1486,6 +1486,7 @@ module.exports = {
     failed: 'Page lint check failed'
   },
   publish: {
+    lint_analysis_card_double_surface: 'Le Host de la carte programmable et la racine du contenu dessinent tous deux un fond arrondi. Si le Host porte le cadre, retirez le fond, la bordure et le rayon globaux du contenu. Pour un panneau dessiné par la page avec un query Host, définissez explicitement appearance={{ background: "transparent", borderRadius: 0 }}. Vérifiez tous les états et les hauteurs des conteneurs.',
     canvas_path_missing_app_type: 'Ligne {0} : appType manque dans la destination. Utilisez canvas-navigation et des ID vérifiés pour /{appType}/{pageType}/{formUuid}, sans chemin /custom/ isolé.',
     canvas_theme_fixed_brand_allowed: 'La couleur de marque fixe à la ligne {0} ({1}) est conservée ; elle ne suit pas le thème de l’application.',
     canvas_theme_fixed_brand_relaxed: 'Ligne {0} : ConfigProvider fige une couleur d’interaction de marque ({1}). La publication n’est plus bloquée par défaut et continue telle quelle, mais cette couleur ne suivra pas le thème de l’application. Ajoutez --fix-theme pour migrer automatiquement, ou migrez manuellement vers canvas-theme ; utilisez --strict-theme pour échouer en CI.',

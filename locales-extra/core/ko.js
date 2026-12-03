@@ -1485,6 +1485,7 @@ module.exports = {
     failed: 'Page lint check failed'
   },
   publish: {
+    lint_analysis_card_double_surface: '프로그래밍 카드의 Host와 콘텐츠 루트가 배경과 둥근 모서리를 중복 렌더링합니다. Host가 외곽을 담당하면 콘텐츠 전체의 배경, 테두리, 모서리 반경을 제거하세요. 사용자 지정 페이지에서 패널을 그리는 query Host에는 appearance={{ background: "transparent", borderRadius: 0 }}를 명시하고 각 상태와 컨테이너 높이를 확인하세요.',
     canvas_path_missing_app_type: '{0}행: 이동 주소에 appType이 없습니다. canvas-navigation과 확인된 ID로 /{appType}/{pageType}/{formUuid}를 구성하세요. /custom/ 단독 경로는 사용하지 마세요.',
     canvas_theme_fixed_brand_allowed: '{0}행의 고정 브랜드 색상({1})을 유지했습니다. 이 값은 앱 테마를 따르지 않습니다.',
     canvas_theme_fixed_brand_relaxed: '{0}행의 ConfigProvider가 브랜드 상호작용 색상({1})을 하드코딩했습니다. 기본적으로 더 이상 게시를 차단하지 않고 그대로 계속합니다. 다만 이 색상은 애플리케이션 테마를 따르지 않습니다. --fix-theme로 자동 마이그레이션하거나 canvas-theme로 수동 마이그레이션하세요. CI에서 강제 실패하려면 --strict-theme를 사용하세요.',

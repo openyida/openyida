@@ -31,9 +31,10 @@ function fixture(definition, props) {
   const source = fs.readFileSync(path.join(__dirname, '../lib/samples', definition.file), 'utf8');
   const { runtimeCode } = compileCanvasLocal(source);
   const Component = new Function('window', runtimeCode + ';return YidaComp;')({
-    React, Recharts: new Proxy({}, { get: () => () => null }),
+    React, antd: {}, Recharts: new Proxy({}, { get: () => () => null }),
   });
-  const root = Component({ value: 12, ...props });
+  let root = Component({ value: 12, embedded: false, ...props });
+  while (typeof root.type === 'function') { root = root.type(root.props); }
   const styles = node => Array.isArray(node) ? node.flatMap(styles)
     : !node || typeof node !== 'object' ? []
       : node.type === 'style' ? node.children : styles(node.children);
@@ -125,6 +126,19 @@ function inspectThemes(fixtures) {
     const f = fixtures.host, css = read(mount(f), f);
     equal(css.background, 'rgb(102, 51, 153)'); equal(css.radius, '0px'); equal(css.color, 'rgb(255, 255, 255)');
   });
+  fixtures.surfaces.forEach(fixture => {
+    check(`${fixture.name} has one surface at wide and narrow widths`, () => {
+      const root = mount(fixture);
+      const css = getComputedStyle(root);
+      equal(css.backgroundColor, fixture.embedded ? 'rgba(0, 0, 0, 0)' : 'rgb(56, 37, 57)');
+      equal(css.borderTopLeftRadius, fixture.embedded ? '0px' : '17px');
+      if (fixture.embedded) { equal(css.borderTopWidth, '0px'); }
+      for (const width of [1440, 390]) {
+        root.parentElement.style.width = width + 'px';
+        if (root.getBoundingClientRect().width > width) { throw new Error('content root overflows its container'); }
+      }
+    });
+  });
   document.querySelector('output').textContent = btoa(JSON.stringify(results));
 }
 
@@ -135,6 +149,16 @@ browserTest('analysis templates resolve application themes and explicit override
     host: fixture(definitions[0], { emphasis: true,
       cardAppearance: { cardStyle: { background: '#123456', color: '#ffffff', borderRadius: '9px' } },
       style: { background: '#663399', borderRadius: 0 } }),
+    surfaces: [
+      ...[
+        { rows: [{ category: 'Retail', sales: 120 }], columns: [{ key: 'category' }, { key: 'sales', numeric: true }] },
+        { loading: true }, { error: 'Failed' }, { rows: [], columns: [{ key: 'sales', numeric: true }] },
+      ].map((analysis, index) => ({
+        ...fixture({ name: `canvas hosted state ${index}`, file: 'openyida-scaffold/canvas-analysis-card.canvas.jsx' }, { analysis }), embedded: true,
+      })),
+      { ...fixture({ name: 'canvas standalone', file: 'openyida-scaffold/canvas-analysis-card.canvas.jsx' }, {}), embedded: false },
+      { ...fixture(definitions[2], { embedded: true }), embedded: true },
+    ],
   };
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openyida-analysis-theme-'));
   let checkError;
@@ -145,7 +169,7 @@ browserTest('analysis templates resolve application themes and explicit override
     const checks = await readThemeChecks(browser, ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-background-networking',
       '--no-first-run', `--user-data-dir=${path.join(directory, 'profile')}`, '--dump-dom', pathToFileURL(file).href],
     { timeoutMs: 30000 });
-    expect(checks).toHaveLength(21);
+    expect(checks).toHaveLength(27);
     expect(checks.filter(check => check.error)).toEqual([]);
   } catch (error) {
     checkError = error;

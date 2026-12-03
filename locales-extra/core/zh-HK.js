@@ -1433,6 +1433,7 @@ module.exports = {
     failed: '页面规范检查失败'
   },
   publish: {
+    lint_analysis_card_double_surface: '可編程卡片 Host 與內容根面板重複繪製背景和圓角。由 Host 承擔外殼時移除內容根的整卡背景、邊框和圓角；自訂頁面自行繪製面板且使用 query Host 時，明確設定 appearance={{ background: "transparent", borderRadius: 0 }}，並檢查各狀態與容器高度。',
     canvas_path_missing_app_type: '第 {0} 行的跳轉地址缺少 appType。請用 canvas-navigation 與真實 ID 建立 /{appType}/{pageType}/{formUuid}，不要直接跳轉 /custom/ 等路徑。',
     canvas_theme_fixed_brand_allowed: '已保留第 {0} 行 {1} 的固定品牌色覆寫；該色值不會跟隨應用主題。',
     canvas_theme_fixed_brand_relaxed: '第 {0} 行的 ConfigProvider 寫死了品牌互動色（{1}）。預設不再阻斷發佈，已按原樣繼續；但該色值不會跟隨應用主題。建議加 --fix-theme 自動遷移，或手動遷移到 canvas-theme；如需在 CI 強制攔截可加 --strict-theme。',

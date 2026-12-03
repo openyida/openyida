@@ -1484,6 +1484,7 @@ module.exports = {
     failed: 'Page lint check failed'
   },
   publish: {
+    lint_analysis_card_double_surface: 'प्रोग्रामेबल कार्ड का Host और सामग्री का मूल पैनल दोनों गोल कोनों वाला बैकग्राउंड बना रहे हैं। यदि Host बाहरी फ्रेम संभालता है, तो सामग्री के पूरे पैनल का बैकग्राउंड, बॉर्डर और कोनों की त्रिज्या हटाएँ। पेज द्वारा बनाए गए पैनल के query Host में appearance={{ background: "transparent", borderRadius: 0 }} स्पष्ट रूप से सेट करें। सभी अवस्थाओं और कंटेनर की ऊँचाई जाँचें।',
     canvas_path_missing_app_type: 'पंक्ति {0}: नेविगेशन में appType नहीं है। canvas-navigation और सत्यापित ID से /{appType}/{pageType}/{formUuid} बनाएँ; केवल /custom/ पथ न दें।',
     canvas_theme_fixed_brand_allowed: 'पंक्ति {0} ({1}) का स्थिर ब्रांड रंग रखा गया है; यह ऐप थीम के अनुसार नहीं बदलेगा।',
     canvas_theme_fixed_brand_relaxed: 'पंक्ति {0}: ConfigProvider एक ब्रांड इंटरैक्शन रंग ({1}) को हार्डकोड करता है। प्रकाशन अब डिफ़ॉल्ट रूप से अवरुद्ध नहीं होता और यथावत जारी रहता है, लेकिन यह रंग एप्लिकेशन थीम का अनुसरण नहीं करेगा। स्वतः माइग्रेट करने के लिए --fix-theme जोड़ें, या canvas-theme में मैन्युअल रूप से माइग्रेट करें; CI में हार्ड-फेल करने के लिए --strict-theme का उपयोग करें।',

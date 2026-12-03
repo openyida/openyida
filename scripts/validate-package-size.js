@@ -310,7 +310,9 @@ const MAX_TARBALL_BYTES = 2976 * 1024;
 // measure 10,817,736 unpacked bytes on Node 20. Advance one 16 KiB step.
 // Device login plus main's theme/report guidance: 10,843,081 unpacked bytes.
 // Advance one 16 KiB step; the per-file cap stays unchanged.
-const MAX_UNPACKED_BYTES = 10592 * 1024;
+// Device login plus programmable-card surface diagnostics: Node 20 measures
+// 10,855,291 unpacked bytes. Advance one 16 KiB step for the combined runtime.
+const MAX_UNPACKED_BYTES = 10608 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
