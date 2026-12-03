@@ -22,6 +22,7 @@ const path = require('path');
 // Anonymous form submission guidance adds about 14 KiB of required runtime skill content.
 // app-entry/fix-theme commands and WAF-safe authoring guidance push the gzipped tarball
 // past the previous 2128 KiB ratchet (CI Node 20 gzip runs ~2 KiB heavier than newer Node).
+// Device code login adds one packaged runtime module and its CLI/i18n documentation.
 // Retain modest growth headroom and round budgets to 16 KiB boundaries.
 // Merging the theme preview/query guidance with Local Agent adds runtime modules
 // and skills, including the JavaScript Plan renderer replacing the Python dependency.
@@ -122,6 +123,8 @@ const path = require('path');
 // advance one 16 KiB step for the shipped runtime and guidance.
 // Resource translation adapters, JSX/TSX migration and format guidance add six
 // shipped files. Node 20 measures 3,052,057 compressed bytes; next 16 KiB step.
+// Device login plus main's theme/report guidance: Node 20 measures 3,032,129
+// compressed bytes. Advance one 16 KiB step; the per-file cap stays unchanged.
 const MAX_TARBALL_BYTES = 2992 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
@@ -313,12 +316,19 @@ const MAX_TARBALL_BYTES = 2992 * 1024;
 // Node 20.18.1 measures 10,863,123 unpacked bytes / 872 files.
 // Round to the next 16 KiB boundary; keep the single-file limit unchanged.
 // The same resource/source additions measure 10,909,053 unpacked bytes.
-const MAX_UNPACKED_BYTES = 10656 * 1024;
+// Device login plus main's theme/report guidance: 10,843,081 unpacked bytes.
+// Advance one 16 KiB step; the per-file cap stays unchanged.
+// Device login plus programmable-card surface diagnostics: Node 20 measures
+// 10,855,291 unpacked bytes. Advance one 16 KiB step for the combined runtime.
+// Combined app i18n, device authorization and card guards measure about 10.95 MB
+// unpacked on Node 20; advance to the next 16 KiB boundary.
+const MAX_UNPACKED_BYTES = 10704 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
 // Theme scope, brand-scale and palette validation add three runtime modules;
 // removing the application-styles/navigation-styles catalogs offsets two files.
+// Device code login adds one packaged runtime module.
 // App theme upgrades add two CLI modules and an independent skill with its migration guide.
 // Retain two entries of headroom; per-file limits remain unchanged.
 // Shared node references split six node categories and four common settings;
@@ -378,7 +388,9 @@ const MAX_UNPACKED_BYTES = 10656 * 1024;
 // Shared command usage definitions add exactly one runtime file; byte caps stay unchanged.
 // The native-report custom-page Skill adds one entry and two focused references.
 // App i18n adds five runtime modules, one Canvas sample and one focused guide.
-const MAX_ENTRY_COUNT = 878;
+// Device authorization adds exactly one shipped runtime module.
+// The merged device authorization module adds one entry to the app i18n package.
+const MAX_ENTRY_COUNT = 879;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
