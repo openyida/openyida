@@ -69,7 +69,7 @@ description: 配置已有宜搭流程的节点、分支、人员、字段权限�
 
 ```bash
 openyida process fields <appType> <formUuid> --json
-openyida configure-process <appType> <formUuid> <processDefinitionFile> [processCode] [--replace]
+openyida configure-process <appType> <formUuid> <processDefinitionFile> [processCode] [--replace] [--plan --json]
 ```
 
 文件路径按实际 project 根目录解析。已有流程不要通过更换 `processCode` 绕过归属或替换检查。

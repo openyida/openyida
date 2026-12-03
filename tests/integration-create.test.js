@@ -266,6 +266,131 @@ describe('integration create command', () => {
     expect(integrationApi.saveProcess).not.toHaveBeenCalled();
   });
 
+  test.each([[], ['--process-code', 'LPROC-EXISTING']].map(flags => [flags]))(
+    'plans a full automation view through the existing preflight with flags %j', async (flags) => {
+      fetchFormPageList.mockResolvedValue([
+        { formUuid: 'FORM-A', formType: 'receipt', formName: '测试表单' },
+        { formUuid: 'FORM-APPROVAL', formType: 'process', formName: '审批表单' },
+      ]);
+      integrationApi.getFormSchema.mockResolvedValue([{
+        componentName: 'TextField', props: { fieldId: 'textField_reference', label: '编号' },
+      }]);
+      const specPath = writeTempSpec({ events: ['insert'], nodes: [
+        { id: 'record', type: 'getSelf' },
+        { id: 'notify', type: 'sendMessage', content: '新表单已提交', receivers: ['user-1'] },
+        { id: 'review', type: 'initiateApproval', formUuid: 'FORM-APPROVAL',
+          initiator: { type: 'current_user' },
+          assignments: [{ column: 'textField_reference', valueType: 'literal', value: '编号' }] },
+      ] });
+
+      const plan = await run(['APP_TEST', 'FORM-A', '通知预览', '--spec', specPath, '--plan', '--json', ...flags]);
+
+      expect(logSpy).toHaveBeenCalledTimes(1);
+      expect(JSON.parse(logSpy.mock.calls[0][0])).toEqual(plan);
+      expect(Object.keys(plan)).toEqual(['viewJson']);
+      const { children } = plan.viewJson.schema;
+      expect(children.map(node => node.componentName)).toEqual([
+        'StartNode', 'GetSingleDataNode', 'SendMessageNode', 'InitiateApprovalNode', 'EndNode',
+      ]);
+      expect(children[1].props.getData.outputs).toContainEqual(
+        expect.objectContaining({ value: 'textField_reference', text: '编号' }),
+      );
+      expect(integrationApi.getFormSchema).toHaveBeenCalledWith(expect.any(Object), {
+        appType: 'APP_TEST', formUuid: 'FORM-A',
+      });
+      expect(JSON.parse(logSpy.mock.calls[0][0]).viewJson.schema.children[3]
+        .props.initiateApprovalRules.processCode).toBe(flags[1]);
+      expect(integrationApi.createLogicflow).not.toHaveBeenCalled();
+      expect(integrationApi.saveProcess).not.toHaveBeenCalled();
+      expect(integrationReadback.verifyLogicflowFinalState).not.toHaveBeenCalled();
+    },
+  );
+
+  test('rejects a publish flag or a missing spec in plan mode', async () => {
+    const specPath = writeTempSpec({ nodes: [{ type: 'sendMessage', receivers: ['user-1'], content: 'test' }] });
+    for (const flags of [[], ['--spec', specPath, '--publish']]) {
+      await expect(run(['APP_TEST', 'FORM-A', 'invalid plan', '--plan', ...flags]))
+        .rejects.toMatchObject({ code: 'INTEGRATION_PLAN_INVALID_ARGUMENTS' });
+    }
+    expect(fetchFormPageList).not.toHaveBeenCalled();
+    expect(integrationApi.createLogicflow).not.toHaveBeenCalled();
+    expect(integrationApi.saveProcess).not.toHaveBeenCalled();
+  });
+
+  test('plans the same form trigger and work notification that create would save', async () => {
+    const specPath = writeTempSpec({ events: ['insert'], nodes: [{
+      type: 'sendMessage', name: '提交通知', title: '新提交', content: '有新记录',
+      toUsers: [{ userId: 'member-1', userName: '测试成员' }],
+    }] });
+    const args = ['APP_TEST', 'FORM-A', '提交通知', '--spec', specPath];
+    const plan = await run([...args, '--plan', '--json']);
+    expect(integrationApi.createLogicflow).not.toHaveBeenCalled();
+    expect(integrationApi.saveProcess).not.toHaveBeenCalled();
+
+    integrationApi.createLogicflow.mockResolvedValue('LPROC-MOCK');
+    integrationApi.saveProcess.mockResolvedValue({ success: true });
+    await run([...args, '--json']);
+
+    const { viewJson: saved } = integrationApi.saveProcess.mock.calls[0][1];
+    const project = (view) => view.schema.children.map(({ componentName, props }) => ({
+      componentName,
+      ...(props.start ? { formUuid: props.start.formUuid, events: props.start.formEventType } : {}),
+      ...(props.sendMessageRules ? {
+        recipients: props.sendMessageRules.toUsers,
+        title: props.sendMessageRules.messageInfo.title,
+        content: props.sendMessageRules.messageInfo.content,
+      } : {}),
+    }));
+    expect(project(saved)).toEqual(project(plan.viewJson));
+  });
+
+  test.each([
+    { secretBindings: [{ target: 'body.systemToken', provider: 'yidaSystemToken', appType: 'APP_TARGET123' }] },
+    { assignments: [{ column: 'Headers.Authorization', valueType: 'literal', value: 'opaque-value' }] },
+  ])('rejects credential bindings and explicit credentials before discovery (%j)', async (specNode) => {
+    const specPath = writeTempSpec({ nodes: [
+      { type: 'connector', connectorId: 'Http_owned', actionId: 'read', ...specNode },
+    ] });
+    await expect(run(['APP_TEST', 'FORM-A', 'connector preview', '--spec', specPath, '--plan']))
+      .rejects.toMatchObject({ code: 'INTEGRATION_PLAN_CREDENTIALS_UNSUPPORTED' });
+    expect(connectorSchema.resolveConnectorActionSchema).not.toHaveBeenCalled();
+    expect(systemToken.resolveYidaSystemToken).not.toHaveBeenCalled();
+    expect(integrationApi.createLogicflow).not.toHaveBeenCalled();
+    expect(integrationApi.saveProcess).not.toHaveBeenCalled();
+    expect(logSpy).not.toHaveBeenCalled();
+  });
+
+  test('plans verified connectors without credentials and stops for an action requiring systemToken', async () => {
+    const specPath = writeTempSpec({ nodes: [
+      { type: 'connector', connectorId: 'Http_owned', actionId: 'read' },
+    ] });
+    const args = ['APP_TEST', 'FORM-A', 'connector preview', '--spec', specPath, '--plan'];
+    const plan = await run(args);
+    expect(plan.viewJson.schema.children.some(node => node.componentName === 'ConnectorNode')).toBe(true);
+    const inputs = [{ name: 'Body', paramLocation: 'body', childList: [{ name: 'systemToken' }] }];
+    connectorSchema.resolveConnectorActionSchema.mockResolvedValueOnce({
+      inputs, outputs: [], operation: { inputs }, verificationLevel: 'PLATFORM_READ_ONLY_DISCOVERY',
+    });
+    await expect(run(args)).rejects.toMatchObject({ code: 'INTEGRATION_PLAN_CREDENTIALS_UNSUPPORTED' });
+    expect(connectorSchema.resolveConnectorActionSchema).toHaveBeenCalledTimes(2);
+    expect(systemToken.resolveYidaSystemToken).not.toHaveBeenCalled();
+    expect(integrationApi.createLogicflow).not.toHaveBeenCalled();
+    expect(integrationApi.saveProcess).not.toHaveBeenCalled();
+    expect(logSpy).toHaveBeenCalledTimes(1);
+  });
+
+  test('replaces plan errors containing credentials with a safe diagnostic', async () => {
+    fetchFormPageList.mockResolvedValue([{ formUuid: 'FORM-A', formType: 'receipt', formName: '测试表单' }]);
+    integrationApi.getFormSchema.mockRejectedValue(new Error('schema request failed: accessToken=opaque-value'));
+    const specPath = writeTempSpec({ nodes: [{ type: 'getSelf' }] });
+
+    await expect(run(['APP_TEST', 'FORM-A', 'schema preview', '--spec', specPath, '--plan']))
+      .rejects.toMatchObject({ code: 'INTEGRATION_PLAN_CREDENTIALS_UNSUPPORTED' });
+    expect(integrationApi.createLogicflow).not.toHaveBeenCalled();
+    expect(integrationApi.saveProcess).not.toHaveBeenCalled();
+    expect(logSpy).not.toHaveBeenCalled();
+  });
+
   test.each([
     ['sendMessage', {
       events: ['insert'],

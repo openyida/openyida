@@ -1351,6 +1351,7 @@ async function dispatchCommand() {
       }
 
       if (subCommand === 'create') {
+        if (hasHelpFlag(subArgs) && printManifestCommandHelp('integration-create')) { break; }
         const { run: runIntegration } = require('../lib/integration/integration-create');
         await runIntegration(subArgs);
       } else if (subCommand === 'update') {
