@@ -194,6 +194,7 @@ function printLoginResult(result) {
 
   if (!result) {
     console.log(JSON.stringify({
+      type: 'login_result',
       ok: false,
       status: 'login_failed',
       can_auto_use: false,
@@ -206,6 +207,7 @@ function printLoginResult(result) {
     ? !!result.ok
     : (result.can_auto_use !== false && !!result.access_token);
   const summary = {
+    type: 'login_result',
     ok: tokenUsable,
     status: result.status || (tokenUsable ? 'ok' : 'token_not_issued'),
     auth_mode: 'token',
@@ -280,6 +282,7 @@ function getFirstPositionalArg(cliArgs, startIndex = 0) {
     '--login-url',
     '--profile',
     '--user-id',
+    '--env-hint',
     '--dingtalk',
   ]);
   for (let index = startIndex; index < cliArgs.length; index++) {
@@ -396,6 +399,7 @@ function applyLoginEnvironmentFlags(cliArgs, options = {}) {
     '--client-id',
     '--profile',
     '--user-id',
+    '--env-hint',
     '--dingtalk',
   ]);
   const targetUrlFlags = new Set([
@@ -551,6 +555,7 @@ function printLoginHelp() {
 }
 
 function buildTokenLoginOptions(loginArgs) {
+  const device = loginArgs.includes('--device');
   const dingtalkIndex = loginArgs.indexOf('--dingtalk');
   const dingtalkVersion = dingtalkIndex < 0 ? undefined : loginArgs[dingtalkIndex + 1];
   if (dingtalkIndex >= 0 && !['domestic', 'intl'].includes(dingtalkVersion)) {
@@ -563,7 +568,18 @@ function buildTokenLoginOptions(loginArgs) {
     userId: getArgValue(loginArgs, '--user-id'),
     authProfile: getArgValue(loginArgs, '--profile'),
     quiet: process.env.YIDA_QUIET === '1' || loginArgs.includes('--quiet'),
-    noBrowser: loginArgs.includes('--no-browser'),
+    noBrowser: device || loginArgs.includes('--no-browser'),
+    device,
+    deviceRequestOnly: loginArgs.includes('--request-only'),
+    devicePoll: loginArgs.includes('--poll'),
+    envHint: getArgValue(loginArgs, '--env-hint'),
+    // Machine-readable progress events for agent runtimes (sandbox browsers,
+    // CI dashboards). Emits one JSON line per state transition.
+    onDeviceState: (state) => {
+      if (device) {
+        process.stdout.write(JSON.stringify({ type: 'device_login_state', ...state }) + '\n');
+      }
+    },
   };
 }
 
