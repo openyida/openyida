@@ -133,11 +133,10 @@ openyida login
 
 OpenYida login defaults to OAuth token mode. It opens the DingTalk OAuth authorization page, receives the local loopback callback, exchanges `code` / `authCode` with the Yida server, and stores `access_token` / `refresh_token` in the user auth store when available. If the user auth store is not writable, OpenYida explicitly falls back to the current project cache and reports that narrower persistence scope.
 
-In a sandbox, headless shell, or CI dashboard where the loopback callback cannot complete, use the device authorization flow. Open the complete sign-in link on your computer or phone. `--env-hint` optionally pins the intended environment profile at authorization time:
+If the authorization page cannot be opened in the runtime or the loopback callback cannot reach it, use the following command and open the complete sign-in link on your computer or phone:
 
 ```bash
 openyida login --device
-openyida login --device --env-hint pre
 ```
 
 The complete sign-in link goes directly to DingTalk and returns to the OpenYida result page. The plain verification address remains available for manual code entry.

@@ -183,11 +183,10 @@ openyida login
 
 OpenYida 默认使用 OAuth token 模式：打开钉钉 OAuth 授权页，通过本地 loopback 回调接收授权码，再由宜搭服务换取并缓存 `access_token` / `refresh_token`。Agent 不需要提取浏览器 Cookie，也不需要手写 `.cache/cookies.json`。
 
-在沙箱、无浏览器终端或 CI 面板中无法完成 loopback 回调时，使用设备授权登录。在自己的电脑或手机打开命令输出的完整登录链接；`--env-hint` 可在授权时限定目标环境 profile：
+无法在运行环境打开授权页或接收本地回调时，执行以下命令，在自己的电脑或手机打开输出的完整登录链接：
 
 ```bash
 openyida login --device
-openyida login --device --env-hint pre
 ```
 
 完整登录链接直接进入钉钉，授权后返回 OpenYida 结果页；普通验证地址仍支持手动输入配对码。
