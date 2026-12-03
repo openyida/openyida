@@ -9,10 +9,17 @@ description: 直接创建和管理宜搭主动监控，通过已有创建回调�
 
 1. 复用已确认的应用；需要定位应用/表单时使用已有 ask 搜索能力。调用 `openyida monitor capabilities --json` 核对准入和支持范围。需要回调同步问办时核对 `nativeCreationSyncEnabled`；关闭时不能承诺问办已建立任务，也不要改用预建问办任务绕过。
 2. `openyida monitor prepare --data '{"clientRequestId":"稳定准备请求ID","appType":"已定位应用ID","intent":"完整监控条件、检查时间及结束条件"}' --json`。不传 `externalTaskId`；已定位表单时可传 `datasetIds`，任务名称、循环时间和结束条件可使用 `title`、`scheduleSettings`、`ending`。服务端查询真实数据并准备规则，不上传业务行、SQL 或私有执行计划。
-3. 展示返回的 `data.ruleView`，确认监控范围、条件和结束方式。用户已授权精确规则时复用该授权，不重复确认。
+3. 对照用户原始要求检查返回的 `data.ruleView`，逐项核对监控范围、条件、时间和 `completionSummary`。结束方式不符时先按完整参数重新 prepare，核对一致后再 register；用户已授权精确规则且返回一致时复用该授权，不重复确认。
 4. `openyida monitor register --data '{"clientRequestId":"稳定注册请求ID","draftId":"草稿ID","expectedDraftVersion":1}' --confirm --json`。使用真实草稿及版本，不传 `externalTaskId`。原生注册直接创建并启用，只有回读到实际任务状态为 `ACTIVE` 且 `paused=false` 才说明正在监控，不再额外调用 resume。
 5. 使用返回的 `monitorTaskId` 只读调用 `monitor get` 回查；已有创建回调异步建立问办任务并回写 `binding.externalTaskId`。为空时仅说明关联尚未完成，不能声称问办同步成功；不要先建问办任务、人工补绑定或重复注册。
 6. 准备或注册响应丢失时，复用原请求读取：原生草稿可用 `monitor draft get --data '{"clientRequestId":"原准备请求ID"}' --json` 恢复，再读其中的 `monitorTaskId`。回调写回的外部任务 ID 不得补入原生注册重试，保持原始参数和请求 ID 不变。
+
+## 汇报次数与结束条件
+
+- `intent` 必须保留用户完整的结束要求。用户说“先汇报一次就结束”“只报一次”“汇报 N 次后结束”时，在 prepare 中显式传 `ending: {"kind":"count","count":N}`；一次对应 `count:1`。不能在整理意图时漏掉结束条件，也不能把它解释为仅结束当前对话。
+- 循环频率与结束条件分别传入：例如“每半小时告诉我一次，先汇报一次就结束”使用 `scheduleSettings: {"frequency":"interval","intervalMinutes":30,"timezone":"Asia/Shanghai"}` 和 `ending: {"kind":"count","count":1}`。`mode:"continuous"` 不表示必须无限期运行；用户没有指定结束方式时沿用现有默认行为。
+- 次数统计的是监控实际发布的报告。当前会话查询并回答客户总数，不计作监控已汇报一次；不能据此省略 `ending` 或宣称监控报告已完成。
+- 注册前核对 `data.ruleView.completionSummary` 与上述次数一致；注册后回读 `data.task.editorConfig.ending`，单次任务应为 `{"kind":"count","remainingCount":1}`（尚未发布报告时），已发布的次数见 `data.task.reportCount`。回读不符时说明实际状态并处理，不能宣称按要求创建成功。
 
 ## 关联调用方已有任务
 
