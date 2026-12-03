@@ -77,7 +77,9 @@ jobs:
       id: npm-tag
       run: |
         VERSION="${{ github.ref_name }}"
-        if [[ "$VERSION" == *"-snapshot"* ]]; then
+        if [[ "$VERSION" == *"-designer-beta."* ]]; then
+          echo "tag=designer-beta" >> "$GITHUB_OUTPUT"
+        elif [[ "$VERSION" == *"-snapshot"* ]]; then
           echo "tag=snapshot" >> $GITHUB_OUTPUT
         elif [[ "$VERSION" == *"-beta"* ]] || [[ "$VERSION" == *"-alpha"* ]] || [[ "$VERSION" == *"-rc"* ]]; then
           echo "tag=beta" >> $GITHUB_OUTPUT
