@@ -137,6 +137,7 @@ browserTest('analysis templates resolve application themes and explicit override
       style: { background: '#663399', borderRadius: 0 } }),
   };
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openyida-analysis-theme-'));
+  let checkError;
   try {
     const file = path.join(directory, 'index.html');
     const data = JSON.stringify(fixtures).replace(/</g, '\\u003c');
@@ -146,7 +147,15 @@ browserTest('analysis templates resolve application themes and explicit override
     { timeoutMs: 30000 });
     expect(checks).toHaveLength(21);
     expect(checks.filter(check => check.error)).toEqual([]);
-  } finally {
-    fs.rmSync(directory, { recursive: true, force: true });
+  } catch (error) {
+    checkError = error;
   }
+  try {
+    // Chrome descendants may still be flushing profile files after parent exit.
+    await fs.promises.rm(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  } catch (error) {
+    if (!checkError) { checkError = error; }
+    else { checkError.message += `\nChrome profile cleanup failed: ${error.message}`; }
+  }
+  if (checkError) { throw checkError; }
 }, 60000);
