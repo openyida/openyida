@@ -413,10 +413,21 @@ describe('真实 CLI 子进程消费网页沙箱凭据', () => {
     expect(text).toContain('status_code'); expect(text).not.toContain(AGENT); expect(text).not.toContain(REFRESH);
   });
   test('能力快照选择云端免登并声明普通 OAuth 回退', async () => {
-    const result = await run(['agent-capabilities', '--summary-json'], root, env);
+    const result = await run(['agent-capabilities', '--summary-json'], root, {
+      ...env, OPENYIDA_ENDPOINT: 'https://davidtest.aliwork.com',
+    });
     const snapshot = JSON.parse(result.stdout);
     expect(snapshot.builder_path.auth.auth_runtime).toBe('qwenwork_cloud_exchange');
     expect(snapshot.builder_path.interactive_login).toMatchObject({ mode: 'cloud_token', browser_owner: 'cli_if_auth_required', oauth_fallback: { completion_signal: 'process_exit_and_final_json' }, invocation: { required_runtime: { tool: 'qwenwork', subtype: 'qwenwork_web' } } });
+    expect(calls).toEqual([]);
+  });
+  test('能力快照不会为自定义服务地址推荐云端免登', async () => {
+    const result = await run(['agent-capabilities', '--summary-json'], root, env);
+    const snapshot = JSON.parse(result.stdout);
+    expect(snapshot.builder_path.auth.next_step_commands).toEqual([]);
+    expect(snapshot.builder_path.interactive_login).toMatchObject({
+      recommended_command: null, reason: 'qwenwork_endpoint_required',
+    });
     expect(calls).toEqual([]);
   });
 });
