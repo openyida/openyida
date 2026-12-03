@@ -3,7 +3,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { pathToFileURL } = require('url');
-const { spawnSync } = require('child_process');
+const readThemeChecks = require('./helpers/theme-browser');
 const { compileCanvasLocal } = require('../lib/app/canvas-compile');
 
 // Exercise real CSS resolution without adding a browser dependency to the CLI.
@@ -128,7 +128,7 @@ function inspectThemes(fixtures) {
   document.querySelector('output').textContent = btoa(JSON.stringify(results));
 }
 
-browserTest('analysis templates resolve application themes and explicit overrides in Chrome', () => {
+browserTest('analysis templates resolve application themes and explicit overrides in Chrome', async () => {
   const fixtures = {
     basic: definitions.flatMap(d => ['light', 'dark'].map(appearance => fixture(d, { appearance }))),
     featured: fixture(definitions[0], { emphasis: true }),
@@ -141,13 +141,9 @@ browserTest('analysis templates resolve application themes and explicit override
     const file = path.join(directory, 'index.html');
     const data = JSON.stringify(fixtures).replace(/</g, '\\u003c');
     fs.writeFileSync(file, `<main></main><output></output><script>(${inspectThemes})(${data})</script>`);
-    const result = spawnSync(browser, ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-background-networking',
+    const checks = await readThemeChecks(browser, ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-background-networking',
       '--no-first-run', `--user-data-dir=${path.join(directory, 'profile')}`, '--dump-dom', pathToFileURL(file).href],
-    { encoding: 'utf8', timeout: 30000, maxBuffer: 2 * 1024 * 1024 });
-    if (result.error || result.status !== 0) { throw result.error || new Error(result.stderr); }
-    const output = result.stdout.match(/<output>([A-Za-z0-9+/=]+)<\/output>/);
-    expect(output).not.toBeNull();
-    const checks = JSON.parse(Buffer.from(output[1], 'base64').toString('utf8'));
+    { timeoutMs: 30000 });
     expect(checks).toHaveLength(21);
     expect(checks.filter(check => check.error)).toEqual([]);
   } finally {
