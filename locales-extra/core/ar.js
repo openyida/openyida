@@ -1470,6 +1470,7 @@ module.exports = {
     failed: 'Page lint check failed'
   },
   publish: {
+    lint_analysis_card_double_surface: 'يرسم كل من Host البطاقة القابلة للبرمجة وجذر المحتوى خلفية بزوايا مستديرة. إذا كان Host مسؤولاً عن الإطار، فأزل خلفية المحتوى الكاملة وحدودها ونصف قطر زواياها. عند رسم اللوحة في الصفحة باستخدام query Host، اضبط صراحةً appearance={{ background: "transparent", borderRadius: 0 }}. تحقق من جميع الحالات وارتفاعات الحاويات.',
     canvas_path_missing_app_type: 'السطر {0}: عنوان التنقل يفتقد appType. استخدم canvas-navigation ومعرّفات موثّقة لبناء /{appType}/{pageType}/{formUuid} بدلاً من /custom/ وحده.',
     canvas_theme_fixed_brand_allowed: 'تم الاحتفاظ بلون العلامة الثابت في السطر {0} ({1})؛ لا يتبع هذا اللون سمة التطبيق.',
     canvas_theme_fixed_brand_relaxed: 'السطر {0}: يضمّن ConfigProvider لون تفاعل علامة تجارية ({1}). لم يعد النشر محظورًا افتراضيًا ويستمر كما هو، لكن هذا اللون لن يتبع سمة التطبيق. أضف --fix-theme للترحيل تلقائيًا، أو رحّل يدويًا إلى canvas-theme؛ استخدم --strict-theme للفشل الصارم في CI.',
