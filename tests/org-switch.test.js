@@ -68,21 +68,32 @@ describe('org switch auth profile behavior', () => {
     fs.rmSync(rootDir, { recursive: true, force: true });
   });
 
-  test.each([
-    ['yida0123456789abcdef0123456789abcdef', { identity_type: 'ORGANIZATION', organization_type: 'QWENWORK' }],
-    ['ps0123456789abcdef0123456789abcdef', { identity_type: 'PERSONAL' }],
-  ])('web sandbox uses explicit OAuth for target %s', async (target, classification) => {
+  test('Web uncached organization requests Device Code authorization without starting a loopback listener', async () => {
     const env = { QWENWORK_SANDBOX_ID: 'fixture-sandbox', QWENWORK_AGENT_TOKEN: 'fixture-agent', QWENWORK_GATEWAY_URL: 'https://gateway.example.test' };
-    const tokenLogin = jest.fn(async () => ({
-      status: 'ok', auth_mode: 'token', can_auto_use: true, token_type: 'Bearer', credential_source: 'dingtalk_oauth',
-      access_token: 'fixture-ods-access', refresh_token: 'fixture-ods-refresh', expires_in: 1800,
-      corp_id: target, user_id: 'ods-user', ...classification,
-    }));
-    const result = await switchOrganization(target, { projectRoot, authDir, env, tokenLogin, endpoint: 'https://yida.example.test' });
-    expect(result).toMatchObject({ status: 'switched', corp_id: target, switch_source: 'oauth_login' });
-    expect(tokenLogin.mock.calls[0][0]).toMatchObject({ corpId: target, verifySession: true });
-    expect(loadTokenSession({ projectRoot, authDir, env })).toMatchObject({ corp_id: target, ...classification, refresh_token: 'fixture-ods-refresh' });
+    saveTokenSession(makeSession('host-corp', 'host-user', 'host-token'), { projectRoot, authDir, env });
+    const tokenLogin = jest.fn();
+    await expect(switchOrganization('target-corp', { projectRoot, authDir, env, tokenLogin, endpoint: 'https://yida.example.test' }))
+      .rejects.toMatchObject({ code: 'ORG_SWITCH_DEVICE_LOGIN_REQUIRED', details: {
+        targetCorpId: 'target-corp', mode: 'device_code', browser_owner: 'user',
+        request_command: 'openyida login --device --request-only --endpoint https://yida.example.test --client-id openyida-cli --corp-id target-corp --json',
+        poll_command: 'openyida login --device --poll --endpoint https://yida.example.test --client-id openyida-cli --corp-id target-corp --json',
+      } });
+    expect(tokenLogin).not.toHaveBeenCalled();
+    expect(loadTokenSession({ projectRoot, authDir, env }).corp_id).toBe('host-corp');
   });
+  test('Web authorization guidance preserves explicit environment, client and user selectors', async () => {
+    const env = { QWENWORK_SANDBOX_ID: 'fixture-sandbox', QWENWORK_AGENT_TOKEN: 'fixture-agent', QWENWORK_GATEWAY_URL: 'https://gateway.example.test', OPENYIDA_ENDPOINT: 'https://pre.example.test' };
+    try {
+      await switchOrganization('target-corp', { projectRoot, authDir, env, clientId: 'selected-client', userId: 'selected-user', envHint: 'pre' });
+      throw new Error('expected device authorization guidance');
+    } catch (error) {
+      expect(error.code).toBe('ORG_SWITCH_DEVICE_LOGIN_REQUIRED');
+      for (const command of [error.details.request_command, error.details.poll_command]) {
+        expect(command).toContain('--endpoint https://pre.example.test --client-id selected-client --env-hint pre --corp-id target-corp --user-id selected-user');
+      }
+    }
+  });
+
   test('switches to an existing user profile without deleting the previous shared profile', async () => {
     const previous = saveTokenSession(makeSession('corp-a', 'user-a', 'access-a'), {
       projectRoot,

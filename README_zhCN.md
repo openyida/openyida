@@ -183,6 +183,17 @@ openyida login
 
 OpenYida 默认使用 OAuth token 模式：打开钉钉 OAuth 授权页，通过本地 loopback 回调接收授权码，再由宜搭服务换取并缓存 `access_token` / `refresh_token`。Agent 不需要提取浏览器 Cookie，也不需要手写 `.cache/cookies.json`。
 
+在沙箱、无浏览器终端或 CI 面板中无法完成 loopback 回调时，使用设备授权登录。在自己的电脑或手机打开命令输出的完整登录链接；`--env-hint` 可在授权时限定目标环境 profile：
+
+```bash
+openyida login --device
+openyida login --device --env-hint pre
+```
+
+完整登录链接直接进入钉钉，授权后返回 OpenYida 结果页；普通验证地址仍支持手动输入配对码。
+
+需要分两次调用时，先运行 `openyida login --device --request-only`，在浏览器授权后再运行 `openyida login --device --poll`。两次调用须使用相同的目标环境和客户端 ID；第二次若传入 `--env-hint`，也须与申请时一致。轮询遵守 `OPENYIDA_OAUTH_TIMEOUT_MS`，且不会延长设备码有效期。
+
 AI 工具中建议登录后用下面任一命令确认 token session 可用：
 
 ```bash
@@ -208,7 +219,7 @@ openyida auth profile switch <auth_profile>
 如果用户给出明确的宜搭入口 URL，需要把 URL 传给登录命令：
 
 ```bash
-openyida login https://yida-group.alibaba-inc.com/
+openyida login https://<your-yida-entry-url>/
 openyida login --alibaba
 ```
 
@@ -421,10 +432,10 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 
 | 命令 | 说明 |
 |------|------|
-| `openyida login [--qwenwork] [target-url] [--env <name>\|--intl\|--overseas\|--global\|--yidaapps\|--alibaba] [--dingtalk <domestic\|intl>] [--client-id <clientId>] [--endpoint <url>] [--no-browser]` | 登录（OAuth token 模式） |
+| `openyida login [--qwenwork] [target-url] [--env <name>\|--intl\|--overseas\|--global\|--yidaapps\|--alibaba] [--dingtalk <domestic\|intl>] [--client-id <clientId>] [--endpoint <url>] [--corp-id <corpId>] [--user-id <userId>] [--no-browser] [--device [--request-only\|--poll]] [--env-hint <name>]` | 登录（OAuth token 模式） |
 | `openyida logout` | 退出登录 / 解绑当前项目登录态 |
 | `openyida auth <status\|login\|refresh\|logout\|profiles\|profile switch\|qwenwork user-info> [--json]` | token 登录态与 profile 管理 |
-| `openyida org <list\|switch> [--json] [--corp-id <corpId>] [--no-browser]` | 组织管理（列表 / 优先按已有 profile 切换） |
+| `openyida org <list\|switch> [--json] [--corp-id <corpId>] [--endpoint <url>] [--client-id <clientId>] [--profile <profile>] [--user-id <userId>] [--env-hint <name>] [--no-browser]` | 组织管理（列表 / 优先按已有 profile 切换） |
 | `openyida env [--json\|setup\|list\|show\|switch\|add\|remove] [options]` | 检测 AI 工具环境和 token 登录态 |
 
 ### 应用管理

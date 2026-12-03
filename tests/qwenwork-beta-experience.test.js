@@ -88,7 +88,7 @@ describe('千问办公桌面端的后台认证摘要', () => {
     const result = summary({ tool: 'qwenwork', subtype }, { credential_source: 'dingtalk_oauth' });
     expect(result.builder_path.auth).toMatchObject({
       auth_runtime: 'token_oauth_session',
-      organization_login: { version: 1, selection_scope: 'current_project', oauth_command: 'openyida login --json' },
+      organization_login: { version: 1, selection_scope: 'current_project', oauth_command: subtype === 'qwenwork_web' ? 'openyida login --device --request-only --json' : 'openyida login --json' },
     });
     expect(result.builder_path.interactive_login.mode).not.toMatch(/cloud_token|desktop_ticket/);
   });

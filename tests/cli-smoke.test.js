@@ -294,7 +294,7 @@ describe('CLI offline smoke', () => {
     const output = runOk(['--help']);
     expect(output).toContain('OpenYida');
     expect(output).toContain('env [--json|setup|list|show|switch|add|remove] [options]');
-    expect(output).toContain('login [--qwenwork] [target-url] [--env <name>|--intl|--overseas|--global|--yidaapps|--alibaba] [--dingtalk <domestic|intl>] [--client-id <clientId>] [--endpoint <url>] [--no-browser]');
+    expect(output).toContain('login [--qwenwork] [target-url] [--env <name>|--intl|--overseas|--global|--yidaapps|--alibaba] [--dingtalk <domestic|intl>] [--client-id <clientId>] [--endpoint <url>] [--corp-id <corpId>] [--user-id <userId>] [--no-browser]');
     expect(output).toContain('org <list|switch> [--json] [--corp-id <corpId>]');
     expect(output).toContain('corp-efficiency');
     expect(output).toContain('create-form');
@@ -473,6 +473,8 @@ describe('CLI offline smoke', () => {
     expect(result.status).toBe(0);
     expect(result.output).toContain('openyida login');
     expect(result.output).toContain('OAuth loopback');
+    expect(result.output).toContain('--device');
+    expect(result.output).toContain('--env-hint');
     expect(result.output).not.toContain('login.dingtalk.com/oauth2/auth');
     expect(result.output).not.toContain('not_logged_in');
   });
