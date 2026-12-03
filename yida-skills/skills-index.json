@@ -3,6 +3,19 @@
   "source": "openyida",
   "entry": "openyida",
   "skills": [
+    {
+      "name": "yida-monitor",
+      "path": "skills/yida-monitor/SKILL.md",
+      "display_name": "宜搭主动监控",
+      "description": "直接创建和管理宜搭主动监控，由已有创建回调在问办建立任务并回写关联；兼容关联调用方已有任务。",
+      "category": "yida-skills/monitor",
+      "tags": ["主动监控", "持续关注", "千问主动服务"],
+      "aliases": ["监控任务", "宜搭主动监控"],
+      "positive_signals": ["持续监控业务数据", "直接创建宜搭监控", "创建回调同步问办任务", "注册监控任务", "暂停或停止监控"],
+      "negative_signals": ["一次性查询数据", "创建宜搭应用"],
+      "command_ids": ["monitor"],
+      "requires_login": true
+    },
 {
   "name": "yida-ask",
   "path": "skills/yida-ask/SKILL.md",
@@ -1880,6 +1893,12 @@
     }
   ],
   "route_groups": [
+    {
+      "name": "yida-skills/monitor",
+      "display_name": "宜搭主动监控",
+      "description": "在千问主动服务中准备、注册和管理宜搭监控。",
+      "signals": ["主动监控", "持续关注", "千问主动服务", "监控任务"]
+    },
 {
   "name": "yida-skills/ask",
   "display_name": "宜搭问办",

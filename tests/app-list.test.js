@@ -252,7 +252,10 @@ describe('run() API 失败场景', () => {
 // ── --size 参数 ───────────────────────────────────────────────────────
 
 describe('run() 查询范围与分页参数', () => {
-  test('默认查询我管理的第 1 页，每页 16 条', async () => {
+  test.each([
+    { args: [] },
+    { args: ['--type', 'managed'] },
+  ])('$args 查询我管理的应用，不限制创建者', async ({ args }) => {
     utils.httpGet.mockResolvedValueOnce({
       success: true,
       content: { data: [makeApp()], totalCount: 1 },
@@ -261,20 +264,20 @@ describe('run() 查询范围与分页参数', () => {
     const mockLog = jest.spyOn(console, 'log').mockImplementation(() => {});
     const mockError = jest.spyOn(console, 'error').mockImplementation(() => {});
 
-    await run([]);
+    await run(args);
 
     expect(utils.httpGet.mock.calls[0][2]).toMatchObject({
       pageIndex: 1,
       pageSize: 16,
-      creator: 'user001',
       isAdmin: true,
     });
+    expect(utils.httpGet.mock.calls[0][2]).not.toHaveProperty('creator');
 
     mockLog.mockRestore();
     mockError.mockRestore();
   });
 
-  test('--type created 以 isAdmin=false 查询我创建的', async () => {
+  test('--type created 查询我的应用并按当前用户筛选创建者', async () => {
     utils.httpGet.mockResolvedValueOnce({
       success: true,
       content: { data: [makeApp()], totalCount: 1 },
@@ -285,7 +288,10 @@ describe('run() 查询范围与分页参数', () => {
 
     await run(['--type', 'created']);
 
-    expect(utils.httpGet.mock.calls[0][2]).toMatchObject({ isAdmin: false });
+    expect(utils.httpGet.mock.calls[0][2]).toMatchObject({
+      isAdmin: true,
+      creator: 'user001',
+    });
 
     mockLog.mockRestore();
     mockError.mockRestore();

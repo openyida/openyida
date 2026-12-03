@@ -3,6 +3,188 @@
   "purpose": "openyida_cli_ask",
   "operations": [
     {
+      "operation": "get-yida-monitor-capabilities",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read"
+      ],
+      "may_initialize": false,
+      "mutating": false,
+      "requires_confirmation": false,
+      "discovery_parameters": [
+        "*"
+      ]
+    },
+    {
+      "operation": "prepare-yida-monitor",
+      "required_scope": "yida.ask.propose",
+      "forward_scopes": [
+        "yida.ask.propose"
+      ],
+      "may_initialize": false,
+      "mutating": true,
+      "requires_confirmation": false,
+      "discovery_parameters": [
+        "*"
+      ]
+    },
+    {
+      "operation": "get-yida-monitor-draft",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read"
+      ],
+      "may_initialize": false,
+      "mutating": false,
+      "requires_confirmation": false,
+      "discovery_parameters": [
+        "*"
+      ]
+    },
+    {
+      "operation": "register-yida-monitor",
+      "required_scope": "yida.ask.monitor",
+      "forward_scopes": [
+        "yida.ask.monitor"
+      ],
+      "may_initialize": false,
+      "mutating": true,
+      "requires_confirmation": true,
+      "discovery_parameters": [
+        "*"
+      ]
+    },
+    {
+      "operation": "list-yida-monitors",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read"
+      ],
+      "may_initialize": false,
+      "mutating": false,
+      "requires_confirmation": false,
+      "discovery_parameters": [
+        "*"
+      ]
+    },
+    {
+      "operation": "get-yida-monitor",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read"
+      ],
+      "may_initialize": false,
+      "mutating": false,
+      "requires_confirmation": false,
+      "discovery_parameters": [
+        "*"
+      ]
+    },
+    {
+      "operation": "pause-yida-monitor",
+      "required_scope": "yida.ask.monitor",
+      "forward_scopes": [
+        "yida.ask.monitor"
+      ],
+      "may_initialize": false,
+      "mutating": true,
+      "requires_confirmation": false,
+      "discovery_parameters": [
+        "*"
+      ]
+    },
+    {
+      "operation": "resume-yida-monitor",
+      "required_scope": "yida.ask.monitor",
+      "forward_scopes": [
+        "yida.ask.monitor"
+      ],
+      "may_initialize": false,
+      "mutating": true,
+      "requires_confirmation": false,
+      "discovery_parameters": [
+        "*"
+      ]
+    },
+    {
+      "operation": "stop-yida-monitor",
+      "required_scope": "yida.ask.monitor",
+      "forward_scopes": [
+        "yida.ask.monitor"
+      ],
+      "may_initialize": false,
+      "mutating": true,
+      "requires_confirmation": false,
+      "discovery_parameters": [
+        "*"
+      ]
+    },
+    {
+      "operation": "delete-yida-monitor",
+      "required_scope": "yida.ask.monitor",
+      "forward_scopes": [
+        "yida.ask.monitor"
+      ],
+      "may_initialize": false,
+      "mutating": true,
+      "requires_confirmation": true,
+      "discovery_parameters": [
+        "*"
+      ]
+    },
+    {
+      "operation": "prepare-yida-monitor-edit",
+      "required_scope": "yida.ask.propose",
+      "forward_scopes": [
+        "yida.ask.propose"
+      ],
+      "may_initialize": false,
+      "mutating": true,
+      "requires_confirmation": false,
+      "discovery_parameters": [
+        "*"
+      ]
+    },
+    {
+      "operation": "confirm-yida-monitor-edit",
+      "required_scope": "yida.ask.monitor",
+      "forward_scopes": [
+        "yida.ask.monitor"
+      ],
+      "may_initialize": false,
+      "mutating": true,
+      "requires_confirmation": true,
+      "discovery_parameters": [
+        "*"
+      ]
+    },
+    {
+      "operation": "list-yida-monitor-runs",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read"
+      ],
+      "may_initialize": false,
+      "mutating": false,
+      "requires_confirmation": false,
+      "discovery_parameters": [
+        "*"
+      ]
+    },
+    {
+      "operation": "get-yida-monitor-report",
+      "required_scope": "yida.ask.read",
+      "forward_scopes": [
+        "yida.ask.read"
+      ],
+      "may_initialize": false,
+      "mutating": false,
+      "requires_confirmation": false,
+      "discovery_parameters": [
+        "*"
+      ]
+    },
+    {
       "operation": "get-yida-ask-initialization-status",
       "required_scope": "yida.ask.read",
       "forward_scopes": [

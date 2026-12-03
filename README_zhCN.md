@@ -370,6 +370,7 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida app-list [--type managed\|created] [--page N] [--size N]` | 分页查询我管理的或我创建的应用 |
 | `openyida solution-template <search\|detail\|prepare\|ai-build\|enable\|status> [templateId\|requestId] [options] [--json]` | 独立本地 Agent 的方案模板查询、云端 AI 搭建入口与直接启用 |
 | `openyida ask <capabilities [operation]\|operation> [--input <file.json>\|--data <json>] [--confirm] [--json]` | 宜搭问办：查询、分析、流程解释与经预览确认的业务动作 |
+| `openyida monitor <capabilities\|prepare\|draft\|get\|list\|register\|pause\|resume\|stop\|runs\|report> [--data <json>\|--input <file.json>] [--confirm] [--json]` | 宜搭主动监控：准备规则、注册任务、查询及控制监控 |
 | `openyida corp-efficiency [overview\|details\|detail\|groups\|notify] [options] [--open\|--no-open]` | 查询企业效能概览和明细报表 |
 | `openyida create-app "<name>"\|--name <name> [options] [--locale zh_CN\|en_US\|ja_JP] [--open\|--no-open] [--json]` | 创建宜搭应用 |
 | `openyida design-plan catalog [--compact] [--json]` | 查询规划可用的主题与页面模式 |

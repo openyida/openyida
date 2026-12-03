@@ -189,8 +189,17 @@ test('CLI prints enhanced results once without following next_actions', async ()
 });
 test('all fixed operations and new read scopes are exported consistently', () => {
   const policy = require('../lib/ask/operations.json');
-  expect(policy.operations).toHaveLength(30);
-  for (const operation of policy.operations.filter(item => item.discovery_parameters?.includes('*'))) {
+  expect(policy.operations).toHaveLength(44);
+  for (const operation of ['prepare-yida-monitor-edit', 'confirm-yida-monitor-edit', 'delete-yida-monitor']) {
+    const prepare = operation.startsWith('prepare-');
+    expect(policy.operations.find(item => item.operation === operation)).toMatchObject({
+      required_scope: prepare ? 'yida.ask.propose' : 'yida.ask.monitor',
+      forward_scopes: [prepare ? 'yida.ask.propose' : 'yida.ask.monitor'],
+      requires_confirmation: !prepare,
+      may_initialize: false,
+    });
+  }
+  for (const operation of policy.operations.filter(item => item.operation.startsWith('query-') && item.discovery_parameters?.includes('*'))) {
     expect(operation.required_scope).toBe('yida.ask.read');
     expect(operation.mutating).toBe(false);
     expect(operation.may_initialize).toBe(false);

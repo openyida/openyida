@@ -249,7 +249,9 @@ const MAX_TARBALL_BYTES = 2736 * 1024;
 // packaged workflow reference. Merged Node 23 measurement: 10,226,230 bytes /
 // 813 files, 2,614 bytes above the previous limit. Use the next 16 KiB boundary;
 // compressed, entry-count and individual-file limits stay unchanged.
-const MAX_UNPACKED_BYTES = 10000 * 1024;
+// Monitoring command, contract and skill bring the package to 10,250,354 bytes.
+// Keep the existing 16 KiB step and the compressed/single-file caps.
+const MAX_UNPACKED_BYTES = 10016 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -293,7 +295,8 @@ const MAX_UNPACKED_BYTES = 10000 * 1024;
 // The task-concurrency runtime adds exactly one packaged module.
 // Independent Fast theme generation adds one runtime module; byte budgets are unchanged.
 // Main file-upload support adds three packaged files.
-const MAX_ENTRY_COUNT = 814;
+// The merged baseline has 824 entries; monitor runtime and skill add two.
+const MAX_ENTRY_COUNT = 826;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [

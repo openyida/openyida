@@ -6,6 +6,7 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  monitor: { description: "宜搭主動監控：準備規則、註冊任務、查詢及控制監控" },
   ask: {
     capability_unavailable: "目前伺服器不支援所需操作或參數，請更新伺服器或按實際可用能力處理。",
     description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',

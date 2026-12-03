@@ -5,6 +5,7 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  monitor: { description: "Giám sát chủ động YiDA: chuẩn bị quy tắc, đăng ký, xem và quản lý tác vụ" },
   ask: {
     capability_unavailable: "Máy chủ không hỗ trợ thao tác hoặc tham số cần thiết. Hãy cập nhật máy chủ hoặc sử dụng các khả năng được công bố.",
     description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',

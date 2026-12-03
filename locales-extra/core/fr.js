@@ -5,6 +5,7 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  monitor: { description: "Surveillance proactive YiDA : préparer les règles, enregistrer, consulter et gérer les tâches" },
   ask: {
     capability_unavailable: "Le serveur ne prend pas en charge cette opération ou ses paramètres. Mettez-le à jour ou utilisez les capacités annoncées.",
     description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',

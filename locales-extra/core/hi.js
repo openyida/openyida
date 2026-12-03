@@ -5,6 +5,7 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  monitor: { description: "YiDA सक्रिय निगरानी: नियम तैयार करें, कार्य पंजीकृत करें और निगरानी प्रबंधित करें" },
   ask: {
     capability_unavailable: "सर्वर आवश्यक कार्रवाई या पैरामीटर का समर्थन नहीं करता। सर्वर अपडेट करें या उसकी उपलब्ध क्षमताओं का उपयोग करें।",
     description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',

@@ -5,6 +5,7 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  monitor: { description: "YiDA 사전 모니터링: 규칙 준비, 작업 등록, 조회 및 관리" },
   ask: {
     capability_unavailable: "서버가 필요한 작업 또는 매개변수를 지원하지 않습니다. 서버를 업데이트하거나 제공되는 기능을 사용하세요.",
     description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',

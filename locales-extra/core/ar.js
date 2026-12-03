@@ -5,6 +5,7 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  monitor: { description: "المراقبة الاستباقية في YiDA: إعداد القواعد وتسجيل مهام المراقبة وعرضها والتحكم فيها" },
   ask: {
     capability_unavailable: "لا يدعم الخادم العملية أو المعلمات المطلوبة. حدّث الخادم أو استخدم الإمكانات التي يعلن عنها.",
     description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',
