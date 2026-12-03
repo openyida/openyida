@@ -114,6 +114,19 @@ describe('千问办公桌面端的后台认证摘要', () => {
     expect(result.builder_path.interactive_login).toMatchObject({ mode: 'not_required', recommended_command: null });
     for (const value of ['private-corp', 'private-user', 'private-name', 'private-profile']) { expect(JSON.stringify(result)).not.toContain(value); }
   });
+  test.each(['qwenwork_web', 'qwenwork_desktop'])('%s 无法解析显式档案时保留原选择', subtype => {
+    const result = summary({ tool: 'qwenwork', subtype }, {
+      status: 'not_logged_in', can_auto_use: false, failure_reason: 'profile_not_found',
+      next_step_commands: ['openyida auth profiles'],
+    });
+    expect(result.builder_path.auth.next_step_commands).toEqual(['openyida auth profiles']);
+    expect(result.builder_path.interactive_login).toMatchObject({
+      recommended_command: null, reason: 'auth_profile_selection_required',
+    });
+    expect(result.builder_path.host_context.recovery).toEqual({
+      max_attempts: 0, failure_next_step: 'preserve_organization_and_resolve_auth_profile',
+    });
+  });
   test('云端免登的 OAuth 回退复用原有 Agent Browser 引导', () => {
     const result = summary({ tool: 'qwenwork', subtype: 'qwenwork_web', capabilities: { agent_browser: true } });
     expect(result.builder_path.interactive_login.oauth_fallback).toMatchObject({
