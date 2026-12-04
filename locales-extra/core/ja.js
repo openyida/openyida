@@ -503,7 +503,7 @@ module.exports = {
     save_permission_example: `Example: openyida save-permission APP_XXX FORM-XXX --data-permission '{"role":"DEFAULT","dataRange":"SELF"}'`,
     exec_failed: '\n❌ 実行に失敗しました: {0}',
     login_usage: 'Usage: openyida login [--qwenwork] [entryUrl|--public|--alibaba|--intl] [--no-browser] [--device [--request-only|--poll]] [--env-hint <name>] [--check-only] [--json] [--client-id <clientId>] [--dingtalk <domestic|intl>]',
-    login_example: 'Examples:\n  openyida login                         # Automatically open the browser via OAuth loopback login\n  openyida login --device                # Use device authorization in a headless environment\n  openyida login --device --env-hint pre # Pin device authorization to an environment profile\n  openyida login --no-browser            # Let the caller handle the authorization URL\n  openyida login --check-only --json     # Check token auth status only\n  openyida login --intl                  # Login against the international environment\n  OPENYIDA_NO_BROWSER=1 openyida login   # Let the caller handle the authorization URL via env variable\n  openyida auth login                    # Login alias',
+    login_example: 'Examples:\n  openyida login                         # Automatically open the browser via OAuth loopback login\n  openyida login --device                # Sign in using a browser on another device\n  openyida login --no-browser            # Let the caller handle the authorization URL\n  openyida login --check-only --json     # Check token auth status only\n  openyida login --intl                  # Login against the international environment\n  OPENYIDA_NO_BROWSER=1 openyida login   # Let the caller handle the authorization URL via env variable\n  openyida auth login                    # Login alias',
     login_unsupported_option: 'Removed legacy login option is no longer supported: {0}. Use token/OAuth login; host-injected mode only checks the injected token.',
     first_run_title: '  🤖 OpenYida - AI 会話モードが有効になりました！                ',
     first_run_welcome: '  {0}OpenYida へようこそ！{1} クイックスタートガイドをご覧ください：',
@@ -740,6 +740,8 @@ module.exports = {
     unknown: '（不明）'
   },
   login: {
+    persistence_failed: '認証は完了しましたが、ログイン状態を保存できませんでした。openyida doctor --auth --json を実行し、保存先へのアクセスを修復してから再度ログインしてください。',
+    storage_access_denied: '保存済みのログイン状態を読み取れません。再度ログインする前に、認証ディレクトリへのアクセス権を確認してください。',
     title: '  openyida login - Yida ログインツール',
     logout_title: '  openyida logout - Yida ログアウトツール',
     cookie_file_label: '\n  Token ファイル: {0}',
@@ -1438,6 +1440,7 @@ module.exports = {
     failed: 'Page lint check failed'
   },
   publish: {
+    lint_analysis_card_double_surface: 'プログラマブルカードの Host とコンテンツのルートが背景と角丸を重複して描画しています。Host が外枠を担う場合は、コンテンツ全体の背景・枠線・角丸を削除してください。カスタムページ側でパネルを描画する query Host では appearance={{ background: "transparent", borderRadius: 0 }} を明示し、各状態とコンテナの高さを確認してください。',
     canvas_path_missing_app_type: '行 {0}: 遷移先に appType がありません。canvas-navigation と確認済み ID で /{appType}/{pageType}/{formUuid} を構築し、/custom/ 単独のパスを避けてください。',
     canvas_theme_fixed_brand_allowed: '行 {0}（{1}）の固定ブランド色を保持しました。この値はアプリのテーマに追従しません。',
     canvas_theme_fixed_brand_relaxed: '{0} 行目の ConfigProvider がブランド操作色（{1}）をハードコードしています。既定では公開をブロックしなくなり、そのまま続行します。ただしこの色はアプリテーマに追従しません。--fix-theme で自動移行するか、canvas-theme へ手動移行してください。CI で強制的に失敗させるには --strict-theme を使用します。',

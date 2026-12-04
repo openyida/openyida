@@ -508,7 +508,7 @@ module.exports = {
     save_permission_example: `範例：openyida save-permission APP_XXX FORM-XXX --data-permission '{"role":"DEFAULT","dataRange":"SELF"}'`,
     exec_failed: '\n❌ 執行失敗：{0}',
     login_usage: '用法：openyida login [--qwenwork] [entryUrl|--public|--alibaba|--intl] [--no-browser] [--device [--request-only|--poll]] [--env-hint <name>] [--check-only] [--json] [--client-id <clientId>] [--dingtalk <domestic|intl>]',
-    login_example: '範例：\n  openyida login                         # 透過 OAuth loopback 自動開啟瀏覽器登入\n  openyida login --device                # 在無瀏覽器或沙箱環境使用裝置授權登入\n  openyida login --device --env-hint pre # 將裝置授權限定至指定環境 profile\n  openyida login --no-browser            # 不自動開啟瀏覽器，由調用方接管授權連結\n  openyida login --check-only --json     # 只檢查 token 登入態\n  openyida login --intl                  # 使用國際站環境登入\n  OPENYIDA_NO_BROWSER=1 openyida login   # 透過環境變數由調用方接管授權連結\n  openyida auth login                    # 登入入口別名',
+    login_example: '範例：\n  openyida login                         # 透過 OAuth loopback 自動開啟瀏覽器登入\n  openyida login --device                # 無法在執行環境開啟授權頁時登入\n  openyida login --no-browser            # 不自動開啟瀏覽器，由調用方接管授權連結\n  openyida login --check-only --json     # 只檢查 token 登入態\n  openyida login --intl                  # 使用國際站環境登入\n  OPENYIDA_NO_BROWSER=1 openyida login   # 透過環境變數由調用方接管授權連結\n  openyida auth login                    # 登入入口別名',
     login_unsupported_option: '已刪除的舊登入參數不再支援：{0}。請使用 token/OAuth 登入；host 注入模式下只檢查宿主注入的 token。',
     first_run_title: '  🤖 OpenYida - AI 問答模式已開啟！                         ',
     first_run_welcome: '  {0}歡迎首次使用 OpenYida！{1} 以下是快速上手指南：',
@@ -741,6 +741,8 @@ module.exports = {
     unknown: '(未知)'
   },
   login: {
+    persistence_failed: '授權已完成，但登入狀態未能儲存。請執行 openyida doctor --auth --json，修復儲存存取後再登入。',
+    storage_access_denied: '無法讀取已儲存的登入狀態。請檢查認證目錄的存取權限，暫勿重複登入。',
     title: '  openyida login - 宜搭登入工具',
     logout_title: '  openyida logout - 宜搭登出工具',
     cookie_file_label: '\n  Token 檔案：{0}',
@@ -1434,6 +1436,7 @@ module.exports = {
     failed: '页面规范检查失败'
   },
   publish: {
+    lint_analysis_card_double_surface: '可編程卡片 Host 與內容根面板重複繪製背景和圓角。由 Host 承擔外殼時移除內容根的整卡背景、邊框和圓角；自訂頁面自行繪製面板且使用 query Host 時，明確設定 appearance={{ background: "transparent", borderRadius: 0 }}，並檢查各狀態與容器高度。',
     canvas_path_missing_app_type: '第 {0} 行的跳轉地址缺少 appType。請用 canvas-navigation 與真實 ID 建立 /{appType}/{pageType}/{formUuid}，不要直接跳轉 /custom/ 等路徑。',
     canvas_theme_fixed_brand_allowed: '已保留第 {0} 行 {1} 的固定品牌色覆寫；該色值不會跟隨應用主題。',
     canvas_theme_fixed_brand_relaxed: '第 {0} 行的 ConfigProvider 寫死了品牌互動色（{1}）。預設不再阻斷發佈，已按原樣繼續；但該色值不會跟隨應用主題。建議加 --fix-theme 自動遷移，或手動遷移到 canvas-theme；如需在 CI 強制攔截可加 --strict-theme。',

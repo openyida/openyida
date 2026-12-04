@@ -175,7 +175,8 @@ test.each([
     const Component = reportModule.exports.default;
     const row = { label: 'raw-region', value: 30000, cost: 10000 };
     const analysis = { rows: [row], displayRows: [{ label: '华东' }],
-      columns: [{ key: 'label' }, { key: 'value', numeric: true }, { key: 'cost', numeric: true }],
+      columns: [{ key: 'label', title: '区域' }, { key: 'value', title: '销售净额（元）', numeric: true },
+        { key: 'cost', title: '成本（元）', numeric: true }],
       appearance: { echartsLegend: { itemWidth: 22 } }, canDrill: true, select: jest.fn(), details: jest.fn(), refresh: jest.fn() };
     const card = Component({ analysis });
     button(card, '刷新数据').props.onClick();
@@ -191,7 +192,8 @@ test.each([
     try {
       const cleanup = effects[0]();
       expect(instance.setOption.mock.calls[0][0]).toMatchObject({ color: palette,
-        xAxis: { data: ['华东'] }, legend: { itemWidth: 22 }, series: [{ data: [30000] }, { data: [10000] }] });
+        xAxis: { data: ['华东'] }, legend: { itemWidth: 22 },
+        series: [{ name: '销售净额（元）', data: [30000] }, { name: '成本（元）', data: [10000] }] });
       instance.on.mock.calls[0][1]({ componentType: 'series', dataIndex: 0 });
       cursor = 0;
       content = child.type(child.props);
