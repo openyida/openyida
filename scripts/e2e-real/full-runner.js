@@ -65,6 +65,7 @@ function getFullConfig(env = process.env, date = new Date()) {
     updateAppName: env.OPENYIDA_E2E_UPDATE_APP_NAME || `${base.prefix}_App_Renamed`,
     resultAppName: env.OPENYIDA_E2E_RESULT_APP_NAME || `${base.prefix}_PASSED`,
     importAppName: env.OPENYIDA_E2E_IMPORT_APP_NAME || `${base.prefix}_Imported`,
+    importThemeMode: env.OPENYIDA_E2E_IMPORT_THEME_MODE,
     pageSource: env.OPENYIDA_E2E_PAGE_SOURCE || DEFAULT_PAGE_SOURCE,
   };
 }
@@ -73,6 +74,9 @@ function ensureEnabled(config) {
   if (!config.enabled) {
     console.log('Skipping full real E2E; missing: OPENYIDA_E2E=1');
     return false;
+  }
+  if (hasStage(config.stages, 'import') && !['modern', 'legacy'].includes(config.importThemeMode)) {
+    throw new Error('Choose OPENYIDA_E2E_IMPORT_THEME_MODE=modern|legacy before running the import stage.');
   }
   return true;
 }
@@ -1585,7 +1589,7 @@ async function run(options = {}) {
       persistRegistry(registryPath, registry);
 
       if (hasStage(config.stages, 'import')) {
-        const imported = runStep('import', ['import', exportPath, config.importAppName]).json;
+        const imported = runStep('import', ['import', exportPath, config.importAppName, '--theme-mode', config.importThemeMode]).json;
         context.importAppType = imported.targetAppType || imported.appType || imported.newAppType;
         const reportPath = archiveReport(workDir);
         if (reportPath) {
