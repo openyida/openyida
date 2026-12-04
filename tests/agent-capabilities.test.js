@@ -23,6 +23,7 @@ describe('agent-capabilities summary', () => {
     ['usable session', { tool: 'codex' }, { status: 'ok', can_auto_use: true }, 'unsupported', false],
     ['injected token', { tool: 'yida-agent' }, { auth_source: 'env', status: 'ok', can_auto_use: true }, 'not_required', false],
     ['missing injected token', { tool: 'yida-agent' }, { failure_reason: 'env_token_missing' }, 'not_required', false],
+    ['Codex storage access denied', { tool: 'codex' }, { failure_reason: 'auth_store_access_denied', status: 'auth_store_access_denied' }, 'not_required', false],
     ['QwenWork cloud', { tool: 'qwenwork', subtype: 'qwenwork_web' }, {}, 'cloud_token', false],
     ['QwenWork desktop', { tool: 'qwenwork', subtype: 'qwenwork_desktop' }, {}, 'desktop_ticket', false],
   ])('device fallback discovery preserves %s authentication', (_name, runtime, login, mode, hasDeviceFallback) => {
@@ -38,6 +39,10 @@ describe('agent-capabilities summary', () => {
     for (const snapshot of [buildAgentCapabilitiesSummary(), buildAgentCapabilities()]) {
       const interactive = snapshot.builder_path.interactive_login;
       expect(interactive.mode).toBe(mode);
+      if (login.failure_reason === 'auth_store_access_denied') {
+        expect(snapshot.builder_path.auth.missing_token_action).toBe('STOP_AND_REPAIR_AUTH_STORAGE');
+        expect(interactive.agent_action).toBe('repair_auth_storage_before_login');
+      }
       if (hasDeviceFallback) {
         expect(interactive.recommended_command).toBeNull();
         expect(interactive.device_fallback).toMatchObject({

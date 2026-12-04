@@ -72,6 +72,12 @@ openyida login --check-only --json
 
 ## Token 模式命令
 
+### Codex Windows 存储异常
+
+Windows Codex 的普通 OAuth 登录需要保存并回读本次登录档案后才能供后续命令复用。`failure_reason=auth_persistence_failed` 表示授权已完成但登录状态未保存；`auth_store_access_denied` 表示存储访问被拒。遇到这两类结果，停止依赖操作和重复扫码，按返回的 `next_step_commands` 诊断存储。不要将错误解释为账号失效，也不要自动切换 Node、修改启动脚本或 Codex 权限。
+
+只读元数据诊断、显式文件探针与结果判读见 [Codex Windows 登录存储诊断](references/codex-windows.md)。环境注入凭证、受管任务和千问办公继续使用对应宿主的认证流程。
+
 只有 auth snapshot 未返回 env 注入模式时，才使用 OAuth 登录。
 
 ```bash

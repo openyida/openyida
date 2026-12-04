@@ -739,6 +739,8 @@ module.exports = {
     unknown: '（不明）'
   },
   login: {
+    persistence_failed: '認証は完了しましたが、ログイン状態を保存できませんでした。openyida doctor --auth --json を実行し、保存先へのアクセスを修復してから再度ログインしてください。',
+    storage_access_denied: '保存済みのログイン状態を読み取れません。再度ログインする前に、認証ディレクトリへのアクセス権を確認してください。',
     title: '  openyida login - Yida ログインツール',
     logout_title: '  openyida logout - Yida ログアウトツール',
     cookie_file_label: '\n  Token ファイル: {0}',
