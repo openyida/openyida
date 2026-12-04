@@ -315,7 +315,9 @@ const MAX_TARBALL_BYTES = 2976 * 1024;
 // Codex Windows persistence/readback, explicit storage diagnostics and their guide
 // measure 10,875,401 unpacked bytes on Node 20.18.1, +20,110 bytes over main.
 // Advance one 16 KiB step; compressed and single-file caps stay unchanged.
-const MAX_UNPACKED_BYTES = 10624 * 1024;
+// Typed auth-diagnostic discovery, storage failure notes and the Skill stop rule
+// bring Node 20 unpacked content to 10,879,672 bytes; next 16 KiB boundary.
+const MAX_UNPACKED_BYTES = 10640 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.

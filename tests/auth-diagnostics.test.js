@@ -14,6 +14,57 @@ describe('explicit authentication diagnostics', () => {
   });
   afterEach(() => { jest.restoreAllMocks(); fs.rmSync(directory, { recursive: true, force: true }); });
 
+  test('public command discovery exposes diagnostics flags, JSON output and read/write boundaries', () => {
+    fs.writeFileSync(path.join(directory, 'config.json'), '{}');
+    const env = { ...process.env, HOME: directory, USERPROFILE: directory, OPENYIDA_AUTH_DIR: options.authDir,
+      OPENYIDA_MANAGED_RUN: '', OPENYIDA_AUTH_MODE: '', OPENYIDA_ACCESS_TOKEN: '', OPENYIDA_REFRESH_TOKEN: '',
+      AGENT_PLATFORM: '', CODEX_THREAD_ID: 'fixture', OPENYIDA_NO_AUTO_UPDATE: '1' };
+    for (const key of Object.keys(env)) { if (key.startsWith('QWENWORK')) { delete env[key]; } }
+    const result = spawnSync(process.execPath, [path.join(__dirname, '../bin/yida.js'), 'commands'],
+      { cwd: directory, env, encoding: 'utf8' });
+    expect(result.status).toBe(0);
+    const manifest = JSON.parse(result.stdout);
+    const doctor = manifest.commands.find(command => command.id === 'doctor');
+    expect(doctor).toMatchObject({ output: 'text|json', requires_login: false, managed_run: { scope: 'denied' } });
+    for (const flag of ['--fix', '--auth', '--json', '--probe-auth-store']) {
+      expect(doctor.args).toContainEqual(expect.objectContaining({ type: 'boolean', source: 'option', builder_options: [flag] }));
+    }
+    expect(doctor.side_effect.read_actions).toContain('--auth');
+    expect(doctor.permission.read_actions).toContain('--auth');
+    expect(doctor.side_effect.read_actions).not.toContain('--probe-auth-store');
+    expect(doctor.side_effect.mutating_actions).toEqual(expect.arrayContaining(['--fix', '--probe-auth-store']));
+    expect(doctor.permission.preauthorized_actions).toContain('--probe-auth-store');
+    const skill = fs.readFileSync(path.join(__dirname, '../yida-skills/skills/yida-login/SKILL.md'), 'utf8');
+    for (const id of ['login', 'auth']) {
+      const entry = manifest.commands.find(command => command.id === id);
+      expect(entry.output).toBe('json');
+      for (const reason of ['auth_persistence_failed', 'auth_store_access_denied']) {
+        expect(entry.notes.join(' ')).toContain(reason);
+        expect(skill).toContain(reason);
+      }
+    }
+    const guidance = fs.readFileSync(path.join(__dirname, '../yida-skills/skills/yida-login/references/codex-windows.md'), 'utf8');
+    const commands = guidance.match(/^openyida doctor .+$/gm);
+    expect(commands.length).toBeGreaterThan(0);
+    for (const command of commands) {
+      expect(doctor.examples).toContain(command);
+      for (const flag of command.split(/\s+/).slice(2)) {
+        expect(doctor.args.some(arg => arg.builder_options.includes(flag))).toBe(true);
+      }
+      const invocation = spawnSync(process.execPath, [path.join(__dirname, '../bin/yida.js'), ...command.split(/\s+/).slice(1)],
+        { cwd: directory, env, encoding: 'utf8' });
+      expect(invocation.status).toBe(0);
+      expect(JSON.parse(invocation.stdout)).toMatchObject({ type: 'auth_diagnostics',
+        probe_performed: command.includes('--probe-auth-store') });
+    }
+    for (const flags of [['--probe-auth-store', '--json'], ['--auth', '--fix', '--json']]) {
+      const invalid = spawnSync(process.execPath, [path.join(__dirname, '../bin/yida.js'), 'doctor', ...flags],
+        { cwd: directory, env, encoding: 'utf8' });
+      expect(invalid.status).toBe(1);
+      expect(invalid.stderr).toContain('CLI_USAGE');
+    }
+  });
+
   test('metadata mode creates no files and does not read credentials or dump environment secrets', () => {
     const read = jest.spyOn(fs, 'readFileSync'); const write = jest.spyOn(fs, 'writeFileSync'); const mkdir = jest.spyOn(fs, 'mkdirSync');
     const result = buildAuthDiagnostics({ ...options, env: { NODE_OPTIONS: '--require secret-value' } });
