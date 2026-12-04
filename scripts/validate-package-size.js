@@ -119,9 +119,15 @@ const path = require('path');
 // Theme preservation, card fixes and chart-colors integration on Node 22.22.3:
 // 3,004,717 packed bytes; advance only to the next 16 KiB boundary.
 // Analysis CLI and its Skill add two packaged files; next 16 KiB compressed step.
+// App i18n measures 3,038,728 compressed bytes on Node 20.18.1;
+// advance one 16 KiB step for the shipped runtime and guidance.
+// Resource translation adapters, JSX/TSX migration and format guidance add six
+// shipped files. Node 20 measures 3,052,057 compressed bytes; next 16 KiB step.
 // Device login plus main's theme/report guidance: Node 20 measures 3,032,129
 // compressed bytes. Advance one 16 KiB step; the per-file cap stays unchanged.
-const MAX_TARBALL_BYTES = 2976 * 1024;
+// Combined app i18n and Codex Windows authentication: Node 20.18.1 measures
+// 3,070,547 compressed bytes. Advance one 16 KiB step; per-file cap stays fixed.
+const MAX_TARBALL_BYTES = 3008 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -308,16 +314,24 @@ const MAX_TARBALL_BYTES = 2976 * 1024;
 // compressed size, entry count and per-file caps remain unchanged.
 // Aligned sample help, recovery command contracts and complete usage guidance
 // measure 10,817,736 unpacked bytes on Node 20. Advance one 16 KiB step.
+// App i18n extraction, guarded migration, task verification and Canvas guidance:
+// Node 20.18.1 measures 10,863,123 unpacked bytes / 872 files.
+// Round to the next 16 KiB boundary; keep the single-file limit unchanged.
+// The same resource/source additions measure 10,909,053 unpacked bytes.
 // Device login plus main's theme/report guidance: 10,843,081 unpacked bytes.
 // Advance one 16 KiB step; the per-file cap stays unchanged.
 // Device login plus programmable-card surface diagnostics: Node 20 measures
 // 10,855,291 unpacked bytes. Advance one 16 KiB step for the combined runtime.
+// Combined app i18n, device authorization and card guards measure about 10.95 MB
+// unpacked on Node 20; advance to the next 16 KiB boundary.
 // Codex Windows persistence/readback, explicit storage diagnostics and their guide
 // measure 10,875,401 unpacked bytes on Node 20.18.1, +20,110 bytes over main.
 // Advance one 16 KiB step; compressed and single-file caps stay unchanged.
 // Typed auth-diagnostic discovery, storage failure notes and the Skill stop rule
 // bring Node 20 unpacked content to 10,879,672 bytes; next 16 KiB boundary.
-const MAX_UNPACKED_BYTES = 10640 * 1024;
+// Combined app i18n and authentication diagnostics measure 10,970,240 unpacked
+// bytes on Node 20.18.1; advance one 16 KiB step for the merged shipped content.
+const MAX_UNPACKED_BYTES = 10720 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -382,9 +396,11 @@ const MAX_UNPACKED_BYTES = 10640 * 1024;
 // The programmable-card Skill adds its entry, two host guides and a dashboard-only design reference.
 // Shared command usage definitions add exactly one runtime file; byte caps stay unchanged.
 // The native-report custom-page Skill adds one entry and two focused references.
+// App i18n adds five runtime modules, one Canvas sample and one focused guide.
 // Device authorization adds exactly one shipped runtime module.
+// The merged device authorization module adds one entry to the app i18n package.
 // Two auth runtime modules and one scoped login reference add exactly three files.
-const MAX_ENTRY_COUNT = 869;
+const MAX_ENTRY_COUNT = 882;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [

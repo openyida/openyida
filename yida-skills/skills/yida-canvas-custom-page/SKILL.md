@@ -16,6 +16,8 @@ description: 编写或修改宜搭自定义页面，使用 React 实现工作台
 
 ## 编码前必读（MUST）
 
+用户要求多语言时，先用 `yida-i18n` 读取应用语言配置和平台权益，并按[当前 Agent 翻译与 CodeCanvas 文案](../yida-i18n/references/local-translation.md)生成文案字典。跟随宿主有效语言并回退应用默认语言；本地翻译不自动启用额外原生语种。普通文案需提供真实译文，复制原文只算回退。
+
 待办中心或审批任务区块只有在用户明确要求自定义实现，或经 ask_human 明确同意后才交接 `yida-task-center`；已有 Canvas、普通工作台需求或 Fast 模式不构成选择。未选择时保留原生能力，不直接手写任务中心。
 
 有附件或图片上传需求时，必读 [文件上传](references/file-upload.md)，提取 `canvas-file-upload` 示例，使用 `window.__OPENYIDA_FILE_API__` 完成凭证、OSS 直传、确认、取地址和保存后绑定。上传中阻止提交，绑定失败仅重试绑定；此接口要求登录态，不支持匿名上传，不用链接录入或模拟上传代替真实上传。

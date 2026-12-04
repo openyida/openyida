@@ -4,7 +4,7 @@ jest.mock('../lib/core/utils', () => ({
   httpGet: jest.fn(), httpPost: jest.fn(),
   requestWithAutoLogin: jest.fn((fn, auth) => fn(auth)),
 }));
-jest.mock('../lib/core/yida-client', () => ({ createAuthRef: jest.fn() }));
+jest.mock('../lib/core/yida-client', () => ({ createAuthRef: jest.fn(), createYidaClient: jest.fn() }));
 jest.mock('../lib/core/browser-handoff', () => ({
   parseOpenOption: args => ({ args, mode: 'never' }), withBrowserHandoff: value => value,
 }));
@@ -12,7 +12,7 @@ jest.mock('../lib/core/browser-handoff', () => ({
 const fs = require('fs');
 const { stripVTControlCharacters } = require('util');
 const { httpGet, httpPost, requestWithAutoLogin } = require('../lib/core/utils');
-const { createAuthRef } = require('../lib/core/yida-client');
+const { createAuthRef, createYidaClient } = require('../lib/core/yida-client');
 const { run } = require('../lib/app/create-app');
 const { resolveAppThemeState } = require('../lib/app/app-theme-state');
 const { t } = require('../lib/core/i18n');
@@ -28,6 +28,7 @@ const serveApp = (details = app, context = runtime) => httpGet.mockImplementatio
 beforeEach(() => {
   jest.clearAllMocks();
   createAuthRef.mockReturnValue({ ...auth });
+  createYidaClient.mockReturnValue({ get: jest.fn().mockResolvedValue({ success: true, content: true }) });
   requestWithAutoLogin.mockImplementation((fn, current) => fn(current));
   httpPost.mockImplementation(async (_base, url) => ({ success: true,
     content: url === '/query/app/registerApp.json' ? 'APP_TEST' : {} }));
@@ -40,6 +41,16 @@ beforeEach(() => {
   jest.spyOn(fs, 'existsSync').mockReturnValue(false);
 });
 afterEach(() => jest.restoreAllMocks());
+
+test('an extra native default language is checked before app creation and retains platform denials', async () => {
+  const get = jest.fn().mockResolvedValue({ success: true, content: false });
+  createYidaClient.mockReturnValue({ get });
+  await expect(run(['Test app', '--locale', 'ja_JP'])).rejects.toMatchObject({ code: 'I18N_ENTITLEMENT_REQUIRED' });
+  expect(httpPost).not.toHaveBeenCalled();
+  get.mockResolvedValue({ success: false, errorCode: 'ACCESS_DENIED', errorMsg: 'No permission' });
+  await expect(run(['Test app', '--locale', 'ja_JP'])).rejects.toMatchObject({ code: 'ACCESS_DENIED' });
+  expect(httpPost).not.toHaveBeenCalled();
+});
 
 test.each([
   ['Test app'],
