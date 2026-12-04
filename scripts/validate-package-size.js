@@ -127,7 +127,9 @@ const path = require('path');
 // Three-branch workspace/theme/card package: 3,052,667 bytes on Node 20.18.1.
 // Main + workspace integration: 3,074,301 packed bytes on Node 20.18.1;
 // retain the next 16 KiB boundary and keep the single-file cap unchanged.
-const MAX_TARBALL_BYTES = 3008 * 1024;
+// Confirmed application saves add 1,360 packed / 6,835 unpacked bytes to this branch.
+// Node 20/22 measures 3,092,831 packed bytes; retain the next 16 KiB boundary.
+const MAX_TARBALL_BYTES = 3024 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -323,7 +325,8 @@ const MAX_TARBALL_BYTES = 3008 * 1024;
 // Shared Node compilation, dependency preparation, verified cache and the FC worker add
 // seven runtime modules. Node 26 measures 11,023,672 unpacked bytes / 901 files;
 // advance by two 16 KiB steps, retaining the compressed and single-file caps.
-const MAX_UNPACKED_BYTES = 10784 * 1024;
+// Application save/readback and its usage guide measure 11,047,831 unpacked bytes.
+const MAX_UNPACKED_BYTES = 10800 * 1024;
 // Divider migration adds three runtime modules and one Skill; retain 16 KiB steps.
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.

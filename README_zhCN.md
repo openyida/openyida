@@ -453,9 +453,10 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida code-workspace preview <appType> <directory> [--build-dir <build-dir>] [--entry <entry>] [--port <port>] [--json]` |  |
 | `openyida code-workspace guide <appType> [<directory>] [--json]` |  |
 | `openyida code-workspace lint <appType> <directory> [--json]` |  |
-| `openyida code-workspace app-preview <appType> <directory> [--build-dir <build-dir>] --base-version <base-version> [--bindings <bindings>] [--schema-patches <schema-patches>] [--json]` |  |
+| `openyida code-workspace app-preview <appType> <directory> [--build-dir <build-dir>] [--base-version <base-version>] [--bindings <bindings>] [--schema-patches <schema-patches>] [--json]` |  |
 | `openyida code-workspace confirm-preview <appType> <directory> --preview-id <preview-id> --source-digest <source-digest> [--json]` |  |
 | `openyida code-workspace save-preview <appType> <directory> [--build-dir <build-dir>] --preview-id <preview-id> --source-digest <source-digest> [--json]` |  |
+| `openyida code-workspace publish-application <appType> [<directory>] [--json]` |  |
 | `openyida code-workspace doctor <appType> [<directory>] [--form-uuid <form-uuid>] [--host-report <host-report>] [--json]` |  |
 | `openyida code-workspace status <appType> [<directory>] [--form-uuid <form-uuid>] [--host-report <host-report>] [--json]` |  |
 | `openyida code-workspace verify <appType> [<directory>] --form-uuid <form-uuid> --canvas-node-id <canvas-node-id> [--json]` |  |

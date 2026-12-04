@@ -1,23 +1,23 @@
 # 应用代码预览与源码保存
 
-已有应用修改代码时，先确认是否需要生成临时应用预览链接。预览使用固定基础版本的页面副本，不修改线上页面、源码草稿或应用测试版本。代码预览沿用当前账号的应用权限和业务数据权限。
+已有应用修改代码时，先确认是否需要生成临时应用预览链接。后端先确定应用草稿或测试草稿；没有应用草稿时按现有生命周期准备。预览使用这个固定基础版本的页面副本，不写源码或改变正式引用。代码预览沿用当前账号的应用权限和业务数据权限。
 
 ## 构建和预览
 
-先读取应用工作区，再修改本地文件。使用当前应用真实的固定版本号生成预览：
+先读取应用工作区，再修改本地文件。保存位置由后端确定，无需选择版本：
 
 ```bash
 openyida code-workspace build APP_ID ./workspace --json
-openyida code-workspace app-preview APP_ID ./workspace --base-version VERSION --json
+openyida code-workspace app-preview APP_ID ./workspace --json
 ```
 
 `build` 优先复用已校验产物，再选择本地或服务端构建。`app-preview` 上传同一份源码与已编译字节，返回 `url`、逐页 `pageUrls`、`previewId`、`sourceDigest` 和有效期。向使用者展示可点击的应用预览链接即可。
 
 预览有效期为 30 分钟。同应用的页面链接、菜单、刷新、新窗口和复制链接会继续使用相同预览。跨应用和外部链接沿用原地址。基础页面的数据源、事件和卡片配置保留。
 
-历史 JSX 页面可通过 `--bindings bindings.json` 指定页面 ID 到节点 ID、入口 ID 的映射，例如 `{"FORM_ID":{"nodeId":"home"}}`。替换仅作用于预览副本。
+历史 JSX 页面可通过 `--bindings bindings.json` 指定页面 ID 到节点 ID、入口 ID 的映射，例如 `{"FORM_ID":{"nodeId":"home"}}`。预览时仅替换副本，确认保存后通过页面服务写入草稿，并和代码引用一起提交。
 
-新页面可通过 `--schema-patches pages.json` 提供临时 Schema。文件是以 `FORM-PREVIEW-名称` 为键的 Schema 对象；Schema 中的 Canvas 使用本工作区和已构建入口。临时页面不创建正式页面，保存源码也不持久化页面结构。正式建页、迁移和版本冲突仍走对应页面操作。
+新页面可通过 `--schema-patches pages.json` 提供临时 Schema。文件是以 `FORM-PREVIEW-唯一后缀` 为键的 Schema 对象；Schema 中的 Canvas 使用本工作区和已构建入口。确认保存时，通过页面服务创建未发布页面，并将页面、导航和代码引用保存到同一草稿；保留原页面 ID，代码和链接无需改写。同名被其他资源占用时停止。正式发布后才在应用生效。
 
 ## 逐入口检查和保存
 
@@ -29,8 +29,16 @@ openyida code-workspace app-preview APP_ID ./workspace --base-version VERSION --
 openyida code-workspace save-preview APP_ID ./workspace --preview-id PREVIEW_ID --source-digest SOURCE_DIGEST --json
 ```
 
-此命令先核对当前源码、不可变构建和逐入口运行结果，再保存源码草稿，将同一份产物字节登记到新源码快照。它不重新编译，也不绑定应用测试 DRAFT 或发布应用。
+此命令核对源码、构建配置和逐入口运行结果，保存源码、登记同一份产物字节，再绑定到后端确定的草稿并回读。关闭测试环境时保存到应用草稿，开启时保存到测试草稿。页面或环境中途变化时停止；失败重试保留已保存的源码和构建，不重新编译。保存不正式发布。
 
-管理端应用代码页同样提供独立预览和“保存源码草稿”。进入编辑、生成预览和保存源码不要求开启应用测试环境。提交应用版本和发布继续执行现有版本、权限和回读条件；源码已保存不代表应用版本已提交或已发布。
+管理端应用代码页同样使用“预览 → 保存”，发布沿用应用原有入口。仅当测试环境已开启且缺少授权上下文时，进入已有测试环境；不会自动开启测试开关。
+
+正式发布已保存的代码：
+
+```bash
+openyida code-workspace publish-application APP_ID --json
+```
+
+发布读取已保存的固定引用，并回读正式应用版本。没有重新编译；发布成功与实际页面运行验收分别记录。
 
 用户不选择实际预览时，可以构建和检查后按授权使用现有 `push`、`register` 保存源码与构建；应明确记录未进行页面运行验收。
