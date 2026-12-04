@@ -121,7 +121,7 @@ function BudgetCard({ analysis }) {
   const option = useMemo(() => analysisChartOption('pie', analysis.rows.map(row => ({
     name: row.business, value: row.budget, raw: row,
   }))), [analysis.rows]);
-  return <AdvancedChart title="业务线预算构成" note="当前查询范围 · 元"
+  return <AdvancedChart embedded style={{ padding: 20 }} title="业务线预算构成" note="当前查询范围 · 元"
     option={option} loading={analysis.loading} error={analysis.error}
     empty={!analysis.rows.length} onRefresh={analysis.refresh}
     onSelect={analysis.canDrill ? row => analysis.select(row) : undefined} />;
@@ -134,6 +134,8 @@ function BudgetCard({ analysis }) {
 ```
 
 图元回调有等效键盘入口，且仅在支持下钻时调用 `select`；仅做关联时接页面共享筛选。时间必须按实际日期值或服务端时间字段排序，不能对 ISO 日期字符串直接 `Number()` 后排序。缺数值不填零，预算与支出不能堆叠成总额。复杂图形模板是组件起点，不是把所有配方同时塞进一张业务卡。
+
+上例由 Host 绘制外壳，`AdvancedChart embedded` 保留内容和留白。页面自绘面板的写法见 [外壳与内容边界](code-canvas.md#卡片外壳与内容边界)。图内指标、图例、工具条和局部装饰可保留背景。
 
 参考：[ECharts 数据变换](https://echarts.apache.org/handbook/en/concepts/data-transform/)、[ECharts 词云扩展](https://github.com/ecomfe/echarts-wordcloud)。
 

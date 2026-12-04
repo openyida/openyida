@@ -182,6 +182,8 @@ openyida data query subform <appType> <formUuid> --inst-id <formInstId> --table-
 
 > `--data-file` / `--search-file` 指向的文件先用 create_file / Write / file edit tool 创建。上方路径默认从 OpenYida project 工作目录执行；从 workspace 根执行命令时路径加 `project/` 前缀。
 
+全量表单明细使用 `openyida data query form <appType> <formUuid> --all --size 100 --max-pages 1000 --json`。核对 `complete=true` 才能确认本次从 `--page` 起的请求范围已读全；它不提供服务端快照保证。`fetchedCount` 是取得的行数，`sourceTotalCount` 是服务端声明的总数，未知时为 `null`；`totalCount` 保留兼容回退，不能据此推断完整性。`success=true, complete=false` 时保留部分结果和 `incompleteReason`，向用户说明未读全，不用部分明细计算全量统计。业务聚合统计优先使用 `yida-analysis-query` 或原生报表。
+
 当 JSON 使用宜搭组件别名作为 key 时，追加 `--resolve-aliases`，OpenYida 会先读取表单 Schema 中的 `componentAlias.items`，再将别名转换为真实 `fieldId` 后调用数据接口。更新类命令若要解析别名，必须额外传 `--form-uuid <formUuid>`。
 
 使用 `openyida data update form` 更新普通表单，仅提交当前账号可编辑的字段。权限不足时向用户反馈“您无更改该数据的权限”；其他失败根据错误提示处理。
@@ -189,6 +191,8 @@ openyida data query subform <appType> <formUuid> --inst-id <formInstId> --table-
 ### 子表超过 50 行
 
 当 `searchFormDatas` 或 `getFormDataById` 返回的 `formData.tableField_xxx` 刚好是 50 行时，优先判断为详情接口对子表内嵌数据做了截断，不要直接下结论为"没有更多数据"。
+
+详情查询带有目标 `formUuid` 时会尝试补读截断子表，只有确认补读完整且取得更多行才替换原内联行。核对 `_openyidaHydratedSubforms` 和 `_openyidaIncompleteSubforms`；后者记录字段、原行数、补读行数和不完整原因，原内联行会保留。存在未完整补读的字段时，按下方流程继续核验目标子表，不把内联行作为子表全量。
 
 正确处理流程：
 

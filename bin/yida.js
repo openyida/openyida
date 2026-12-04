@@ -194,6 +194,7 @@ function printLoginResult(result) {
 
   if (!result) {
     console.log(JSON.stringify({
+      type: 'login_result',
       ok: false,
       status: 'login_failed',
       can_auto_use: false,
@@ -206,6 +207,7 @@ function printLoginResult(result) {
     ? !!result.ok
     : (result.can_auto_use !== false && !!result.access_token);
   const summary = {
+    type: 'login_result',
     ok: tokenUsable,
     status: result.status || (tokenUsable ? 'ok' : 'token_not_issued'),
     auth_mode: 'token',
@@ -227,9 +229,18 @@ function printLoginResult(result) {
     failure_reason: result.failure_reason,
     message: result.message,
     warning: result.warning,
+    ...(['auth_persistence_failed', 'auth_store_access_denied'].includes(result.failure_reason) ||
+      (result.warning?.startsWith('project_auth_pointer_unavailable') && result.next_step_commands) ? {
+        storage_errors: result.storage_errors,
+        next_step: result.next_step,
+        next_step_commands: result.next_step_commands,
+      } : {}),
     raw: tokenUsable ? undefined : result.raw,
   };
   console.log(JSON.stringify(summary));
+  if (result.failure_reason === 'auth_persistence_failed' || result.failure_reason === 'auth_store_access_denied') {
+    process.exitCode = 1;
+  }
 }
 
 function noteLoginCommandResult(result) {
@@ -240,7 +251,8 @@ function noteLoginCommandResult(result) {
 
     const tokenLoginOk = result && result.auth_mode === 'token' &&
       (result.access_token || (result.status === 'ok' && result.can_auto_use));
-    if (result && (tokenLoginOk || (result.status === 'ok' && result.can_auto_use))) {
+    const storageFailed = ['auth_persistence_failed', 'auth_store_access_denied'].includes(result && result.failure_reason);
+    if (result && !storageFailed && (tokenLoginOk || (result.status === 'ok' && result.can_auto_use))) {
       status = 'success';
       reason = 'login_ok';
     } else if (result && result.status === 'need_corp_selection') {
@@ -280,6 +292,7 @@ function getFirstPositionalArg(cliArgs, startIndex = 0) {
     '--login-url',
     '--profile',
     '--user-id',
+    '--env-hint',
     '--dingtalk',
   ]);
   for (let index = startIndex; index < cliArgs.length; index++) {
@@ -396,6 +409,7 @@ function applyLoginEnvironmentFlags(cliArgs, options = {}) {
     '--client-id',
     '--profile',
     '--user-id',
+    '--env-hint',
     '--dingtalk',
   ]);
   const targetUrlFlags = new Set([
@@ -554,6 +568,7 @@ function printLoginHelp() {
 }
 
 function buildTokenLoginOptions(loginArgs) {
+  const device = loginArgs.includes('--device');
   const dingtalkIndex = loginArgs.indexOf('--dingtalk');
   const dingtalkVersion = dingtalkIndex < 0 ? undefined : loginArgs[dingtalkIndex + 1];
   if (dingtalkIndex >= 0 && !['domestic', 'intl'].includes(dingtalkVersion)) {
@@ -561,12 +576,24 @@ function buildTokenLoginOptions(loginArgs) {
   }
   return {
     dingtalkVersion,
+    requirePersistence: require('../lib/auth/codex-windows').isCodexWindowsOAuth(),
     clientId: getArgValue(loginArgs, '--client-id'),
     corpId: getArgValue(loginArgs, '--corp-id'),
     userId: getArgValue(loginArgs, '--user-id'),
     authProfile: getArgValue(loginArgs, '--profile'),
     quiet: process.env.YIDA_QUIET === '1' || loginArgs.includes('--quiet'),
-    noBrowser: loginArgs.includes('--no-browser'),
+    noBrowser: device || loginArgs.includes('--no-browser'),
+    device,
+    deviceRequestOnly: loginArgs.includes('--request-only'),
+    devicePoll: loginArgs.includes('--poll'),
+    envHint: getArgValue(loginArgs, '--env-hint'),
+    // Machine-readable progress events for agent runtimes (sandbox browsers,
+    // CI dashboards). Emits one JSON line per state transition.
+    onDeviceState: (state) => {
+      if (device) {
+        process.stdout.write(JSON.stringify({ type: 'device_login_state', ...state }) + '\n');
+      }
+    },
   };
 }
 
@@ -1455,7 +1482,10 @@ async function dispatchCommand() {
   }
 }
 
-require('../lib/core/command-context').trackCommand(command, main)
+// Storage diagnostics must not create command-history files while observing a
+// failing filesystem. Ordinary doctor and all other commands keep their logs.
+const authDiagnostics = command === 'doctor' && (rawArgs.includes('--auth') || rawArgs.includes('--probe-auth-store'));
+(authDiagnostics ? main() : require('../lib/core/command-context').trackCommand(command, main))
   .then(() => { commandReceipt.finish(process.exitCode || 0); })
   .catch((err) => {
     try {commandReceipt?.finish(err && err.exitCode ? err.exitCode : 1);} catch { /* Intent remains recoverable. */ }

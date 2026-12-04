@@ -85,6 +85,8 @@ function runOk(args) {
     env: cliEnv(),
     encoding: 'utf8',
     stdio: 'pipe',
+    // The full command/agent schema exceeds Node's default 1 MiB after main integration.
+    maxBuffer: 4 * 1024 * 1024,
     timeout: 10000,
   });
 }
@@ -95,6 +97,7 @@ function runOkWithEnv(args, extraEnv, cwd = ROOT) {
     env: { ...cliEnv(), ...extraEnv },
     encoding: 'utf8',
     stdio: 'pipe',
+    maxBuffer: 4 * 1024 * 1024,
     timeout: 10000,
   });
 }
@@ -478,6 +481,8 @@ describe('CLI offline smoke', () => {
     expect(result.status).toBe(0);
     expect(result.output).toContain('openyida login');
     expect(result.output).toContain('OAuth loopback');
+    expect(result.output).toContain('--device');
+    expect(result.output).toContain('--env-hint');
     expect(result.output).not.toContain('login.dingtalk.com/oauth2/auth');
     expect(result.output).not.toContain('not_logged_in');
   });

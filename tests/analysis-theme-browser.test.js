@@ -3,7 +3,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { pathToFileURL } = require('url');
-const { spawnSync } = require('child_process');
+const readThemeChecks = require('./helpers/theme-browser');
 const { compileCanvasLocal } = require('../lib/app/canvas-compile');
 
 // Exercise real CSS resolution without adding a browser dependency to the CLI.
@@ -31,9 +31,10 @@ function fixture(definition, props) {
   const source = fs.readFileSync(path.join(__dirname, '../lib/samples', definition.file), 'utf8');
   const { runtimeCode } = compileCanvasLocal(source);
   const Component = new Function('window', runtimeCode + ';return YidaComp;')({
-    React, Recharts: new Proxy({}, { get: () => () => null }),
+    React, antd: {}, Recharts: new Proxy({}, { get: () => () => null }),
   });
-  const root = Component({ value: 12, ...props });
+  let root = Component({ value: 12, embedded: false, ...props });
+  while (typeof root.type === 'function') { root = root.type(root.props); }
   const styles = node => Array.isArray(node) ? node.flatMap(styles)
     : !node || typeof node !== 'object' ? []
       : node.type === 'style' ? node.children : styles(node.children);
@@ -125,39 +126,62 @@ function inspectThemes(fixtures) {
     const f = fixtures.host, css = read(mount(f), f);
     equal(css.background, 'rgb(102, 51, 153)'); equal(css.radius, '0px'); equal(css.color, 'rgb(255, 255, 255)');
   });
+  fixtures.surfaces.forEach(fixture => {
+    check(`${fixture.name} has one surface at wide and narrow widths`, () => {
+      const root = mount(fixture);
+      const css = getComputedStyle(root);
+      equal(css.backgroundColor, fixture.embedded ? 'rgba(0, 0, 0, 0)' : 'rgb(56, 37, 57)');
+      equal(css.borderTopLeftRadius, fixture.embedded ? '0px' : '17px');
+      if (fixture.embedded) { equal(css.borderTopWidth, '0px'); }
+      for (const width of [1440, 390]) {
+        root.parentElement.style.width = width + 'px';
+        if (root.getBoundingClientRect().width > width) { throw new Error('content root overflows its container'); }
+      }
+    });
+  });
   document.querySelector('output').textContent = btoa(JSON.stringify(results));
 }
 
-browserTest('analysis templates resolve application themes and explicit overrides in Chrome', () => {
+browserTest('analysis templates resolve application themes and explicit overrides in Chrome', async () => {
   const fixtures = {
     basic: definitions.flatMap(d => ['light', 'dark'].map(appearance => fixture(d, { appearance }))),
     featured: fixture(definitions[0], { emphasis: true }),
     host: fixture(definitions[0], { emphasis: true,
       cardAppearance: { cardStyle: { background: '#123456', color: '#ffffff', borderRadius: '9px' } },
       style: { background: '#663399', borderRadius: 0 } }),
+    surfaces: [
+      ...[
+        { rows: [{ category: 'Retail', sales: 120 }], columns: [{ key: 'category' }, { key: 'sales', numeric: true }] },
+        { loading: true }, { error: 'Failed' }, { rows: [], columns: [{ key: 'sales', numeric: true }] },
+      ].map((analysis, index) => ({
+        ...fixture({ name: `canvas hosted state ${index}`, file: 'openyida-scaffold/canvas-analysis-card.canvas.jsx' }, { analysis }), embedded: true,
+      })),
+      { ...fixture({ name: 'canvas standalone', file: 'openyida-scaffold/canvas-analysis-card.canvas.jsx' }, {}), embedded: false },
+      { ...fixture(definitions[2], { embedded: true }), embedded: true },
+    ],
   };
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openyida-analysis-theme-'));
+  let checkError;
   try {
     const file = path.join(directory, 'index.html');
     const data = JSON.stringify(fixtures).replace(/</g, '\\u003c');
     fs.writeFileSync(file, `<main></main><output></output><script>(${inspectThemes})(${data})</script>`);
     const args = ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-background-networking',
       '--disable-component-update', '--no-default-browser-check', '--no-first-run'];
-    // Fresh macOS runners must not wait on an interactive keychain prompt.
     if (process.platform === 'darwin') { args.push('--use-mock-keychain'); }
     args.push(`--user-data-dir=${path.join(directory, 'profile')}`, '--dump-dom', pathToFileURL(file).href);
-    const result = spawnSync(browser, args, { encoding: 'utf8', timeout: 30000, maxBuffer: 2 * 1024 * 1024 });
-    if (result.error || result.status !== 0) {
-      const error = result.error || new Error(`Chrome exited with status ${result.status}`);
-      error.message += `\nChrome stderr: ${(result.stderr || '').slice(-4000)}\nChrome stdout: ${(result.stdout || '').slice(-1000)}`;
-      throw error;
-    }
-    const output = result.stdout.match(/<output>([A-Za-z0-9+/=]+)<\/output>/);
-    expect(output).not.toBeNull();
-    const checks = JSON.parse(Buffer.from(output[1], 'base64').toString('utf8'));
-    expect(checks).toHaveLength(21);
+    const checks = await readThemeChecks(browser, args, { timeoutMs: 30000 });
+    expect(checks).toHaveLength(27);
     expect(checks.filter(check => check.error)).toEqual([]);
-  } finally {
-    fs.rmSync(directory, { recursive: true, force: true });
+  } catch (error) {
+    checkError = error;
   }
+  try {
+    // Chrome descendants may still be flushing profile files after parent exit.
+    await fs.promises.rm(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  } catch (error) {
+    if (!checkError) { checkError = error; }
+    else { checkError.message += `\nChrome profile cleanup failed: ${error.message}`; }
+  }
+  if (checkError) { throw checkError; }
 }, 60000);

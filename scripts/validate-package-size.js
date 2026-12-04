@@ -22,6 +22,7 @@ const path = require('path');
 // Anonymous form submission guidance adds about 14 KiB of required runtime skill content.
 // app-entry/fix-theme commands and WAF-safe authoring guidance push the gzipped tarball
 // past the previous 2128 KiB ratchet (CI Node 20 gzip runs ~2 KiB heavier than newer Node).
+// Device code login adds one packaged runtime module and its CLI/i18n documentation.
 // Retain modest growth headroom and round budgets to 16 KiB boundaries.
 // Merging the theme preview/query guidance with Local Agent adds runtime modules
 // and skills, including the JavaScript Plan renderer replacing the Python dependency.
@@ -129,7 +130,13 @@ const path = require('path');
 // retain the next 16 KiB boundary and keep the single-file cap unchanged.
 // Confirmed application saves add 1,360 packed / 6,835 unpacked bytes to this branch.
 // Node 20/22 measures 3,092,831 packed bytes; retain the next 16 KiB boundary.
-const MAX_TARBALL_BYTES = 3024 * 1024;
+// main@a2a4e71b plus the workspace saves: 3,121,467 packed bytes (Node 22).
+const MAX_TARBALL_BYTES = 3056 * 1024;
+// Theme preservation, card fixes and chart-colors integration on Node 22.22.3:
+// 3,004,717 packed bytes; advance only to the next 16 KiB boundary.
+// Analysis CLI and its Skill add two packaged files; next 16 KiB compressed step.
+// Device login plus main's theme/report guidance: Node 20 measures 3,032,129
+// compressed bytes. Advance one 16 KiB step; the per-file cap stays unchanged.
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -326,13 +333,33 @@ const MAX_TARBALL_BYTES = 3024 * 1024;
 // seven runtime modules. Node 26 measures 11,023,672 unpacked bytes / 901 files;
 // advance by two 16 KiB steps, retaining the compressed and single-file caps.
 // Application save/readback and its usage guide measure 11,047,831 unpacked bytes.
-const MAX_UNPACKED_BYTES = 10800 * 1024;
+// The same integration adds four auth/guide files and measures 11,137,665 unpacked bytes.
+const MAX_UNPACKED_BYTES = 10880 * 1024;
 // Divider migration adds three runtime modules and one Skill; retain 16 KiB steps.
+// The same integration measures 10,741,233 unpacked bytes across 852 entries.
+// Native-display regression fixes and linked-card guide: next 16 KiB boundary.
+// Analysis command, contracts and Skill measure 10,788,569 bytes before final wording.
+// Advance two 16 KiB steps; keep the per-file cap unchanged.
+// Restored report/theme guidance and tile/card column boundaries measure
+// 10,813,364 unpacked bytes on Node 20. Advance one 16 KiB step;
+// compressed size, entry count and per-file caps remain unchanged.
+// Aligned sample help, recovery command contracts and complete usage guidance
+// measure 10,817,736 unpacked bytes on Node 20. Advance one 16 KiB step.
+// Device login plus main's theme/report guidance: 10,843,081 unpacked bytes.
+// Advance one 16 KiB step; the per-file cap stays unchanged.
+// Device login plus programmable-card surface diagnostics: Node 20 measures
+// 10,855,291 unpacked bytes. Advance one 16 KiB step for the combined runtime.
+// Codex Windows persistence/readback, explicit storage diagnostics and their guide
+// measure 10,875,401 unpacked bytes on Node 20.18.1, +20,110 bytes over main.
+// Advance one 16 KiB step; compressed and single-file caps stay unchanged.
+// Typed auth-diagnostic discovery, storage failure notes and the Skill stop rule
+// bring Node 20 unpacked content to 10,879,672 bytes; next 16 KiB boundary.
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
 // Theme scope, brand-scale and palette validation add three runtime modules;
 // removing the application-styles/navigation-styles catalogs offsets two files.
+// Device code login adds one packaged runtime module.
 // App theme upgrades add two CLI modules and an independent skill with its migration guide.
 // Retain two entries of headroom; per-file limits remain unchanged.
 // Shared node references split six node categories and four common settings;
@@ -398,7 +425,7 @@ const MAX_UNPACKED_BYTES = 10800 * 1024;
 // Workspace CLI parsing and metadata share one additional runtime contract.
 // Legacy Canvas binding adds exactly one bridge runtime module.
 // Independent preview adds two runtime helpers and one self-contained Skill reference.
-const MAX_ENTRY_COUNT = 904;
+const MAX_ENTRY_COUNT = 908;
 // Divider migration adds exactly four shipped files.
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
@@ -407,6 +434,12 @@ const REQUIRED_PACKAGE_FILES = [
   ...['build.js', 'local.js', 'inspect.js', 'authoring.js', 'compare.js', 'selection.js', 'portable.js', 'page-bridge.js', 'cli-contract.js', 'runtime-contract.json', 'authoring-contract.json']
     .map(name => `lib/code-workspace/${name}`),
   'yida-skills/skills/yida-code-workspace/references/tools.md',
+  'lib/auth/codex-windows.js',
+  'lib/auth/diagnose.js',
+  'yida-skills/skills/yida-login/references/codex-windows.md',
+  ...['analysis-metric', 'analysis-chart', 'analysis-echarts']
+    .map(name => `lib/samples/yida-custom-chart-comp/${name}.canvas.jsx`),
+
   'yida-skills/skills/yida-digital-employee-approval/SKILL.md',
   ...['access', 'data-and-privacy', 'operations', 'workbench']
     .map(name => `yida-skills/skills/yida-digital-employee-approval/references/${name}.md`),
