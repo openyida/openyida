@@ -11,8 +11,8 @@ description: 表单页面创建与更新，支持原生富文本 EditorField 等
 
 ## 从本地草稿生成候选
 
-已有设计器导出的原生 `superform 5.0` 草稿、且只需生成候选时，使用 `openyida create-form draft < request.json`。
-通过 stdin 传入含 `draft` 和 `changes` 的 JSON 对象。`draft` 是设计器的完整草稿，`changes` 是沿用 `update` 格式的 `add`、`update`、`delete` 变更数组。例如，`[{"action":"add","field":{"type":"EmployeeField","label":"负责人"}}]` 在草稿中新增成员字段。
+已有设计器导出的原生 `superform 5.0` 草稿、且只需生成候选时，使用 `openyida create-form draft --draft-file canvas.json --data-file changes.json`。
+`--draft-file` 指向设计器的完整草稿文件。`--data-file` 接收变更文件路径或内联 JSON 数组，沿用 `update` 的 `add`、`update`、`delete` 格式。例如，`[{"action":"add","field":{"type":"EmployeeField","label":"负责人"}}]` 在草稿中新增成员字段。
 成功时 stdout 返回 `{ "draft": ..., "changes": [...] }`，分别表示完整候选和实际应用的变更。失败时诊断写入 stderr，进程以非零退出码结束。
 此命令无需登录、应用 ID 或表单 ID。调用方可将候选应用到设计器草稿，由用户保存。
 

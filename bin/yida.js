@@ -609,7 +609,7 @@ async function main() {
     }
     return;
   }
-  // Draft commands transform stdin without initializing a workspace or authenticating.
+  // Draft commands transform local input without initializing a workspace or authenticating.
   if (isDraftCommand) {
     commandReceipt = { finish() {} };
     assertManagedInvocation(command, rawArgs);
