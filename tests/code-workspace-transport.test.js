@@ -59,7 +59,7 @@ test('runtime downloads validate origin context and expiry before downloading ap
   httpGetCodeBundleText.mockResolvedValue(Buffer.alloc(10));
   await api.downloadRuntime(runtime, file);
   expect(httpGetCodeBundleText).toHaveBeenCalledWith('https://example.test', runtime.runtimeBasePath + file.path, {},
-    { rawBytes: true, maxBytes: 10, expectedContentTypes: ['application/javascript'] });
+    { rawBytes: true, maxBytes: 10, expectedContentTypes: ['application/octet-stream'] });
   await expect(api.downloadRuntime({ ...runtime, runtimeBasePath: 'https://other.example/' }, file)).rejects.toThrow('runtime context');
   await expect(api.downloadRuntime({ ...runtime, expiresAt: 0 }, file)).rejects.toThrow('runtime context');
   expect(httpGetCodeBundleText).toHaveBeenCalledTimes(1);
