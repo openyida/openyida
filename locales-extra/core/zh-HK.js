@@ -55,7 +55,8 @@ module.exports = {
     certified_developers: '宜搭開發者認證人數',
   },
   qwenwork: {
-    organization_switch_success: '已透過千問辦公登入切換組織。',
+    organization_device_login_required: '請在自己的瀏覽器完成目標宜搭組織授權，再繼續目前專案。',
+    organization_switch_success: '已切換目前專案的宜搭組織。',
     login_check_failed: 'Unable to verify the login session. Please retry.',
     desktop_login_failed: '千問辦公桌面免登入失敗，請確認桌面登入身分和免登入通道後重試。',
     desktop_login_usage: '用法： openyida login --qwenwork [--json] [--check-only]',

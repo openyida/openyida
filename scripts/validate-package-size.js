@@ -121,7 +121,9 @@ const path = require('path');
 // Analysis CLI and its Skill add two packaged files; next 16 KiB compressed step.
 // Device login plus main's theme/report guidance: Node 20 measures 3,032,129
 // compressed bytes. Advance one 16 KiB step; the per-file cap stays unchanged.
-const MAX_TARBALL_BYTES = 2976 * 1024;
+// The combined main and QwenWork organization login changes measure
+// 3,050,045 packed bytes on Node 22. Advance one 16 KiB step.
+const MAX_TARBALL_BYTES = 2992 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -317,7 +319,9 @@ const MAX_TARBALL_BYTES = 2976 * 1024;
 // Advance one 16 KiB step; compressed and single-file caps stay unchanged.
 // Typed auth-diagnostic discovery, storage failure notes and the Skill stop rule
 // bring Node 20 unpacked content to 10,879,672 bytes; next 16 KiB boundary.
-const MAX_UNPACKED_BYTES = 10640 * 1024;
+// The same combination measures 10,902,088 unpacked bytes. Advance one
+// 16 KiB step and retain the file-count and single-file caps.
+const MAX_UNPACKED_BYTES = 10656 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
