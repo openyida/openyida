@@ -389,7 +389,7 @@ openyida integration enable APP_XXX FORM_XXX PROC_CODE
 
 真实回归入口为 `OPENYIDA_E2E=1 OPENYIDA_E2E_CONNECTOR_ACTION_UPDATE=1 node scripts/e2e-real/connector/action-update-runner.js`。它只创建一个 owned、NONE-auth 测试连接器（含目标动作和 preservation sentinel），逐项验证 `currentPage`、`pageSize`、`userLanguage`、`searchFieldJson`、动态 `_stamp` 并恢复 baseline；证据仅记录响应结构、数量和 SHA-256，不保存真实响应行值、Cookie/token/profile/corpId。由于没有已证明的删除 API，连接器保留为 `cleanup_blocked` residual。
 
-`integration create --process-code` 是整图替换，必须显式传 `--replace`，不能当作安全更新。`integration update` 当前只做 capability 检测：由于平台完整 `processJson` + `viewJson` readback 契约尚未证明，它只写入脱敏的本地 probe artifact，并在认证、读取 spec 或远端写入之前返回 `PLATFORM_PROBE_REQUIRED`。当前不会编辑逻辑流，禁止猜测接口或降级成整图替换。
+`integration create --process-code` 是整图替换，必须显式传 `--replace`，不能当作安全更新。`integration update` 支持基于可信本地基线，预览并修改已停用自动化的节点名称、描述和消息标题／正文；保存前检查远端版本并备份，保存后核对结果。缺少可信基线或补丁超出支持范围时，在写入前返回 `INTEGRATION_BASELINE_UNSAFE`。若已尝试写入后保存或回读失败，应核对 `remoteWrites`、`retrySafe` 和操作日志，不得自动重试。预览、指纹及发布示例见[维护指引](yida-skills/skills/yida-integration/references/operations.md)。
 
 ## CLI 命令参考
 
@@ -674,11 +674,12 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida agent-capabilities [--json] [--summary-json\|--compact]` | 输出 Agent 一次性能力快照 |
 | `openyida agent <doctor\|diagnose\|status\|connect\|run\|disconnect\|logout\|logs\|ask-human> [options]` | 连接本地 Agent（Go runtime，开发预览） |
 | `openyida copy [--force]` | 复制 project 工作目录 |
-| `openyida sample --list` | 输出代码模板 |
-| `openyida sample <skill> <name> [--output <file>] [--var KEY=VALUE]` |  |
-| `openyida sample yida-design app-theme [--design-file <file>] [--output <file>]` |  |
-| `openyida sample yida-design application-style --style-id <themeId> [--output <directory>]` |  |
-| `openyida sample yida-design document --spec-file <file> [--output <file>]` |  |
+| `openyida sample --list [--json]` | 输出代码模板 |
+| `openyida sample <skill> <name> [--output <file>] [--var KEY=VALUE ...] [--json]` |  |
+| `openyida sample yida-design app-theme [--design-file <file>] [--output <file>] [--json]` |  |
+| `openyida sample yida-design application-style --style-id <themeId> [--output <directory>] [--json]` |  |
+| `openyida sample yida-design document --spec-file <file> [--output <file>] [--json]` |  |
+| `openyida sample yida-app fast-theme-input [--output <file>] [--json]` |  |
 | `openyida sample yida-app fast-theme --style-id <themeId> --primary-color <color> [--output <file>] [--tokens-file <file>] [--nav-theme light\|dark] [--pop-art-context explicit-request\|showcase] [--check] [--json]` |  |
 | `openyida sample yida-app fast-build --spec-file <file> [--output <directory>] [--check] [--json]` |  |
 | `openyida sample yida-design theme-preview --theme-ids <ids> --output <file> [--pop-art-context explicit-request\|showcase] [--json]` |  |

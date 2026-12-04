@@ -4,7 +4,7 @@
 
 ## 找到和导出
 
-`openyida design-plan catalog --json` 返回模板 `themes` 与独立的 `creativeOption`。当前索引包含 18 套模板与独立的自由创意入口，均采用三文件目录并可用 `application-style` 导出。`app-pop`（波普印刷）、`app-platinum`（铂金商务）、`app-sage`（自然绿意）、`app-teal`（青绿协作）与 `app-terminal`（终端像素）已开放选用；其余 13 套 `app-*` 模板及 `dark-inset-hairline` 暂未列入索引，文件保留；候选只从当前索引取得。目录元数据提供完整设计、CSS 和原生布局的相对路径，可直接定位对应文件。
+`openyida design-plan catalog --json` 返回模板 `themes` 与独立的 `creativeOption`。当前索引包含 18 套模板与独立的自由创意入口，均采用三文件目录并可用 `application-style` 导出。`app-pop`（波普印刷）、`app-platinum`（铂金商务）、`app-sage`（自然绿意）、`app-teal`（青绿协作）与 `app-terminal`（终端像素）已开放选用；候选只从当前索引取得。目录元数据提供完整设计、CSS 和原生布局的相对路径，可直接定位对应文件。
 
 ```bash
 openyida sample yida-design application-style --style-id soft-inset-surfaces --output prd/my-app/style-start

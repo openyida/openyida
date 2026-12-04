@@ -758,11 +758,12 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | `openyida agent-capabilities [--json] [--summary-json\|--compact]` | Output one-shot agent capability snapshot |
 | `openyida agent <doctor\|diagnose\|status\|connect\|run\|disconnect\|logout\|logs\|ask-human> [options]` | Connect a local Agent (Go runtime, development preview) |
 | `openyida copy [--force]` | Copy project working directory |
-| `openyida sample --list` | Output code samples/templates |
-| `openyida sample <skill> <name> [--output <file>] [--var KEY=VALUE]` |  |
-| `openyida sample yida-design app-theme [--design-file <file>] [--output <file>]` |  |
-| `openyida sample yida-design application-style --style-id <themeId> [--output <directory>]` |  |
-| `openyida sample yida-design document --spec-file <file> [--output <file>]` |  |
+| `openyida sample --list [--json]` | Output code samples/templates |
+| `openyida sample <skill> <name> [--output <file>] [--var KEY=VALUE ...] [--json]` |  |
+| `openyida sample yida-design app-theme [--design-file <file>] [--output <file>] [--json]` |  |
+| `openyida sample yida-design application-style --style-id <themeId> [--output <directory>] [--json]` |  |
+| `openyida sample yida-design document --spec-file <file> [--output <file>] [--json]` |  |
+| `openyida sample yida-app fast-theme-input [--output <file>] [--json]` |  |
 | `openyida sample yida-app fast-theme --style-id <themeId> --primary-color <color> [--output <file>] [--tokens-file <file>] [--nav-theme light\|dark] [--pop-art-context explicit-request\|showcase] [--check] [--json]` |  |
 | `openyida sample yida-app fast-build --spec-file <file> [--output <directory>] [--check] [--json]` |  |
 | `openyida sample yida-design theme-preview --theme-ids <ids> --output <file> [--pop-art-context explicit-request\|showcase] [--json]` |  |
@@ -852,7 +853,7 @@ Form field definitions can include `alias` or `componentAlias` to populate Yida 
 
 Custom pages use the programmable data card query API to compute metrics, trends, and grouped statistics on the server. Recharts is the default chart library; use `yida-chart` for explicit ECharts requirements. Use `yida-report` when the user chooses a native Yida report page.
 
-`openyida integration create` supports form events (`insert`, `update`, `delete`, `comment`) and approval events (`processFinish`, `activityTask`; aliases: `approval`, `approvalNode`). Approval events require `--approval-actions agree,disagree,terminated`; `activityTask` also requires `--approval-node-ids <nodeId,...>`. Passing `--process-code` selects a full graph replacement and now requires explicit `--replace`; it is not a safe update. `integration update` supports previewing and applying limited node patches to disabled automations with a trusted local baseline, including node names, descriptions and message titles/bodies. It checks the remote version, saves a backup and verifies the saved result. Without a trusted baseline or when the patch exceeds the supported fields, it returns `PLATFORM_PROBE_REQUIRED` without writing. See the [maintenance guide](yida-skills/skills/yida-integration/references/operations.md) for preview, fingerprint and publication examples.
+`openyida integration create` supports form events (`insert`, `update`, `delete`, `comment`) and approval events (`processFinish`, `activityTask`; aliases: `approval`, `approvalNode`). Approval events require `--approval-actions agree,disagree,terminated`; `activityTask` also requires `--approval-node-ids <nodeId,...>`. Passing `--process-code` selects a full graph replacement and now requires explicit `--replace`; it is not a safe update. `integration update` supports previewing and applying limited node patches to disabled automations with a trusted local baseline, including node names, descriptions and message titles/bodies. It checks the remote version, saves a backup and verifies the saved result. Without a trusted baseline or when the patch exceeds the supported fields, it returns `INTEGRATION_BASELINE_UNSAFE` before writing. If saving or readback fails after a write attempt, inspect `remoteWrites`, `retrySafe` and the saved journal before taking further action; do not retry automatically. See the [maintenance guide](yida-skills/skills/yida-integration/references/operations.md) for preview, fingerprint and publication examples.
 
 ### Connect a Local Agent
 

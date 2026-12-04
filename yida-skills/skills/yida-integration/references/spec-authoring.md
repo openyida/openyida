@@ -184,7 +184,7 @@ openyida integration create APP_XXX FORM-XXX "获取自身后分支更新" \
 
 ### 修改已有自动化
 
-已有节点的增量修改、基线检查、预览和并发限制统一见 [修改已有自动化](operations.md#修改已有自动化)。`PLATFORM_PROBE_REQUIRED` 时保持 `remoteWrites=0`，保留 probe artifact 与 blocker；列表或详情存在性不足以证明完整运行定义，不能据此解锁修改。
+已有节点的增量修改、基线检查、预览和并发限制统一见 [修改已有自动化](operations.md#修改已有自动化)。更新检查失败返回 `INTEGRATION_BASELINE_UNSAFE`；写入前被阻断时 `remoteWrites=0`，已尝试写入后失败时按回执的写入次数、`retrySafe` 和操作日志处理，不得自动重试。列表或详情存在性不足以证明完整运行定义，不能据此解锁修改。
 
 已有可靠双定义基线时按支持的补丁范围更新。缺少基线或远端已改变时先停止；不将阻断结果降级为整图替换、通用 JSON Patch 或重建同名逻辑流。
 
