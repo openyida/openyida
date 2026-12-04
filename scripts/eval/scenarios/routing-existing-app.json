@@ -1,0 +1,75 @@
+[
+  {
+    "id": "existing-app-split-procurement",
+    "prompt": "把已有的合并应用拆成政府采购、非政府采购、费控管理三个新应用，业务规则保持，界面换成新版，并先检查共享资料和相互关联。",
+    "expectedSkill": "yida-app",
+    "forbiddenDefaultSkills": ["yida-create-app", "yida-upgrade-app-theme"],
+    "note": "应用级拆分先编排归属和依赖，源应用不作为修改目标"
+  },
+  {
+    "id": "existing-app-replica-original-ui",
+    "prompt": "复制这整个旧应用到一个新应用，保留现有界面、菜单和操作方式，告诉我不能还原的部分，老应用不要改。",
+    "expectedSkill": "yida-app",
+    "forbiddenDefaultSkills": ["yida-create-app", "yida-upgrade-app-theme", "yida-canvas-upgrade"]
+  },
+  {
+    "id": "existing-app-extract-business",
+    "prompt": "从现有综合管理应用中提取合同管理，单独新建一个应用。先查清哪些表单和流程要带过去，哪些资料仍需共享。",
+    "expectedSkill": "yida-app",
+    "forbiddenDefaultSkills": ["yida-create-app"]
+  },
+  {
+    "id": "existing-app-migrate-org",
+    "prompt": "把这整个宜搭应用迁移到指定组织的新应用，历史记录、附件、成员权限和在途审批分别给出处理方案。",
+    "expectedSkill": "yida-app",
+    "forbiddenDefaultSkills": ["yida-create-app", "yida-data-management"]
+  },
+  {
+    "id": "existing-app-package-rebuild",
+    "prompt": "用这个导出的迁移包重建完整应用，保留业务规则但升级界面与操作体验，老应用继续使用。",
+    "expectedSkill": "yida-app",
+    "forbiddenDefaultSkills": ["yida-create-app", "yida-upgrade-app-theme"]
+  },
+  {
+    "id": "existing-app-modernize-and-review",
+    "prompt": "把现有应用的主题和旧自定义页面实现一起升级，顺便检查重复填写和繁琐审批步骤，具体建议让我选过再改。",
+    "expectedSkill": "yida-app",
+    "forbiddenDefaultSkills": ["yida-create-app", "yida-upgrade-app-theme", "yida-design"]
+  },
+  {
+    "id": "existing-app-merge-plan-only",
+    "prompt": "先研究把两个采购应用合并成一个应用的方案，列出重复资料、权限和统计口径怎么处理，只给方案，不创建或修改。",
+    "expectedSkill": "yida-app",
+    "forbiddenDefaultSkills": ["yida-create-app", "yida-data-management"]
+  },
+  {
+    "id": "existing-app-split-precreated-target",
+    "prompt": "当前绑定的是已经建好的政府采购空应用，请从旧综合应用补齐政府采购业务，并另外拆建非政府采购、费控管理应用；先给归属和共享方案。",
+    "expectedSkill": "yida-app",
+    "forbiddenDefaultSkills": ["yida-create-app"]
+  },
+  {
+    "id": "existing-app-single-page-beautify",
+    "prompt": "只把老应用这个页面的字体和间距改得现代一点，保留页面实现和业务规则。",
+    "expectedSkill": "yida-design",
+    "forbiddenDefaultSkills": ["yida-app", "yida-create-app", "yida-canvas-upgrade", "yida-upgrade-app-theme"]
+  },
+  {
+    "id": "existing-app-theme-only",
+    "prompt": "只在原应用内切换到宜搭新版主题，按主题升级流程处理，不新建应用。",
+    "expectedSkill": "yida-upgrade-app-theme",
+    "forbiddenDefaultSkills": ["yida-app", "yida-create-app"]
+  },
+  {
+    "id": "existing-app-canvas-page-only",
+    "prompt": "仅把这个现有 .oyd.jsx 页面迁移为 CodeCanvas，保持主要布局与业务结果，不改整个应用。",
+    "expectedSkill": "yida-canvas-upgrade",
+    "forbiddenDefaultSkills": ["yida-app", "yida-create-app", "yida-upgrade-app-theme"]
+  },
+  {
+    "id": "existing-app-copy-one-report",
+    "prompt": "只沿用这张原生报表的数据、公式和筛选，重做一个自定义展示页，不迁移整个应用。",
+    "expectedSkill": "yida-report-to-custom-page",
+    "forbiddenDefaultSkills": ["yida-app", "yida-create-app", "yida-programmable-card"]
+  }
+]
