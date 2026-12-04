@@ -10,6 +10,37 @@
 
 `formUuid` 不替代图表配置的 `cubeCode`。当前创建配置使用 `renderCard.source`；已保存的函数字符串格式按原格式维护，函数参数提供 `React`、`antd`、`Recharts` 和卡片数据与操作。
 
+### 分组和指标的显示名称
+
+`xField`、`yField` 的 `aliasName` 会显示在设计器的分组和聚合指标面板。按[字段命名](../../../references/report-field-config-guide.md#字段身份与显示名称)填写真实业务名称，替换示例字段时一起更新。下面只演示字段配置，字段编码须替换为当前数据源的真实编码：
+
+```json
+{
+  "xField": {
+    "fieldCode": "selectField_category_value",
+    "aliasName": "商品品类",
+    "dataType": "STRING",
+    "aggregateType": "NONE"
+  },
+  "yField": [
+    {
+      "fieldCode": "numberField_inventoryAmount",
+      "aliasName": "库存金额",
+      "dataType": "DOUBLE",
+      "aggregateType": "SUM"
+    },
+    {
+      "fieldCode": "numberField_availableStock",
+      "aliasName": "可用库存",
+      "dataType": "DOUBLE",
+      "aggregateType": "SUM"
+    }
+  ]
+}
+```
+
+源码通过 `columns[].key` 读取 `rows` 和 `displayRows`，通过 `columns[].title` 显示字段名称；根据 `numeric` 区分维度与指标。业务需要固定指标映射时，先核对宿主返回的列和字段身份，保留显示名可编辑的能力，不要求用户把名称改成 `dimension`、`amount` 或 `secondary` 才能取数。原生报表配置不添加独立 V2 查询的 `as` 字段。
+
 ## 使用宿主结果
 
 | 数据或操作 | 使用方式 |
@@ -28,4 +59,4 @@
 
 由 `yida-report` 执行 `openyida create-report <appType> "<报表名称>" <config.json>`，或用 `openyida append-chart <appType> <reportId> <charts.json>` 向目标报表追加图表。`config.json` 为完整报表配置，`charts.json` 为新增图表定义数组。保存后用 `report inspect <appType> <reportId> --json` 核对组件与数据绑定；用 `get-schema <appType> <reportId>` 获取完整 Schema，按目标 `cid` 核对 `props.settings.renderCard.source`。
 
-打开实际报表检查原生筛选、下钻、返回和刷新；更改分组或指标后核对 `columns`、图例和单位。宿主已有整卡外框，内容只设计卡内区域。样式接入见[展示与交互](presentation.md#源码中的数据与主题样式)。
+打开实际报表检查原生筛选、下钻、返回和刷新；核对已选分组、聚合指标与数据集的业务名称一致，保留用户明确设置的别名。更改分组、指标或显示名称后，核对 `columns`、数据值、图例和单位。宿主已有整卡外框，内容只设计卡内区域。样式接入见[展示与交互](presentation.md#源码中的数据与主题样式)。

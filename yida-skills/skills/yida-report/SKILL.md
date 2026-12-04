@@ -9,6 +9,8 @@ description: "创建或配置宜搭原生报表，支持图表、表格、指标
 
 配置图表时填写真实查询元数据中的 `cubeCode` 和字段编码；`formUuid` 不替代图表的 `cubeCode`。`sample openyida-page-template analysis-card-config` 输出原生报表配置，替换数据集和字段后使用 `create-report`。
 
+各类图表的 `aliasName` 都是用户可见的字段名称，按真实业务字段和用户语言填写；中文业务使用“商品品类”“库存金额”等名称。替换示例字段时同步替换显示名，保留用户已自定义的名称。字段身份、显示名与查询结果 key 的区别见[字段命名](../../references/report-field-config-guide.md#字段身份与显示名称)。
+
 ### 筛选器设置
 
 - 自动生成筛选器：省略 `filters`。

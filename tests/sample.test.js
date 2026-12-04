@@ -6,6 +6,7 @@ const path = require('path');
 const { compileCanvasLocal } = require('../lib/app/canvas-compile');
 const createForm = require('../lib/app/create-form');
 const { applyTemplateVariables, run } = require('../lib/core/sample');
+const { buildChartNode } = require('../lib/report/chart-builder');
 
 describe('sample templates', () => {
   test('native card config accepts JSON output and validates its real compiled source', async () => {
@@ -14,9 +15,19 @@ describe('sample templates', () => {
     expect(result).toMatchObject({ success: true, outputPath: output,
       validation: { configVerified: true, sourceCompiled: true, runtimeQueryVerified: false } });
     const config = JSON.parse(fs.readFileSync(output, 'utf8'));
-    expect(config.charts[0]).toMatchObject({ type: 'analysis', w: 6 });
+    expect(config.charts[0]).toMatchObject({ type: 'analysis', w: 6,
+      xField: { aliasName: '区域' }, yField: [{ aliasName: '销售额' }] });
     expect(config.charts[0].renderCard.source).toContain('const NATIVE_REPORT_LINKS = true;');
     expect(JSON.parse(consoleLogSpy.mock.calls.at(-1)[0])).toEqual(result);
+
+    config.charts[0].yField[0].aliasName = '销售净额（元）';
+    const model = buildChartNode(config.charts[0]).node.props.dataSetModelMap.chartData;
+    const definitions = model.dataViewQueryModel.fieldDefinitionList;
+    expect(model.xField[0]).toMatchObject({ title: { zh_CN: '区域' }, text: '区域', fieldKey: definitions[0].alias });
+    expect(model.yField[0]).toMatchObject({ title: { zh_CN: '销售净额（元）' }, text: '销售净额（元）',
+      fieldCode: 'numberField_sales', aggregateType: 'SUM', fieldKey: definitions[1].alias });
+    expect(definitions.map(field => field.aliasName.zh_CN)).toEqual(['区域', '销售净额（元）']);
+    expect(definitions.every(field => field.alias !== field.aliasName.zh_CN)).toBe(true);
   });
   test('sample-specific help is read-only and reports the native layout and binding contract', async () => {
     await run(['openyida-page-template', 'analysis-card-config', '--help', '--json']);
