@@ -175,8 +175,18 @@ describe('千问办公公开登录复用前台 OAuth 生命周期', () => {
     expect(result.stdout + result.stderr).not.toContain('fixture-cloud-secret');
   });
   test('云端回退 OAuth 返回其他组织时，真实 tokenLogin 不提前保存或绑定 profile', async () => {
-    Object.assign(env, { QWENWORK_SANDBOX_ID: 'fixture-sandbox', QWENWORK_AGENT_TOKEN: 'fixture-cloud-secret',
-      QWENWORK_GATEWAY_URL: baseUrl, OPENYIDA_AUTH_CORP_ID: 'different-corp' });
+    const endpoint = 'https://davidtest.aliwork.com';
+    const preload = path.join(__dirname, 'fixtures/qwenwork-web-login-preload.js');
+    Object.assign(env, {
+      QWENWORK_SANDBOX_ID: 'fixture-sandbox',
+      QWENWORK_AGENT_TOKEN: 'fixture-cloud-secret',
+      QWENWORK_GATEWAY_URL: baseUrl,
+      OPENYIDA_AUTH_CORP_ID: 'different-corp',
+      OPENYIDA_ENDPOINT: endpoint,
+      OPENYIDA_TEST_EXCHANGE_ORIGIN: endpoint,
+      OPENYIDA_TEST_SERVICE_URL: baseUrl,
+      NODE_OPTIONS: `--require ${JSON.stringify(preload.split(path.sep).join('/'))}`,
+    });
     const invocation = startCli(['login', '--qwenwork', '--json', '--no-browser'], { cwd: directory, env });
     authUrl = await invocation.ready;
     const authorization = new URL(authUrl);
@@ -187,6 +197,7 @@ describe('千问办公公开登录复用前台 OAuth 生命周期', () => {
     const result = await invocation.done;
     expect(result.code).not.toBe(0);
     expect(result.stdout + result.stderr).toContain('QWENWORK_LOGIN_IDENTITY_MISMATCH');
+    expect(calls).toEqual(['/openapi/cli/v1/auth/qwenwork/token', '/openapi/cli/v1/auth/dingtalk/token']);
     expect(listUserAuthProfiles({ projectRoot: directory, env })).toEqual([]);
     expect(loadTokenSession({ projectRoot: directory, env })).toBeNull();
   });

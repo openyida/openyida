@@ -374,23 +374,13 @@ describe('真实 CLI 子进程消费网页沙箱凭据', () => {
     base = `https://127.0.0.1:${port}`;
     env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('OPENYIDA_') && !k.startsWith('QWENWORK_') && !k.startsWith('MULE_') && k !== 'AGENT_TOKEN'));
     Object.assign(env, environment(root, base), { CI: '1', OPENYIDA_SKIP_UPDATE_CHECK: '1', OPENYIDA_NO_BROWSER: '1', OPENYIDA_OAUTH_TIMEOUT_MS: '50', NODE_EXTRA_CA_CERTS: path.join(fixture, 'cert.pem') });
-    // Keep the exchange origin eligible without opening a real connection to it.
-    const transport = path.join(root, 'loopback-exchange.cjs');
-    fs.writeFileSync(transport, `
-      const fetch = globalThis.fetch;
-      globalThis.fetch = (input, init) => {
-        const url = new URL(input);
-        if (url.origin === ${JSON.stringify(EXCHANGE_ORIGIN)}) {
-          return fetch(new URL(url.pathname + url.search, process.env.QWENWORK_GATEWAY_URL), init);
-        }
-        if (url.hostname !== '127.0.0.1') { throw new Error('Unexpected fetch origin'); }
-        return fetch(input, init);
-      };
-    `);
+    const preload = path.join(__dirname, 'fixtures/qwenwork-web-login-preload.js');
     loginEnv = {
       ...env,
       OPENYIDA_ENDPOINT: EXCHANGE_ORIGIN,
-      NODE_OPTIONS: `--require ${JSON.stringify(transport.split(path.sep).join('/'))}`,
+      OPENYIDA_TEST_EXCHANGE_ORIGIN: EXCHANGE_ORIGIN,
+      OPENYIDA_TEST_SERVICE_URL: base,
+      NODE_OPTIONS: `--require ${JSON.stringify(preload.split(path.sep).join('/'))}`,
     };
   });
   afterEach(async () => { await new Promise(resolve => { server.close(resolve); server.closeAllConnections(); }); fs.rmSync(root, { recursive: true, force: true }); });
