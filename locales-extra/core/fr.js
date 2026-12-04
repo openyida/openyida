@@ -759,6 +759,8 @@ module.exports = {
     version_label: '  Version :     {0}'
   },
   login: {
+    persistence_failed: 'Autorisation terminée, mais la session ne peut pas être enregistrée. Exécutez openyida doctor --auth --json et corrigez les accès avant de vous reconnecter.',
+    storage_access_denied: 'La session enregistrée est illisible. Vérifiez les droits du dossier d’authentification avant de vous reconnecter.',
     title: '🔐 Connexion Yida',
     logout_title: '  openyida logout - Yida Logout Tool',
     cookie_file_label: '\n  Token file: {0}',

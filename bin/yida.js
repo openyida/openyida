@@ -229,9 +229,18 @@ function printLoginResult(result) {
     failure_reason: result.failure_reason,
     message: result.message,
     warning: result.warning,
+    ...(['auth_persistence_failed', 'auth_store_access_denied'].includes(result.failure_reason) ||
+      (result.warning?.startsWith('project_auth_pointer_unavailable') && result.next_step_commands) ? {
+        storage_errors: result.storage_errors,
+        next_step: result.next_step,
+        next_step_commands: result.next_step_commands,
+      } : {}),
     raw: tokenUsable ? undefined : result.raw,
   };
   console.log(JSON.stringify(summary));
+  if (result.failure_reason === 'auth_persistence_failed' || result.failure_reason === 'auth_store_access_denied') {
+    process.exitCode = 1;
+  }
 }
 
 function noteLoginCommandResult(result) {
@@ -242,7 +251,8 @@ function noteLoginCommandResult(result) {
 
     const tokenLoginOk = result && result.auth_mode === 'token' &&
       (result.access_token || (result.status === 'ok' && result.can_auto_use));
-    if (result && (tokenLoginOk || (result.status === 'ok' && result.can_auto_use))) {
+    const storageFailed = ['auth_persistence_failed', 'auth_store_access_denied'].includes(result && result.failure_reason);
+    if (result && !storageFailed && (tokenLoginOk || (result.status === 'ok' && result.can_auto_use))) {
       status = 'success';
       reason = 'login_ok';
     } else if (result && result.status === 'need_corp_selection') {
@@ -563,6 +573,7 @@ function buildTokenLoginOptions(loginArgs) {
   }
   return {
     dingtalkVersion,
+    requirePersistence: require('../lib/auth/codex-windows').isCodexWindowsOAuth(),
     clientId: getArgValue(loginArgs, '--client-id'),
     corpId: getArgValue(loginArgs, '--corp-id'),
     userId: getArgValue(loginArgs, '--user-id'),
@@ -1462,7 +1473,10 @@ async function dispatchCommand() {
   }
 }
 
-require('../lib/core/command-context').trackCommand(command, main)
+// Storage diagnostics must not create command-history files while observing a
+// failing filesystem. Ordinary doctor and all other commands keep their logs.
+const authDiagnostics = command === 'doctor' && (rawArgs.includes('--auth') || rawArgs.includes('--probe-auth-store'));
+(authDiagnostics ? main() : require('../lib/core/command-context').trackCommand(command, main))
   .then(() => { commandReceipt.finish(process.exitCode || 0); })
   .catch((err) => {
     try {commandReceipt?.finish(err && err.exitCode ? err.exitCode : 1);} catch { /* Intent remains recoverable. */ }

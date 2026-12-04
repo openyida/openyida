@@ -759,6 +759,8 @@ module.exports = {
     version_label: '  버전:       {0}'
   },
   login: {
+    persistence_failed: '인증은 완료되었지만 로그인 상태를 저장하지 못했습니다. openyida doctor --auth --json을 실행하고 저장소 접근 문제를 해결한 후 다시 로그인하세요.',
+    storage_access_denied: '저장된 로그인 상태를 읽을 수 없습니다. 다시 로그인하기 전에 인증 디렉터리의 접근 권한을 확인하세요.',
     title: '🔐 Yida 로그인',
     logout_title: '  openyida logout - Yida Logout Tool',
     cookie_file_label: '\n  Token file: {0}',

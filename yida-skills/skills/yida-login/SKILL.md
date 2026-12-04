@@ -52,6 +52,7 @@ openyida login --check-only --json
 | 状态 | 动作 |
 |---|---|
 | `auth_mode=token` 且 `status=ok` 或 `can_auto_use=true` | 继续执行业务命令 |
+| `failure_reason=auth_persistence_failed` / `auth_store_access_denied` | 停止依赖操作和重复登录，按 `next_step_commands` 诊断并修复存储；显式文件探针见下方 Codex Windows 存储异常指引 |
 | `interactive_login.mode=cloud_token` 且未登录 | 执行推荐的 `openyida login --qwenwork --json` 并等待；免登认证失败由同一进程回退 OAuth，按 `oauth_fallback` 打开授权 URL；成功后继续业务 |
 | 千问办公 `interactive_login.mode=desktop_ticket` 且未登录 | 执行快照推荐命令一次并等待；失败后停止依赖操作，不查找历史 profile |
 | 非千问办公 `status=profile_required` 且返回 `candidates` / `next_step` | 不猜组织；先执行 `openyida auth profiles`，再用 `openyida auth profile switch <auth_profile>` 切到用户确认或目标匹配的已有 profile |
@@ -71,6 +72,12 @@ openyida login --check-only --json
 - 用户在自己的电脑或手机上打开链接；仅有 `verificationUri` 时再按提示输入配对码。申请设备码或网页显示成功都不代表 CLI 已登录，最终须 `ok=true` 且 `can_auto_use=true`。
 
 ## Token 模式命令
+
+### Codex Windows 存储异常
+
+Windows Codex 的普通 OAuth 登录需要保存并回读本次登录档案后才能供后续命令复用。`failure_reason=auth_persistence_failed` 表示授权已完成但登录状态未保存；`auth_store_access_denied` 表示存储访问被拒。遇到这两类结果，停止依赖操作和重复扫码，按返回的 `next_step_commands` 诊断存储。不要将错误解释为账号失效，也不要自动切换 Node、修改启动脚本或 Codex 权限。
+
+只读元数据诊断、显式文件探针与结果判读见 [Codex Windows 登录存储诊断](references/codex-windows.md)。环境注入凭证、受管任务和千问办公继续使用对应宿主的认证流程。
 
 只有 auth snapshot 未返回 env 注入模式时，才使用 OAuth 登录。
 

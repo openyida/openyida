@@ -16,6 +16,7 @@ const auth = { baseUrl: 'https://example.test', corpId: 'corp-test' };
 
 beforeEach(() => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'i18n-plan-'));
+  jest.spyOn(process, 'cwd').mockReturnValue(dir);
   state = {
     title: { type: 'i18n', zh_CN: '客户', en_US: 'Customers' }, items: {}, bindings: [],
     schema: { gmtModified: 10, config: {}, pages: [{ componentsTree: [{ componentName: 'Page',
@@ -49,7 +50,10 @@ beforeEach(() => {
   };
 });
 
-afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
+afterEach(() => {
+  jest.restoreAllMocks();
+  fs.rmSync(dir, { recursive: true, force: true });
+});
 
 async function planFile(legacy = false) {
   const result = await workflow.run('scan', 'APP_TEST', { out: path.join(dir, 'plan.json'), legacy }, api);
@@ -95,7 +99,8 @@ test.each(['appType', 'baseUrl', 'corpId'])('plan cannot be replayed against ano
   expect(api.appPost).not.toHaveBeenCalled();
 });
 
-test('an accepted Schema write can be resumed without resaving it', async () => {
+test('an accepted Schema write resumes in the same millisecond without overwriting its backup or resaving it', async () => {
+  jest.spyOn(Date, 'now').mockReturnValue(1700000000000);
   const result = await planFile();
   const save = api.appPost.getMockImplementation();
   let interrupted = false;
@@ -104,9 +109,17 @@ test('an accepted Schema write can be resumed without resaving it', async () => 
     if (!interrupted && args[1].includes('saveFormSchema')) { interrupted = true; throw new Error('connection lost after save'); }
     return saved;
   });
-  await expect(workflow.run('apply', 'APP_TEST', { file: result.file, confirm: true }, api)).rejects.toMatchObject({ details: { partial: true, retrySafe: false } });
+  const failure = await workflow.run('apply', 'APP_TEST', { file: result.file, confirm: true }, api).catch(error => error);
+  expect(failure).toMatchObject({ details: { partial: true, retrySafe: false } });
+  const backupDir = failure.details.residual.backupDir;
+  const files = fs.readdirSync(backupDir);
+  expect(files).toHaveLength(1);
+  const backupPath = path.join(backupDir, files[0]);
+  const originalBackup = fs.readFileSync(backupPath, 'utf8');
   const resumed = await workflow.run('apply', 'APP_TEST', { file: result.file, confirm: true }, api);
   expect(resumed.success).toBe(true);
+  expect(resumed.results[0].backupPath).not.toBe(backupPath);
+  expect(fs.readFileSync(backupPath, 'utf8')).toBe(originalBackup);
   expect(api.appPost.mock.calls.filter(call => call[1].includes('saveFormSchema'))).toHaveLength(1);
 });
 

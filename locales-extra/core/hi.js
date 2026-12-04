@@ -759,6 +759,8 @@ module.exports = {
     version_label: '  संस्करण:    {0}'
   },
   login: {
+    persistence_failed: 'अनुमति मिल गई, लेकिन लॉगिन सत्र सहेजा नहीं जा सका। openyida doctor --auth --json चलाएँ और दोबारा लॉगिन करने से पहले संग्रहण की पहुँच ठीक करें।',
+    storage_access_denied: 'सहेजा गया लॉगिन सत्र पढ़ा नहीं जा सकता। दोबारा लॉगिन करने से पहले प्रमाणीकरण फ़ोल्डर की पहुँच जाँचें।',
     title: '🔐 Yida लॉगिन',
     logout_title: '  openyida logout - Yida Logout Tool',
     cookie_file_label: '\n  Token file: {0}',

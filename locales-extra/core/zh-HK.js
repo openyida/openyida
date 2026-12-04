@@ -741,6 +741,8 @@ module.exports = {
     unknown: '(未知)'
   },
   login: {
+    persistence_failed: '授權已完成，但登入狀態未能儲存。請執行 openyida doctor --auth --json，修復儲存存取後再登入。',
+    storage_access_denied: '無法讀取已儲存的登入狀態。請檢查認證目錄的存取權限，暫勿重複登入。',
     title: '  openyida login - 宜搭登入工具',
     logout_title: '  openyida logout - 宜搭登出工具',
     cookie_file_label: '\n  Token 檔案：{0}',

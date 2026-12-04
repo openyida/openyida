@@ -759,6 +759,8 @@ module.exports = {
     version_label: '  Versão:       {0}'
   },
   login: {
+    persistence_failed: 'A autorização foi concluída, mas não foi possível salvar a sessão. Execute openyida doctor --auth --json e corrija o acesso antes de entrar novamente.',
+    storage_access_denied: 'Não foi possível ler a sessão salva. Verifique as permissões do diretório de autenticação antes de entrar novamente.',
     title: '🔐 Login no Yida',
     logout_title: '  openyida logout - Yida Logout Tool',
     cookie_file_label: '\n  Token file: {0}',

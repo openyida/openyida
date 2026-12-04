@@ -759,6 +759,8 @@ module.exports = {
     version_label: '  Phiên bản:    {0}'
   },
   login: {
+    persistence_failed: 'Đã cấp quyền nhưng không thể lưu phiên đăng nhập. Chạy openyida doctor --auth --json và khắc phục quyền truy cập trước khi đăng nhập lại.',
+    storage_access_denied: 'Không thể đọc phiên đăng nhập đã lưu. Kiểm tra quyền truy cập thư mục xác thực trước khi đăng nhập lại.',
     title: '🔐 Đăng nhập Yida',
     logout_title: '  openyida logout - Yida Logout Tool',
     cookie_file_label: '\n  Token file: {0}',
