@@ -5,6 +5,17 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  code_workspace: {
+    sync_conflict: 'विरोध मौजूद हैं। अंतर देखें और नई डायरेक्टरी में सिंक करने से पहले विरोध वाले फ़ाइलों को हल करें।',
+    selection_conflict: 'चुना गया कोड वर्तमान फ़ाइल से अलग है या कई स्थानों से मेल खाता है। स्थानीय ड्राफ़्ट जाँचें या कोड फिर चुनें।',
+    portable_failed: 'प्रोजेक्ट पैकेज का सत्यापन या माइग्रेशन अधूरा है। विवरण देखें और जारी रखने से पहले माइग्रेशन रिपोर्ट सुरक्षित रखें।',
+    single_page_blocked: "यह पृष्ठ एप्लिकेशन कोड कार्यक्षेत्र से प्रबंधित है। code-workspace या एप्लिकेशन कोड संपादक का उपयोग करें।",
+    import_package_blocked: 'इस पैकेज में ऐप का पूरा सोर्स प्रोजेक्ट नहीं है। मूल ऐप से दोबारा एक्सपोर्ट करें और फिर इंपोर्ट करें। कोई संसाधन नहीं बनाया गया है।',
+    description: 'ऐप की सोर्स फ़ाइलें और साझा कंपोनेंट प्रबंधित करें; कोड को स्थानीय रूप से बिल्ड और प्रीव्यू करें, सहेजें और ऐप संस्करण प्रकाशित करें।',
+    invalid_module: 'कंपोनेंट की सेटिंग या सोर्स कोड का सत्यापन विफल रहा। त्रुटि का विवरण, एंट्री फ़ाइलें और सेटिंग जाँचकर दोबारा प्रयास करें।',
+    prepare_failed: "ऐप कोड तैयार नहीं हो सका। स्थानीय फ़ाइलें सुरक्षित हैं; कार्य की स्थिति और पहुँच अनुमति जाँचें।",
+    local_receipt_changed: 'स्थानीय प्रोजेक्ट का संस्करण रिकॉर्ड बदल गया है। सोर्स फ़ाइलें सुरक्षित हैं। प्रोजेक्ट डायरेक्टरी और उसका संस्करण जाँचकर दोबारा प्रयास करें।',
+  },
   analysis_cli: require('../../lib/core/locales/en').analysis_cli,
   form_layout_upgrade: {'description':'मौजूदा फ़ॉर्म के विभाजक और फ़ील्ड अनुमतियों का माइग्रेशन तैयार या लागू करें','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'फ़ॉर्म माइग्रेशन अधूरा है ({0})। योजना और वर्तमान कॉन्फ़िगरेशन जाँचें।'},
   chart_colors: require('../../lib/core/locales/en').chart_colors,
@@ -1598,6 +1609,7 @@ module.exports = {
     canvas_icon_export_unavailable: 'पंक्ति {2}: Yida रनटाइम आइकन लाइब्रेरी {0}, {1} एक्सपोर्ट नहीं करती। समर्थित आइकन चुनें और फिर से कंपाइल करें। विकल्प: {3}।',
     canvas_unbound_identifiers: 'Code Canvas स्रोत में अघोषित पहचानकर्ता हैं: {0}। उसी फ़ाइल में छूटा हुआ import, फ़ंक्शन, Ref, state या स्थानीय चर घोषित करें और सभी संदर्भों में वही नाम रखें। यदि पहचानकर्ता किसी गैर-मानक runtime से मिलता है, तो window.<name> या parentWindow.<name> से स्पष्ट रूप से पहुँचें और पहले उसके मौजूद होने की जाँच करें।',
     canvas_instance_api_unavailable: 'Code Canvas कॉम्पोनेंट इन प्लेटफ़ॉर्म JSX इंस्टेंस API का उपयोग नहीं कर सकते: {0}। React hooks, props या window.__OPENYIDA_YIDA_API__ डेटा ब्रिज का उपयोग करें।',
+    canvas_workspace_mount_unsupported: 'मौजूदा पेज के लोड होने का तर्क सुरक्षित रूप से बनाए नहीं रखा जा सकता। ऐप कोड जोड़ने से पहले इसे फ़ंक्शन या एक्शन संदर्भ में बदलें।',
     step_login: '\n🔑 Step 2: लॉगिन जानकारी पढ़ें',
     step_publish: '\n📤 Step 3: स्कीमा प्रकाशित करें\n',
     resend_save_csrf: '  🔄 Resending saveFormSchema request (csrf_token refreshed)...',

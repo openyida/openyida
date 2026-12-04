@@ -5,6 +5,17 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  code_workspace: {
+    sync_conflict: 'Hay conflictos. Revise las diferencias y resuelva los archivos en conflicto antes de sincronizar a un directorio nuevo.',
+    selection_conflict: 'La selección difiere del archivo actual o coincide en varios lugares. Revise el borrador local o seleccione el código de nuevo.',
+    portable_failed: 'La validación o migración del proyecto está incompleta. Revise los detalles y conserve el informe de migración antes de continuar.',
+    single_page_blocked: "Esta página se gestiona mediante el código de la aplicación. Use code-workspace o el editor de código de la aplicación.",
+    import_package_blocked: 'Este paquete no contiene el proyecto fuente completo. Vuelve a exportarlo desde la aplicación de origen y repite la importación. No se ha creado ningún recurso.',
+    description: 'Gestiona los archivos fuente y los componentes compartidos; compila y previsualiza en local, guarda el código y publica versiones.',
+    invalid_module: 'Falló la verificación de la configuración del componente o del código fuente. Revisa los detalles del error, los archivos de entrada y la configuración antes de reintentar.',
+    prepare_failed: "No se pudo preparar el código. Los archivos locales se conservaron; revisa el estado de la tarea y los permisos.",
+    local_receipt_changed: 'El registro de versión del proyecto local ha cambiado. Los archivos fuente se han conservado. Comprueba el directorio y la versión del proyecto antes de reintentar.',
+  },
   analysis_cli: require('../../lib/core/locales/en').analysis_cli,
   form_layout_upgrade: {'description':'Preparar o aplicar la migración de separadores y permisos de campos','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'La migración del formulario está incompleta ({0}). Revise el plan y la configuración actual.'},
   chart_colors: require('../../lib/core/locales/en').chart_colors,
@@ -1600,6 +1611,7 @@ module.exports = {
     canvas_icon_export_unavailable: 'Línea {2}: la biblioteca de iconos del entorno Yida {0} no exporta {1}. Elija un icono compatible y vuelva a compilar. Alternativas: {3}.',
     canvas_unbound_identifiers: 'El código fuente de Code Canvas contiene identificadores no declarados: {0}. Añade en el mismo archivo la importación o declaración de función, Ref, estado o variable local que falte y usa el mismo nombre en todas las referencias. Si un entorno de ejecución no estándar proporciona el identificador, accede a él explícitamente mediante window.<name> o parentWindow.<name> y comprueba antes que exista.',
     canvas_instance_api_unavailable: 'Los componentes de Code Canvas no pueden usar estas API de instancia JSX de la plataforma: {0}. Usa hooks de React, props o el puente de datos window.__OPENYIDA_YIDA_API__.',
+    canvas_workspace_mount_unsupported: 'No se puede conservar de forma segura la lógica de carga de la página. Conviértela en una función o referencia de acción antes de vincular el código de la aplicación.',
     step_login: '\n🔑 Step 2: Leer credenciales de sesión',
     step_publish: '\n📤 Step 3: Publicar esquema\n',
     resend_save_csrf: '  🔄 Resending saveFormSchema request (csrf_token refreshed)...',

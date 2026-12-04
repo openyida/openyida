@@ -6,6 +6,17 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  code_workspace: {
+    sync_conflict: '存在衝突，請先檢查差異並處理衝突檔案，再同步至新目錄。',
+    selection_conflict: '程式碼選取與目前檔案不符或位置不唯一，請檢查本機草稿或重新選取。',
+    portable_failed: '工程套件驗證或遷移未完成，請查看詳情並保留遷移報告，再繼續處理。',
+    single_page_blocked: "此頁面由應用程式代碼工作區管理，請使用 code-workspace 或應用程式代碼入口編輯。",
+    import_package_blocked: '遷移套件缺少完整的應用程式碼工程。請從來源應用程式重新匯出後再匯入，目前未建立任何資源。',
+    description: '管理應用程式的多檔案程式碼與共用元件，支援本機建置、預覽、儲存及發佈',
+    invalid_module: '共用元件設定或原始碼驗證失敗。請查看錯誤詳情，核對元件入口檔案及設定後重試。',
+    prepare_failed: "無法準備應用程式碼，已保留本機檔案，請檢查任務狀態和存取權限。",
+    local_receipt_changed: '本機工程的版本記錄已變更。原始碼檔案已保留，請確認工程目錄並重新檢查版本後重試。',
+  },
   analysis_cli: require('../../lib/core/locales/en').analysis_cli,
   form_layout_upgrade: {'description':'準備或執行歷史表單分割線與欄位權限遷移','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'表單結構遷移未完成（{0}）。請檢查方案與目前設定後再處理。'},
   chart_colors: require('../../lib/core/locales/en').chart_colors,
@@ -1547,6 +1558,7 @@ module.exports = {
     canvas_icon_export_unavailable: '第 {2} 行：宜搭執行階段圖示庫 {0} 未匯出 {1}。請選擇支援的圖示並重新編譯；可選替代：{3}。',
     canvas_unbound_identifiers: 'Code Canvas 原始碼存在未宣告識別字：{0}。請在同一檔案補齊 import、函式、Ref、狀態或區域變數宣告，並保持宣告與全部引用同名。若識別字由非標準執行環境提供，請改用 window.<name> 或 parentWindow.<name> 明確存取，並先檢查是否存在。',
     canvas_instance_api_unavailable: 'Code Canvas 元件不能使用平台 JSX 執行個體 API：{0}。請使用 React hooks、props 或 window.__OPENYIDA_YIDA_API__ 資料橋接。',
+    canvas_workspace_mount_unsupported: '舊頁面的載入邏輯無法安全保留。請將其整理為函式或動作參照後，再綁定應用程式碼。',
     step_login: '\n🔑 Step 2：讀取登入態',
     step_publish: '\n📤 Step 3：發布 Schema\n',
     resend_save_csrf: '  🔄 重新傳送 saveFormSchema 請求（csrf_token 已刷新）...',
