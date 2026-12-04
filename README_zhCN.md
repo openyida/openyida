@@ -484,7 +484,7 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida i18n translate-all <appType> --targets <locale1,locale2> --confirm` |  |
 | `openyida i18n upgrade <appType> --confirm` |  |
 | `openyida export <appType> [output]` | 导出应用（生成迁移包） |
-| `openyida import <file> [name]` | 导入迁移包，重建应用 |
+| `openyida import <file> [name] --theme-mode modern\|legacy [--json]` | 导入迁移包，重建应用 |
 
 ### 表单 & 页面
 

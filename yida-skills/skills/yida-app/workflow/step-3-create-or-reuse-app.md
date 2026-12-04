@@ -5,6 +5,8 @@ Fast 按 [阶段输入映射](../references/fast-context.md) 直接使用已确�
 
 按 Step 1 的资源上下文和 Step 2 的 PRD 确认目标应用。已有 app 直接复用；缺少 app 且允许创建时才创建。
 
+迁移或拆分沿用 [基于已有应用](existing-app.md) 的来源与目标结论：来源不作为写入目标，各目标分别创建或复用；import 自己创建目标，不向已创建的空壳追加导入。保留现有界面时按已核实主题与布局恢复可支持项，不执行通用换肤默认值。
+
 Fast 名称、范围与创建授权明确就创建/复用应用，不等待任何规划文件。创建命令单独执行 `openyida create-app --name "应用名称" --desc "业务范围" --json`，完整保留回执，不拼管道或计时。独立执行 `sample yida-app fast-theme --style-id <themeId> --primary-color <color> --output <绝对路径>/app_theme.css --json`；appType/CSS各自就绪才按本节上传主题并回读。下方 design.md 主题生成命令只用于已有文档任务。
 
 ## 输入

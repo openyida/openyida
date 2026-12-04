@@ -121,7 +121,9 @@ const path = require('path');
 // Analysis CLI and its Skill add two packaged files; next 16 KiB compressed step.
 // Device login plus main's theme/report guidance: Node 20 measures 3,032,129
 // compressed bytes. Advance one 16 KiB step; the per-file cap stays unchanged.
-const MAX_TARBALL_BYTES = 2976 * 1024;
+// Existing-app guidance measures 3,056,271 compressed bytes on Node 20.20.2.
+// Advance one 16 KiB step for the shared workflow.
+const MAX_TARBALL_BYTES = 2992 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -317,7 +319,10 @@ const MAX_TARBALL_BYTES = 2976 * 1024;
 // Advance one 16 KiB step; compressed and single-file caps stay unchanged.
 // Typed auth-diagnostic discovery, storage failure notes and the Skill stop rule
 // bring Node 20 unpacked content to 10,879,672 bytes; next 16 KiB boundary.
-const MAX_UNPACKED_BYTES = 10640 * 1024;
+// Existing-app migration, split and modernization guidance adds one shared workflow
+// and scoped consumer links. Node 20 measures 10,910,080 unpacked bytes;
+// advance one 16 KiB content step and retain the per-file cap.
+const MAX_UNPACKED_BYTES = 10656 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -384,7 +389,8 @@ const MAX_UNPACKED_BYTES = 10640 * 1024;
 // The native-report custom-page Skill adds one entry and two focused references.
 // Device authorization adds exactly one shipped runtime module.
 // Two auth runtime modules and one scoped login reference add exactly three files.
-const MAX_ENTRY_COUNT = 869;
+// One shared existing-app workflow is the only additional packaged file.
+const MAX_ENTRY_COUNT = 870;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [

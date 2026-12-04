@@ -2,6 +2,8 @@
 
 Fast 在应用名称、业务范围及创建授权明确后，立即创建或复用应用。没有创建前的 Plan、完整业务 JSON、build-context、PRD、design.md、page-spec 或统一物化门槛。主题、页面和业务资源按自己的依赖推进。已有明确需求直接复用，只有实际阻塞业务的缺项才澄清。
 
+基于老应用迁移、复刻、提取、拆分、合并或整体升级时，先读取 [基于已有应用](existing-app.md)，沿用已确认的来源、目标、归属和变更范围再实施。Fast 不省略未决业务取舍，也不强制新增 Plan 或文件；保留现有界面时沿用已确认主题与布局，复制或拆分不执行下方默认示例数据及临时审批流程。
+
 按 [模式路由](../../yida-design/references/design-mode.md) 确认本次进入 Fast，按 [主题选择](../../yida-design/references/theme-selection.md) 确定本项目的风格和主色。
 
 本文件是 Fast 唯一默认 workflow 入口；其他模式沿用原流程。加载根技能和 `yida-app` 后，按操作加载子技能，不默认展开九阶段文件、`parallel-work.md` 或 `fast-context.md`。子技能明确要求的安全、实现和验收材料仍需读取；复用已读内容和回执，只补读缺项、冲突或变化。旧文档续做确需映射时再读 `fast-context.md`。

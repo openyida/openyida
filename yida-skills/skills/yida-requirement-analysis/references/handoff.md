@@ -5,6 +5,8 @@ Fast 完整应用直接沿用已确认事实和范围，按 yida-app 的 [Fast �
 
 保存或更新 brief 时读取。写入 `.cache/openyida/<项目名>/requirement-brief.json`，供 PRD 与视觉设计共用。
 
+基于已有应用的迁移、复刻、拆分和升级，按 [专项流程](../../yida-app/workflow/existing-app.md) 交接来源、各目标、资源归属、依赖、数据与切换范围。使用已有 `explicitScope`、`constraints`、`assumptions`、`openQuestions` 和来源证据保留已确认事项，映射随真实回执在任务记录维护；不为单应用 CLI 虚构多应用字段。额外分析的授权、待选业务建议、用户已采纳的具体变更分别保留；Fast 沿用当前任务上下文，不要求新增 brief 文件。
+
 ## 兼容现有字段
 
 保留 `schemaVersion: 1`、根级 `projectName` 和已有字段形态，按已有事实补充新关系字段。
