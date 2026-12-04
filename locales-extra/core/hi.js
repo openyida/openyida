@@ -5,6 +5,9 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  analysis_cli: require('../../lib/core/locales/en').analysis_cli,
+  form_layout_upgrade: {'description':'मौजूदा फ़ॉर्म के विभाजक और फ़ील्ड अनुमतियों का माइग्रेशन तैयार या लागू करें','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'फ़ॉर्म माइग्रेशन अधूरा है ({0})। योजना और वर्तमान कॉन्फ़िगरेशन जाँचें।'},
+  chart_colors: require('../../lib/core/locales/en').chart_colors,
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
   connector_account: require('../../lib/core/locales/en').connector_account,
   data_upgrade: require('../../lib/core/locales/en').data_upgrade,
@@ -512,8 +515,8 @@ module.exports = {
     save_permission_usage: 'Usage: openyida save-permission <appType> <formUuid> [--package-uuid <packageUuid>] [--data-permission <json>] [--action-permission <json>] [--package-type <FORM_PACKAGE_VIEW|FORM_PACKAGE_START>]',
     save_permission_example: `Example: openyida save-permission APP_XXX FORM-XXX --data-permission '{"role":"DEFAULT","dataRange":"SELF"}'`,
     exec_failed: '\n❌ Execution failed: {0}',
-    login_usage: 'Usage: openyida login [--qwenwork] [entryUrl|--public|--alibaba|--intl] [--no-browser] [--check-only] [--json] [--client-id <clientId>] [--dingtalk <domestic|intl>]',
-    login_example: 'Examples:\n  openyida login                         # Automatically open the browser via OAuth loopback login\n  openyida login --no-browser            # Let the caller handle the authorization URL\n  openyida login --check-only --json     # Check token auth status only\n  openyida login --intl                  # Login against the international environment\n  OPENYIDA_NO_BROWSER=1 openyida login   # Let the caller handle the authorization URL via env variable\n  openyida auth login                    # Login alias',
+    login_usage: 'Usage: openyida login [--qwenwork] [entryUrl|--public|--alibaba|--intl] [--no-browser] [--device [--request-only|--poll]] [--env-hint <name>] [--check-only] [--json] [--client-id <clientId>] [--dingtalk <domestic|intl>]',
+    login_example: 'Examples:\n  openyida login                         # Automatically open the browser via OAuth loopback login\n  openyida login --device                # Sign in using a browser on another device\n  openyida login --no-browser            # Let the caller handle the authorization URL\n  openyida login --check-only --json     # Check token auth status only\n  openyida login --intl                  # Login against the international environment\n  OPENYIDA_NO_BROWSER=1 openyida login   # Let the caller handle the authorization URL via env variable\n  openyida auth login                    # Login alias',
     login_unsupported_option: 'Removed legacy login option is no longer supported: {0}. Use token/OAuth login; host-injected mode only checks the injected token.',
     first_run_title: '  🤖 OpenYida - AI Conversation Mode Activated!               ',
     first_run_welcome: "  {0}Welcome to OpenYida!{1} Here's a quick start guide:",
@@ -757,6 +760,8 @@ module.exports = {
     version_label: '  संस्करण:    {0}'
   },
   login: {
+    persistence_failed: 'अनुमति मिल गई, लेकिन लॉगिन सत्र सहेजा नहीं जा सका। openyida doctor --auth --json चलाएँ और दोबारा लॉगिन करने से पहले संग्रहण की पहुँच ठीक करें।',
+    storage_access_denied: 'सहेजा गया लॉगिन सत्र पढ़ा नहीं जा सकता। दोबारा लॉगिन करने से पहले प्रमाणीकरण फ़ोल्डर की पहुँच जाँचें।',
     title: '🔐 Yida लॉगिन',
     logout_title: '  openyida logout - Yida Logout Tool',
     cookie_file_label: '\n  Token file: {0}',
@@ -771,9 +776,23 @@ module.exports = {
     playwright_install2: '   npx playwright install chromium',
     browser_opening: '\n🔐 Opening browser for OAuth login...',
     oauth_success_title: 'साइन इन सफल हुआ',
-    oauth_success_message: 'साइन इन पूरा हो गया है। जारी रखने के लिए पिछली विंडो पर लौटें।',
-    oauth_closing: 'यह विंडो अपने आप बंद हो रही है…',
-    oauth_manual_close: 'यह विंडो अपने आप बंद नहीं हो सकी। इसे मैन्युअल रूप से बंद करें, फिर जारी रखने के लिए पिछली विंडो पर लौटें।',
+    oauth_success_message: 'जारी रखने के लिए पिछली विंडो पर लौटें।',
+    oauth_closing: 'पेज बंद हो रहा है…',
+    oauth_manual_close: 'आप यह पेज बंद कर सकते हैं।',
+    device_title: 'डिवाइस कोड लॉगिन:',
+    device_open: 'खोलें',
+    device_enter_code: 'कोड दर्ज करें:',
+    device_or_direct: 'या सीधे खोलें:',
+    device_completed: 'डिवाइस प्राधिकरण पूरा हुआ।',
+    device_timeout: 'डिवाइस प्राधिकरण का समय समाप्त हो गया; डिवाइस कोड अभी भी सत्यापन की प्रतीक्षा में हो सकता है',
+    device_missing_params: 'डिवाइस कोड प्रवाह के लिए authBaseUrl और clientId आवश्यक हैं',
+    device_poll_missing_params: 'डिवाइस टोकन पोलिंग के लिए authBaseUrl, clientId और deviceCode आवश्यक हैं',
+    device_invalid_code_response: 'प्रमाणीकरण सेवा ने उपयोग योग्य डिवाइस कोड नहीं लौटाया',
+    device_link_failed: 'साइन इन लिंक नहीं बनाया जा सका। फिर से साइन इन शुरू करें।',
+    device_code_expired: 'डिवाइस कोड समाप्त हो गया; login --device फिर से चलाएँ',
+    device_access_denied: 'सत्यापन पृष्ठ पर प्राधिकरण अस्वीकार कर दिया गया',
+    device_2xx_no_token: 'प्रमाणीकरण सेवा ने accessToken के बिना 2xx लौटाया',
+    device_context_mismatch: 'लंबित डिवाइस कोड का परिवेश, क्लाइंट या परिवेश संकेत वर्तमान कमांड से अलग है। मूल सेटिंग के साथ login --device --poll चलाएँ या नया कोड माँगें।',
     oauth_failure_title: 'साइन इन पूरा नहीं हुआ',
     oauth_invalid_state: 'साइन-इन अनुरोध सत्यापित नहीं किया जा सका। टर्मिनल पर लौटें और फिर से प्रयास करें।',
     oauth_missing_code: 'कोई प्राधिकरण जानकारी प्राप्त नहीं हुई। टर्मिनल पर लौटें और फिर से प्रयास करें।',
@@ -1469,6 +1488,7 @@ module.exports = {
     failed: 'Page lint check failed'
   },
   publish: {
+    lint_analysis_card_double_surface: 'प्रोग्रामेबल कार्ड का Host और सामग्री का मूल पैनल दोनों गोल कोनों वाला बैकग्राउंड बना रहे हैं। यदि Host बाहरी फ्रेम संभालता है, तो सामग्री के पूरे पैनल का बैकग्राउंड, बॉर्डर और कोनों की त्रिज्या हटाएँ। पेज द्वारा बनाए गए पैनल के query Host में appearance={{ background: "transparent", borderRadius: 0 }} स्पष्ट रूप से सेट करें। सभी अवस्थाओं और कंटेनर की ऊँचाई जाँचें।',
     canvas_path_missing_app_type: 'पंक्ति {0}: नेविगेशन में appType नहीं है। canvas-navigation और सत्यापित ID से /{appType}/{pageType}/{formUuid} बनाएँ; केवल /custom/ पथ न दें।',
     canvas_theme_fixed_brand_allowed: 'पंक्ति {0} ({1}) का स्थिर ब्रांड रंग रखा गया है; यह ऐप थीम के अनुसार नहीं बदलेगा।',
     canvas_theme_fixed_brand_relaxed: 'पंक्ति {0}: ConfigProvider एक ब्रांड इंटरैक्शन रंग ({1}) को हार्डकोड करता है। प्रकाशन अब डिफ़ॉल्ट रूप से अवरुद्ध नहीं होता और यथावत जारी रहता है, लेकिन यह रंग एप्लिकेशन थीम का अनुसरण नहीं करेगा। स्वतः माइग्रेट करने के लिए --fix-theme जोड़ें, या canvas-theme में मैन्युअल रूप से माइग्रेट करें; CI में हार्ड-फेल करने के लिए --strict-theme का उपयोग करें।',
@@ -2279,6 +2299,7 @@ module.exports.upgrade_app_theme = require('../../lib/core/locales/en').upgrade_
 module.exports.help.cmd_upgrade_app_theme = require('../../lib/core/locales/en').help.cmd_upgrade_app_theme;
 
 module.exports.app_theme = require('../../lib/core/locales/en').app_theme;
+module.exports.help.cmd_app_theme_runtime = 'ऐप की लागू थीम का संदर्भ पढ़ें (केवल पढ़ने के लिए)';
 module.exports.help.cmd_app_theme_snapshot = require('../../lib/core/locales/en').help.cmd_app_theme_snapshot;
 module.exports.help.cmd_app_theme_restore = require('../../lib/core/locales/en').help.cmd_app_theme_restore;
 
@@ -2375,7 +2396,7 @@ Object.assign(module.exports.formula_v2, {
   "reference_details_unknown": "फ़ील्ड या उप-फ़ील्ड {0} की पूरी परिभाषा और प्रकार की पुष्टि नहीं हुई है।",
   "contract_not_supported": "यह जाँचकर्ता {0} के सिंटैक्स और निष्पादन का समर्थन नहीं करता। लक्ष्य कॉन्फ़िगरेशन के सत्यापन का उपयोग करें।",
   "consumer_required": "{0} के लिए लक्ष्य कॉन्फ़िगरेशन की पूर्व प्रक्रिया और डेटा संदर्भ आवश्यक है। संबंधित प्रवेश से जाँचें।",
-  "contracts_help": "प्रारूप: field-value, validation-rule, business-action और node-expression। dataset-expression और javascript के लिए जाँच एडेप्टर अभी नहीं है। एक प्रारूप कई डिज़ाइनर में उपयोग हो सकता है। विवरण: --json।"
+  "contracts_help": "समर्थित जाँच: field-value, validation-rule, business-action और node-expression। dataset-expression और javascript की जाँच समर्थित नहीं है; संबंधित कॉन्फ़िगरेशन संपादक में जाँचें। विवरण: --json।"
 });
 Object.assign(module.exports.help, {"cmd_formula_contracts": "फ़ॉर्मूला प्रारूप और जाँच का दायरा दिखाएँ"});
 
@@ -2565,3 +2586,9 @@ module.exports.data_clear = {
   write_unverified: "तारीख खाली करने का परिणाम पुष्ट नहीं है। दोबारा लिखने से पहले मौजूदा रिकॉर्ड पढ़ें।",
   readback_mismatch: "तारीख खाली होने की पुष्टि नहीं हुई, या कोई अन्य पढ़ने योग्य फ़ील्ड अथवा फ़ॉर्म संस्करण बदल गया। मौजूदा रिकॉर्ड जाँचें; लेखन दोहराएँ नहीं।",
 };
+
+Object.assign(module.exports.agent || (module.exports.agent = {}), {
+  runtime_not_configured: 'रनटाइम घटक मौजूद नहीं है या इस OpenYida संस्करण से मेल नहीं खाता। वैकल्पिक निर्भरताएँ छोड़े बिना OpenYida फिर से इंस्टॉल करें।',
+  runtime_catalog_unavailable: 'इस इंस्टॉलेशन में वर्तमान सिस्टम के लिए रनटाइम कॉन्फ़िगरेशन नहीं है। इंस्टॉलेशन तथा ऑपरेटिंग सिस्टम और प्रोसेसर आर्किटेक्चर के समर्थन की जाँच करें।',
+  development_paths_required: 'डेवलपमेंट मोड में --runtime-path और --runtime-manifest दोनों आवश्यक हैं।'
+});

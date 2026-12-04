@@ -5,6 +5,9 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  analysis_cli: require('../../lib/core/locales/en').analysis_cli,
+  form_layout_upgrade: {'description':'기존 양식의 구분선 및 필드 권한 이전 준비 또는 실행','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'양식 이전이 완료되지 않았습니다({0}). 계획과 현재 설정을 확인하세요.'},
+  chart_colors: require('../../lib/core/locales/en').chart_colors,
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
   connector_account: require('../../lib/core/locales/en').connector_account,
   data_upgrade: require('../../lib/core/locales/en').data_upgrade,
@@ -512,8 +515,8 @@ module.exports = {
     save_permission_usage: 'Usage: openyida save-permission <appType> <formUuid> [--package-uuid <packageUuid>] [--data-permission <json>] [--action-permission <json>] [--package-type <FORM_PACKAGE_VIEW|FORM_PACKAGE_START>]',
     save_permission_example: `Example: openyida save-permission APP_XXX FORM-XXX --data-permission '{"role":"DEFAULT","dataRange":"SELF"}'`,
     exec_failed: '\n❌ Execution failed: {0}',
-    login_usage: 'Usage: openyida login [--qwenwork] [entryUrl|--public|--alibaba|--intl] [--no-browser] [--check-only] [--json] [--client-id <clientId>] [--dingtalk <domestic|intl>]',
-    login_example: 'Examples:\n  openyida login                         # Automatically open the browser via OAuth loopback login\n  openyida login --no-browser            # Let the caller handle the authorization URL\n  openyida login --check-only --json     # Check token auth status only\n  openyida login --intl                  # Login against the international environment\n  OPENYIDA_NO_BROWSER=1 openyida login   # Let the caller handle the authorization URL via env variable\n  openyida auth login                    # Login alias',
+    login_usage: 'Usage: openyida login [--qwenwork] [entryUrl|--public|--alibaba|--intl] [--no-browser] [--device [--request-only|--poll]] [--env-hint <name>] [--check-only] [--json] [--client-id <clientId>] [--dingtalk <domestic|intl>]',
+    login_example: 'Examples:\n  openyida login                         # Automatically open the browser via OAuth loopback login\n  openyida login --device                # Sign in using a browser on another device\n  openyida login --no-browser            # Let the caller handle the authorization URL\n  openyida login --check-only --json     # Check token auth status only\n  openyida login --intl                  # Login against the international environment\n  OPENYIDA_NO_BROWSER=1 openyida login   # Let the caller handle the authorization URL via env variable\n  openyida auth login                    # Login alias',
     login_unsupported_option: 'Removed legacy login option is no longer supported: {0}. Use token/OAuth login; host-injected mode only checks the injected token.',
     first_run_title: '  🤖 OpenYida - AI Conversation Mode Activated!               ',
     first_run_welcome: "  {0}Welcome to OpenYida!{1} Here's a quick start guide:",
@@ -757,6 +760,8 @@ module.exports = {
     version_label: '  버전:       {0}'
   },
   login: {
+    persistence_failed: '인증은 완료되었지만 로그인 상태를 저장하지 못했습니다. openyida doctor --auth --json을 실행하고 저장소 접근 문제를 해결한 후 다시 로그인하세요.',
+    storage_access_denied: '저장된 로그인 상태를 읽을 수 없습니다. 다시 로그인하기 전에 인증 디렉터리의 접근 권한을 확인하세요.',
     title: '🔐 Yida 로그인',
     logout_title: '  openyida logout - Yida Logout Tool',
     cookie_file_label: '\n  Token file: {0}',
@@ -771,9 +776,23 @@ module.exports = {
     playwright_install2: '   npx playwright install chromium',
     browser_opening: '\n🔐 Opening browser for OAuth login...',
     oauth_success_title: '로그인되었습니다',
-    oauth_success_message: '로그인이 완료되었습니다. 이전 창으로 돌아가 계속 진행하세요.',
-    oauth_closing: '이 창을 자동으로 닫는 중입니다…',
-    oauth_manual_close: '이 창을 자동으로 닫지 못했습니다. 수동으로 닫은 뒤 이전 창으로 돌아가 계속 진행하세요.',
+    oauth_success_message: '이전 창으로 돌아가 계속하세요.',
+    oauth_closing: '페이지를 닫는 중…',
+    oauth_manual_close: '이 페이지를 닫아도 됩니다.',
+    device_title: '기기 코드 로그인:',
+    device_open: '열기',
+    device_enter_code: '코드 입력:',
+    device_or_direct: '또는 직접 열기:',
+    device_completed: '기기 인증이 완료되었습니다.',
+    device_timeout: '기기 인증 시간이 초과되었습니다. 기기 코드가 아직 확인 대기 중일 수 있습니다',
+    device_missing_params: '기기 코드 흐름에는 authBaseUrl과 clientId가 필요합니다',
+    device_poll_missing_params: '기기 토큰 폴링에는 authBaseUrl, clientId, deviceCode가 필요합니다',
+    device_invalid_code_response: '인증 서비스가 사용 가능한 기기 코드를 반환하지 않았습니다',
+    device_link_failed: '로그인 링크를 만들 수 없습니다. 로그인을 다시 시작하세요.',
+    device_code_expired: '기기 코드가 만료되었습니다. login --device를 다시 실행하세요',
+    device_access_denied: '확인 페이지에서 인증이 거부되었습니다',
+    device_2xx_no_token: '인증 서비스가 accessToken 없이 2xx를 반환했습니다',
+    device_context_mismatch: '대기 중인 기기 코드의 환경, 클라이언트 또는 환경 힌트가 현재 명령과 다릅니다. 발급 시 설정으로 login --device --poll을 실행하거나 새 코드를 요청하세요.',
     oauth_failure_title: '로그인이 완료되지 않았습니다',
     oauth_invalid_state: '로그인 요청을 확인할 수 없습니다. 터미널로 돌아가 다시 시도하세요.',
     oauth_missing_code: '인증 정보를 받지 못했습니다. 터미널로 돌아가 다시 시도하세요.',
@@ -1470,6 +1489,7 @@ module.exports = {
     failed: 'Page lint check failed'
   },
   publish: {
+    lint_analysis_card_double_surface: '프로그래밍 카드의 Host와 콘텐츠 루트가 배경과 둥근 모서리를 중복 렌더링합니다. Host가 외곽을 담당하면 콘텐츠 전체의 배경, 테두리, 모서리 반경을 제거하세요. 사용자 지정 페이지에서 패널을 그리는 query Host에는 appearance={{ background: "transparent", borderRadius: 0 }}를 명시하고 각 상태와 컨테이너 높이를 확인하세요.',
     canvas_path_missing_app_type: '{0}행: 이동 주소에 appType이 없습니다. canvas-navigation과 확인된 ID로 /{appType}/{pageType}/{formUuid}를 구성하세요. /custom/ 단독 경로는 사용하지 마세요.',
     canvas_theme_fixed_brand_allowed: '{0}행의 고정 브랜드 색상({1})을 유지했습니다. 이 값은 앱 테마를 따르지 않습니다.',
     canvas_theme_fixed_brand_relaxed: '{0}행의 ConfigProvider가 브랜드 상호작용 색상({1})을 하드코딩했습니다. 기본적으로 더 이상 게시를 차단하지 않고 그대로 계속합니다. 다만 이 색상은 애플리케이션 테마를 따르지 않습니다. --fix-theme로 자동 마이그레이션하거나 canvas-theme로 수동 마이그레이션하세요. CI에서 강제 실패하려면 --strict-theme를 사용하세요.',
@@ -2280,6 +2300,7 @@ module.exports.upgrade_app_theme = require('../../lib/core/locales/en').upgrade_
 module.exports.help.cmd_upgrade_app_theme = require('../../lib/core/locales/en').help.cmd_upgrade_app_theme;
 
 module.exports.app_theme = require('../../lib/core/locales/en').app_theme;
+module.exports.help.cmd_app_theme_runtime = '앱에 적용된 테마 컨텍스트 조회 (읽기 전용)';
 module.exports.help.cmd_app_theme_snapshot = require('../../lib/core/locales/en').help.cmd_app_theme_snapshot;
 module.exports.help.cmd_app_theme_restore = require('../../lib/core/locales/en').help.cmd_app_theme_restore;
 
@@ -2376,7 +2397,7 @@ Object.assign(module.exports.formula_v2, {
   "reference_details_unknown": "필드 또는 하위 필드 {0}의 전체 정의와 유형이 확인되지 않았습니다.",
   "contract_not_supported": "이 검사기는 {0}의 구문과 실행 방식을 지원하지 않습니다. 대상 설정의 검사 기능을 사용하세요.",
   "consumer_required": "{0}에는 대상 설정의 전처리와 데이터 문맥이 필요합니다. 해당 진입점에서 검사하세요.",
-  "contracts_help": "형식: field-value, validation-rule, business-action, node-expression. dataset-expression과 javascript 검사기는 아직 지원하지 않습니다. 같은 형식을 여러 디자이너에서 사용할 수 있습니다. 자세한 내용은 --json."
+  "contracts_help": "검사 지원: field-value, validation-rule, business-action, node-expression. dataset-expression과 javascript 검사는 지원하지 않습니다. 해당 설정 화면에서 확인하세요. 자세한 내용은 --json."
 });
 Object.assign(module.exports.help, {"cmd_formula_contracts": "수식 저장 형식 및 검사 범위 보기"});
 
@@ -2566,3 +2587,9 @@ module.exports.data_clear = {
   write_unverified: "날짜 비우기 결과가 확인되지 않았습니다. 기존 레코드를 다시 읽고 쓰기를 반복하지 마세요.",
   readback_mismatch: "날짜 비우기를 확인할 수 없거나 다른 읽기 가능한 필드 또는 폼 버전이 변경되었습니다. 기존 레코드를 확인하고 쓰기를 반복하지 마세요.",
 };
+
+Object.assign(module.exports.agent || (module.exports.agent = {}), {
+  runtime_not_configured: '실행 구성 요소가 없거나 현재 OpenYida 버전과 일치하지 않습니다. 선택적 종속성을 제외하지 말고 OpenYida를 다시 설치하세요.',
+  runtime_catalog_unavailable: '현재 시스템의 실행 구성 요소 설정이 없습니다. 설치가 완료되었는지, 운영 체제와 프로세서 아키텍처가 지원되는지 확인하세요.',
+  development_paths_required: '개발 모드에는 --runtime-path와 --runtime-manifest가 모두 필요합니다.'
+});

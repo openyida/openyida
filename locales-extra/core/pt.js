@@ -5,6 +5,9 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  analysis_cli: require('../../lib/core/locales/en').analysis_cli,
+  form_layout_upgrade: {'description':'Preparar ou aplicar a migração de divisores e permissões dos campos','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'A migração do formulário está incompleta ({0}). Revise o plano e a configuração atual.'},
+  chart_colors: require('../../lib/core/locales/en').chart_colors,
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
   connector_account: require('../../lib/core/locales/en').connector_account,
   data_upgrade: require('../../lib/core/locales/en').data_upgrade,
@@ -512,8 +515,8 @@ module.exports = {
     save_permission_usage: 'Usage: openyida save-permission <appType> <formUuid> [--package-uuid <packageUuid>] [--data-permission <json>] [--action-permission <json>] [--package-type <FORM_PACKAGE_VIEW|FORM_PACKAGE_START>]',
     save_permission_example: `Example: openyida save-permission APP_XXX FORM-XXX --data-permission '{"role":"DEFAULT","dataRange":"SELF"}'`,
     exec_failed: '\n❌ Execution failed: {0}',
-    login_usage: 'Usage: openyida login [--qwenwork] [entryUrl|--public|--alibaba|--intl] [--no-browser] [--check-only] [--json] [--client-id <clientId>] [--dingtalk <domestic|intl>]',
-    login_example: 'Examples:\n  openyida login                         # Automatically open the browser via OAuth loopback login\n  openyida login --no-browser            # Let the caller handle the authorization URL\n  openyida login --check-only --json     # Check token auth status only\n  openyida login --intl                  # Login against the international environment\n  OPENYIDA_NO_BROWSER=1 openyida login   # Let the caller handle the authorization URL via env variable\n  openyida auth login                    # Login alias',
+    login_usage: 'Usage: openyida login [--qwenwork] [entryUrl|--public|--alibaba|--intl] [--no-browser] [--device [--request-only|--poll]] [--env-hint <name>] [--check-only] [--json] [--client-id <clientId>] [--dingtalk <domestic|intl>]',
+    login_example: 'Examples:\n  openyida login                         # Automatically open the browser via OAuth loopback login\n  openyida login --device                # Sign in using a browser on another device\n  openyida login --no-browser            # Let the caller handle the authorization URL\n  openyida login --check-only --json     # Check token auth status only\n  openyida login --intl                  # Login against the international environment\n  OPENYIDA_NO_BROWSER=1 openyida login   # Let the caller handle the authorization URL via env variable\n  openyida auth login                    # Login alias',
     login_unsupported_option: 'Removed legacy login option is no longer supported: {0}. Use token/OAuth login; host-injected mode only checks the injected token.',
     first_run_title: '  🤖 OpenYida - AI Conversation Mode Activated!               ',
     first_run_welcome: "  {0}Welcome to OpenYida!{1} Here's a quick start guide:",
@@ -757,6 +760,8 @@ module.exports = {
     version_label: '  Versão:       {0}'
   },
   login: {
+    persistence_failed: 'A autorização foi concluída, mas não foi possível salvar a sessão. Execute openyida doctor --auth --json e corrija o acesso antes de entrar novamente.',
+    storage_access_denied: 'Não foi possível ler a sessão salva. Verifique as permissões do diretório de autenticação antes de entrar novamente.',
     title: '🔐 Login no Yida',
     logout_title: '  openyida logout - Yida Logout Tool',
     cookie_file_label: '\n  Token file: {0}',
@@ -771,9 +776,23 @@ module.exports = {
     playwright_install2: '   npx playwright install chromium',
     browser_opening: '\n🔐 Opening browser for OAuth login...',
     oauth_success_title: 'Login efetuado',
-    oauth_success_message: 'O login foi concluído. Volte à janela anterior para continuar.',
-    oauth_closing: 'Fechando esta janela automaticamente…',
-    oauth_manual_close: 'Não foi possível fechar esta janela automaticamente. Feche-a manualmente e volte à janela anterior para continuar.',
+    oauth_success_message: 'Volte à janela anterior para continuar.',
+    oauth_closing: 'Fechando a página…',
+    oauth_manual_close: 'Você pode fechar esta página.',
+    device_title: 'Login com código do dispositivo:',
+    device_open: 'Abrir',
+    device_enter_code: 'Digite o código:',
+    device_or_direct: 'Ou abra diretamente:',
+    device_completed: 'Autorização do dispositivo concluída.',
+    device_timeout: 'A autorização do dispositivo expirou; o código ainda pode estar aguardando verificação',
+    device_missing_params: 'O fluxo de código do dispositivo requer authBaseUrl e clientId',
+    device_poll_missing_params: 'A consulta do token do dispositivo requer authBaseUrl, clientId e deviceCode',
+    device_invalid_code_response: 'O serviço de autenticação não retornou um código de dispositivo válido',
+    device_link_failed: 'Não foi possível criar o link de login. Inicie o login novamente.',
+    device_code_expired: 'O código do dispositivo expirou; execute login --device novamente',
+    device_access_denied: 'A autorização foi negada na página de verificação',
+    device_2xx_no_token: 'O serviço de autenticação retornou 2xx sem accessToken',
+    device_context_mismatch: 'O código pendente pertence a outro ambiente, cliente ou indicação de ambiente. Execute login --device --poll com as configurações originais ou solicite um novo código.',
     oauth_failure_title: 'Login não concluído',
     oauth_invalid_state: 'Não foi possível verificar a solicitação de login. Volte ao terminal e tente novamente.',
     oauth_missing_code: 'Nenhuma informação de autorização foi recebida. Volte ao terminal e tente novamente.',
@@ -1471,6 +1490,7 @@ module.exports = {
     failed: 'Page lint check failed'
   },
   publish: {
+    lint_analysis_card_double_surface: 'O Host do cartão programável e a raiz do conteúdo desenham ambos uma superfície arredondada. Se o Host define a moldura, remova o fundo, a borda e o raio globais do conteúdo. Para um painel desenhado pela página com um query Host, defina explicitamente appearance={{ background: "transparent", borderRadius: 0 }}. Verifique todos os estados e as alturas dos contêineres.',
     canvas_path_missing_app_type: 'Linha {0}: falta appType no destino. Use canvas-navigation e IDs verificados para /{appType}/{pageType}/{formUuid}, não uma rota /custom/ isolada.',
     canvas_theme_fixed_brand_allowed: 'A cor de marca fixa na linha {0} ({1}) foi mantida; ela não acompanha o tema do aplicativo.',
     canvas_theme_fixed_brand_relaxed: 'Linha {0}: ConfigProvider codifica uma cor de interação de marca ({1}). A publicação não é mais bloqueada por padrão e continua como está, mas essa cor não seguirá o tema da aplicação. Adicione --fix-theme para migrar automaticamente ou migre manualmente para canvas-theme; use --strict-theme para falhar no CI.',
@@ -2281,6 +2301,7 @@ module.exports.upgrade_app_theme = require('../../lib/core/locales/en').upgrade_
 module.exports.help.cmd_upgrade_app_theme = require('../../lib/core/locales/en').help.cmd_upgrade_app_theme;
 
 module.exports.app_theme = require('../../lib/core/locales/en').app_theme;
+module.exports.help.cmd_app_theme_runtime = 'Consultar o contexto do tema ativo da aplicação (somente leitura)';
 module.exports.help.cmd_app_theme_snapshot = require('../../lib/core/locales/en').help.cmd_app_theme_snapshot;
 module.exports.help.cmd_app_theme_restore = require('../../lib/core/locales/en').help.cmd_app_theme_restore;
 
@@ -2377,7 +2398,7 @@ Object.assign(module.exports.formula_v2, {
   "reference_details_unknown": "A definição completa e o tipo do campo ou subcampo {0} não foram verificados.",
   "contract_not_supported": "Este verificador não suporta a sintaxe nem a execução de {0}; use o validador da configuração de destino.",
   "consumer_required": "{0} requer o pré-processamento e o contexto de dados da configuração de destino. Valide-o na interface correspondente.",
-  "contracts_help": "Formatos: field-value, validation-rule, business-action e node-expression. dataset-expression e javascript ainda não têm adaptador de verificação. Um formato pode atender a vários editores. Detalhes: --json."
+  "contracts_help": "Verificações disponíveis: field-value, validation-rule, business-action e node-expression. A verificação de dataset-expression e javascript não é suportada; use o editor de configuração correspondente. Detalhes: --json."
 });
 Object.assign(module.exports.help, {"cmd_formula_contracts": "Mostrar formatos de fórmula e escopo de verificação"});
 
@@ -2567,3 +2588,9 @@ module.exports.data_clear = {
   write_unverified: "O resultado da limpeza das datas não foi confirmado. Leia o registro existente antes de tentar outra gravação.",
   readback_mismatch: "Não foi possível verificar a limpeza, ou outro campo legível ou a versão do formulário mudou. Confira o registro existente; não repita a gravação.",
 };
+
+Object.assign(module.exports.agent || (module.exports.agent = {}), {
+  runtime_not_configured: 'O componente de execução está ausente ou não corresponde a esta versão do OpenYida. Reinstale o OpenYida sem omitir as dependências opcionais.',
+  runtime_catalog_unavailable: 'Esta instalação não contém a configuração de execução para este sistema. Verifique a instalação e o suporte ao sistema operacional e à arquitetura do processador.',
+  development_paths_required: 'O modo de desenvolvimento exige --runtime-path e --runtime-manifest.'
+});

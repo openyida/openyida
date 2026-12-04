@@ -5,6 +5,9 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  analysis_cli: require('../../lib/core/locales/en').analysis_cli,
+  form_layout_upgrade: {'description':'Migration von Formulartrennlinien und Feldrechten vorbereiten oder ausführen','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'Formularmigration unvollständig ({0}). Prüfen Sie den Plan und die aktuelle Konfiguration.'},
+  chart_colors: require('../../lib/core/locales/en').chart_colors,
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
   connector_account: require('../../lib/core/locales/en').connector_account,
   data_upgrade: require('../../lib/core/locales/en').data_upgrade,
@@ -512,8 +515,8 @@ module.exports = {
     save_permission_usage: 'Usage: openyida save-permission <appType> <formUuid> [--package-uuid <packageUuid>] [--data-permission <json>] [--action-permission <json>] [--package-type <FORM_PACKAGE_VIEW|FORM_PACKAGE_START>]',
     save_permission_example: `Example: openyida save-permission APP_XXX FORM-XXX --data-permission '{"role":"DEFAULT","dataRange":"SELF"}'`,
     exec_failed: '\n❌ Execution failed: {0}',
-    login_usage: 'Usage: openyida login [--qwenwork] [entryUrl|--public|--alibaba|--intl] [--no-browser] [--check-only] [--json] [--client-id <clientId>] [--dingtalk <domestic|intl>]',
-    login_example: 'Examples:\n  openyida login                         # Automatically open the browser via OAuth loopback login\n  openyida login --no-browser            # Let the caller handle the authorization URL\n  openyida login --check-only --json     # Check token auth status only\n  openyida login --intl                  # Login against the international environment\n  OPENYIDA_NO_BROWSER=1 openyida login   # Let the caller handle the authorization URL via env variable\n  openyida auth login                    # Login alias',
+    login_usage: 'Usage: openyida login [--qwenwork] [entryUrl|--public|--alibaba|--intl] [--no-browser] [--device [--request-only|--poll]] [--env-hint <name>] [--check-only] [--json] [--client-id <clientId>] [--dingtalk <domestic|intl>]',
+    login_example: 'Examples:\n  openyida login                         # Automatically open the browser via OAuth loopback login\n  openyida login --device                # Sign in using a browser on another device\n  openyida login --no-browser            # Let the caller handle the authorization URL\n  openyida login --check-only --json     # Check token auth status only\n  openyida login --intl                  # Login against the international environment\n  OPENYIDA_NO_BROWSER=1 openyida login   # Let the caller handle the authorization URL via env variable\n  openyida auth login                    # Login alias',
     login_unsupported_option: 'Removed legacy login option is no longer supported: {0}. Use token/OAuth login; host-injected mode only checks the injected token.',
     first_run_title: '  🤖 OpenYida - AI Conversation Mode Activated!               ',
     first_run_welcome: "  {0}Welcome to OpenYida!{1} Here's a quick start guide:",
@@ -757,6 +760,8 @@ module.exports = {
     version_label: '  Version:       {0}'
   },
   login: {
+    persistence_failed: 'Die Autorisierung ist abgeschlossen, aber die Sitzung konnte nicht gespeichert werden. Führen Sie openyida doctor --auth --json aus und beheben Sie den Speicherzugriff vor der erneuten Anmeldung.',
+    storage_access_denied: 'Die gespeicherte Sitzung kann nicht gelesen werden. Prüfen Sie vor der erneuten Anmeldung die Zugriffsrechte des Authentifizierungsverzeichnisses.',
     title: '🔐 Yida-Anmeldung',
     logout_title: '  openyida logout - Yida Logout Tool',
     cookie_file_label: '\n  Token file: {0}',
@@ -771,9 +776,23 @@ module.exports = {
     playwright_install2: '   npx playwright install chromium',
     browser_opening: '\n🔐 Opening browser for OAuth login...',
     oauth_success_title: 'Anmeldung erfolgreich',
-    oauth_success_message: 'Die Anmeldung ist abgeschlossen. Kehren Sie zum vorherigen Fenster zurück, um fortzufahren.',
-    oauth_closing: 'Dieses Fenster wird automatisch geschlossen…',
-    oauth_manual_close: 'Dieses Fenster konnte nicht automatisch geschlossen werden. Schließen Sie es manuell und kehren Sie zum vorherigen Fenster zurück, um fortzufahren.',
+    oauth_success_message: 'Kehren Sie zum vorherigen Fenster zurück.',
+    oauth_closing: 'Seite wird geschlossen…',
+    oauth_manual_close: 'Sie können diese Seite schließen.',
+    device_title: 'Anmeldung mit Gerätecode:',
+    device_open: 'Öffnen',
+    device_enter_code: 'Code eingeben:',
+    device_or_direct: 'Oder direkt öffnen:',
+    device_completed: 'Geräteautorisierung abgeschlossen.',
+    device_timeout: 'Zeitüberschreitung bei der Geräteautorisierung; der Gerätecode wartet möglicherweise noch auf Bestätigung',
+    device_missing_params: 'Der Gerätecode-Ablauf benötigt authBaseUrl und clientId',
+    device_poll_missing_params: 'Die Geräte-Token-Abfrage benötigt authBaseUrl, clientId und deviceCode',
+    device_invalid_code_response: 'Der Authentifizierungsdienst hat keinen verwendbaren Gerätecode zurückgegeben',
+    device_link_failed: 'Der Anmeldelink konnte nicht erstellt werden. Starten Sie die Anmeldung erneut.',
+    device_code_expired: 'Der Gerätecode ist abgelaufen; führen Sie login --device erneut aus',
+    device_access_denied: 'Die Autorisierung wurde auf der Bestätigungsseite abgelehnt',
+    device_2xx_no_token: 'Der Authentifizierungsdienst gab 2xx ohne accessToken zurück',
+    device_context_mismatch: 'Der ausstehende Gerätecode gehört zu einer anderen Umgebung, einem anderen Client oder Umgebungshinweis. Führen Sie login --device --poll mit den ursprünglichen Einstellungen aus oder fordern Sie einen neuen Code an.',
     oauth_failure_title: 'Anmeldung nicht abgeschlossen',
     oauth_invalid_state: 'Die Anmeldeanfrage konnte nicht überprüft werden. Kehren Sie zum Terminal zurück und versuchen Sie es erneut.',
     oauth_missing_code: 'Es wurden keine Autorisierungsinformationen empfangen. Kehren Sie zum Terminal zurück und versuchen Sie es erneut.',
@@ -1469,6 +1488,7 @@ module.exports = {
     failed: 'Page lint check failed'
   },
   publish: {
+    lint_analysis_card_double_surface: 'Der Host der programmierbaren Karte und die Inhaltswurzel zeichnen beide eine abgerundete Fläche. Wenn der Host den Rahmen übernimmt, entfernen Sie Hintergrund, Rand und Radius der gesamten Inhaltsfläche. Bei einem von der Seite gezeichneten Panel mit query Host setzen Sie explizit appearance={{ background: "transparent", borderRadius: 0 }}. Prüfen Sie alle Zustände und Containerhöhen.',
     canvas_path_missing_app_type: 'Zeile {0}: Im Navigationsziel fehlt appType. Nutzen Sie canvas-navigation und echte IDs für /{appType}/{pageType}/{formUuid} statt /custom/.',
     canvas_theme_fixed_brand_allowed: 'Die feste Markenfarbe in Zeile {0} ({1}) bleibt erhalten und folgt nicht dem Anwendungsthema.',
     canvas_theme_fixed_brand_relaxed: 'Zeile {0}: ConfigProvider codiert eine Marken-Interaktionsfarbe ({1}) fest. Die Veröffentlichung wird standardmäßig nicht mehr blockiert und wird unverändert fortgesetzt, aber diese Farbe folgt nicht dem Anwendungsthema. Fügen Sie --fix-theme für die automatische Migration hinzu oder migrieren Sie manuell zu canvas-theme; verwenden Sie --strict-theme, um in CI hart zu scheitern.',
@@ -2279,6 +2299,7 @@ module.exports.upgrade_app_theme = require('../../lib/core/locales/en').upgrade_
 module.exports.help.cmd_upgrade_app_theme = require('../../lib/core/locales/en').help.cmd_upgrade_app_theme;
 
 module.exports.app_theme = require('../../lib/core/locales/en').app_theme;
+module.exports.help.cmd_app_theme_runtime = 'Aktiven Designkontext der Anwendung lesen (schreibgeschützt)';
 module.exports.help.cmd_app_theme_snapshot = require('../../lib/core/locales/en').help.cmd_app_theme_snapshot;
 module.exports.help.cmd_app_theme_restore = require('../../lib/core/locales/en').help.cmd_app_theme_restore;
 
@@ -2375,7 +2396,7 @@ Object.assign(module.exports.formula_v2, {
   "reference_details_unknown": "Die vollständige Definition und der Typ des Feldes oder Unterfeldes {0} sind nicht bestätigt.",
   "contract_not_supported": "Diese Prüfung unterstützt Syntax und Ausführung von {0} nicht. Verwenden Sie die Prüfung der Zielkonfiguration.",
   "consumer_required": "{0} benötigt die Vorverarbeitung und den Datenkontext der Zielkonfiguration. Prüfen Sie es am entsprechenden Einstiegspunkt.",
-  "contracts_help": "Formate: field-value, validation-rule, business-action und node-expression. Für dataset-expression und javascript gibt es noch keinen Prüfadapter. Ein Format kann mehreren Designern dienen. Details: --json."
+  "contracts_help": "Unterstützte Prüfungen: field-value, validation-rule, business-action und node-expression. Prüfungen für dataset-expression und javascript werden nicht unterstützt; verwenden Sie den zugehörigen Konfigurationseditor. Details: --json."
 });
 Object.assign(module.exports.help, {"cmd_formula_contracts": "Formelformate und Prüfumfang anzeigen"});
 
@@ -2565,3 +2586,9 @@ module.exports.data_clear = {
   write_unverified: "Das Leeren der Datumsfelder ist nicht bestätigt. Lesen Sie den vorhandenen Datensatz vor einem weiteren Schreibversuch zurück.",
   readback_mismatch: "Das Leeren konnte nicht bestätigt werden, oder ein anderes lesbares Feld bzw. die Formularversion hat sich geändert. Prüfen Sie den Datensatz und wiederholen Sie das Schreiben nicht.",
 };
+
+Object.assign(module.exports.agent || (module.exports.agent = {}), {
+  runtime_not_configured: 'Die Laufzeitkomponente fehlt oder passt nicht zu dieser OpenYida-Version. Installieren Sie OpenYida erneut, ohne optionale Abhängigkeiten auszulassen.',
+  runtime_catalog_unavailable: 'Diese Installation enthält keine Laufzeitkonfiguration für dieses System. Prüfen Sie die Installation und die Unterstützung von Betriebssystem und Prozessorarchitektur.',
+  development_paths_required: 'Der Entwicklungsmodus erfordert sowohl --runtime-path als auch --runtime-manifest.'
+});

@@ -5,6 +5,9 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  analysis_cli: require('../../lib/core/locales/en').analysis_cli,
+  form_layout_upgrade: {'description':'既存フォームの区切り線とフィールド権限の移行を準備・実行','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'フォームの移行が完了していません（{0}）。計画と現在の設定を確認してください。'},
+  chart_colors: require('../../lib/core/locales/en').chart_colors,
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
   connector_account: require('../../lib/core/locales/en').connector_account,
   data_upgrade: require('../../lib/core/locales/en').data_upgrade,
@@ -500,8 +503,8 @@ module.exports = {
     save_permission_usage: 'Usage: openyida save-permission <appType> <formUuid> [--package-uuid <packageUuid>] [--data-permission <json>] [--action-permission <json>] [--package-type <FORM_PACKAGE_VIEW|FORM_PACKAGE_START>]',
     save_permission_example: `Example: openyida save-permission APP_XXX FORM-XXX --data-permission '{"role":"DEFAULT","dataRange":"SELF"}'`,
     exec_failed: '\n❌ 実行に失敗しました: {0}',
-    login_usage: 'Usage: openyida login [--qwenwork] [entryUrl|--public|--alibaba|--intl] [--no-browser] [--check-only] [--json] [--client-id <clientId>] [--dingtalk <domestic|intl>]',
-    login_example: 'Examples:\n  openyida login                         # Automatically open the browser via OAuth loopback login\n  openyida login --no-browser            # Let the caller handle the authorization URL\n  openyida login --check-only --json     # Check token auth status only\n  openyida login --intl                  # Login against the international environment\n  OPENYIDA_NO_BROWSER=1 openyida login   # Let the caller handle the authorization URL via env variable\n  openyida auth login                    # Login alias',
+    login_usage: 'Usage: openyida login [--qwenwork] [entryUrl|--public|--alibaba|--intl] [--no-browser] [--device [--request-only|--poll]] [--env-hint <name>] [--check-only] [--json] [--client-id <clientId>] [--dingtalk <domestic|intl>]',
+    login_example: 'Examples:\n  openyida login                         # Automatically open the browser via OAuth loopback login\n  openyida login --device                # Sign in using a browser on another device\n  openyida login --no-browser            # Let the caller handle the authorization URL\n  openyida login --check-only --json     # Check token auth status only\n  openyida login --intl                  # Login against the international environment\n  OPENYIDA_NO_BROWSER=1 openyida login   # Let the caller handle the authorization URL via env variable\n  openyida auth login                    # Login alias',
     login_unsupported_option: 'Removed legacy login option is no longer supported: {0}. Use token/OAuth login; host-injected mode only checks the injected token.',
     first_run_title: '  🤖 OpenYida - AI 会話モードが有効になりました！                ',
     first_run_welcome: '  {0}OpenYida へようこそ！{1} クイックスタートガイドをご覧ください：',
@@ -738,6 +741,8 @@ module.exports = {
     unknown: '（不明）'
   },
   login: {
+    persistence_failed: '認証は完了しましたが、ログイン状態を保存できませんでした。openyida doctor --auth --json を実行し、保存先へのアクセスを修復してから再度ログインしてください。',
+    storage_access_denied: '保存済みのログイン状態を読み取れません。再度ログインする前に、認証ディレクトリへのアクセス権を確認してください。',
     title: '  openyida login - Yida ログインツール',
     logout_title: '  openyida logout - Yida ログアウトツール',
     cookie_file_label: '\n  Token ファイル: {0}',
@@ -752,9 +757,23 @@ module.exports = {
     playwright_install2: '   npx playwright install chromium',
     browser_opening: '\n🔐 ブラウザを開いて OAuth ログインを開始します...',
     oauth_success_title: 'ログインしました',
-    oauth_success_message: 'ログインが完了しました。元のウィンドウに戻って操作を続けてください。',
-    oauth_closing: 'このウィンドウを自動的に閉じています…',
-    oauth_manual_close: 'このウィンドウを自動で閉じることができませんでした。手動で閉じて、元のウィンドウに戻って操作を続けてください。',
+    oauth_success_message: '元のウィンドウに戻って続けてください。',
+    oauth_closing: 'ページを閉じています…',
+    oauth_manual_close: 'このページは閉じてかまいません。',
+    device_title: 'デバイスコードでログイン:',
+    device_open: '開く',
+    device_enter_code: 'コードを入力:',
+    device_or_direct: 'または直接開く:',
+    device_completed: 'デバイスの認証が完了しました。',
+    device_timeout: 'デバイス認証がタイムアウトしました。デバイスコードはまだ確認待ちの可能性があります',
+    device_missing_params: 'デバイスコードフローには authBaseUrl と clientId が必要です',
+    device_poll_missing_params: 'デバイストークンのポーリングには authBaseUrl、clientId、deviceCode が必要です',
+    device_invalid_code_response: '認証サービスから有効なデバイスコードが返されませんでした',
+    device_link_failed: 'ログインリンクを作成できません。ログインをやり直してください。',
+    device_code_expired: 'デバイスコードの有効期限が切れました。login --device を再実行してください',
+    device_access_denied: '確認ページで認証が拒否されました',
+    device_2xx_no_token: '認証サービスが accessToken を含まない 2xx を返しました',
+    device_context_mismatch: '保留中のデバイスコードの環境、クライアント、または環境ヒントが現在のコマンドと異なります。申請時と同じ設定で login --device --poll を実行するか、新しいコードを取得してください。',
     oauth_failure_title: 'ログインが完了していません',
     oauth_invalid_state: 'ログイン要求を確認できませんでした。ターミナルに戻ってもう一度お試しください。',
     oauth_missing_code: '認証情報を受信できませんでした。ターミナルに戻ってもう一度お試しください。',
@@ -1422,6 +1441,7 @@ module.exports = {
     failed: 'Page lint check failed'
   },
   publish: {
+    lint_analysis_card_double_surface: 'プログラマブルカードの Host とコンテンツのルートが背景と角丸を重複して描画しています。Host が外枠を担う場合は、コンテンツ全体の背景・枠線・角丸を削除してください。カスタムページ側でパネルを描画する query Host では appearance={{ background: "transparent", borderRadius: 0 }} を明示し、各状態とコンテナの高さを確認してください。',
     canvas_path_missing_app_type: '行 {0}: 遷移先に appType がありません。canvas-navigation と確認済み ID で /{appType}/{pageType}/{formUuid} を構築し、/custom/ 単独のパスを避けてください。',
     canvas_theme_fixed_brand_allowed: '行 {0}（{1}）の固定ブランド色を保持しました。この値はアプリのテーマに追従しません。',
     canvas_theme_fixed_brand_relaxed: '{0} 行目の ConfigProvider がブランド操作色（{1}）をハードコードしています。既定では公開をブロックしなくなり、そのまま続行します。ただしこの色はアプリテーマに追従しません。--fix-theme で自動移行するか、canvas-theme へ手動移行してください。CI で強制的に失敗させるには --strict-theme を使用します。',
@@ -2208,6 +2228,7 @@ module.exports.upgrade_app_theme = require('../../lib/core/locales/en').upgrade_
 module.exports.help.cmd_upgrade_app_theme = require('../../lib/core/locales/en').help.cmd_upgrade_app_theme;
 
 module.exports.app_theme = require('../../lib/core/locales/en').app_theme;
+module.exports.help.cmd_app_theme_runtime = 'アプリで有効なテーマのコンテキストを取得（読み取り専用）';
 module.exports.help.cmd_app_theme_snapshot = require('../../lib/core/locales/en').help.cmd_app_theme_snapshot;
 module.exports.help.cmd_app_theme_restore = require('../../lib/core/locales/en').help.cmd_app_theme_restore;
 
@@ -2304,7 +2325,7 @@ Object.assign(module.exports.formula_v2, {
   "reference_details_unknown": "フィールドまたはサブフィールド {0} の完全な定義と型は未確認です。",
   "contract_not_supported": "このチェッカーは {0} の構文と実行方式に未対応です。対象設定の検証機能を使用してください。",
   "consumer_required": "{0} には対象設定の前処理とデータコンテキストが必要です。対応する画面で検証してください。",
-  "contracts_help": "形式：field-value、validation-rule、business-action、node-expression。dataset-expression と javascript のチェッカーは未対応です。同じ形式を複数のデザイナーで利用できます。詳細は --json。"
+  "contracts_help": "検査対象：field-value、validation-rule、business-action、node-expression。dataset-expression と javascript の検査には対応していません。対応する設定画面で確認してください。詳細は --json。"
 });
 Object.assign(module.exports.help, {"cmd_formula_contracts": "数式の保存形式とチェック範囲を表示"});
 
@@ -2494,3 +2515,9 @@ module.exports.data_clear = {
   write_unverified: "日付クリアの結果は未確認です。既存レコードを読み戻し、書き込みを繰り返さないでください。",
   readback_mismatch: "日付クリアを検証できないか、他の読み取り可能な項目またはフォームのバージョンが変わりました。既存レコードを確認し、書き込みを繰り返さないでください。",
 };
+
+Object.assign(module.exports.agent || (module.exports.agent = {}), {
+  runtime_not_configured: '実行コンポーネントがないか、この OpenYida のバージョンと一致しません。オプションの依存関係を省略せずに OpenYida を再インストールしてください。',
+  runtime_catalog_unavailable: 'このシステムの実行コンポーネント設定がありません。インストールが完全で、OS とプロセッサのアーキテクチャがサポートされているか確認してください。',
+  development_paths_required: '開発モードには --runtime-path と --runtime-manifest の両方が必要です。'
+});

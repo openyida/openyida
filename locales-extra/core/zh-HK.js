@@ -6,6 +6,9 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  analysis_cli: require('../../lib/core/locales/en').analysis_cli,
+  form_layout_upgrade: {'description':'準備或執行歷史表單分割線與欄位權限遷移','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'表單結構遷移未完成（{0}）。請檢查方案與目前設定後再處理。'},
+  chart_colors: require('../../lib/core/locales/en').chart_colors,
   connector_runtime: require('../../lib/core/locales/zh').connector_runtime,
   connector_account: require('../../lib/core/locales/zh').connector_account,
   data_upgrade: {
@@ -505,8 +508,8 @@ module.exports = {
     save_permission_usage: '用法：openyida save-permission <appType> <formUuid> [--package-uuid <packageUuid>] [--data-permission <json>] [--action-permission <json>] [--package-type <FORM_PACKAGE_VIEW|FORM_PACKAGE_START>]',
     save_permission_example: `範例：openyida save-permission APP_XXX FORM-XXX --data-permission '{"role":"DEFAULT","dataRange":"SELF"}'`,
     exec_failed: '\n❌ 執行失敗：{0}',
-    login_usage: '用法：openyida login [--qwenwork] [entryUrl|--public|--alibaba|--intl] [--no-browser] [--check-only] [--json] [--client-id <clientId>] [--dingtalk <domestic|intl>]',
-    login_example: '範例：\n  openyida login                         # 透過 OAuth loopback 自動開啟瀏覽器登入\n  openyida login --no-browser            # 不自動開啟瀏覽器，由調用方接管授權連結\n  openyida login --check-only --json     # 只檢查 token 登入態\n  openyida login --intl                  # 使用國際站環境登入\n  OPENYIDA_NO_BROWSER=1 openyida login   # 透過環境變數由調用方接管授權連結\n  openyida auth login                    # 登入入口別名',
+    login_usage: '用法：openyida login [--qwenwork] [entryUrl|--public|--alibaba|--intl] [--no-browser] [--device [--request-only|--poll]] [--env-hint <name>] [--check-only] [--json] [--client-id <clientId>] [--dingtalk <domestic|intl>]',
+    login_example: '範例：\n  openyida login                         # 透過 OAuth loopback 自動開啟瀏覽器登入\n  openyida login --device                # 無法在執行環境開啟授權頁時登入\n  openyida login --no-browser            # 不自動開啟瀏覽器，由調用方接管授權連結\n  openyida login --check-only --json     # 只檢查 token 登入態\n  openyida login --intl                  # 使用國際站環境登入\n  OPENYIDA_NO_BROWSER=1 openyida login   # 透過環境變數由調用方接管授權連結\n  openyida auth login                    # 登入入口別名',
     login_unsupported_option: '已刪除的舊登入參數不再支援：{0}。請使用 token/OAuth 登入；host 注入模式下只檢查宿主注入的 token。',
     first_run_title: '  🤖 OpenYida - AI 問答模式已開啟！                         ',
     first_run_welcome: '  {0}歡迎首次使用 OpenYida！{1} 以下是快速上手指南：',
@@ -739,6 +742,8 @@ module.exports = {
     unknown: '(未知)'
   },
   login: {
+    persistence_failed: '授權已完成，但登入狀態未能儲存。請執行 openyida doctor --auth --json，修復儲存存取後再登入。',
+    storage_access_denied: '無法讀取已儲存的登入狀態。請檢查認證目錄的存取權限，暫勿重複登入。',
     title: '  openyida login - 宜搭登入工具',
     logout_title: '  openyida logout - 宜搭登出工具',
     cookie_file_label: '\n  Token 檔案：{0}',
@@ -753,9 +758,23 @@ module.exports = {
     playwright_install2: '   npx playwright install chromium',
     browser_opening: '\n🔐 正在開啟瀏覽器完成 OAuth 登入...',
     oauth_success_title: '登入成功',
-    oauth_success_message: '登入已完成，請返回剛才的視窗繼續操作。',
-    oauth_closing: '正在自動關閉此視窗…',
-    oauth_manual_close: '此視窗未能自動關閉，請手動關閉後返回剛才的視窗繼續操作。',
+    oauth_success_message: '請返回原視窗繼續操作。',
+    oauth_closing: '正在關閉頁面…',
+    oauth_manual_close: '可以關閉此頁面。',
+    device_title: '裝置碼登入：',
+    device_open: '開啟',
+    device_enter_code: '輸入驗證碼：',
+    device_or_direct: '或直接開啟：',
+    device_completed: '裝置授權完成。',
+    device_timeout: '裝置授權逾時；裝置碼可能仍在等待驗證',
+    device_missing_params: '裝置碼流程需要 authBaseUrl 和 clientId',
+    device_poll_missing_params: '裝置權杖輪詢需要 authBaseUrl、clientId 和 deviceCode',
+    device_invalid_code_response: '認證服務未傳回可用的裝置碼',
+    device_link_failed: '無法產生登入授權連結，請重新發起登入',
+    device_code_expired: '裝置碼已過期；請重新執行 login --device',
+    device_access_denied: '授權已在驗證頁面被拒絕',
+    device_2xx_no_token: '認證服務傳回 2xx 但未包含 accessToken',
+    device_context_mismatch: '待處理裝置碼的環境、用戶端或環境提示與目前命令不一致；請使用申請時的設定執行 login --device --poll，或重新申請裝置碼',
     oauth_failure_title: '登入未完成',
     oauth_invalid_state: '登入驗證資訊無效，請返回終端機重新發起登入。',
     oauth_missing_code: '未收到登入授權資訊，請返回終端機重新發起登入。',
@@ -1418,6 +1437,7 @@ module.exports = {
     failed: '页面规范检查失败'
   },
   publish: {
+    lint_analysis_card_double_surface: '可編程卡片 Host 與內容根面板重複繪製背景和圓角。由 Host 承擔外殼時移除內容根的整卡背景、邊框和圓角；自訂頁面自行繪製面板且使用 query Host 時，明確設定 appearance={{ background: "transparent", borderRadius: 0 }}，並檢查各狀態與容器高度。',
     canvas_path_missing_app_type: '第 {0} 行的跳轉地址缺少 appType。請用 canvas-navigation 與真實 ID 建立 /{appType}/{pageType}/{formUuid}，不要直接跳轉 /custom/ 等路徑。',
     canvas_theme_fixed_brand_allowed: '已保留第 {0} 行 {1} 的固定品牌色覆寫；該色值不會跟隨應用主題。',
     canvas_theme_fixed_brand_relaxed: '第 {0} 行的 ConfigProvider 寫死了品牌互動色（{1}）。預設不再阻斷發佈，已按原樣繼續；但該色值不會跟隨應用主題。建議加 --fix-theme 自動遷移，或手動遷移到 canvas-theme；如需在 CI 強制攔截可加 --strict-theme。',
@@ -2242,6 +2262,7 @@ module.exports.upgrade_app_theme = require('../../lib/core/locales/en').upgrade_
 module.exports.help.cmd_upgrade_app_theme = require('../../lib/core/locales/en').help.cmd_upgrade_app_theme;
 
 module.exports.app_theme = require('../../lib/core/locales/en').app_theme;
+module.exports.help.cmd_app_theme_runtime = '查詢應用實際生效的主題上下文（唯讀）';
 module.exports.help.cmd_app_theme_snapshot = require('../../lib/core/locales/en').help.cmd_app_theme_snapshot;
 module.exports.help.cmd_app_theme_restore = require('../../lib/core/locales/en').help.cmd_app_theme_restore;
 
@@ -2338,7 +2359,7 @@ Object.assign(module.exports.formula_v2, {
   "reference_details_unknown": "尚未確認欄位或子屬性 {0} 的完整定義和類型。",
   "contract_not_supported": "此檢查器尚未支援 {0} 的語法和執行方式；請使用目標設定的檢查入口。",
   "consumer_required": "{0} 需要目標設定的預處理和資料上下文，請在對應入口檢查。",
-  "contracts_help": "設定方式：field-value 欄位取值；validation-rule 原生驗證；business-action 業務動作；node-expression 節點運算式。dataset-expression 和 javascript 尚未接入檢查器。相同方式可用於不同設計器；詳情加 --json。"
+  "contracts_help": "支援檢查：field-value 欄位取值、validation-rule 原生驗證、business-action 業務動作和 node-expression 節點運算式。不支援檢查 dataset-expression 和 javascript，請在對應設定入口檢查。詳情加 --json。"
 });
 Object.assign(module.exports.help, {"cmd_formula_contracts": "查看公式儲存方式和檢查範圍"});
 
@@ -2528,3 +2549,9 @@ module.exports.data_clear = {
   write_unverified: "日期清空結果尚未確認。請回讀原記錄，勿重複提交。",
   readback_mismatch: "日期清空回讀不一致，或其他可讀欄位、表單版本發生變化。請核對原記錄，勿重複提交。",
 };
+
+Object.assign(module.exports.agent || (module.exports.agent = {}), {
+  runtime_not_configured: '執行元件未安裝或與目前 OpenYida 版本不符。請完整重新安裝 OpenYida，安裝時不要略過可選相依項。',
+  runtime_catalog_unavailable: '目前安裝缺少此系統的執行元件設定。請檢查安裝是否完整，以及作業系統與處理器架構是否受支援。',
+  development_paths_required: '開發模式必須同時提供 --runtime-path 和 --runtime-manifest。'
+});

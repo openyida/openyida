@@ -226,6 +226,65 @@ function classifyManifestInvocation(commands, args) {
   return { entry, decision: permission.unknown_action_mode || permission.mode };
 }
 
+test('actual data help options and mixed-command actions are represented in the manifest', async () => {
+  const { flattenCommandManifest } = require('../lib/core/command-manifest');
+  const commands = flattenCommandManifest();
+  const data = commands.find(entry => entry.id === 'data');
+  const declared = new Set(data.args.flatMap(arg => arg.builder_options || []));
+  const error = await require('../lib/core/query-data').run([]).catch(value => value);
+  expect(error.code).toBe('DATA_INVALID_ARGUMENTS');
+  for (const option of new Set(error.usage.match(/--[a-z][a-z0-9-]*/g))) {
+    expect(declared.has(option)).toBe(true);
+  }
+  for (const id of ['data', 'i18n', 'agent']) {
+    const entry = commands.find(command => command.id === id);
+    const group = entry.usage.match(/^[a-z][a-z0-9-]* <([^>]*\|[^>]*)>/);
+    const actions = new Set(group ? group[1].split('|') : []);
+    const prefix = `openyida ${entry.path.join(' ')} `;
+    for (const usage of entry.usageVariants || []) {
+      const action = usage.startsWith(prefix) ? usage.slice(prefix.length).match(/^[a-z][a-z0-9-]*/)?.[0] : undefined;
+      if (action) {actions.add(action);}
+    }
+    const help = id === 'data' ? error.usage : id === 'i18n'
+      ? require('../lib/i18n-management/i18n-management').USAGE : runOk([id, '--help']);
+    for (const line of help.split('\n')) {
+      const action = line.match(new RegExp(`openyida ${id} ([a-z][a-z0-9-]*) `))?.[1];
+      if (action) {expect(actions.has(action)).toBe(true);}
+    }
+  }
+  expect(data.sideEffect.mutating_actions).toContain('execute');
+  expect(classifyManifestInvocation(commands, ['data', 'execute', 'task', 'APP_TEST']).decision).toBe('ask');
+  const i18n = commands.find(entry => entry.id === 'i18n');
+  expect(i18n.sideEffect.read_actions).not.toContain('config');
+  for (const args of [['config', 'get'], ['list'], ['translate']]) {
+    expect(classifyManifestInvocation(commands, ['i18n', ...args, 'APP_TEST']).decision).toBe('allow');
+  }
+  for (const args of [['config', 'set'], ['batch-upsert'], ['bind'], ['remove'], ['unknown']]) {
+    expect(classifyManifestInvocation(commands, ['i18n', ...args, 'APP_TEST']).decision).toBe('ask');
+  }
+  expect(i18n.sideEffect.read_actions).toContain('translate');
+  expect(i18n.sideEffect.mutating_actions).not.toContain('translate');
+});
+
+test('manifest validation detects a missing option and a missing action effect', () => {
+  const script = `
+    const manifest = require('./lib/core/command-manifest');
+    const flatten = manifest.flattenCommandManifest;
+    manifest.flattenCommandManifest = () => flatten().map(entry => entry.id === 'batch'
+      ? { ...entry, args: entry.args.filter(arg => arg.name !== 'quiet') }
+      : entry.id === 'i18n'
+        ? { ...entry, sideEffect: { ...entry.sideEffect,
+            mutating_actions: entry.sideEffect.mutating_actions.filter(action => !['batch-upsert', 'config set'].includes(action)) } }
+        : entry);
+    require('./scripts/validate-command-manifest');
+  `;
+  const result = spawnSync(process.execPath, ['-e', script], { cwd: ROOT, encoding: 'utf8' });
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain('uses undeclared option "--quiet"');
+  expect(result.stderr).toContain('uses action "batch-upsert" without side-effect metadata');
+  expect(result.stderr).toContain('uses action "config set" without side-effect metadata');
+});
+
 describe('CLI offline smoke', () => {
   test('--version prints package version without requiring login', () => {
     expect(runOk(['--version']).trim()).toBe(version);
@@ -414,6 +473,8 @@ describe('CLI offline smoke', () => {
     expect(result.status).toBe(0);
     expect(result.output).toContain('openyida login');
     expect(result.output).toContain('OAuth loopback');
+    expect(result.output).toContain('--device');
+    expect(result.output).toContain('--env-hint');
     expect(result.output).not.toContain('login.dingtalk.com/oauth2/auth');
     expect(result.output).not.toContain('not_logged_in');
   });
@@ -646,6 +707,7 @@ describe('CLI offline smoke', () => {
       'formula.evaluate',
     ]));
     expect(parsed.summary.ask_command_ids).toEqual([
+      'form-layout-upgrade',
       'app-theme.restore',
       'upgrade-app-theme',
       'app-offline',
@@ -834,7 +896,7 @@ describe('CLI offline smoke', () => {
           source: 'option',
           builder_options: ['--layout'],
           default: 'single',
-          values: ['single', 'double', 'card', 'section'],
+          values: ['single', 'double'],
         }),
         expect.objectContaining({
           name: 'theme',
@@ -866,6 +928,7 @@ describe('CLI offline smoke', () => {
         }),
         expect.objectContaining({ name: 'open', source: 'option', builder_options: ['--open'] }),
         expect.objectContaining({ name: 'noOpen', source: 'option', builder_options: ['--no-open'] }),
+        expect.objectContaining({ name: 'json', source: 'option', builder_options: ['--json'] }),
       ],
       canonical: {
         command_id: 'create-form.create',
@@ -1762,6 +1825,7 @@ describe('CLI offline smoke', () => {
     ]));
     expect(parsed.commands.allow_command_ids).toContain('create-app');
     expect(parsed.commands.ask_command_ids).toEqual([
+      'form-layout-upgrade',
       'app-theme.restore',
       'upgrade-app-theme',
       'app-offline',
@@ -2948,13 +3012,13 @@ test('Plan CLI and design-file sample work locally without a login', () => {
     expect(readDesignTokens(patchedDesign)['--pod-nav-menu-item-selected-shadow']).toBe(selectedShadow);
     expect(patchedDesign).toContain(`| 选中项阴影 | --pod-nav-menu-item-selected-shadow | ${selectedShadow} |`);
     expect(css).toContain(`--pod-nav-menu-item-selected-shadow: ${selectedShadow};`);
-    // Named themes retain their authored scopes; only the requested project
-    // tokens change. The shared skeleton's flattened scopes are not the contract.
+    // Defaults precede the authored rules so conditional declarations retain
+    // priority; the authored selector sequence itself remains unchanged.
     const sourceId = metadata.themeProfile.sourceThemeId;
     const paired = fs.readFileSync(path.join(ROOT,
       `yida-skills/skills/yida-design/templates/design-themes/${sourceId}/app_theme.css`), 'utf8');
     const selectors = text => topLevelRules(text).map(rule => rule.selector.replace(/\s+/g, ' ').trim());
-    expect(selectors(css)).toEqual(selectors(paired));
+    expect(selectors(css)).toEqual([':root', '.report-theme-card', ...selectors(paired)]);
     expect(css).toContain(`openyida-theme-source: ${sourceId}`);
     runOk(['sample', 'yida-design', 'app-theme', '--design-file', path.join(dir, 'design.md'), '--output', cssPath]);
     expect(fs.readFileSync(cssPath, 'utf8')).toBe(css);

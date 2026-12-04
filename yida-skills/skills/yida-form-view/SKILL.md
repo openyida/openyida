@@ -45,7 +45,7 @@ description: 宜搭原生数据管理视图配置。读取视图，配置列、�
 
 `create-form create`、`batch` 的新建步骤及 `resume` 会自动保存第一个原生表格视图的服务端默认显示列，将已显示的实例标题（`processInstanceTitle` 或 `formInstanceTitle`）排到最后一个数据列。其他列的显隐、相对顺序及筛选、排序、宽度、冻结等配置保留。默认列为 `"all"` 或未设置时，沿用平台可展示字段及 `showOrder`，保留可展示子表字段，排除平台不支持的组件。
 
-创建回执中的 `defaultView` 返回真实 `viewUuid`、`showFields`、`changed` 和 `readbackVerified`。普通表单只有服务端保存并回读通过才返回创建成功；这项默认行为不依赖 Agent 额外执行命令，也不写浏览器本地偏好。视图配置失败时保留已创建的 `formUuid`，用原 ID 执行 `create-form resume` 恢复，不重复新建表单。
+创建回执中的 `defaultView` 返回真实 `viewUuid`、`showFields`、`changed` 和 `readbackVerified`。普通表单只有服务端保存并回读通过才返回创建成功；这项默认行为不依赖 Agent 额外执行命令，也不写浏览器本地偏好。视图配置失败时保留已创建的 `formUuid`，先按 `nextAction` 检查原视图；已受理写入不直接重放，不重复新建表单。
 
 首次创建流程的默认视图保存已受理时，即使列顺序回读未确认也继续发布，回执标记 `defaultView.readbackVerified=false`。
 
@@ -76,6 +76,10 @@ hash 来自目标视图的 inspect。已有同一引用时返回 `changed=false`
 重命名回读 `view.name`。添加按钮回读 `config.staticConfig.buttonList`。新增写入时保留 `backupPath`，用 `changed` 区分本次实际写入和已经生效的配置。
 
 ## 失败与恢复
+
+保存回读不一致时，`readbackStatus` 区分旧快照 `stale` 与真实差异 `mismatch`；`differences` 仅列出有界字段路径和类型，保留配置值在本地备份中。`expectedHash` 可与 inspect 的 `writableConfigHash` 对照，后者仅规范化已知服务端时间戳及按钮多语言派生字段，仍保护列顺序和无关业务配置。不能把未验证或持久旧读报告为保存成功。
+
+恢复动作使用 `commandId: "form-view"`，`args.action` 指定 `inspect` 或 `list`；将 `nextAction.argv` 作为 `openyida` 的参数执行只读检查。保存参数 `--expected-hash` 继续使用 inspect 的原始 `configHash`，不使用 `writableConfigHash`。
 
 - `FORM_VIEW_CONFLICT`：重新 inspect 后合并本轮修改；平台没有原子条件写入，避免多人同时编辑。
 - 平台版本或权限拒绝：保留平台错误，停止写入；不修改版本、授权或额度。

@@ -5,6 +5,9 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  analysis_cli: require('../../lib/core/locales/en').analysis_cli,
+  form_layout_upgrade: {'description':'Chuẩn bị hoặc áp dụng chuyển đổi đường phân cách và quyền trường','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'Chuyển đổi biểu mẫu chưa hoàn tất ({0}). Hãy kiểm tra kế hoạch và cấu hình hiện tại.'},
+  chart_colors: require('../../lib/core/locales/en').chart_colors,
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
   connector_account: require('../../lib/core/locales/en').connector_account,
   data_upgrade: require('../../lib/core/locales/en').data_upgrade,
@@ -512,8 +515,8 @@ module.exports = {
     save_permission_usage: 'Usage: openyida save-permission <appType> <formUuid> [--package-uuid <packageUuid>] [--data-permission <json>] [--action-permission <json>] [--package-type <FORM_PACKAGE_VIEW|FORM_PACKAGE_START>]',
     save_permission_example: `Example: openyida save-permission APP_XXX FORM-XXX --data-permission '{"role":"DEFAULT","dataRange":"SELF"}'`,
     exec_failed: '\n❌ Execution failed: {0}',
-    login_usage: 'Usage: openyida login [--qwenwork] [entryUrl|--public|--alibaba|--intl] [--no-browser] [--check-only] [--json] [--client-id <clientId>] [--dingtalk <domestic|intl>]',
-    login_example: 'Examples:\n  openyida login                         # Automatically open the browser via OAuth loopback login\n  openyida login --no-browser            # Let the caller handle the authorization URL\n  openyida login --check-only --json     # Check token auth status only\n  openyida login --intl                  # Login against the international environment\n  OPENYIDA_NO_BROWSER=1 openyida login   # Let the caller handle the authorization URL via env variable\n  openyida auth login                    # Login alias',
+    login_usage: 'Usage: openyida login [--qwenwork] [entryUrl|--public|--alibaba|--intl] [--no-browser] [--device [--request-only|--poll]] [--env-hint <name>] [--check-only] [--json] [--client-id <clientId>] [--dingtalk <domestic|intl>]',
+    login_example: 'Examples:\n  openyida login                         # Automatically open the browser via OAuth loopback login\n  openyida login --device                # Sign in using a browser on another device\n  openyida login --no-browser            # Let the caller handle the authorization URL\n  openyida login --check-only --json     # Check token auth status only\n  openyida login --intl                  # Login against the international environment\n  OPENYIDA_NO_BROWSER=1 openyida login   # Let the caller handle the authorization URL via env variable\n  openyida auth login                    # Login alias',
     login_unsupported_option: 'Removed legacy login option is no longer supported: {0}. Use token/OAuth login; host-injected mode only checks the injected token.',
     first_run_title: '  🤖 OpenYida - AI Conversation Mode Activated!               ',
     first_run_welcome: "  {0}Welcome to OpenYida!{1} Here's a quick start guide:",
@@ -757,6 +760,8 @@ module.exports = {
     version_label: '  Phiên bản:    {0}'
   },
   login: {
+    persistence_failed: 'Đã cấp quyền nhưng không thể lưu phiên đăng nhập. Chạy openyida doctor --auth --json và khắc phục quyền truy cập trước khi đăng nhập lại.',
+    storage_access_denied: 'Không thể đọc phiên đăng nhập đã lưu. Kiểm tra quyền truy cập thư mục xác thực trước khi đăng nhập lại.',
     title: '🔐 Đăng nhập Yida',
     logout_title: '  openyida logout - Yida Logout Tool',
     cookie_file_label: '\n  Token file: {0}',
@@ -771,9 +776,23 @@ module.exports = {
     playwright_install2: '   npx playwright install chromium',
     browser_opening: '\n🔐 Opening browser for OAuth login...',
     oauth_success_title: 'Đăng nhập thành công',
-    oauth_success_message: 'Đăng nhập đã hoàn tất. Hãy quay lại cửa sổ trước để tiếp tục.',
-    oauth_closing: 'Đang tự động đóng cửa sổ này…',
-    oauth_manual_close: 'Không thể tự động đóng cửa sổ này. Hãy đóng thủ công rồi quay lại cửa sổ trước để tiếp tục.',
+    oauth_success_message: 'Quay lại cửa sổ trước để tiếp tục.',
+    oauth_closing: 'Đang đóng trang…',
+    oauth_manual_close: 'Bạn có thể đóng trang này.',
+    device_title: 'Đăng nhập bằng mã thiết bị:',
+    device_open: 'Mở',
+    device_enter_code: 'Nhập mã:',
+    device_or_direct: 'Hoặc mở trực tiếp:',
+    device_completed: 'Đã hoàn tất cấp quyền thiết bị.',
+    device_timeout: 'Quá thời gian cấp quyền thiết bị; mã thiết bị có thể vẫn đang chờ xác minh',
+    device_missing_params: 'Luồng mã thiết bị yêu cầu authBaseUrl và clientId',
+    device_poll_missing_params: 'Việc thăm dò token thiết bị yêu cầu authBaseUrl, clientId và deviceCode',
+    device_invalid_code_response: 'Dịch vụ xác thực không trả về mã thiết bị hợp lệ',
+    device_link_failed: 'Không thể tạo liên kết đăng nhập. Hãy bắt đầu đăng nhập lại.',
+    device_code_expired: 'Mã thiết bị đã hết hạn; hãy chạy lại login --device',
+    device_access_denied: 'Quyền truy cập đã bị từ chối trên trang xác minh',
+    device_2xx_no_token: 'Dịch vụ xác thực trả về 2xx nhưng không có accessToken',
+    device_context_mismatch: 'Mã thiết bị đang chờ thuộc môi trường, ứng dụng khách hoặc gợi ý môi trường khác. Chạy login --device --poll với thiết lập ban đầu hoặc yêu cầu mã mới.',
     oauth_failure_title: 'Chưa hoàn tất đăng nhập',
     oauth_invalid_state: 'Không thể xác minh yêu cầu đăng nhập. Hãy quay lại terminal và thử lại.',
     oauth_missing_code: 'Không nhận được thông tin ủy quyền. Hãy quay lại terminal và thử lại.',
@@ -1469,6 +1488,7 @@ module.exports = {
     failed: 'Page lint check failed'
   },
   publish: {
+    lint_analysis_card_double_surface: 'Host của thẻ lập trình và phần gốc nội dung đều vẽ nền bo góc. Nếu Host đảm nhiệm khung thẻ, hãy bỏ nền, đường viền và bán kính bo góc của toàn bộ nội dung. Với bảng do trang tự vẽ dùng query Host, hãy đặt rõ appearance={{ background: "transparent", borderRadius: 0 }}. Kiểm tra mọi trạng thái và chiều cao vùng chứa.',
     canvas_path_missing_app_type: 'Dòng {0}: đích điều hướng thiếu appType. Dùng canvas-navigation và ID đã xác minh để tạo /{appType}/{pageType}/{formUuid}, không dùng riêng /custom/.',
     canvas_theme_fixed_brand_allowed: 'Giữ màu thương hiệu cố định ở dòng {0} ({1}); giá trị này không theo chủ đề ứng dụng.',
     canvas_theme_fixed_brand_relaxed: 'Dòng {0}: ConfigProvider mã hóa cứng màu tương tác thương hiệu ({1}). Việc xuất bản không còn bị chặn theo mặc định và tiếp tục như hiện trạng, nhưng màu này sẽ không theo chủ đề ứng dụng. Thêm --fix-theme để tự động di chuyển, hoặc di chuyển thủ công sang canvas-theme; dùng --strict-theme để thất bại cứng trong CI.',
@@ -2279,6 +2299,7 @@ module.exports.upgrade_app_theme = require('../../lib/core/locales/en').upgrade_
 module.exports.help.cmd_upgrade_app_theme = require('../../lib/core/locales/en').help.cmd_upgrade_app_theme;
 
 module.exports.app_theme = require('../../lib/core/locales/en').app_theme;
+module.exports.help.cmd_app_theme_runtime = 'Đọc ngữ cảnh giao diện đang áp dụng của ứng dụng (chỉ đọc)';
 module.exports.help.cmd_app_theme_snapshot = require('../../lib/core/locales/en').help.cmd_app_theme_snapshot;
 module.exports.help.cmd_app_theme_restore = require('../../lib/core/locales/en').help.cmd_app_theme_restore;
 
@@ -2375,7 +2396,7 @@ Object.assign(module.exports.formula_v2, {
   "reference_details_unknown": "Chưa xác minh định nghĩa đầy đủ và kiểu của trường hoặc trường con {0}.",
   "contract_not_supported": "Trình kiểm tra này chưa hỗ trợ cú pháp và cách thực thi của {0}; hãy dùng trình xác thực của cấu hình đích.",
   "consumer_required": "{0} cần bước tiền xử lý và ngữ cảnh dữ liệu của cấu hình đích. Hãy kiểm tra tại giao diện tương ứng.",
-  "contracts_help": "Định dạng: field-value, validation-rule, business-action và node-expression. dataset-expression và javascript chưa có bộ kiểm tra. Một định dạng có thể dùng trong nhiều trình thiết kế. Chi tiết: --json."
+  "contracts_help": "Hỗ trợ kiểm tra: field-value, validation-rule, business-action và node-expression. Không hỗ trợ kiểm tra dataset-expression và javascript; hãy dùng trình chỉnh sửa cấu hình tương ứng. Chi tiết: --json."
 });
 Object.assign(module.exports.help, {"cmd_formula_contracts": "Xem định dạng công thức và phạm vi kiểm tra"});
 
@@ -2565,3 +2586,9 @@ module.exports.data_clear = {
   write_unverified: "Chưa xác nhận kết quả xóa ngày. Đọc lại bản ghi hiện có trước khi thử ghi lần nữa.",
   readback_mismatch: "Không thể xác minh việc xóa ngày, hoặc trường khác có thể đọc hay phiên bản biểu mẫu đã thay đổi. Kiểm tra bản ghi hiện có; không ghi lại.",
 };
+
+Object.assign(module.exports.agent || (module.exports.agent = {}), {
+  runtime_not_configured: 'Thành phần thực thi bị thiếu hoặc không khớp với phiên bản OpenYida hiện tại. Hãy cài đặt lại OpenYida và không bỏ qua các phụ thuộc tùy chọn.',
+  runtime_catalog_unavailable: 'Bản cài đặt này thiếu cấu hình thực thi cho hệ thống hiện tại. Hãy kiểm tra bản cài đặt và khả năng hỗ trợ hệ điều hành, kiến trúc bộ xử lý.',
+  development_paths_required: 'Chế độ phát triển yêu cầu cả --runtime-path và --runtime-manifest.'
+});
