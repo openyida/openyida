@@ -758,6 +758,8 @@ module.exports = {
     version_label: '  الإصدار:  {0}'
   },
   login: {
+    persistence_failed: 'اكتمل التفويض، لكن تعذر حفظ جلسة تسجيل الدخول. شغّل openyida doctor --auth --json وأصلح الوصول إلى التخزين قبل تسجيل الدخول مجددًا.',
+    storage_access_denied: 'تعذرت قراءة جلسة تسجيل الدخول المحفوظة. تحقق من صلاحيات مجلد المصادقة قبل تسجيل الدخول مجددًا.',
     title: '🔐 تسجيل الدخول إلى Yida',
     logout_title: '  openyida logout - Yida Logout Tool',
     cookie_file_label: '\n  Token file: {0}',

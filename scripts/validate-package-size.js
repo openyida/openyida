@@ -312,7 +312,12 @@ const MAX_TARBALL_BYTES = 2976 * 1024;
 // Advance one 16 KiB step; the per-file cap stays unchanged.
 // Device login plus programmable-card surface diagnostics: Node 20 measures
 // 10,855,291 unpacked bytes. Advance one 16 KiB step for the combined runtime.
-const MAX_UNPACKED_BYTES = 10608 * 1024;
+// Codex Windows persistence/readback, explicit storage diagnostics and their guide
+// measure 10,875,401 unpacked bytes on Node 20.18.1, +20,110 bytes over main.
+// Advance one 16 KiB step; compressed and single-file caps stay unchanged.
+// Typed auth-diagnostic discovery, storage failure notes and the Skill stop rule
+// bring Node 20 unpacked content to 10,879,672 bytes; next 16 KiB boundary.
+const MAX_UNPACKED_BYTES = 10640 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -378,10 +383,14 @@ const MAX_UNPACKED_BYTES = 10608 * 1024;
 // Shared command usage definitions add exactly one runtime file; byte caps stay unchanged.
 // The native-report custom-page Skill adds one entry and two focused references.
 // Device authorization adds exactly one shipped runtime module.
-const MAX_ENTRY_COUNT = 866;
+// Two auth runtime modules and one scoped login reference add exactly three files.
+const MAX_ENTRY_COUNT = 869;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
+  'lib/auth/codex-windows.js',
+  'lib/auth/diagnose.js',
+  'yida-skills/skills/yida-login/references/codex-windows.md',
   ...['analysis-metric', 'analysis-chart', 'analysis-echarts']
     .map(name => `lib/samples/yida-custom-chart-comp/${name}.canvas.jsx`),
 
