@@ -21,24 +21,21 @@ function savedBase() {
   writeState(options.directory, { appType: options.appType, workspaceId: 'W1', sourceSnapshotId: 'S1', revision: 1,
     files: describe(files), recipe, sourceManifestSha256: 'a'.repeat(64), buildRecipeSha256: 'b'.repeat(64) });
 }
-test('application preview uploads exact bytes without saving source or test versions', async () => {
-  savedBase();
-  const built = await buildWorkspace(options);
-  const api = { baseUrl: 'https://example.test', version: jest.fn(async () => ({ mode: 'APP_DRAFT', appVersion: 'V1' })), multipart: jest.fn(async (action, fields, uploads) => {
-    expect(action).toBe('createPreview');
-    const metadata = JSON.parse(fields.metadata);
-    expect(metadata.baseVersion).toBe('V1');
-    expect(metadata.expectedRevision).toBe(1);
-    expect(uploads.files.every((file, i) => file.content.equals(built.artifacts[fields.path[i]]))).toBe(true);
-    return { ...metadata, previewId: 'c'.repeat(32), expiresAt: Date.now() + 10000,
-      pageEntries: { 'FORM-HOME': { canvas: 'home' } } };
-  }) };
-  const result = await execute({ ...options, action: 'app-preview', 'base-version': 'V1' }, api);
-  expect(result.url).toBe(`https://example.test/APP_PREVIEW/code-preview/${'c'.repeat(32)}`);
-  expect(result.sourceDraftSaved).toBe(false);
-  expect(api.multipart).toHaveBeenCalledTimes(1);
-  expect(api.version).toHaveBeenCalledWith('prepareWorkspaceSave');
+test('application preview reuses saved draft resources and registered bytes without preview storage or expiry', async () => {
+  const f = await applicationFixture();
+  expect(f.preview.url).toBe('https://example.test/APP_PREVIEW/code-preview/V1');
+  expect(f.preview.sourceDraftSaved).toBe(true);
+  expect(f.preview.applicationSaved).toBe(false);
+  expect(f.preview).not.toHaveProperty('expiresAt');
+  const create = f.api.post.mock.calls.find(([action]) => action === 'createPreview');
+  const metadata = JSON.parse(create[1].metadata);
+  expect(metadata).toMatchObject({ workspaceId: 'W1', sourceSnapshotId: 'S2', saveContext: { appVersion: 'V1' } });
+  expect(metadata).not.toHaveProperty('files');
+  expect(metadata).not.toHaveProperty('sources');
+  expect(metadata).not.toHaveProperty('manifest');
+  expect(f.api.version.mock.calls.some(([action]) => action === 'saveApplicationCode')).toBe(false);
 });
+
 test('changed source cannot reuse a previously previewed build or confirm it for saving', async () => {
   savedBase(); await buildWorkspace(options);
   const before = buildIdentity(collectFiles(options.directory), readRecipe(options.directory, collectFiles(options.directory)));
@@ -69,7 +66,7 @@ test('independent preview CLI options remain separate from local standalone prev
 });
 
 /** Real CLI push/register/build code against a stateful service fixture, with bytes checked at registration. */
-async function applicationFixture(mode = 'APP_DRAFT') {
+async function applicationFixture(mode = 'APP_DRAFT', initialize = true) {
   savedBase();
   fs.appendFileSync(path.join(options.directory, 'src/pages/home.jsx'), '\n// edited before preview');
   const built = await buildWorkspace(options);
@@ -79,13 +76,15 @@ async function applicationFixture(mode = 'APP_DRAFT') {
   const api = { baseUrl: 'https://example.test',
     enterTest: jest.fn(),
     get: jest.fn(async action => action === 'previewContext' ? record : head),
-    post: jest.fn(async action => { expect(action).toBe('confirmPreview'); return { confirmed: true }; }),
+    post: jest.fn(async (action, fields) => {
+      expect(action).toBe('createPreview');
+      const input = JSON.parse(fields.metadata);
+      record = { ...input, previewId: input.saveContext.appVersion, baseVersion: input.saveContext.appVersion,
+        sourceDigest: identity.sourceDigest, appType: options.appType,
+        pageEntries: { 'FORM-HOME': { canvas: 'home' } } };
+      return record;
+    }),
     multipart: jest.fn(async (action, fields, uploads) => {
-      if (action === 'createPreview') {
-        record = { ...JSON.parse(fields.metadata), previewId: 'c'.repeat(32), expiresAt: Date.now() + 60000,
-          pageEntries: { 'FORM-HOME': { canvas: 'home' } } };
-        return record;
-      }
       if (action === 'savePatch') {
         head = { ...head, sourceSnapshotId: 'S2', revision: 2, files: describe(collectFiles(options.directory)) };
         return head;
@@ -111,10 +110,11 @@ async function applicationFixture(mode = 'APP_DRAFT') {
       throw Error('Unexpected version action: ' + action);
     }),
   };
-  await execute({ ...options, action: 'app-preview' }, api);
+  const create = () => execute({ ...options, action: 'app-preview' }, api);
+  const preview = initialize ? await create() : undefined;
   const save = () => execute({ ...options, action: 'save-preview', 'preview-id': record.previewId,
     'source-digest': identity.sourceDigest }, api);
-  return { api, save, failures };
+  return { api, save, create, preview, failures };
 }
 
 test.each(['APP_DRAFT', 'TEST'])('preview/save/publish uses the confirmed bytes in %s without enabling testing', async mode => {
@@ -128,15 +128,27 @@ test.each(['APP_DRAFT', 'TEST'])('preview/save/publish uses the confirmed bytes 
   expect(f.api.version.mock.calls.filter(([action]) => action === 'publishDraft')).toHaveLength(mode === 'TEST' ? 1 : 0);
   expect(f.api.version.mock.calls.some(([action]) => action === 'createTestVersion')).toBe(false);
 });
-test('registration failure resumes the same saved source without reconfirming or pushing again', async () => {
-  const f = await applicationFixture(); f.failures.registration = true;
-  await expect(f.save()).rejects.toThrow('registration unavailable');
-  expect(readState(options.directory, options.appType).applicationSave.saved.sourceSnapshotId).toBe('S2');
+test('failed preview registration can resume the staged source without recompiling', async () => {
+  const f = await applicationFixture('APP_DRAFT', false);
+  f.failures.registration = true;
+  await expect(f.create()).rejects.toThrow('registration unavailable');
+  expect(readState(options.directory, options.appType).sourceSnapshotId).toBe('S2');
   f.failures.registration = false;
+  await f.create();
+  f.failures.registration = true;
   await expect(f.save()).resolves.toMatchObject({ applicationSaved: true });
-  expect(f.api.post).toHaveBeenCalledTimes(1);
   expect(f.api.multipart.mock.calls.filter(([action]) => action === 'savePatch')).toHaveLength(1);
+  expect(f.api.post.mock.calls.some(([action]) => action === 'confirmPreview')).toBe(false);
 });
+test('another staged build cannot be applied through a previous preview receipt', async () => {
+  const f = await applicationFixture();
+  const read = f.api.get.getMockImplementation();
+  f.api.get.mockImplementation((action, input) => action === 'previewContext'
+    ? { sourceSnapshotId: 'S2', buildId: 'another-build' } : read(action, input));
+  await expect(f.save()).rejects.toMatchObject({ code: 'CODE_WORKSPACE_SAVE_CONTEXT_CHANGED' });
+  expect(f.api.version.mock.calls.some(([action]) => action === 'saveApplicationCode')).toBe(false);
+});
+
 test('lost binding response is recovered by fixed-reference readback without another write', async () => {
   const f = await applicationFixture(); f.failures.response = true;
   await expect(f.save()).resolves.toMatchObject({ applicationSaved: true });
