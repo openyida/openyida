@@ -100,7 +100,7 @@ async function applicationFixture(mode = 'APP_DRAFT') {
       if (action === 'prepareWorkspaceSave') {return { mode, appVersion: 'V1', onlineVersion: 'V0' };}
       if (action === 'getApplicationCodeDraft') {return saved;}
       if (action === 'saveApplicationCode') {
-        saved = { mode, appVersion: 'V1', onlineVersion: 'V0', status: mode === 'TEST' ? 'TEST_SAVED' : 'APP_DRAFT_SAVED',
+        saved = { mode, appVersion: 'V1', onlineVersion: mode === 'TEST' ? 'V0' : 'V1', effective: mode !== 'TEST', status: mode === 'TEST' ? 'TEST_SAVED' : 'APP_DRAFT_SAVED',
           codeWorkspaceDraftVersion: 'V1', workspaceId: 'W1', sourceSnapshotId: input.sourceSnapshotId,
           codeWorkspaceBuildId: input.codeWorkspaceBuildId, codeWorkspacePublishId: 'fixed-publish' };
         if (failures.response) {throw Error('response lost after commit');}
@@ -120,10 +120,12 @@ async function applicationFixture(mode = 'APP_DRAFT') {
 test.each(['APP_DRAFT', 'TEST'])('preview/save/publish uses the confirmed bytes in %s without enabling testing', async mode => {
   const f = await applicationFixture(mode);
   const saved = await f.save();
-  expect(saved).toMatchObject({ applicationSaved: true, sourceDraftSaved: true, published: false, mode });
+  expect(saved).toMatchObject({ applicationSaved: true, sourceDraftSaved: true, published: mode !== 'TEST', effective: mode !== 'TEST', mode });
+  expect(f.api.version.mock.calls.some(([action]) => action === 'publishDraft')).toBe(false);
   expect(f.api.enterTest).not.toHaveBeenCalled();
   const published = await execute({ appType: options.appType, action: 'publish-application' }, f.api);
   expect(published).toMatchObject({ published: true, publicationReadbackVerified: true, runtimeVerified: false });
+  expect(f.api.version.mock.calls.filter(([action]) => action === 'publishDraft')).toHaveLength(mode === 'TEST' ? 1 : 0);
   expect(f.api.version.mock.calls.some(([action]) => action === 'createTestVersion')).toBe(false);
 });
 test('registration failure resumes the same saved source without reconfirming or pushing again', async () => {
@@ -139,4 +141,12 @@ test('lost binding response is recovered by fixed-reference readback without ano
   const f = await applicationFixture(); f.failures.response = true;
   await expect(f.save()).resolves.toMatchObject({ applicationSaved: true });
   expect(f.api.version.mock.calls.filter(([action]) => action === 'saveApplicationCode')).toHaveLength(1);
+});
+
+test('a direct save fails readback when the effective online version differs from its receipt', async () => {
+  const f = await applicationFixture();
+  const version = f.api.version.getMockImplementation();
+  f.api.version.mockImplementation((action, input) => action === 'listVersions'
+    ? [{version:'V0',status:'ONLINE'}] : version(action,input));
+  await expect(f.save()).rejects.toMatchObject({code:'CODE_WORKSPACE_READBACK_FAILED'});
 });

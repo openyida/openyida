@@ -17,7 +17,7 @@ openyida code-workspace app-preview APP_ID ./workspace --json
 
 历史 JSX 页面可通过 `--bindings bindings.json` 指定页面 ID 到节点 ID、入口 ID 的映射，例如 `{"FORM_ID":{"nodeId":"home"}}`。预览时仅替换副本，确认保存后通过页面服务写入草稿，并和代码引用一起提交。
 
-新页面可通过 `--schema-patches pages.json` 提供临时 Schema。文件是以 `FORM-PREVIEW-唯一后缀` 为键的 Schema 对象；Schema 中的 Canvas 使用本工作区和已构建入口。确认保存时，通过页面服务创建未发布页面，并将页面、导航和代码引用保存到同一草稿；保留原页面 ID，代码和链接无需改写。同名被其他资源占用时停止。正式发布后才在应用生效。
+新页面可通过 `--schema-patches pages.json` 提供临时 Schema。文件是以 `FORM-PREVIEW-唯一后缀` 为键的 Schema 对象；Schema 中的 Canvas 使用本工作区和已构建入口。确认保存时，通过页面服务创建未发布页面，并将页面、导航和代码引用保存到同一草稿；保留原页面 ID，代码和链接无需改写。同名被其他资源占用时停止。测试环境关闭时，确认保存后页面和导航立即生效；开启时待正式发布后生效。
 
 ## 逐入口检查和保存
 
@@ -29,11 +29,11 @@ openyida code-workspace app-preview APP_ID ./workspace --json
 openyida code-workspace save-preview APP_ID ./workspace --preview-id PREVIEW_ID --source-digest SOURCE_DIGEST --json
 ```
 
-此命令核对源码、构建配置和逐入口运行结果，保存源码、登记同一份产物字节，再绑定到后端确定的草稿并回读。关闭测试环境时保存到应用草稿，开启时保存到测试草稿。页面或环境中途变化时停止；失败重试保留已保存的源码和构建，不重新编译。保存不正式发布。
+此命令核对源码、构建配置和逐入口运行结果，保存源码、登记同一份产物字节，再绑定到后端确定的草稿并回读。关闭测试环境时，保存后本次应用代码直接生效，并回读实际在线版本；开启时仅保存到测试草稿。页面或环境中途变化时停止；失败重试保留已保存的源码和构建，不重新编译。测试环境开启时，保存不会替代发布。
 
-管理端应用代码页同样使用“预览 → 保存”，发布沿用应用原有入口。仅当测试环境已开启且缺少授权上下文时，进入已有测试环境；不会自动开启测试开关。
+管理端应用代码页同样使用“预览 → 保存”：未开启测试环境时保存即生效；开启时发布沿用应用原有入口。仅当测试环境已开启且缺少授权上下文时，进入已有测试环境；不会自动开启测试开关。
 
-正式发布已保存的代码：
+测试环境开启时，按用户要求发布已保存的代码：
 
 ```bash
 openyida code-workspace publish-application APP_ID --json
