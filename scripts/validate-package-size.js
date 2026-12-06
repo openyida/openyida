@@ -121,7 +121,9 @@ const path = require('path');
 // Analysis CLI and its Skill add two packaged files; next 16 KiB compressed step.
 // Device login plus main's theme/report guidance: Node 20 measures 3,032,129
 // compressed bytes. Advance one 16 KiB step; the per-file cap stays unchanged.
-const MAX_TARBALL_BYTES = 2976 * 1024;
+// Offline designer drafts measure 3,057,837 compressed bytes on Node 20.20.2.
+// Retain the next 16 KiB boundary.
+const MAX_TARBALL_BYTES = 2992 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.

@@ -10,6 +10,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 海外版宜搭暂不适用当前 OAuth token 登录与创建应用链路；如需在海外版宜搭创建应用，请使用 `2026.7.14-2` 以前的版本，例如 `npm install -g openyida@2026.7.13`。
 
+## [2026.12.6-beta.0] - 2026-12-06
+
+- **离线编辑表单设计草稿**。使用 `openyida create-form draft` 读取画布和变更 JSON，生成可在设计器中复核的表单草稿。
+- **离线编辑审批流程和集成自动化草稿**。使用 `openyida process draft` 从本地画布生成修改结果，也可以用 `--outline` 查看节点概要，或用 `--selected` 指定当前编辑上下文中的节点。
+
 ## [2026.12.4-1] - 2026-12-04
 
 - **修复 Windows Codex 登录状态保存失败却提示成功的问题**。普通 OAuth 登录保存后回读本次档案，无法保存或回读时明确报错；用户目录不可写时保留项目缓存回退，凭证已保存但项目选择信息写入失败时提示选择档案。
