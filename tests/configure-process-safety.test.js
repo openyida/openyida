@@ -103,7 +103,7 @@ describe('configure-process replacement and verification safety', () => {
     } finally { fs.rmSync(h.tempDir, { recursive: true, force: true }); }
   });
 
-  test.each([['configure', []], ['plan', ['--plan']]])('validates actor fields even without any field-permission config (%s)', async (_mode, flags) => {
+  test('validates actor fields even without any field-permission config', async () => {
     const h = loadSubject({ definition: { nodes: [{ type: 'operator', executor: {
       kind: 'formField', fieldId: 'textField_owner',
     } }] } });
@@ -112,7 +112,7 @@ describe('configure-process replacement and verification safety', () => {
         componentName: 'TextField', props: { fieldId: 'textField_owner' },
       } }] } });
     try {
-      await expect(h.subject.run(['APP_TEST', 'FORM_TEST', h.definitionFile, ...flags], { suppressOutput: true }))
+      await expect(h.subject.run(['APP_TEST', 'FORM_TEST', h.definitionFile], { suppressOutput: true }))
         .rejects.toMatchObject({ code: 'PROCESS_DYNAMIC_ACTOR_INVALID', details: { remoteWrites: 0, fieldId: 'textField_owner' } });
       expect(h.mockGet).toHaveBeenCalledTimes(2);
       expect(h.mockPostForm).not.toHaveBeenCalled();
@@ -126,36 +126,6 @@ describe('configure-process replacement and verification safety', () => {
       'APP_TEST', 'FORM_TEST', harness.definitionFile, 'TPROC_TEST', '--replace',
     ])).toMatchObject({ processCodeArg: 'TPROC_TEST', replace: true });
     fs.rmSync(harness.tempDir, { recursive: true, force: true });
-  });
-
-  test.each(['', 'TPROC_TEST'])('plans a native view without writes for processCode %j', async (processCode) => {
-    const harness = loadSubject({ definition: { nodes: [{
-      type: 'approval', name: '主管审批', approver: 'originator',
-    }] } });
-    harness.mockGet.mockResolvedValueOnce({
-      success: true,
-      content: { appType: 'APP_TEST', formUuid: 'FORM_TEST', procCode: processCode },
-    });
-    const stdout = jest.spyOn(console, 'log').mockImplementation(() => {});
-    try {
-      const args = ['APP_TEST', 'FORM_TEST', harness.definitionFile];
-      if (processCode) {args.push(processCode);}
-      const output = await harness.subject.run([...args, '--plan', '--json']);
-
-      expect(Object.keys(output)).toEqual(['viewJson']);
-      expect(output.viewJson.bindingForm).toBe('FORM_TEST');
-      expect(output.viewJson.schema.componentName).toBe('CanvasEngine');
-      expect(output.viewJson.schema.children.map(node => node.componentName))
-        .toEqual(['ApplyNode', 'ApprovalNode', 'EndNode']);
-      expect(output.viewJson.schema.children[1].props.approverRules.type)
-        .toBe('ext_target_approval_originator');
-      expect(stdout).toHaveBeenCalledTimes(1);
-      expect(JSON.parse(stdout.mock.calls[0][0])).toEqual(output);
-      expect(harness.mockGet).toHaveBeenCalledTimes(1);
-      expect(harness.mockGetOnce).not.toHaveBeenCalled();
-      expect(harness.mockPostForm).not.toHaveBeenCalled();
-      expect(harness.mockPostFormOnce).not.toHaveBeenCalled();
-    } finally { fs.rmSync(harness.tempDir, { recursive: true, force: true }); }
   });
 
   test('rejects incomplete append settings before any platform read or write', async () => {
@@ -261,7 +231,7 @@ describe('configure-process replacement and verification safety', () => {
     fs.rmSync(harness.tempDir, { recursive: true, force: true });
   });
 
-  test.each(['--replace', '--plan'])('rejects an unowned processCode before version reads or writes (%s)', async (flag) => {
+  test('rejects an unowned processCode before version reads or writes', async () => {
     const harness = loadSubject();
     harness.mockGet.mockResolvedValueOnce({
       success: true,
@@ -269,7 +239,7 @@ describe('configure-process replacement and verification safety', () => {
     });
 
     await expect(harness.subject.run([
-      'APP_TEST', 'FORM_TEST', harness.definitionFile, 'TPROC_TEST', flag,
+      'APP_TEST', 'FORM_TEST', harness.definitionFile, 'TPROC_TEST', '--replace',
     ])).rejects.toMatchObject({
       code: 'CONFIGURE_PROCESS_OWNERSHIP_UNVERIFIED',
       details: expect.objectContaining({ remoteWrites: 0 }),

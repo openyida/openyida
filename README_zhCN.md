@@ -573,7 +573,7 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 
 | 命令 | 说明 |
 |------|------|
-| `openyida configure-process <appType> <formUuid> <definition> [processCode] [--replace] [--plan] [--json]` | 配置并发布流程规则; 支持加签/转交，配置位于 JSON nodes[].actions.normalActions/appendActions |
+| `openyida configure-process <appType> <formUuid> <definition> [processCode] [--replace] [--json]` | 配置并发布流程规则; 支持加签/转交，配置位于 JSON nodes[].actions.normalActions/appendActions |
 | `openyida process draft --draft-file <canvas.json> --data-file <changesJsonOrFile> --kind <approval_flow\|logic_flow> [--app-type <appType>] [--selected <nodeIds>] \| process draft --draft-file <canvas.json> --kind <approval_flow\|logic_flow> --outline \| process draft < request.json` | 离线编译审批流程或集成自动化设计器的草稿修改 |
 | `openyida create-process <appType> <formTitle> <fieldsJsonFile> <processDefinitionFile> [--replace] [--json] \| create-process <appType> --formUuid <formUuid> <processDefinitionFile> [--replace] [--json] \| create-process <appType> <formTitle> <fieldsJsonFile> --seed-template [--json] \| create-process <appType> --formUuid <formUuid> --seed-template [--json]` | 创建流程表单（一体化）; 支持加签/转交，配置位于 JSON nodes[].actions.normalActions/appendActions |
 | `openyida ai-form-setting <get\|fields\|models\|enable\|disable\|save> <appType> ...` | 管理流程表单 AI 审批提示 |
@@ -602,13 +602,13 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 
 | 命令 | 说明 |
 |------|------|
-| `openyida connector list [--keyword <text>] [--page-size <n>] [--json]` | 列出 HTTP 连接器 |
+| `openyida connector list` | 列出 HTTP 连接器 |
 | `openyida connector create "name" "domain" ...` | 创建连接器 |
 | `openyida connector detail <id>` | 查看连接器详情 |
 | `openyida connector delete <id> [--force]` | 显示平台手工删除指引（CLI 不执行删除） |
 | `openyida connector add-action --operations <file> --connector-id <id>` | 添加执行动作 |
 | `openyida connector update-action --connector-id <id> --action <operationId> --query-json JSON --confirm` | 安全更新动作 Query 默认值 |
-| `openyida connector list-actions <id> [--json]` | 列出执行动作 |
+| `openyida connector list-actions <id>` | 列出执行动作 |
 | `openyida connector delete-action <id> <operation-id>` | 删除执行动作 |
 | `openyida connector test --connector-id <id> --action <actionId> [--path-json JSON] [--query-json JSON] [--header-json JSON] [--body-json JSON] [--account-id <id>] [--system-token-app <appType>] [--ignore-defaults]` | 测试执行动作 |
 | `openyida connector list-connections <id>` | 列出鉴权账号 |
@@ -622,7 +622,7 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 
 | 命令 | 说明 |
 |------|------|
-| `openyida integration create <appType> <formUuid> <flowName> [--spec file.json] [--publish] [--plan] [--json] [--connector-system-token-app <appType>]` | 创建集成自动化逻辑流 |
+| `openyida integration create <appType> <formUuid> <flowName> [--spec file.json] [--publish] [--connector-system-token-app <appType>]` | 创建集成自动化逻辑流 |
 | `openyida integration update <appType> <formUuid> <processCode> --patch <patch.json> [--dry-run] [--expect <fingerprint>] [--publish]` | 基于已核对双定义基线增量修改自动化 |
 | `openyida integration copy <appType> <formUuid> <processCode> --name <name> [--dry-run]` | 复制自动化，默认停用 |
 | `openyida integration rename <appType> <formUuid> <processCode> --name <name> [--dry-run]` | 重命名自动化 |

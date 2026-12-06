@@ -1130,16 +1130,6 @@ describe('CLI offline smoke', () => {
       mode: 'allow',
       effect: 'write',
     });
-    for (const [id, argv] of [
-      ['configure-process', ['configure-process', 'APP_1', 'FORM_1', 'process.json', '--replace']],
-      ['integration.create', ['integration', 'create', 'APP_1', 'FORM_1', 'Notice', '--spec', 'flow.json', '--publish']],
-    ]) {
-      expect(commandById[id].permission).toMatchObject({ mode: 'allow', effect: 'write' });
-      expect(classifyManifestInvocation(parsed.commands, argv)).toMatchObject({
-        entry: { id },
-        decision: 'allow',
-      });
-    }
     expect(classifyManifestInvocation(parsed.commands, ['env', 'switch'])).toMatchObject({
       entry: { id: 'env' },
       decision: 'allow',
