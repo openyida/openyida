@@ -317,7 +317,9 @@ const MAX_TARBALL_BYTES = 2976 * 1024;
 // Advance one 16 KiB step; compressed and single-file caps stay unchanged.
 // Typed auth-diagnostic discovery, storage failure notes and the Skill stop rule
 // bring Node 20 unpacked content to 10,879,672 bytes; next 16 KiB boundary.
-const MAX_UNPACKED_BYTES = 10640 * 1024;
+// Offline designer draft compilation and projection measure 10,939,688 unpacked
+// bytes on Node 22. Retain the next 16 KiB boundary.
+const MAX_UNPACKED_BYTES = 10688 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -384,7 +386,8 @@ const MAX_UNPACKED_BYTES = 10640 * 1024;
 // The native-report custom-page Skill adds one entry and two focused references.
 // Device authorization adds exactly one shipped runtime module.
 // Two auth runtime modules and one scoped login reference add exactly three files.
-const MAX_ENTRY_COUNT = 869;
+// Form, automation, approval and shared designer drafts add four runtime modules.
+const MAX_ENTRY_COUNT = 873;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
