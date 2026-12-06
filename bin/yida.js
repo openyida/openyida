@@ -1236,10 +1236,8 @@ async function dispatchCommand() {
       if (subCommand === 'draft') {
         if (hasHelpFlag(subArgs)) {
           printManifestCommandHelp('process draft');
-        } else if (subArgs.length === 0) {
-          await require('../lib/process/flow-draft').run();
         } else {
-          throwCliUsage('openyida process draft < request.json');
+          await require('../lib/process/flow-draft').run(subArgs);
         }
       } else if (subCommand === 'fields') {
         await require('../lib/process/process-fields').run(subArgs);

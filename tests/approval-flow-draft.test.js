@@ -66,6 +66,43 @@ describe('native approval draft nodes', () => {
     expect(originalRules.approvalType_multi).toBe('all');
   });
 
+  test('supports formConfig, actions, dynamic formField actor and condition updates', () => {
+    const [approval, route] = compileApprovalDraftNodes([
+      {
+        type: 'approval',
+        name: '动态审批',
+        approver: { type: 'formField', fieldId: 'employeeField_owner' },
+        formConfig: { behaviorList: [{ fieldId: 'textField_1', fieldBehavior: 'READONLY' }] },
+        actions: { normalActions: [{ action: 'forward', hidden: false }] },
+      },
+      {
+        type: 'route',
+        conditions: [{
+          name: '大额',
+          rules: [{ fieldId: 'numberField_amount', componentType: 'NumberField', op: 'GreaterThan', value: 1000 }],
+        }],
+      },
+    ]);
+    expect(approval.props.formConfig.behaviorList).toHaveLength(1);
+    expect(approval.props.approverRules).toBeDefined();
+    expect(approval.props.actions.normalActions.find(a => a.action === 'forward').hidden).toBe(false);
+
+    const updatedApproval = updateApprovalDraftNode(approval, {
+      formConfig: { behaviorList: [{ fieldId: 'textField_1', fieldBehavior: 'NORMAL' }] },
+      actions: { normalActions: [{ action: 'return', hidden: false }] },
+    });
+    expect(updatedApproval.props.formConfig.behaviorList[0].fieldBehavior).toBe('NORMAL');
+    expect(updatedApproval.props.actions.normalActions.find(a => a.action === 'return').hidden).toBe(false);
+
+    const condNode = route.children[0];
+    const updatedCond = updateApprovalDraftNode(condNode, {
+      logic: 'OR',
+      rules: [{ fieldId: 'numberField_amount', componentType: 'NumberField', op: 'GreaterThanOrEqual', value: 5000 }],
+    });
+    expect(updatedCond.props.conditions.conditions.condition).toBe('OR');
+    expect(updatedCond.props.conditions.conditions.rules[0]).toMatchObject({ id: 'numberField_amount', opCode: 'BiggerOrEqual', value: 5000 });
+  });
+
   test.each([
     { type: 'approval' },
     { type: 'approval', approver: 'guess-the-approver' },

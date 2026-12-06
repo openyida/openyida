@@ -1,10 +1,10 @@
 'use strict';
 
-const { mkdtempSync, readdirSync, rmSync } = require('node:fs');
+const { mkdtempSync, readdirSync, rmSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { applyFlowDraft } = require('../lib/process/flow-draft');
+const { applyFlowDraft, summarizeFlowDraft } = require('../lib/process/flow-draft');
 
 function canvas(start, ...nodes) {
   return {
@@ -85,23 +85,71 @@ test('inserts, moves and updates a native logic notification within a compiled b
   expect(withBranch.schema.children[1].children[0].children).toEqual([previous]);
 });
 
-test('limits a selected edit to that native node and preserves other language values', () => {
+test('treats selectedNodeIds as focus without blocking structural edits and preserves i18n values', () => {
   const draft = canvas(apply, {
     componentName: 'ApprovalNode', id: 'approval',
     props: { name: { type: 'i18n', zh_CN: '旧名', en_US: 'Original' }, actions: { forward: true } },
   });
   const selected = { kind: 'approval_flow', draft, selectedNodeIds: ['approval'] };
-  expect(applyFlowDraft({
+  const renamed = applyFlowDraft({
     ...selected, changes: [{ op: 'update', nodeId: 'approval', changes: { name: '新名' } }],
-  }).draft.schema.children[1].props).toEqual({
+  });
+  expect(renamed.draft.schema.children[1].props).toEqual({
     name: { type: 'i18n', zh_CN: '新名', en_US: 'Original' }, actions: { forward: true },
   });
-  expect(() => applyFlowDraft({
-    ...selected, changes: [{ op: 'insert', nodes: [approval] }],
-  })).toThrow('Only selected');
+  expect(renamed.diffSummary).toEqual([{ op: 'update', nodeId: 'approval', name: '新名', fields: ['name'] }]);
+  const inserted = applyFlowDraft({
+    ...selected, changes: [{ op: 'insert', afterId: 'approval', nodes: [approval] }],
+  });
+  expect(inserted.draft.schema.children.map(node => node.componentName)).toEqual([
+    'ApplyNode', 'ApprovalNode', 'ApprovalNode', 'EndNode',
+  ]);
+  expect(inserted.outline.selectedNodeIds).toEqual(['approval']);
   expect(() => applyFlowDraft({
     ...selected, changes: [{ op: 'update', nodeId: 'approval', changes: { props: {} } }],
   })).toThrow();
+});
+
+test('supports replace_flow and update_global_setting while preserving boundary IDs', () => {
+  const draft = { ...canvas(apply), bindingForm: 'FORM_EXAMPLE' };
+  const result = applyFlowDraft({
+    kind: 'approval_flow',
+    draft,
+    changes: [
+      {
+        op: 'replace_flow',
+        nodes: [
+          { type: 'approval', name: 'A审批', approver: 'originator' },
+          { type: 'approval', name: 'B审批', approver: { type: 'user', users: ['user-1'] } },
+        ],
+        startFormConfig: [{ fieldId: 'textField_1', fieldBehavior: 'NORMAL' }],
+        globalSetting: { enableSignature: true },
+      },
+      {
+        op: 'update_global_setting',
+        changes: { nodeMerge: true },
+      },
+    ],
+  });
+  expect(result.ok).toBe(true);
+  expect(result.draft.schema.children.map(node => node.componentName)).toEqual([
+    'ApplyNode', 'ApprovalNode', 'ApprovalNode', 'EndNode',
+  ]);
+  expect(result.draft.schema.children[0].id).toBe('apply');
+  expect(result.draft.schema.children[0].props.formConfig.behaviorList).toHaveLength(1);
+  expect(result.draft.schema.children.at(-1).id).toBe('end');
+  expect(result.draft.globalSetting).toMatchObject({ feature: true, enableSignature: true, nodeMerge: true });
+  expect(result.outline.isBlank).toBe(false);
+  expect(result.outline.nodes).toHaveLength(4);
+});
+
+test('summarizes native canvas into a compact outline and marks opaque nodes', () => {
+  const opaque = { componentName: 'ConnectorNode', id: 'conn-1', props: { name: '连接器', connectorRules: { secret: 1 } } };
+  const draft = { ...canvas(apply, opaque), bindingForm: 'FORM_EXAMPLE' };
+  const outline = summarizeFlowDraft(draft, { kind: 'approval_flow', selectedNodeIds: ['conn-1'] });
+  expect(outline.bindingForm).toBe('FORM_EXAMPLE');
+  expect(outline.isBlank).toBe(false);
+  expect(outline.nodes[1]).toMatchObject({ id: 'conn-1', componentName: 'ConnectorNode', opaque: true, editable: false, selected: true });
 });
 
 test('compiles a single-record lookup condition as a literal with the native builder', () => {
@@ -140,7 +188,7 @@ test('rejects raw nodes and boundary or opaque mutations', () => {
   }
 });
 
-test('runs the actual stdin CLI in an empty home with JSON-only stdout', () => {
+test('runs both file-based and stdin CLI modes with structured JSON output', () => {
   const directory = mkdtempSync(path.join(tmpdir(), 'openyida-flow-draft-'));
   const bin = path.resolve(__dirname, '../bin/yida.js');
   const options = {
@@ -150,17 +198,46 @@ test('runs the actual stdin CLI in an empty home with JSON-only stdout', () => {
   try {
     const help = spawnSync(process.execPath, [bin, 'process', 'draft', '--help'], options);
     expect(help.status).toBe(0);
-    expect(help.stdout).toContain('openyida process draft < request.json');
-    const cli = spawnSync(process.execPath, [bin, 'process', 'draft'], {
+    expect(help.stdout).toContain('--draft-file');
+
+    const canvasPath = path.join(directory, 'canvas.json');
+    const changesPath = path.join(directory, 'changes.json');
+    writeFileSync(canvasPath, JSON.stringify(canvas(apply)), 'utf8');
+    writeFileSync(changesPath, JSON.stringify([{ op: 'insert', nodes: [approval] }]), 'utf8');
+
+    const outlineCli = spawnSync(process.execPath, [
+      bin, 'process', 'draft', '--draft-file', canvasPath, '--kind', 'approval_flow', '--outline',
+    ], options);
+    expect(outlineCli.status).toBe(0);
+    expect(outlineCli.stderr).toBe('');
+    expect(JSON.parse(outlineCli.stdout)).toMatchObject({ ok: true, outline: { kind: 'approval_flow', isBlank: true } });
+
+    const fileCli = spawnSync(process.execPath, [
+      bin, 'process', 'draft', '--draft-file', canvasPath, '--data-file', changesPath, '--kind', 'approval_flow',
+    ], options);
+    expect(fileCli.status).toBe(0);
+    expect(fileCli.stderr).toBe('');
+    const fileResult = JSON.parse(fileCli.stdout);
+    expect(fileResult.ok).toBe(true);
+    expect(fileResult.draft.schema.children[1].componentName).toBe('ApprovalNode');
+    expect(fileResult.diffSummary).toHaveLength(1);
+
+    const errCli = spawnSync(process.execPath, [
+      bin, 'process', 'draft', '--draft-file', canvasPath, '--data-file', '[{"op":"remove","nodeId":"missing"}]', '--kind', 'approval_flow',
+    ], options);
+    expect(errCli.status).toBe(1);
+    expect(JSON.parse(errCli.stdout)).toMatchObject({ ok: false, code: 'FLOW_DRAFT_NODE_NOT_FOUND' });
+
+    const stdinCli = spawnSync(process.execPath, [bin, 'process', 'draft'], {
       ...options,
       input: JSON.stringify({
         kind: 'approval_flow', draft: canvas(apply), changes: [{ op: 'insert', nodes: [approval] }],
       }),
     });
-    expect(cli.stderr).toBe('');
-    expect(cli.status).toBe(0);
-    expect(JSON.parse(cli.stdout).draft.schema.children[1].componentName).toBe('ApprovalNode');
-    expect(readdirSync(directory)).toEqual([]);
+    expect(stdinCli.stderr).toBe('');
+    expect(stdinCli.status).toBe(0);
+    expect(JSON.parse(stdinCli.stdout).draft.schema.children[1].componentName).toBe('ApprovalNode');
+    expect(readdirSync(directory).sort()).toEqual(['canvas.json', 'changes.json']);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
