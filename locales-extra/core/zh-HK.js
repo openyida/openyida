@@ -6,6 +6,18 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  data_excel: {
+    arguments: "請檢查 Excel 操作、普通表單、參數及說明。",
+    file: "請提供支援且未超出大小限制的本機檔案。",
+    mapping: "請核對工作表欄名和表單欄位 ID，來源欄名和目標欄位必須唯一。",
+    sheet: "請提供一個不含子表的單工作表 XLSX。",
+    request: "宜搭未確認此 Excel 操作，請檢查操作階段及平台錯誤代碼。",
+    submission: "無法確認任務提交結果，請先核對原生操作記錄。",
+    task: "無法在目前表單及查詢範圍內確認該原生任務。",
+    file_url: "無法確認檔案屬於目前宜搭環境。",
+    download: "無法下載原生匯出活頁簿，請檢查任務狀態、檔案有效期及目標路徑。",
+    selection: "無法完整確認篩選結果，尚未提交匯出任務。",
+  },
   import_theme: {
     usage: '用法：openyida import <file> [name] --theme-mode modern|legacy [--json]',
     choice_required: '重建前請先詢問使用者是否升級至宜搭最新主題（建議，體驗更佳，外觀可能改變），或保留原主題。取得明確選擇後傳入 --theme-mode modern，或已核實的原主題模式 modern/legacy。原主題不明時先核實。本次未建立應用程式。',

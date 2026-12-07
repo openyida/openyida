@@ -116,6 +116,25 @@ openyida data seed form <appType> <formUuid> --expect-form-name <真实名称> -
 openyida data query form <appType> <客户formUuid> --inst-id <回执中的formInstId> --json
 ```
 
+## 已有普通表单的 Excel 导入与导出
+
+使用宜搭数据管理页的原生任务。先读取 `get-schema`，以表单字段 ID 准备 JSON 列映射，例如 `{"SKU":"textField_sku","数量":"numberField_count"}`。导入接受一个 `.xlsx` 工作表与主表基础字段，执行新增模式。
+
+```bash
+openyida data import form APP_XXX FORM_XXX --file 库存.xlsx --mapping-file mapping.json --expect-form-name 库存台账 --check --json
+openyida data import form APP_XXX FORM_XXX --file 库存.xlsx --mapping-file mapping.json --expect-form-name 库存台账 --remark 库存迁移-01 --json
+openyida data query import-task APP_XXX FORM_XXX --sequence IMPORT-XXX --json
+openyida data export form APP_XXX FORM_XXX --columns textField_sku,numberField_count --search-file conditions.json --json
+openyida data query export-task APP_XXX FORM_XXX --sequence BE-XXX --json
+openyida data download export-task APP_XXX FORM_XXX --sequence BE-XXX --output 已选库存.xlsx --json
+```
+
+`--check` 走宜搭授权上传及预览，确认工作表和映射后返回，不创建导入任务。`--execute-expressions` 开启原生保存前业务表达式和公式校验。`--execute-page-expressions` 走平台的页面公式路径，平台在该路径优先执行页面公式。用返回的 `sequence` 查处理状态、成功和失败数量，以及原值和失败原因。修正失败行后准备单独的工作簿。
+
+导出复用 `data query form` 筛选格式，支持主表文本、数字、日期和选择字段。完整核对至多 1,000 个匹配的实例 ID，再提交原生选中记录导出。零命中返回 `matchedCount: 0`。没有筛选时由宜搭导出当前用户有权访问的记录。`--columns` 决定导出列和列序。
+
+提交回执不明时先查原生操作记录。导入可按 `--remark` 查找，导出用 `data query export-task` 查看批次。确认原任务后按 `sequence` 查询或续取；较早任务使用 `--page` 与 `--size` 缩小查询范围。下载写入新 `.xlsx`，目标路径已存在时保留原文件。原生 Excel 命令通过普通本地 CLI 执行。
+
 ## 触发条件
 
 查询、录入、导入、更新普通/流程记录，查询个人任务、按审批人统计或管理员转交时使用本技能。字段结构交给 `yida-create-form-page`，外观交给 `yida-data-manage-ui`，页面数据接入交给 `yida-canvas-data-binding`。

@@ -5,6 +5,18 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  data_excel: {
+    arguments: "Kiểm tra thao tác Excel, biểu mẫu thường, đối số và trợ giúp.",
+    file: "Chọn một tệp cục bộ có định dạng và dung lượng được hỗ trợ.",
+    mapping: "Kiểm tra tiêu đề cột và ID trường. Tiêu đề và trường đích phải là duy nhất.",
+    sheet: "Cung cấp tệp XLSX có một trang tính và không có bảng con.",
+    request: "Yida chưa xác nhận thao tác Excel. Kiểm tra bước thực hiện và mã lỗi.",
+    submission: "Chưa xác nhận được việc gửi tác vụ. Hãy kiểm tra nhật ký thao tác trước khi tiếp tục.",
+    task: "Không xác minh được tác vụ trong biểu mẫu và phạm vi tìm kiếm hiện tại.",
+    file_url: "Không xác minh được tệp cho môi trường Yida hiện tại.",
+    download: "Không tải được sổ làm việc. Hãy kiểm tra trạng thái, hạn sử dụng và đường dẫn đích.",
+    selection: "Không xác minh được tập bản ghi đã lọc. Chưa gửi tác vụ xuất.",
+  },
   import_theme: {
     usage: 'Cách dùng: openyida import <file> [name] --theme-mode modern|legacy [--json]',
     choice_required: 'Trước khi tạo lại, hãy hỏi có dùng giao diện YiDA mới nhất (khuyến nghị để có trải nghiệm tốt hơn; hình thức có thể thay đổi) hay giữ chế độ gốc. Sau câu trả lời rõ ràng, truyền --theme-mode modern hoặc chế độ gốc đã xác minh modern/legacy. Xác minh chế độ gốc nếu chưa rõ. Chưa tạo ứng dụng.',

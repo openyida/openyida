@@ -5,6 +5,18 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  data_excel: {
+    arguments: "Revise la operación de Excel, el formulario normal, los argumentos y la ayuda.",
+    file: "Seleccione un archivo local compatible y dentro del límite de tamaño.",
+    mapping: "Revise los encabezados y los ID de campo. Los encabezados y los campos de destino deben ser únicos.",
+    sheet: "Seleccione un XLSX con una sola hoja y sin subtablas.",
+    request: "Yida no ha confirmado la operación de Excel. Revise el paso y el código de error de la plataforma.",
+    submission: "El envío de la tarea no está confirmado. Revise el registro de operaciones antes de continuar.",
+    task: "No se pudo verificar la tarea en el formulario y el alcance de búsqueda actuales.",
+    file_url: "No se pudo verificar que el archivo pertenezca al entorno actual de Yida.",
+    download: "No se pudo descargar el libro. Revise el estado, la caducidad y el destino.",
+    selection: "No se pudo verificar la selección filtrada. No se envió ninguna tarea de exportación.",
+  },
   import_theme: {
     usage: 'Uso: openyida import <file> [name] --theme-mode modern|legacy [--json]',
     choice_required: 'Antes de recrear, pregunte si usar el último tema de YiDA (recomendado para una mejor experiencia; puede cambiar la apariencia) o mantener el original. Tras una respuesta explícita, pase --theme-mode modern o el modo original verificado, modern/legacy. Verifique primero un modo original desconocido. No se creó ninguna aplicación.',

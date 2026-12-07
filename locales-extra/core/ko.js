@@ -5,6 +5,18 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  data_excel: {
+    arguments: "Excel 작업, 일반 양식, 인수 및 도움말을 확인하세요.",
+    file: "지원되는 형식과 크기 제한을 충족하는 로컬 파일을 지정하세요.",
+    mapping: "시트 열 이름과 양식 필드 ID를 확인하세요. 각각 고유해야 합니다.",
+    sheet: "하위 테이블이 없는 단일 시트 XLSX를 지정하세요.",
+    request: "Excel 작업을 확인하지 못했습니다. 단계와 플랫폼 오류 코드를 확인하세요.",
+    submission: "작업 제출 결과를 확인하지 못했습니다. 원래 작업 기록을 확인하세요.",
+    task: "현재 양식과 검색 범위에서 작업을 확인하지 못했습니다.",
+    file_url: "현재 Yida 환경의 파일인지 확인하지 못했습니다.",
+    download: "통합 문서를 다운로드할 수 없습니다. 작업 상태, 만료일 및 저장 경로를 확인하세요.",
+    selection: "필터링된 레코드를 확인하지 못해 내보내기 작업을 제출하지 않았습니다.",
+  },
   import_theme: {
     usage: '사용법: openyida import <file> [name] --theme-mode modern|legacy [--json]',
     choice_required: '재생성 전에 최신 YiDA 테마(더 나은 사용 경험으로 권장, 모양이 달라질 수 있음)로 변경할지 기존 테마를 유지할지 물어보세요. 명확한 답변 후 --theme-mode modern 또는 확인된 기존 모드 modern/legacy를 지정하세요. 기존 모드를 모르면 먼저 확인하세요. 앱은 생성되지 않았습니다.',

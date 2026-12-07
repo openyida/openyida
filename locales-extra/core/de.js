@@ -5,6 +5,18 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  data_excel: {
+    arguments: "Prüfen Sie Excel-Vorgang, Standardformular, Argumente und Hilfe.",
+    file: "Wählen Sie eine lokale Datei in einem unterstützten Format und innerhalb der Größenbeschränkung.",
+    mapping: "Prüfen Sie Spaltenüberschriften und Feld-IDs. Überschriften und Zielfelder müssen jeweils eindeutig sein.",
+    sheet: "Wählen Sie eine XLSX-Datei mit genau einem Tabellenblatt und ohne Untertabelle.",
+    request: "Yida hat den Excel-Vorgang nicht bestätigt. Prüfen Sie den Schritt und den Plattformfehlercode.",
+    submission: "Die Aufgabenübermittlung ist unbestätigt. Prüfen Sie zuerst den ursprünglichen Vorgang im Protokoll.",
+    task: "Die Aufgabe konnte im aktuellen Formular und Suchbereich nicht bestätigt werden.",
+    file_url: "Die Datei konnte für die aktuelle Yida-Umgebung nicht bestätigt werden.",
+    download: "Die Arbeitsmappe konnte nicht heruntergeladen werden. Prüfen Sie Status, Ablaufdatum und Zielpfad.",
+    selection: "Die gefilterte Auswahl konnte nicht bestätigt werden. Es wurde kein Export gestartet.",
+  },
   import_theme: {
     usage: 'Verwendung: openyida import <file> [name] --theme-mode modern|legacy [--json]',
     choice_required: 'Vor dem Neuerstellen nach dem aktuellen YiDA-Theme (empfohlen für bessere Bedienung; Aussehen kann sich ändern) oder dem ursprünglichen Modus fragen. Erst nach ausdrücklicher Antwort --theme-mode modern oder den bestätigten ursprünglichen Modus modern/legacy übergeben. Einen unbekannten Modus zuerst prüfen. Keine App erstellt.',
