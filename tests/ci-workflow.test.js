@@ -62,6 +62,7 @@ describe('CI workflow triggers', () => {
     expect(install.env.CHROME_HEADLESS_VERSION).toMatch(/^\d+\.\d+\.\d+\.\d+$/);
     expect(install.run).toContain('set -euo pipefail');
     expect(install.run).toContain('curl --fail');
+    expect(install.run).toContain('case "$(uname -m)" in');
     expect(install.run).toContain('arm64) browser_platform=mac-arm64');
     expect(install.run).toContain('x86_64) browser_platform=mac-x64');
     expect(install.run).toContain('https://storage.googleapis.com/chrome-for-testing-public/${CHROME_HEADLESS_VERSION}/${browser_platform}/chrome-headless-shell-${browser_platform}.zip');

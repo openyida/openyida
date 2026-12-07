@@ -87,7 +87,7 @@ afterEach(async () => {
   await fs.promises.rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 });
 
-test.each(['modern', 'legacy'])('export/import round trip preserves the %s theme choice and rebuilds workspace IDs', async mode => {
+test.each(['modern', 'legacy'])('export/import with %s theme recreates source/build and binds new IDs through the real command paths', async mode => {
   themeMode = mode;
   await exportApp(['APP_OLD', file]);
   expect(JSON.parse(fs.readFileSync(file)).version).toBe('2.0');
@@ -96,12 +96,16 @@ test.each(['modern', 'legacy'])('export/import round trip preserves the %s theme
   });
   expect(targetSchema.pages[0].componentsTree[0].props.codeBundle).toEqual({ version: '2', workspaceId: 'NEW_WORKSPACE', entryId: 'home' });
   const report = JSON.parse(fs.readFileSync(path.join(root, 'yida-migration-report.json')));
-  expect(report).toMatchObject({ status: 'complete', themeVerification: { verified: true },
+  expect(report).toMatchObject({ status: 'complete', themeMode: mode,
+    themeVerification: { verified: true, appThemeMode: mode },
+    runtimeContextVerification: { verified: true, themeCapability: mode },
     workspace: { status: 'registered', sourceReadbackVerified: true, published: false },
     forms: [{ oldFormUuid: 'FORM-OLD', newFormUuid: 'FORM-NEW', readbackVerified: true }] });
   expect(targetApi.multipart.mock.calls.map(call => call[0])).toEqual(['saveDraft', 'registerBuild']);
   expect(targetApi.multipart.mock.calls[0][2].files.some(item => item.content.toString().includes('APP_NEW /FORM-NEW'))).toBe(true);
   expect(utils.httpPost.mock.calls.some(call => call[1].includes('publish'))).toBe(false);
+  const registration = utils.httpPost.mock.calls.find(call => call[1].includes('registerApp'));
+  expect(qs.parse(registration[2]).createWithModernTheme).toBe(mode === 'modern' ? 'y' : 'n');
 });
 
 test('unsupported source compilation is rejected before creating any target resource', async () => {
@@ -111,8 +115,33 @@ test('unsupported source compilation is rejected before creating any target reso
   data.workspace.files['src/pages/home.jsx'] = { size: bad.length, sha256: sha256(bad), content: bad.toString('base64') };
   const payload = { ...data.workspace }; delete payload.sha256; data.workspace.sha256 = digest(payload);
   fs.writeFileSync(file, JSON.stringify(data));
-  await expect(importApp([file])).rejects.toThrow('unknown-library');
+  await expect(importApp([file, '--theme-mode', 'modern'])).rejects.toThrow('unknown-library');
   expect(utils.httpPost).not.toHaveBeenCalled();
+});
+
+test('a complete workspace package still requires a theme choice before authentication or target writes', async () => {
+  await exportApp(['APP_OLD', file]);
+  const { createAuthRef } = require('../lib/core/yida-client');
+  createAuthRef.mockClear();
+  await expect(importApp([file, '--json'])).rejects.toMatchObject({ code: 'IMPORT_THEME_CHOICE_REQUIRED' });
+  expect(createAuthRef).not.toHaveBeenCalled();
+  expect(utils.httpPost).not.toHaveBeenCalled();
+  expect(targetApi.multipart).not.toHaveBeenCalled();
+  expect(fs.existsSync(path.join(root, 'yida-migration-report.json'))).toBe(false);
+});
+
+test('theme readback mismatch retains the created app and blocks workspace upload and blind retry', async () => {
+  await exportApp(['APP_OLD', file]);
+  themeMode = 'legacy';
+  await expect(importApp([file, '--theme-mode', 'modern'])).rejects.toMatchObject({
+    code: 'IMPORT_PARTIAL_FAILURE', details: { causeCode: 'APP_THEME_NOT_MODERN', targetAppType: 'APP_NEW' },
+  });
+  expect(JSON.parse(fs.readFileSync(path.join(root, 'yida-migration-report.json'))))
+    .toMatchObject({ status: 'app_theme_unverified', targetAppType: 'APP_NEW' });
+  expect(targetApi.multipart).not.toHaveBeenCalled();
+  expect(utils.httpPost.mock.calls.map(call => call[1])).toEqual(['/query/app/registerApp.json']);
+  await expect(importApp([file, '--theme-mode', 'modern'])).rejects.toMatchObject({ code: 'IMPORT_RECOVERY_REQUIRED' });
+  expect(utils.httpPost).toHaveBeenCalledTimes(1);
 });
 
 test('registration failure retains target IDs and workspace progress; no page binding or duplicate retry', async () => {

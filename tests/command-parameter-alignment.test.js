@@ -14,6 +14,14 @@ const entries = flattenCommandManifest();
 const entry = id => entries.find(command => command.id === id);
 const args = (id, tokens) => validateCommandArguments(entry(id), tokens);
 
+test.each(['bash', 'text'])('checks the import theme prerequisite in %s command blocks', language => {
+  const block = command => '```' + language + '\n' + command + '\n```';
+  expect(validateSkillCommandExamples(block('openyida import ./application.json --json'), entries))
+    .toContain('import: missing theme-mode');
+  expect(validateSkillCommandExamples(block('openyida import ./application.json --theme-mode modern --json'), entries))
+    .toEqual([]);
+});
+
 test('flow draft metadata retains file, outline and stdin modes without inventing a JSON flag', () => {
   const draft = entry('process.draft');
   expect(draft).toMatchObject({ requiresLogin: false, output: 'json', managedRun: { scope: 'local' } });
@@ -98,6 +106,8 @@ test('all structured Skill examples are checked, including JSON samples and work
   expect(args('import', [])).toContain('import: missing file');
   expect(args('import', ['./application.json', '新应用'])).toContain('import: missing theme-mode');
   expect(args('import', ['./application.json', '新应用', '--theme-mode', 'modern'])).toEqual([]);
+  expect(args('import', ['./application.json', '新应用', '--theme-mode', 'modern', '--json'])).toEqual([]);
+  expect(args('import', ['./application.json', '--theme-mode', 'legacy'])).toEqual([]);
 });
 
 test.each([
