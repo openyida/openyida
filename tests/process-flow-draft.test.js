@@ -5,6 +5,7 @@ const { tmpdir } = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { applyFlowDraft, summarizeFlowDraft } = require('../lib/process/flow-draft');
+const { deleteFixture } = require('./helpers/integration-delete-fixture');
 
 function canvas(start, ...nodes) {
   return {
@@ -186,6 +187,14 @@ test('rejects raw nodes and boundary or opaque mutations', () => {
     expect(() => applyFlowDraft({ ...request, changes })).toThrow();
     expect(draft.schema.children).toEqual([trigger, opaque, draft.schema.children.at(-1)]);
   }
+});
+
+test.each(['dataDelete', 'DeleteDataNode'])('rejects typed deletion %s without online target verification', type => {
+  const { nodes: [lookup, deletion] } = deleteFixture();
+  expect(() => applyFlowDraft({
+    kind: 'logic_flow', appType: 'APP_EXAMPLE', draft: canvas(trigger),
+    changes: [{ op: 'insert', nodes: [lookup, { ...deletion, type }] }],
+  })).toThrow(`Unsupported logic-flow draft node type: ${type}`);
 });
 
 test('runs both file-based and stdin CLI modes with structured JSON output', () => {

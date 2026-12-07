@@ -10,6 +10,7 @@
 ## 配置规则
 
 - 字段类型、字段写法、重复记录建模、布局决策和质量规则加载 `yida-form-field-config`；公式、默认值和校验公式加载 `yida-formula`。
+- `create-form draft` 默认应用字段更新。业务规则、字段校验和 Schema 补丁分别使用 `--mode rule`、`--mode validation` 和 `--mode patch`。补丁中的动作代码使用内联 `source` 或 `compiled`。
 - 增量修改时保留已有字段的 `fieldId`、组件树位置、校验、联动规则、数据源和其他未提及的属性，只改用户要求的内容。
 - 新增字段沿用表单已有的分组与分栏方式：放入语义对应的 `Divider` 分组，短字段可并入已有 `ColumnContainer`。
 - 关联表单、成员默认值等需要引用其他资源时，目标表单和字段 ID 通过只读查询取得，不猜测。

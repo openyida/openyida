@@ -7,7 +7,7 @@ const { spawnSync } = require('node:child_process');
 const { _private: { buildEmptyFormSchema, buildFormSchema } } = require('../lib/app/create-form');
 
 const bin = process.env.OPENYIDA_TEST_BIN || path.resolve(__dirname, '../bin/yida.js');
-const draftUsage = 'openyida create-form draft --draft-file <canvas.json> --data-file <changesJsonOrFile>';
+const draftUsage = 'openyida create-form draft --draft-file <canvas.json> --data-file <changesJsonOrFile> [--mode update|rule|validation|patch]';
 const fileDraftExample = 'openyida create-form draft --draft-file canvas.json --data-file changes.json';
 
 function runCli(workspace, args, input) {
@@ -201,7 +201,7 @@ describe('create-form draft CLI', () => {
     expect(fs.readdirSync(workspace).sort()).toEqual(['canvas.json', 'changes.json', 'request.json']);
   });
 
-  test('advertises the two draft options in help', () => {
+  test('advertises draft inputs and modes in help', () => {
     const help = runDraft(['--help']);
     expect(help.status).toBe(0);
     expect(help.stdout.split(/\r?\n/)).toEqual(expect.arrayContaining([draftUsage, fileDraftExample]));
@@ -217,10 +217,11 @@ describe('create-form draft CLI', () => {
       args: expect.arrayContaining([
         expect.objectContaining({ required: true, source: 'option', builder_options: ['--draft-file'] }),
         expect.objectContaining({ required: true, source: 'option', builder_options: ['--data-file'] }),
+        expect.objectContaining({ name: 'mode', builder_options: ['--mode'], choices: ['update', 'rule', 'validation', 'patch'] }),
       ]),
       examples: expect.arrayContaining([fileDraftExample]),
       canonical: {
-        argv_template: ['create-form', 'draft', '--draft-file', '<canvas.json>', '--data-file', '<changesJsonOrFile>'],
+        argv_template: ['create-form', 'draft', '--draft-file', '<canvas.json>', '--data-file', '<changesJsonOrFile>', '[--mode <mode>]'],
         display: draftUsage,
       },
       requires_login: false,
@@ -228,6 +229,28 @@ describe('create-form draft CLI', () => {
       managed_run: { scope: 'local' },
       side_effect: { kind: 'local_read', mutates_local: false, mutates_yida: false },
     });
+  });
+
+  test.each(['sourceFile', 'compiledFile'])('rejects additional file input %s in draft patches', fileKey => {
+    const { pages: [page], ...root } = buildEmptyFormSchema();
+    const canvasPath = path.join(workspace, 'canvas.json');
+    fs.writeFileSync(canvasPath, JSON.stringify({ ...root, ...page, schemaType: 'superform', schemaVersion: '5.0' }));
+    const patch = [{ action: 'actions-module', [fileKey]: 'extra.js' }];
+    const result = runDraft(['--draft-file', canvasPath, '--data-file', JSON.stringify(patch), '--mode', 'patch']);
+    expect(result.status).toBe(1);
+    expect(result.stdout).toBe('');
+    expect(result.stderr).toContain('Draft patches require inline source or compiled values');
+  });
+
+  test('applies inline action code in draft patch mode', () => {
+    const { pages: [page], ...root } = buildEmptyFormSchema();
+    const canvasPath = path.join(workspace, 'canvas.json');
+    fs.writeFileSync(canvasPath, JSON.stringify({ ...root, ...page, schemaType: 'superform', schemaVersion: '5.0' }));
+    const compiled = 'function check() { return true; }';
+    const patch = [{ action: 'actions-module', compiled }];
+    const result = runDraft(['--draft-file', canvasPath, '--data-file', JSON.stringify(patch), '--mode', 'patch']);
+    expect({ status: result.status, stderr: result.stderr }).toEqual({ status: 0, stderr: '' });
+    expect(JSON.parse(result.stdout).draft.actions.module.compiled).toBe(compiled);
   });
 
   test('supports --mode rule and --mode validation offline in create-form draft', () => {
@@ -244,7 +267,7 @@ describe('create-form draft CLI', () => {
       { action: 'add', field: { type: 'NumberField', label: '金额' } },
     ]));
     fs.writeFileSync(rulePath, JSON.stringify([
-      { when: { field: '报销类型', op: 'equals', value: '差旅' }, then: [{ action: 'show', field: '出差城市' }] },
+      { type: 'visibility', source: '报销类型', target: '出差城市', equals: '差旅' },
     ]));
     fs.writeFileSync(validationPath, JSON.stringify([
       { field: '金额', type: 'required', message: '请填写金额' },
@@ -256,10 +279,15 @@ describe('create-form draft CLI', () => {
 
     const ruled = runDraft(['--draft-file', canvasPath, '--data-file', rulePath, '--mode', 'rule']);
     expect({ status: ruled.status, stderr: ruled.stderr }).toEqual({ status: 0, stderr: '' });
-    fs.writeFileSync(canvasPath, JSON.stringify(JSON.parse(ruled.stdout).draft));
+    const ruledDraft = JSON.parse(ruled.stdout).draft;
+    expect(ruledDraft.actions.module.source).toContain('openyidaApplyRules');
+    fs.writeFileSync(canvasPath, JSON.stringify(ruledDraft));
 
     const validated = runDraft(['--draft-file', canvasPath, '--data-file', validationPath, '--mode', 'validation']);
     expect({ status: validated.status, stderr: validated.stderr }).toEqual({ status: 0, stderr: '' });
-    expect(JSON.parse(validated.stdout).changes).toHaveLength(1);
+    expect(formFields(JSON.parse(validated.stdout).draft)).toContainEqual(expect.objectContaining({
+      componentName: 'NumberField',
+      props: expect.objectContaining({ validation: expect.arrayContaining([expect.objectContaining({ type: 'required' })]) }),
+    }));
   });
 });
