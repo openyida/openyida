@@ -208,25 +208,4 @@ describe('create-form draft CLI', () => {
     expect(help.stdout).not.toContain('request.json');
   });
 
-  test('advertises JSON output and a local argv without shell redirection tokens', () => {
-    const result = runCli(workspace, ['commands', '--json']);
-    expect({ status: result.status, stderr: result.stderr }).toEqual({ status: 0, stderr: '' });
-    const { commands } = JSON.parse(result.stdout);
-    expect(commands.find(command => command.id === 'create-form.draft')).toMatchObject({
-      usage: draftUsage,
-      args: expect.arrayContaining([
-        expect.objectContaining({ required: true, source: 'option', builder_options: ['--draft-file'] }),
-        expect.objectContaining({ required: true, source: 'option', builder_options: ['--data-file'] }),
-      ]),
-      examples: expect.arrayContaining([fileDraftExample]),
-      canonical: {
-        argv_template: ['create-form', 'draft', '--draft-file', '<canvas.json>', '--data-file', '<changesJsonOrFile>'],
-        display: draftUsage,
-      },
-      requires_login: false,
-      output: 'json',
-      managed_run: { scope: 'local' },
-      side_effect: { kind: 'local_read', mutates_local: false, mutates_yida: false },
-    });
-  });
 });

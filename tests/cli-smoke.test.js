@@ -168,6 +168,29 @@ function readManifestCommand(commandId) {
   return manifest.commands.find(entry => entry.id === commandId);
 }
 
+test('draft catalog advertises JSON output and local argv without shell redirection tokens', () => {
+  const result = runAnyWithEnv(['commands', '--json'], { OPENYIDA_LANG: 'en' });
+  expect({ status: result.status, stderr: result.stderr }).toEqual({ status: 0, stderr: '' });
+  const { commands } = JSON.parse(result.stdout);
+  const usage = 'openyida create-form draft --draft-file <canvas.json> --data-file <changesJsonOrFile>';
+  expect(commands.find(command => command.id === 'create-form.draft')).toMatchObject({
+    usage,
+    args: expect.arrayContaining([
+      expect.objectContaining({ required: true, source: 'option', builder_options: ['--draft-file'] }),
+      expect.objectContaining({ required: true, source: 'option', builder_options: ['--data-file'] }),
+    ]),
+    examples: expect.arrayContaining(['openyida create-form draft --draft-file canvas.json --data-file changes.json']),
+    canonical: {
+      argv_template: ['create-form', 'draft', '--draft-file', '<canvas.json>', '--data-file', '<changesJsonOrFile>'],
+      display: usage,
+    },
+    requires_login: false,
+    output: 'json',
+    managed_run: { scope: 'local' },
+    side_effect: { kind: 'local_read', mutates_local: false, mutates_yida: false },
+  });
+});
+
 function resolveManifestCommand(commands, args) {
   return commands
     .filter(entry => entry.path.every((token, index) => args[index] === token))
