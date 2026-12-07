@@ -8,15 +8,23 @@ const os = require('os');
 const path = require('path');
 
 // Bound the compressed package containing runtime code, templates and built-in Skills.
-const MAX_TARBALL_BYTES = 3056 * 1024;
+// Node 20 gzip measures 3,150,145 bytes for the combined runtime; next 16 KiB boundary.
+const MAX_TARBALL_BYTES = 3088 * 1024;
 // Bound installed package bytes independently of compression.
-const MAX_UNPACKED_BYTES = 10880 * 1024;
+// Combined workspace and designer drafts: Node 20 measures 11,238,175 bytes / 914 files.
+// Four draft modules, the existing-app guide and conditional deletion add six files.
+const MAX_UNPACKED_BYTES = 10976 * 1024;
 // Keep packaged file growth explicit; runtime resources must also pass required-entry checks.
-const MAX_ENTRY_COUNT = 908;
+const MAX_ENTRY_COUNT = 914;
 // Prevent oversized individual runtime or Skill resources.
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
+  'lib/app/form-draft.js',
+  'lib/process/approval-flow-draft.js',
+  'lib/process/flow-draft.js',
+  'lib/integration/logic-flow-draft.js',
+  'lib/integration/integration-data-delete.js',
   'lib/app/workspace-page-guard.js',
   ...['build.js', 'local.js', 'inspect.js', 'authoring.js', 'compare.js', 'selection.js', 'portable.js', 'page-bridge.js', 'cli-contract.js', 'runtime-contract.json', 'authoring-contract.json']
     .map(name => `lib/code-workspace/${name}`),

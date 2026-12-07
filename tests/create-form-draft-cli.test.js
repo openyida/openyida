@@ -1,0 +1,232 @@
+'use strict';
+
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const { _private: { buildEmptyFormSchema, buildFormSchema } } = require('../lib/app/create-form');
+
+const bin = process.env.OPENYIDA_TEST_BIN || path.resolve(__dirname, '../bin/yida.js');
+const draftUsage = 'openyida create-form draft --draft-file <canvas.json> --data-file <changesJsonOrFile>';
+const fileDraftExample = 'openyida create-form draft --draft-file canvas.json --data-file changes.json';
+
+function runCli(workspace, args, input) {
+  return spawnSync(process.execPath, [bin, ...args], {
+    cwd: workspace,
+    env: {
+      HOME: workspace,
+      USERPROFILE: workspace,
+      OPENYIDA_LANG: 'en',
+      OPENYIDA_NO_AUTO_UPDATE: '1',
+      NO_COLOR: '1',
+    },
+    input,
+    encoding: 'utf8',
+    timeout: 5000,
+  });
+}
+
+function formFields(draft) {
+  const [page] = draft.componentsTree;
+  const content = page.children.find(node => node.componentName === 'RootContent');
+  return content.children.find(node => node.componentName === 'FormContainer').children;
+}
+
+describe('create-form draft CLI', () => {
+  let workspace;
+
+  beforeEach(() => {
+    workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'openyida-draft-cli-'));
+  });
+
+  afterEach(() => {
+    fs.rmSync(workspace, { recursive: true, force: true });
+  });
+
+  const canvasArgs = ['--draft-file', 'canvas.json'];
+  const changesArgs = ['--data-file', 'changes.json'];
+
+  function runDraft(args, input) {
+    return runCli(workspace, ['create-form', 'draft', ...args], input);
+  }
+
+  function runDraftFromCanvas(draft, changes) {
+    fs.writeFileSync(path.join(workspace, 'canvas.json'), JSON.stringify(draft));
+    return runDraft([...canvasArgs, '--data-file', JSON.stringify(changes)]);
+  }
+
+  test('returns a complete candidate without initializing a workspace', () => {
+    const { pages: [page], ...root } = buildEmptyFormSchema();
+    const draft = { ...root, ...page, schemaType: 'superform', schemaVersion: '5.0' };
+    const changes = [{ action: 'add', field: { type: 'EmployeeField', label: '负责人' } }];
+    const result = runDraftFromCanvas(draft, changes);
+
+    expect({ status: result.status, stderr: result.stderr }).toEqual({ status: 0, stderr: '' });
+    const candidate = JSON.parse(result.stdout);
+    expect(candidate.draft.schemaVersion).toBe('5.0');
+    expect(candidate.draft).not.toHaveProperty('pages');
+    expect(candidate.draft.componentsMap).toEqual(expect.arrayContaining([
+      expect.objectContaining({ componentName: 'EmployeeField' }),
+    ]));
+    expect(candidate.changes).toMatchObject([{ action: 'add', label: '负责人' }]);
+    expect(fs.readdirSync(workspace)).toEqual(['canvas.json']);
+  });
+
+  test.each([
+    ['changes file', 'changes.json'],
+    ['inline changes', null],
+  ])('returns a local candidate using a canvas file and %s', (_, changesFile) => {
+    const { pages: [page], ...root } = buildEmptyFormSchema();
+    const draft = {
+      ...root,
+      ...page,
+      schemaType: 'superform',
+      schemaVersion: '5.0',
+      extension: { customSetting: { enabled: true } },
+    };
+    const changes = [{ action: 'add', field: { type: 'TextField', label: '处理意见' } }];
+    const canvasFile = 'canvas draft.json';
+    const changesJson = JSON.stringify(changes);
+    const sources = { [canvasFile]: JSON.stringify(draft) };
+    if (changesFile) {
+      sources[changesFile] = changesJson;
+    }
+    for (const [file, source] of Object.entries(sources)) {
+      fs.writeFileSync(path.join(workspace, file), source);
+    }
+
+    const result = runDraft([
+      '--draft-file', canvasFile,
+      '--data-file', changesFile || changesJson,
+    ], 'not a stdin request');
+
+    expect({ status: result.status, stderr: result.stderr }).toEqual({ status: 0, stderr: '' });
+    const candidate = JSON.parse(result.stdout);
+    expect(candidate.draft.extension).toEqual(draft.extension);
+    expect(formFields(candidate.draft)).toContainEqual(expect.objectContaining({
+      componentName: 'TextField',
+      props: expect.objectContaining({ label: expect.objectContaining({ zh_CN: '处理意见' }) }),
+    }));
+    expect(candidate.changes).toMatchObject([{ action: 'add', type: 'TextField', label: '处理意见' }]);
+    expect(fs.readdirSync(workspace).sort()).toEqual(Object.keys(sources).sort());
+    for (const [file, source] of Object.entries(sources)) {
+      expect(fs.readFileSync(path.join(workspace, file), 'utf8')).toBe(source);
+    }
+  });
+
+  test('inserts a native rich text field at the requested position and preserves unsaved content', () => {
+    const { pages: [page], ...root } = buildFormSchema('缺陷反馈', [
+      { type: 'TextField', label: '标题' },
+      { type: 'TextareaField', label: '备注' },
+    ], 'FORM_TEST', 'corp', 'APP_TEST');
+    const draft = { ...root, ...page, extension: { customSetting: { enabled: true } } };
+    const [title] = formFields(draft);
+    title.props.placeholder = { zh_CN: '请填写未保存的标题' };
+    const changes = [{
+      action: 'add',
+      after: '标题',
+      field: { type: 'EditorField', label: '复现步骤', required: true },
+    }];
+    const inputDraft = JSON.parse(JSON.stringify(draft));
+    const result = runDraftFromCanvas(draft, changes);
+
+    expect({ status: result.status, stderr: result.stderr }).toEqual({ status: 0, stderr: '' });
+    const candidate = JSON.parse(result.stdout);
+    const fields = formFields(candidate.draft);
+    const [originalTitle, originalNote] = formFields(inputDraft);
+    expect(fields).toEqual([
+      originalTitle,
+      expect.objectContaining({
+        componentName: 'EditorField',
+        props: expect.objectContaining({
+          label: expect.objectContaining({ zh_CN: '复现步骤' }),
+          saveType: 'asl',
+          validation: expect.arrayContaining([expect.objectContaining({ type: 'required' })]),
+        }),
+      }),
+      originalNote,
+    ]);
+    expect(candidate.draft.extension).toEqual(inputDraft.extension);
+    expect(candidate.draft.actions).toEqual(inputDraft.actions);
+    expect(candidate.draft.utils).toEqual(inputDraft.utils);
+    expect(candidate.draft.componentsMap).toContainEqual(expect.objectContaining({ componentName: 'EditorField' }));
+    expect(candidate.changes).toMatchObject([{ action: 'add', type: 'EditorField', label: '复现步骤' }]);
+  });
+
+  test('rejects malformed canvas JSON without writing a candidate', () => {
+    const changes = [{ action: 'add', field: { type: 'TextField', label: '说明' } }];
+    fs.writeFileSync(path.join(workspace, 'canvas.json'), '{');
+    const invalid = runDraft([...canvasArgs, '--data-file', JSON.stringify(changes)]);
+
+    expect(invalid.status).toBe(1);
+    expect(invalid.stdout).toBe('');
+    expect(invalid.stderr).not.toBe('');
+    expect(fs.readdirSync(workspace)).toEqual(['canvas.json']);
+  });
+
+  test('rejects the server selector V5 as a draft schema version', () => {
+    const { pages: [page], ...root } = buildEmptyFormSchema();
+    const draft = { ...root, ...page, schemaVersion: 'V5' };
+    const changes = [{ action: 'add', field: { type: 'TextField', label: '说明' } }];
+    const invalid = runDraftFromCanvas(draft, changes);
+    expect(invalid.status).toBe(1);
+    expect(invalid.stdout).toBe('');
+    expect(invalid.stderr).toContain('Expected a native superform 5.0 draft');
+  });
+
+  test.each([
+    ['legacy stdin-only request', []],
+    ['legacy positional request file', ['request.json']],
+    ['missing changes option', canvasArgs],
+    ['missing draft option', changesArgs],
+    ['missing option value', ['--draft-file', ...changesArgs]],
+    ['duplicate draft option', [...canvasArgs, ...canvasArgs, ...changesArgs]],
+    ['duplicate changes option', [...canvasArgs, ...changesArgs, ...changesArgs]],
+    ['unknown option', [...canvasArgs, ...changesArgs, '--unexpected']],
+    ['positional file mixed with options', ['request.json', ...canvasArgs, ...changesArgs]],
+  ])('rejects %s without creating a candidate or workspace state', (_, args) => {
+    const { pages: [page], ...root } = buildEmptyFormSchema();
+    const draft = { ...root, ...page, schemaType: 'superform', schemaVersion: '5.0' };
+    const changes = [{ action: 'add', field: { type: 'TextField', label: '说明' } }];
+    const request = JSON.stringify({ draft, changes });
+    fs.writeFileSync(path.join(workspace, 'canvas.json'), JSON.stringify(draft));
+    fs.writeFileSync(path.join(workspace, 'changes.json'), JSON.stringify(changes));
+    fs.writeFileSync(path.join(workspace, 'request.json'), request);
+
+    const invalid = runDraft(args, request);
+
+    expect(invalid.status).toBe(1);
+    expect(invalid.stdout).toBe('');
+    expect(invalid.stderr).not.toBe('');
+    expect(fs.readdirSync(workspace).sort()).toEqual(['canvas.json', 'changes.json', 'request.json']);
+  });
+
+  test('advertises the two draft options in help', () => {
+    const help = runDraft(['--help']);
+    expect(help.status).toBe(0);
+    expect(help.stdout.split(/\r?\n/)).toEqual(expect.arrayContaining([draftUsage, fileDraftExample]));
+    expect(help.stdout).not.toContain('request.json');
+  });
+
+  test('advertises JSON output and a local argv without shell redirection tokens', () => {
+    const result = runCli(workspace, ['commands', '--json']);
+    expect({ status: result.status, stderr: result.stderr }).toEqual({ status: 0, stderr: '' });
+    const { commands } = JSON.parse(result.stdout);
+    expect(commands.find(command => command.id === 'create-form.draft')).toMatchObject({
+      usage: draftUsage,
+      args: expect.arrayContaining([
+        expect.objectContaining({ required: true, source: 'option', builder_options: ['--draft-file'] }),
+        expect.objectContaining({ required: true, source: 'option', builder_options: ['--data-file'] }),
+      ]),
+      examples: expect.arrayContaining([fileDraftExample]),
+      canonical: {
+        argv_template: ['create-form', 'draft', '--draft-file', '<canvas.json>', '--data-file', '<changesJsonOrFile>'],
+        display: draftUsage,
+      },
+      requires_login: false,
+      output: 'json',
+      managed_run: { scope: 'local' },
+      side_effect: { kind: 'local_read', mutates_local: false, mutates_yida: false },
+    });
+  });
+});

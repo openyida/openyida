@@ -73,7 +73,8 @@ test('all structured Skill examples are checked, including JSON samples and work
   expect(validateSkillCommandExamples('```bash\nopenyida missing-command APP\n```', entries))
     .toContain('unknown command missing-command');
   expect(args('import', [])).toContain('import: missing file');
-  expect(args('import', ['./application.json', '新应用'])).toEqual([]);
+  expect(args('import', ['./application.json', '新应用'])).toContain('import: missing theme-mode');
+  expect(args('import', ['./application.json', '新应用', '--theme-mode', 'modern'])).toEqual([]);
 });
 
 test.each([

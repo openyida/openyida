@@ -24,6 +24,7 @@ const { COMMAND_GROUPS, buildCommandManifest, findCommandSuggestion } = require(
 const command = process.argv[2];
 const args = process.argv.slice(3);
 const rawArgs = process.argv.slice(3);
+const isDraftCommand = rawArgs[0] === 'draft' && ['create-form', 'process'].includes(command);
 const { beginCommandReceipt } = require('../lib/agent/command-receipt');
 let commandReceipt;
 
@@ -522,12 +523,14 @@ const MANIFEST_HELP_PATHS = Object.freeze({
   export: ['export'],
   import: ['import'],
   'get-schema': ['get-schema'],
+  'create-form draft': ['create-form', 'draft'],
   'query-data': ['data'],
   'data-manage': ['data'],
   data: ['data'],
   report: ['report'],
   'create-process': ['create-process'],
   'configure-process': ['configure-process'],
+  'process draft': ['process', 'draft'],
   'create-report': ['create-report'],
   'append-chart': ['append-chart'],
   'save-share-config': ['save-share-config'],
@@ -635,6 +638,12 @@ async function main() {
       printCommandUsage(...entries.flatMap(entry => [...(entry.usage_variants || [entry.usage]), entry.description, ...(entry.examples || [])]));
     }
     return;
+  }
+  // Draft commands transform local input without initializing a workspace or authenticating.
+  if (isDraftCommand) {
+    commandReceipt = { finish() {} };
+    assertManagedInvocation(command, rawArgs);
+    return dispatchCommand();
   }
   // Template-only preflight; managed runs retain their existing guard contract.
   if (command === 'solution-template' && !hasHelpFlag(rawArgs) && !readManagedContext()) {
@@ -912,6 +921,10 @@ async function dispatchCommand() {
     }
 
     case 'create-form': {
+      if (isDraftCommand && hasHelpFlag(args)) {
+        printManifestCommandHelp('create-form draft');
+        break;
+      }
       const { run } = require('../lib/app/create-form');
       await run(args);
       break;
@@ -1229,7 +1242,13 @@ async function dispatchCommand() {
       const subCommand = args[0];
       const subArgs = args.slice(1);
 
-      if (subCommand === 'fields') {
+      if (subCommand === 'draft') {
+        if (hasHelpFlag(subArgs)) {
+          printManifestCommandHelp('process draft');
+        } else {
+          await require('../lib/process/flow-draft').run(subArgs);
+        }
+      } else if (subCommand === 'fields') {
         await require('../lib/process/process-fields').run(subArgs);
       } else if (subCommand === 'preview') {
         if (subArgs.length < 2) {
@@ -1485,7 +1504,10 @@ async function dispatchCommand() {
 // Storage diagnostics must not create command-history files while observing a
 // failing filesystem. Ordinary doctor and all other commands keep their logs.
 const authDiagnostics = command === 'doctor' && (rawArgs.includes('--auth') || rawArgs.includes('--probe-auth-store'));
-(authDiagnostics ? main() : require('../lib/core/command-context').trackCommand(command, main))
+const execution = isDraftCommand || authDiagnostics
+  ? main()
+  : require('../lib/core/command-context').trackCommand(command, main);
+execution
   .then(() => { commandReceipt.finish(process.exitCode || 0); })
   .catch((err) => {
     try {commandReceipt?.finish(err && err.exitCode ? err.exitCode : 1);} catch { /* Intent remains recoverable. */ }
