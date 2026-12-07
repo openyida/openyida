@@ -58,6 +58,7 @@ function validateCommandArguments(entry, argv) {
     if (!token.startsWith('--')) {positionals.push(token); continue;}
     const equal = token.indexOf('=');
     const flag = equal < 0 ? token : token.slice(0, equal);
+    if (equal >= 0 && contract.optionEquals === false) {errors.push(`${entry.id}: use a separate value for ${flag}`);}
     const arg = options.find(option => (option.builder_options || []).includes(flag)
       || (option.builder_option_pattern && new RegExp(option.builder_option_pattern, 'i').test(flag)));
     if (!arg) {errors.push(`${entry.id}: unknown option ${flag}`); continue;}
@@ -70,6 +71,9 @@ function validateCommandArguments(entry, argv) {
   for (const arg of args) {
     if (arg.source === 'positional' && positionals[arg.position] !== undefined) {provided.add(arg.name);}
     if (arg.required && !provided.has(arg.name)) {errors.push(`${entry.id}: missing ${arg.name}`);}
+  }
+  if (contract.allowAdditionalPositionals === false && positionals.length > args.filter(arg => arg.source === 'positional').length) {
+    errors.push(`${entry.id}: unexpected positional argument`);
   }
   for (const constraint of contract.constraints || []) {
     const count = constraint.args.filter(name => provided.has(name)).length;
@@ -122,17 +126,22 @@ function minimalUsage(usage) {
 
 function validateSkillCommandExamples(content, commands, commandIds) {
   const { parseCommandLine } = require('../../lib/core/batch');
-  const selected = commands.filter(entry => commandIds.includes(entry.id))
-    .sort((a, b) => b.path.length - a.path.length);
+  const selected = commandIds && new Set(commandIds);
+  const paths = commands.flatMap(entry => [entry.path, ...(entry.aliases || []).map(alias => alias.split(' '))]
+    .map(path => ({ entry, path }))).sort((a, b) => b.path.length - a.path.length);
   const errors = [];
-  for (const block of content.matchAll(/```(?:bash|sh|shell)\s*\n([\s\S]*?)```/g)) {
+  for (const block of content.matchAll(/```(?:bash|sh|shell|text)\s*\n([\s\S]*?)```/g)) {
     const lines = block[1].replace(/\\\r?\n\s*/g, ' ').split('\n');
     for (const line of lines) {
       if (!/^\s*(?:openyida|yida)\s/.test(line) || /(?:^|\s)\.\.\.(?:$|\s)/.test(line)) {continue;}
       const tokens = parseCommandLine(minimalUsage(line.trim().replace(/\s+#.*$/, ''))).slice(1);
-      const entry = selected.find(item => item.path.every((part, i) => tokens[i] === part));
-      if (!entry || (entry.invocations && tokens[entry.path.length]?.startsWith('<'))) {continue;}
-      errors.push(...validateCommandArguments(entry, tokens.slice(entry.path.length)));
+      if (['--version', '-v', '--help', '-h'].includes(tokens[0])) {continue;}
+      const match = paths.find(item => item.path.every((part, i) => tokens[i] === part));
+      if (!match) {errors.push(`unknown command ${tokens[0]}`); continue;}
+      const { entry, path } = match;
+      if ((selected && !selected.has(entry.id)) || (!entry.args?.length && !entry.invocations)) {continue;}
+      if (entry.invocations && tokens[path.length]?.startsWith('<')) {continue;}
+      errors.push(...validateCommandArguments(entry, tokens.slice(path.length)));
     }
   }
   return errors;

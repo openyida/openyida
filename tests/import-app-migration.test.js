@@ -63,6 +63,13 @@ describe('two-phase application import', () => {
   function input(forms) { fs.writeFileSync(file, JSON.stringify({ sourceAppType: 'APP_OLD', forms })); }
   function report() { return JSON.parse(fs.readFileSync(path.join(dir, 'yida-migration-report.json'), 'utf8')); }
 
+  test('V2 workspace imports fail before creating an app or form', async () => {
+    input([{ formUuid: 'FORM_A', schema: { pages: [{ componentsTree: [{ componentName: 'YidaCodeCanvas',
+      props: { codeBundle: { version: '2', workspaceId: 'old_workspace', entryId: 'home' } } }] }] } }]);
+    await expect(run([file])).rejects.toMatchObject({ code: 'IMPORT_WORKSPACE_PACKAGE_UNSUPPORTED' });
+    expect(httpPost).not.toHaveBeenCalled();
+  });
+
   test.each([false, true])('remaps forward and cyclic references without aliases (reverse order: %s)', async reverse => {
     const forms = [form('FORM_A', { appType: 'APP_OLD', formUuid: 'FORM_B' }), form('FORM_B', { appType: 'APP_OLD', formUuid: 'FORM_A' })];
     input(reverse ? forms.reverse() : forms);

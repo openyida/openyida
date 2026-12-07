@@ -14,6 +14,91 @@ const entries = flattenCommandManifest();
 const entry = id => entries.find(command => command.id === id);
 const args = (id, tokens) => validateCommandArguments(entry(id), tokens);
 
+test.each(['bash', 'text'])('checks the import theme prerequisite in %s command blocks', language => {
+  const block = command => '```' + language + '\n' + command + '\n```';
+  expect(validateSkillCommandExamples(block('openyida import ./application.json --json'), entries))
+    .toContain('import: missing theme-mode');
+  expect(validateSkillCommandExamples(block('openyida import ./application.json --theme-mode modern --json'), entries))
+    .toEqual([]);
+  expect(validateSkillCommandExamples(block('openyida code-workspace build APP ./workspace --build-where server'), entries))
+    .toContain('code-workspace: unknown option --build-where');
+});
+
+test.each([
+  ['limits', 'APP'], ['current', 'APP'], ['modules', 'APP'],
+  ['module-source', 'APP', './module', '--module-id', 'a'.repeat(32)],
+  ['prepare', 'APP', './workspace'], ['prepare-status', 'APP', './workspace'],
+  ['pull', 'APP', './workspace', '--snapshot', 'snapshot'], ['check', 'APP', './workspace'],
+  ['push', 'APP', './workspace', '--expected-revision', '0', '--module-changes', 'modules.json'],
+  ['register', 'APP', './workspace', '--build-dir', './build'],
+  ['save-test-draft', 'APP', './workspace', '--draft-version', 'DRAFT', '--publish-id', 'stable-id'],
+  ['publish', 'APP', './workspace', '--draft-version', 'DRAFT', '--publish-id', 'stable-id'],
+  ['restore', 'APP', './workspace', '--snapshot', 'snapshot'],
+  ['bind', 'APP', './workspace', '--form-uuid', 'FORM-page', '--entry', 'home', '--create-canvas'],
+  ['start-test', 'APP'], ['migrate', 'APP', './workspace', '--template', './template'],
+  ['migrate-bind', 'APP', './workspace', '--jsx-review', './review.json'],
+  ['init', 'APP', './workspace'], ['build', 'APP', './workspace', '--build-dir', './build'],
+  ['preview', 'APP', './workspace', '--entry', 'home', '--port', '0'],
+  ['guide', 'APP'], ['lint', 'APP', './workspace'],
+  ['doctor', 'APP', '--host-report', './host.json'], ['status', 'APP'],
+  ['verify', 'APP', '--form-uuid', 'FORM-page', '--canvas-node-id', 'canvas'],
+  ['diff', 'APP', './workspace'], ['sync', 'APP', './workspace', '--output', './merged'],
+  ['resolve-selection', 'APP', './workspace', '--reference-file', './selection.json'],
+].map(tokens => [tokens]))('workspace invocation %j matches the actual parser and manifest', tokens => {
+  expect(args('code-workspace', [...tokens, '--json'])).toEqual([]);
+  expect(require('../lib/code-workspace').parseArgs([...tokens, '--json'])).toMatchObject({ action: tokens[0], appType: 'APP' });
+});
+
+test.each([
+  ['build', 'APP'], ['register', 'APP', './workspace'], ['publish', 'APP', './workspace'],
+  ['bind', 'APP', './workspace', '--form-uuid', 'FORM-page'],
+  ['verify', 'APP', '--form-uuid', 'FORM-page'], ['sync', 'APP', './workspace'],
+  ['resolve-selection', 'APP', './workspace'], ['migrate', 'APP', './workspace'],
+  ['build', 'APP', './workspace', '--snapshot', 'snapshot'],
+  ['limits', 'APP', '--build-dir', './build'],
+  ['check', 'APP', './workspace', 'extra-directory'],
+  ['build', 'APP', './workspace', '--build-dir=./build'],
+  ['future-action', 'APP'],
+].map(tokens => [tokens]))('invalid workspace invocation %j is rejected before execution', tokens => {
+  expect(args('code-workspace', tokens).length).toBeGreaterThan(0);
+  expect(() => require('../lib/code-workspace').parseArgs(tokens)).toThrow();
+});
+
+test('workspace action declarations cover the real CLI and managed policies', () => {
+  const { ACTIONS } = require('../lib/code-workspace/cli-contract');
+  expect(validateDeclaredCommandPaths(entry('code-workspace'), ACTIONS)).toEqual([]);
+  expect(validateManagedCommandPaths(entry('code-workspace'), ACTIONS)).toEqual([]);
+  expect(validateDeclaredUsages(entry('code-workspace'))).toEqual([]);
+  expect(entry('code-workspace').invocations.find(item => item.path[0] === 'build').requires_login).toBe(false);
+  expect(entry('code-workspace').invocations.find(item => item.path[0] === 'publish').requires_login).toBe(true);
+});
+
+test('all structured Skill examples are checked, including JSON samples and workspace gates', () => {
+  const valid = '```bash\nopenyida --version\nopenyida sample yida-app fast-theme --style-id app-simple --primary-color "#1677ff" --json\n```';
+  expect(validateSkillCommandExamples(valid, entries)).toEqual([]);
+  expect(validateSkillCommandExamples('```bash\nopenyida sample yida-app fast-theme --typo\n```', entries))
+    .toContain('sample: unknown option --typo');
+  expect(validateSkillCommandExamples('```bash\nopenyida code-workspace register APP ./workspace\n```', entries))
+    .toContain('code-workspace: missing build-dir');
+  expect(validateSkillCommandExamples('```bash\nopenyida missing-command APP\n```', entries))
+    .toContain('unknown command missing-command');
+  expect(args('import', [])).toContain('import: missing file');
+  expect(args('import', ['./application.json', '新应用'])).toContain('import: missing theme-mode');
+  expect(args('import', ['./application.json', '新应用', '--theme-mode', 'modern', '--json'])).toEqual([]);
+  expect(args('import', ['./application.json', '--theme-mode', 'legacy'])).toEqual([]);
+});
+
+test.each([
+  ['--list', '--json'],
+  ['yida-code-workspace', 'analysis-card', '--output', 'card.jsx', '--json'],
+  ['yida-app', 'fast-theme-input', '--output', 'theme-input.json', '--json'],
+])('sample JSON invocation %j stays aligned after merging theme and workspace features', (...tokens) => {
+  expect(args('sample', tokens)).toEqual([]);
+  const usages = entry('sample').usageVariants;
+  expect(usages.some(usage => usage.includes('--list') && usage.includes('--json'))).toBe(true);
+  expect(usages.some(usage => usage.includes('fast-theme-input') && usage.includes('--json'))).toBe(true);
+});
+
 test('Skill command IDs resolve to existing manifest entries and stale IDs fail the same validator', () => {
   const index = require('../yida-skills/skills-index.json');
   expect(validateSkillCommandReferences(index, entries)).toEqual([]);

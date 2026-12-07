@@ -13,7 +13,9 @@ const {
 
 const { validateManagedPolicy } = require('../lib/core/managed-policy');
 const { getSupportedDataCommandPaths } = require('../lib/core/query-data');
-const { validateManagedCommandPaths, validateDeclaredCommandPaths, validateParameterDeclarations, validateDeclaredUsages } = require('./lib/command-alignment');
+const { ACTIONS: WORKSPACE_ACTIONS } = require('../lib/code-workspace/cli-contract');
+const { validateManagedCommandPaths, validateDeclaredCommandPaths, validateParameterDeclarations, validateDeclaredUsages,
+  validateSkillCommandExamples } = require('./lib/command-alignment');
 
 const ROOT = path.resolve(__dirname, '..');
 const ROUTER_FILE = path.join(ROOT, 'bin/yida.js');
@@ -383,6 +385,7 @@ function validatePatternList(commandId, fieldName, patterns, allowedPatternTypes
 
 function validateInvocationCoverage(commands) {
   for (const entry of commands) {
+    errors.push(...validateSkillCommandExamples('```bash\n' + (entry.examples || []).join('\n') + '\n```', commands));
     if (entry.args?.length) {
       const declared = new Set(entry.args.flatMap(arg => arg.builder_options || []));
       const prefix = `openyida ${entry.path.join(' ')}`;
@@ -415,6 +418,24 @@ function validateInvocationCoverage(commands) {
   }
 }
 
+/** Check user guides and README examples against the same command metadata. */
+function validateDocumentationExamples(commands) {
+  const files = [...README_FILES];
+  const directories = [path.join(ROOT, 'docs')];
+  while (directories.length) {
+    const directory = directories.pop();
+    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+      const file = path.join(directory, entry.name);
+      if (entry.isDirectory()) {directories.push(file);}
+      else if (entry.name.endsWith('.md')) {files.push(file);}
+    }
+  }
+  for (const file of files) {
+    errors.push(...validateSkillCommandExamples(fs.readFileSync(file, 'utf8'), commands)
+      .map(error => toRelative(file) + ': ' + error));
+  }
+}
+
 function run() {
   const commands = flattenCommandManifest();
 
@@ -426,12 +447,16 @@ function run() {
   validateSideEffects(commands);
   validatePermissions(commands);
   validateInvocationCoverage(commands);
+  validateDocumentationExamples(commands);
   for (const entry of commands) {
     errors.push(...validateParameterDeclarations(entry), ...validateDeclaredUsages(entry));
   }
   const dataCommand = commands.find(entry => entry.id === 'data');
   errors.push(...validateManagedCommandPaths(dataCommand, getSupportedDataCommandPaths()),
     ...validateDeclaredCommandPaths(dataCommand, getSupportedDataCommandPaths()));
+  const workspaceCommand = commands.find(entry => entry.id === 'code-workspace');
+  errors.push(...validateManagedCommandPaths(workspaceCommand, WORKSPACE_ACTIONS),
+    ...validateDeclaredCommandPaths(workspaceCommand, WORKSPACE_ACTIONS));
   for (const entry of commands) {
     try {validateManagedPolicy(entry.managedRun, entry.id);} catch (error) {errors.push(error.message);}
     if (entry.managedRun?.scope === 'app' && entry.sideEffect.kind === 'remote_write' && !entry.managedRun.mutation) {

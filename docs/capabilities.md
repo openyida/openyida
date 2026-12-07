@@ -178,7 +178,6 @@
 | 创建集成自动化 | `openyida integration create <appType> ... [--spec file.json]` |
 | 批量取数、新增和复制子表明细 | `integration create --spec`；见 [批量数据配置](../yida-skills/skills/yida-integration/references/batch-data.md) |
 | 获取数据节点按字段筛选 | `dataRetrieve.conditions` / `--data-condition`，目标字段与触发记录／上游单条节点字段比较；数字操作符别名转原生码；见 [条件与变量](../yida-skills/skills/yida-flow-node-config/references/conditions-variables.md) |
-| 开始节点触发过滤、分支的字段比较（待完成） | 与取数筛选是不同消费场域，尚未通过平台保存及运行验收；见 [条件与变量](../yida-skills/skills/yida-flow-node-config/references/conditions-variables.md) |
 | 按角色发送自动化消息 | spec 的 `sendMessage.toRoles`；见 [通知节点](../yida-skills/skills/yida-flow-node-config/references/notifications.md) |
 | 已有自动化安全增量修改 | `integration update ... --patch patch.json --dry-run`，可靠基线仅支持名称、描述和消息正文补丁；见 [安全更新](../yida-skills/skills/yida-integration/references/operations.md) |
 | 定时及字段变化触发 | spec `schedule`、`changedFields`；见 [触发配置](../yida-skills/skills/yida-integration/references/triggers.md) |

@@ -196,6 +196,15 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 | `yida-skills/ops` | Sequence、主键冲突、VOC、OpenYida 宜搭反馈、Issue/Fork PR | `yida-db-seq-fix`、`yida-voc`、`yida-feedback` |
 | `yida-skills/agent` | 导出对话、读取钉钉文档/听记、会议纪要/闪记转 PRD | `yida-export-conversation`、`yida-document-markdown`、`yida-tingji`、`yida-flash-note-to-prd` |
 
+以下情况通过 use_skill 加载 `yida-code-workspace`：
+
+- 读写应用的多文件代码或公共组件：完成一轮修改后统一 push，再读取保存结果确认。
+- 按代码 Tab 的选区意见修改：消息引用含 `kind: code`、来源应用和文件选区，按“按代码标记意见修改”处理。
+- 将旧 agentApp、单文件 Canvas 或 JSX 页面迁移为应用代码：先备份、转换源码，再统一保存、构建和绑定测试页。
+- 修改已有应用的表单字段、流程、页面或应用代码：尽早用 prepare 在后台准备源码，编辑前再查 prepare-status；下载期间继续需求、数据和表单等独立工作。
+
+云端先复用属于目标应用的已有源码目录，其他 Agent 下载到新目录。新增页签读取已发布的公共组件目录；编辑组件读取当前草稿。组件信息通过 push 与源码一起保存并核对结果。普通单文件页面继续使用原单页发布流程。
+
 ### 高频分歧
 
 | 用户意图 | 选哪个 |
@@ -292,7 +301,7 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 2. **技能加载唯一入口**：执行子技能前必须加载对应技能；单点任务按意图选 1 个主技能，完整应用由 `yida-app` workflow 分阶段加载当前步骤对应的子技能。
 3. **真实资源先确认**：应用搭建先按 `yida-app` 的「本次搭建依据」区分新建和续做；其余写操作按本轮显式引用、已绑定上下文及同任务配置、缓存和回执解析目标资源。已有目标时修改、补齐或发布；意图允许且目标缺失时才加载 create 类技能。
 4. **corpId 一致性检查**：创建或发布页面前对比 PRD/resource context 与当前 auth snapshot 的 `corpId`；不一致时先让用户选择重新登录或确认继续。
-5. **页面源码修改必须发布闭环**：只要本轮 Write/Edit/Create 了页面源码 `project/pages/src/*.{canvas.jsx,canvas.tsx,oyd.jsx,jsx,tsx}`，final 前必须看到成功的 `openyida publish <source> <appType> <displayPageFormUuid>`；没有证据只能说“已完成修改，待发布”，禁止说“页面已更新 / 已重新发布 / 已上线”。
+5. **页面源码修改必须发布闭环**：本轮修改页面源码 `project/pages/src/*.{canvas.jsx,canvas.tsx,oyd.jsx,jsx,tsx}` 后，单文件页面核对成功的 `openyida publish <source> <appType> <displayPageFormUuid>`；V2 绑定或多文件页面按 `yida-code-workspace` 核对同一源码与构建的应用保存回执，测试环境开启时还须发布并核对在线版本。没有正式生效证据只能说明已完成的本地修改或测试草稿状态，禁止说“页面已更新 / 已重新发布 / 已上线”。
 6. **发布前本地校验**：平台 JSX 组件页面的 `check-page` / `compile` 归 `yida-custom-page` 执行；使用 `YidaCodeCanvas` 组件实现的自定义页面按本地快检或发布阶段校验；JSON 配置写盘后先解析校验，再调用平台命令。
 7. **生成产物严禁 emoji**：页面源码、`.canvas.jsx` 源码、表单 Schema、发布 Schema、产物文件名和路径中严禁使用 emoji；图标语义使用平台组件、图标库或已验证资源表达。
 8. **输入文件用结构化写入**：JSON/YAML/CSV/config/script 文件使用当前 agent 的文件写入能力创建，再把路径传给命令；严禁用 shell heredoc、`cat`/`echo`/`printf`/`tee` 或重定向生成业务文件。

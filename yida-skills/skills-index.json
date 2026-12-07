@@ -9,12 +9,41 @@
       "display_name": "历史表单分组迁移",
       "description": "将历史普通表单的卡片或分组容器改为分割线布局，保留业务字段、校验和数据，并迁移隐藏权限。先查看方案再确认执行；涉及流程表单或动态引用时先专项核查。",
       "category": "yida-skills/form",
-      "tags": ["表单分组迁移", "分组换分割线", "字段权限迁移"],
-      "aliases": ["form-layout-upgrade"],
-      "positive_signals": ["历史表单分组替换为分割线", "升级表单布局并保留隐藏权限"],
-      "negative_signals": ["新建表单", "普通主题换色", "原生报表分组"],
-      "command_ids": ["form-layout-upgrade"],
+      "tags": [
+        "表单分组迁移",
+        "分组换分割线",
+        "字段权限迁移"
+      ],
+      "aliases": [
+        "form-layout-upgrade"
+      ],
+      "positive_signals": [
+        "历史表单分组替换为分割线",
+        "升级表单布局并保留隐藏权限"
+      ],
+      "negative_signals": [
+        "新建表单",
+        "普通主题换色",
+        "原生报表分组"
+      ],
+      "command_ids": [
+        "form-layout-upgrade"
+      ],
       "requires_login": true
+    },
+    {
+      "name": "yida-code-workspace",
+      "path": "skills/yida-code-workspace/SKILL.md",
+      "display_name": "多文件代码工作区",
+      "description": "准备和修改应用多文件源码，管理公共组件，生成应用草稿预览并保存同一份源码与构建；按测试环境开关确认立即生效或正式发布，也可迁移旧单文件页面。",
+      "category": "yida-skills/page",
+      "tags": ["多文件", "代码目录", "工作区"],
+      "aliases": ["code-workspace"],
+      "positive_signals": ["多文件代码工作区", "批量保存代码目录", "代码Tab标记修改意见", "按选中代码修改", "历史agentApp转应用代码", "单文件Canvas迁移多文件", "JSX应用迁移应用代码"],
+      "negative_signals": ["单文件Canvas发布"],
+      "command_ids": ["code-workspace"],
+      "requires_login": true,
+      "done_when": "预览复用应用草稿和页面资源，保存沿用相同源码与构建。测试环境关闭时回读在线版本并确认正式访问生效；开启时先 start-test，保存为 TEST_SAVED、effective=false，正式访问保持上一在线版，发布后再确认新版本生效。仅本地构建或测试草稿保存不能声明正式发布；检查受影响页面、跨页导航与实际业务结果。"
     },
     {
       "name": "yida-digital-employee-approval",
@@ -366,7 +395,7 @@
       "path": "skills/yida-app/SKILL.md",
       "display_name": "宜搭完整应用开发",
       "description": "创建或补齐完整宜搭应用，以及基于已有应用迁移、复刻、提取、拆分、合并和整体现代化升级时使用。区分来源与目标，确认归属、界面、数据与切换范围；业务改进先提出具体建议，用户选择后实施。Fast 明确范围后立即创建或复用应用，独立生成 app_theme.css，按实际依赖推进资源和页面；Plan 先确认方案。页面 UI 按已确认设计实现，代码示例按需参考；前后台都规划菜单顺序与默认页面，发布后分别验收实际入口。",
-      "done_when": "需求范围及执行方式有本次依据。Fast 根据已确认需求、主题 CSS 和真实回执完成业务与视觉交付。Plan 已确认方案，PRD 已写入 prd/<项目名>/prd.md，design.md 已写入 prd/<项目名>/design.md。仅修改单页时，发布成功后返回当前页面 URL；没有 publish 证据只能声明已完成修改，待发布。完整应用按实际范围交付一组入口：管理端按默认任务返回 {base_url}/{appType}/workbench 或已验证的 /workbench/{formUuid}（需要时带真实 viewUuid）；独立前台仅在页面配置回读 renderNav=false（仅缺少 renderNav 时兼容 isRenderNav）且访问验证通过后交付 /custom/{formUuid}；完整应用默认提供 create-app 或 app-list 返回的 adminUrl（开发者管理后台），不受宿主或登录方式影响；仅业务后台时交付业务后台与开发者管理后台，不追加前台；仅前台时不追加业务后台，交付前台与开发者管理后台；有前后台时交付三个地址，不分前后台时交付系统入口与开发者管理后台。用户明确排除的入口除外，地址生成不等于已验证访问权限。final 仅总结本轮业务变化和真实结果，简单修改一句即可，再给主入口链接；不默认输出表格、长列表或资源 ID。缺少真实权限或多身份验证时明确说明未完成。 总结遵循 references/user-facing-summary.md，命令、文件路径和验证字段保留在内部记录。",
+      "done_when": "需求范围及执行方式有本次依据。Fast 根据已确认需求、主题 CSS 和真实回执完成业务与视觉交付。Plan 已确认方案，PRD 已写入 prd/<项目名>/prd.md，design.md 已写入 prd/<项目名>/design.md。仅修改单页时，发布成功后返回当前页面 URL；单文件页面核对 publish 成功回执；多文件页面核对工作区应用保存结果，测试环境开启时还须正式发布。无正式生效证据时只说明已完成的本地修改或测试草稿状态。完整应用按实际范围交付一组入口：管理端按默认任务返回 {base_url}/{appType}/workbench 或已验证的 /workbench/{formUuid}（需要时带真实 viewUuid）；独立前台仅在页面配置回读 renderNav=false（仅缺少 renderNav 时兼容 isRenderNav）且访问验证通过后交付 /custom/{formUuid}；完整应用默认提供 create-app 或 app-list 返回的 adminUrl（开发者管理后台），不受宿主或登录方式影响；仅业务后台时交付业务后台与开发者管理后台，不追加前台；仅前台时不追加业务后台，交付前台与开发者管理后台；有前后台时交付三个地址，不分前后台时交付系统入口与开发者管理后台。用户明确排除的入口除外，地址生成不等于已验证访问权限。final 仅总结本轮业务变化和真实结果，简单修改一句即可，再给主入口链接；不默认输出表格、长列表或资源 ID。缺少真实权限或多身份验证时明确说明未完成。 总结遵循 references/user-facing-summary.md，命令、文件路径和验证字段保留在内部记录。",
       "category": "yida-skills/app",
       "tags": [
         "宜搭",
@@ -737,9 +766,10 @@
         "build-page",
         "check-page",
         "compile",
-        "publish"
+        "publish",
+        "code-workspace"
       ],
-      "done_when": ".canvas.jsx 源码生成或修改后，必须真实执行成功 openyida publish <source> <appType> <displayPageFormUuid> 写入 YidaCodeCanvas Schema；没有 publish 证据只能声明已完成修改，待发布。普通表单提交/详情入口必须接入 CLI 的 form-open-container 模板，绑定 openForm 并挂载 formOpenContainer；源码检查通过后，实际验证抽屉 iframe、标题栏操作、调宽及关闭刷新。 总结遵循 references/user-facing-summary.md，命令、文件路径和验证字段保留在内部记录。"
+      "done_when": "单文件 Canvas 源码生成或修改后，通过 openyida publish <source> <appType> <displayPageFormUuid> 写入并回读。V2 绑定或多文件页面交给 yida-code-workspace，以同一源码和构建的应用保存回执核验；测试环境开启时，保存未发布不影响正式访问，发布后核对新在线版本。仅本地构建或测试草稿保存不能声明正式生效。普通表单提交/详情入口必须接入 CLI 的 form-open-container 模板，绑定 openForm 并挂载 formOpenContainer；源码检查通过后，实际验证抽屉 iframe、标题栏操作、调宽及关闭刷新。 总结遵循 references/user-facing-summary.md，命令、文件路径和验证字段保留在内部记录。"
     },
     {
       "name": "yida-canvas-data-binding",
@@ -1706,7 +1736,7 @@
       "name": "yida-publish-page",
       "path": "skills/yida-publish-page/SKILL.md",
       "display_name": "发布自定义页面",
-      "description": "将自定义页面源码编译为宜搭可运行 Schema 并发布；发布 YidaCodeCanvas 页面时自动注入 yida/utils window 桥；源码依赖 dataSourceMap 但发布无数据源时不能视为完成。",
+      "description": "发布或更新单文件自定义页面，执行编译、保存并确认结果；Canvas 发布器注入 yida/utils window 桥。多文件工作区页面使用 yida-code-workspace；原生表单不使用本技能。",
       "command_ids": [
         "publish"
       ],
