@@ -4,7 +4,11 @@
 
 ## 核心规则
 
+原生报表使用 **6 列栅格**，`w` 为 1–6 的整数，整行为 `w:6`，两张同级图并排用 `3+3`。按配置顺序自动排布，`h` 为正整数；省略 `w`、`h` 时使用图表类型的默认尺寸。
+
 ### 1. 字段类型与 fieldCode 格式
+
+先执行 `openyida analysis fields <appType> --cube-code <cubeCode> --json` 读取报表数据源字段树。下表用于理解字段格式，填写配置时以元数据实际返回的 `fieldCode` 为准。表单 `get-schema` 只能提供候选，关联表单组件 ID 也需要核对，不能推断为可查询的报表字段。
 
 | 字段类型 | fieldCode 格式 | dataType | 说明 |
 |---------|---------------|----------|------|
@@ -20,6 +24,20 @@
 | **DepartmentSelectField** (部门) | `departmentSelectField_xxx` | `STRING` | 直接使用原始 fieldCode |
 
 ### 2. 关键注意事项
+
+#### 字段身份与显示名称
+
+原生图表、指标卡、表格和可编程卡片使用相同的字段命名规则：
+
+| 属性 | 用途 | 填写方式 |
+| --- | --- | --- |
+| `fieldCode` | 绑定数据源中的真实字段 | 使用查询元数据返回的字段编码 |
+| `aliasName` | 设计器中已选字段及结果列的显示名称 | 沿用业务字段名称，或用户明确设置的名称 |
+| `fieldKey` / 查询定义的 `alias` | 生成 Schema 后的查询结果标识 | 保留生成结果；展示源码按 `columns[].key` 读取行 |
+
+中文业务的分组和指标使用“商品品类”“库存金额”“可用库存”等业务名称。`dimension`、`amount`、`secondary` 这类程序角色只用于代码内部映射；只有用户明确要求该显示名称时才填入 `aliasName`。英文业务和用户自定义名称按原意保留。
+
+独立 V2 查询的 `as` 是结果 key，原生报表的 `aliasName` 是显示名称，按各自协议填写。更换数据集或示例字段后，同时核对显示名、聚合方式及单位；保存后读取 Schema，按目标组件检查字段的 `title`、`text` 和查询定义的 `aliasName`。
 
 #### Select/Radio/MultiSelect/Checkbox 的后缀不是静态契约
 
@@ -81,7 +99,7 @@
         "aggregateType": "COUNT"
       }
     ],
-    "w": 12,
+    "w": 6,
     "h": 6
   },
   {
@@ -102,7 +120,7 @@
         "aggregateType": "COUNT"
       }
     ],
-    "w": 6,
+    "w": 3,
     "h": 20
   },
   {
@@ -123,7 +141,7 @@
         "aggregateType": "COUNT"
       }
     ],
-    "w": 6,
+    "w": 3,
     "h": 20
   },
   {
@@ -144,7 +162,7 @@
         "aggregateType": "COUNT"
       }
     ],
-    "w": 12,
+    "w": 6,
     "h": 20
   },
   {
@@ -189,7 +207,7 @@
         "aggregateType": "NONE"
       }
     ],
-    "w": 12,
+    "w": 6,
     "h": 40
   }
 ]
@@ -235,15 +253,15 @@
 
 **解决**: 直接使用原始 `dateField_xxx`,不要拆分
 
-### 错误 3: 报表创建失败或卡住
+### 错误 3: 报表创建失败
 
-**原因**: 字段配置格式错误导致 Schema 构建失败
+读取命令的完整 JSON 结果，按 `errorCode` 和 `details.issues` 中的字段路径处理：
 
-**解决**:
-1. 检查所有 SelectField/RadioField 是否加了 `_value` 后缀
-2. 检查 DateField 是否使用了原始 fieldCode
-3. 检查 `dataType` 是否与字段类型匹配
-4. 检查 `cubeCode` 格式是否正确(使用连字符 `-` 而非下划线 `_`)
+- `REPORT_LAYOUT_INVALID`：逐项检查 `w` 是否为 1–6 的整数、`h` 是否为正整数。修改后重新读取配置，确认所有问题项均已修正。
+- `REPORT_METADATA_FIELD_NOT_FOUND`：表单字段存在不代表报表 cube 暴露同名字段。核对真实报表数据集字段，不能统一补 `_value`，也不能删除业务要求的关联维度来掩盖错误。
+- 返回 `partial:true` 或 `residual.reportId`：先按 `nextAction` 检查既有报表及 `queryProbe`，保留资源身份，按 `retrySafe` 处理，不重新创建同名报表。
+
+保留完整的 `--json` 输出，不使用 `head`、`tail` 截断错误。编辑配置返回 `old_string not found` 时，先重新读取实际文件，再按真实内容修改；编辑失败不代表配置已更新。
 
 ### 错误 4: 数值字段无法聚合
 
@@ -253,24 +271,28 @@
 
 ## 获取字段配置信息
 
-### 方法 1: 通过表单 Schema 获取
+### 查询实际报表字段
+
+```bash
+openyida analysis fields <appType> --cube-code <cubeCode> --json
+```
+
+使用返回的真实 `fieldCode` 和数据类型配置图表、筛选器及关联字段，保留字段树中的派生字段含义。
+
+### 用表单 Schema 辅助定位
 
 ```bash
 openyida get-schema <appType> <formUuid>
 ```
 
-从返回的 Schema 中提取各字段的 `fieldId` 和类型。
-
-### 方法 2: 查看表单设计器
-
-在宜搭表单设计器中,点击字段查看属性,获取 `fieldCode` 和字段类型。
+Schema 中的 `fieldId` 和组件类型用于定位业务字段，再与报表元数据核对；不能将表单组件 ID 直接作为报表可查询字段。
 
 ## 总结
 
 配置报表字段时,牢记以下三点:
 
 1. **SelectField/RadioField/MultiSelectField/CheckboxField**: raw / `_value` 候选必须由运行时查询确认
-2. **DateField**: 直接使用原始 fieldCode,不要拆分
-3. **其他字段**: 直接使用原始 fieldCode
+2. **DateField**: 使用实际元数据中的日期 `fieldCode`，按需配置时间粒度，不手工拆分字段编码
+3. **其他字段**: 使用实际报表元数据返回的 `fieldCode`
 
 遵循这些规则，可避免把“Schema 已保存”误判成“图表运行时可查询”。

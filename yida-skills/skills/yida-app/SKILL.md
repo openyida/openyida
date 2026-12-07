@@ -1,15 +1,21 @@
 ---
 name: yida-app
-description: 创建完整宜搭应用，或补齐已有应用时使用。先确认核心功能和实际用法；Fast 直接搭建，Plan 先确认方案。Fast 明确范围后立即创建或复用应用，独立生成 app_theme.css，按实际依赖推进资源和页面。Plan 物化并确认业务与视觉方案后实施。页面 UI 按已确认设计实现，代码示例按需参考；前后台都规划菜单顺序与默认页面，发布后分别验收实际入口。
+description: 创建或补齐完整宜搭应用，以及基于已有应用迁移、复刻、提取、拆分、合并和整体现代化升级时使用。区分来源与目标，确认归属、界面、数据与切换范围；业务改进先提出具体建议，用户选择后实施。Fast 明确范围后立即创建或复用应用，独立生成 app_theme.css，按实际依赖推进资源和页面；Plan 先确认方案。页面 UI 按已确认设计实现，代码示例按需参考；前后台都规划菜单顺序与默认页面，发布后分别验收实际入口。
 ---
 
 # yida-app
 
 完整应用编排技能。它负责把一次“创建/搭建/补齐应用”的需求拆成资源解析、产品设计、资源落地、页面发布和结果输出。全局 CLI、ID、存储、发布和输出规则以主入口 `SKILL.md` 为准；按步骤执行该步骤所需 `use_skill(...)`。
 
+基于老应用迁移、复刻、复制完整应用、提取业务、拆分或合并，以及同时升级主题与页面实现时，先读取 [基于已有应用](workflow/existing-app.md)。在原应用内升级和创建新目标分开，界面方案与可选业务改进分开；必要只读核对沿用授权，具体业务变更先确认。单点任务保持对应子技能范围。
+
+本次需求明确包含钉钉数字员工预审、材料补件或跨应用审批跟进时，在确认业务范围后、创建或修改业务资源前，通过 `use_skill("yida-digital-employee-approval")` 加载场景技能，先核验组织、数字员工能力和所需权限。保留本技能的完整应用编排和 Fast / Plan 规则，按用户范围增加数字员工接入与验收；不将其作为所有审批应用的默认能力。
+
 ## 本次搭建依据
 
 先判断是新应用还是同任务续做，再进入 Fast / Plan。新建独立应用只用本次输入和用户明确指定的参考。不主动查找旧应用，也不从历史任务、记忆或缓存带入组织、资源、需求、主题和模式；名称或业务相近也按新任务处理。同任务续做沿用当前目标的有效回答、明确委托和真实回执，不因恢复或切换技能重新提问。已有应用但未确认业务范围时先澄清。
+
+用户指定旧应用作为迁移、复刻或拆分来源时，先按 [基于已有应用](workflow/existing-app.md) 核查必要现状并确认本次变更，来源不自动成为写入目标。Fast 的立即创建、主题生成及示例数据规则按该流程已确认的范围执行；保留现有界面时不自动换肤，复制或拆分时不默认填入示例记录。
 
 - 功能、角色、流程、视觉选择按 [需求分析](../yida-requirement-analysis/workflow/prepare-brief.md#适用阶段与续做) 核对本次依据，资源按 [上下文识别](workflow/step-1-resource-context.md) 解析。
 - 范围足以实施后按 [模式路由](../yida-design/references/design-mode.md) 选择 Fast 或 Plan。
@@ -42,7 +48,7 @@ Fast / Plan 确定主题后，Step 3 的应用主题同步和 Step 7 的页面�
 
 需求确认不能替代当前 Plan revision 的批准或工具权限确认。`intake.designMode` 沿用用户最后一次明确选择，其他问题的回答只更新对应字段。Plan 必须实际调用 `ask_human` 或宿主允许的等价结构化工具；千问办公客户端可用 `AskUserQuestion`，先展示不可变方案，再由 Agent 记录版本、快照摘要和真实问答关联，工具无需 attachments/revision 参数，详见 [Plan 交付](workflow/plan/step-4-deliver.md)。收到该次交互与当前 revision、快照内容匹配的 `confirm_build` 后继续 CLI 资源实施；普通文字询问、展示文件或手写 confirmed 状态不能替代确认。无可用工具时停在待确认，不切换 Fast，不转浏览器找入口或另建网页任务；同版有效确认复用，选择 `continue_editing` 时修改当前计划，生成新 revision 后再确认。素材进度更新不改变已有的需求确认和模式选择。
 
-Plan 规划阶段的工作流入口只读取 `workflow/step-1-resource-context.md`、`workflow/step-2-design.md` 和精确路径 `workflow/plan/workflow.md`；后者已经包含完整 Plan 入口。禁止用 Glob 查找 Plan 文件，也不要额外读取 `workflow/plan/step-1-understand.md` 或 `workflow/plan/step-2-confirm.md`。此读取范围不限制确认后的实施、验收和交付，各阶段按需读取对应 workflow。Plan 确认恢复后，若 `explicitScope.allowInferredResources=false`，直接读取 `workflow/step-4-forms-processes.md` 实施范围内资源，不再重读 Step 1、调用 list-forms 或做应用设置预检。
+适用时先读取 `workflow/existing-app.md`。Plan 规划阶段的工作流入口只读取 `workflow/step-1-resource-context.md`、`workflow/step-2-design.md` 和精确路径 `workflow/plan/workflow.md`；后者已经包含完整 Plan 入口。禁止用 Glob 查找 Plan 文件，也不要额外读取 `workflow/plan/step-1-understand.md` 或 `workflow/plan/step-2-confirm.md`。此读取范围不限制确认后的实施、验收和交付，各阶段按需读取对应 workflow。Plan 确认恢复后，若 `explicitScope.allowInferredResources=false`，直接读取 `workflow/step-4-forms-processes.md` 实施范围内资源，不再重读 Step 1、调用 list-forms 或做应用设置预检。
 
 ## 续做与恢复
 
@@ -134,7 +140,8 @@ Fast 直接按短执行流程内的依赖与调度规则执行；Plan 与其他�
 
 - 需要收集或存储数据：先创建或复用核心普通表单，再生成页面；纯展示或静态内容可跳过表单创建。
 - 需要审批、申请、审核、工单流转：先创建或复用流程表单，再生成页面。
-- 需要标准统计：优先创建原生报表；明确高级图表或大屏时，再选择 `yida-rechart` / `yida-chart`。
+- 用户要求基于指定原生报表保留数据、公式或筛选并重做 UI 时，加载 `yida-report-to-custom-page`；目标仍是自定义页面，源报表保持原有配置和导航。
+- 页面需要可编程数据卡片时加载 `yida-programmable-card`，按原生报表或 CodeCanvas 的接入方式实现；页面结构由业务决定。原生报表资源由 `yida-report` 创建和配置，自定义页面由 `yida-canvas-custom-page` 编写和发布。
 - 数字大屏、数据大屏、驾驶舱和投屏监控默认使用自定义页面承载，由 `yida-dashboard` 组织分析内容、`yida-canvas-custom-page` 实现页面。仅在用户明确要求宜搭原生大屏时加载 `yida-datav`，选择原生承载，并先核实平台能力与操作入口。
 - 创建或编辑大屏前读取本轮应用主题，默认让大屏与应用的品牌色及明暗搭配；浅色应用不直接套用深色模板。原生 DataV 使用 `use_skill("yida-datav", "按当前应用主题创建或编辑原生大屏")` 执行主题前置检查并配置具体样式，自定义页面消费应用主题变量；两种承载均在实际入口连同导航验收，应用主题落地不能代替大屏主题验收。
 - 用户明确要求宜搭原生门户，或明确排除用自定义页面做门户时，加载 `yida-create-portal`。一般门户、首页和工作台沿用自定义页面流程。

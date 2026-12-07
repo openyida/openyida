@@ -5,6 +5,14 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  import_theme: {
+    usage: '사용법: openyida import <file> [name] --theme-mode modern|legacy [--json]',
+    choice_required: '재생성 전에 최신 YiDA 테마(더 나은 사용 경험으로 권장, 모양이 달라질 수 있음)로 변경할지 기존 테마를 유지할지 물어보세요. 명확한 답변 후 --theme-mode modern 또는 확인된 기존 모드 modern/legacy를 지정하세요. 기존 모드를 모르면 먼저 확인하세요. 앱은 생성되지 않았습니다.',
+    unverified: '앱은 생성되었지만 테마가 선택과 다르거나 확인되지 않았습니다. 반환된 앱 ID를 확인하고 다시 생성하지 마세요.',
+  },
+  analysis_cli: require('../../lib/core/locales/en').analysis_cli,
+  form_layout_upgrade: {'description':'기존 양식의 구분선 및 필드 권한 이전 준비 또는 실행','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'양식 이전이 완료되지 않았습니다({0}). 계획과 현재 설정을 확인하세요.'},
+  chart_colors: require('../../lib/core/locales/en').chart_colors,
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
   connector_account: require('../../lib/core/locales/en').connector_account,
   data_upgrade: require('../../lib/core/locales/en').data_upgrade,
@@ -294,7 +302,7 @@ module.exports = {
     cmd_formula_evaluate: 'Static-check Yida formula syntax and field refs',
     cmd_update: '최신 버전으로 업데이트',
     cmd_export_conversation: 'AI 대화 기록 내보내기',
-    cmd_feedback: '로컬 문제 보고서, 피드백 양식 및 알림 구성',
+    cmd_feedback: '피드백 제출, 로컬 보고서 작성 및 알림 관리',
     cmd_batch: 'OpenYida 명령 일괄 실행',
     cmd_ai: 'Call Yida AI text and image recognition APIs',
     cmd_asset: '소재 기능 감지 / 이미지 URL 검증 / 소재 해결',
@@ -430,8 +438,8 @@ module.exports = {
       '  openyida create-process APP_XXX --formUuid FORM-YYY .cache/openyida/process/process-def.json\n' +
       '  openyida export APP_XXX\n' +
       '  openyida export APP_XXX ./my-app-backup.json\n' +
-      '  openyida import ./yida-export.json\n' +
-      '  openyida import ./yida-export.json "Quality Traceability System (Production)"\n' +
+      '  openyida import ./yida-export.json --theme-mode modern\n' +
+      '  openyida import ./yida-export.json --theme-mode modern "Quality Traceability System (Production)"\n' +
       '  openyida doctor                                 Full diagnosis\n' +
       '  openyida doctor --fix                           Diagnose and auto-fix\n' +
       '  openyida doctor --production --app APP_XXX      Production app diagnosis\n' +
@@ -491,9 +499,9 @@ module.exports = {
     export_usage: 'Usage: openyida export <appType> [output]',
     export_example1: 'Example: openyida export APP_XXX',
     export_example2: '        openyida export APP_XXX ./my-app-backup.json',
-    import_usage: 'Usage: openyida import <file> [name]',
-    import_example1: 'Example: openyida import ./yida-export.json',
-    import_example2: '        openyida import ./yida-export.json "Quality System (Production)"',
+    import_usage: 'Usage: openyida import <file> [name] --theme-mode modern|legacy [--json]',
+    import_example1: 'Example: openyida import ./yida-export.json --theme-mode modern',
+    import_example2: '        openyida import ./yida-export.json --theme-mode modern "Quality System (Production)"',
     configure_process_usage: 'Usage: openyida configure-process <appType> <formUuid> <processDefinitionFile> [processCode] [--replace]',
     configure_process_example: 'Example: openyida configure-process "APP_XXX" "FORM-YYY" .cache/openyida/process/process-definition.json',
     create_process_usage: 'Usage: openyida create-process <appType> <formTitle> <fieldsJsonFile> <processDefinitionFile> [--replace]\n' +
@@ -510,8 +518,8 @@ module.exports = {
     save_permission_usage: 'Usage: openyida save-permission <appType> <formUuid> [--package-uuid <packageUuid>] [--data-permission <json>] [--action-permission <json>] [--package-type <FORM_PACKAGE_VIEW|FORM_PACKAGE_START>]',
     save_permission_example: `Example: openyida save-permission APP_XXX FORM-XXX --data-permission '{"role":"DEFAULT","dataRange":"SELF"}'`,
     exec_failed: '\n❌ Execution failed: {0}',
-    login_usage: 'Usage: openyida login [--qwenwork] [entryUrl|--public|--alibaba|--intl] [--no-browser] [--check-only] [--json] [--client-id <clientId>] [--dingtalk <domestic|intl>]',
-    login_example: 'Examples:\n  openyida login                         # Automatically open the browser via OAuth loopback login\n  openyida login --no-browser            # Let the caller handle the authorization URL\n  openyida login --check-only --json     # Check token auth status only\n  openyida login --intl                  # Login against the international environment\n  OPENYIDA_NO_BROWSER=1 openyida login   # Let the caller handle the authorization URL via env variable\n  openyida auth login                    # Login alias',
+    login_usage: 'Usage: openyida login [--qwenwork] [entryUrl|--public|--alibaba|--intl] [--no-browser] [--device [--request-only|--poll]] [--env-hint <name>] [--check-only] [--json] [--client-id <clientId>] [--dingtalk <domestic|intl>]',
+    login_example: 'Examples:\n  openyida login                         # Automatically open the browser via OAuth loopback login\n  openyida login --device                # Sign in using a browser on another device\n  openyida login --no-browser            # Let the caller handle the authorization URL\n  openyida login --check-only --json     # Check token auth status only\n  openyida login --intl                  # Login against the international environment\n  OPENYIDA_NO_BROWSER=1 openyida login   # Let the caller handle the authorization URL via env variable\n  openyida auth login                    # Login alias',
     login_unsupported_option: 'Removed legacy login option is no longer supported: {0}. Use token/OAuth login; host-injected mode only checks the injected token.',
     first_run_title: '  🤖 OpenYida - AI Conversation Mode Activated!               ',
     first_run_welcome: "  {0}Welcome to OpenYida!{1} Here's a quick start guide:",
@@ -758,6 +766,8 @@ module.exports = {
     version_label: '  버전:       {0}'
   },
   login: {
+    persistence_failed: '인증은 완료되었지만 로그인 상태를 저장하지 못했습니다. openyida doctor --auth --json을 실행하고 저장소 접근 문제를 해결한 후 다시 로그인하세요.',
+    storage_access_denied: '저장된 로그인 상태를 읽을 수 없습니다. 다시 로그인하기 전에 인증 디렉터리의 접근 권한을 확인하세요.',
     title: '🔐 Yida 로그인',
     logout_title: '  openyida logout - Yida Logout Tool',
     cookie_file_label: '\n  Token file: {0}',
@@ -772,9 +782,23 @@ module.exports = {
     playwright_install2: '   npx playwright install chromium',
     browser_opening: '\n🔐 Opening browser for OAuth login...',
     oauth_success_title: '로그인되었습니다',
-    oauth_success_message: '로그인이 완료되었습니다. 이전 창으로 돌아가 계속 진행하세요.',
-    oauth_closing: '이 창을 자동으로 닫는 중입니다…',
-    oauth_manual_close: '이 창을 자동으로 닫지 못했습니다. 수동으로 닫은 뒤 이전 창으로 돌아가 계속 진행하세요.',
+    oauth_success_message: '이전 창으로 돌아가 계속하세요.',
+    oauth_closing: '페이지를 닫는 중…',
+    oauth_manual_close: '이 페이지를 닫아도 됩니다.',
+    device_title: '기기 코드 로그인:',
+    device_open: '열기',
+    device_enter_code: '코드 입력:',
+    device_or_direct: '또는 직접 열기:',
+    device_completed: '기기 인증이 완료되었습니다.',
+    device_timeout: '기기 인증 시간이 초과되었습니다. 기기 코드가 아직 확인 대기 중일 수 있습니다',
+    device_missing_params: '기기 코드 흐름에는 authBaseUrl과 clientId가 필요합니다',
+    device_poll_missing_params: '기기 토큰 폴링에는 authBaseUrl, clientId, deviceCode가 필요합니다',
+    device_invalid_code_response: '인증 서비스가 사용 가능한 기기 코드를 반환하지 않았습니다',
+    device_link_failed: '로그인 링크를 만들 수 없습니다. 로그인을 다시 시작하세요.',
+    device_code_expired: '기기 코드가 만료되었습니다. login --device를 다시 실행하세요',
+    device_access_denied: '확인 페이지에서 인증이 거부되었습니다',
+    device_2xx_no_token: '인증 서비스가 accessToken 없이 2xx를 반환했습니다',
+    device_context_mismatch: '대기 중인 기기 코드의 환경, 클라이언트 또는 환경 힌트가 현재 명령과 다릅니다. 발급 시 설정으로 login --device --poll을 실행하거나 새 코드를 요청하세요.',
     oauth_failure_title: '로그인이 완료되지 않았습니다',
     oauth_invalid_state: '로그인 요청을 확인할 수 없습니다. 터미널로 돌아가 다시 시도하세요.',
     oauth_missing_code: '인증 정보를 받지 못했습니다. 터미널로 돌아가 다시 시도하세요.',
@@ -1156,7 +1180,7 @@ module.exports = {
     fetch_forms_failed: 'Failed to fetch form list',
     unnamed_form: 'Unnamed form'
   },
-  import_example2: '      openyida import ./yida-export.json "Quality Traceability System (Production)"',
+  import_example2: '      openyida import ./yida-export.json --theme-mode modern "Quality Traceability System (Production)"',
   exec_failed: '\n❌ Execution failed: {0}',
   auth_usage: 'Usage: openyida auth <status|login|refresh|logout|profiles|profile switch|qwenwork user-info> [--json]',
   auth_example: 'Examples:\n  openyida auth status                         # View login status\n  openyida auth profiles                       # List existing login profiles\n  openyida auth profile switch <auth_profile>  # Switch current project to an existing profile\n  openyida auth login                          # Add a profile when the target does not exist\n  openyida auth refresh                        # Refresh login session\n  openyida auth logout                         # Unbind current project auth\n  openyida auth logout --profile <auth_profile> # Delete a shared profile explicitly',
@@ -1471,6 +1495,7 @@ module.exports = {
     failed: 'Page lint check failed'
   },
   publish: {
+    lint_analysis_card_double_surface: '프로그래밍 카드의 Host와 콘텐츠 루트가 배경과 둥근 모서리를 중복 렌더링합니다. Host가 외곽을 담당하면 콘텐츠 전체의 배경, 테두리, 모서리 반경을 제거하세요. 사용자 지정 페이지에서 패널을 그리는 query Host에는 appearance={{ background: "transparent", borderRadius: 0 }}를 명시하고 각 상태와 컨테이너 높이를 확인하세요.',
     canvas_path_missing_app_type: '{0}행: 이동 주소에 appType이 없습니다. canvas-navigation과 확인된 ID로 /{appType}/{pageType}/{formUuid}를 구성하세요. /custom/ 단독 경로는 사용하지 마세요.',
     canvas_theme_fixed_brand_allowed: '{0}행의 고정 브랜드 색상({1})을 유지했습니다. 이 값은 앱 테마를 따르지 않습니다.',
     canvas_theme_fixed_brand_relaxed: '{0}행의 ConfigProvider가 브랜드 상호작용 색상({1})을 하드코딩했습니다. 기본적으로 더 이상 게시를 차단하지 않고 그대로 계속합니다. 다만 이 색상은 애플리케이션 테마를 따르지 않습니다. --fix-theme로 자동 마이그레이션하거나 canvas-theme로 수동 마이그레이션하세요. CI에서 강제 실패하려면 --strict-theme를 사용하세요.',
@@ -2028,9 +2053,9 @@ module.exports = {
     cache_available: 'Existing CLI token session cache is available; no browser login needed.'
   },
   import: {
-    usage: 'Usage: openyida import <file> [name]',
-    example1: 'Example: openyida import ./yida-export.json',
-    example2: '         openyida import ./yida-export.json "Quality Traceability (Production)"',
+    usage: 'Usage: openyida import <file> [name] --theme-mode modern|legacy [--json]',
+    example1: 'Example: openyida import ./yida-export.json --theme-mode modern',
+    example2: '         openyida import ./yida-export.json --theme-mode modern "Quality Traceability (Production)"',
     title: '  openyida import - Yida App Import Tool',
     import_file: '\n  Import file: {0}',
     step_read_file: '\n📂 Step 1: Read export file',
@@ -2281,6 +2306,7 @@ module.exports.upgrade_app_theme = require('../../lib/core/locales/en').upgrade_
 module.exports.help.cmd_upgrade_app_theme = require('../../lib/core/locales/en').help.cmd_upgrade_app_theme;
 
 module.exports.app_theme = require('../../lib/core/locales/en').app_theme;
+module.exports.help.cmd_app_theme_runtime = '앱에 적용된 테마 컨텍스트 조회 (읽기 전용)';
 module.exports.help.cmd_app_theme_snapshot = require('../../lib/core/locales/en').help.cmd_app_theme_snapshot;
 module.exports.help.cmd_app_theme_restore = require('../../lib/core/locales/en').help.cmd_app_theme_restore;
 
@@ -2377,13 +2403,38 @@ Object.assign(module.exports.formula_v2, {
   "reference_details_unknown": "필드 또는 하위 필드 {0}의 전체 정의와 유형이 확인되지 않았습니다.",
   "contract_not_supported": "이 검사기는 {0}의 구문과 실행 방식을 지원하지 않습니다. 대상 설정의 검사 기능을 사용하세요.",
   "consumer_required": "{0}에는 대상 설정의 전처리와 데이터 문맥이 필요합니다. 해당 진입점에서 검사하세요.",
-  "contracts_help": "형식: field-value, validation-rule, business-action, node-expression. dataset-expression과 javascript 검사기는 아직 지원하지 않습니다. 같은 형식을 여러 디자이너에서 사용할 수 있습니다. 자세한 내용은 --json."
+  "contracts_help": "검사 지원: field-value, validation-rule, business-action, node-expression. dataset-expression과 javascript 검사는 지원하지 않습니다. 해당 설정 화면에서 확인하세요. 자세한 내용은 --json."
 });
 Object.assign(module.exports.help, {"cmd_formula_contracts": "수식 저장 형식 및 검사 범위 보기"});
 
 Object.assign(module.exports.formula_v2, {"parallel_formula": "병렬 분기에는 conditions/rules 또는 all:true를 사용하세요. expression은 현재 route 분기에서만 지원됩니다."});
 
 Object.assign(module.exports.formula_v2, {"conversion_empty":"수식 결과가 대상 필드 변환 후 빈 값이 되었습니다. 날짜에는 TIMESTAMP(날짜 수식)를 사용하고 원래 값과 유형을 확인하세요.","result_missing":"요청은 완료되었지만 대상 필드 값이 없습니다. 날짜에는 일반적으로 TIMESTAMP(날짜 수식)가 필요합니다.","conversion_partial":"숫자가 일부만 변환되었거나 유한수가 아닙니다. 완전한 숫자나 밀리초 타임스탬프를 반환하세요.","target_branches":"반환 유형 {0} 중 일부는 {1}과 맞지 않습니다. 각 분기를 시험하세요.","date_timestamp":"날짜 객체와 저장 값은 다릅니다. 일반적으로 TIMESTAMP(날짜 수식)로 밀리초를 반환하세요.","numeric_result_text":"결과가 텍스트일 수 있습니다. --field로 각 분기의 빈 값과 부분 숫자 변환을 확인하세요."});
+
+module.exports.feedback_intake = {
+  confirmation_required: '내용을 검토한 뒤 --confirm을 사용하세요. 파일이나 환경 정보를 포함하려면 먼저 --preview를 사용하세요.',
+  setup_retired: '공개 피드백 양식 설정이 종료되었습니다. openyida feedback url로 현재 접수 방법을 확인하세요.',
+  endpoint_invalid: '피드백에는 유효한 HTTPS YiDA 환경이 필요합니다.',
+  submitted: '피드백이 접수되었습니다. 접수 번호 {0}.',
+  pending: 'Feedback is pending. Keep request ID {0} and check its receipt before submitting again.',
+  outcome_unknown: 'The submission result is unknown. Keep request ID {0} and the original content, then check its receipt before submitting again.',
+  invalid_request: '유형과 설명은 필수입니다. 발생 시각에는 시간대가 포함된 ISO 8601을, 진단 번호에는 UUID를 사용하세요.',
+  unauthenticated: '원래 계정과 조직으로 openyida login을 실행한 뒤 같은 요청 ID를 사용하세요.',
+  feedback_blocked: '이 계정은 피드백을 제출할 수 없습니다.',
+  feedback_not_enabled: '이 조직에는 아직 피드백이 열려 있지 않습니다.',
+  idempotency_conflict: '이 요청 ID는 다른 내용에 사용되었습니다. 원래 내용을 확인하거나 새 ID를 사용하세요.',
+  request_too_large: 'Feedback text can be up to 16 KiB and the complete JSON request up to 6 MiB.',
+  rate_limited: '피드백을 너무 자주 제출했습니다. 나중에 같은 내용과 요청 ID {0}으로 다시 시도하세요.',
+  feedback_unavailable: '피드백 서비스를 일시적으로 사용할 수 없습니다. 나중에 같은 내용과 요청 ID {0}으로 다시 시도하세요.',
+  review_required: '--preview로 목록을 확인한 뒤 --confirm --review-digest <코드>를 사용하세요. 내용이 바뀌면 다시 미리 보세요.',
+  attachment_limit: 'Select up to three screenshots and one log. Each screenshot can be up to 2 MiB, the log up to 512 KiB, and all evidence up to 4 MiB. Gzip logs must also decompress to at most 512 KiB.',
+  attachment_file: '읽을 수 있는 일반 파일을 선택하세요.',
+  attachment_sensitive: '인증 정보나 인증 파일로 보입니다. 인증 정보를 지우거나 마스킹된 복사본을 선택하세요.',
+  attachment_image: 'PNG 또는 JPEG 스크린샷을 선택하세요.',
+  attachment_log: '비어 있지 않은 UTF-8 로그에서 관련 부분만 선택하세요.',
+  invalid_attachment: '서버에서 첨부 파일을 거부했습니다. 유형과 내용을 확인하세요.',
+  feedback_attachments_unavailable: '이 환경에서는 첨부 파일을 제출할 수 없습니다. 나중에 같은 요청 ID와 내용으로 다시 시도하세요.',
+};
 
 module.exports.feedback_report = {
   body: {
@@ -2536,3 +2587,15 @@ module.exports.data_verify = {
   "readback_failed": "쓰기가 수락되었지만 다시 읽은 결과를 검증할 수 없습니다. 기존 레코드를 확인하고 쓰기를 반복하지 마세요.",
   "mismatch": "쓰기가 수락되었지만 다시 읽은 필드가 제출한 데이터와 다릅니다."
 };
+
+module.exports.data_clear = {
+  preflight_failed: "날짜를 안전하게 비울 수 없습니다. 검증 규칙, 원래 버전과 레코드를 확인하세요. 주 테이블 날짜 비우기는 다른 업데이트나 버전 변경과 별도로 제출하세요.",
+  write_unverified: "날짜 비우기 결과가 확인되지 않았습니다. 기존 레코드를 다시 읽고 쓰기를 반복하지 마세요.",
+  readback_mismatch: "날짜 비우기를 확인할 수 없거나 다른 읽기 가능한 필드 또는 폼 버전이 변경되었습니다. 기존 레코드를 확인하고 쓰기를 반복하지 마세요.",
+};
+
+Object.assign(module.exports.agent || (module.exports.agent = {}), {
+  runtime_not_configured: '실행 구성 요소가 없거나 현재 OpenYida 버전과 일치하지 않습니다. 선택적 종속성을 제외하지 말고 OpenYida를 다시 설치하세요.',
+  runtime_catalog_unavailable: '현재 시스템의 실행 구성 요소 설정이 없습니다. 설치가 완료되었는지, 운영 체제와 프로세서 아키텍처가 지원되는지 확인하세요.',
+  development_paths_required: '개발 모드에는 --runtime-path와 --runtime-manifest가 모두 필요합니다.'
+});

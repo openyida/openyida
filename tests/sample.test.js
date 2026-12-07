@@ -6,8 +6,59 @@ const path = require('path');
 const { compileCanvasLocal } = require('../lib/app/canvas-compile');
 const createForm = require('../lib/app/create-form');
 const { applyTemplateVariables, run } = require('../lib/core/sample');
+const { buildChartNode } = require('../lib/report/chart-builder');
 
 describe('sample templates', () => {
+  test('native card config accepts JSON output and validates its real compiled source', async () => {
+    const output = path.join(tmpDir, 'analysis.json');
+    const result = await run(['openyida-page-template', 'analysis-card-config', '--output', output, '--json']);
+    expect(result).toMatchObject({ success: true, outputPath: output,
+      validation: { configVerified: true, sourceCompiled: true, runtimeQueryVerified: false } });
+    const config = JSON.parse(fs.readFileSync(output, 'utf8'));
+    expect(config.charts[0]).toMatchObject({ type: 'analysis', w: 6,
+      xField: { aliasName: '区域' }, yField: [{ aliasName: '销售额' }] });
+    expect(config.charts[0].renderCard.source).toContain('const NATIVE_REPORT_LINKS = true;');
+    expect(JSON.parse(consoleLogSpy.mock.calls.at(-1)[0])).toEqual(result);
+
+    config.charts[0].yField[0].aliasName = '销售净额（元）';
+    const model = buildChartNode(config.charts[0]).node.props.dataSetModelMap.chartData;
+    const definitions = model.dataViewQueryModel.fieldDefinitionList;
+    expect(model.xField[0]).toMatchObject({ title: { zh_CN: '区域' }, text: '区域', fieldKey: definitions[0].alias });
+    expect(model.yField[0]).toMatchObject({ title: { zh_CN: '销售净额（元）' }, text: '销售净额（元）',
+      fieldCode: 'numberField_sales', aggregateType: 'SUM', fieldKey: definitions[1].alias });
+    expect(definitions.map(field => field.aliasName.zh_CN)).toEqual(['区域', '销售净额（元）']);
+    expect(definitions.every(field => field.alias !== field.aliasName.zh_CN)).toBe(true);
+  });
+  test('sample-specific help is read-only and reports the native layout and binding contract', async () => {
+    await run(['openyida-page-template', 'analysis-card-config', '--help', '--json']);
+    expect(JSON.parse(consoleLogSpy.mock.calls.at(-1)[0])).toMatchObject({ layoutColumns: 6,
+      requiresBinding: ['cubeCode', 'fieldCode'], sample: 'openyida-page-template/analysis-card-config' });
+    expect(fs.readdirSync(tmpDir)).toEqual([]);
+  });
+  test.each([
+    ['theme-preview', '--theme-ids'], ['application-style', '--style-id'],
+    ['document', '--spec-file'], ['app-theme', '--design-file'],
+  ])('%s help includes its actual theme-generation options without writing', async (name, flag) => {
+    await run(['yida-design', name, '--help', '--json']);
+    const help = JSON.parse(consoleLogSpy.mock.calls.at(-1)[0]);
+    expect(help.usage).toContain(flag);
+    expect(fs.readdirSync(tmpDir)).toEqual([]);
+  });
+  test('host-resolved selector help does not advertise an output path or template variables', async () => {
+    await run(['yida-design', 'theme-selector', '--help', '--json']);
+    const help = JSON.parse(consoleLogSpy.mock.calls.at(-1)[0]);
+    expect(help.usage).not.toMatch(/--output|--var/);
+    expect(fs.readdirSync(tmpDir)).toEqual([]);
+  });
+  test('JSON listing discovers the same theme generators exposed in text help', async () => {
+    await run(['--list', '--json']);
+    const { samples } = JSON.parse(consoleLogSpy.mock.calls.at(-1)[0]);
+    expect(samples).toEqual(expect.arrayContaining([
+      { skill: 'yida-app', name: 'fast-theme' }, { skill: 'yida-app', name: 'fast-build' },
+      { skill: 'yida-design', name: 'application-style' }, { skill: 'yida-design', name: 'document' },
+    ]));
+    expect(new Set(samples.map(sample => sample.skill + '/' + sample.name)).size).toBe(samples.length);
+  });
   test('empty-query is emitted as usable helpers for form and page searches', async () => {
     const output = path.join(tmpDir, 'empty-query.js');
     await run(['yida-data-management', 'empty-query', '--output', output]);
@@ -33,6 +84,72 @@ describe('sample templates', () => {
     consoleLogSpy.mockRestore();
     consoleErrorSpy.mockRestore();
     fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  test.each(['analysis-metric', 'analysis-chart', 'analysis-echarts'])('extracts %s from the chart component group and its previous alias', async name => {
+    const component = path.join(tmpDir, 'component.jsx');
+    const alias = path.join(tmpDir, 'alias.jsx');
+    await run(['yida-custom-chart-comp', name, '--output', component]);
+    await run(['openyida-page-template', name, '--output', alias]);
+    const source = fs.readFileSync(component, 'utf8');
+    expect(source).toContain('export default function YidaComp');
+    expect(fs.readFileSync(alias, 'utf8')).toBe(source);
+  });
+
+  test('dashboard overview puts metrics before charts and preserves independent card content', async () => {
+    const output = path.join(tmpDir, 'dashboard-overview.canvas.jsx');
+    await run(['openyida-page-template', 'dashboard-overview', '--output', output]);
+    const { runtimeCode } = compileCanvasLocal(fs.readFileSync(output, 'utf8'));
+    const React = { createElement: (type, props, ...children) => ({ type, props, children }) };
+    const Dashboard = new Function('window', runtimeCode + '; return YidaComp;')({ React });
+    const primary = { type: 'trend' };
+    const comparison = { type: 'ranking' };
+    const page = Dashboard({ metrics: '营收', primary, comparison, detail: '明细' });
+    const body = page.children.at(-1);
+    expect(body.children[1].children).toEqual(['营收']);
+    expect(body.children[2].children.map(slot => slot.children[0])).toEqual([primary, comparison]);
+    expect(body.children[3].children).toEqual(['明细']);
+  });
+
+  test('analysis card sample compiles and keeps live empty, zero and selection distinct from demo data', async () => {
+    const output = path.join(tmpDir, 'analysis-card.jsx');
+    await run(['openyida-page-template', 'canvas-analysis-card', '--output', output]);
+    const { runtimeCode, importedModules } = compileCanvasLocal(fs.readFileSync(output, 'utf8'));
+    expect(JSON.parse(importedModules)).toEqual(['antd', 'react', 'recharts']);
+    const React = {
+      Fragment: 'fragment',
+      useState: () => [true, () => {}],
+      createElement(type, props, ...children) {
+        return typeof type === 'function' ? type(props || {}) : { type, props, children };
+      },
+    };
+    const widgets = new Proxy({}, { get: (_, key) => key });
+    const render = new Function('window', `${runtimeCode}; return YidaComp;`)({ React, antd: widgets, Recharts: widgets });
+    const find = (node, type) => {
+      if (Array.isArray(node)) {return node.flatMap(child => find(child, type));}
+      if (!node || typeof node !== 'object') {return [];}
+      return [...(node.type === type ? [node] : []), ...find(node.children || [], type)];
+    };
+
+    expect(JSON.stringify(render({}))).toContain('示例数据');
+    const empty = render({ aggregatedRows: [] });
+    expect(JSON.stringify(empty)).toContain('当前筛选下暂无数据');
+    expect(find(empty, 'li')).toHaveLength(0);
+
+    const onSelect = jest.fn();
+    const live = render({
+      aggregatedRows: [{ code: 27, total: 0 }, { code: 42, total: null }],
+      fields: { dimension: 'code', metric: 'total' },
+      onSelect,
+    });
+    const table = find(live, 'Table')[0];
+    const first = table.props.dataSource[0];
+    expect(table.props.columns[1].render(null, first)).toBe('0');
+    expect(table.props.columns[1].render(null, table.props.dataSource[1])).toBe('—');
+    const drill = find(table.props.columns[0].render(null, first), 'button')[0];
+    expect(drill.props['aria-label']).toBe('下钻：27');
+    drill.props.onClick();
+    expect(onSelect).toHaveBeenCalledWith(27);
   });
 
   test('native cool-card sample emits an import payload with typed preview data and linked rich text', async () => {

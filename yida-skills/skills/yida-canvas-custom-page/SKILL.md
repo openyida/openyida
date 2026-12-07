@@ -1,9 +1,13 @@
 ---
 name: yida-canvas-custom-page
-description: 宜搭自定义页面开发规范，使用 `YidaCodeCanvas` 组件实现现代 React18 自定义页面。用于官网、看板、工作台、列表、详情、门户壳、可视化、hooks 交互、表单入口，以及需要门户组件、数据管理视图、成员、部门或附件/图片上传的场景；发布层自动注入 yida/utils 和 OpenAPI 文件上传桥。
+description: 编写或修改宜搭自定义页面，使用 React 实现工作台、列表、详情、门户和图表交互。可在页面中加入可编程数据卡片，配置数据源、分组、指标和筛选，由服务端查询聚合数据。也支持表单入口、门户组件、成员部门及附件上传。
 ---
 
 # 自定义页面开发
+
+先按业务目标确定内容区、页内 Tab、表格、图表和交互；按需使用可编程数据卡片。组件数量与布局由实际内容决定。
+
+从应用迁移、复刻、拆分或整体升级进入时，沿用 `yida-app` 的 [基于已有应用](../yida-app/workflow/existing-app.md) 方案及真实资源映射。界面按已确认目标实现，业务约定和数据范围分别验证；额外业务改进只实施用户采纳项。单纯美化仍走下方 UI 改造流程，不自动改运行时。
 
 **Fast 完整应用输入**：由 yida-app 从已确认需求和真实执行回执直接交接，按 [Fast 阶段映射](../yida-app/references/fast-context.md) 使用业务、页面、app_theme.css 与按页素材；不要求 build-context 或完整业务 JSON，不阻塞应用创建。下方要求 PRD/design.md 的文档生成、关联检查与 page-spec 派生步骤仅适用于 Plan/已有文档任务；Fast 不补写长文件。共用业务、数据、权限、样式和发布验收规则照常执行。
 
@@ -43,6 +47,10 @@ description: 宜搭自定义页面开发规范，使用 `YidaCodeCanvas` 组件�
 读取普通表单列表时，执行 `use_skill("yida-canvas-data-binding", "复用普通表单读取骨架")` 提取 `canvas-data-source`，复用同源桥、响应解析和加载状态，保留当前业务 UI；先核实 app/form 与字段映射。未知响应保持错误态，总数缺失保持未知，条件变化或超时后的晚到响应不能覆盖当前结果。
 
 ## 核心定位
+
+用户要求基于已有原生报表重新设计页面、保留原数据或统计口径时，加载 `yida-report-to-custom-page` 接入报表查询。本技能继续负责页面布局、Tab、状态、编译和发布。普通分析页面按下方可编程数据卡片流程接入。
+
+页面需要可编程数据卡片时，加载 `yida-programmable-card`，按[CodeCanvas 接入](../yida-programmable-card/references/code-canvas.md)配置查询与展示。本技能负责页面布局、Tab、编译、发布和页面验收。
 
 用 React18 函数组件编写 `.canvas.jsx` / `.canvas.tsx` 页面。适用于官网、工作台、列表、详情、门户、看板，以及含图表、表单入口和复杂交互的页面。
 
@@ -176,7 +184,17 @@ antd 页面使用 CanvasThemeProvider，图表通过 useCanvasThemeContext 取�
 
 页面入口按 `YidaComp → CanvasThemeProvider → PageContent` 组织，主题 hook 放在 PageContent 或其子组件内。编译通过后，打开实际页面检查首屏、主题和交互。
 
+## 可编程数据卡片
+
+加载 `use_skill("yida-programmable-card", "在自定义页面 CodeCanvas 中接入可编程数据卡片")`，按该技能的 CodeCanvas 指引配置 V2 查询、内容组件与交互。页面按业务安排卡片、Tab 和其他内容，组件数量与布局由实际需求决定。
+
+完成卡片源码后，继续本技能的编译、发布与回读步骤，再检查实际页面显示。
+
 ## 接入真实数据
+
+列表、详情和编辑场景按本节连接业务记录；统计卡片的查询、筛选和聚合按上节卡片 API 配置。
+
+统计卡片按 `yida-programmable-card` 的 CodeCanvas 指引接入；本节用于列表、详情和编辑等业务记录。
 
 - 完整应用或真实交付页先解析真实 `appType/formUuid/fieldId`；普通表单使用 `dataBinding.mode=form`，流程表单使用 `dataBinding.mode=process`。已有 `page-spec.json` 时同步该绑定。
 - 完整应用默认先用 `yida-data-management` 把 1-3 条业务化 seed records 写入核心普通表单并抽查，再让页面读取；前端静态数据只能用于明确标注的离线演示态。流程示例沿用已确认的[流程 seed 编排](../yida-data-management/references/process-seed-workflow.md)，页面按目标类型读取。

@@ -11,6 +11,12 @@
 
 按环境、组织、appType 保存本轮 CLI 原始回执。
 
+### 应用运行态主题
+
+使用 `openyida app-theme runtime <appType> --json` 读取实际主题准入和生效模式。`themeCapability=modern` 要求服务端 Agent 来源有效、`appThemeEnable=y` 且 `appThemeMode=modern`；旧版返回 `legacy`。查询失败、缺失字段或身份不一致时保持未核实，不能改用应用详情里的保存值推断新版。接口不提供 `isV4`，平台版本和灰度由服务端决定。
+
+创建和主题配置回执里的 `runtimeContextVerification` 单独记录这项查询；`themeVerification` / `themeCompletion` 继续表示配置回读。服务端上下文核实后，`runtimeVerified` 仍为 `false`，须用实际页面和交互证据验收浏览器。
+
 ### 主题上传与绑定
 
 - 上传成功须 `themeUpload.status=uploaded`、`uploadedThisRun=true`。核对目标、文件名、`sourceSha256/sourceBytes` 和 `cssUrl`，保存到执行记录或 `build-manifest.themeEvidence`；CSS 变更后重新上传。
@@ -27,7 +33,7 @@
 - **预置主题**：保存预置 key、清除旧 CSS 和自定义主色，核验导航；无需上传。
 - **仅主色或导航**：`status=partial`，不能报告整套主题完成。
 
-新建应用必须 modern；unknown 或模式变化保持未完成。历史 302 不能跳过当前上传或静默改为主色；失败保留资源，先只读核实。`sample` 仅是生成方式，有效 CSS 可直接上传。配置完成不证明浏览器生效。
+从零新建应用必须同时核实 modern 配置和运行态。迁移、复刻、拆分和重建由 `yida-app` 按基于已有应用流程区分来源与目标，用“换成新版界面，功能和审批不变（推荐）”和“界面、菜单和操作步骤都照现在的来”说明具体变化并等待明确选择；已有回答复用。`import --theme-mode` 按选择传 modern 或已核实的源主题模式，配置与运行态均须一致；主题参数不代表页面改造或全量复制已完成。源主题不明时先核实，不猜测。查询失败时保留已创建的 appType，先只读核实，不重新创建。历史 302 不能跳过当前上传或静默改为主色；失败保留资源，先只读核实。`sample` 仅是生成方式，有效 CSS 可直接上传。配置完成不证明浏览器生效。
 
 ### 本地浏览器验收
 

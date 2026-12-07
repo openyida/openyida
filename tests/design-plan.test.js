@@ -666,9 +666,7 @@ describe('design-plan materialize', () => {
     expect(design.match(/### 指标卡与按钮配色/g)).toHaveLength(1);
     expect(design).not.toContain('## 页面只引用设计值');
     expect(readDesignTokens(design)).toMatchObject(plan.visualStyle.tokens);
-    if (themeId === 'warm-canvas-contrast-panels') {
-      expect(() => validateDesignDocument(design)).toThrow(expect.objectContaining({ code: 'DESIGN_THEME_CONTRAST_LOW' }));
-    } else {expect(validateDesignDocument(design).success).toBe(true);}
+    expect(validateDesignDocument(design).success).toBe(true);
   });
 
   test.each([

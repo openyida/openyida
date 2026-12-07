@@ -553,9 +553,143 @@ describe('run() query form', () => {
     expect(utils.httpGet.mock.calls[1][2]).toMatchObject({ currentPage: '2', pageSize: '2' });
     expect(mockLog.mock.calls[0][0]).toContain('"pagesFetched": 2');
     expect(mockLog.mock.calls[0][0]).toContain('"id": "C"');
+    expect(getLoggedJson(mockLog)).toMatchObject({ complete: true, fetchedCount: 3, sourceTotalCount: 3 });
+    expect(getLoggedJson(mockLog).incompleteReason).toBeUndefined();
 
     mockLog.mockRestore();
     mockError.mockRestore();
+  });
+
+  test.each([
+    {
+      name: 'page limit reached with only 4 of 6 records',
+      pages: [
+        { totalCount: 6, data: ['A', 'B'] },
+        { totalCount: 6, data: ['C', 'D'] },
+      ],
+      maxPages: 2, fetchedCount: 4, sourceTotalCount: 6, reason: 'max_pages_reached',
+    },
+    {
+      name: 'a duplicate page reaches the declared total',
+      pages: [
+        { totalCount: 4, data: [{ formInstId: 'A' }, { formInstId: 'B' }] },
+        { totalCount: 4, data: [{ formInstId: 'A' }, { formInstId: 'B' }] },
+      ],
+      fetchedCount: 4, sourceTotalCount: 4, reason: 'duplicate_record',
+    },
+    {
+      name: 'a short page ends before the declared total',
+      pages: [
+        { totalCount: 6, data: ['A', 'B'] },
+        { totalCount: 6, data: ['C'] },
+      ],
+      fetchedCount: 3, sourceTotalCount: 6, reason: 'premature_end',
+    },
+    {
+      name: 'the last page has no declared total',
+      pages: [{ data: ['A'] }],
+      fetchedCount: 1, sourceTotalCount: null, reason: 'source_total_unavailable',
+    },
+    {
+      name: 'rows exceed the declared total',
+      pages: [{ totalCount: 1, data: ['A', 'B'] }],
+      fetchedCount: 2, sourceTotalCount: 1, reason: 'source_total_mismatch',
+    },
+    {
+      name: 'the final page omits a previously declared total',
+      pages: [{ totalCount: 4, data: ['A', 'B'] }, { data: ['C', 'D'] }],
+      fetchedCount: 4, sourceTotalCount: 4, reason: 'source_total_unavailable',
+    },
+    {
+      name: 'an unrecognized payload is not a verified empty page',
+      pages: [{ records: [] }],
+      fetchedCount: 0, sourceTotalCount: null, reason: 'invalid_page',
+    },
+    {
+      name: 'the declared total changes while reading',
+      pages: [
+        { totalCount: 4, data: ['A', 'B'] },
+        { totalCount: 3, data: ['C'] },
+      ],
+      fetchedCount: 3, sourceTotalCount: 3, reason: 'source_total_changed',
+    },
+    {
+      name: 'a requested page is returned with a different page number',
+      pages: [{ currentPage: 2, totalCount: 1, data: ['A'] }],
+      fetchedCount: 0, sourceTotalCount: 1, reason: 'unexpected_page',
+    },
+  ])('--all reports an incomplete read when $name', async ({ pages, maxPages, fetchedCount, sourceTotalCount, reason }) => {
+    utils.requestWithAutoLogin.mockImplementation((fn, session) => fn(session));
+    for (const page of pages) {
+      utils.httpGet.mockResolvedValueOnce({ success: true, content: page });
+    }
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      const args = ['query', 'form', 'APP_XXX', 'FORM-XXX', '--all', '--size', '2', '--ids-only'];
+      if (maxPages) {args.push('--max-pages', String(maxPages));}
+      await run(args);
+      expect(utils.httpGet).toHaveBeenCalledTimes(pages.length);
+      expect(getLoggedJson(log)).toMatchObject({
+        success: true, complete: false, fetchedCount, sourceTotalCount, incompleteReason: reason,
+      });
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  test('nested dataList remains queryable when the data member is not an array', async () => {
+    utils.requestWithAutoLogin.mockImplementation((fn, session) => fn(session));
+    utils.httpGet.mockResolvedValueOnce({ success: true, content: {
+      data: {}, dataList: [{ formInstId: 'A' }, { formInstId: 'B' }], totalCount: 2,
+    } });
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      await run(['query', 'form', 'APP_XXX', 'FORM-XXX', '--all', '--size', '2']);
+      expect(getLoggedJson(log)).toMatchObject({ complete: true, fetchedCount: 2, sourceTotalCount: 2,
+        data: [{ formInstId: 'A' }, { formInstId: 'B' }] });
+      expect(utils.httpGet).toHaveBeenCalledTimes(1);
+    } finally { log.mockRestore(); }
+  });
+
+  test.each([-1, 1.5, false, 'unknown'])('an invalid declared total %s never proves a complete query', async totalCount => {
+    utils.requestWithAutoLogin.mockImplementation((fn, session) => fn(session));
+    utils.httpGet.mockResolvedValueOnce({ success: true, content: { totalCount, data: ['A'] } });
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      await run(['query', 'form', 'APP_XXX', 'FORM-XXX', '--all', '--size', '2', '--ids-only']);
+      expect(getLoggedJson(log)).toMatchObject({ success: true, data: ['A'], complete: false,
+        sourceTotalCount: null, fetchedCount: 1, incompleteReason: 'source_total_unavailable' });
+    } finally { log.mockRestore(); }
+  });
+
+  test.each([
+    { startPage: '1', page: { totalCount: '0', data: [] }, fetchedCount: 0, sourceTotalCount: 0 },
+    { startPage: '2', page: { totalCount: 3, data: ['C'] }, fetchedCount: 1, sourceTotalCount: 3 },
+  ])('--all verifies the requested range from page $startPage', async ({
+    startPage, page, fetchedCount, sourceTotalCount,
+  }) => {
+    utils.requestWithAutoLogin.mockImplementation((fn, session) => fn(session));
+    utils.httpGet.mockResolvedValueOnce({ success: true, content: page });
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      await run(['query', 'form', 'APP_XXX', 'FORM-XXX', '--all', '--page', startPage, '--size', '2']);
+      expect(getLoggedJson(log)).toMatchObject({
+        success: true, data: page.data, totalCount: sourceTotalCount, fetchedCount, sourceTotalCount, complete: true,
+      });
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  test('--all preserves remote failures and reports rows already read', async () => {
+    utils.requestWithAutoLogin.mockImplementation((fn, session) => fn(session));
+    utils.httpGet
+      .mockResolvedValueOnce({ success: true, content: { totalCount: 4, data: ['A', 'B'] } })
+      .mockResolvedValueOnce({ success: false, errorCode: '403', errorMsg: 'Permission denied' });
+    await expect(run(['query', 'form', 'APP_XXX', 'FORM-XXX', '--all', '--size', '2'])).rejects.toMatchObject({
+      code: 'DATA_API_ERROR',
+      details: { errorCode: '403', complete: false, fetchedCount: 2, sourceTotalCount: 4, incompleteReason: 'request_failed' },
+    });
   });
 
   test('--resolve-aliases 会映射 dynamicOrder 中的别名', async () => {
@@ -710,9 +844,41 @@ describe('run() get form', () => {
     });
     expect(mockLog.mock.calls[0][0]).toContain('"hydratedCount": 60');
     expect(mockLog.mock.calls[0][0]).toContain('"rowId": "new-59"');
+    expect(getLoggedJson(mockLog).content.formData).toEqual({ textField_1: 'ok', tableField_1: hydratedRows });
+    expect(getLoggedJson(mockLog).content._openyidaIncompleteSubforms).toBeUndefined();
 
     mockLog.mockRestore();
     mockError.mockRestore();
+  });
+
+  test.each([
+    ['premature_end', 80, 60], ['source_total_unavailable', null, 60], ['request_failed', null, 0],
+  ])('incomplete subform hydration preserves inline rows on %s', async (reason, sourceTotalCount, fetchedCount) => {
+    const inlineRows = Array.from({ length: 50 }, (_, index) => ({ rowId: `inline-${index}` }));
+    const fetchedRows = Array.from({ length: 60 }, (_, index) => ({ rowId: `fetched-${index}` }));
+    utils.requestWithAutoLogin.mockImplementation((fn, session) => fn(session));
+    utils.httpGet
+      .mockResolvedValueOnce({
+        success: true,
+        content: { formInstId: 'INST-001', formData: { tableField_1: inlineRows } },
+      })
+      .mockResolvedValueOnce(reason === 'request_failed'
+        ? { success: false, errorCode: '403', errorMsg: 'Permission denied' }
+        : { success: true, content: { ...(sourceTotalCount === null ? {} : { totalCount: sourceTotalCount }), data: fetchedRows } });
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      await run(['get', 'form', 'APP_XXX', '--inst-id', 'INST-001', '--form-uuid', 'FORM-XXX']);
+      const result = getLoggedJson(log);
+      expect(result.success).toBe(true);
+      expect(result.content.formData.tableField_1).toEqual(inlineRows);
+      expect(result.content._openyidaHydratedSubforms).toBeUndefined();
+      expect(result.content._openyidaIncompleteSubforms).toEqual([{
+        fieldId: 'tableField_1', originalCount: 50, fetchedCount, sourceTotalCount,
+        complete: false, incompleteReason: reason,
+      }]);
+    } finally {
+      log.mockRestore();
+    }
   });
 
   test('--inst-id 查询失败时打印错误并退出', async () => {
@@ -1612,5 +1778,42 @@ describe('run() query tasks', () => {
 
   test('缺少 --type 时打印错误并退出', async () => {
     await expectCliError(run(['query', 'tasks', 'APP_XXX']), '缺少必填参数');
+  });
+});
+
+describe('declared form/process query filters reach the native API', () => {
+  const { flattenCommandManifest } = require('../lib/core/command-manifest');
+  const declared = new Set(flattenCommandManifest().find(entry => entry.id === 'data')
+    .args.flatMap(arg => arg.builder_options || []));
+  let log;
+
+  beforeEach(() => {
+    log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    utils.requestWithAutoLogin.mockImplementation((request, session) => request(session));
+    utils.httpGet.mockReset().mockResolvedValue({ success: true, content: { totalCount: 0, data: [] } });
+  });
+
+  afterEach(() => {log.mockRestore();});
+
+  test.each([
+    ['form', false, '/dingtalk/web/APP_XXX/v1/form/searchFormDatas.json'],
+    ['form', true, '/dingtalk/web/APP_XXX/v1/form/searchFormDataIds.json'],
+    ['process', false, '/dingtalk/web/APP_XXX/v1/process/getInstances.json'],
+    ['process', true, '/dingtalk/web/APP_XXX/v1/process/getInstanceIds.json'],
+  ])('%s query with idsOnly=%s preserves identity, date bounds and pagination', async (resource, idsOnly, endpoint) => {
+    const args = ['query', resource, 'APP_XXX', 'FORM-XXX', '--page', '3', '--size', '7',
+      '--originator-id', '00042', '--create-from', '1796083200000', '--create-to', '1796169599999',
+      '--modified-from', '1796083200001', '--modified-to', '1796169599998', ...(idsOnly ? ['--ids-only'] : [])];
+    await run(args);
+    for (const option of args.filter(arg => arg.startsWith('--'))) {expect(declared.has(option)).toBe(true);}
+    expect(utils.httpGet).toHaveBeenCalledTimes(1);
+    expect(utils.httpGet.mock.calls[0][1]).toBe(endpoint);
+    expect(utils.httpGet.mock.calls[0][2]).toMatchObject({
+      formUuid: 'FORM-XXX', currentPage: '3', pageSize: '7', originatorId: '00042',
+      createFrom: '1796083200000', createTo: '1796169599999',
+      modifiedFrom: '1796083200001', modifiedTo: '1796169599998',
+    });
+    expect(utils.httpPost).not.toHaveBeenCalled();
+    expect(JSON.parse(log.mock.calls.at(-1)[0]).success).toBe(true);
   });
 });

@@ -5,6 +5,14 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  import_theme: {
+    usage: 'Cách dùng: openyida import <file> [name] --theme-mode modern|legacy [--json]',
+    choice_required: 'Trước khi tạo lại, hãy hỏi có dùng giao diện YiDA mới nhất (khuyến nghị để có trải nghiệm tốt hơn; hình thức có thể thay đổi) hay giữ chế độ gốc. Sau câu trả lời rõ ràng, truyền --theme-mode modern hoặc chế độ gốc đã xác minh modern/legacy. Xác minh chế độ gốc nếu chưa rõ. Chưa tạo ứng dụng.',
+    unverified: 'Ứng dụng đã được tạo nhưng giao diện khác lựa chọn hoặc chưa được xác minh. Kiểm tra ID ứng dụng trả về; không tạo lại.',
+  },
+  analysis_cli: require('../../lib/core/locales/en').analysis_cli,
+  form_layout_upgrade: {'description':'Chuẩn bị hoặc áp dụng chuyển đổi đường phân cách và quyền trường','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'Chuyển đổi biểu mẫu chưa hoàn tất ({0}). Hãy kiểm tra kế hoạch và cấu hình hiện tại.'},
+  chart_colors: require('../../lib/core/locales/en').chart_colors,
   connector_runtime: require('../../lib/core/locales/en').connector_runtime,
   connector_account: require('../../lib/core/locales/en').connector_account,
   data_upgrade: require('../../lib/core/locales/en').data_upgrade,
@@ -294,7 +302,7 @@ module.exports = {
     cmd_formula_evaluate: 'Static-check Yida formula syntax and field refs',
     cmd_update: 'Kiểm tra và cập nhật lên phiên bản mới nhất',
     cmd_export_conversation: 'Xuất bản ghi hội thoại AI',
-    cmd_feedback: 'Chuẩn bị báo cáo cục bộ, biểu mẫu phản hồi và lời nhắc',
+    cmd_feedback: 'Gửi phản hồi, chuẩn bị báo cáo cục bộ và quản lý lời nhắc',
     cmd_batch: 'Run OpenYida commands in batch',
     cmd_ai: 'Call Yida AI text and image recognition APIs',
     cmd_asset: 'Detect asset capability / verify image URLs / resolve materials',
@@ -430,8 +438,8 @@ module.exports = {
       '  openyida create-process APP_XXX --formUuid FORM-YYY .cache/openyida/process/process-def.json\n' +
       '  openyida export APP_XXX\n' +
       '  openyida export APP_XXX ./my-app-backup.json\n' +
-      '  openyida import ./yida-export.json\n' +
-      '  openyida import ./yida-export.json "Quality Traceability System (Production)"\n' +
+      '  openyida import ./yida-export.json --theme-mode modern\n' +
+      '  openyida import ./yida-export.json --theme-mode modern "Quality Traceability System (Production)"\n' +
       '  openyida doctor                                 Full diagnosis\n' +
       '  openyida doctor --fix                           Diagnose and auto-fix\n' +
       '  openyida doctor --production --app APP_XXX      Production app diagnosis\n' +
@@ -491,9 +499,9 @@ module.exports = {
     export_usage: 'Usage: openyida export <appType> [output]',
     export_example1: 'Example: openyida export APP_XXX',
     export_example2: '        openyida export APP_XXX ./my-app-backup.json',
-    import_usage: 'Usage: openyida import <file> [name]',
-    import_example1: 'Example: openyida import ./yida-export.json',
-    import_example2: '        openyida import ./yida-export.json "Quality System (Production)"',
+    import_usage: 'Usage: openyida import <file> [name] --theme-mode modern|legacy [--json]',
+    import_example1: 'Example: openyida import ./yida-export.json --theme-mode modern',
+    import_example2: '        openyida import ./yida-export.json --theme-mode modern "Quality System (Production)"',
     configure_process_usage: 'Usage: openyida configure-process <appType> <formUuid> <processDefinitionFile> [processCode] [--replace]',
     configure_process_example: 'Example: openyida configure-process "APP_XXX" "FORM-YYY" .cache/openyida/process/process-definition.json',
     create_process_usage: 'Usage: openyida create-process <appType> <formTitle> <fieldsJsonFile> <processDefinitionFile> [--replace]\n' +
@@ -510,8 +518,8 @@ module.exports = {
     save_permission_usage: 'Usage: openyida save-permission <appType> <formUuid> [--package-uuid <packageUuid>] [--data-permission <json>] [--action-permission <json>] [--package-type <FORM_PACKAGE_VIEW|FORM_PACKAGE_START>]',
     save_permission_example: `Example: openyida save-permission APP_XXX FORM-XXX --data-permission '{"role":"DEFAULT","dataRange":"SELF"}'`,
     exec_failed: '\n❌ Execution failed: {0}',
-    login_usage: 'Usage: openyida login [--qwenwork] [entryUrl|--public|--alibaba|--intl] [--no-browser] [--check-only] [--json] [--client-id <clientId>] [--dingtalk <domestic|intl>]',
-    login_example: 'Examples:\n  openyida login                         # Automatically open the browser via OAuth loopback login\n  openyida login --no-browser            # Let the caller handle the authorization URL\n  openyida login --check-only --json     # Check token auth status only\n  openyida login --intl                  # Login against the international environment\n  OPENYIDA_NO_BROWSER=1 openyida login   # Let the caller handle the authorization URL via env variable\n  openyida auth login                    # Login alias',
+    login_usage: 'Usage: openyida login [--qwenwork] [entryUrl|--public|--alibaba|--intl] [--no-browser] [--device [--request-only|--poll]] [--env-hint <name>] [--check-only] [--json] [--client-id <clientId>] [--dingtalk <domestic|intl>]',
+    login_example: 'Examples:\n  openyida login                         # Automatically open the browser via OAuth loopback login\n  openyida login --device                # Sign in using a browser on another device\n  openyida login --no-browser            # Let the caller handle the authorization URL\n  openyida login --check-only --json     # Check token auth status only\n  openyida login --intl                  # Login against the international environment\n  OPENYIDA_NO_BROWSER=1 openyida login   # Let the caller handle the authorization URL via env variable\n  openyida auth login                    # Login alias',
     login_unsupported_option: 'Removed legacy login option is no longer supported: {0}. Use token/OAuth login; host-injected mode only checks the injected token.',
     first_run_title: '  🤖 OpenYida - AI Conversation Mode Activated!               ',
     first_run_welcome: "  {0}Welcome to OpenYida!{1} Here's a quick start guide:",
@@ -758,6 +766,8 @@ module.exports = {
     version_label: '  Phiên bản:    {0}'
   },
   login: {
+    persistence_failed: 'Đã cấp quyền nhưng không thể lưu phiên đăng nhập. Chạy openyida doctor --auth --json và khắc phục quyền truy cập trước khi đăng nhập lại.',
+    storage_access_denied: 'Không thể đọc phiên đăng nhập đã lưu. Kiểm tra quyền truy cập thư mục xác thực trước khi đăng nhập lại.',
     title: '🔐 Đăng nhập Yida',
     logout_title: '  openyida logout - Yida Logout Tool',
     cookie_file_label: '\n  Token file: {0}',
@@ -772,9 +782,23 @@ module.exports = {
     playwright_install2: '   npx playwright install chromium',
     browser_opening: '\n🔐 Opening browser for OAuth login...',
     oauth_success_title: 'Đăng nhập thành công',
-    oauth_success_message: 'Đăng nhập đã hoàn tất. Hãy quay lại cửa sổ trước để tiếp tục.',
-    oauth_closing: 'Đang tự động đóng cửa sổ này…',
-    oauth_manual_close: 'Không thể tự động đóng cửa sổ này. Hãy đóng thủ công rồi quay lại cửa sổ trước để tiếp tục.',
+    oauth_success_message: 'Quay lại cửa sổ trước để tiếp tục.',
+    oauth_closing: 'Đang đóng trang…',
+    oauth_manual_close: 'Bạn có thể đóng trang này.',
+    device_title: 'Đăng nhập bằng mã thiết bị:',
+    device_open: 'Mở',
+    device_enter_code: 'Nhập mã:',
+    device_or_direct: 'Hoặc mở trực tiếp:',
+    device_completed: 'Đã hoàn tất cấp quyền thiết bị.',
+    device_timeout: 'Quá thời gian cấp quyền thiết bị; mã thiết bị có thể vẫn đang chờ xác minh',
+    device_missing_params: 'Luồng mã thiết bị yêu cầu authBaseUrl và clientId',
+    device_poll_missing_params: 'Việc thăm dò token thiết bị yêu cầu authBaseUrl, clientId và deviceCode',
+    device_invalid_code_response: 'Dịch vụ xác thực không trả về mã thiết bị hợp lệ',
+    device_link_failed: 'Không thể tạo liên kết đăng nhập. Hãy bắt đầu đăng nhập lại.',
+    device_code_expired: 'Mã thiết bị đã hết hạn; hãy chạy lại login --device',
+    device_access_denied: 'Quyền truy cập đã bị từ chối trên trang xác minh',
+    device_2xx_no_token: 'Dịch vụ xác thực trả về 2xx nhưng không có accessToken',
+    device_context_mismatch: 'Mã thiết bị đang chờ thuộc môi trường, ứng dụng khách hoặc gợi ý môi trường khác. Chạy login --device --poll với thiết lập ban đầu hoặc yêu cầu mã mới.',
     oauth_failure_title: 'Chưa hoàn tất đăng nhập',
     oauth_invalid_state: 'Không thể xác minh yêu cầu đăng nhập. Hãy quay lại terminal và thử lại.',
     oauth_missing_code: 'Không nhận được thông tin ủy quyền. Hãy quay lại terminal và thử lại.',
@@ -1155,7 +1179,7 @@ module.exports = {
     fetch_forms_failed: 'Failed to fetch form list',
     unnamed_form: 'Unnamed form'
   },
-  import_example2: '      openyida import ./yida-export.json "Quality Traceability System (Production)"',
+  import_example2: '      openyida import ./yida-export.json --theme-mode modern "Quality Traceability System (Production)"',
   exec_failed: '\n❌ Execution failed: {0}',
   auth_usage: 'Usage: openyida auth <status|login|refresh|logout|profiles|profile switch|qwenwork user-info> [--json]',
   auth_example: 'Examples:\n  openyida auth status                         # View login status\n  openyida auth profiles                       # List existing login profiles\n  openyida auth profile switch <auth_profile>  # Switch current project to an existing profile\n  openyida auth login                          # Add a profile when the target does not exist\n  openyida auth refresh                        # Refresh login session\n  openyida auth logout                         # Unbind current project auth\n  openyida auth logout --profile <auth_profile> # Delete a shared profile explicitly',
@@ -1470,6 +1494,7 @@ module.exports = {
     failed: 'Page lint check failed'
   },
   publish: {
+    lint_analysis_card_double_surface: 'Host của thẻ lập trình và phần gốc nội dung đều vẽ nền bo góc. Nếu Host đảm nhiệm khung thẻ, hãy bỏ nền, đường viền và bán kính bo góc của toàn bộ nội dung. Với bảng do trang tự vẽ dùng query Host, hãy đặt rõ appearance={{ background: "transparent", borderRadius: 0 }}. Kiểm tra mọi trạng thái và chiều cao vùng chứa.',
     canvas_path_missing_app_type: 'Dòng {0}: đích điều hướng thiếu appType. Dùng canvas-navigation và ID đã xác minh để tạo /{appType}/{pageType}/{formUuid}, không dùng riêng /custom/.',
     canvas_theme_fixed_brand_allowed: 'Giữ màu thương hiệu cố định ở dòng {0} ({1}); giá trị này không theo chủ đề ứng dụng.',
     canvas_theme_fixed_brand_relaxed: 'Dòng {0}: ConfigProvider mã hóa cứng màu tương tác thương hiệu ({1}). Việc xuất bản không còn bị chặn theo mặc định và tiếp tục như hiện trạng, nhưng màu này sẽ không theo chủ đề ứng dụng. Thêm --fix-theme để tự động di chuyển, hoặc di chuyển thủ công sang canvas-theme; dùng --strict-theme để thất bại cứng trong CI.',
@@ -2027,9 +2052,9 @@ module.exports = {
     cache_available: 'Existing CLI token session cache is available; no browser login needed.'
   },
   import: {
-    usage: 'Usage: openyida import <file> [name]',
-    example1: 'Example: openyida import ./yida-export.json',
-    example2: '         openyida import ./yida-export.json "Quality Traceability (Production)"',
+    usage: 'Usage: openyida import <file> [name] --theme-mode modern|legacy [--json]',
+    example1: 'Example: openyida import ./yida-export.json --theme-mode modern',
+    example2: '         openyida import ./yida-export.json --theme-mode modern "Quality Traceability (Production)"',
     title: '  openyida import - Yida App Import Tool',
     import_file: '\n  Import file: {0}',
     step_read_file: '\n📂 Step 1: Read export file',
@@ -2280,6 +2305,7 @@ module.exports.upgrade_app_theme = require('../../lib/core/locales/en').upgrade_
 module.exports.help.cmd_upgrade_app_theme = require('../../lib/core/locales/en').help.cmd_upgrade_app_theme;
 
 module.exports.app_theme = require('../../lib/core/locales/en').app_theme;
+module.exports.help.cmd_app_theme_runtime = 'Đọc ngữ cảnh giao diện đang áp dụng của ứng dụng (chỉ đọc)';
 module.exports.help.cmd_app_theme_snapshot = require('../../lib/core/locales/en').help.cmd_app_theme_snapshot;
 module.exports.help.cmd_app_theme_restore = require('../../lib/core/locales/en').help.cmd_app_theme_restore;
 
@@ -2376,13 +2402,38 @@ Object.assign(module.exports.formula_v2, {
   "reference_details_unknown": "Chưa xác minh định nghĩa đầy đủ và kiểu của trường hoặc trường con {0}.",
   "contract_not_supported": "Trình kiểm tra này chưa hỗ trợ cú pháp và cách thực thi của {0}; hãy dùng trình xác thực của cấu hình đích.",
   "consumer_required": "{0} cần bước tiền xử lý và ngữ cảnh dữ liệu của cấu hình đích. Hãy kiểm tra tại giao diện tương ứng.",
-  "contracts_help": "Định dạng: field-value, validation-rule, business-action và node-expression. dataset-expression và javascript chưa có bộ kiểm tra. Một định dạng có thể dùng trong nhiều trình thiết kế. Chi tiết: --json."
+  "contracts_help": "Hỗ trợ kiểm tra: field-value, validation-rule, business-action và node-expression. Không hỗ trợ kiểm tra dataset-expression và javascript; hãy dùng trình chỉnh sửa cấu hình tương ứng. Chi tiết: --json."
 });
 Object.assign(module.exports.help, {"cmd_formula_contracts": "Xem định dạng công thức và phạm vi kiểm tra"});
 
 Object.assign(module.exports.formula_v2, {"parallel_formula": "Dùng conditions/rules hoặc all:true cho nhánh song song; expression hiện chỉ được hỗ trợ cho nhánh route."});
 
 Object.assign(module.exports.formula_v2, {"conversion_empty":"Chuyển đổi sang trường đích tạo ra giá trị rỗng. Với ngày, dùng TIMESTAMP(công thức ngày) và kiểm tra giá trị gốc cùng kiểu dữ liệu.","result_missing":"Yêu cầu đã hoàn tất nhưng thiếu giá trị trường đích. Trường ngày thường cần TIMESTAMP(công thức ngày).","conversion_partial":"Giá trị chỉ được chuyển một phần thành số hoặc không hữu hạn. Hãy trả về số đầy đủ hoặc mili giây.","target_branches":"Một số kiểu kết quả {0} không phù hợp với {1}. Hãy thử từng nhánh.","date_timestamp":"Đối tượng ngày khác với giá trị lưu. Thường dùng TIMESTAMP(công thức ngày) để trả về mili giây.","numeric_result_text":"Kết quả có thể là văn bản. Dùng --field thử từng nhánh để phát hiện chuyển đổi rỗng hoặc chỉ một phần."});
+
+module.exports.feedback_intake = {
+  confirmation_required: 'Kiểm tra nội dung rồi dùng --confirm. Dùng --preview trước nếu kèm tệp hoặc thông tin môi trường.',
+  setup_retired: 'Đã ngừng thiết lập biểu mẫu phản hồi công khai. Chạy openyida feedback url để xem cách gửi hiện tại.',
+  endpoint_invalid: 'Phản hồi yêu cầu môi trường HTTPS YiDA hợp lệ.',
+  submitted: 'Đã gửi phản hồi. Mã tham chiếu {0}.',
+  pending: 'Feedback is pending. Keep request ID {0} and check its receipt before submitting again.',
+  outcome_unknown: 'The submission result is unknown. Keep request ID {0} and the original content, then check its receipt before submitting again.',
+  invalid_request: 'Cần có loại và mô tả. Dùng ISO 8601 có múi giờ cho thời gian xảy ra và UUID cho mã chẩn đoán.',
+  unauthenticated: 'Chạy openyida login với tài khoản và tổ chức ban đầu, sau đó dùng lại mã yêu cầu cũ.',
+  feedback_blocked: 'Tài khoản này không thể gửi phản hồi.',
+  feedback_not_enabled: 'Tổ chức này chưa được bật tính năng phản hồi.',
+  idempotency_conflict: 'Mã yêu cầu này đã được dùng cho nội dung khác. Kiểm tra nội dung ban đầu hoặc dùng mã mới.',
+  request_too_large: 'Feedback text can be up to 16 KiB and the complete JSON request up to 6 MiB.',
+  rate_limited: 'Bạn đã gửi phản hồi quá thường xuyên. Hãy thử lại sau với mã {0} và nội dung ban đầu.',
+  feedback_unavailable: 'Dịch vụ phản hồi tạm thời không khả dụng. Hãy thử lại sau với mã {0} và nội dung ban đầu.',
+  review_required: 'Dùng --preview để kiểm tra rồi dùng --confirm --review-digest <mã>. Xem trước lại khi nội dung thay đổi.',
+  attachment_limit: 'Select up to three screenshots and one log. Each screenshot can be up to 2 MiB, the log up to 512 KiB, and all evidence up to 4 MiB. Gzip logs must also decompress to at most 512 KiB.',
+  attachment_file: 'Chọn tệp thông thường có thể đọc.',
+  attachment_sensitive: 'Có dấu hiệu chứa thông tin xác thực. Xóa thông tin hoặc chọn bản sao đã che.',
+  attachment_image: 'Chọn ảnh chụp PNG hoặc JPEG.',
+  attachment_log: 'Chọn đoạn nhật ký văn bản UTF-8 có nội dung liên quan.',
+  invalid_attachment: 'Máy chủ đã từ chối tệp đính kèm. Kiểm tra loại và nội dung tệp.',
+  feedback_attachments_unavailable: 'Môi trường này chưa hỗ trợ tệp đính kèm. Hãy thử lại với cùng mã yêu cầu và nội dung.',
+};
 
 module.exports.feedback_report = {
   body: {
@@ -2535,3 +2586,15 @@ module.exports.data_verify = {
   "readback_failed": "Đã chấp nhận ghi nhưng chưa xác minh được dữ liệu đọc lại. Kiểm tra bản ghi hiện có; không ghi lại.",
   "mismatch": "Đã chấp nhận ghi nhưng các trường đọc lại khác với dữ liệu đã gửi."
 };
+
+module.exports.data_clear = {
+  preflight_failed: "Không thể xóa giá trị ngày an toàn. Kiểm tra quy tắc xác thực, phiên bản gốc và bản ghi. Gửi thao tác xóa ngày ở bảng chính riêng với các cập nhật khác và nâng cấp phiên bản.",
+  write_unverified: "Chưa xác nhận kết quả xóa ngày. Đọc lại bản ghi hiện có trước khi thử ghi lần nữa.",
+  readback_mismatch: "Không thể xác minh việc xóa ngày, hoặc trường khác có thể đọc hay phiên bản biểu mẫu đã thay đổi. Kiểm tra bản ghi hiện có; không ghi lại.",
+};
+
+Object.assign(module.exports.agent || (module.exports.agent = {}), {
+  runtime_not_configured: 'Thành phần thực thi bị thiếu hoặc không khớp với phiên bản OpenYida hiện tại. Hãy cài đặt lại OpenYida và không bỏ qua các phụ thuộc tùy chọn.',
+  runtime_catalog_unavailable: 'Bản cài đặt này thiếu cấu hình thực thi cho hệ thống hiện tại. Hãy kiểm tra bản cài đặt và khả năng hỗ trợ hệ điều hành, kiến trúc bộ xử lý.',
+  development_paths_required: 'Chế độ phát triển yêu cầu cả --runtime-path và --runtime-manifest.'
+});
