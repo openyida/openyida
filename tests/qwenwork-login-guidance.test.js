@@ -43,4 +43,21 @@ describe('桌面登录的机器可读调用契约', () => {
   test.each(['/path with spaces/openyida', 'C:/Users/RUNNER~1/a&b/openyida.cmd', 'openyida;echo', '$(command -v openyida)', '/unknown/yida.js'])('无法直接执行的入口不生成复合 Shell 命令：%s', executablePath => {
     expect(buildQwenWorkLoginInvocation({ executablePath, packageRoot: directory }).command).toBe('openyida login --qwenwork --json');
   });
+  test('Web 命令保留环境站点，桌面命令由宿主绑定站点', () => {
+    const options = { executablePath: '/sandbox/prefix/bin/openyida', endpoint: 'https://davidtest.aliwork.com/path?ignored=1' };
+    expect(buildQwenWorkLoginInvocation({ ...options, subtype: 'qwenwork_web' }).command)
+      .toBe('/sandbox/prefix/bin/openyida login --qwenwork --endpoint https://davidtest.aliwork.com --json');
+    expect(buildQwenWorkLoginInvocation({ ...options, subtype: 'qwenwork_desktop' }).command)
+      .toBe('/sandbox/prefix/bin/openyida login --qwenwork --json');
+  });
+  test.each([
+    'https://user:password@davidtest.aliwork.com',
+    'https://untrusted.example.invalid',
+    'http://davidtest.aliwork.com',
+    'file:///tmp/test',
+    'not a URL',
+  ])('无法向不受支持的站点自动登录：%s', endpoint => {
+    expect(buildQwenWorkLoginInvocation({ endpoint, subtype: 'qwenwork_web', executablePath: '/sandbox/prefix/bin/openyida' }).command)
+      .toBeNull();
+  });
 });

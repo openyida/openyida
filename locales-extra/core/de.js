@@ -52,7 +52,8 @@ module.exports = {
     certified_developers: 'Anzahl zertifizierter Yida-Entwickler',
   },
   qwenwork: {
-    organization_switch_success: 'Organisation über die QwenWork-Anmeldung gewechselt.',
+    organization_device_login_required: 'Autorisieren Sie die gewünschte YiDA-Organisation im Browser und setzen Sie dieses Projekt fort.',
+    organization_switch_success: 'YiDA-Organisation für dieses Projekt gewechselt.',
     login_check_failed: 'Unable to verify the login session. Please retry.',
     desktop_login_failed: 'Die QwenWork-Desktop-Anmeldung ist fehlgeschlagen. Prüfen Sie die Desktop-Identität und die Anmeldeübergabe vor einem erneuten Versuch.',
     desktop_login_usage: 'Verwendung： openyida login --qwenwork [--json] [--check-only]',

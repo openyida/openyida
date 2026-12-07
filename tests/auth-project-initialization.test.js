@@ -8,7 +8,13 @@ const utils = require('../lib/core/utils');
 const { createAuthRef } = require('../lib/core/yida-client');
 const { getAccessToken, tokenLogout, tokenStatus } = require('../lib/auth/token-auth');
 const { switchAuthProfile } = require('../lib/auth/profile');
-const { getAuthProfilePointerFilePath, loadAuthProfilePointer, saveProjectLegacyTokenSession, saveTokenSession } = require('../lib/auth/token-store');
+const {
+  getAuthProfilePointerFilePath,
+  getUserProfileFilePath,
+  loadAuthProfilePointer,
+  saveProjectLegacyTokenSession,
+  saveTokenSession,
+} = require('../lib/auth/token-store');
 
 describe('authentication across project initialization', () => {
   let temporary;
@@ -123,7 +129,10 @@ describe('authentication across project initialization', () => {
       fs.mkdirSync(target);
       fs.symlinkSync(target, child, process.platform === 'win32' ? 'junction' : 'dir');
     } else {fs.mkdirSync(child);}
-    expect(tokenStatus({ projectRoot: child, authDir })).toMatchObject({ status: 'profile_required', can_auto_use: false });
+    expect(tokenStatus({ projectRoot: child, authDir })).toMatchObject({
+      status: 'not_logged_in', can_auto_use: false,
+      next_step_commands: [expect.stringContaining(' login --qwenwork --json')],
+    });
   });
 
   test('does not cross environments or override an invalid child pointer', () => {
@@ -136,22 +145,38 @@ describe('authentication across project initialization', () => {
     expect(tokenStatus()).toMatchObject({ status: 'profile_required' });
   });
 
-  test('business auth reports organization selection instead of asking for another login', async () => {
+  test.each([1, 2])('business auth recommends the host with %i unselected historical organizations', async (count) => {
     fs.unlinkSync(getAuthProfilePointerFilePath({ projectRoot: workspace }));
+    if (count === 1) {fs.unlinkSync(getUserProfileFilePath(second.auth_profile, { authDir }));}
+    const status = tokenStatus();
+    expect(status).toMatchObject({
+      status: 'not_logged_in',
+      can_auto_use: false,
+      next_step_commands: [expect.stringContaining(' login --qwenwork --json')],
+    });
+    expect(status.candidates).toBeUndefined();
+    const expectedError = {
+      code: 'TOKEN_AUTH_REQUIRED',
+      details: expect.objectContaining({ next_step_commands: status.next_step_commands }),
+    };
     expect(() => createAuthRef()).toThrow(expect.objectContaining({
-      code: 'AUTH_PROFILE_REQUIRED',
-      details: expect.objectContaining({ status: 'profile_required', candidate_count: 2 }),
+      ...expectedError,
+      message: expect.stringContaining(status.next_step_commands[0]),
     }));
-    await expect(getAccessToken()).rejects.toMatchObject({ code: 'AUTH_PROFILE_REQUIRED' });
-    try {createAuthRef();} catch (error) {
-      expect(error.message).toContain('openyida auth profile switch');
-      expect(error.message).not.toContain('openyida login');
-      expect(JSON.stringify(error.details)).not.toContain('synthetic-access');
-      expect(JSON.stringify(error.details)).not.toContain('synthetic-refresh');
-    }
+    await expect(getAccessToken()).rejects.toMatchObject(expectedError);
+    expect(loadAuthProfilePointer()).toBeNull();
+  });
+
+  test('a missing selected profile does not default to the host', () => {
+    fs.unlinkSync(getUserProfileFilePath(first.auth_profile, { authDir }));
+    const status = tokenStatus();
+    expect(status.can_auto_use).toBe(false);
+    expect(status.next_step_commands).toEqual(['openyida auth profiles --json']);
+    expect(loadAuthProfilePointer()).toMatchObject({ auth_profile: first.auth_profile });
   });
 
   test('a missing explicit profile is distinguished from missing credentials', async () => {
+    expect(tokenStatus({ corpId: 'nonexistent' }).next_step_commands).toEqual(['openyida auth profiles --json']);
     await expect(getAccessToken({ authProfile: 'missing-profile' })).rejects.toMatchObject({
       code: 'AUTH_PROFILE_NOT_FOUND', details: { status: 'profile_not_found', auth_profile: 'missing-profile' },
     });

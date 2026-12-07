@@ -121,9 +121,11 @@ const path = require('path');
 // Analysis CLI and its Skill add two packaged files; next 16 KiB compressed step.
 // Device login plus main's theme/report guidance: Node 20 measures 3,032,129
 // compressed bytes. Advance one 16 KiB step; the per-file cap stays unchanged.
+// QwenWork organization login previously measured 3,050,045 packed bytes on Node 22.
 // Existing-app guidance measures 3,056,271 compressed bytes on Node 20.20.2.
-// Advance one 16 KiB step for the shared workflow.
-const MAX_TARBALL_BYTES = 2992 * 1024;
+// The combined package measures 3,065,058 bytes on Node 20 and 22.
+// Round up to the next 16 KiB boundary.
+const MAX_TARBALL_BYTES = 3008 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -319,12 +321,14 @@ const MAX_TARBALL_BYTES = 2992 * 1024;
 // Advance one 16 KiB step; compressed and single-file caps stay unchanged.
 // Typed auth-diagnostic discovery, storage failure notes and the Skill stop rule
 // bring Node 20 unpacked content to 10,879,672 bytes; next 16 KiB boundary.
+// QwenWork organization login previously measured 10,902,088 unpacked bytes.
 // Existing-app migration, split and modernization guidance adds one shared workflow
 // and scoped consumer links. Node 20 measures 10,910,080 unpacked bytes;
 // advance one 16 KiB content step and retain the per-file cap.
 // Conditional automation deletion measures 10,923,329 unpacked bytes on Node 20.
-// Use the next 16 KiB boundary and retain the compressed and per-file caps.
-const MAX_UNPACKED_BYTES = 10672 * 1024;
+// With QwenWork login and both main changes, Node 20 and 22 measure
+// 10,945,745 unpacked bytes. Round up to the next 16 KiB boundary.
+const MAX_UNPACKED_BYTES = 10704 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.

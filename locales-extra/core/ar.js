@@ -52,7 +52,8 @@ module.exports = {
     certified_developers: 'عدد مطوري Yida المعتمدين',
   },
   qwenwork: {
-    organization_switch_success: 'تم تبديل المؤسسة عبر تسجيل الدخول إلى QwenWork.',
+    organization_device_login_required: 'اسمح بالوصول إلى مؤسسة YiDA المطلوبة في متصفحك، ثم تابع هذا المشروع.',
+    organization_switch_success: 'تم تبديل مؤسسة YiDA لهذا المشروع.',
     login_check_failed: 'Unable to verify the login session. Please retry.',
     desktop_login_failed: 'فشل تسجيل الدخول عبر QwenWork لسطح المكتب. تحقق من هوية الحساب وقناة تسجيل الدخول قبل المحاولة مجددًا.',
     desktop_login_usage: 'الاستخدام： openyida login --qwenwork [--json] [--check-only]',
