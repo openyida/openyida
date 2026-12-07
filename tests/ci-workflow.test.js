@@ -24,7 +24,7 @@ describe('CI workflow triggers', () => {
     expect(workflow.on).not.toHaveProperty('pull_request_target');
   });
 
-  test('pins the macOS runner without changing check names or matrix coverage', () => {
+  test('uses the main runner policy without changing check names or matrix coverage', () => {
     const job = workflow.jobs.test;
     const matrix = job.strategy.matrix;
     const combinations = matrix.os.flatMap(os => matrix['node-version'].map(version => ({ os, 'node-version': version })))
@@ -33,8 +33,8 @@ describe('CI workflow triggers', () => {
       'ubuntu-latest/18', 'ubuntu-latest/20', 'ubuntu-latest/22', 'ubuntu-latest/24',
       'macos-latest/20', 'windows-latest/20',
     ].sort());
-    expect(matrix.include).toEqual([{ os: 'macos-latest', 'node-version': '20', runner: 'macos-15-intel' }]);
-    expect(job['runs-on']).toBe('${{ matrix.runner || matrix.os }}');
+    expect(matrix).not.toHaveProperty('include');
+    expect(job['runs-on']).toBe('${{ matrix.os }}');
     expect(job.name).toBe('Test (Node ${{ matrix.node-version }}, ${{ matrix.os }})');
     expect(job.strategy['fail-fast']).toBe(false);
   });
@@ -55,26 +55,36 @@ describe('CI workflow triggers', () => {
     const steps = workflow.jobs.test.steps;
     const install = steps.find(step => step.name === 'Install macOS headless browser');
     const browser = steps.find(step => step.name === 'Run macOS browser theme test');
+    const processes = steps.find(step => step.name === 'Run macOS process probes');
     const remaining = steps.find(step => step.name === 'Run remaining macOS tests');
     expect(install.if).toBe("runner.os == 'macOS'");
     expect(install.id).toBe('macos_browser');
     expect(install.env.CHROME_HEADLESS_VERSION).toMatch(/^\d+\.\d+\.\d+\.\d+$/);
     expect(install.run).toContain('set -euo pipefail');
     expect(install.run).toContain('curl --fail');
-    expect(install.run).toContain('https://storage.googleapis.com/chrome-for-testing-public/${CHROME_HEADLESS_VERSION}/mac-x64/chrome-headless-shell-mac-x64.zip');
+    expect(install.run).toContain('arm64) browser_platform=mac-arm64');
+    expect(install.run).toContain('x86_64) browser_platform=mac-x64');
+    expect(install.run).toContain('https://storage.googleapis.com/chrome-for-testing-public/${CHROME_HEADLESS_VERSION}/${browser_platform}/chrome-headless-shell-${browser_platform}.zip');
     expect(install.run).toContain('"$browser_bin" --version');
     expect(install.run).toContain('>> "$GITHUB_OUTPUT"');
     expect(steps.indexOf(install)).toBeLessThan(steps.indexOf(browser));
     expect(browser.if).toBe("runner.os == 'macOS'");
     expect(browser.env.OPENYIDA_BROWSER_BIN).toBe('${{ steps.macos_browser.outputs.path }}');
     expect(browser.run.split(/\s+/)).toContain('--runInBand');
-    const serialSuites = browser.run.split('--runTestsByPath ')[1].trim().split(/\s+/);
+    const browserSuites = browser.run.split('--runTestsByPath ')[1].trim().split(/\s+/);
+    const processSuites = processes.run.split('--runTestsByPath ')[1].trim().split(/\s+/);
+    const serialSuites = [...browserSuites, ...processSuites];
     const excludedSuites = remaining.run.split('--testPathIgnorePatterns ')[1].trim().split(/\s+/);
-    expect(serialSuites).toEqual(['tests/analysis-theme-browser.test.js']);
+    expect(browserSuites).toEqual(['tests/analysis-theme-browser.test.js']);
+    expect(processes.run.split(/\s+/)).toContain('--runInBand');
+    expect(processes.if).toBe("(success() || failure()) && runner.os == 'macOS'");
+    expect(processSuites).toEqual(expect.arrayContaining(['tests/qwenwork-cloud-login.test.js', 'tests/qwenwork-desktop-login.test.js', 'tests/agent-command.test.js', 'tests/create-form-draft-cli.test.js']));
+    expect(new Set(serialSuites).size).toBe(serialSuites.length);
     expect(excludedSuites).toEqual(serialSuites);
-    expect(steps.indexOf(browser)).toBeLessThan(steps.indexOf(remaining));
+    expect(steps.indexOf(browser)).toBeLessThan(steps.indexOf(processes));
+    expect(steps.indexOf(processes)).toBeLessThan(steps.indexOf(remaining));
     expect(remaining.if).toBe("(success() || failure()) && runner.os == 'macOS'");
-    for (const step of [install, browser, remaining]) {expect(step).not.toHaveProperty('continue-on-error');}
+    for (const step of [install, browser, processes, remaining]) {expect(step).not.toHaveProperty('continue-on-error');}
   });
 
   test('isolates Windows process and installation probes and runs each suite exactly once', () => {
@@ -89,6 +99,7 @@ describe('CI workflow triggers', () => {
     expect(serialSuites).toContain('tests/agent-command.test.js');
     expect(serialSuites).toContain('tests/postinstall-codex.test.js');
     expect(serialSuites).toContain('tests/analysis-theme-browser.test.js');
+    expect(serialSuites).toContain('tests/create-form-draft-cli.test.js');
     expect(new Set(serialSuites).size).toBe(serialSuites.length);
     expect(excludedSuites.slice().sort()).toEqual(serialSuites.slice().sort());
     expect(remaining.if).toBe("(success() || failure()) && runner.os == 'Windows'");
