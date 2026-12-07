@@ -283,6 +283,8 @@ For the current custom page native-component support matrix, see [Yida native co
 
 ### Workflow, Data, and Permissions
 
+`create-process` creates a workflow form directly, then saves its fields and publishes the workflow. To convert an existing ordinary form, pass its `--formUuid` explicitly.
+
 Historical ordinary-form updates do not request an upgrade by default. Explicitly pass `--use-latest-version y` to request an upgrade; submitted fields and the instance version are then always verified. An ineffective upgrade fails without replaying the write. See [historical record updates](docs/guides/form-version-update.md).
 
 ```bash
@@ -515,10 +517,10 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 
 | Command | Description |
 |---------|-------------|
-| `openyida login [--qwenwork] [target-url] [--env <name>\|--intl\|--overseas\|--global\|--yidaapps\|--alibaba] [--dingtalk <domestic\|intl>] [--client-id <clientId>] [--endpoint <url>] [--no-browser] [--device [--request-only\|--poll]] [--env-hint <name>]` | Login with OAuth token mode |
+| `openyida login [--qwenwork] [target-url] [--env <name>\|--intl\|--overseas\|--global\|--yidaapps\|--alibaba] [--dingtalk <domestic\|intl>] [--client-id <clientId>] [--endpoint <url>] [--corp-id <corpId>] [--user-id <userId>] [--no-browser] [--device [--request-only\|--poll]] [--env-hint <name>]` | Login with OAuth token mode |
 | `openyida logout` | Logout / unbind current project auth |
 | `openyida auth <status\|login\|refresh\|logout\|profiles\|profile switch\|qwenwork user-info> [--json]` | Token login state and profile management |
-| `openyida org <list\|switch> [--json] [--corp-id <corpId>] [--no-browser]` | Organization management (list / switch existing profiles first) |
+| `openyida org <list\|switch> [--json] [--corp-id <corpId>] [--endpoint <url>] [--client-id <clientId>] [--profile <profile>] [--user-id <userId>] [--env-hint <name>] [--no-browser]` | Organization management (list / switch existing profiles first) |
 | `openyida env [--json\|setup\|list\|show\|switch\|add\|remove] [options]` | Detect AI tool environment & token login state |
 
 ### App Management
@@ -690,7 +692,9 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | Command | Description |
 |---------|-------------|
 | `openyida configure-process <appType> <formUuid> <definition> [processCode] [--replace] [--json]` | Configure and publish process rules; Supports append/forward via JSON nodes[].actions.normalActions/appendActions |
-| `openyida process draft --draft-file <canvas.json> --data-file <changesJsonOrFile> --kind <approval_flow\|logic_flow> [--app-type <appType>] [--selected <nodeIds>] \| process draft --draft-file <canvas.json> --kind <approval_flow\|logic_flow> --outline \| process draft < request.json` | Compile edits to a local approval or automation designer draft |
+| `openyida process draft --draft-file <canvas.json> --data-file <changesJsonOrFile> --kind <approval_flow\|logic_flow> [--app-type <appType>] [--selected <nodeIds>]` | Compile edits to a local approval or automation designer draft |
+| `openyida process draft --draft-file <canvas.json> --kind <approval_flow\|logic_flow> --outline [--app-type <appType>] [--selected <nodeIds>]` |  |
+| `openyida process draft < request.json` |  |
 | `openyida create-process <appType> <formTitle> <fieldsJsonFile> <processDefinitionFile> [--replace] [--json] \| create-process <appType> --formUuid <formUuid> <processDefinitionFile> [--replace] [--json] \| create-process <appType> <formTitle> <fieldsJsonFile> --seed-template [--json] \| create-process <appType> --formUuid <formUuid> --seed-template [--json]` | Create process form (all-in-one); Supports append/forward via JSON nodes[].actions.normalActions/appendActions |
 | `openyida ai-form-setting <get\|fields\|models\|enable\|disable\|save> <appType> ...` | Manage process form AI approval prompts |
 | `openyida process preview <appType> ...` | Preview process instance (visual flowchart) |

@@ -63,7 +63,8 @@ module.exports = {
     certified_developers: 'Số nhà phát triển Yida được chứng nhận',
   },
   qwenwork: {
-    organization_switch_success: 'Đã chuyển tổ chức thông qua đăng nhập QwenWork.',
+    organization_device_login_required: 'Ủy quyền cho tổ chức YiDA đích trong trình duyệt rồi tiếp tục dự án này.',
+    organization_switch_success: 'Đã chuyển tổ chức YiDA cho dự án này.',
     login_check_failed: 'Unable to verify the login session. Please retry.',
     desktop_login_failed: 'Đăng nhập QwenWork trên máy tính không thành công. Hãy kiểm tra tài khoản và kênh đăng nhập trước khi thử lại.',
     desktop_login_usage: 'Cách dùng： openyida login --qwenwork [--json] [--check-only]',
@@ -221,7 +222,7 @@ module.exports = {
     cmd_create_form_batch: 'Tạo biểu mẫu song song theo quan hệ phụ thuộc',
     cmd_create_form: 'Tạo trang biểu mẫu',
     cmd_list_form_icons: 'Liệt kê biểu tượng điều hướng biểu mẫu khả dụng',
-    cmd_draft_form: 'Áp dụng thay đổi vào bản nháp biểu mẫu từ stdin và xuất kết quả JSON',
+    cmd_draft_form: 'Áp dụng thay đổi cho bản nháp biểu mẫu và xuất bản nháp đầy đủ dưới dạng JSON',
     cmd_validate_form: 'Validate form field JSON locally',
     cmd_update_form: 'Cập nhật trang biểu mẫu',
     cmd_list_forms: 'List forms/pages in an app',

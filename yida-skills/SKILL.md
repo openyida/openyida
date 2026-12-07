@@ -14,7 +14,9 @@ description: >
 
 千问办公、Codex、云端和其他宿主统一遵循[用户可见表达](references/user-facing-summary.md)：页面文案、提示、方案、提问、任务标题、进度、卡片、总结和后续建议均使用业务名称、动作和结果。技术信息保留在内部执行记录，按用户明确的技术需求提供。完成总结默认 1–3 句，简单修改一句即可；CLI 指令按明确的命令或用法请求提供。
 
-**强制规则：OpenYida 的安装、环境准备、登录检查、换票、刷新及其就绪状态，禁止出现在用户可见回复、进度、待办、卡片和工具调用标题/说明中，失败与重试也不例外。** 不得播报“环境就绪”“登录态就绪”“宜搭登录（桌面换票）”“登录态已就绪（当前组织：宜搭 QwenWork 环境）”或同义改写，也不得先说将静默准备。检查通过后直接执行下一项业务操作，不能把准备结果包装为业务进度。千问办公任务先读[任务准备](references/setup-and-env.md#千问办公任务准备)：默认使用当前办公组织，完整消费一次能力摘要，受支持流程失败后停止依赖操作。
+**强制规则：OpenYida 的安装、环境准备、登录检查、换票、刷新及其就绪状态，禁止出现在用户可见回复、进度、待办、卡片和工具调用标题/说明中，失败与重试也不例外。** 不得播报“环境就绪”“登录态就绪”“宜搭登录（桌面换票）”“登录态已就绪（当前组织：宜搭 QwenWork 环境）”或同义改写，也不得先说将静默准备。检查通过后直接执行下一项业务操作，不能把准备结果包装为业务进度。
+
+千问办公中，查应用、读表单、改应用和新建应用都先按[任务准备](references/setup-and-env.md#千问办公任务准备)确认组织与登录态。需要访问宜搭时优先读取 `openyida agent-capabilities --summary-json`。项目没有选择且用户未指定组织时，默认免登当前千问办公组织，即使本地保存了其他授权。
 
 搭建任务的可控标题和开始提示按[搭建任务的标题与提示](references/user-facing-summary.md#搭建任务的标题与提示)使用“在{组织名称}组织下搭建宜搭应用”，组织名称来自当前宿主已确认的显示名；尚不可确认时使用“在当前组织下搭建宜搭应用”。
 
@@ -103,6 +105,8 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 当前快照为 `runtime.tool=qwenwork`、`runtime.subtype=qwenwork_web` 且 `interactive_login.mode=cloud_token` 时，按[云端免登与普通登录回退规则](references/qwenwork-cloud-login.md)执行快照推荐命令。CLI 优先消费沙箱凭据，免登认证失败后由同一进程回退普通 OAuth；需要授权时按 `interactive_login.oauth_fallback` 处理 CLI 输出的 URL，不读取或展示凭据。桌面态继续使用桌面换票。
 
 ## 千问办公桌面端的后台准备
+
+主动登录、切换宜搭组织按[任务准备](references/setup-and-env.md#千问办公任务准备)执行。
 
 当前快照确认运行于千问办公桌面端时，安装、环境检查和自动登录按[后台准备规则](references/qwenwork-desktop-login.md)静默执行。用户只需要看到业务进度和业务结果。
 
@@ -297,7 +301,7 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 2. **技能加载唯一入口**：执行子技能前必须加载对应技能；单点任务按意图选 1 个主技能，完整应用由 `yida-app` workflow 分阶段加载当前步骤对应的子技能。
 3. **真实资源先确认**：应用搭建先按 `yida-app` 的「本次搭建依据」区分新建和续做；其余写操作按本轮显式引用、已绑定上下文及同任务配置、缓存和回执解析目标资源。已有目标时修改、补齐或发布；意图允许且目标缺失时才加载 create 类技能。
 4. **corpId 一致性检查**：创建或发布页面前对比 PRD/resource context 与当前 auth snapshot 的 `corpId`；不一致时先让用户选择重新登录或确认继续。
-5. **页面源码修改必须发布闭环**：只要本轮 Write/Edit/Create 了页面源码 `project/pages/src/*.{canvas.jsx,canvas.tsx,oyd.jsx,jsx,tsx}`，final 前必须看到成功的 `openyida publish <source> <appType> <displayPageFormUuid>`；没有证据只能说“已完成修改，待发布”，禁止说“页面已更新 / 已重新发布 / 已上线”。
+5. **页面源码修改必须发布闭环**：本轮修改页面源码 `project/pages/src/*.{canvas.jsx,canvas.tsx,oyd.jsx,jsx,tsx}` 后，单文件页面核对成功的 `openyida publish <source> <appType> <displayPageFormUuid>`；V2 绑定或多文件页面按 `yida-code-workspace` 核对同一源码与构建的应用保存回执，测试环境开启时还须发布并核对在线版本。没有正式生效证据只能说明已完成的本地修改或测试草稿状态，禁止说“页面已更新 / 已重新发布 / 已上线”。
 6. **发布前本地校验**：平台 JSX 组件页面的 `check-page` / `compile` 归 `yida-custom-page` 执行；使用 `YidaCodeCanvas` 组件实现的自定义页面按本地快检或发布阶段校验；JSON 配置写盘后先解析校验，再调用平台命令。
 7. **生成产物严禁 emoji**：页面源码、`.canvas.jsx` 源码、表单 Schema、发布 Schema、产物文件名和路径中严禁使用 emoji；图标语义使用平台组件、图标库或已验证资源表达。
 8. **输入文件用结构化写入**：JSON/YAML/CSV/config/script 文件使用当前 agent 的文件写入能力创建，再把路径传给命令；严禁用 shell heredoc、`cat`/`echo`/`printf`/`tee` 或重定向生成业务文件。

@@ -35,14 +35,15 @@
       "name": "yida-code-workspace",
       "path": "skills/yida-code-workspace/SKILL.md",
       "display_name": "多文件代码工作区",
-      "description": "修改已有应用功能前准备多文件源码；按代码选区意见修改，管理公共组件，统一保存、构建、送测和发布；将旧单文件 Canvas 或 JSX 页面迁移为应用代码。",
+      "description": "准备和修改应用多文件源码，管理公共组件，生成应用草稿预览并保存同一份源码与构建；按测试环境开关确认立即生效或正式发布，也可迁移旧单文件页面。",
       "category": "yida-skills/page",
       "tags": ["多文件", "代码目录", "工作区"],
       "aliases": ["code-workspace"],
       "positive_signals": ["多文件代码工作区", "批量保存代码目录", "代码Tab标记修改意见", "按选中代码修改", "历史agentApp转应用代码", "单文件Canvas迁移多文件", "JSX应用迁移应用代码"],
       "negative_signals": ["单文件Canvas发布"],
       "command_ids": ["code-workspace"],
-      "requires_login": true
+      "requires_login": true,
+      "done_when": "预览复用应用草稿和页面资源，保存沿用相同源码与构建。测试环境关闭时回读在线版本并确认正式访问生效；开启时先 start-test，保存为 TEST_SAVED、effective=false，正式访问保持上一在线版，发布后再确认新版本生效。仅本地构建或测试草稿保存不能声明正式发布；检查受影响页面、跨页导航与实际业务结果。"
     },
     {
       "name": "yida-digital-employee-approval",
@@ -394,7 +395,7 @@
       "path": "skills/yida-app/SKILL.md",
       "display_name": "宜搭完整应用开发",
       "description": "创建或补齐完整宜搭应用，以及基于已有应用迁移、复刻、提取、拆分、合并和整体现代化升级时使用。区分来源与目标，确认归属、界面、数据与切换范围；业务改进先提出具体建议，用户选择后实施。Fast 明确范围后立即创建或复用应用，独立生成 app_theme.css，按实际依赖推进资源和页面；Plan 先确认方案。页面 UI 按已确认设计实现，代码示例按需参考；前后台都规划菜单顺序与默认页面，发布后分别验收实际入口。",
-      "done_when": "需求范围及执行方式有本次依据。Fast 根据已确认需求、主题 CSS 和真实回执完成业务与视觉交付。Plan 已确认方案，PRD 已写入 prd/<项目名>/prd.md，design.md 已写入 prd/<项目名>/design.md。仅修改单页时，发布成功后返回当前页面 URL；没有 publish 证据只能声明已完成修改，待发布。完整应用按实际范围交付一组入口：管理端按默认任务返回 {base_url}/{appType}/workbench 或已验证的 /workbench/{formUuid}（需要时带真实 viewUuid）；独立前台仅在页面配置回读 renderNav=false（仅缺少 renderNav 时兼容 isRenderNav）且访问验证通过后交付 /custom/{formUuid}；完整应用默认提供 create-app 或 app-list 返回的 adminUrl（开发者管理后台），不受宿主或登录方式影响；仅业务后台时交付业务后台与开发者管理后台，不追加前台；仅前台时不追加业务后台，交付前台与开发者管理后台；有前后台时交付三个地址，不分前后台时交付系统入口与开发者管理后台。用户明确排除的入口除外，地址生成不等于已验证访问权限。final 仅总结本轮业务变化和真实结果，简单修改一句即可，再给主入口链接；不默认输出表格、长列表或资源 ID。缺少真实权限或多身份验证时明确说明未完成。 总结遵循 references/user-facing-summary.md，命令、文件路径和验证字段保留在内部记录。",
+      "done_when": "需求范围及执行方式有本次依据。Fast 根据已确认需求、主题 CSS 和真实回执完成业务与视觉交付。Plan 已确认方案，PRD 已写入 prd/<项目名>/prd.md，design.md 已写入 prd/<项目名>/design.md。仅修改单页时，发布成功后返回当前页面 URL；单文件页面核对 publish 成功回执；多文件页面核对工作区应用保存结果，测试环境开启时还须正式发布。无正式生效证据时只说明已完成的本地修改或测试草稿状态。完整应用按实际范围交付一组入口：管理端按默认任务返回 {base_url}/{appType}/workbench 或已验证的 /workbench/{formUuid}（需要时带真实 viewUuid）；独立前台仅在页面配置回读 renderNav=false（仅缺少 renderNav 时兼容 isRenderNav）且访问验证通过后交付 /custom/{formUuid}；完整应用默认提供 create-app 或 app-list 返回的 adminUrl（开发者管理后台），不受宿主或登录方式影响；仅业务后台时交付业务后台与开发者管理后台，不追加前台；仅前台时不追加业务后台，交付前台与开发者管理后台；有前后台时交付三个地址，不分前后台时交付系统入口与开发者管理后台。用户明确排除的入口除外，地址生成不等于已验证访问权限。final 仅总结本轮业务变化和真实结果，简单修改一句即可，再给主入口链接；不默认输出表格、长列表或资源 ID。缺少真实权限或多身份验证时明确说明未完成。 总结遵循 references/user-facing-summary.md，命令、文件路径和验证字段保留在内部记录。",
       "category": "yida-skills/app",
       "tags": [
         "宜搭",
@@ -765,9 +766,10 @@
         "build-page",
         "check-page",
         "compile",
-        "publish"
+        "publish",
+        "code-workspace"
       ],
-      "done_when": ".canvas.jsx 源码生成或修改后，必须真实执行成功 openyida publish <source> <appType> <displayPageFormUuid> 写入 YidaCodeCanvas Schema；没有 publish 证据只能声明已完成修改，待发布。普通表单提交/详情入口必须接入 CLI 的 form-open-container 模板，绑定 openForm 并挂载 formOpenContainer；源码检查通过后，实际验证抽屉 iframe、标题栏操作、调宽及关闭刷新。 总结遵循 references/user-facing-summary.md，命令、文件路径和验证字段保留在内部记录。"
+      "done_when": "单文件 Canvas 源码生成或修改后，通过 openyida publish <source> <appType> <displayPageFormUuid> 写入并回读。V2 绑定或多文件页面交给 yida-code-workspace，以同一源码和构建的应用保存回执核验；测试环境开启时，保存未发布不影响正式访问，发布后核对新在线版本。仅本地构建或测试草稿保存不能声明正式生效。普通表单提交/详情入口必须接入 CLI 的 form-open-container 模板，绑定 openForm 并挂载 formOpenContainer；源码检查通过后，实际验证抽屉 iframe、标题栏操作、调宽及关闭刷新。 总结遵循 references/user-facing-summary.md，命令、文件路径和验证字段保留在内部记录。"
     },
     {
       "name": "yida-canvas-data-binding",
@@ -1077,9 +1079,10 @@
         "create-form.rule",
         "create-form.validation",
         "create-form.bind-datasource",
-        "create-form.add-option"
+        "create-form.add-option",
+        "create-form.draft"
       ],
-      "done_when": "表单结构创建或更新成功，并拿到真实 formUuid / fieldId 证据。"
+      "done_when": "本地表单草稿任务返回完整候选与实际变更，不声明平台已保存。远端创建或更新任务核对真实 formUuid / fieldId 及保存回执。"
     },
     {
       "name": "yida-create-page",
@@ -1534,9 +1537,10 @@
         "integration.monitor",
         "integration.copy",
         "integration.rename",
-        "integration.delete"
+        "integration.delete",
+        "process.draft"
       ],
-      "done_when": "集成自动化创建/启停/诊断完成，并返回 processCode 或检查结果。"
+      "done_when": "本地逻辑流草稿任务返回 ok:true 的编辑候选或节点概要，不声明平台已保存或启用。远端创建、启停与诊断任务返回真实 processCode 或检查结果。"
     },
     {
       "name": "yida-login",
@@ -1713,9 +1717,10 @@
       "command_ids": [
         "configure-process",
         "process.fields",
-        "process.preview"
+        "process.preview",
+        "process.draft"
       ],
-      "description": "配置已有流程的审批、办理、抄送、条件分支和字段权限，保存发布后核对配置。人员、按条件选人和节点参数按需读取通用节点说明。",
+      "description": "配置已有流程的审批、办理、抄送、条件分支和字段权限，保存发布后核对配置；也可从本地设计器画布生成候选，不写入平台。人员及通用节点参数按需读取节点说明。",
       "category": "yida-skills/process",
       "tags": [
         "流程规则",

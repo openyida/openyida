@@ -19,7 +19,9 @@ Fast 按 [阶段输入映射](../references/fast-context.md) 直接使用已确�
 
 ## 多文件工作区页面
 
-页面已有 V2 绑定，或本轮使用多文件应用代码时，加载 `yida-code-workspace`。汇总本轮源码变更后统一 push、build、register；新建页面或更换入口时 bind，再保存到测试版本，按用户要求发布应用版本。使用实际 DRAFT 版本号和固定 publish-id，沿用同一构建及保存结果。
+页面已有 V2 绑定，或本轮使用多文件应用代码时，加载 `yida-code-workspace`，按[应用预览与源码保存](../../yida-code-workspace/references/preview.md)统一 build、app-preview 和 save-preview。新建页面或更换入口时使用该流程的 schema-patches/bindings；沿用预览返回的草稿版本、源码摘要和同一份构建，不再执行单页 publish。
+
+测试环境关闭时，save-preview 成功后直接生效；开启时先 start-test，保存结果为 TEST_SAVED，正式访问仍为上一版，再按用户要求执行 publish-application。分别核对保存未发布、发布后的正式访问结果。已有 push/build/register/bind 流程仍可用于明确的测试版本操作，其 save-test-draft/publish 使用实际 DRAFT 版本号和固定 publish-id。
 
 工作区页面完成发布后，从下方第 2 步继续导航配置。下方第 1 步的单页 publish 命令只用于传统单文件页面。
 
@@ -33,7 +35,7 @@ PRD 的应用工作区导航 `execution.appConfig.navigationType=custom` 时，�
 
 ## 操作
 
-若 `constraints.prohibitedActions` 含 `publish`，跳过本步骤的所有 `openyida publish` 写操作并记录“未发布”；不得以历史版本、编译成功或现有 URL 冒充本轮发布。若因 `page-source` 禁止而本轮没有源码变更，也不得用一次无变化发布伪造完成证据。
+若 `constraints.prohibitedActions` 含 `publish`，跳过单页 publish、工作区 publish/publish-application，以及测试环境关闭时会立即生效的 save-preview，记录“未发布”；不得以历史版本、编译成功或现有 URL 冒充本轮发布。若因 `page-source` 禁止而本轮没有源码变更，也不得用一次无变化发布伪造完成证据。
 
 1. 对本轮有源码变更的 display 页面执行 `use_skill("yida-publish-page", "发布已完成页面")`；`<source>` 使用本轮修改过的源码，`<displayPageFormUuid>` 使用该页真实 ID。逐页发布不触发导航排序：
 

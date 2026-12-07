@@ -2,9 +2,13 @@
 
 面向 Agent 的公开命令为 `openyida login --qwenwork [--json]`。客户端先完成内部登录准备，公开命令仍真实执行，以服务端状态确认是否可用并返回退出码。普通 `openyida login` 保留原 OAuth 行为。
 
+用户主动选择宜搭组织时使用 `openyida login --json`，已有明确目标时使用 `openyida org switch --corp-id <corpId> --json`。当前项目的选择持续用于业务与刷新。显式 `login --qwenwork` 返回当前千问身份。能力快照的 `organization_login.version=1` 声明 CLI 支持，`client_supported=true` 表示桌面端已接入对应调用流程。
+
+预装入口与 npm CLI 共用宿主提供的认证目录和项目摘要。登录成功后从同一上下文回读，目标不匹配、选择已被其他操作更新或无法读取时返回失败。授权期间的临时目录用于验证，成功后才提交当前项目选择。
+
 ## 客户端与 CLI 分工
 
-在配置启用且本轮执行环境为 local 或 QXC 时，客户端识别公开命令，在执行授权通过后，使用当前千问身份向可信 HTTPS origin 的 `/openapi/cli/v1/auth/qwenwork/desktop/token` 请求短期一次性兑换票。VM 不接入这条桌面链路。
+本轮执行环境为 local、QXC 或 VM 时，客户端识别公开命令，在执行授权通过后，使用当前千问身份向可信 HTTPS origin 的 `/openapi/cli/v1/auth/qwenwork/desktop/token` 请求短期一次性兑换票。VM 在来宾执行器中消费票据，OAuth 沿用现有 loopback 回调转交。
 
 客户端通过内部进程调用以下命令，参数不进入模型工具输入、审批或会话记录：
 

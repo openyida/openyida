@@ -418,6 +418,24 @@ function validateInvocationCoverage(commands) {
   }
 }
 
+/** Check user guides as well as generated command tables against the manifest. */
+function validateDocumentationExamples(commands) {
+  const files = [...README_FILES];
+  const directories = [path.join(ROOT, 'docs')];
+  while (directories.length) {
+    const directory = directories.pop();
+    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+      const file = path.join(directory, entry.name);
+      if (entry.isDirectory()) {directories.push(file);}
+      else if (entry.name.endsWith('.md')) {files.push(file);}
+    }
+  }
+  for (const file of files) {
+    errors.push(...validateSkillCommandExamples(fs.readFileSync(file, 'utf8'), commands)
+      .map(error => toRelative(file) + ': ' + error));
+  }
+}
+
 function run() {
   const commands = flattenCommandManifest();
 
@@ -429,6 +447,7 @@ function run() {
   validateSideEffects(commands);
   validatePermissions(commands);
   validateInvocationCoverage(commands);
+  validateDocumentationExamples(commands);
   for (const entry of commands) {
     errors.push(...validateParameterDeclarations(entry), ...validateDeclaredUsages(entry));
   }

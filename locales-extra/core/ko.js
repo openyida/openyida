@@ -63,7 +63,8 @@ module.exports = {
     certified_developers: 'Yida 인증 개발자 수',
   },
   qwenwork: {
-    organization_switch_success: 'QwenWork 로그인으로 조직을 전환했습니다.',
+    organization_device_login_required: '브라우저에서 대상 YiDA 조직을 승인한 다음 현재 프로젝트를 계속하세요.',
+    organization_switch_success: '이 프로젝트의 YiDA 조직을 전환했습니다.',
     login_check_failed: 'Unable to verify the login session. Please retry.',
     desktop_login_failed: 'QwenWork 데스크톱 로그인에 실패했습니다. 데스크톱 계정과 로그인 채널을 확인한 후 다시 시도하세요.',
     desktop_login_usage: '사용법： openyida login --qwenwork [--json] [--check-only]',
@@ -221,7 +222,7 @@ module.exports = {
     cmd_create_form_batch: '종속성에 따라 양식을 병렬 생성',
     cmd_create_form: '양식 페이지 생성',
     cmd_list_form_icons: '사용 가능한 양식 탐색 아이콘 목록',
-    cmd_draft_form: '표준 입력의 양식 초안에 변경 사항을 적용하고 결과를 JSON으로 출력',
+    cmd_draft_form: '양식 초안에 변경 사항을 적용하고 전체 초안을 JSON으로 출력',
     cmd_validate_form: 'Validate form field JSON locally',
     cmd_update_form: '양식 페이지 업데이트',
     cmd_list_forms: 'List forms/pages in an app',

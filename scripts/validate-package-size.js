@@ -8,12 +8,12 @@ const os = require('os');
 const path = require('path');
 
 // Bound the compressed package containing runtime code, templates and built-in Skills.
-// Node 20 gzip measures 3,150,145 bytes for the combined runtime; next 16 KiB boundary.
+// Node 20 gzip measures 3,160,275 bytes for the merged runtime; next 16 KiB boundary.
 const MAX_TARBALL_BYTES = 3088 * 1024;
 // Bound installed package bytes independently of compression.
-// Combined workspace and designer drafts: Node 20 measures 11,238,175 bytes / 914 files.
-// Four draft modules, the existing-app guide and conditional deletion add six files.
-const MAX_UNPACKED_BYTES = 10976 * 1024;
+// Workspace/designer drafts, organization login and native process creation:
+// Node 20 measures 11,270,801 unpacked bytes / 914 files; next 16 KiB boundary.
+const MAX_UNPACKED_BYTES = 11008 * 1024;
 // Keep packaged file growth explicit; runtime resources must also pass required-entry checks.
 const MAX_ENTRY_COUNT = 914;
 // Prevent oversized individual runtime or Skill resources.

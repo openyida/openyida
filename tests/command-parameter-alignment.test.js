@@ -14,6 +14,29 @@ const entries = flattenCommandManifest();
 const entry = id => entries.find(command => command.id === id);
 const args = (id, tokens) => validateCommandArguments(entry(id), tokens);
 
+test('flow draft metadata retains file, outline and stdin modes without inventing a JSON flag', () => {
+  const draft = entry('process.draft');
+  expect(draft).toMatchObject({ requiresLogin: false, output: 'json', managedRun: { scope: 'local' } });
+  expect(draft.args.flatMap(arg => arg.builder_options)).toEqual([
+    '--draft-file', '--data-file', '--kind', '--app-type', '--selected', '--outline',
+  ]);
+  expect(draft.args.find(arg => arg.name === 'outline')).toMatchObject({ type: 'boolean', default: false });
+  expect(draft.usageVariants).toHaveLength(3);
+  expect(args('process.draft', [])).toEqual([]);
+  expect(args('process.draft', ['--draft-file', 'canvas.json', '--kind', 'logic_flow', '--outline',
+    '--app-type', 'APP', '--selected', 'node-1,node-2'])).toEqual([]);
+  expect(args('process.draft', ['--json'])).toContain('process.draft: unknown option --json');
+  expect(args('process.draft', ['--selected'])).toContain('process.draft: missing value for --selected');
+});
+
+test.each(['bash', 'text'])('validates executable examples in %s blocks', language => {
+  const content = '```' + language + '\nopenyida code-workspace build APP ./workspace --build-where server\n```';
+  expect(validateSkillCommandExamples(content, entries))
+    .toContain('code-workspace: unknown option --build-where');
+  expect(validateSkillCommandExamples('```' + language + '\nopenyida process draft --kind logic_flow --typo\n```', entries))
+    .toContain('process.draft: unknown option --typo');
+});
+
 test.each([
   ['limits', 'APP'], ['current', 'APP'], ['modules', 'APP'],
   ['module-source', 'APP', './module', '--module-id', 'a'.repeat(32)],

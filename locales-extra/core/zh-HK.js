@@ -71,7 +71,8 @@ module.exports = {
     certified_developers: '宜搭開發者認證人數',
   },
   qwenwork: {
-    organization_switch_success: '已透過千問辦公登入切換組織。',
+    organization_device_login_required: '請在自己的瀏覽器完成目標宜搭組織授權，再繼續目前專案。',
+    organization_switch_success: '已切換目前專案的宜搭組織。',
     login_check_failed: 'Unable to verify the login session. Please retry.',
     desktop_login_failed: '千問辦公桌面免登入失敗，請確認桌面登入身分和免登入通道後重試。',
     desktop_login_usage: '用法： openyida login --qwenwork [--json] [--check-only]',
@@ -229,7 +230,7 @@ module.exports = {
     cmd_create_form_batch: '按依賴並行建立表單',
     cmd_create_form: '建立表單頁面',
     cmd_list_form_icons: '列出可用的表單導覽圖示',
-    cmd_draft_form: '從 stdin 讀取表單草稿及變更，輸出完整候選 JSON',
+    cmd_draft_form: '讀取表單草稿及變更，輸出完整候選 JSON',
     cmd_validate_form: '本機校驗表單欄位 JSON',
     cmd_update_form: '更新表單頁面',
     cmd_list_forms: '列出應用程式下的表單/頁面',

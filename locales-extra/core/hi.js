@@ -63,7 +63,8 @@ module.exports = {
     certified_developers: 'प्रमाणित Yida डेवलपर की संख्या',
   },
   qwenwork: {
-    organization_switch_success: 'QwenWork लॉगिन के माध्यम से संगठन बदला गया।',
+    organization_device_login_required: 'अपने ब्राउज़र में लक्षित YiDA संगठन को अधिकृत करें, फिर इस प्रोजेक्ट को जारी रखें।',
+    organization_switch_success: 'इस परियोजना के लिए YiDA संगठन बदल दिया गया।',
     login_check_failed: 'Unable to verify the login session. Please retry.',
     desktop_login_failed: 'QwenWork डेस्कटॉप लॉगिन विफल हुआ। दोबारा प्रयास करने से पहले डेस्कटॉप पहचान और लॉगिन चैनल जाँचें।',
     desktop_login_usage: 'उपयोग： openyida login --qwenwork [--json] [--check-only]',
@@ -221,7 +222,7 @@ module.exports = {
     cmd_create_form_batch: 'निर्भरताओं के अनुसार फ़ॉर्म समानांतर बनाएँ',
     cmd_create_form: 'फॉर्म पेज बनाएं',
     cmd_list_form_icons: 'उपलब्ध फ़ॉर्म नेविगेशन आइकन सूचीबद्ध करें',
-    cmd_draft_form: 'stdin से फ़ॉर्म का ड्राफ़्ट पढ़ें, बदलाव लागू करें और नतीजा JSON में दें',
+    cmd_draft_form: 'फ़ॉर्म के मसौदे पर बदलाव लागू करें और पूरा मसौदा JSON में दें',
     cmd_validate_form: 'Validate form field JSON locally',
     cmd_update_form: 'फॉर्म पेज अपडेट करें',
     cmd_list_forms: 'List forms/pages in an app',

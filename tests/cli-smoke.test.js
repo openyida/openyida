@@ -320,7 +320,7 @@ describe('CLI offline smoke', () => {
     const output = runOk(['--help']);
     expect(output).toContain('OpenYida');
     expect(output).toContain('env [--json|setup|list|show|switch|add|remove] [options]');
-    expect(output).toContain('login [--qwenwork] [target-url] [--env <name>|--intl|--overseas|--global|--yidaapps|--alibaba] [--dingtalk <domestic|intl>] [--client-id <clientId>] [--endpoint <url>] [--no-browser]');
+    expect(output).toContain('login [--qwenwork] [target-url] [--env <name>|--intl|--overseas|--global|--yidaapps|--alibaba] [--dingtalk <domestic|intl>] [--client-id <clientId>] [--endpoint <url>] [--corp-id <corpId>] [--user-id <userId>] [--no-browser]');
     expect(output).toContain('org <list|switch> [--json] [--corp-id <corpId>]');
     expect(output).toContain('corp-efficiency');
     expect(output).toContain('create-form');
@@ -2325,6 +2325,107 @@ describe('CLI offline smoke', () => {
         can_auto_use: false,
       });
       expect(parsed).not.toHaveProperty('handoff_type');
+    } finally {
+      fs.rmSync(workspace, { recursive: true, force: true });
+    }
+  });
+
+  test.each([
+    {
+      host: 'QwenWork desktop',
+      hostEnv: { QWENWORK_INTEGRATION_MODE: 'desktop', QWENWORK_CLIENT_OPENYIDA_ORG_LOGIN: '1' },
+      mode: 'desktop_ticket',
+      command: /^openyida login --qwenwork --json$/,
+    },
+    {
+      host: 'QwenWork Web',
+      hostEnv: { QWENWORK_SANDBOX_ID: 'test-web', QWENWORK_INTEGRATION_MODE: 'desktop' },
+      mode: 'cloud_token',
+      command: /^openyida login --qwenwork\b(?=.* --endpoint https:\/\/davidtest\.aliwork\.com\/?(?: |$))(?=.* --json(?: |$))/,
+    },
+    {
+      host: 'Codex',
+      hostEnv: { CODEX_SHELL: '1', OPENYIDA_ASSUME_DESKTOP: '1', OPENYIDA_ENDPOINT: '' },
+      mode: 'cli_auto_open',
+      command: /^openyida login$/,
+      preservesLegacyError: true,
+    },
+  ])('cold $host status probes and business failures recommend the same login command', ({
+    hostEnv, mode, command, preservesLegacyError,
+  }) => {
+    const workspace = createCodexWorkspace();
+    const env = {
+      OPENYIDA_AUTH_DIR: path.join(workspace, 'auth'),
+      OPENYIDA_AUTH_MODE: '',
+      OPENYIDA_AUTH_PROFILE: '',
+      OPENYIDA_AUTH_CORP_ID: '',
+      OPENYIDA_AUTH_USER_ID: '',
+      OPENYIDA_MANAGED_RUN: '',
+      OPENYIDA_ENDPOINT: 'https://davidtest.aliwork.com',
+      ...hostEnv,
+    };
+
+    try {
+      const summary = JSON.parse(runOkWithEnv(['agent-capabilities', '--summary-json'], env, workspace));
+      const interactive = summary.builder_path.interactive_login;
+      expect(interactive).toMatchObject({ mode, recommended_command: expect.stringMatching(command) });
+      const nextStepCommands = [interactive.recommended_command];
+
+      for (const args of [['auth', 'status', '--json'], ['login', '--check-only', '--json']]) {
+        const status = JSON.parse(runOkWithEnv(args, env, workspace));
+        expect(status).toMatchObject({
+          status: 'not_logged_in',
+          can_auto_use: false,
+          next_step_commands: nextStepCommands,
+        });
+      }
+
+      const applications = runAnyWithEnv(['app-list', '--size', '3'], env, workspace);
+      expect(applications.status).toBe(1);
+      expect(applications.stdout).toBe('');
+      expect(applications.stderr).toContain(interactive.recommended_command);
+
+      const forms = runAnyWithEnv(['list-forms', 'APP_TEST', '--json'], env, workspace);
+      expect(forms.status).toBe(1);
+      expect(forms.stdout).toBe('');
+      const structuredError = forms.stderr.slice(forms.stderr.indexOf('\n{') + 1);
+      const receipt = JSON.parse(structuredError);
+      expect(receipt).toMatchObject({ success: false, errorCode: 'TOKEN_AUTH_REQUIRED' });
+      if (preservesLegacyError) {
+        expect(receipt.details).not.toHaveProperty('next_step_commands');
+      } else {
+        expect(receipt.details.next_step_commands).toEqual(nextStepCommands);
+      }
+    } finally {
+      fs.rmSync(workspace, { recursive: true, force: true });
+    }
+  });
+
+  test('cold QwenWork Web with missing injected tokens requests runtime credentials without suggesting login', () => {
+    const workspace = createCodexWorkspace();
+    const env = {
+      QWENWORK_SANDBOX_ID: 'test-web',
+      OPENYIDA_AUTH_DIR: path.join(workspace, 'auth'),
+      OPENYIDA_AUTH_MODE: 'token',
+      OPENYIDA_MANAGED_RUN: '',
+      OPENYIDA_ENDPOINT: 'https://davidtest.aliwork.com',
+    };
+
+    try {
+      const status = JSON.parse(runOkWithEnv(['auth', 'status', '--json'], env, workspace));
+      expect(status).toMatchObject({ auth_source: 'env', failure_reason: 'env_token_missing', can_auto_use: false });
+      expect(status.next_step_commands ?? []).toEqual([]);
+      expect(status.next_step).toContain('OPENYIDA_ACCESS_TOKEN');
+
+      const summary = JSON.parse(runOkWithEnv(['agent-capabilities', '--summary-json'], env, workspace));
+      expect(summary.runtime.subtype).toBe('qwenwork_web');
+      expect(summary.builder_path.auth.missing_token_action).toBe('STOP_AND_REQUEST_ENV_TOKEN');
+      expect(summary.builder_path.interactive_login.recommended_command).toBeNull();
+
+      const applications = runAnyWithEnv(['app-list', '--size', '3'], env, workspace);
+      expect(applications.status).toBe(1);
+      expect(applications.stderr).toContain('OPENYIDA_ACCESS_TOKEN');
+      expect(applications.stderr).not.toContain('openyida login');
     } finally {
       fs.rmSync(workspace, { recursive: true, force: true });
     }

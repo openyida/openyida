@@ -207,10 +207,19 @@ test('runs both file-based and stdin CLI modes with structured JSON output', () 
 
     const outlineCli = spawnSync(process.execPath, [
       bin, 'process', 'draft', '--draft-file', canvasPath, '--kind', 'approval_flow', '--outline',
+      '--app-type', 'APP_EXAMPLE', '--selected', 'start',
     ], options);
     expect(outlineCli.status).toBe(0);
     expect(outlineCli.stderr).toBe('');
-    expect(JSON.parse(outlineCli.stdout)).toMatchObject({ ok: true, outline: { kind: 'approval_flow', isBlank: true } });
+    expect(JSON.parse(outlineCli.stdout)).toMatchObject({
+      ok: true, outline: { kind: 'approval_flow', isBlank: true, selectedNodeIds: ['start'] },
+    });
+
+    const invalidOption = spawnSync(process.execPath, [
+      bin, 'process', 'draft', '--draft-file', canvasPath, '--kind', 'approval_flow', '--json',
+    ], options);
+    expect(invalidOption.status).toBe(1);
+    expect(JSON.parse(invalidOption.stdout)).toMatchObject({ ok: false, code: 'FLOW_DRAFT_INVALID_ARGUMENTS' });
 
     const fileCli = spawnSync(process.execPath, [
       bin, 'process', 'draft', '--draft-file', canvasPath, '--data-file', changesPath, '--kind', 'approval_flow',

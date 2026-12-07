@@ -584,6 +584,7 @@ function buildTokenLoginOptions(loginArgs) {
     corpId: getArgValue(loginArgs, '--corp-id'),
     userId: getArgValue(loginArgs, '--user-id'),
     authProfile: getArgValue(loginArgs, '--profile'),
+    verifySession: require('../lib/core/utils').detectRuntimeCapabilities().tool === 'qwenwork',
     quiet: process.env.YIDA_QUIET === '1' || loginArgs.includes('--quiet'),
     noBrowser: device || loginArgs.includes('--no-browser'),
     device,
@@ -662,10 +663,8 @@ async function main() {
       return;
   }
   applyGlobalEnvironmentFlags();
-  // 网页态由 CLI 消费宿主凭据；桌面态继续消费宿主准备的登录态。
-  const webLogin = (command === 'login' || (command === 'auth' && args[0] === 'login')) &&
-    require('../lib/core/qwenwork-login-guidance').isQwenWorkWebRuntime(require('../lib/core/utils').detectRuntimeCapabilities());
-  if ((command === 'login' && args.includes('--qwenwork')) || webLogin) {
+  // 显式免登使用宿主身份；普通 login / auth login 保留用户主动 OAuth。
+  if ((command === 'login' || (command === 'auth' && args[0] === 'login')) && args.includes('--qwenwork')) {
     const loginArgs = applyLoginEnvironmentFlags(command === 'auth' ? args.slice(1) : args, { inferTargetUrl: true });
     if (hasHelpFlag(loginArgs)) { printLoginHelp(); return; }
     assertNoUnsupportedLegacyLoginFlags(rawArgs, loginArgs);

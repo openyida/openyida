@@ -63,7 +63,8 @@ module.exports = {
     certified_developers: 'Nombre de développeurs Yida certifiés',
   },
   qwenwork: {
-    organization_switch_success: 'Organisation changée via la connexion QwenWork.',
+    organization_device_login_required: 'Autorisez l’organisation YiDA cible dans votre navigateur, puis continuez ce projet.',
+    organization_switch_success: 'Organisation YiDA changée pour ce projet.',
     login_check_failed: 'Unable to verify the login session. Please retry.',
     desktop_login_failed: 'La connexion via QwenWork pour ordinateur a échoué. Vérifiez l’identité et le canal de connexion avant de réessayer.',
     desktop_login_usage: 'Utilisation： openyida login --qwenwork [--json] [--check-only]',
@@ -221,7 +222,7 @@ module.exports = {
     cmd_create_form_batch: 'Créer des formulaires en parallèle selon leurs dépendances',
     cmd_create_form: 'Créer une page de formulaire',
     cmd_list_form_icons: 'Lister les icônes de navigation de formulaire disponibles',
-    cmd_draft_form: 'Appliquer les modifications au brouillon de formulaire lu sur stdin et produire le résultat en JSON',
+    cmd_draft_form: 'Appliquer les modifications à un brouillon de formulaire et produire le brouillon complet en JSON',
     cmd_validate_form: 'Validate form field JSON locally',
     cmd_update_form: 'Mettre à jour une page de formulaire',
     cmd_list_forms: "Lister les formulaires/pages d'une app",

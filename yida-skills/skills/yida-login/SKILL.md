@@ -1,13 +1,13 @@
 ---
 name: yida-login
-description: 宜搭登录态管理。以 OpenYida auth snapshot 为准；默认 OAuth token，snapshot 返回 env 注入状态时使用运行环境注入 token。
+description: 宜搭登录态管理。按能力摘要复用会话、在千问办公免登当前组织，或授权明确指定的组织。普通宿主使用 OAuth，注入 Token 场景使用宿主凭据。
 ---
 
 # yida-login
 
 全程执行[用户可见表达](../../references/user-facing-summary.md)：核验、登录、换票、刷新、profile 和实现细节只留在内部记录，不在对话中播报。禁止将登录或准备作为独立用户步骤，包括工具调用标题/说明；不得输出“环境就绪”“登录态就绪”“宜搭登录（桌面换票）”及带当前组织、环境名称的成功提示。无需用户操作时，不发送任何开始、等待或成功过渡消息，直接继续业务；确需用户操作时只说明最小动作与业务影响。
 
-千问办公先执行[任务准备](../../references/setup-and-env.md#千问办公任务准备)，其中当前组织、一次受控流程和失败停止规则优先于下方普通本地 profile 选择规则。
+千问办公按[任务准备](../../references/setup-and-env.md#千问办公任务准备)确认本次目标。用户未指定其他组织且当前项目没有选择时，优先采用能力摘要推荐的 `login --qwenwork`。这条规则同时适用于没有历史授权和已保存多个历史授权的新项目。
 
 已登录但缺少宜搭使用权限时，按[平台权限处理](../../references/setup-and-env.md#宜搭平台使用权限不足)给出申请表并暂停。
 
@@ -63,7 +63,7 @@ openyida login --check-only --json
 
 ## 无法在运行环境打开授权页时登录
 
-仅当快照提供 `builder_path.interactive_login.device_fallback`，且需要用户在其他设备完成登录时使用。例如 CLI 在远程沙箱、服务器或云端运行，无法打开授权页或接收本地回调；用户可在自己的电脑或手机打开链接。
+普通宿主在快照提供 `builder_path.interactive_login.device_fallback`，且需要用户在其他设备完成登录时使用。千问 Web 主动登录其他宜搭组织则读取 `builder_path.auth.organization_login.device_login`，按[网页主动组织登录](../../references/qwenwork-cloud-login.md#主动登录其他宜搭组织)执行；默认当前组织免登保持原流程。例如 CLI 在远程沙箱、服务器或云端运行，无法打开授权页或接收本地回调；用户可在自己的电脑或手机打开链接。
 
 - 先向用户说明本次终端登录并取得确认，再提供 `verificationUriComplete` 链接；点击后直接进入钉钉，授权完成后显示 OpenYida 成功页。只展示可点击链接，不单独展示 `state` 或底层设备码。
 - 可持续等待同一进程时：`openyida login --device --json`；使用输出的 `verificationUriComplete`，等待最终结果。
@@ -125,7 +125,7 @@ OPENYIDA_NO_BROWSER=1 openyida login
 
 `openyida login --check-only --json` 仅用于恢复或防御性验证。不要把固定 `sleep` 或重复执行 `check-only` 当作默认完成机制。
 
-非千问办公场景中，用户给出宜搭入口 URL 时，原样传入；千问办公的显式目标按任务准备中的宿主切换规则处理：
+用户主动授权时，给出的宜搭入口 URL 原样传入并核对最终组织。千问办公同时核对主动授权能力：
 
 ```bash
 openyida login https://yida-group.alibaba-inc.com/
@@ -194,6 +194,6 @@ openyida auth qwenwork user-info --json
 
 ## 用户明确要求切换组织
 
-用户选定目标后，千问办公与 env Token 由宿主切换；受管拒绝时停止。
+千问办公按[任务准备](../../references/setup-and-env.md#千问办公任务准备)执行。Web 主动登录其他组织使用快照中的 Device Code 两步命令，桌面用 `login`；返回千问组织用 `login --qwenwork`；能力缺失先更新 CLI／客户端，env Token 和受管任务保留授权限制。
 
 本地 OAuth 使用 `openyida org switch --corp-id <corpId> --json`；`--quiet` 仍向 stderr 输出 URL。加 `--no-browser` 由调用方按上方规则打开；工具不可用时给出链接并保持原进程运行。最终 `ok=true`、`can_auto_use=true` 且 `corp_id` 匹配才续做。

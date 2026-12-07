@@ -24,10 +24,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - **统一应用代码预览和保存**。预览复用应用草稿、构建产物和原生页面，不设预览过期时间。保存沿用同一份源码和构建；未开启测试环境时直接生效，已开启时沿用测试版本与发布流程。新增页面保持相同 ID，失败时保留可继续的进度。
 
+## [2026.12.7-1] - 2026-12-07
+
+- **直接新建流程表单**。`create-process` 新建时直接创建流程表单并核对流程绑定。传入已有普通表单的 `--formUuid` 时转换原表。需要示例数据时，可先发布本人审批，核验示例后再发布正式业务流程。
+
+## [2026.12.7] - 2026-12-07
+
+- **在千问办公中登录其他宜搭组织**。项目尚未选择宜搭组织时，可用当前千问身份免登。也可以主动授权其他组织，桌面端通过浏览器完成授权，网页端提供可在自己设备上打开的授权链接。
+- **按项目复用已授权的宜搭组织**。切换后，同一项目的后续查询和修改沿用所选组织。授权失败或取消时，项目保留原来的组织选择。
+- **自动化支持按条件删除表单记录**。删除节点使用同一应用内普通表单的上游查询结果。设置筛选条件和取数上限后，保存时会校验查询范围与删除节点的关联。
+
 ## [2026.12.6-beta.0] - 2026-12-06
 
 - **离线编辑表单设计草稿**。使用 `openyida create-form draft` 读取画布和变更 JSON，生成可在设计器中复核的表单草稿。
 - **离线编辑审批流程和集成自动化草稿**。使用 `openyida process draft` 从本地画布生成修改结果，也可以用 `--outline` 查看节点概要，或用 `--selected` 指定当前编辑上下文中的节点。
+
 
 ## [2026.12.5] - 2026-12-05
 
@@ -2446,7 +2457,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - 优化 Babel 编译错误提示信息
 - 修复 `SKILL.md` 编号问题
 
-[Unreleased]: https://github.com/openyida/openyida/compare/v2026.5.13...HEAD
+[Unreleased]: https://github.com/openyida/openyida/compare/v2026.12.7...HEAD
 [2026.5.13]: https://github.com/openyida/openyida/compare/v2026.5.12...v2026.5.13
 [2026.5.12]: https://github.com/openyida/openyida/compare/v2026.5.9...v2026.5.12
 [2026.5.12-beta.1]: https://github.com/openyida/openyida/compare/v2026.5.9...v2026.5.12-beta.1

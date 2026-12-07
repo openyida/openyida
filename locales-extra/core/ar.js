@@ -63,7 +63,8 @@ module.exports = {
     certified_developers: 'عدد مطوري Yida المعتمدين',
   },
   qwenwork: {
-    organization_switch_success: 'تم تبديل المؤسسة عبر تسجيل الدخول إلى QwenWork.',
+    organization_device_login_required: 'اسمح بالوصول إلى مؤسسة YiDA المطلوبة في متصفحك، ثم تابع هذا المشروع.',
+    organization_switch_success: 'تم تبديل مؤسسة YiDA لهذا المشروع.',
     login_check_failed: 'Unable to verify the login session. Please retry.',
     desktop_login_failed: 'فشل تسجيل الدخول عبر QwenWork لسطح المكتب. تحقق من هوية الحساب وقناة تسجيل الدخول قبل المحاولة مجددًا.',
     desktop_login_usage: 'الاستخدام： openyida login --qwenwork [--json] [--check-only]',
@@ -221,7 +222,7 @@ module.exports = {
     cmd_create_form_batch: 'إنشاء النماذج بالتوازي حسب التبعيات',
     cmd_create_form: 'إنشاء صفحة نموذج',
     cmd_list_form_icons: 'عرض رموز تنقل النماذج المتاحة',
-    cmd_draft_form: 'تطبيق التعديلات على مسودة نموذج من stdin وإخراج النتيجة بصيغة JSON',
+    cmd_draft_form: 'تطبيق التغييرات على مسودة النموذج وإخراج المسودة الكاملة بتنسيق JSON',
     cmd_validate_form: 'Validate form field JSON locally',
     cmd_update_form: 'تحديث صفحة نموذج',
     cmd_list_forms: 'List forms/pages in an app',

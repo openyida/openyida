@@ -6,7 +6,7 @@
 
 | 位置 | 源码与数据归属 | 保存方式 |
 | --- | --- | --- |
-| 应用代码页面 | 每页声明入口 entry；每个分析区块使用一个 YidaAnalysisCard，内容组件接收 analysis | 统一 push、build、register，再送测 |
+| 应用代码页面 | 每页声明入口 entry；每个分析区块使用一个 YidaAnalysisCard，内容组件接收 analysis | 按[应用预览与源码保存](preview.md)构建和保存；测试环境开启时再按授权发布 |
 | 普通单文件 Canvas | 在一个 Canvas 组件内组合 Host 和内容，合并相应 import | 原单文件发布流程 |
 | 原生报表 analysis 卡片 | renderCard.source 默认导出内容组件，宿主传入 analysis | 原生报表/原生卡片配置流程，宿主使用 CommonJS 产物 |
 | 已发布原生 CARD 引用 | 页面只持有 cardCode，卡片自己的源码、公式、筛选与权限仍由原资源维护 | 改外层页面时保留 CARD 引用；改源卡片使用 yida-data-card |

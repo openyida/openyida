@@ -130,7 +130,7 @@ function validateSkillCommandExamples(content, commands, commandIds) {
   const paths = commands.flatMap(entry => [entry.path, ...(entry.aliases || []).map(alias => alias.split(' '))]
     .map(path => ({ entry, path }))).sort((a, b) => b.path.length - a.path.length);
   const errors = [];
-  for (const block of content.matchAll(/```(?:bash|sh|shell)\s*\n([\s\S]*?)```/g)) {
+  for (const block of content.matchAll(/```(?:bash|sh|shell|text)\s*\n([\s\S]*?)```/g)) {
     const lines = block[1].replace(/\\\r?\n\s*/g, ' ').split('\n');
     for (const line of lines) {
       if (!/^\s*(?:openyida|yida)\s/.test(line) || /(?:^|\s)\.\.\.(?:$|\s)/.test(line)) {continue;}
