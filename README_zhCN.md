@@ -542,6 +542,11 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 |------|------|
 | `openyida data query form <appType> <formUuid> [--page N] [--size N] [--all] [--max-pages N] [--search-json JSON\|--search-file .cache/openyida/search.json] [--dynamic-order '{"fieldId":"+"}'] [--resolve-aliases] [--inst-id ID] [--no-hydrate-subforms]` | 统一数据管理（表单/流程/任务/子表单） |
 | `openyida data get form <appType> --inst-id <formInstId> [--form-uuid <formUuid>] [--no-hydrate-subforms]` |  |
+| `openyida data import form <appType> <formUuid> --file <file.xlsx> --mapping-file <mapping.json> --expect-form-name <name> [--check] [--remark <text>] [--execute-expressions] [--execute-page-expressions] [--json]` |  |
+| `openyida data export form <appType> <formUuid> --columns <fieldId,fieldId> [--search-json JSON\|--search-file <conditions.json>] [--resolve-aliases] [--json]` |  |
+| `openyida data query import-task <appType> <formUuid> [--sequence <sequence>\|--remark <text>] [--page N] [--size N] [--json]` |  |
+| `openyida data query export-task <appType> <formUuid> [--sequence <sequence>] [--page N] [--size N] [--json]` |  |
+| `openyida data download export-task <appType> <formUuid> --sequence <sequence> --output <file.xlsx> [--page N] [--size N] [--json]` |  |
 | `openyida data create form <appType> <formUuid> (--data-json <JSON>\|--data-file .cache/openyida/data.json) --expect-form-name <name> --expect-form-type receipt [--dept-id ID] [--resolve-aliases] [--verify-write]` |  |
 | `openyida data seed form <appType> <formUuid> --expect-form-name <name> --records-file <JSON-array-file> [--timezone +08:00] [--resolve-aliases] [--check] [--json]` |  |
 | `openyida data seed process <appType> <formUuid> --process-code <code> --expect-form-name <name> --records-file <JSON-array-file> [--timezone +08:00] [--resolve-aliases] [--check] [--json]` |  |

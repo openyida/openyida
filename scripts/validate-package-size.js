@@ -328,7 +328,9 @@ const MAX_TARBALL_BYTES = 3008 * 1024;
 // Conditional automation deletion measures 10,923,329 unpacked bytes on Node 20.
 // With QwenWork login and both main changes, Node 20 and 22 measure
 // 10,945,745 unpacked bytes. Round up to the next 16 KiB boundary.
-const MAX_UNPACKED_BYTES = 10704 * 1024;
+// Native Excel tasks and direct process form creation together measure
+// 10,977,559 unpacked bytes on Node 20. Round up to the next 16 KiB boundary.
+const MAX_UNPACKED_BYTES = 10736 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -397,7 +399,8 @@ const MAX_UNPACKED_BYTES = 10704 * 1024;
 // Two auth runtime modules and one scoped login reference add exactly three files.
 // One shared existing-app workflow is the only additional packaged file.
 // Conditional automation deletion adds one shipped runtime module.
-const MAX_ENTRY_COUNT = 871;
+// Native Excel tasks add one shipped runtime module.
+const MAX_ENTRY_COUNT = 872;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [

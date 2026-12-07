@@ -5,6 +5,18 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  data_excel: {
+    arguments: "Excel 操作、通常フォーム、引数、ヘルプを確認してください。",
+    file: "対応形式とサイズ制限を満たすローカルファイルを指定してください。",
+    mapping: "シートの列名とフォームのフィールド ID を確認してください。それぞれ一意である必要があります。",
+    sheet: "子テーブルを含まない単一シートの XLSX を指定してください。",
+    request: "Excel 操作を確認できません。処理段階とプラットフォームのエラーコードを確認してください。",
+    submission: "タスクの送信結果を確認できません。操作履歴を確認してください。",
+    task: "現在のフォームと検索範囲で対象タスクを確認できません。",
+    file_url: "現在の宜搭環境のファイルであることを確認できません。",
+    download: "ブックをダウンロードできません。タスクの状態、有効期限、保存先を確認してください。",
+    selection: "絞り込んだレコードを確認できなかったため、エクスポートタスクは送信されませんでした。",
+  },
   import_theme: {
     usage: '使用法: openyida import <file> [name] --theme-mode modern|legacy [--json]',
     choice_required: '再作成の前に、最新の YiDA テーマ（推奨、使いやすさが向上しますが外観が変わる場合があります）か元のテーマを維持するかを確認してください。明示的な回答後に --theme-mode modern、または確認済みの元のモード modern/legacy を指定します。元のモードが不明な場合は先に確認してください。アプリは作成されていません。',
