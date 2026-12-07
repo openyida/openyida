@@ -38,10 +38,10 @@ test('older server is rejected before a business call', async () => {
  await expect(run(['question','q','--app','APP_a'])).rejects.toMatchObject({code:'ASK_CAPABILITY_UNAVAILABLE'});
  expect(global.fetch).not.toHaveBeenCalled();
 });
-test('disconnected question is never replayed', async () => {
+test.each([false,true])('disconnected question is never replayed with progress=%s', async progress => {
  jest.spyOn(process.stderr,'write').mockReturnValue(true);
  global.fetch=jest.fn().mockResolvedValue({ok:true,headers:{get:()=> 'text/event-stream'},...stream([{session_id:'s',run_id:'r'}],true)});
- await expect(run(['question','q','--app','APP_a'])).rejects.toMatchObject({code:'ASK_RESULT_UNKNOWN',details:{session_id:'s',run_id:'r',retryable:false}});
+ await expect(run(['question','q','--app','APP_a',...(progress?['--progress']:[])])).rejects.toMatchObject({code:'ASK_RESULT_UNKNOWN',details:{session_id:'s',run_id:'r',retryable:false}});
  expect(global.fetch).toHaveBeenCalledTimes(1);
 });
 test('result reads all pages without submitting an agent task', async () => {
@@ -75,5 +75,45 @@ test('timeout retains recovery IDs and does not resubmit the question', async ()
   options.signal.throwIfAborted();
  })()}));
  await expect(run(['question','原话','--app','APP_a'])).rejects.toMatchObject({code:'ASK_RESULT_UNKNOWN',details:{session_id:'s',run_id:'r',retryable:false}});
+ expect(global.fetch).toHaveBeenCalledTimes(1);
+});
+
+test('progress is an explicit local option for question/reply only', () => {
+ expect(parse(['question','q','--app','APP_a','--progress'])).toEqual({command:'question',body:{question:'q',app_id:'APP_a'},progress:true});
+ expect(parse(['reply','--session','s','--interrupt','i','--answer','a','--progress']).body).toEqual({session_id:'s',interrupt_id:'i',answer:'a'});
+ expect(() => parse(['status','--session','s','--run','r','--progress'])).toThrow();
+});
+
+test('public text reaches stderr before completion without exposing private events', async () => {
+ const stderr = jest.spyOn(process.stderr,'write').mockReturnValue(true);
+ const response = {body:(async function* () {
+  yield Buffer.from('data: '+JSON.stringify({session_id:'s',run_id:'r',events:[{type:'TEXT_MESSAGE_CONTENT',delta:'正在去重🙂'},{type:'TOOL_CALL_ARGS',delta:'private arguments'},{type:'THINKING_TEXT_MESSAGE_CONTENT',delta:'private reasoning'}]})+'\n\n');
+  expect(stderr.mock.calls.map(([value])=>value).join('')).toContain('正在去重🙂');
+  yield Buffer.from('data: '+JSON.stringify({status:'completed',events:[{type:'TEXT_MESSAGE_CONTENT',delta:'共有4位客户'}]})+'\n\n');
+ })()};
+ const output={answer:'',artifacts:[]};
+ await readStream(response,output,true);
+ const display=stderr.mock.calls.map(([value])=>value).join('');
+ expect(display).toContain('共有4位客户');
+ expect(display).not.toContain('private');
+ expect(output.answer).toBe('正在去重🙂共有4位客户');
+});
+
+test.each([false,true])('one final JSON is preserved with progress=%s', async progress => {
+ const stdout=jest.spyOn(console,'log').mockImplementation(()=>{});
+ const stderr=jest.spyOn(process.stderr,'write').mockReturnValue(true);
+ global.fetch=jest.fn().mockResolvedValue({ok:true,headers:{get:()=> 'text/event-stream'},...stream([
+  {session_id:'s',run_id:'r',events:[{type:'TEXT_MESSAGE_CONTENT',delta:'正在统计'}]},
+  {status:'interrupted',interaction:{interruptId:'i'},events:[{type:'TEXT_MESSAGE_CONTENT',delta:'请选择应用'}]}
+ ])});
+ await run(['question','原话','--app','APP_a',...(progress?['--progress']:[])]);
+ expect(stdout).toHaveBeenCalledTimes(1);
+ expect(JSON.parse(stdout.mock.calls[0][0])).toMatchObject({answer:'正在统计请选择应用',status:'interrupted',interaction:{interruptId:'i'}});
+ const display=stderr.mock.calls.map(([value])=>value).join('');
+ expect(display.includes('正在统计')).toBe(progress);
+ expect(display.includes('请选择应用')).toBe(progress);
+ const states=display.split('\n').filter(line=>line.startsWith('{')).map(line=>JSON.parse(line));
+ expect(states.at(-1)).toMatchObject({session_id:'s',run_id:'r',status:'interrupted'});
+ expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toEqual({question:'原话',app_id:'APP_a'});
  expect(global.fetch).toHaveBeenCalledTimes(1);
 });

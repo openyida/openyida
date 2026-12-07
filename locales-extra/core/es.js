@@ -7,6 +7,7 @@
 module.exports = {
   monitor: { description: "Supervisión proactiva de YiDA: preparar reglas, registrar, consultar y controlar monitores" },
   ask: {
+    app_selection_help: 'Reutilice un ID de aplicación explícito. Si selection.status=needs_selection, pregunte al usuario y espere. Inicialice la aplicación elegida y envíe la pregunta original. Reutilice los esquemas de capacidades conocidos.',
     capability_unavailable: "El servidor no admite la operación o los parámetros necesarios. Actualice el servidor o utilice las capacidades anunciadas.",
     description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',
     invalid_arguments: 'Invalid ask arguments. Run openyida ask --help and use capabilities for the operation input schema.',
@@ -287,11 +288,13 @@ module.exports = {
     docs: '📚 Documentación:'
   },
   app_list: {
-    usage: 'Uso: openyida app-list [--type managed|created] [--page N] [--size N]',
+    usage: 'Uso: openyida app-list [--type managed|created] [--page N] [--size N] [--keyword <text>] [--json]',
     options: 'Opciones:',
     option_type: '  --type TYPE  Ámbito: managed (predeterminado) o created',
     option_page: '  --page N     Número de página, predeterminado: 1',
     option_size: '  --size N     Tamaño de página, predeterminado: 16',
+    option_keyword: '  --keyword TEXT  Filtrar nombres de la página actual sin paginación automática',
+    option_json: '  --json      Devolver items, paginación y estado de selección',
     option_help: '  --help, -h   Mostrar esta ayuda',
     invalid_type: 'Valor de --type no válido «{0}»; valores válidos: {1}',
     invalid_positive_integer: '{0} debe ser un entero positivo; valor recibido: «{1}»',

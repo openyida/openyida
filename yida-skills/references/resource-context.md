@@ -13,7 +13,22 @@
 3. workspace 中的 `project/config.json`、`.cache/<项目名>-schema.json`、`.cache/openyida/**` 等本地 cache/config；
 4. 当前会话历史中已创建或已确认的资源；
 5. 无资源且用户明确说“从零创建 / 新建另一个 / 创建新应用或新页面”时，允许创建缺失资源；
-6. 仍有多个同优先级候选、当前轮显式资源互相冲突，或无法判断目标时，才 `ask_human`。
+6. 仍有多个同优先级候选、当前轮显式资源互相冲突，或无法判断目标时，必须先按当前宿主的确认方式询问用户并等待回答。
+
+## 仅凭应用名称定位时的确认
+
+用户只给应用名称、没有明确 `appType` / URL 或已确认目标时，`app-list` 和 `search-yida-platform-objects` 的结果都是候选，不能把搜索首条、语义排名最高、名称最接近或没有测试后缀当成用户已选定的应用。
+
+问办默认先执行 `openyida app-list --keyword '应用名称' --size 100 --json`。`items` 是当前页按名称筛选并按 `appType` 去重后的候选，`pagination.totalCount` 是筛选前的应用总数；不把它当作匹配数。`selection.status=needs_selection` 时立即澄清，不为凑齐列表继续翻页。`resolved` 只在第一页已覆盖完整范围且仅有一个精确名称匹配时返回；`incomplete` 不表示唯一，缺少可靠总数或只看到后续页时也不会自动选中。需要继续定位时保留原关键词、范围和页大小，只读取 `pagination.nextPage`；不得同时切换多个搜索入口。跨页结果按同一规则汇总，发现多个候选就停止并让用户选择。
+
+定位应用只需要应用元数据；不要列出多个候选的表单、读取 schema、试查客户数据或编写批量扫描脚本来推测目标。普通问办选定应用后交给完整会话处理表单与字段选择。
+
+- 命中多个不同 `appType` 的同名或近似名称应用时，必须先让用户选择；即使其中一项名称完全相同，也不能忽略其余候选直接继续。只有唯一候选且名称与用户给出的名称一致时，才可直接使用；只有一个近似名称也要确认，例如不能自行把“客户销售管理”解释为“销售客户管理”。
+- 按根技能使用当前宿主的人机确认工具（如 `ask_human`），每个选项对应一个应用，展示真实应用名称和 `appType`，有链接时附上链接。同名但 ID 不同的应用不得合并为一个选项；同一 `appType` 的重复结果可去重。候选较多时分批展示或请用户补充名称/链接，不自行缩减成一个“推荐”应用。
+- 提问后等待用户实际回答，确认前不初始化候选应用，不查询其业务数据，也不创建监控；展示选项、默认勾选或 Agent 自己在上一轮猜选都不算用户确认。宿主没有可用的人机确认工具时，在对话中询问并等待，不能自行选择继续。
+- `app-list` 仍有后续页时，不能仅凭当前页的一条匹配判定唯一；也不能通过 `limit=1` 或自行截断搜索结果制造唯一候选。
+
+用户已给出唯一标识，或本会话已经确认同一应用且本轮未切换目标时，直接复用，不重复要求选择；已确认应用的连续追问和监控沿用原会话规则。
 
 ## 本轮显式目标覆盖注入上下文
 
@@ -63,12 +78,12 @@
 | `优化这个页面 URL` | 不 create app/page；直接进入 custom-page + publish existing page |
 | bound 页面 A，但用户说“修复页面 B 的 xx 字段” | 先解析页面/表单 B；B 有 URL/formUuid 时改 B，只有 B 无法唯一识别时询问用户，不能默认改 A |
 | `从零创建一个 CRM 应用` 且无 context | 允许 create app/form/page 并发布 |
-| 多个 app/page 候选 | 按来源优先级选；同级冲突或目标不明才问人 |
+| 多个 app/page 候选 | 按来源优先级解析；名称搜索命中多个应用时先让用户选择，不按排名或相似度代选 |
 
 ## 命令选择
 
 - 已有显式 `appType`、应用 URL 或已绑定资源上下文中的 `appType` 且能唯一解析时，直接复用该 app，不要调用 `app-list` 做存在性确认。
-- 只有用户只给应用名称、存在多个候选、resource context 冲突，或需要诊断目标 app 访问失败时，才运行 `openyida app-list [--type managed|created] [--page N] [--size N]`。默认查询“我管理的”第 1 页、每页 16 条；需要继续查找时按返回提示逐页查询，不要假设命令会自动拉取全量。
+- 只有用户只给应用名称、存在多个候选、resource context 冲突，或需要诊断目标 app 访问失败时，才运行 `openyida app-list [--type managed|created] [--page N] [--size N] [--keyword <text>] [--json]`。默认查询“我管理的”第 1 页、每页 16 条；问办名称定位使用上面的 100 条结构化命令。关键词只筛当前页，不自动拉取全量。不加 `--json` 时仍输出原有 JSON 数组；加上该参数才输出包含 `items`、分页和选择状态的对象。
 - 已知 `appType` 后，查询应用下表单/页面用 `openyida list-forms <appType> [--keyword <text>]`；选择页面发布目标时只用 `formType=display`。
 - 查询表单/页面 Schema、字段 ID 或批量字段摘要用 `openyida get-schema <appType> <formUuid|--all> ...`。
 - 页面、流程、公式或多表 dataBinding 确实需要多个 `fieldId` 时，对每个目标业务表单最多一次性执行 `openyida get-schema <appType> <formUuid> --field-map-json`，读取完整 JSON 并合并到 `.cache/<项目名>-schema.json`。

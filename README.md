@@ -500,7 +500,7 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | `openyida plugin <dev-list\|get\|version-list\|version-get\|extensions\|installed-list\|installed-get\|runtime-list\|probe\|create\|create-version\|save-dev\|configure\|enable\|disable\|upgrade\|uninstall> [pluginId] [version] [options]` | Manage YiDA platform plugin versions, installation state, and runtime registrations |
 | `openyida app-entry get <appType> [--json]` | Read frontend and management runtime entries |
 | `openyida app-entry set <appType> [--frontend <url>\|--frontend-page <formUuid>] [--management <url>\|--management-page <formUuid>] [--clear-frontend] [--clear-management] [--json]` | Register application entries with partial update and readback |
-| `openyida app-list [--type managed\|created] [--page N] [--size N]` | Page through apps I manage or created |
+| `openyida app-list [--type managed\|created] [--page N] [--size N] [--keyword <text>] [--json]` | Page through apps I manage or created |
 | `openyida solution-template <search\|detail\|prepare\|ai-build\|enable\|status> [templateId\|requestId] [options] [--json]` | Solution templates for independent local agents: discovery, cloud AI handoff and direct enable |
 | `openyida ask <capabilities [operation]\|operation> [--input <file.json>\|--data <json>] [--confirm] [--json]` | YiDA ask: queries, analysis, workflow explanations and confirmed business actions |
 | `openyida monitor <capabilities\|prepare\|draft\|get\|list\|register\|pause\|resume\|stop\|runs\|report> [--data <json>\|--input <file.json>] [--confirm] [--json]` | YiDA proactive monitoring: prepare, register, inspect and control monitors |

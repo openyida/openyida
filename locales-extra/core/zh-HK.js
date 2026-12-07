@@ -8,6 +8,7 @@
 module.exports = {
   monitor: { description: "宜搭主動監控：準備規則、註冊任務、查詢及控制監控" },
   ask: {
+    app_selection_help: '已有應用 ID 時直接沿用；selection.status=needs_selection 時先詢問用戶並等待。確定應用後初始化，再原樣傳遞業務問題；沿用已讀取的能力說明。',
     capability_unavailable: "目前伺服器不支援所需操作或參數，請更新伺服器或按實際可用能力處理。",
     description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',
     invalid_arguments: 'Invalid ask arguments. Run openyida ask --help and use capabilities for the operation input schema.',
@@ -289,11 +290,13 @@ module.exports = {
     docs: '📚 文件:'
   },
   app_list: {
-    usage: '用法：openyida app-list [--type managed|created] [--page N] [--size N]',
+    usage: '用法：openyida app-list [--type managed|created] [--page N] [--size N] [--keyword <text>] [--json]',
     options: '選項：',
     option_type: '  --type TYPE  查詢範圍：managed（我管理的，預設）或 created（我建立的）',
     option_page: '  --page N     頁碼，預設：1',
     option_size: '  --size N     每頁數量，預設：16',
+    option_keyword: '  --keyword TEXT  按名稱篩選目前頁面，不自動翻頁',
+    option_json: '  --json      輸出 items、分頁及應用選擇狀態',
     option_help: '  --help, -h   顯示說明',
     invalid_type: '無效的 --type 值「{0}」，有效值：{1}',
     invalid_positive_integer: '{0} 必須是正整數，目前值：「{1}」',

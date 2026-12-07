@@ -162,6 +162,96 @@ describe('run() 正常查询', () => {
   });
 });
 
+describe('按名称定位应用的结构化结果', () => {
+  async function query(apps, totalCount, args = []) {
+    utils.httpGet.mockResolvedValueOnce({ success: true, content: { data: apps, totalCount } });
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      await run(['--keyword', '进销存', '--json', ...args]);
+      expect(log).toHaveBeenCalledTimes(1);
+      expect(error).not.toHaveBeenCalled();
+      return JSON.parse(log.mock.calls[0][0]);
+    } finally {
+      log.mockRestore();
+      error.mockRestore();
+    }
+  }
+
+  test('多个候选立即返回选择状态，不为消歧继续翻页或读取业务数据', async () => {
+    const a = makeApp({ appName: { zh_CN: '进销存' }, appType: 'APP_A' });
+    const b = makeApp({ appName: { zh_CN: '进销存-测试' }, appType: 'APP_B' });
+    const output = await query([a, a, b, makeApp()], 8, ['--size', '4']);
+    expect(output.items.map(app => app.appType)).toEqual(['APP_A', 'APP_B']);
+    expect(output.selection).toEqual({ status: 'needs_selection' });
+    expect(output.pagination).toEqual({
+      pageIndex: 1, pageSize: 4, scannedCount: 4, returnedCount: 2,
+      totalCount: 8, totalPages: 2, hasMore: true, nextPage: 2,
+    });
+    expect(utils.httpGet).toHaveBeenCalledTimes(1);
+    expect(utils.httpGet.mock.calls[0][1]).toBe('/query/app/getAppList.json');
+  });
+
+  test('完整范围中的唯一精确名称可解析，唯一近似名称仍需确认', async () => {
+    const exact = await query([makeApp({ appName: { zh_CN: '进销存' } }), makeApp()], 2);
+    expect(exact.selection).toEqual({ status: 'resolved', appType: 'APP_TEST001' });
+    const approximate = await query([makeApp({ appName: { zh_CN: '进销存管理' } })], 1);
+    expect(approximate.selection).toEqual({ status: 'needs_selection' });
+  });
+
+  test.each([
+    { args: ['--size', '1'], total: 2 },
+    { args: ['--size', '1', '--page', '2'], total: 2 },
+    { args: ['--size', '100'], total: 2 },
+    { args: [], total: undefined },
+    { args: [], total: null },
+    { args: [], total: true },
+    { args: [], total: '' },
+    { args: [], total: ' ' },
+    { args: [], total: -1 },
+    { args: [], total: 'invalid' },
+  ])('不将缺页或缺失总数当作唯一应用：$args / $total', async ({ args, total }) => {
+    const output = await query([makeApp({ appName: { zh_CN: '进销存' } })], total, args);
+    expect(output.selection.status).toBe('incomplete');
+    expect(output.selection).not.toHaveProperty('appType');
+  });
+
+  test('区分完整范围无匹配与当前页无匹配', async () => {
+    const complete = await query([makeApp()], 1);
+    expect(complete.items).toEqual([]);
+    expect(complete.selection.status).toBe('not_found');
+    const partial = await query([makeApp()], 2, ['--size', '1']);
+    expect(partial.items).toEqual([]);
+    expect(partial.selection.status).toBe('incomplete');
+    expect(partial.pagination).toMatchObject({ totalCount: 2, scannedCount: 1, nextPage: 2 });
+  });
+
+  test('缺少有效 appType 的匹配不能自动解析', async () => {
+    const output = await query([makeApp({ appName: { zh_CN: '进销存' }, appType: '' })], 1);
+    expect(output.selection.status).toBe('incomplete');
+  });
+
+  test('--json 不加关键词时保留所有应用和查询范围', async () => {
+    utils.httpGet.mockResolvedValueOnce({ success: true, content: { data: [makeApp()], totalCount: '1' } });
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      await run(['--type', 'created', '--json']);
+      const output = JSON.parse(log.mock.calls[0][0]);
+      expect(output).toMatchObject({ scope: 'created', keyword: null, items: [{ appType: 'APP_TEST001' }] });
+      expect(output).not.toHaveProperty('selection');
+      expect(output.pagination).toMatchObject({ totalCount: 1, hasMore: false, nextPage: null });
+      expect(utils.httpGet.mock.calls[0][2]).toMatchObject({ creator: 'user001' });
+    } finally { log.mockRestore(); }
+  });
+
+  test.each([['--keyword'], ['--keyword', '--json'], ['--keyword', '  ']])(
+    '缺少名称时在读取登录态前报参数错误：%j', async (...args) => {
+      await expect(run(args)).rejects.toThrow('app_list.invalid_argument');
+      expect(utils.loadAuthData).not.toHaveBeenCalled();
+      expect(utils.httpGet).not.toHaveBeenCalled();
+    });
+});
+
 // ── 空列表 ────────────────────────────────────────────────────────────
 
 describe('run() 空列表', () => {

@@ -7,6 +7,7 @@
 module.exports = {
   monitor: { description: "Surveillance proactive YiDA : préparer les règles, enregistrer, consulter et gérer les tâches" },
   ask: {
+    app_selection_help: 'Réutilisez un ID d’application explicite. Si selection.status=needs_selection, interrogez l’utilisateur et attendez. Initialisez l’application choisie puis transmettez la question originale. Réutilisez les schémas de capacités connus.',
     capability_unavailable: "Le serveur ne prend pas en charge cette opération ou ses paramètres. Mettez-le à jour ou utilisez les capacités annoncées.",
     description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',
     invalid_arguments: 'Invalid ask arguments. Run openyida ask --help and use capabilities for the operation input schema.',
@@ -287,11 +288,13 @@ module.exports = {
     docs: '📚 Docs :'
   },
   app_list: {
-    usage: 'Utilisation : openyida app-list [--type managed|created] [--page N] [--size N]',
+    usage: 'Utilisation : openyida app-list [--type managed|created] [--page N] [--size N] [--keyword <text>] [--json]',
     options: 'Options :',
     option_type: '  --type TYPE  Portée : managed (par défaut) ou created',
     option_page: '  --page N     Numéro de page, valeur par défaut : 1',
     option_size: '  --size N     Taille de page, valeur par défaut : 16',
+    option_keyword: '  --keyword TEXT  Filtrer les noms de la page courante sans pagination automatique',
+    option_json: '  --json      Renvoyer items, pagination et état de sélection',
     option_help: '  --help, -h   Afficher cette aide',
     invalid_type: 'Valeur --type non valide « {0} » ; valeurs valides : {1}',
     invalid_positive_integer: '{0} doit être un entier positif ; valeur reçue : « {1} »',

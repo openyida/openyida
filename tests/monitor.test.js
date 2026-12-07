@@ -38,6 +38,16 @@ describe('monitor command delegates the fixed authenticated contract', () => {
     await run(['draft', 'get', '--data', '{"clientRequestId":"native-prepare"}']);
     expect(invoke).toHaveBeenCalledWith('get-yida-monitor-draft', { clientRequestId: 'native-prepare' });
   });
+  test('query follow-up preserves the conversation and complete scope through preparation and recovery', async () => {
+    const prepare = { clientRequestId: 'follow-up', sessionId: 'ask-session', appType: 'APP',
+      intent: '监控 2026 年签订且完全没有回款的合同总数，有变化时通知' };
+    await run(['prepare', '--data', JSON.stringify(prepare), '--json']);
+    expect(invoke).toHaveBeenLastCalledWith('prepare-yida-monitor', prepare);
+    const recovery = { clientRequestId: prepare.clientRequestId, sessionId: prepare.sessionId };
+    await run(['draft', 'get', '--data', JSON.stringify(recovery), '--json']);
+    expect(invoke).toHaveBeenLastCalledWith('get-yida-monitor-draft', recovery);
+    expect(invoke).toHaveBeenCalledTimes(2);
+  });
   test('draft recovery preserves the original request identity', async () => {
     await run(['draft', 'get', '--data', '{"clientRequestId":"original","externalTaskId":"qwen-task"}']);
     expect(invoke).toHaveBeenCalledWith('get-yida-monitor-draft', { clientRequestId: 'original', externalTaskId: 'qwen-task' });

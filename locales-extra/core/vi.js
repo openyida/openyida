@@ -7,6 +7,7 @@
 module.exports = {
   monitor: { description: "Giám sát chủ động YiDA: chuẩn bị quy tắc, đăng ký, xem và quản lý tác vụ" },
   ask: {
+    app_selection_help: 'Dùng lại ID ứng dụng đã chỉ định. Khi selection.status=needs_selection, hãy hỏi người dùng và chờ. Khởi tạo ứng dụng đã chọn rồi chuyển nguyên câu hỏi. Dùng lại lược đồ khả năng đã biết.',
     capability_unavailable: "Máy chủ không hỗ trợ thao tác hoặc tham số cần thiết. Hãy cập nhật máy chủ hoặc sử dụng các khả năng được công bố.",
     description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',
     invalid_arguments: 'Invalid ask arguments. Run openyida ask --help and use capabilities for the operation input schema.',
@@ -287,11 +288,13 @@ module.exports = {
     docs: '📚 Tài liệu:'
   },
   app_list: {
-    usage: 'Cách dùng: openyida app-list [--type managed|created] [--page N] [--size N]',
+    usage: 'Cách dùng: openyida app-list [--type managed|created] [--page N] [--size N] [--keyword <text>] [--json]',
     options: 'Tùy chọn:',
     option_type: '  --type TYPE  Phạm vi: managed (mặc định) hoặc created',
     option_page: '  --page N     Số trang, mặc định: 1',
     option_size: '  --size N     Kích thước trang, mặc định: 16',
+    option_keyword: '  --keyword TEXT  Lọc tên trên trang hiện tại, không tự động chuyển trang',
+    option_json: '  --json      Trả về items, phân trang và trạng thái chọn ứng dụng',
     option_help: '  --help, -h   Hiển thị trợ giúp',
     invalid_type: 'Giá trị --type không hợp lệ “{0}”; giá trị hợp lệ: {1}',
     invalid_positive_integer: '{0} phải là số nguyên dương; giá trị nhận được: “{1}”',

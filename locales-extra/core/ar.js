@@ -7,6 +7,7 @@
 module.exports = {
   monitor: { description: "المراقبة الاستباقية في YiDA: إعداد القواعد وتسجيل مهام المراقبة وعرضها والتحكم فيها" },
   ask: {
+    app_selection_help: 'استخدم معرّف التطبيق المحدد. عند selection.status=needs_selection اسأل المستخدم وانتظر. هيّئ التطبيق المختار ثم أرسل السؤال الأصلي. أعد استخدام مخططات القدرات المعروفة.',
     capability_unavailable: "لا يدعم الخادم العملية أو المعلمات المطلوبة. حدّث الخادم أو استخدم الإمكانات التي يعلن عنها.",
     description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',
     invalid_arguments: 'Invalid ask arguments. Run openyida ask --help and use capabilities for the operation input schema.',
@@ -287,11 +288,13 @@ module.exports = {
     docs: '📚 الوثائق:'
   },
   app_list: {
-    usage: 'الاستخدام: openyida app-list [--type managed|created] [--page N] [--size N]',
+    usage: 'الاستخدام: openyida app-list [--type managed|created] [--page N] [--size N] [--keyword <text>] [--json]',
     options: 'الخيارات:',
     option_type: '  --type TYPE  النطاق: managed (افتراضي) أو created',
     option_page: '  --page N     رقم الصفحة، الافتراضي: 1',
     option_size: '  --size N     حجم الصفحة، الافتراضي: 16',
+    option_keyword: '  --keyword TEXT  تصفية أسماء الصفحة الحالية دون تنقل تلقائي',
+    option_json: '  --json      إرجاع items والصفحات وحالة اختيار التطبيق',
     option_help: '  --help, -h   عرض هذه المساعدة',
     invalid_type: 'قيمة --type غير صالحة «{0}»؛ القيم الصالحة: {1}',
     invalid_positive_integer: 'يجب أن تكون {0} عددًا صحيحًا موجبًا؛ القيمة المستلمة: «{1}»',

@@ -7,6 +7,7 @@
 module.exports = {
   monitor: { description: "YiDA सक्रिय निगरानी: नियम तैयार करें, कार्य पंजीकृत करें और निगरानी प्रबंधित करें" },
   ask: {
+    app_selection_help: 'स्पष्ट ऐप ID का पुनः उपयोग करें। selection.status=needs_selection होने पर उपयोगकर्ता से पूछें और प्रतीक्षा करें। चुना गया ऐप प्रारंभ करें और मूल प्रश्न भेजें। ज्ञात क्षमता स्कीमा का पुनः उपयोग करें।',
     capability_unavailable: "सर्वर आवश्यक कार्रवाई या पैरामीटर का समर्थन नहीं करता। सर्वर अपडेट करें या उसकी उपलब्ध क्षमताओं का उपयोग करें।",
     description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',
     invalid_arguments: 'Invalid ask arguments. Run openyida ask --help and use capabilities for the operation input schema.',
@@ -287,11 +288,13 @@ module.exports = {
     docs: '📚 दस्तावेज़:'
   },
   app_list: {
-    usage: 'उपयोग: openyida app-list [--type managed|created] [--page N] [--size N]',
+    usage: 'उपयोग: openyida app-list [--type managed|created] [--page N] [--size N] [--keyword <text>] [--json]',
     options: 'विकल्प:',
     option_type: '  --type TYPE  दायरा: managed (डिफ़ॉल्ट) या created',
     option_page: '  --page N     पृष्ठ संख्या, डिफ़ॉल्ट: 1',
     option_size: '  --size N     प्रति पृष्ठ संख्या, डिफ़ॉल्ट: 16',
+    option_keyword: '  --keyword TEXT  वर्तमान पृष्ठ पर नाम फ़िल्टर करें; स्वचालित पृष्ठांकन नहीं',
+    option_json: '  --json      items, पृष्ठांकन और ऐप चयन की स्थिति लौटाएँ',
     option_help: '  --help, -h   यह सहायता दिखाएँ',
     invalid_type: 'अमान्य --type मान “{0}”; मान्य मान: {1}',
     invalid_positive_integer: '{0} एक धनात्मक पूर्णांक होना चाहिए; प्राप्त मान: “{1}”',

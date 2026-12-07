@@ -25,6 +25,20 @@ beforeEach(() => {
 });
 afterAll(() => { global.fetch = originalFetch; });
 
+test('ask help exposes application selection and delegation without auth or network discovery', async () => {
+  const output = jest.spyOn(console, 'log').mockImplementation(() => {});
+  try {
+    expect(await run(['--help'])).toBe(false);
+    const help = output.mock.calls[0][0];
+    expect(help).toContain('app-list --keyword');
+    expect(help).toContain('selection.status=needs_selection');
+    expect(help).toContain('ask initialize-yida-app');
+    expect(help).toContain('ask question');
+    expect(getAccessToken).not.toHaveBeenCalled();
+    expect(global.fetch).not.toHaveBeenCalled();
+  } finally { output.mockRestore(); }
+});
+
 test('uses one CLI authenticated relay request and preserves business payload', async () => {
   expect(await invoke('query-form-data', { app_id: 'app', form_id: 'form' })).toEqual(business);
   expect(global.fetch).toHaveBeenCalledTimes(1);
@@ -139,6 +153,24 @@ test.each(['UNKNOWN', 'CONFLICTED', 'FAILED', 'EXPIRED', 'STALE', 'NOT_FOUND'])(
 function capabilities(operation, properties, extra = {}) {
   return { contract_version: '1', operations: [{ operation, input_schema: { properties }, ...extra }] };
 }
+test.each(['prepare-yida-monitor', 'get-yida-monitor-draft'])(
+  '%s forwards the original conversation only when the server supports it', async operation => {
+    const payload = { clientRequestId: 'follow-up', sessionId: 'ask-session' };
+    global.fetch.mockResolvedValueOnce(response(200, capabilities(operation, { clientRequestId: {}, sessionId: {} })))
+      .mockResolvedValueOnce(response(200, { status: 'success', data: { sessionId: 'ask-session', draftId: 'draft' } }));
+    const result = await invoke(operation, payload);
+    expect(result.data.sessionId).toBe(payload.sessionId);
+    expect(JSON.parse(global.fetch.mock.calls[1][1].body)).toEqual(payload);
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+  });
+test.each(['prepare-yida-monitor', 'get-yida-monitor-draft'])(
+  '%s does not drop the conversation or dispatch against an older server', async operation => {
+    global.fetch.mockResolvedValueOnce(response(200, capabilities(operation, { clientRequestId: {} })));
+    await expect(invoke(operation, { clientRequestId: 'follow-up', sessionId: 'ask-session' }))
+      .rejects.toMatchObject({ code: 'INVALID_ARGUMENTS', details: { unsupported_fields: ['sessionId'], retryable: false } });
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    expect(global.fetch.mock.calls[0][1].method).toBe('GET');
+  });
 test('enhanced AIBI discovers supported fields and preserves arguments and context', async () => {
   const payload = { question: 'total', app_id: 'APP', dataset_ids: ['FORM', 'FORM2'] };
   const result = { ...business, ask_context: { version: '1', sources: [{ object_id: 'FORM' }], next_actions: [{ type: 'call', operation: 'execute-action' }] } };

@@ -8,7 +8,7 @@
 - 表单结果中的 `id` 就是 `form_id` / `dataset_id`；同一结果的 `app_id` / `app_type` 是所属应用。不要从名称编造 ID。
 - 指定应用的表单搜索使用 `filters=[{"field":"app_type","operator":"eq","value":"已确认的应用ID"}]`；多个应用分别查询，不在一个 AND 条件组中并列多个 app_type。
 - 字段、TableField、选项或类型未明确时调用 `describe-yida-platform-object`。用户已明确提供的资源 URL 可提取唯一标识，执行时仍由服务端验证。
-- 候选有歧义时让用户选择。姓名先用 `search-contacts` 解析，只有明确结果的 canonical user_id 才用于过滤。
+- 应用搜索按[应用名称定位确认规则](../../../references/resource-context.md#仅凭应用名称定位时的确认)处理：多个不同应用先提问并等待用户选择，单个近似名称也不代选。姓名先用 `search-contacts` 解析，只有明确结果的 canonical user_id 才用于过滤。
 - “我的应用”等范围按当前服务端支持的用户态搜索说明执行，不将“我有权访问”自行缩窄为“我创建”。
 
 ## 操作目录
