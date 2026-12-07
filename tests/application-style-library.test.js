@@ -214,7 +214,7 @@ test('all thirteen shared themes include native form layout and style guidance',
 
 test('form skills describe component capabilities with direct instructions', () => {
   const files = [
-    'yida-create-form-page/SKILL.md',
+    'yida-form-field-config/SKILL.md',
     'yida-create-form-page/references/form-field-properties.md',
     'yida-design/SKILL.md',
     'yida-design/references/native-form-styles.md',
