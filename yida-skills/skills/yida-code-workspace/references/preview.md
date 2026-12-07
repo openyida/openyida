@@ -4,6 +4,14 @@
 
 ## 构建和预览
 
+应用已开启测试环境时，先将当前账号加入本轮测试版本：
+
+```bash
+openyida code-workspace start-test APP_ID --json
+```
+
+该命令不打开测试环境开关，也不发布应用。发布生成下一轮测试版本、或当前账号退出测试后，再次预览前重新执行。测试环境关闭时省略这一步。遇到 `CODE_WORKSPACE_TEST_CONTEXT_UNAVAILABLE` 时，保留本地源码，确认开关已开启后执行 `start-test`，再重试原预览命令。
+
 读取应用工作区并修改本地文件后：
 
 ```bash
@@ -11,7 +19,7 @@ openyida code-workspace build APP_ID ./workspace --json
 openyida code-workspace app-preview APP_ID ./workspace --json
 ```
 
-`build` 优先复用已校验产物，再选择本地或服务端构建。`app-preview` 保存当前源码草稿，登记同一份构建，将引用写入已有应用草稿，返回 `url`、逐页 `pageUrls`、`previewId` 和 `sourceDigest`。这一步不发布应用。向使用者展示可点击的预览链接即可，无需选择技术版本。
+`build` 优先复用已校验产物，再选择本地或服务端构建。`app-preview` 保存当前源码草稿，登记同一份构建，将引用写入已有应用草稿，返回 `url`、逐页 `pageUrls`、`previewId` 和 `sourceDigest`。`previewId` 对应应用草稿版本，不代表独立预览记录。这一步不发布应用。向使用者展示可点击的预览链接即可，无需选择技术版本。
 
 预览通过原工作台加载页面：有草稿资源时读取草稿 Schema 和构建，没有草稿覆盖时继续原加载流程。同应用的菜单、页面链接、前进后退、刷新和新窗口保持预览上下文。跨应用和外部链接沿用原地址。切页不重新构建。
 
@@ -40,3 +48,12 @@ openyida code-workspace publish-application APP_ID --json
 发布读取已保存引用，不重新编译。不会自动开启测试开关。管理端同样采用“预览 → 保存”流程。
 
 兼容命令 `confirm-preview` 只核对当前源码是否仍匹配草稿，不签发确认票据，也不是保存前置步骤。`preview` 仍为本地预览；单独使用 `push` 只保存源码，`register` 只登记构建。发布读回与真实页面运行验收分别记录。
+
+## 核验生效范围
+
+| 测试环境 | 保存后 | 正式访问何时更新 |
+| --- | --- | --- |
+| 关闭 | 应用保存成功后立即生效 | 回读在线版本并访问正式页面确认 |
+| 开启 | TEST_SAVED、effective=false，测试身份可访问新草稿 | 正式访问继续显示上一在线版本；发布成功后才切换 |
+
+核验正式结果前先退出测试，以普通访问身份打开应用。分别检查保存未发布、发布后的页面和跨页跳转，不能以测试预览已更新代替正式生效。

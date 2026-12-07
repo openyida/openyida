@@ -56,6 +56,24 @@ describe('agent-capabilities summary', () => {
     }
   });
 
+  test.each([
+    ['default host login', { credential_source: 'qwenwork_cloud' }, 'cloud_token'],
+    ['selected OAuth organization', { auth_profile: 'fixture-profile', credential_source: 'dingtalk_oauth' }, 'caller_open_url'],
+  ])('Web exposes explicit device organization login while preserving %s', (_name, login, mode) => {
+    jest.doMock('../lib/core/env', () => ({ buildEnvironmentSnapshot: () => ({ active: { projectRoot: os.tmpdir() } }) }));
+    jest.doMock('../lib/core/utils', () => ({ findProjectRoot: () => os.tmpdir(),
+      getAuthStatus: () => ({ auth_mode: 'token', status: 'ok', can_auto_use: true, ...login }),
+      detectRuntimeCapabilities: () => ({ tool: 'qwenwork', subtype: 'qwenwork_web', capabilities: { agent_browser: true } }),
+    }));
+    const snapshot = require('../lib/core/agent-capabilities').buildAgentCapabilitiesSummary();
+    expect(snapshot.builder_path.interactive_login.mode).toBe(mode);
+    expect(snapshot.builder_path.interactive_login.recommended_command).toBe(mode === 'cloud_token' ? null : 'openyida login --no-browser');
+    expect(snapshot.builder_path.auth.organization_login).toMatchObject({
+      oauth_command: 'openyida login --device --request-only --json',
+      device_login: { mode: 'device_code', browser_owner: 'user', poll_command: 'openyida login --device --poll --json' },
+    });
+  });
+
   test('task policy changes affect the manifest digest and capability output', () => {
     const capabilities = require('../lib/core/agent-capabilities');
     const manifest = require('../lib/core/command-manifest').buildCommandManifest({ version: 'test', t: key => key });

@@ -24,7 +24,7 @@ describe('CI workflow triggers', () => {
     expect(workflow.on).not.toHaveProperty('pull_request_target');
   });
 
-  test('pins the macOS runner without changing check names or matrix coverage', () => {
+  test('uses main runner labels without changing check names or matrix coverage', () => {
     const job = workflow.jobs.test;
     const matrix = job.strategy.matrix;
     const combinations = matrix.os.flatMap(os => matrix['node-version'].map(version => ({ os, 'node-version': version })))
@@ -33,8 +33,8 @@ describe('CI workflow triggers', () => {
       'ubuntu-latest/18', 'ubuntu-latest/20', 'ubuntu-latest/22', 'ubuntu-latest/24',
       'macos-latest/20', 'windows-latest/20',
     ].sort());
-    expect(matrix.include).toEqual([{ os: 'macos-latest', 'node-version': '20', runner: 'macos-15-intel' }]);
-    expect(job['runs-on']).toBe('${{ matrix.runner || matrix.os }}');
+    expect(matrix.include).toBeUndefined();
+    expect(job['runs-on']).toBe('${{ matrix.os }}');
     expect(job.name).toBe('Test (Node ${{ matrix.node-version }}, ${{ matrix.os }})');
     expect(job.strategy['fail-fast']).toBe(false);
   });
@@ -61,7 +61,10 @@ describe('CI workflow triggers', () => {
     expect(install.env.CHROME_HEADLESS_VERSION).toMatch(/^\d+\.\d+\.\d+\.\d+$/);
     expect(install.run).toContain('set -euo pipefail');
     expect(install.run).toContain('curl --fail');
-    expect(install.run).toContain('https://storage.googleapis.com/chrome-for-testing-public/${CHROME_HEADLESS_VERSION}/mac-x64/chrome-headless-shell-mac-x64.zip');
+    expect(install.run).toContain('case "$(uname -m)" in');
+    expect(install.run).toContain('arm64) browser_platform=mac-arm64');
+    expect(install.run).toContain('x86_64) browser_platform=mac-x64');
+    expect(install.run).toContain('https://storage.googleapis.com/chrome-for-testing-public/${CHROME_HEADLESS_VERSION}/${browser_platform}/chrome-headless-shell-${browser_platform}.zip');
     expect(install.run).toContain('"$browser_bin" --version');
     expect(install.run).toContain('>> "$GITHUB_OUTPUT"');
     expect(steps.indexOf(install)).toBeLessThan(steps.indexOf(browser));
@@ -71,7 +74,16 @@ describe('CI workflow triggers', () => {
     const serialSuites = browser.run.split('--runTestsByPath ')[1].trim().split(/\s+/);
     const excludedSuites = remaining.run.split('--testPathIgnorePatterns ')[1].trim().split(/\s+/);
     expect(serialSuites).toEqual(['tests/analysis-theme-browser.test.js']);
-    expect(excludedSuites).toEqual(serialSuites);
+    const probes = steps.find(step => step.name === 'Run macOS process probes');
+    expect(probes.if).toBe("(success() || failure()) && runner.os == 'macOS'");
+    expect(probes.run).toContain('--runInBand');
+    const processSuites = probes.run.split('--runTestsByPath ')[1].trim().split(/\s+/);
+    expect(processSuites).toContain('tests/agent-parent-watch.test.js');
+    expect(processSuites).toContain('tests/qwenwork-cloud-login.test.js');
+    expect(excludedSuites.slice().sort()).toEqual([...serialSuites, ...processSuites].sort());
+    expect(new Set(excludedSuites).size).toBe(excludedSuites.length);
+    expect(steps.indexOf(browser)).toBeLessThan(steps.indexOf(probes));
+    expect(steps.indexOf(probes)).toBeLessThan(steps.indexOf(remaining));
     expect(steps.indexOf(browser)).toBeLessThan(steps.indexOf(remaining));
     expect(remaining.if).toBe("(success() || failure()) && runner.os == 'macOS'");
     for (const step of [install, browser, remaining]) {expect(step).not.toHaveProperty('continue-on-error');}
@@ -86,7 +98,9 @@ describe('CI workflow triggers', () => {
     const serialSuites = probes.run.split('--runTestsByPath ')[1].trim().split(/\s+/);
     const excludedSuites = remaining.run.split('--testPathIgnorePatterns ')[1].trim().split(/\s+/);
     expect(serialSuites).toContain('tests/agent-parent-watch.test.js');
+    expect(serialSuites).toContain('tests/agent-command.test.js');
     expect(serialSuites).toContain('tests/postinstall-codex.test.js');
+    expect(serialSuites).toContain('tests/analysis-theme-browser.test.js');
     expect(new Set(serialSuites).size).toBe(serialSuites.length);
     expect(excludedSuites.slice().sort()).toEqual(serialSuites.slice().sort());
     expect(remaining.if).toBe("(success() || failure()) && runner.os == 'Windows'");

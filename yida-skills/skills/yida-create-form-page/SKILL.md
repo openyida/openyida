@@ -36,6 +36,7 @@ description: 新建或修改宜搭普通表单，添加业务字段、富文本�
 - create 成功后，将 formUuid 记录到 `.cache/<项目名>-schema.json`
 - `create`、`batch` 新建步骤和 `resume` 自动保存服务端默认数据视图，将已显示的实例标题置于最后一个数据列；核对回执 `defaultView.readbackVerified=true`。视图未完成时保留已创建的 formUuid；保存已受理但回读待确认时按 `nextAction` 只读核验，不重放写入或新建表单。用户指定列配置时，创建后再用 `yida-form-view` 保存并回读。
 - 完整应用生成场景中，create 成功并记录 formUuid 后，把核心普通表单交给 `yida-data-management` 默认写入 1-3 条业务化示例记录。
+- 迁移、复刻或拆分应用时沿用已确认的数据计划，不默认写入示例记录；保留来源业务约定，真实字段和引用按目标映射适配，历史记录与试用数据分别处理。
 - update / add-option / bind-datasource / validation / rule 等字段级操作不要求先执行外部 `get-schema`；直接提交 compact JSON 或字段 label/fieldId，CLI 会读取当前表单、定位字段，并在成功 JSON 中输出 compact `resolved`/`updatedProps` evidence。字段解析失败或歧义时，按 `diagnostics[].candidates` 补 `tableLabel`、修正 label，或再执行一次 compact `get-schema`。
 - 字段定义或变更定义需要落盘时，必须使用 agent 的结构化文件写入工具创建到 `<projectRoot>/.cache/openyida/<项目名或任务名>/`，例如 `<projectRoot>/.cache/openyida/pm/pm-fields-team.json`
 - 创建或更新表单结构时，按[布局决策规则](#布局决策规则)规划组件树；编辑已有表单时保留原组件树

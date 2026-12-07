@@ -38,6 +38,29 @@ describe('projectRoot / skills runtime integration', () => {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
+  test.each(['EPERM', 'EACCES'])('inaccessible desktop skills path does not prevent capability discovery: %s', (code) => {
+    const homeDir = path.join(tmpDir, 'home');
+    const workspace = path.join(tmpDir, 'work');
+    const protectedDir = path.join(homeDir, '.qwenworkcn', 'skills');
+    fs.mkdirSync(protectedDir, { recursive: true });
+    fs.mkdirSync(workspace, { recursive: true });
+    const original = fs.statSync;
+    const stat = jest.spyOn(fs, 'statSync').mockImplementation((file, ...args) => {
+      if (path.resolve(String(file)) === protectedDir) {
+        throw Object.assign(new Error('sandbox denies skill directory'), { code });
+      }
+      return original(file, ...args);
+    });
+    try {
+      const skills = buildSkillsDiagnostics({ cwd: workspace, projectRoot: workspace, homeDir,
+        env: { QWENWORK_INTEGRATION_MODE: 'desktop' } });
+      expect(skills.candidates.find((candidate) => candidate.parent === protectedDir)).toMatchObject({
+        usable: false, writable: false, nearest_existing_parent: null,
+      });
+      expect(skills.selected.scope).toBe('workspace');
+    } finally { stat.mockRestore(); }
+  });
+
   test('runtime workspace source wins over cwd project probing', () => {
     const workspace = path.join(tmpDir, 'work');
     const cwd = path.join(tmpDir, 'repo');

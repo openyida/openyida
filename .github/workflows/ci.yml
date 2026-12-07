@@ -32,7 +32,7 @@ jobs:
 
   test:
     name: Test (Node ${{ matrix.node-version }}, ${{ matrix.os }})
-    runs-on: ${{ matrix.runner || matrix.os }}
+    runs-on: ${{ matrix.os }}
     needs: validation
     strategy:
       fail-fast: false
@@ -53,11 +53,6 @@ jobs:
             node-version: '22'
           - os: windows-latest
             node-version: '24'
-        include:
-          # Keep the check name stable while avoiding the constrained macOS arm64 pool.
-          - os: macos-latest
-            node-version: '20'
-            runner: macos-15-intel
 
     steps:
     - name: Checkout code
@@ -74,13 +69,15 @@ jobs:
 
     # Process probes and installer migration run serially so concurrent workers
     # cannot starve process readiness, directory creation or skill-cache copies.
+    # Enrollment also freezes the CLI bundle and starts a real background child.
+    # The real Chrome CSS probe also runs here to avoid parallel worker pressure.
     - name: Run Windows process probes
       if: runner.os == 'Windows'
-      run: npm run test:unit -- --runInBand --runTestsByPath tests/provider-preflight.test.js tests/agent-background-startup.test.js tests/agent-private-directory-windows.test.js tests/agent-parent-watch.test.js tests/postinstall-codex.test.js
+      run: npm run test:unit -- --runInBand --runTestsByPath tests/provider-preflight.test.js tests/agent-background-startup.test.js tests/agent-private-directory-windows.test.js tests/agent-parent-watch.test.js tests/agent-command.test.js tests/postinstall-codex.test.js tests/analysis-theme-browser.test.js
 
     - name: Run remaining Windows tests
       if: (success() || failure()) && runner.os == 'Windows'
-      run: npm run test:unit -- --testPathIgnorePatterns tests/provider-preflight.test.js tests/agent-background-startup.test.js tests/agent-private-directory-windows.test.js tests/agent-parent-watch.test.js tests/postinstall-codex.test.js
+      run: npm run test:unit -- --testPathIgnorePatterns tests/provider-preflight.test.js tests/agent-background-startup.test.js tests/agent-private-directory-windows.test.js tests/agent-parent-watch.test.js tests/agent-command.test.js tests/postinstall-codex.test.js tests/analysis-theme-browser.test.js
 
     # Use a pinned Chrome CSS renderer without the VM's desktop display lifecycle.
     - name: Install macOS headless browser
@@ -92,12 +89,17 @@ jobs:
         set -euo pipefail
         browser_dir="$RUNNER_TEMP/openyida-headless-shell"
         browser_zip="$browser_dir/browser.zip"
+        case "$(uname -m)" in
+          arm64) browser_platform=mac-arm64 ;;
+          x86_64) browser_platform=mac-x64 ;;
+          *) echo "Unsupported macOS architecture" >&2; exit 1 ;;
+        esac
         mkdir -p "$browser_dir"
         curl --fail --silent --show-error --location --retry 2 --connect-timeout 15 --max-time 180 \
-          "https://storage.googleapis.com/chrome-for-testing-public/${CHROME_HEADLESS_VERSION}/mac-x64/chrome-headless-shell-mac-x64.zip" \
+          "https://storage.googleapis.com/chrome-for-testing-public/${CHROME_HEADLESS_VERSION}/${browser_platform}/chrome-headless-shell-${browser_platform}.zip" \
           --output "$browser_zip"
         unzip -q "$browser_zip" -d "$browser_dir"
-        browser_bin="$browser_dir/chrome-headless-shell-mac-x64/chrome-headless-shell"
+        browser_bin="$browser_dir/chrome-headless-shell-${browser_platform}/chrome-headless-shell"
         "$browser_bin" --version
         echo "path=$browser_bin" >> "$GITHUB_OUTPUT"
 
@@ -107,9 +109,14 @@ jobs:
         OPENYIDA_BROWSER_BIN: ${{ steps.macos_browser.outputs.path }}
       run: npm run test:unit -- --runInBand --runTestsByPath tests/analysis-theme-browser.test.js
 
+    # Isolate child-process readiness and installation from the parallel suite.
+    - name: Run macOS process probes
+      if: (success() || failure()) && runner.os == 'macOS'
+      run: npm run test:unit -- --runInBand --runTestsByPath tests/provider-preflight.test.js tests/agent-background-startup.test.js tests/agent-parent-watch.test.js tests/agent-command.test.js tests/postinstall-codex.test.js tests/qwenwork-cloud-login.test.js tests/qwenwork-desktop-login.test.js
+
     - name: Run remaining macOS tests
       if: (success() || failure()) && runner.os == 'macOS'
-      run: npm run test:unit -- --testPathIgnorePatterns tests/analysis-theme-browser.test.js
+      run: npm run test:unit -- --testPathIgnorePatterns tests/analysis-theme-browser.test.js tests/provider-preflight.test.js tests/agent-background-startup.test.js tests/agent-parent-watch.test.js tests/agent-command.test.js tests/postinstall-codex.test.js tests/qwenwork-cloud-login.test.js tests/qwenwork-desktop-login.test.js
 
     - name: Run tests
       if: runner.os == 'Linux'

@@ -1,6 +1,6 @@
 ---
 name: yida-code-workspace
-description: 准备和修改应用多文件源码，管理公共组件，生成独立应用预览并保存已确认的源码与构建；按现有条件送测、发布，或迁移旧单文件 Canvas 和 JSX 页面。
+description: 准备和修改应用多文件源码，管理公共组件，生成应用草稿预览并保存已确认的源码与构建；按现有条件送测、发布，或迁移旧单文件 Canvas 和 JSX 页面。
 ---
 
 # 多文件代码工作区
@@ -147,7 +147,7 @@ build 生成 runtime.manifest.json（构建清单）和 files/（构建文件）
 
 ### 2. 准备测试环境并绑定页面
 
-先在应用设置中开启测试环境，再执行：
+应用已开启测试环境且用户要求显式送测时执行；测试环境关闭时按[应用预览与源码保存](references/preview.md)操作，不要求开启开关：
 
 ```bash
 openyida code-workspace start-test APP_ID --json
