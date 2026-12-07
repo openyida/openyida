@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 海外版宜搭暂不适用当前 OAuth token 登录与创建应用链路；如需在海外版宜搭创建应用，请使用 `2026.7.14-2` 以前的版本，例如 `npm install -g openyida@2026.7.13`。
 
-## [Unreleased]
+## [2026.12.7-1] - 2026-12-07
 
 - **直接新建流程表单**。`create-process` 新建时直接创建流程表单并核对流程绑定。传入已有普通表单的 `--formUuid` 时转换原表。需要示例数据时，可先发布本人审批，核验示例后再发布正式业务流程。
 
