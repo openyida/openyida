@@ -322,7 +322,9 @@ const MAX_TARBALL_BYTES = 2992 * 1024;
 // Existing-app migration, split and modernization guidance adds one shared workflow
 // and scoped consumer links. Node 20 measures 10,910,080 unpacked bytes;
 // advance one 16 KiB content step and retain the per-file cap.
-const MAX_UNPACKED_BYTES = 10656 * 1024;
+// Conditional automation deletion measures 10,923,329 unpacked bytes on Node 20.
+// Use the next 16 KiB boundary and retain the compressed and per-file caps.
+const MAX_UNPACKED_BYTES = 10672 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -390,7 +392,8 @@ const MAX_UNPACKED_BYTES = 10656 * 1024;
 // Device authorization adds exactly one shipped runtime module.
 // Two auth runtime modules and one scoped login reference add exactly three files.
 // One shared existing-app workflow is the only additional packaged file.
-const MAX_ENTRY_COUNT = 870;
+// Conditional automation deletion adds one shipped runtime module.
+const MAX_ENTRY_COUNT = 871;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
