@@ -321,7 +321,9 @@ const MAX_TARBALL_BYTES = 2992 * 1024;
 // bring Node 20 unpacked content to 10,879,672 bytes; next 16 KiB boundary.
 // Offline designer draft compilation and projection measure 10,939,688 unpacked
 // bytes on Node 22. Retain the next 16 KiB boundary.
-const MAX_UNPACKED_BYTES = 10688 * 1024;
+// The shared form-field guide and designer draft skill bring the unpacked size
+// to 10,946,039 bytes. Retain the next 16 KiB boundary.
+const MAX_UNPACKED_BYTES = 10704 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -389,7 +391,8 @@ const MAX_UNPACKED_BYTES = 10688 * 1024;
 // Device authorization adds exactly one shipped runtime module.
 // Two auth runtime modules and one scoped login reference add exactly three files.
 // Form, automation, approval and shared designer drafts add four runtime modules.
-const MAX_ENTRY_COUNT = 873;
+// Designer draft adds four skill documents and shared form fields add one guide.
+const MAX_ENTRY_COUNT = 878;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
