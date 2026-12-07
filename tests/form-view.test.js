@@ -3,13 +3,23 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { run, execute, parseArgs, configHash, validatePatch } = require('../lib/app/form-view');
+const { run, execute, parseArgs, configHash, writableConfigHash, viewReadbackAction, validatePatch } = require('../lib/app/form-view');
 
 let dir;
 let client;
 let config;
 let views;
 let backupPath;
+test.each([undefined, 'VIEW_A'])('recovery argv resolves to a declared read-only command for view %s', async viewUuid => {
+  const action = viewReadbackAction({ appType: 'APP_TEST', formUuid: 'FORM_TEST', viewUuid });
+  const entry = require('../lib/core/command-manifest').flattenCommandManifest().find(item => item.id === action.commandId);
+  expect(entry.path).toEqual([action.argv[0]]);
+  expect(entry.sideEffect.read_actions).toContain(action.args.action);
+  const parsed = parseArgs(action.argv.slice(1));
+  expect(parsed).toMatchObject(action.args);
+  await execute(parsed, client);
+  expect(client.postFormOnce).not.toHaveBeenCalled();
+});
 const view = id => ({ viewUuid: id, viewType: 'table', name: JSON.stringify({ zh_CN: id }), status: JSON.stringify({ PC: 'ACTIVATED' }) });
 const read = (action, extra = []) => parseArgs([action, 'APP_TEST', 'FORM_TEST', ...extra, '--json']);
 function file(value) {
@@ -204,11 +214,74 @@ test('stale expected hash and concurrent changes both stop before mutation', asy
   expect(client.postFormOnce).not.toHaveBeenCalled();
 });
 
-test('readback mismatch is a failure even after a successful write acknowledgement', async () => {
-  client.postFormOnce.mockResolvedValue({ success: true });
-  await expect(execute(save({ defaultConfig: { widths: { name: 250 } } }), client)).rejects.toMatchObject({
-    code: 'FORM_VIEW_READBACK_MISMATCH', details: { mutationAccepted: true, retrySafe: false, backupPath },
+test('recovers a stale save readback with one write', async () => {
+  const previous = JSON.parse(JSON.stringify(config));
+  const write = client.postFormOnce.getMockImplementation();
+  client.postFormOnce.mockImplementationOnce(async (...args) => {
+    const response = await write(...args);
+    client.postForm.mockResolvedValueOnce({ success: true, content: previous });
+    return response;
   });
+
+  const result = await execute(save({ defaultConfig: { widths: { name: 250 } } }), client);
+  expect(result.readbackVerified).toBe(true);
+  expect(result.config.defaultConfig.widths.name).toBe(250);
+  expect(client.postFormOnce).toHaveBeenCalledTimes(1);
+});
+
+test('reports a concurrent edit immediately without repeating the save', async () => {
+  const write = client.postFormOnce.getMockImplementation();
+  client.postFormOnce.mockImplementationOnce(async (...args) => {
+    const response = await write(...args);
+    client.postForm.mockClear();
+    config.defaultConfig.unknownPlatformSetting = false;
+    return response;
+  });
+
+  await expect(execute(save({ defaultConfig: { widths: { name: 250 } } }), client)).rejects.toMatchObject({
+    code: 'FORM_VIEW_READBACK_MISMATCH', details: { mutationAccepted: true, retrySafe: false },
+  });
+  expect(client.postForm).toHaveBeenCalledTimes(1);
+  expect(client.postFormOnce).toHaveBeenCalledTimes(1);
+});
+
+test('a persistent stale save fails verification after one read-only retry', async () => {
+  client.postFormOnce.mockImplementationOnce(async () => {
+    client.postForm.mockClear();
+    return { success: true };
+  });
+  await expect(execute(save({ defaultConfig: { widths: { name: 250 } } }), client)).rejects.toMatchObject({
+    code: 'FORM_VIEW_READBACK_MISMATCH', details: { mutationAccepted: true, retrySafe: false, backupPath,
+      readbackStatus: 'stale', expectedHash: expect.any(String), actualHash: expect.any(String),
+      differences: [{ path: '$.defaultConfig.widths.name', expectedType: 'number', actualType: 'number' }] },
+  });
+  expect(client.postForm).toHaveBeenCalledTimes(2);
+  expect(client.postFormOnce).toHaveBeenCalledTimes(1);
+});
+
+test('writable verification hashes ignore only known derived timestamp and button i18n fields', () => {
+  const before = { staticConfig: { buttonList: [{ name: { zh_CN: '详情' } }] }, defaultConfig: { showFields: ['a', 'b'] } };
+  const after = { staticConfig: { buttonList: [{ name: { type: 'i18n', zh_CN: '详情', en_US: '详情', pureEn_US: '详情', key: null } }] }, defaultConfig: { showFields: ['a', 'b'], latestUpdateTime: 123 } };
+  expect(writableConfigHash(before)).toBe(writableConfigHash(after));
+  after.staticConfig.buttonList[0].name.customSetting = null;
+  expect(writableConfigHash(before)).not.toBe(writableConfigHash(after));
+  delete after.staticConfig.buttonList[0].name.customSetting;
+  after.defaultConfig.showFields.reverse();
+  expect(writableConfigHash(before)).not.toBe(writableConfigHash(after));
+});
+
+test('readback diagnostics expose paths and types without configuration values', async () => {
+  const write = client.postFormOnce.getMockImplementation();
+  client.postFormOnce.mockImplementationOnce(async (...args) => {
+    const result = await write(...args);
+    config.defaultConfig.privateSetting = 'do-not-log-this-value';
+    return result;
+  });
+  let failure;
+  try {await execute(save({ defaultConfig: { widths: { name: 250 } } }), client);} catch (error) {failure = error;}
+  expect(failure.details).toMatchObject({ readbackStatus: 'mismatch',
+    differences: [{ path: '$.defaultConfig.privateSetting', expectedType: 'undefined', actualType: 'string' }] });
+  expect(JSON.stringify(failure.details)).not.toContain('do-not-log-this-value');
 });
 
 test('accepts only the server-generated latestUpdateTime difference on readback', async () => {

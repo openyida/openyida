@@ -48,7 +48,7 @@ openyida ask question '哪些商品库存积压，可能是什么原因？' --ap
 
 收到 `status=completed`、无错误或待交互请求且已有可用答案/产物时，直接按[会话结果契约](references/conversation.md#结果与停止条件)回答并结束本轮；不例行调用 `status/result`、写文件或运行脚本复核。会话结果不要求原子操作的 `ask_context`、`execution_status` 或分页字段。
 
-## 原有 30 个原子操作
+## 问办原子操作
 
 用于固定脚本、参数明确的单步请求及有依据的降级，读取[原子入口](references/atomic-entry.md)。原子能力和服务端 Agent 复用业务服务，不通过 CLI 相互递归调用。参数错误先修正；权限拒绝不得绕过；办理结果未知不得换用原子执行命令重做。
 

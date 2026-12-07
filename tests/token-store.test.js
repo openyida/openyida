@@ -7,6 +7,7 @@ const path = require('path');
 const {
   clearTokenSession,
   getAuthProfilePointerFilePath,
+  getAuthSelectionRevision,
   getBusinessContextFilePath,
   getTokenFilePath,
   getUserProfileFilePath,
@@ -33,6 +34,33 @@ describe('token-store', () => {
 
   afterEach(() => {
     fs.rmSync(projectRoot, { recursive: true, force: true });
+  });
+
+  test('older OAuth completion cannot replace a newer project choice or its credentials', () => {
+    const options = { projectRoot, authDir };
+    const session = { access_token: 'old', refresh_token: 'refresh', base_url: 'https://www.aliwork.com',
+      client_id: 'cli', corp_id: 'corp-a', user_id: 'user-a' };
+    saveTokenSession(session, options);
+    const selectionRevision = getAuthSelectionRevision(options);
+    const selected = saveTokenSession({ ...session, corp_id: 'corp-b', access_token: 'selected' }, options);
+    expect(() => saveTokenSession({ ...selected, access_token: 'stale' }, { ...options, selectionRevision }))
+      .toThrow('auth_selection_changed');
+    expect(loadTokenSession(options)).toMatchObject({ corp_id: 'corp-b', access_token: 'selected' });
+  });
+
+  test('host launcher and npm CLI share the same identity and project selection, while temporary login stays isolated', () => {
+    const env = { QWENWORK_INTEGRATION_MODE: 'desktop',
+      QWENWORK_CLIENT_OPENYIDA_IDENTITY: 'a'.repeat(64), QWENWORK_CLIENT_OPENYIDA_PROJECT: 'b'.repeat(64),
+      OPENYIDA_AUTH_DIR: authDir };
+    const options = { projectRoot, authDir, env };
+    const session = { access_token: 'selected-access', refresh_token: 'selected-refresh',
+      base_url: 'https://www.aliwork.com', client_id: 'cli', corp_id: 'enterprise', user_id: 'employee' };
+    saveTokenSession(session, options);
+    const reloaded = { projectRoot: path.join(projectRoot, 'different-cwd'), env };
+    expect(loadTokenSession(reloaded)).toMatchObject({ corp_id: 'enterprise', access_token: 'selected-access' });
+    const temporary = { ...options, authDir: path.join(projectRoot, 'temporary-auth'), projectRoot: path.join(projectRoot, 'temporary-project') };
+    expect(loadTokenSession(temporary)).toBeNull();
+    expect(loadTokenSession({ ...options, env: { ...env, QWENWORK_CLIENT_OPENYIDA_PROJECT: 'c'.repeat(64) } })).toBeNull();
   });
 
   test('saves and loads token session per environment', () => {

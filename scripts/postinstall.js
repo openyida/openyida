@@ -292,32 +292,39 @@ openyida copy
 
 ## 子技能目录
 
+钉钉数字员工接入已有宜搭审批、预审补件、受理跟进和运行排障加载 \`yida-digital-employee-approval\`。新建完整应用先用 \`yida-app\`，由其按阶段加载该场景技能。数字员工身份与连接由独立安装的 DWS 管理；普通个人待办、流程代理、群机器人、宜搭内置 AI 助理和虚拟人形象不触发。仅说“数字人”且含义不明时先确认产品与任务。
+
+一般门户、首页和工作台默认使用自定义页面，通过 \`yida-create-page\` 创建并交给 Canvas 开发。用户明确要求宜搭原生门户或明确排除用自定义页面做门户时，加载 \`yida-create-portal\`，使用 \`create-portal\`。
+
 已有流程的当前任务查询、流程审批转交或管理员转交，直接加载 \`yida-data-management\`，使用 \`data query process-tasks\` 和 \`data transfer task\`，并回读实际处理人。修改流程中的转交操作权限才使用 \`yida-process-rule\`。
 原生酷卡片仅在用户明确指定宜搭原生酷卡片（交互/置顶卡片）或继续已明确上下文时加载 \`yida-cool-card\`。它用 cardPageCode/cardTemplateId；CARD 资源和 dataCardDesigner 属于 \`yida-data-card\`，Canvas 展示卡片归页面。酷卡片 CLI 负责创建、读取与模板查询，返回官方入口由用户配置保存，再由 CLI 回读；不代替编辑器保存、发布或发送，不修改权益或官方卡片开关。
 原生数据卡片仅在用户显式指定宜搭原生数据卡片，或继续已明确的原生卡片操作时加载 \`yida-data-card\`。泛称卡片、指标卡、看板、投放或数据播报不触发；完整应用搭建也不自动添加该资源。自定义页面内的卡片随页面发布；页面虽有 CARD 引用，只改外层仍属页面任务，明确修改源卡片才进入原生卡片技能。
 
 日常宜搭问办（已有业务查询、分析、流程解释、关系血缘和已发布动作办理）先加载 \`yida-ask\`，统一使用 \`openyida ask\`；办理仍须展示提案并获得用户确认。仅为搭建定位资源继续原搭建流程。
 
+持续关注宜搭业务、按规则定时汇报以及暂停、恢复或停止已有监控时，先加载 \`yida-monitor\`，使用 \`openyida monitor\`。保留已确认的业务条件、频率和结束要求；根据真实注册与回读状态反馈，由现有创建回调同步问办任务。
+
 根据用户意图先命中一个大类目录，再选择最匹配的子技能。支持 \`use_skill\` / \`search_skills\` 的宿主中，必须调用 \`use_skill("<技能名>", "<本次目的>")\` 加载子技能；不要用 Read / read_file / cat 读取 SKILL.md 路径，也不要猜测 .skills、插件缓存或 workspace/project/.skills。\`skills-index.json\` 的 \`route_groups\` 与下表一致，供 yida-agent 或同构宿主做机器路由。机器路由推荐顺序：先用 \`route_groups[].signals\` 命中 \`yida-skills/<area>\` 大类，只在该 \`category\` 下用 skill 的 description/tags/signals 精排，再调用 \`use_skill\`。完全没有 \`use_skill\` 的本地工具，才允许按根技能路由表选定技能，并按 \`skills/<技能名>/SKILL.md\` 定位当前阶段唯一必要的 SKILL.md，禁止并发批量读取多个 SKILL.md。
 
 | 大类目录 | 第一层意图信号 | 子技能 |
 | --- | --- | --- |
 | \`yida-skills/ask\` | 已有业务问答、聚合分析、审批解释、关系血缘、已发布动作办理 | \`yida-ask\` |
+| \`yida-skills/monitor\` | 直接创建宜搭主动监控、持续关注、定时汇报、查询及控制监控 | \`yida-monitor\` |
 | \`yida-skills/context\` | 登录、退出、组织信息、Schema、fieldId、只读预检 | \`yida-login\`, \`yida-logout\`, \`yida-basic-info\`, \`yida-get-schema\`, \`yida-corp-efficiency\` |
 | \`yida-skills/app\` | 从零搭应用、导航、多语言、AI 老应用主题升级 | \`yida-app\`, \`yida-create-app\`, \`yida-nav-group\`, \`yida-i18n\`, \`yida-upgrade-app-theme\`（仅明确要求升级，必须 ask_human 确认） |
 | \`yida-skills/design\` | 完整应用需求分析、产品 PRD、单页 UI 改造、主页面视觉设计、应用主题色、全局换肤、图片素材 | \`yida-requirement-analysis\`, \`yida-prd\`, \`yida-design\`, \`yida-image-assets\` |
 | \`yida-skills/form\` | 表单字段、公式、校验、业务规则、批量录入、数据记录、日期为空、日期区间筛选 | \`yida-create-form-page\`, \`yida-formula\`, \`yida-formula-evaluate\`, \`yida-business-rule\`, \`yida-canvas-table-form\`, \`yida-table-form\`, \`yida-data-management\` |
-| \`yida-skills/process\` | 审批、流程表单、流程规则、代理人 | \`yida-create-process\`, \`yida-process-rule\`, \`yida-agent-center\` |
-| \`yida-skills/page\` | 自定义展示页、YidaCodeCanvas 组件、dataBinding、DataBridge、轮询刷新列表或 KPI、历史平台 JSX 组件页面维护、发布、导航壳、PPT | \`yida-create-page\`, \`yida-canvas-custom-page\`, \`yida-custom-page\`, \`yida-canvas-data-binding\`, \`yida-canvas-upgrade\`, \`yida-publish-page\`, \`yida-openyida-publish-guard\`, \`yida-density\`, \`yida-nav-shell\`, \`yida-ppt-slider\` |
-| \`yida-skills/analytics\` | 用户显式指定宜搭原生数据卡片；报表、统计、图表、Recharts、ECharts、看板、驾驶舱 | \`yida-data-card\`, \`yida-report\`, \`yida-rechart\`, \`yida-chart\`, \`yida-dashboard\` |
+| \`yida-skills/process\` | 审批、流程表单、流程规则、代理人、钉钉数字员工预审与补件 | \`yida-create-process\`, \`yida-process-rule\`, \`yida-agent-center\`, \`yida-digital-employee-approval\` |
+| \`yida-skills/page\` | 自定义展示页、宜搭原生门户、YidaCodeCanvas 组件、dataBinding、DataBridge、轮询刷新列表或 KPI、历史平台 JSX 组件页面维护、发布、导航壳、PPT | \`yida-create-page\`, \`yida-create-portal\`, \`yida-canvas-custom-page\`, \`yida-custom-page\`, \`yida-canvas-data-binding\`, \`yida-canvas-upgrade\`, \`yida-publish-page\`, \`yida-openyida-publish-guard\`, \`yida-density\`, \`yida-nav-shell\`, \`yida-ppt-slider\` |
+| \`yida-skills/analytics\` | 用户显式指定宜搭原生数据卡片；报表、统计、图表、Recharts、ECharts、看板、驾驶舱；报表转原生大屏并对照 | \`yida-data-card\`, \`yida-report\`, \`yida-rechart\`, \`yida-chart\`, \`yida-chart-colors\`, \`yida-dashboard\`, \`yida-datav\`, \`report-to-native-datav\` |
 | \`yida-skills/integration\` | 明确指定宜搭原生酷卡片；连接器、钉钉开放平台、外部 API、数据源、集成自动化 | \`yida-cool-card\`, \`yida-integration\`, \`yida-dingtalk-openapi\`, \`yida-connector\`, \`yida-connector-safe-actions\`, \`yida-data-source-connectors\` |
 | \`yida-skills/access\` | 平台/应用/表单/页面权限、公开访问、分享 | \`yida-corp-manager\`, \`yida-app-permission\`, \`yida-form-permission\`, \`yida-page-config\` |
-| \`yida-skills/ops\` | Sequence、VOC、OpenYida 故障、Issue/Fork PR | \`yida-db-seq-fix\`, \`yida-voc\`, \`yida-feedback\` |
+| \`yida-skills/ops\` | Sequence、VOC、OpenYida 宜搭反馈、Issue/Fork PR | \`yida-db-seq-fix\`, \`yida-voc\`, \`yida-feedback\` |
 | \`yida-skills/agent\` | 导出对话、读取钉钉文档/听记、会议纪要/闪记转 PRD | \`yida-export-conversation\`, \`yida-document-markdown\`, \`yida-tingji\`, \`yida-flash-note-to-prd\` |
 
 ## 本地使用问题反馈
 
-OpenYida 反复报错、不会提 Issue/PR、没有 GitHub 账号或源码时加载 \`yida-feedback\`，先整理脱敏本地报告；外部提交按用户授权执行，修复贡献通过个人 Fork。普通宜搭 VOC 清单用 \`yida-voc\`。
+OpenYida 故障、体验建议或修复贡献加载 \`yida-feedback\`，普通反馈默认提交宜搭，无需 GitHub 账号。Agent 整理，客户确认后提交；仅在用户明确选择公开贡献时走 GitHub。宜搭 VOC 清单用 \`yida-voc\`。
 
 ## 执行规则
 

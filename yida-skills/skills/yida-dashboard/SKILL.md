@@ -1,6 +1,6 @@
 ---
 name: yida-dashboard
-description: "经营分析看板/驾驶舱/数据大屏产品化交付；用于指标判断、趋势分析或投屏监控，不用于普通待办工作台和办事门户。含真实数据、筛选联动、卡片截图、组织内短链和钉钉待办闭环。常规图表使用 yida-rechart；明确 ECharts、复杂 ECharts option 或维护旧图表时使用 yida-chart。普通统计优先 yida-report。"
+description: "搭建数据看板（Dashboard）、驾驶舱和数据大屏，设计指标、图表、筛选及下钻交互。默认使用自定义页面和可编程数据卡片，通过服务端查询取得统计结果。普通待办工作台和办事门户交给页面技能；明确要求宜搭原生大屏时使用 yida-datav。"
 license: MIT
 metadata:
   audience: developers
@@ -14,37 +14,55 @@ metadata:
     - data-visualization
 ---
 
-# 宜搭 Dashboard 经营看板技能
+# 宜搭数据看板（Dashboard）与数据大屏
 
 ## 核心定位
 
-本技能负责完整 Dashboard 产品化交付：业务指标、真实数据、交互筛选、洞察、派单、截图和分享闭环。它决定“看什么、怎么组织、怎么验收”：
+用户指定沿用某张原生报表的数据、公式、筛选或接口来重新设计看板时，加载 `yida-report-to-custom-page` 核对绑定并连接报表查询；本技能组织分析内容和布局。普通自定义分析看板默认使用可编程数据卡片。
+
+需要可编程数据卡片时，加载 `use_skill("yida-programmable-card", "按看板的承载方式配置可编程数据卡片")`。该技能分别说明原生报表与 CodeCanvas 的数据接入，集中提供组件、主题、筛选和下钻指引。
+
+本技能按分析任务确定阅读顺序、页面布局与指标口径。多卡页面按[多卡页面排布](references/structure-and-layout.md#多卡页面排布)安排；多页面任务按[多页面分析设计](references/analysis-pages.md)检查差异与分析闭环。卡片数量和内容组合按实际需求决定。
+
+本技能决定看板展示哪些指标、如何组织图表、筛选后怎样查询以及如何验收。按业务需要配置后续操作和分享入口：
 
 - 页面容器、状态、筛选、响应式、副作用：`yida-canvas-custom-page`。
 - Canvas 真实数据：`yida-canvas-data-binding`。
 - 常规图表：`yida-rechart`。
 - 只有用户明确要求 ECharts、需要复杂 ECharts `option`/扩展系列，或维护已有图表时，才使用 `yida-chart`。
 
+## 搭建入口
+
+经营总览可运行 `openyida sample openyida-page-template dashboard-overview`，将生成组件合并进 Canvas 页面。按业务需要填入筛选、关键指标、主分析、辅助对照和数据表，保留每张卡独立数据绑定。主图与对照按内容和容器宽度分配空间，窄容器按阅读顺序堆叠。数据大屏按目标分辨率和阅读距离设计布局。
+
+先按[主题配色](references/theme-presets.md#从项目主题落实到图表)确定主系列、对照、分类与状态，再为每张卡写一句业务问题，确定标题、数值单位、时间范围、比较对象与操作结果。按[视觉与交互验收](../yida-programmable-card/references/presentation.md#视觉与交互验收)检查首屏和实际操作，再交付。
+
 ## 何时触发
 
-- 已确认的经营分析、指标比较、趋势判断或投屏监控需求。
-- 现有经营看板的指标卡截图、分析分享或派单闭环。
+- 已确认的经营分析、指标比较、趋势判断或实时监控需求。
+- 现有数据看板的指标卡截图、分析分享或派单闭环。
 
 按页面主任务判断，不按名称触发：综合工作台由 `yida-canvas-custom-page` 实现，可包含业务分析、洞察与快捷操作；这些区块按 PRD 组织，常规图表使用 `yida-rechart`。含图表、管理者身份或隐藏导航不足以触发整页 Dashboard 流程；经营分析本身为页面主任务时使用本技能。首页选择遵循 [首页按任务选择](../yida-requirement-analysis/references/experience-groups.md#首页按任务选择)。
 
-单个普通统计报表优先 `yida-report`；只解决单张图的实现问题时按“图表路由边界”选择 `yida-rechart` 或 `yida-chart`。
+用户选择原生报表页面时使用 `yida-report`。自定义页面按已选的可编程卡片或原生报表查询路径接入数据，再按“图表路由边界”选择 `yida-rechart` 或 `yida-chart`。
+
+## 页面承载
+
+- 数字大屏、数据大屏、驾驶舱和实时监控页面默认使用自定义页面，由 `yida-canvas-custom-page` 创建页面源码并发布。`screen` 只表示自定义页面的展示场景。
+- 仅在用户明确要求宜搭原生大屏时加载 `yida-datav`，选择原生承载；先核实目标平台的原生大屏能力和操作入口，沿用用户指定的承载方式。
+- 报表或聚合表可以作为自定义大屏的数据来源，数据来源不改变页面承载类型。
 
 ## 默认交付物
 
-1. 单屏控制塔结构，见 `references/structure-and-layout.md`。
+1. 按分析问题选择版式；经营简报、预算对账、时间探索和明细工作台可以采用不同结构。控制塔只用于匹配的监控任务，见 `references/structure-and-layout.md`。
 2. 真实数据绑定：聚合指标走报表/聚合结果，明细走分页查询；禁止前端拉全量后聚合。
-3. 视觉主题和信息层级，见 `references/theme-presets.md`。按共享主题选择规则先拒绝第一直觉，再比较新候选；平台预置主题使用应用 `--theme`，自定义色盘使用应用级主题 CSS 文件，页面只消费运行时变量。
+3. 视觉主题和信息层级，见 `references/theme-presets.md`。先读取应用当前主题与项目设计，已有主题直接沿用；尚无主题时按共享主题选择规则比较候选。平台预置主题使用应用 `--theme`，自定义色盘使用应用级主题 CSS 文件，页面只消费运行时变量。大屏的图表、地图、筛选和浮层一起配套，不因“大屏”自动改为深色科技风。
 4. 筛选与图表联动；控件必须受控并真实改变下方数据。
-5. 每元素可派单：`saveFormData → 集成自动化 → 待办2.0 ConnectorCall`。
-6. 卡片截图分享：真实可点击，截图时排除截图按钮本身。
+5. 用户需要派单时接入：`saveFormData → 集成自动化 → 待办2.0 ConnectorCall`。
+6. 用户需要截图分享时接入真实能力；截图排除操作按钮，不放无实现的分享入口。
 7. PC / 平板 / 手机响应式。
 8. 隐藏导航时的组织内分享 URL；需要页面内导航壳时调用 `yida-nav-shell`。
-9. loading / empty / error / freshness 状态与 1–3 条业务洞察。
+9. loading / empty / error / freshness 状态，以及有数据依据的业务结论。
 
 ## 实现边界
 
@@ -60,7 +78,7 @@ metadata:
 ## 交付流程
 
 ```text
-[Step 1] 澄清业务范围 → 5–8 个经营维度、指标、角色与刷新频率
+[Step 1] 确定每页分析问题 → 对应指标、数据粒度、角色与下一步动作；不固定维度数量
    ↓
 [Step 2] 数据契约 → appType/formUuid/fieldId/report/connector endpoint
    ↓
@@ -68,29 +86,29 @@ metadata:
    ↓
 [Step 4] 用 yida-design 决定 dashboard/screen、主题、Shell、Archetype
    ↓
-[Step 5] 生成或编写 dashboard-overview.canvas.jsx / data-screen.canvas.jsx
+[Step 5] 按已确认的设计编写数据看板或数据大屏源码，可复用 dashboard-overview 示例
    ↓
 [Step 6] 用 hooks 实现筛选、轮询、截图、hash/导航与 cleanup
    ↓
 [Step 7] 常规图表交 yida-rechart；仅命中 ECharts 条件才交 yida-chart
    ↓
-[Step 8] compileCanvasLocal 快检；获用户确认后发布并回读 Schema
+[Step 8] compileCanvasLocal 快检；在用户授权范围内发布并回读 Schema
    ↓
-[Step 9] 隐藏导航、验证组织内 URL、截图、数据刷新和派单闭环
+[Step 9] 保留应用导航；仅用户明确要求全屏展示或沉浸式页面时隐藏。验收 URL、截图、真实筛选、下钻和所需动作
 ```
 
 自定义页面入口：
 
-- `prd.md` 决定页面目标、指标、区块和交互，`design.md` 决定主题、布局和视觉状态；`page-spec.json` 只作为生成器需要时的派生输入。
+- 页面目标、指标、区块和交互沿用主流程已确认的业务要求，主题、布局和视觉状态沿用应用设计；已有 `prd.md`、`design.md` 时读取对应内容。`page-spec.json` 只作为生成器需要时的派生输入。
 - 主题与配色统一由 `yida-design` 确定，沿用已确认的项目设计；不得按业务关键词套固定看板色盘。
-- 用户强调“大屏 / 指挥舱 / 实时监控”时使用 `screen` 场景；普通经营看板使用 `dashboard` 场景。
+- 用户强调“大屏 / 指挥舱 / 实时监控”时使用 `screen` 场景；普通数据看板使用 `dashboard` 场景。
 - `.canvas.jsx` 编译与发布细节以 `yida-canvas-custom-page` 为准；不要把 `openyida check-page`、`.oyd.jsx` 或 `renderJsx` 写成默认步骤。
 
 ## 数据与派单边界
 
 ### 真实数据
 
-- KPI / 趋势 / 占比必须来自服务端聚合、报表结果或明确的聚合接口。
+- KPI、趋势和占比通过可编程卡片查询 API 或已验证的服务端聚合接口计算。
 - 明细查询必须分页；不得拉全量后 `reduce` 冒充生产聚合。
 - 使用 `YidaCodeCanvas` 组件实现的页面使用 `dataBinding` + `DataBridge` + 外层 yida JS-API 桥；只有桥不可用时才降级同源 `fetch`，并保留错误态与 cleanup。
 - 不得在 `YidaCodeCanvas` 组件内使用 `this.dataSourceMap`；连接器代理转 `yida-canvas-data-binding`。
@@ -114,7 +132,7 @@ metadata:
 3. 筛选、周期切换、Tabs、刷新按钮均为受控状态，并真实驱动列表/KPI/图表派生数据。
 4. 所有数据请求都有 loading / error / retry；静默刷新保留旧数据。
 5. 所有可见按钮必须有真实 handler 或显式 disabled。
-6. 截图按钮必须可用，并在截图时用 class/属性排除自身。
+6. 提供截图按钮时必须可用，并在截图时用 class/属性排除自身。
 7. 移动端 KPI 改 2 列或横向滚动，图表纵向堆叠。
 8. 隐藏应用导航后需要跨模块切换时，交 `yida-nav-shell`，默认用 React `useState` / hash。
 
@@ -182,6 +200,7 @@ use_skill("yida-chart", "实现明确要求的 ECharts 或维护旧 native 图�
 - 发布后回读到 `YidaCodeCanvas` 与非空 `runtimeCode`。
 - 至少一个 KPI/列表/图表来自真实数据契约；否则标记 draft。
 - 筛选、刷新、移动端、截图、空/载/错态实际可用。
+- 画布、卡片、图表、地图、控件和浮层符合应用主题；分类色、数值渐变与状态色分别核对，同一业务对象跨图同色。主题切换后重新检查，未实测时保留视觉待验收状态。
 - 常规图表已使用 `yida-rechart`；使用 `yida-chart` 时交付说明明确命中了哪条 ECharts 例外。
 - 需要派单时，真实待办 ConnectorCall 和字段映射验证通过。
 - 隐藏导航时，最终组织内 URL 保留 `isRenderNav=false`。

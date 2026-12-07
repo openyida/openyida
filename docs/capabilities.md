@@ -1,6 +1,6 @@
 # OpenYida 功能完整列表
 
-这份清单面向宜搭使用者和 AI Agent，按本地 OpenYida `2026.8.19` 的 101 条命令和技能路由整理。参数细节可以继续查看 `openyida --help`、`openyida <command> --help` 或 `openyida commands --json`。
+这份清单面向宜搭使用者和 AI Agent，按当前 CLI 与技能路由整理。完整命令和参数以当前安装版本的 `openyida commands --json`、`openyida <command> --help` 及 [CLI 命令表](../README_zhCN.md) 为准。
 
 <Note>
 日常使用建议先运行 `openyida agent-capabilities --summary-json`，它会轻量返回版本、登录态、组织、工作目录和命令清单摘要。只有排查命令契约、权限元数据或登录异常时，再使用完整的 `openyida agent-capabilities --json`。
@@ -24,19 +24,37 @@
 | 默认轻量预检 | `openyida agent-capabilities --summary-json` |
 | 获取完整 Agent 能力诊断 | `openyida agent-capabilities --json` |
 
+## 业务问办与主动监控
+
+已有应用的自然语言查询、统计、审批解释和业务办理使用 [宜搭问办](../yida-skills/skills/yida-ask/SKILL.md)。复用明确的应用 ID；只有名称时，使用应用列表定位，多候选先请用户选择。首次进入目标应用先初始化并核对就绪状态，再原样传入业务问题。会话返回可用的完成结果后直接交付；超时或中断时恢复原会话，不重新提交问题或办理动作。
+
+| 功能 | 执行操作 |
+|---|---|
+| 按应用名称定位并读取分页、选择状态 | `openyida app-list --keyword "<名称>" --size 100 --json` |
+| 初始化已确定的应用 | `openyida ask initialize-yida-app --data '{"app_type":"APP_EXAMPLE"}' --json` |
+| 发起问办并显示公开回复进度 | `openyida ask question "<原始问题>" --app <appType> --progress --json` |
+| 在原会话继续追问 | `openyida ask question "<原始问题>" --session <id> --progress --json` |
+| 读取状态、结果或取消原运行 | `openyida ask status` / `result` / `cancel`，携带 `--session <id> --run <id>` |
+| 回复澄清或已确认的业务提案 | `openyida ask reply --session <id> --interrupt <id> --answer "<回复>"`；明确同意或拒绝提案时使用 `--approve` / `--reject` |
+| 上传附件、读取报告授权链接 | `openyida ask upload --file <path>` / `openyida ask report-link --resource <id>` |
+| 查询原子操作及输入格式 | `openyida ask capabilities [operation] --json` |
+| 创建、查询和控制宜搭主动监控 | `openyida monitor <capabilities\|prepare\|draft\|get\|list\|register\|pause\|resume\|stop\|runs\|report> [--data <json>\|--input <file.json>] [--json]`；注册使用 `--confirm` |
+
+[主动监控](../yida-skills/skills/yida-monitor/SKILL.md) 按实际规则、执行状态和回读结果确认是否启用。普通业务问答交给问办会话；卡片搭建中的聚合配置校验、接口排障和脚本化 CSV 导出继续使用 [可编程数据分析](../yida-skills/skills/yida-analysis-query/SKILL.md)。
+
 ## 应用与组织管理
 
 原生数据卡片支持 `data-card list/create/get/save/publish/probe`，可导出完整 Schema、备份保存草稿并独立发布；`save --config` 从真实表单字段搭建九类原生组件、多指标和同源下拉筛选，probe 逐组件核对运行时数据；单卡最多五个图表。配置字段及图表使用原生数据模型，详见[数据卡片指南](guides/data-cards.md)。投放另有 `release-get/release-save/release-check/release-test/refs`，支持播报配置、启停、显式测试发送和使用记录，群安装仍需钉钉客户端确认，门户暂不自动挂载。`app-settings <appType> --section theme|basic|data-card --json` 返回目标应用的主题、业务前后台配置或数据卡片管理入口。
 
 | 功能 | 执行操作 |
 |---|---|
-| 查询我管理的或我创建的应用（手动分页） | `openyida app-list [--type managed\|created] [--page N] [--size N]` |
+| 查询我管理的或我创建的应用（手动分页、当前页名称筛选） | `openyida app-list [--type managed\|created] [--page N] [--size N] [--keyword <text>] [--json]` |
 | 创建应用 | `openyida create-app "<应用名称>"` |
 | 更新应用名称、自定义主题、导航风格、Logo 来源、布局、访问态应用导航显示 | `openyida update-app <appType> [--theme-file <css>] [--nav-theme light\|dark\|white\|gray] [--logo-source appIcon\|customImage] [--layout side\|top\|l_shape]` |
 | 启用应用 / 上线应用 | `openyida app-online <appType> [--to-ding-app-center] [--show-app-center]` |
 | 停用应用 / 下线应用 | `openyida app-offline <appType> [--to-ding-app-center] [--show-app-center]` |
 | 导出应用迁移包 | `openyida export <appType> [output]` |
-| 导入应用迁移包 | `openyida import <file> [name]` |
+| 导入应用迁移包（先确认保留原主题或升级） | `openyida import <file> [name] --theme-mode modern\|legacy` |
 | 管理左侧导航分组 | `openyida nav-group <list\|create\|rename\|delete\|move\|order\|auto-order\|hide\|show> <appType> ...` |
 | 管理应用管理员 | `openyida app-permission <get\|set\|add\|remove\|search-user> ...` |
 | 管理应用多语言 | `openyida i18n <overview\|config\|languages\|list\|upsert\|delete\|translate\|translate-all\|upgrade> <appType> ...` |
@@ -143,6 +161,10 @@
 | 保存公开访问/分享配置 | `openyida save-share-config <appType> ...` |
 | 查询页面分享配置 | `openyida get-page-config <appType> <formUuid>` |
 | 规划公开表单镜像字段 | `openyida externalize-form <appType> <formUuid> [--schema-file file]` |
+
+全量查询 `data query form --all` 会以 `complete` 标明是否核实了本次请求范围的分页覆盖，`fetchedCount` 是返回行数，`sourceTotalCount` 是服务端最近有效的声明总数，缺失时为 `null`。旧字段 `totalCount` 保留原有回退行为。未核实读全时 `complete: false`，并返回 `incompleteReason`。检查依据是当前查询的回包及其中可用的记录标识。
+
+表单详情自动补读子表时，补读不完整则保留原内联行，并在 `_openyidaIncompleteSubforms` 中说明字段和原因。
 
 ## 报表、看板与可视化
 

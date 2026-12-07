@@ -18,6 +18,62 @@ describe('agent-capabilities summary', () => {
     jest.dontMock('../lib/core/utils');
   });
 
+  test.each([
+    ['ordinary OAuth', { tool: 'codex' }, {}, 'unsupported', true],
+    ['usable session', { tool: 'codex' }, { status: 'ok', can_auto_use: true }, 'unsupported', false],
+    ['injected token', { tool: 'yida-agent' }, { auth_source: 'env', status: 'ok', can_auto_use: true }, 'not_required', false],
+    ['missing injected token', { tool: 'yida-agent' }, { failure_reason: 'env_token_missing' }, 'not_required', false],
+    ['Codex storage access denied', { tool: 'codex' }, { failure_reason: 'auth_store_access_denied', status: 'auth_store_access_denied' }, 'not_required', false],
+    ['QwenWork cloud', { tool: 'qwenwork', subtype: 'qwenwork_web' }, {}, 'cloud_token', false],
+    ['QwenWork desktop', { tool: 'qwenwork', subtype: 'qwenwork_desktop' }, {}, 'desktop_ticket', false],
+  ])('device fallback discovery preserves %s authentication', (_name, runtime, login, mode, hasDeviceFallback) => {
+    jest.doMock('../lib/core/env', () => ({
+      buildEnvironmentSnapshot: () => ({ active: { projectRoot: os.tmpdir(), projectRootExists: true } }),
+    }));
+    jest.doMock('../lib/core/utils', () => ({
+      findProjectRoot: () => os.tmpdir(),
+      getAuthStatus: () => ({ auth_mode: 'token', status: 'not_logged_in', can_auto_use: false, ...login }),
+      detectRuntimeCapabilities: () => runtime,
+    }));
+    const { buildAgentCapabilities, buildAgentCapabilitiesSummary } = require('../lib/core/agent-capabilities');
+    for (const snapshot of [buildAgentCapabilitiesSummary(), buildAgentCapabilities()]) {
+      const interactive = snapshot.builder_path.interactive_login;
+      expect(interactive.mode).toBe(mode);
+      if (login.failure_reason === 'auth_store_access_denied') {
+        expect(snapshot.builder_path.auth.missing_token_action).toBe('STOP_AND_REPAIR_AUTH_STORAGE');
+        expect(interactive.agent_action).toBe('repair_auth_storage_before_login');
+      }
+      if (hasDeviceFallback) {
+        expect(interactive.recommended_command).toBeNull();
+        expect(interactive.device_fallback).toMatchObject({
+          when: 'user_requested_device_login_or_loopback_callback_unreachable',
+          request_command: 'openyida login --device --request-only --json',
+          poll_command: 'openyida login --device --poll --json',
+        });
+      } else {
+        expect(JSON.stringify(interactive)).not.toContain('device_fallback');
+      }
+    }
+  });
+
+  test.each([
+    ['default host login', { credential_source: 'qwenwork_cloud' }, 'cloud_token'],
+    ['selected OAuth organization', { auth_profile: 'fixture-profile', credential_source: 'dingtalk_oauth' }, 'caller_open_url'],
+  ])('Web exposes explicit device organization login while preserving %s', (_name, login, mode) => {
+    jest.doMock('../lib/core/env', () => ({ buildEnvironmentSnapshot: () => ({ active: { projectRoot: os.tmpdir() } }) }));
+    jest.doMock('../lib/core/utils', () => ({ findProjectRoot: () => os.tmpdir(),
+      getAuthStatus: () => ({ auth_mode: 'token', status: 'ok', can_auto_use: true, ...login }),
+      detectRuntimeCapabilities: () => ({ tool: 'qwenwork', subtype: 'qwenwork_web', capabilities: { agent_browser: true } }),
+    }));
+    const snapshot = require('../lib/core/agent-capabilities').buildAgentCapabilitiesSummary();
+    expect(snapshot.builder_path.interactive_login.mode).toBe(mode);
+    expect(snapshot.builder_path.interactive_login.recommended_command).toBe(mode === 'cloud_token' ? null : 'openyida login --no-browser');
+    expect(snapshot.builder_path.auth.organization_login).toMatchObject({
+      oauth_command: 'openyida login --device --request-only --json',
+      device_login: { mode: 'device_code', browser_owner: 'user', poll_command: 'openyida login --device --poll --json' },
+    });
+  });
+
   test('task policy changes affect the manifest digest and capability output', () => {
     const capabilities = require('../lib/core/agent-capabilities');
     const manifest = require('../lib/core/command-manifest').buildCommandManifest({ version: 'test', t: key => key });

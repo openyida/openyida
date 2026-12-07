@@ -13,6 +13,8 @@ jest.mock('../lib/core/utils', () => ({
     base_url: 'https://example.com',
   })),
   triggerLogin: jest.fn(),
+  httpGet: jest.fn(),
+  requestWithAutoLogin: jest.fn((request, auth) => request(auth)),
   resolveBaseUrl: jest.fn(() => 'https://example.com'),
 }));
 
@@ -43,6 +45,7 @@ jest.mock('../lib/integration/integration-api', () => ({
 }));
 jest.mock('../lib/integration/integration-readback', () => ({
   verifyLogicflowFinalState: jest.fn(),
+  verifyDataDeleteVersion: jest.fn(),
   projectAddDataAssignments: jest.fn(() => []),
   projectConnectorAssignments: jest.fn(() => []),
   projectSystemTokenBindings: jest.fn(() => []),
@@ -56,6 +59,7 @@ jest.mock('../lib/connector/yida-system-token', () => {
   return { ...actual, resolveYidaSystemToken: jest.fn() };
 });
 
+const { httpGet } = require('../lib/core/utils');
 const { fetchFormPageList } = require('../lib/app/form-navigation');
 const integrationApi = require('../lib/integration/integration-api');
 const integrationReadback = require('../lib/integration/integration-readback');
@@ -63,6 +67,7 @@ const connectorSchema = require('../lib/integration/integration-connector-schema
 const systemToken = require('../lib/connector/yida-system-token');
 const { run } = require('../lib/integration/integration-create');
 const { loadIntegrationScenarios } = require('../scripts/eval/integration-contract/scenario-loader');
+const { deleteFixture } = require('./helpers/integration-delete-fixture');
 
 describe('integration create command', () => {
   let logSpy;
@@ -86,6 +91,7 @@ describe('integration create command', () => {
     integrationApi.getFormSchema.mockReset();
     integrationApi.getFormSchema.mockResolvedValue([]);
     integrationApi.saveProcess.mockReset();
+    integrationReadback.verifyDataDeleteVersion.mockReset();
     fetchFormPageList.mockReset();
     integrationReadback.verifyLogicflowFinalState.mockResolvedValue({
       verificationLevel: 'PLATFORM_LIST_EXACT_DETAIL_PRESENT',
@@ -108,6 +114,107 @@ describe('integration create command', () => {
     logSpy.mockRestore();
     exitSpy.mockRestore();
     tempDirs.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true }));
+  });
+
+  function setupDeletePreflight(targetFormType = 'receipt') {
+    fetchFormPageList.mockResolvedValue([
+      { formUuid: 'FORM-TRIGGER', formType: 'receipt', formName: '触发' },
+      { formUuid: 'FORM-TARGET', formType: targetFormType, formName: '目标' },
+    ]);
+    integrationApi.getFormSchema.mockResolvedValue([{ componentName: 'TextField', props: { fieldId: 'textField_batch' } }]);
+  }
+
+  test.each([
+    ['unfiltered', (nodes) => { nodes[0].filterType = 'all'; nodes[0].conditions = []; }, 'receipt'],
+    ['unknown field', (nodes) => { nodes[0].conditions[0].fieldId = 'textField_unknown'; }, 'receipt'],
+    ['empty value', (nodes) => { nodes[0].conditions[0].value = ''; }, 'receipt'],
+    ['unknown operator', (nodes) => { nodes[0].conditions[0].opCode = 'Unknown'; }, 'receipt'],
+    ['batch without a limit', (nodes) => { delete nodes[0].quantity; }, 'receipt'],
+    ['cross app', (nodes) => { nodes[0].appType = 'APP-OTHER'; }, 'receipt'],
+    ['wrong source order', (nodes) => { nodes.reverse(); }, 'receipt'],
+    ['process form', () => {}, 'process'],
+  ])('rejects deletion before any remote write: %s', async (_name, edit, formType) => {
+    setupDeletePreflight(formType);
+    const spec = deleteFixture();
+    edit(spec.nodes);
+    await expect(run(['APP_TEST', 'FORM-TRIGGER', '删除测试', '--spec', writeTempSpec(spec), '--publish'])).rejects.toThrow();
+    expect(integrationApi.createLogicflow).not.toHaveBeenCalled();
+    expect(integrationApi.saveProcess).not.toHaveBeenCalled();
+  });
+
+  test('checks the exact delete draft before publishing and passes the expected selector to published readback', async () => {
+    setupDeletePreflight();
+    integrationApi.createLogicflow.mockResolvedValue('LPROC-TEST');
+    integrationApi.saveProcess.mockResolvedValue({ success: true });
+    const options = ['APP_TEST', 'FORM-TRIGGER', '删除测试', '--spec', writeTempSpec(deleteFixture()), '--publish'];
+    await run(options);
+    expect(integrationReadback.verifyDataDeleteVersion).toHaveBeenCalledWith(expect.any(Object),
+      { appType: 'APP_TEST', formUuid: 'FORM-TRIGGER', processCode: 'LPROC-TEST' }, 'SAVED',
+      [expect.objectContaining({ formUuid: 'FORM-TARGET', quantity: 2 })]);
+    expect(integrationReadback.verifyDataDeleteVersion.mock.invocationCallOrder[0])
+      .toBeLessThan(integrationApi.saveProcess.mock.invocationCallOrder[1]);
+    expect(integrationReadback.verifyLogicflowFinalState).toHaveBeenCalledWith(expect.any(Object),
+      expect.objectContaining({ expectedDataDeletes: [expect.objectContaining({ formUuid: 'FORM-TARGET', quantity: 2 })] }));
+  });
+
+  test('keeps an unverifiable delete draft disabled', async () => {
+    setupDeletePreflight();
+    integrationApi.createLogicflow.mockResolvedValue('LPROC-TEST');
+    integrationApi.saveProcess.mockResolvedValue({ success: true });
+    integrationReadback.verifyDataDeleteVersion.mockRejectedValue(new Error('draft differs'));
+    await expect(run(['APP_TEST', 'FORM-TRIGGER', '删除测试', '--spec', writeTempSpec(deleteFixture()), '--publish']))
+      .rejects.toMatchObject({ code: 'INTEGRATION_DRAFT_DATA_DELETE_UNVERIFIED', details: { processCode: 'LPROC-TEST', published: false } });
+    expect(integrationApi.saveProcess).toHaveBeenCalledTimes(1);
+    expect(integrationApi.saveProcess.mock.calls[0][1]).toMatchObject({ isOnline: false, oneShot: true });
+  });
+
+  test.each([
+    [[], true, true, 'WORKFLOW_CYCLE_ENTITLEMENT_REQUIRED'],
+    [['LOOP_NODE'], true, true, 'WORKFLOW_CYCLE_ENTITLEMENT_REQUIRED'],
+    [['LOOP_NODE', 'ADVANCE_PROC'], false, true, 'WORKFLOW_CYCLE_UNAVAILABLE'],
+    [['LOOP_NODE', 'ADVANCE_PROC'], true, false, 'WORKFLOW_CYCLE_NODE_UNAVAILABLE'],
+    [['LOOP_NODE', 'ADVANCE_PROC'], null, true, 'WORKFLOW_CYCLE_UNVERIFIED'],
+    [['LOOP_NODE', 'ADVANCE_PROC'], true, true, null],
+  ])('checks cycle entitlement and available nodes before creating a binding (%#)', async (feature, rollout, allowMessage, code) => {
+    httpGet.mockImplementation(async (_baseUrl, url) => {
+      if (url.endsWith('/query/simpleProcess/getConfig.json')) {
+        return { success: true, content: JSON.stringify({
+          componentsList: [{ componentName: 'CycleContainer', isAdvance: true }, { componentName: 'SendMessageNode' }],
+          cycleValidComponents: allowMessage ? ['SendMessageNode'] : [],
+        }) };
+      }
+      if (url.endsWith('/query/auth/list.json')) { return { success: true, content: { feature } }; }
+      if (url.endsWith('/query/compromiseDing/orgInGray.json')) { return { success: true, content: rollout }; }
+      throw new Error('unexpected platform read');
+    });
+    integrationApi.createLogicflow.mockResolvedValue('LPROC-TEST');
+    integrationApi.saveProcess.mockResolvedValue({ success: true });
+    fetchFormPageList.mockResolvedValue([{ formUuid: 'FORM-A', formType: 'receipt', formName: '循环来源' }]);
+    integrationApi.getFormSchema.mockResolvedValue([{ componentName: 'TextField', props: { fieldId: 'textField_reference', label: '编号' } }]);
+    const file = writeTempSpec({ events: ['insert'], nodes: [
+      { id: 'rows', type: 'dataRetrieve', formUuid: 'FORM-A', retrieveType: 'batch', quantity: 3, filterType: 'all' },
+      { id: 'loop', type: 'cycle', source: 'rows', nodes: [
+        { id: 'notify', type: 'sendMessage', receivers: ['user-1'], content: 'Review the record' },
+      ] },
+    ] });
+    const result = run(['APP_TEST', 'FORM-A', '循环通知', '--spec', file]);
+    if (code) {
+      await expect(result).rejects.toMatchObject({ code, details: {
+        remoteWrites: 0,
+        ...(code === 'WORKFLOW_CYCLE_ENTITLEMENT_REQUIRED' && { upgradeUrl: 'https://www.aliwork.com/pricing' }),
+      } });
+      expect(integrationApi.createLogicflow).not.toHaveBeenCalled();
+      expect(integrationApi.saveProcess).not.toHaveBeenCalled();
+    } else {
+      await result;
+      expect(integrationApi.createLogicflow).toHaveBeenCalledTimes(1);
+      expect(integrationApi.saveProcess).toHaveBeenCalledTimes(1);
+    }
+    const preflightCalls = httpGet.mock.calls.filter(([, url]) =>
+      ['/query/simpleProcess/getConfig.json', '/query/auth/list.json', '/query/compromiseDing/orgInGray.json']
+        .some(endpoint => url.endsWith(endpoint)));
+    expect(preflightCalls).toHaveLength(3);
+    expect(preflightCalls.every(([, , , options]) => options?.silentStatus === true)).toBe(true);
   });
 
   test.each([
@@ -1030,9 +1137,9 @@ describe('integration create command', () => {
     );
     const saveParams = integrationApi.saveProcess.mock.calls[0][1];
     const processNode = saveParams.processJson.nodes.find(node => node.type === 'httpConnector');
-    expect(processNode.props.inputs.assignments).toEqual(expect.arrayContaining([
-      expect.objectContaining({ column: 'systemToken', value: 'secret-system-token' }),
-    ]));
+    const body = processNode.props.inputs.assignments.find(item => item.column === 'Body');
+    expect(body.valueType).toBe('literal');
+    expect(JSON.parse(body.value)).toEqual({ systemToken: 'secret-system-token' });
     expect(JSON.stringify(logSpy.mock.calls)).not.toContain('secret-system-token');
     expect(JSON.stringify(logSpy.mock.calls)).toContain('credentialExposed');
   });

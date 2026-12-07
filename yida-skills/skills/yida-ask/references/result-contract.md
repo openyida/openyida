@@ -1,6 +1,6 @@
 # 结果与后续调用
 
-本页描述原有 30 个原子操作的业务结果。`ask question/reply/status/result` 使用[会话结果契约](conversation.md#结果与停止条件)，不套用本页的 `ask_context`、`execution_status`、`answer_contract` 或分页检查。错误分类可按实际错误码参考。
+本页描述问办原子操作的业务结果。`ask question/reply/status/result` 使用[会话结果契约](conversation.md#结果与停止条件)，不套用本页的 `ask_context`、`execution_status`、`answer_contract` 或分页检查。错误分类可按实际错误码参考。
 
 原子 CLI 每次执行一个操作。当前 Agent 读取结果决定下一步，CLI 和 HTTP 服务都不会自动循环执行 next_actions。
 

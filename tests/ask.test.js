@@ -219,6 +219,17 @@ test('CLI prints enhanced results once without following next_actions', async ()
     expect(global.fetch).toHaveBeenCalledTimes(1);
   } finally { output.mockRestore(); }
 });
+test.each(['question', 'reply', 'status', 'result', 'cancel', 'upload', 'report-link'])('ask %s help is available without credentials or discovery', async command => {
+  const output = jest.spyOn(console, 'log').mockImplementation(() => {});
+  try {
+    expect(await run([command, '--help'])).toBe(false);
+    expect(output.mock.calls[0][0]).toContain('openyida ask ' + command);
+    expect(global.fetch).not.toHaveBeenCalled();
+  } finally {
+    output.mockRestore();
+  }
+});
+
 test('all fixed operations and new read scopes are exported consistently', () => {
   const policy = require('../lib/ask/operations.json');
   expect(policy.operations).toHaveLength(44);

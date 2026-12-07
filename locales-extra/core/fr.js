@@ -20,6 +20,32 @@ module.exports = {
     result_unknown: 'The operation outcome is unknown. Inspect actual business state before retrying.',
     managed_unsupported: 'Ask requires an ordinary CLI user session; managed task grants cannot be used.',
   },
+  import_theme: {
+    usage: 'Utilisation : openyida import <file> [name] --theme-mode modern|legacy [--json]',
+    choice_required: 'Avant de recréer, demandez de choisir le dernier thème YiDA (recommandé pour une meilleure expérience ; apparence susceptible de changer) ou le mode original. Après une réponse explicite, passez --theme-mode modern ou le mode original vérifié, modern/legacy. Vérifiez d’abord tout mode original inconnu. Aucune application créée.',
+    unverified: 'L’application a été créée, mais son thème diffère du choix ou reste non vérifié. Inspectez l’identifiant retourné ; ne la recréez pas.',
+  },
+  analysis_cli: require('../../lib/core/locales/en').analysis_cli,
+  form_layout_upgrade: {'description':'Préparer ou appliquer la migration des séparateurs et droits des champs','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'Migration du formulaire incomplète ({0}). Vérifiez le plan et la configuration actuelle.'},
+  chart_colors: require('../../lib/core/locales/en').chart_colors,
+  connector_runtime: require('../../lib/core/locales/en').connector_runtime,
+  connector_account: require('../../lib/core/locales/en').connector_account,
+  data_upgrade: require('../../lib/core/locales/en').data_upgrade,
+  workflow_cycle: {
+    invalid: "La configuration de la boucle est incomplète ou dépasse la limite.",
+    node_unavailable: "Le nœud {0} est indisponible dans cette boucle. Consultez les nœuds disponibles dans le concepteur YiDA.",
+    unavailable: "Les boucles sont indisponibles dans ce scénario YiDA.",
+    unverified: "Impossible de vérifier les droits ou la configuration de la boucle. Vérifiez votre organisation et réessayez.",
+    entitlement_required: "Votre organisation ne dispose pas du droit aux boucles. Demandez à son administrateur de consulter les offres et de changer de formule sur le site officiel YiDA : {0}",
+    published_unverified: "Impossible de vérifier la version publiée. Vérifiez son statut dans le concepteur YiDA.",
+  },
+  issue_fixes: {
+    invalid_api_key: 'La clé API exige un name valide et un emplacement header/query ; vérifiez le connecteur.',
+    repair_required: 'La configuration ancienne manque de type/in/location. Ajoutez --repair-api-key-scheme pour la réparer et créer un nouveau compte.',
+    replacement_notice: 'Les comptes existants restent inchangés ; associez les appels au nouvel ID de compte retourné.',
+    invalid_import: 'Paquet de migration invalide ; vérifiez les identifiants, Schema ou alias dans details.',
+    partial_import: 'Import incomplet. Vérifiez les ressources dans yida-migration-report.json et archivez le rapport avant un nouvel import.',
+  },
   dingtalk_login: {
     select_version: 'Choisissez une version de DingTalk pour YiDA hors de Chine :',
     domestic: 'DingTalk Chine (YiDA hors de Chine, par défaut)',
@@ -41,7 +67,8 @@ module.exports = {
     certified_developers: 'Nombre de développeurs Yida certifiés',
   },
   qwenwork: {
-    organization_switch_success: 'Organisation changée via la connexion QwenWork.',
+    organization_device_login_required: 'Autorisez l’organisation YiDA cible dans votre navigateur, puis continuez ce projet.',
+    organization_switch_success: 'Organisation YiDA changée pour ce projet.',
     login_check_failed: 'Unable to verify the login session. Please retry.',
     desktop_login_failed: 'La connexion via QwenWork pour ordinateur a échoué. Vérifiez l’identité et le canal de connexion avant de réessayer.',
     desktop_login_usage: 'Utilisation： openyida login --qwenwork [--json] [--check-only]',
@@ -123,9 +150,12 @@ module.exports = {
     readback_failed: 'Saved entries do not match the readback. Read and review the current entries; do not overwrite automatically.',
     frontend_display_required: 'La page publique {0} doit être de type display. Pour un formulaire, utilisez une URL complète vérifiée.',
     page_not_in_app: 'Page {0} does not belong to this application and cannot be registered as an entry; confirm ownership with list-forms.',
-    page_offline: 'The frontend custom page {0} is not yet published to a standalone address; publish it before registering.',
+    page_offline: 'Menu data cannot confirm page {0} is live. If its published URL opens, pass the full URL with --frontend.',
   },
   design_plan: {
+    confirmation_header: 'Plan',
+    confirmation_build_description: 'Créer l’application, les formulaires, les processus et les pages selon ce plan.',
+    confirmation_edit_description: 'Affiner ce plan avant de confirmer la création.',
     confirmation_required: 'La confirmation nécessite un instantané et une révision du plan actuel. Générez le plan au préalable.',
     rebase_required: 'Avant la première génération, corrigez business.json/visual.json. Si le plan principal a changé, conservez les fichiers et ajoutez --rebase-parts à la commande initiale.',
     baseline_missing: 'Restaurez le fichier .build-plan-base.json correspondant depuis son espace initial. Sans base fiable, conservez les brouillons et signalez le blocage.',
@@ -204,7 +234,21 @@ module.exports = {
     cmd_get_schema: 'Obtenir le Schema du formulaire',
     cmd_check_prd_completeness: 'Check PRD page/resource count risk',
     cmd_er: 'Export app entity relationship diagram',
-    cmd_create_page: "Créer une page d'affichage personnalisée",
+    cmd_create_page: 'Créer une page personnalisée',
+    cmd_datav_templates: 'Lister les modèles DataV natifs',
+    cmd_datav_create: 'Créer un écran DataV natif YiDA',
+    cmd_datav_inspect: 'Inspecter le statut et les URL DataV',
+    cmd_datav_components: 'Lister les composants DataV et leurs paramètres',
+    cmd_datav_config: 'Lire la configuration du canevas et des calques DataV',
+    cmd_datav_data: 'Lire la requête YiDA et le hachage de configuration DataV',
+    cmd_datav_configure_data: 'Mettre à jour la requête YiDA d’un calque DataV existant',
+    cmd_datav_copy: 'Copier un écran DataV natif',
+    cmd_datav_rename: 'Renommer un écran DataV natif',
+    cmd_datav_publish: 'Publier et activer un écran DataV natif',
+    cmd_portal_create: 'Créer un portail YiDA natif',
+    cmd_portal_catalog: 'Afficher les composants et thèmes du portail natif',
+    cmd_portal_inspect: 'Consulter les tuiles et la révision du portail natif',
+    cmd_portal_configure: 'Configurer les tuiles et la disposition du portail natif',
     cmd_generate_page: 'Generate page from curated template',
     cmd_build_page: 'Build Yida-compatible page source',
     cmd_check_page: 'Check custom page standards',
@@ -274,7 +318,7 @@ module.exports = {
     cmd_formula_evaluate: 'Static-check Yida formula syntax and field refs',
     cmd_update: 'Vérifier et mettre à jour vers la dernière version',
     cmd_export_conversation: 'Exporter les enregistrements de conversation IA',
-    cmd_feedback: 'Préparer les rapports locaux, formulaires de retour et rappels',
+    cmd_feedback: 'Envoyer un retour, préparer des rapports locaux et gérer les rappels',
     cmd_batch: 'Exécuter des commandes OpenYida en lot',
     cmd_ai: 'Call Yida AI text and image recognition APIs',
     cmd_asset: "Détecter les capacités de ressources / vérifier les URL d'images / résoudre les assets",
@@ -412,8 +456,8 @@ module.exports = {
       '  openyida create-process APP_XXX --formUuid FORM-YYY .cache/openyida/process/process-def.json\n' +
       '  openyida export APP_XXX\n' +
       '  openyida export APP_XXX ./my-app-backup.json\n' +
-      '  openyida import ./yida-export.json\n' +
-      '  openyida import ./yida-export.json "Quality Traceability System (Production)"\n' +
+      '  openyida import ./yida-export.json --theme-mode modern\n' +
+      '  openyida import ./yida-export.json --theme-mode modern "Quality Traceability System (Production)"\n' +
       '  openyida doctor                                 Full diagnosis\n' +
       '  openyida doctor --fix                           Diagnose and auto-fix\n' +
       '  openyida doctor --production --app APP_XXX      Production app diagnosis\n' +
@@ -473,9 +517,9 @@ module.exports = {
     export_usage: 'Usage: openyida export <appType> [output]',
     export_example1: 'Example: openyida export APP_XXX',
     export_example2: '        openyida export APP_XXX ./my-app-backup.json',
-    import_usage: 'Usage: openyida import <file> [name]',
-    import_example1: 'Example: openyida import ./yida-export.json',
-    import_example2: '        openyida import ./yida-export.json "Quality System (Production)"',
+    import_usage: 'Usage: openyida import <file> [name] --theme-mode modern|legacy [--json]',
+    import_example1: 'Example: openyida import ./yida-export.json --theme-mode modern',
+    import_example2: '        openyida import ./yida-export.json --theme-mode modern "Quality System (Production)"',
     configure_process_usage: 'Usage: openyida configure-process <appType> <formUuid> <processDefinitionFile> [processCode] [--replace]',
     configure_process_example: 'Example: openyida configure-process "APP_XXX" "FORM-YYY" .cache/openyida/process/process-definition.json',
     create_process_usage: 'Usage: openyida create-process <appType> <formTitle> <fieldsJsonFile> <processDefinitionFile> [--replace]\n' +
@@ -492,8 +536,8 @@ module.exports = {
     save_permission_usage: 'Usage: openyida save-permission <appType> <formUuid> [--package-uuid <packageUuid>] [--data-permission <json>] [--action-permission <json>] [--package-type <FORM_PACKAGE_VIEW|FORM_PACKAGE_START>]',
     save_permission_example: `Example: openyida save-permission APP_XXX FORM-XXX --data-permission '{"role":"DEFAULT","dataRange":"SELF"}'`,
     exec_failed: '\n❌ Execution failed: {0}',
-    login_usage: 'Usage: openyida login [--qwenwork] [entryUrl|--public|--alibaba|--intl] [--no-browser] [--check-only] [--json] [--client-id <clientId>] [--dingtalk <domestic|intl>]',
-    login_example: 'Examples:\n  openyida login                         # Automatically open the browser via OAuth loopback login\n  openyida login --no-browser            # Let the caller handle the authorization URL\n  openyida login --check-only --json     # Check token auth status only\n  openyida login --intl                  # Login against the international environment\n  OPENYIDA_NO_BROWSER=1 openyida login   # Let the caller handle the authorization URL via env variable\n  openyida auth login                    # Login alias',
+    login_usage: 'Usage: openyida login [--qwenwork] [entryUrl|--public|--alibaba|--intl] [--no-browser] [--device [--request-only|--poll]] [--env-hint <name>] [--check-only] [--json] [--client-id <clientId>] [--dingtalk <domestic|intl>]',
+    login_example: 'Examples:\n  openyida login                         # Automatically open the browser via OAuth loopback login\n  openyida login --device                # Sign in using a browser on another device\n  openyida login --no-browser            # Let the caller handle the authorization URL\n  openyida login --check-only --json     # Check token auth status only\n  openyida login --intl                  # Login against the international environment\n  OPENYIDA_NO_BROWSER=1 openyida login   # Let the caller handle the authorization URL via env variable\n  openyida auth login                    # Login alias',
     login_unsupported_option: 'Removed legacy login option is no longer supported: {0}. Use token/OAuth login; host-injected mode only checks the injected token.',
     first_run_title: '  🤖 OpenYida - AI Conversation Mode Activated!               ',
     first_run_welcome: "  {0}Welcome to OpenYida!{1} Here's a quick start guide:",
@@ -570,6 +614,9 @@ module.exports = {
   },
 
   integration: {
+    data_delete_name: 'Supprimer des données',
+    data_delete_invalid: 'La source ou le filtre du nœud de suppression {0} est invalide. Consultez les détails de l’erreur.',
+    data_delete_readback_mismatch: 'Impossible de vérifier la version, la cible et le filtre du nœud de suppression.',
     spec_mixed_structural_flag: '{0} cannot be mixed with --spec. Put the complete node in the spec to prevent silently dropped parameters.',
     spec_message_node_required: 'Notification flags mixed with --spec require an explicit sendMessage node in the spec.',
     spec_get_process_schema: 'Fetch process-form Schema for {0}',
@@ -737,6 +784,8 @@ module.exports = {
     version_label: '  Version :     {0}'
   },
   login: {
+    persistence_failed: 'Autorisation terminée, mais la session ne peut pas être enregistrée. Exécutez openyida doctor --auth --json et corrigez les accès avant de vous reconnecter.',
+    storage_access_denied: 'La session enregistrée est illisible. Vérifiez les droits du dossier d’authentification avant de vous reconnecter.',
     title: '🔐 Connexion Yida',
     logout_title: '  openyida logout - Yida Logout Tool',
     cookie_file_label: '\n  Token file: {0}',
@@ -751,9 +800,23 @@ module.exports = {
     playwright_install2: '   npx playwright install chromium',
     browser_opening: '\n🔐 Opening browser for OAuth login...',
     oauth_success_title: 'Connexion réussie',
-    oauth_success_message: 'La connexion est terminée. Revenez à la fenêtre précédente pour continuer.',
-    oauth_closing: 'Fermeture automatique de cette fenêtre…',
-    oauth_manual_close: 'Cette fenêtre n’a pas pu se fermer automatiquement. Fermez-la manuellement, puis revenez à la fenêtre précédente pour continuer.',
+    oauth_success_message: 'Revenez à la fenêtre précédente pour continuer.',
+    oauth_closing: 'Fermeture de la page…',
+    oauth_manual_close: 'Vous pouvez fermer cette page.',
+    device_title: 'Connexion par code d’appareil :',
+    device_open: 'Ouvrir',
+    device_enter_code: 'Saisissez le code :',
+    device_or_direct: 'Ou ouvrez directement :',
+    device_completed: 'Autorisation de l’appareil terminée.',
+    device_timeout: 'Délai d’autorisation de l’appareil dépassé ; le code peut encore être en attente de vérification',
+    device_missing_params: 'Le flux de code d’appareil nécessite authBaseUrl et clientId',
+    device_poll_missing_params: 'L’interrogation du jeton d’appareil nécessite authBaseUrl, clientId et deviceCode',
+    device_invalid_code_response: 'Le service d’authentification n’a pas renvoyé de code d’appareil utilisable',
+    device_link_failed: 'Impossible de créer le lien de connexion. Recommencez la connexion.',
+    device_code_expired: 'Le code d’appareil a expiré ; relancez login --device',
+    device_access_denied: 'L’autorisation a été refusée sur la page de vérification',
+    device_2xx_no_token: 'Le service d’authentification a renvoyé 2xx sans accessToken',
+    device_context_mismatch: 'Le code en attente correspond à un autre environnement, client ou indice d’environnement. Exécutez login --device --poll avec les paramètres initiaux ou demandez un nouveau code.',
     oauth_failure_title: 'Connexion non terminée',
     oauth_invalid_state: 'La demande de connexion n’a pas pu être vérifiée. Retournez au terminal et réessayez.',
     oauth_missing_code: 'Aucune information d’autorisation n’a été reçue. Retournez au terminal et réessayez.',
@@ -872,7 +935,8 @@ module.exports = {
     dashboard_config_failed: '  ⚠️  Hidden navigation config failed: {0}',
     navigation_unverified: 'La page a été créée, mais la relecture ne confirme pas que la navigation est masquée. Corrigez et vérifiez la pageId renvoyée ; ne créez pas une autre page.',
     err_mode_invalid: 'Unsupported page mode: {0}',
-    mode_hint: 'Available modes: default, dashboard. Navigation is visible by default; pass --hide-nav or --render-nav false to hide it.',
+    portal_unverified: 'La page a été créée, mais son type de portail natif n’a pas pu être vérifié. Consultez la configuration de la page avant de réessayer.',
+    mode_hint: 'Modes disponibles : default, dashboard. Pour masquer la navigation sur une page personnalisée, utilisez --hide-nav ou --render-nav false.',
     page_id_label: '  pageId: {0}',
     url_label: '  URL: {0}',
     failed: '  ❌ Échec de la création : {0}',
@@ -880,6 +944,7 @@ module.exports = {
     error: '\n❌ Erreur de création : {0}'
   },
   get_schema: {
+    canvas_source_unavailable: 'L’export exige une page contenant un seul composant YidaCodeCanvas et un code source modifiable. Vérifiez le type de page et le code dans le concepteur.',
     title: '  get-schema - Outil de récupération du schéma Yida',
     usage: 'Utilisation : openyida get-schema <appType> <formUuid>',
     example: 'Example: openyida get-schema "APP_XXX" "FORM-XXX"; openyida get-schema "APP_XXX" --all --output-dir .cache/schemas',
@@ -1134,7 +1199,7 @@ module.exports = {
     fetch_forms_failed: 'Failed to fetch form list',
     unnamed_form: 'Unnamed form'
   },
-  import_example2: '      openyida import ./yida-export.json "Quality Traceability System (Production)"',
+  import_example2: '      openyida import ./yida-export.json --theme-mode modern "Quality Traceability System (Production)"',
   exec_failed: '\n❌ Execution failed: {0}',
   auth_usage: 'Usage: openyida auth <status|login|refresh|logout|profiles|profile switch|qwenwork user-info> [--json]',
   auth_example: 'Examples:\n  openyida auth status                         # View login status\n  openyida auth profiles                       # List existing login profiles\n  openyida auth profile switch <auth_profile>  # Switch current project to an existing profile\n  openyida auth login                          # Add a profile when the target does not exist\n  openyida auth refresh                        # Refresh login session\n  openyida auth logout                         # Unbind current project auth\n  openyida auth logout --profile <auth_profile> # Delete a shared profile explicitly',
@@ -1197,6 +1262,9 @@ module.exports = {
     err_open_url_empty: 'Le chemin openUrl ne peut pas être vide : {0}'
   },
   update_app: {
+    settings_incomplete: 'Les paramètres actuels sont incomplets. Enregistrement arrêté pour éviter leur remplacement par défaut. Vérifiez la page des paramètres.',
+    invalid_current_name: 'Le nom actuel est absent ou invalide. Les paramètres ne sont pas enregistrés. Corrigez-le avec --name.',
+    metadata_not_persisted: 'La requête a été acceptée, mais le nom, la description ou les paramètres conservés ne sont pas vérifiés. Consultez metadataVerification avant de réessayer.',
     name_not_persisted: 'Le nom enregistré ne correspond pas au nom demandé. Vérifiez le nom actuel avant de réessayer ; ne créez pas une autre application.',
     legacy_style_confirm_required: 'Application CSS is discouraged for legacy or unverified themes. Review CSS scope and ask the human to confirm injection into this exact application (navigation, forms and visit pages may be affected). Only then pass --confirm-legacy-app-style. Otherwise use page-scoped styles.',
     disable_theme_conflict: '--disable-custom-theme only disables CSS and cannot be combined with other application updates.',
@@ -1446,6 +1514,7 @@ module.exports = {
     failed: 'Page lint check failed'
   },
   publish: {
+    lint_analysis_card_double_surface: 'Le Host de la carte programmable et la racine du contenu dessinent tous deux un fond arrondi. Si le Host porte le cadre, retirez le fond, la bordure et le rayon globaux du contenu. Pour un panneau dessiné par la page avec un query Host, définissez explicitement appearance={{ background: "transparent", borderRadius: 0 }}. Vérifiez tous les états et les hauteurs des conteneurs.',
     canvas_path_missing_app_type: 'Ligne {0} : appType manque dans la destination. Utilisez canvas-navigation et des ID vérifiés pour /{appType}/{pageType}/{formUuid}, sans chemin /custom/ isolé.',
     canvas_theme_fixed_brand_allowed: 'La couleur de marque fixe à la ligne {0} ({1}) est conservée ; elle ne suit pas le thème de l’application.',
     canvas_theme_fixed_brand_relaxed: 'Ligne {0} : ConfigProvider fige une couleur d’interaction de marque ({1}). La publication n’est plus bloquée par défaut et continue telle quelle, mais cette couleur ne suivra pas le thème de l’application. Ajoutez --fix-theme pour migrer automatiquement, ou migrez manuellement vers canvas-theme ; utilisez --strict-theme pour échouer en CI.',
@@ -2003,9 +2072,9 @@ module.exports = {
     cache_available: 'Existing CLI token session cache is available; no browser login needed.'
   },
   import: {
-    usage: 'Usage: openyida import <file> [name]',
-    example1: 'Example: openyida import ./yida-export.json',
-    example2: '         openyida import ./yida-export.json "Quality Traceability (Production)"',
+    usage: 'Usage: openyida import <file> [name] --theme-mode modern|legacy [--json]',
+    example1: 'Example: openyida import ./yida-export.json --theme-mode modern',
+    example2: '         openyida import ./yida-export.json --theme-mode modern "Quality Traceability (Production)"',
     title: '  openyida import - Yida App Import Tool',
     import_file: '\n  Import file: {0}',
     step_read_file: '\n📂 Step 1: Read export file',
@@ -2256,6 +2325,7 @@ module.exports.upgrade_app_theme = require('../../lib/core/locales/en').upgrade_
 module.exports.help.cmd_upgrade_app_theme = require('../../lib/core/locales/en').help.cmd_upgrade_app_theme;
 
 module.exports.app_theme = require('../../lib/core/locales/en').app_theme;
+module.exports.help.cmd_app_theme_runtime = 'Lire le contexte du thème actif de l’application (lecture seule)';
 module.exports.help.cmd_app_theme_snapshot = require('../../lib/core/locales/en').help.cmd_app_theme_snapshot;
 module.exports.help.cmd_app_theme_restore = require('../../lib/core/locales/en').help.cmd_app_theme_restore;
 
@@ -2352,13 +2422,38 @@ Object.assign(module.exports.formula_v2, {
   "reference_details_unknown": "La définition complète et le type du champ ou sous-champ {0} ne sont pas vérifiés.",
   "contract_not_supported": "Ce vérificateur ne prend pas en charge la syntaxe ni l’exécution de {0} ; utilisez le validateur de la configuration cible.",
   "consumer_required": "{0} nécessite le prétraitement et le contexte de données de la configuration cible. Vérifiez-le dans son interface.",
-  "contracts_help": "Formats : field-value, validation-rule, business-action et node-expression. Aucun adaptateur de vérification pour dataset-expression et javascript. Un format peut servir à plusieurs éditeurs. Détails : --json."
+  "contracts_help": "Vérifications prises en charge : field-value, validation-rule, business-action et node-expression. La vérification de dataset-expression et javascript n’est pas prise en charge ; utilisez l’éditeur de configuration correspondant. Détails : --json."
 });
 Object.assign(module.exports.help, {"cmd_formula_contracts": "Afficher les formats de formule et la portée des vérifications"});
 
 Object.assign(module.exports.formula_v2, {"parallel_formula": "Utilisez conditions/rules ou all:true pour les branches parallèles ; expression est actuellement réservé aux branches route."});
 
 Object.assign(module.exports.formula_v2, {"conversion_empty":"La conversion vers le champ cible donne une valeur vide. Pour une date, utilisez TIMESTAMP(formule de date) et vérifiez la valeur brute et le type.","result_missing":"La requête est terminée, mais la valeur du champ cible manque. Une date nécessite généralement TIMESTAMP(formule de date).","conversion_partial":"La valeur est partiellement numérique ou non finie. Renvoyez un nombre complet ou un horodatage en millisecondes.","target_branches":"Certains types de résultat {0} ne correspondent pas à {1}. Testez chaque branche.","date_timestamp":"Un objet date diffère de la valeur stockée. Utilisez généralement TIMESTAMP(formule de date) pour les millisecondes.","numeric_result_text":"Le résultat peut être du texte. Testez chaque branche avec --field pour détecter une conversion vide ou partielle."});
+
+module.exports.feedback_intake = {
+  confirmation_required: 'Vérifiez le contenu puis utilisez --confirm. Pour joindre des fichiers ou des informations sur l’environnement, utilisez d’abord --preview.',
+  setup_retired: 'La création de formulaires publics est désactivée. Exécutez openyida feedback url pour trouver le point d’accès actuel.',
+  endpoint_invalid: 'Le service de retour nécessite un environnement YiDA HTTPS valide.',
+  submitted: 'Retour envoyé. Référence {0}.',
+  pending: 'Feedback is pending. Keep request ID {0} and check its receipt before submitting again.',
+  outcome_unknown: 'The submission result is unknown. Keep request ID {0} and the original content, then check its receipt before submitting again.',
+  invalid_request: 'Le type et la description sont requis. Utilisez ISO 8601 avec fuseau horaire pour la date et un UUID pour le diagnostic.',
+  unauthenticated: 'Exécutez openyida login avec le compte et l’organisation d’origine, puis réutilisez le même identifiant de demande.',
+  feedback_blocked: 'Ce compte ne peut pas envoyer de retour.',
+  feedback_not_enabled: 'Les retours ne sont pas encore disponibles pour cette organisation.',
+  idempotency_conflict: 'Cet identifiant correspond à un autre contenu. Vérifiez le contenu initial ou utilisez un nouvel identifiant.',
+  request_too_large: 'Feedback text can be up to 16 KiB and the complete JSON request up to 6 MiB.',
+  rate_limited: 'Les envois sont trop fréquents. Réessayez plus tard avec le même contenu et l’identifiant {0}.',
+  feedback_unavailable: 'Le service est temporairement indisponible. Réessayez plus tard avec le même contenu et l’identifiant {0}.',
+  review_required: 'Vérifiez avec --preview puis utilisez --confirm --review-digest <code>. Répétez la vérification si le contenu change.',
+  attachment_limit: 'Select up to three screenshots and one log. Each screenshot can be up to 2 MiB, the log up to 512 KiB, and all evidence up to 4 MiB. Gzip logs must also decompress to at most 512 KiB.',
+  attachment_file: 'Choisissez un fichier ordinaire lisible.',
+  attachment_sensitive: 'Identifiants ou fichier d’identifiants possibles. Retirez-les ou choisissez une copie expurgée.',
+  attachment_image: 'Choisissez une capture PNG ou JPEG.',
+  attachment_log: 'Choisissez un extrait pertinent de journal non vide en texte UTF-8.',
+  invalid_attachment: 'Le serveur a refusé une pièce jointe. Vérifiez son type et son contenu.',
+  feedback_attachments_unavailable: 'Les pièces jointes sont indisponibles ici. Réessayez plus tard avec la même demande et le même contenu.',
+};
 
 module.exports.feedback_report = {
   body: {
@@ -2511,3 +2606,15 @@ module.exports.data_verify = {
   "readback_failed": "Écriture acceptée, mais relecture non vérifiée. Contrôlez le dossier existant sans répéter l’écriture.",
   "mismatch": "Écriture acceptée, mais les champs relus diffèrent des données envoyées."
 };
+
+module.exports.data_clear = {
+  preflight_failed: "Impossible de vider les dates en toute sécurité. Vérifiez la validation, la version initiale et le dossier. Envoyez la suppression des dates principales séparément des autres modifications et des mises à niveau.",
+  write_unverified: "Le résultat de la suppression des dates est non confirmé. Relisez le dossier existant avant toute nouvelle écriture.",
+  readback_mismatch: "La suppression des dates ne peut pas être vérifiée, ou un autre champ lisible ou la version du formulaire a changé. Vérifiez le dossier existant sans répéter l’écriture.",
+};
+
+Object.assign(module.exports.agent || (module.exports.agent = {}), {
+  runtime_not_configured: 'Le composant d’exécution est absent ou incompatible avec cette version d’OpenYida. Réinstallez OpenYida sans exclure les dépendances facultatives.',
+  runtime_catalog_unavailable: 'Cette installation ne contient pas de configuration d’exécution pour ce système. Vérifiez l’installation et la prise en charge du système et de l’architecture du processeur.',
+  development_paths_required: 'Le mode développement nécessite --runtime-path et --runtime-manifest.'
+});

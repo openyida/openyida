@@ -7,6 +7,12 @@ jest.mock('../lib/core/utils', () => ({
   requestWithAutoLogin: jest.fn((fn, auth) => fn(auth)),
 }));
 jest.mock('../lib/core/yida-client', () => ({ createAuthRef: jest.fn() }));
+// Configuration round-trip tests isolate the runtime provider. Its real HTTP and
+// command integration are covered independently in app-theme-runtime.test.js.
+jest.mock('../lib/app/app-theme-state', () => ({
+  ...jest.requireActual('../lib/app/app-theme-state'),
+  fetchAppRuntimeContext: jest.fn(), readRuntimeThemeVerification: jest.fn(),
+}));
 jest.mock('../lib/app/custom-theme', () => ({
   ...jest.requireActual('../lib/app/custom-theme'),
   readThemeCssFile: jest.fn(() => ({ themeColor: '#C89B5A' })),
@@ -15,6 +21,7 @@ jest.mock('../lib/app/custom-theme', () => ({
 
 const { httpGet, httpPost, requestWithAutoLogin } = require('../lib/core/utils');
 const { createAuthRef } = require('../lib/core/yida-client');
+const { fetchAppRuntimeContext, readRuntimeThemeVerification } = require('../lib/app/app-theme-state');
 const { uploadCustomThemeFile } = require('../lib/app/custom-theme');
 const { parseArgs, saveAppSettings, applyCustomThemeUpdate, run } = require('../lib/app/update-app');
 const { shouldUseStructuredErrorOutput, toErrorPayload } = require('../lib/core/cli-error');
@@ -34,20 +41,26 @@ const argumentCases = {
 const optionCases = updateCommand.args.filter(arg => arg.source === 'option')
   .flatMap(arg => arg.builder_options.map(option => [option, arg]));
 const auth = { baseUrl: 'https://example.com', csrfToken: 'csrf', corpId: 'dingTEST' };
-const appInfo = (overrides = {}) => ({ success: true, content: { appType: 'APP_1', corpId: auth.corpId, appThemeMode: 'modern', config: { CREATED_WITH_MODERN_THEME: 'y' }, ...overrides } });
+const runtime = (fields = {}) => ({ appType: 'APP_1', corpId: auth.corpId, agentAppType: 'local',
+  appThemeEnable: 'y', appThemeMode: 'modern', ...fields });
+const appInfo = (overrides = {}) => ({ success: true, content: { appName: { zh_CN: '应用' }, description: null, appType: 'APP_1', corpId: auth.corpId, appThemeMode: 'modern', config: { CREATED_WITH_MODERN_THEME: 'y' }, ...overrides } });
 const style = { enabled: true, iframePropagation: false, cssUrl: 'https://example.com/desert.css', cssFileName: 'desert.css' };
 const disabledStyle = { ...style, enabled: false, iframePropagation: false };
 const saved = { appThemeEnable: 'y', appThemeMode: 'modern', colour: 'custom', themeColor: '#C89B5A', customThemeStyle: JSON.stringify(style), hideAppNav: 'y' };
 const uploadEvidence = { requested: true, status: 'uploaded', uploadedThisRun: true, appType: 'APP_1',
   sourceFileName: 'desert.css', sourceBytes: 123, sourceSha256: 'a'.repeat(64),
   themeColor: '#C89B5A', cssUrl: style.cssUrl, cssFileName: style.cssFileName, resourceContentVerified: false };
-const response = (content) => ({ success: true, content });
+const response = (content) => ({ success: true, content: content && typeof content === 'object'
+  ? { appName: { zh_CN: '应用' }, description: null, ...content } : content });
 let errorSpy;
 let stderrSpy;
 
 beforeEach(() => {
   jest.clearAllMocks();
   httpGet.mockReset();
+  fetchAppRuntimeContext.mockReset().mockResolvedValue(runtime());
+  readRuntimeThemeVerification.mockReset().mockResolvedValue({ verified: true, scope: 'server_runtime_context',
+    ...runtime(), themeCapability: 'modern', runtimeVerified: false });
   requestWithAutoLogin.mockReset().mockImplementation((fn, current) => fn(current));
   errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
   stderrSpy = jest.spyOn(process.stderr, 'write').mockReturnValue(true);
@@ -303,10 +316,12 @@ test('rename success response with unchanged persisted name does not report succ
 });
 
 test('failed rename readback cannot be treated as verified success', async () => {
-  httpGet.mockRejectedValue(new Error('readback unavailable'));
+  httpGet.mockResolvedValueOnce(response({ appName: { zh_CN: 'Original app' } }))
+    .mockRejectedValue(new Error('readback unavailable'));
   const log = jest.spyOn(console, 'log').mockImplementation(() => {});
   try {
-    await expect(run(['APP_1', '--name', 'Renamed app'])).rejects.toThrow('readback unavailable');
+    await expect(run(['APP_1', '--name', 'Renamed app'])).rejects.toMatchObject({ code: 'APP_NAME_NOT_PERSISTED',
+      details: { metadataVerification: { verified: false, readbackError: 'readback unavailable' }, mutationAccepted: true, retrySafe: false } });
     expect(httpPost).toHaveBeenCalledTimes(1);
   } finally { log.mockRestore(); }
 });
@@ -410,6 +425,7 @@ test.each([
   { appThemeEnable: 'n', appThemeMode: 'modern' },
   { appThemeEnable: 'y', appThemeMode: 'legacy' },
 ])('legacy runtime %j blocks CSS before upload and save', async flags => {
+  fetchAppRuntimeContext.mockResolvedValue(runtime({ ...flags, appThemeMode: 'legacy' }));
   httpGet.mockResolvedValue(appInfo(flags));
   await expect(applyCustomThemeUpdate('APP_1', { themeFile: './desert.css' }, auth))
     .rejects.toMatchObject({ code: 'LEGACY_APP_CUSTOM_THEME_CONFIRMATION_REQUIRED' });
@@ -417,10 +433,11 @@ test.each([
   expect(httpPost).not.toHaveBeenCalled();
 });
 
-test('unknown theme capability requires human confirmation', async () => {
+test('unverified runtime capability stops before upload', async () => {
+  fetchAppRuntimeContext.mockRejectedValue(Object.assign(new Error('Unverified runtime'), { code: 'APP_THEME_CONTEXT_UNVERIFIED' }));
   httpGet.mockResolvedValue(appInfo({ appThemeMode: undefined, config: {} }));
   await expect(applyCustomThemeUpdate('APP_1', { themeFile: './desert.css' }, auth))
-    .rejects.toMatchObject({ code: 'LEGACY_APP_CUSTOM_THEME_CONFIRMATION_REQUIRED' });
+    .rejects.toMatchObject({ code: 'APP_THEME_CONTEXT_UNVERIFIED' });
   expect(uploadCustomThemeFile).not.toHaveBeenCalled();
 });
 
@@ -435,6 +452,7 @@ test.each([undefined, 'dingOTHER'])('CSS uploads and binds with response corpId 
 });
 
 test('direct stylesheet binding also requires runtime confirmation', async () => {
+  fetchAppRuntimeContext.mockResolvedValue(runtime({ appThemeEnable: 'n', appThemeMode: 'legacy' }));
   httpGet.mockResolvedValue(appInfo({ appThemeEnable: 'n', appThemeMode: 'legacy' }));
   await expect(saveAppSettings({ appType: 'APP_1', customThemeStyle: JSON.stringify(style) }, auth))
     .rejects.toMatchObject({ code: 'LEGACY_APP_CUSTOM_THEME_CONFIRMATION_REQUIRED' });
@@ -450,6 +468,7 @@ test('mismatched appType after upload blocks binding without repeating upload', 
 });
 
 test('explicit approval permits legacy application CSS without upgrading its theme', async () => {
+  fetchAppRuntimeContext.mockResolvedValue(runtime({ appThemeEnable: 'n', appThemeMode: 'legacy' }));
   const legacy = { ...saved, appThemeEnable: 'n', appThemeMode: 'legacy', layoutDirection: 'ver', navTheme: 'light' };
   httpGet.mockResolvedValueOnce(appInfo({ appThemeEnable: 'n', appThemeMode: 'legacy' }))
     .mockResolvedValueOnce(appInfo({ appThemeEnable: 'n', appThemeMode: 'legacy' }))
@@ -581,10 +600,11 @@ test('server permission denial remains a permission error and never uploads', as
 });
 
 test.each([false, undefined, 'true', 1])('non-boolean approval %j does not authorize CSS', async approval => {
+  fetchAppRuntimeContext.mockResolvedValue(runtime({ appThemeEnable: 'n', appThemeMode: 'legacy' }));
   httpGet.mockResolvedValue(appInfo({ config: {} }));
   await expect(applyCustomThemeUpdate('APP_1', { themeFile: './desert.css', confirmLegacyAppStyle: approval }, auth))
     .rejects.toMatchObject({ code: 'LEGACY_APP_CUSTOM_THEME_CONFIRMATION_REQUIRED',
-      details: { themeCapability: 'unknown', storedThemeMode: 'modern' } });
+      details: { themeCapability: 'legacy', storedThemeMode: 'modern' } });
   expect(uploadCustomThemeFile).not.toHaveBeenCalled();
 });
 
@@ -604,6 +624,8 @@ test.each([
 });
 
 test('switching to legacy after upload stops binding and does not upload twice', async () => {
+  fetchAppRuntimeContext.mockResolvedValueOnce(runtime())
+    .mockResolvedValueOnce(runtime({ appThemeEnable: 'n', appThemeMode: 'legacy' }));
   httpGet.mockResolvedValueOnce(appInfo()).mockResolvedValueOnce(appInfo({ appThemeMode: 'legacy' }));
   await expect(applyCustomThemeUpdate('APP_1', { themeFile: './desert.css' }, auth))
     .rejects.toMatchObject({ code: 'LEGACY_APP_CUSTOM_THEME_CONFIRMATION_REQUIRED' });
@@ -616,6 +638,7 @@ test.each([
   ['modern', { appThemeEnable: 'y', appThemeMode: 'modern' }, false, 'side', 'side', 'white', 'white'],
   ['legacy', { appThemeEnable: 'n', appThemeMode: 'legacy' }, true, 'side', 'ver', 'white', 'light'],
 ])('%s completes only its own persisted theme and navigation protocol', async (mode, flags, approval, layout, storedLayout, nav, storedNav) => {
+  fetchAppRuntimeContext.mockResolvedValue(runtime(flags));
   const current = { ...saved, ...flags };
   httpGet.mockResolvedValueOnce(appInfo(flags)).mockResolvedValueOnce(appInfo(flags))
     .mockResolvedValueOnce(response(current)).mockResolvedValue(response({ ...current, layoutDirection: storedLayout, navTheme: storedNav }));

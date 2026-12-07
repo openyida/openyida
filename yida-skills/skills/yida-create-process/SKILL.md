@@ -1,6 +1,6 @@
 ---
 name: yida-create-process
-description: 新建带审批的流程表单，或将指定普通表单转成流程；create-process 一次完成字段创建、流程配置、发布和回读，支持 @label 字段引用。
+description: 直接新建带审批的流程表单，或将指定普通表单转成流程；create-process 一次完成字段创建、流程配置、发布和回读，支持 @label 字段引用。
 ---
 
 # 创建流程表单
@@ -16,7 +16,7 @@ description: 新建带审批的流程表单，或将指定普通表单转成流�
 | 已有流程表单、processCode、流程 URL 或绑定流程 | 交给 `yida-process-rule` 读取并编辑原流程 |
 | 多个同级候选 | 按根技能的资源优先级定位；仍有歧义时确认目标 |
 
-完整应用沿用本轮已确认的资源和配置；新建流程默认一次调用 `create-process`。
+完整应用沿用本轮已确认的资源和配置。新建流程一次调用 `create-process`，CLI 直接创建流程表单并核对流程绑定。传入已有普通表单时才执行转换。
 
 ## 工作流
 
@@ -25,6 +25,8 @@ description: 新建带审批的流程表单，或将指定普通表单转成流�
 ### 命令与输入
 
 字段定义沿用 `yida-create-form-page`；字段和流程 JSON 用结构化文件写入工具保存到 `<projectRoot>/.cache/openyida/<任务名>/`。
+
+本轮需要写流程示例时，首次发布使用[内置本人审批模板](#准备流程示例)。其余新建或转换使用业务流程定义。
 
 ```bash
 openyida create-process <appType> <formTitle> <fieldsJsonFile> <processDefinitionFile>
@@ -63,9 +65,18 @@ openyida create-process <appType> --formUuid <已有普通表单UUID> <processDe
 
 ## 准备流程示例
 
-需要示例数据时，按[流程 seed 编排](../yida-data-management/references/process-seed-workflow.md)执行：**创建本人审批临时流程 → seed 并核验 → 编辑流程 → 发布最终审批流**。全程使用同一表单；示例会产生真实本人待办。旧示例保留旧版本，后续申请使用最终版本。
+单独新建流程、完整应用搭建或明确将已有普通表单转为流程时，本轮确认需要 mock 或其他示例数据，就使用内置模板首次发布临时流程。
+
+```bash
+openyida create-process <appType> <formTitle> <fieldsJsonFile> --seed-template --json
+openyida create-process <appType> --formUuid <已有普通表单UUID> --seed-template --json
+```
+
+`--seed-template` 代替流程定义文件，生成唯一一个「发起人本人」审批节点。业务节点、主管、角色和抄送留到 seed 核验后的最终发布。全程使用同一表单和流程编码，完整顺序见[流程 seed 编排](../yida-data-management/references/process-seed-workflow.md)。
 
 ## 输出与恢复
+
+新建流程时，默认列表的列顺序只保存一次并立即回读。若保存已受理但回读失败，CLI 继续发布流程，回执中的 `defaultView.readbackVerified=false` 表示列顺序待确认。`defaultView` 保留视图 ID、备份路径和错误码，可用 `form-view inspect` 复核。流程发布结果见 `processVersion` 和 `platformViewVerified`。
 
 成功以 `success=true`、`verificationLevel=PLATFORM_VIEW_VERIFIED`、`platformViewVerified=true` 为准。它证明平台配置回读通过；实际审批、字段编辑和通知按业务验收。
 

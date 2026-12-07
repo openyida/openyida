@@ -19,7 +19,7 @@ test('create-app success emits adminUrl alongside compatible workbench fields', 
   createAuthRef.mockReturnValue(auth);
   utils.httpPost.mockResolvedValue({ success: true, content: 'APP_NEW' });
   utils.httpGet.mockResolvedValue({ success: true, content: {
-    appType: 'APP_NEW', corpId: auth.corpId, appThemeEnable: 'y', appThemeMode: 'modern',
+    appType: 'APP_NEW', corpId: auth.corpId, agentAppType: 'local', appThemeEnable: 'y', appThemeMode: 'modern',
   } });
   utils.requestWithAutoLogin.mockImplementation((fn, current) => fn(current));
   // Keep the success path from updating a real PRD in an ancestor directory.

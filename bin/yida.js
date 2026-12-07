@@ -194,6 +194,7 @@ function printLoginResult(result) {
 
   if (!result) {
     console.log(JSON.stringify({
+      type: 'login_result',
       ok: false,
       status: 'login_failed',
       can_auto_use: false,
@@ -206,6 +207,7 @@ function printLoginResult(result) {
     ? !!result.ok
     : (result.can_auto_use !== false && !!result.access_token);
   const summary = {
+    type: 'login_result',
     ok: tokenUsable,
     status: result.status || (tokenUsable ? 'ok' : 'token_not_issued'),
     auth_mode: 'token',
@@ -227,9 +229,18 @@ function printLoginResult(result) {
     failure_reason: result.failure_reason,
     message: result.message,
     warning: result.warning,
+    ...(['auth_persistence_failed', 'auth_store_access_denied'].includes(result.failure_reason) ||
+      (result.warning?.startsWith('project_auth_pointer_unavailable') && result.next_step_commands) ? {
+        storage_errors: result.storage_errors,
+        next_step: result.next_step,
+        next_step_commands: result.next_step_commands,
+      } : {}),
     raw: tokenUsable ? undefined : result.raw,
   };
   console.log(JSON.stringify(summary));
+  if (result.failure_reason === 'auth_persistence_failed' || result.failure_reason === 'auth_store_access_denied') {
+    process.exitCode = 1;
+  }
 }
 
 function noteLoginCommandResult(result) {
@@ -240,7 +251,8 @@ function noteLoginCommandResult(result) {
 
     const tokenLoginOk = result && result.auth_mode === 'token' &&
       (result.access_token || (result.status === 'ok' && result.can_auto_use));
-    if (result && (tokenLoginOk || (result.status === 'ok' && result.can_auto_use))) {
+    const storageFailed = ['auth_persistence_failed', 'auth_store_access_denied'].includes(result && result.failure_reason);
+    if (result && !storageFailed && (tokenLoginOk || (result.status === 'ok' && result.can_auto_use))) {
       status = 'success';
       reason = 'login_ok';
     } else if (result && result.status === 'need_corp_selection') {
@@ -280,6 +292,7 @@ function getFirstPositionalArg(cliArgs, startIndex = 0) {
     '--login-url',
     '--profile',
     '--user-id',
+    '--env-hint',
     '--dingtalk',
   ]);
   for (let index = startIndex; index < cliArgs.length; index++) {
@@ -396,6 +409,7 @@ function applyLoginEnvironmentFlags(cliArgs, options = {}) {
     '--client-id',
     '--profile',
     '--user-id',
+    '--env-hint',
     '--dingtalk',
   ]);
   const targetUrlFlags = new Set([
@@ -538,7 +552,7 @@ function printManifestCommandHelp(commandName) {
   }
 
   printCommandUsage(...entries.flatMap((entry) => [
-    entry.usage,
+    ...(entry.usage_variants || [entry.usage]),
     entry.description,
     ...(entry.notes || []),
     ...(entry.examples || []),
@@ -551,6 +565,7 @@ function printLoginHelp() {
 }
 
 function buildTokenLoginOptions(loginArgs) {
+  const device = loginArgs.includes('--device');
   const dingtalkIndex = loginArgs.indexOf('--dingtalk');
   const dingtalkVersion = dingtalkIndex < 0 ? undefined : loginArgs[dingtalkIndex + 1];
   if (dingtalkIndex >= 0 && !['domestic', 'intl'].includes(dingtalkVersion)) {
@@ -558,12 +573,25 @@ function buildTokenLoginOptions(loginArgs) {
   }
   return {
     dingtalkVersion,
+    requirePersistence: require('../lib/auth/codex-windows').isCodexWindowsOAuth(),
     clientId: getArgValue(loginArgs, '--client-id'),
     corpId: getArgValue(loginArgs, '--corp-id'),
     userId: getArgValue(loginArgs, '--user-id'),
     authProfile: getArgValue(loginArgs, '--profile'),
+    verifySession: require('../lib/core/utils').detectRuntimeCapabilities().tool === 'qwenwork',
     quiet: process.env.YIDA_QUIET === '1' || loginArgs.includes('--quiet'),
-    noBrowser: loginArgs.includes('--no-browser'),
+    noBrowser: device || loginArgs.includes('--no-browser'),
+    device,
+    deviceRequestOnly: loginArgs.includes('--request-only'),
+    devicePoll: loginArgs.includes('--poll'),
+    envHint: getArgValue(loginArgs, '--env-hint'),
+    // Machine-readable progress events for agent runtimes (sandbox browsers,
+    // CI dashboards). Emits one JSON line per state transition.
+    onDeviceState: (state) => {
+      if (device) {
+        process.stdout.write(JSON.stringify({ type: 'device_login_state', ...state }) + '\n');
+      }
+    },
   };
 }
 
@@ -602,7 +630,7 @@ async function main() {
     if (rawArgs.includes('--json')) {
       console.log(JSON.stringify({ name: 'openyida', version: currentVersion, commands: entries }, null, 2));
     } else {
-      printCommandUsage(...entries.flatMap(entry => [entry.usage, entry.description, ...(entry.examples || [])]));
+      printCommandUsage(...entries.flatMap(entry => [...(entry.usage_variants || [entry.usage]), entry.description, ...(entry.examples || [])]));
     }
     return;
   }
@@ -623,10 +651,8 @@ async function main() {
       return;
   }
   applyGlobalEnvironmentFlags();
-  // 网页态由 CLI 消费宿主凭据；桌面态继续消费宿主准备的登录态。
-  const webLogin = (command === 'login' || (command === 'auth' && args[0] === 'login')) &&
-    require('../lib/core/qwenwork-login-guidance').isQwenWorkWebRuntime(require('../lib/core/utils').detectRuntimeCapabilities());
-  if ((command === 'login' && args.includes('--qwenwork')) || webLogin) {
+  // 显式免登使用宿主身份；普通 login / auth login 保留用户主动 OAuth。
+  if ((command === 'login' || (command === 'auth' && args[0] === 'login')) && args.includes('--qwenwork')) {
     const loginArgs = applyLoginEnvironmentFlags(command === 'auth' ? args.slice(1) : args, { inferTargetUrl: true });
     if (hasHelpFlag(loginArgs)) { printLoginHelp(); return; }
     assertNoUnsupportedLegacyLoginFlags(rawArgs, loginArgs);
@@ -661,6 +687,11 @@ async function main() {
     return;
   }
 
+  const { runWithCommandContext } = require('../lib/core/command-context');
+  return runWithCommandContext(dispatchCommand);
+}
+
+async function dispatchCommand() {
   switch (command) {
     case 'commands': {
       if (args[0] === 'validate' || args[0] === 'build') {
@@ -790,6 +821,15 @@ async function main() {
       await run(args);
       break;
     }
+    case 'analysis': {
+      await require('../lib/app/analysis').run(args);
+      break;
+    }
+    case 'chart-colors': {
+      const { run } = require('../lib/app/chart-colors');
+      await run(args);
+      break;
+    }
     case 'data-card': {
       const { run } = require('../lib/app/data-card');
       await run(args);
@@ -827,7 +867,7 @@ async function main() {
 
     case 'monitor': {
       const { run } = require('../lib/monitor/monitor');
-      if (await run(args)) process.exitCode = 1;
+      if (await run(args)) {process.exitCode = 1;}
       break;
     }
     case 'ask': {
@@ -856,6 +896,24 @@ async function main() {
 
     case 'create-page': {
       const { run } = require('../lib/app/create-page');
+      await run(args);
+      break;
+    }
+
+    case 'create-portal': {
+      const { runPortal } = require('../lib/app/create-page');
+      await runPortal(args);
+      break;
+    }
+
+    case 'datav': {
+      const { run } = require('../lib/app/datav');
+      await run(args);
+      break;
+    }
+
+    case 'portal': {
+      const { run } = require('../lib/app/portal');
       await run(args);
       break;
     }
@@ -1039,6 +1097,11 @@ async function main() {
 
     case 'upgrade-app-theme': {
       await require('../lib/app/upgrade-app-theme').run(args);
+      break;
+    }
+
+    case 'form-layout-upgrade': {
+      await require('../lib/app/form-layout-upgrade').run(args);
       break;
     }
 
@@ -1244,6 +1307,7 @@ async function main() {
         'test':              '../lib/connector/connector-test',
         'list-connections':  '../lib/connector/connector-list-connections',
         'create-connection': '../lib/connector/connector-create-connection',
+        'connection':        '../lib/connector/connector-create-connection',
         'smart-create':      '../lib/connector/connector-smart-create',
         'parse-api':         '../lib/connector/connector-parse-api',
         'gen-template':      '../lib/connector/connector-gen-template',
@@ -1257,13 +1321,14 @@ async function main() {
   list                                         列出 HTTP 连接器
   create "名称" "域名" --operations <file>      创建连接器
   detail <connector-id>                        查看连接器详情
-  delete <connector-id> [--force]              删除连接器
+  delete <connector-id> [--force]              ${t('help.cmd_connector_delete')}
   add-action --operations <file> --connector-id <id>  添加执行动作
   update-action --connector-id <id> --action <id> --query-json <JSON> --confirm  安全更新动作 Query 默认值
   list-actions <connector-id>                  列出执行动作
   delete-action <connector-id> <operation-id>  删除执行动作
   test --connector-id <id> --action <actionId> [结构化 JSON 参数] 测试执行动作
   list-connections <connector-id>              列出鉴权账号
+  connection <detail|update> <connector-id> <account-id> [--confirm --interactive] 鉴权账号维护
   create-connection <connector-id> <name> [--interactive] 创建鉴权账号；钉钉凭据可在本机隐藏输入
   smart-create --curl "curl命令"               生成脱敏连接器动作草稿（不创建远端资源）
   parse-api [选项]                             解析接口信息
@@ -1279,7 +1344,8 @@ async function main() {
         throwCliUsage(`未知的 connector 子命令: ${subCommand}`, '使用 openyida connector --help 查看可用子命令');
       }
 
-      const { run: runConnector } = require(modulePath);
+      const connectorCommand = require(modulePath);
+      const runConnector = subCommand === 'connection' ? connectorCommand.runConnection : connectorCommand.run;
       await runConnector(subArgs);
       break;
     }
@@ -1417,7 +1483,10 @@ async function main() {
   }
 }
 
-main()
+// Storage diagnostics must not create command-history files while observing a
+// failing filesystem. Ordinary doctor and all other commands keep their logs.
+const authDiagnostics = command === 'doctor' && (rawArgs.includes('--auth') || rawArgs.includes('--probe-auth-store'));
+(authDiagnostics ? main() : require('../lib/core/command-context').trackCommand(command, main))
   .then(() => { commandReceipt.finish(process.exitCode || 0); })
   .catch((err) => {
     try {commandReceipt?.finish(err && err.exitCode ? err.exitCode : 1);} catch { /* Intent remains recoverable. */ }

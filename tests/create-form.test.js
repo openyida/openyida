@@ -37,6 +37,177 @@ const { createDefinitionReaders } = require('../lib/app/create-form/definition-r
 const formCompiler = require('../lib/app/services/form-compiler');
 const { verifyFieldBindings } = require('../lib/app/services/field-bindings');
 
+describe('native rich text fields', () => {
+  const title = { type: 'TextField', label: '缺陷标题' };
+  const editor = { type: 'EditorField', label: '复现步骤', placeholder: '填写复现步骤', required: true };
+
+  function formChildren(schema) {
+    const root = schema.pages[0].componentsTree[0];
+    function findFormContainer(node) {
+      if (node.componentName === 'FormContainer') { return node; }
+      return (node.children || []).map(findFormContainer).find(Boolean);
+    }
+    return findFormContainer(root).children;
+  }
+
+  test.each([['create-form', createForm._private.buildFormSchema], ['shared compiler', formCompiler.buildFormSchema]])(
+    '%s emits the native rich text editor and its registry entry', (_name, buildFormSchema) => {
+      const schema = buildFormSchema('缺陷反馈', [title, editor], 'FORM_TEST', 'corp', 'APP_TEST');
+      const [text, richText] = formChildren(schema);
+      expect(text.componentName).toBe('TextField');
+      expect(richText).toMatchObject({
+        componentName: 'EditorField',
+        props: {
+          fieldId: expect.stringMatching(/^editorField_/),
+          label: { zh_CN: '复现步骤' },
+          placeholder: { zh_CN: '填写复现步骤' },
+          value: '',
+          saveType: 'asl',
+          imagePreview: 'ALL',
+          submittable: 'ALWAYS',
+          validation: expect.arrayContaining([expect.objectContaining({ type: 'required' })]),
+        },
+      });
+      expect(richText.props).not.toHaveProperty('maxLength');
+      expect(schema.pages[0].componentsMap).toContainEqual({
+        package: '@ali/vc-deep-yida', componentName: 'EditorField',
+      });
+      const { extractFieldSummary } = require('../lib/app/get-schema');
+      expect(extractFieldSummary({ content: schema })).toContainEqual(expect.objectContaining({
+        fieldId: richText.props.fieldId, componentName: 'EditorField', label: '复现步骤',
+      }));
+    }
+  );
+
+  test('appends a rich text field without changing existing fields and preserves a saved native value on rename', () => {
+    const schema = createForm._private.buildFormSchema('缺陷反馈', [title], 'FORM_TEST', 'corp', 'APP_TEST');
+    const original = JSON.parse(JSON.stringify(formChildren(schema)[0]));
+    createForm._private.applyChangesToSchema(schema, [{ action: 'add', field: editor }]);
+    const [text, richText] = formChildren(schema);
+    expect(text).toEqual(original);
+    expect(richText.props.saveType).toBe('asl');
+    richText.props.value = '["root",{},["p",{},"已有默认内容"]]';
+    createForm._private.applyChangesToSchema(schema, [
+      { action: 'update', fieldId: richText.props.fieldId, changes: { label: '详细复现步骤' } },
+    ]);
+    expect(formChildren(schema)[1]).toMatchObject({ componentName: 'EditorField', props: {
+      fieldId: richText.props.fieldId, label: { zh_CN: '详细复现步骤' },
+      saveType: 'asl', value: '["root",{},["p",{},"已有默认内容"]]',
+    } });
+    expect(schema.pages[0].componentsMap.filter(component => component.componentName === 'EditorField')).toHaveLength(1);
+  });
+});
+
+describe('server-generated serial numbers do not require frontend input', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.dontMock('../lib/core/utils');
+    jest.dontMock('../lib/core/chalk');
+    jest.resetModules();
+  });
+
+  function fields() {
+    return [
+      { type: 'SerialNumberField', label: '申请编号', required: true, serialNumberRule: [
+        { ruleType: 'character', content: 'SQ' },
+        { ruleType: 'autoCount', digitCount: 4, initialValue: 1 },
+      ] },
+      { type: 'ColumnContainer', children: [[{ type: 'SerialNumberField', label: '布局编号', required: true }]] },
+      { type: 'TableField', label: '明细', children: [{ type: 'SerialNumberField', label: '明细编号',
+        validation: [{ type: 'required' }] }] },
+      { type: 'TextField', label: '申请部门', required: true },
+    ];
+  }
+
+  function serials(schema, componentName = 'SerialNumberField') {
+    const result = [];
+    function visit(node) {
+      if (node.componentName === componentName) { result.push(node); }
+      (node.children || []).forEach(visit);
+    }
+    schema.pages[0].componentsTree.forEach(visit);
+    return result;
+  }
+
+  test.each(['create', 'resume'])('%s saves serial fields without inline required rules', async mode => {
+    const formUuid = 'FORM_SERIAL_REQUIRED';
+    const mocks = createSuccessfulFormHttpMocks(formUuid);
+    const originalGet = mocks.httpGet;
+    mocks.httpGet = jest.fn(async (...args) => {
+      const response = await originalGet(...args);
+      return mode === 'resume' && args[1].includes('getFormSchema') && !response.content?.pages
+        ? { success: true, appType: 'APP_TEST', formUuid, gmtModified: 100,
+          content: { pages: [{ componentsTree: [] }] } }
+        : response;
+    });
+    const { isolatedCreateForm, mockUtils, consoleSpy } = loadIsolatedCreateFormCommand(mocks);
+    try {
+      await isolatedCreateForm.run(mode === 'create'
+        ? ['create', 'APP_TEST', '流水号验证', JSON.stringify(fields()), '--no-open']
+        : ['resume', 'APP_TEST', formUuid, JSON.stringify(fields()), '--json']);
+      const saves = mockUtils.httpPost.mock.calls.filter(call => call[1].includes('/saveFormSchema.json'));
+      expect(saves).toHaveLength(1);
+      const schema = JSON.parse(querystring.parse(saves[0][2]).content);
+      expect(serials(schema)).toHaveLength(3);
+      expect(serials(schema)[0].props.serialNumberRule).toEqual(fields()[0].serialNumberRule);
+      for (const field of serials(schema)) {
+        expect(field.props.validation).toEqual([]);
+        expect(field.props.serialNumberRule.some(rule => rule.ruleType === 'autoCount')).toBe(true);
+        expect(field.props.formula).toEqual(expect.objectContaining({ expression: expect.any(String) }));
+      }
+      expect(serials(schema, 'TextField')[0].props.validation)
+        .toEqual(expect.arrayContaining([expect.objectContaining({ type: 'required' })]));
+    } finally { consoleSpy.mockRestore(); }
+  });
+
+  test.each(['required', 'conditionalRequired'])('explicit %s skips serials and preserves their formula', async type => {
+    const schema = createForm._private.buildFormSchema('流水号验证', fields(), 'FORM_TEST', 'corp', 'APP_TEST');
+    schema.gmtModified = 100;
+    const serial = serials(schema)[0];
+    const originalFormula = JSON.parse(JSON.stringify(serial.props.formula));
+    serial.props.validation = [{ type: 'required' }]; // Repair an already invalid definition too.
+    const { isolatedCreateForm, mockUtils, consoleSpy } = loadIsolatedLegacyForm(schema);
+    try {
+      await isolatedCreateForm.run(['validation', 'APP_TEST', 'FORM_TEST', JSON.stringify([
+        { field: serial.props.fieldId, type, ...(type === 'conditionalRequired'
+          ? { when: { field: '申请部门', operator: 'notEmpty' } } : {}) },
+        { field: '申请部门', type: 'required' },
+      ]), '--json']);
+      const save = mockUtils.httpPost.mock.calls.find(call => call[1].includes('/saveFormSchema.json'));
+      const saved = serials(JSON.parse(querystring.parse(save[2]).content))[0];
+      expect(saved.props.validation).toEqual([]);
+      expect(saved.props.formula).toEqual(originalFormula);
+    } finally { consoleSpy.mockRestore(); }
+  });
+
+  test.each(['update', 'field-props'])('%s cannot add required to serials or replace generation settings', action => {
+    const schema = createForm._private.buildFormSchema('流水号验证', fields(), 'FORM_TEST', 'corp', 'APP_TEST');
+    const serial = serials(schema)[2];
+    const originalFormula = JSON.parse(JSON.stringify(serial.props.formula));
+    const originalRules = JSON.parse(JSON.stringify(serial.props.serialNumberRule));
+    const props = { required: true, validation: [{ type: 'required' }] };
+    if (action === 'update') {
+      createForm._private.applyChangesToSchema(schema, [{ action, fieldId: serial.props.fieldId, changes: props }]);
+    } else {
+      createForm._private.applySchemaPatchOperations(schema, [{ action, fieldId: serial.props.fieldId, props }]);
+    }
+    expect(serial.props.validation).toEqual([]);
+    expect(serial.props.required).not.toBe(true);
+    expect(serial.props.formula).toEqual(originalFormula);
+    expect(serial.props.serialNumberRule).toEqual(originalRules);
+  });
+
+  test('updating a serial removes old required rules while retaining other validation', () => {
+    const schema = createForm._private.buildFormSchema('流水号验证', fields(), 'FORM_TEST', 'corp', 'APP_TEST');
+    const serial = serials(schema)[0];
+    const formatRule = { type: 'regex', param: '^SQ' };
+    serial.props.validation = [{ type: 'required' }, formatRule];
+    createForm._private.applyChangesToSchema(schema, [{ action: 'update', fieldId: serial.props.fieldId,
+      changes: { label: '新申请编号' } }]);
+    expect(serial.props.validation).toEqual([formatRule]);
+  });
+});
+
 describe('inline validation respects main and table field scopes', () => {
   afterEach(() => {
     jest.restoreAllMocks();
@@ -229,7 +400,7 @@ describe('create exact remote schema verification', () => {
       requestNonIdempotentWithAuthPreflight: requestNonIdempotentOnce,
     }));
     try {
-      await expect(require('../lib/app/create-form').createFormForLegacyProcess({
+      await expect(require('../lib/app/create-form').createFormForProcess({
         baseUrl: 'https://example.test', authData: { corp_id: 'corp' },
       }, { appType: 'APP_TEST', formTitle: '核验表单', fieldsJsonFile: fieldsPath }))
         .rejects.toMatchObject({ code: 'CREATE_FORM_CREATE_READBACK_MISMATCH', details: { formUuid: 'FORM_READBACK', missingFieldCount: 1 } });
@@ -242,7 +413,29 @@ describe('create exact remote schema verification', () => {
   });
 });
 
-describe('legacy process form bridge', () => {
+describe('native process form creation', () => {
+  test('preserves an unknown result without replaying process form creation', async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openyida-process-form-'));
+    const fieldsPath = path.join(tmpDir, 'fields.json');
+    fs.writeFileSync(fieldsPath, JSON.stringify([{ type: 'TextField', label: '申请人' }]));
+    jest.resetModules();
+    const httpPost = jest.fn().mockRejectedValueOnce(new Error('connection closed before response'));
+    const httpGet = jest.fn().mockResolvedValueOnce({ success: true, content: [] });
+    jest.doMock('../lib/core/utils', () => ({ httpGet, httpPost,
+      requestNonIdempotentWithAuthPreflight: requestNonIdempotentOnce }));
+    try {
+      await expect(require('../lib/app/create-form').createFormForProcess({ baseUrl: 'https://example.test' }, {
+        appType: 'APP_TEST', formTitle: '流程申请', fieldsJsonFile: fieldsPath,
+      })).rejects.toMatchObject({ code: 'NON_IDEMPOTENT_RESULT_UNKNOWN', details: { stage: 'create_form', noWriteRetry: true } });
+      expect(httpPost).toHaveBeenCalledTimes(1);
+      expect(httpGet).toHaveBeenCalledTimes(1);
+      expect(httpGet.mock.calls[0][1]).toContain('getFormNavigationListByOrder.json');
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+      jest.dontMock('../lib/core/utils'); jest.resetModules();
+    }
+  });
+
   test('creates through shared form services without stdout or updateFormConfig', async () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openyida-process-form-'));
     const fieldsPath = path.join(tmpDir, 'fields.json');
@@ -272,7 +465,7 @@ describe('legacy process form bridge', () => {
 
     jest.doMock('../lib/core/utils', () => mockUtils);
     const isolatedCreateForm = require('../lib/app/create-form');
-    const result = await isolatedCreateForm.createFormForLegacyProcess({
+    const result = await isolatedCreateForm.createFormForProcess({
       baseUrl: 'https://example.test',
       authMode: 'token',
       authSource: 'token',

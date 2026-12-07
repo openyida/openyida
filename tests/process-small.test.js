@@ -36,7 +36,7 @@ jest.mock('../lib/process/configure-process', () => ({
 }));
 
 jest.mock('../lib/app/create-form', () => ({
-  createFormForLegacyProcess: jest.fn(),
+  createFormForProcess: jest.fn(),
 }));
 
 const childProcess = require('child_process');
@@ -99,12 +99,13 @@ describe('small process commands', () => {
     [['APP', '--formUuid', 'FORM', '--formUuid', 'FORM2', 'process.json'], '--formUuid', 'duplicate_option'],
     [['APP', '表单', 'fields.json', 'process.json', '--replace', '--replace'], '--replace', 'duplicate_option'],
     [['APP', '表单', 'fields.json', 'process.json', 'extra'], 'extra', 'unexpected_argument'],
+    [['APP', '表单', 'fields.json', 'process.json', '--seed-template'], 'process.json', 'unexpected_argument'],
   ])('create-process rejects invalid arguments before file access or authentication: %j', async (args, argument, reason) => {
     await expect(createProcess.run(args)).rejects.toMatchObject({
       code: 'CREATE_PROCESS_INVALID_ARGUMENTS', details: { argument, reason },
     });
     expect(utils.loadAuthData).not.toHaveBeenCalled();
-    expect(createForm.createFormForLegacyProcess).not.toHaveBeenCalled();
+    expect(createForm.createFormForProcess).not.toHaveBeenCalled();
     expect(configureProcess.run).not.toHaveBeenCalled();
   });
 
@@ -115,6 +116,15 @@ describe('small process commands', () => {
       .toMatchObject({ appType: 'APP', existingFormUuid: 'FORM', processDefinitionFile: 'process.json', replace: true });
     expect(createProcess.parseArgs(['APP', 'process.json', '--formUuid', 'FORM']))
       .toMatchObject({ appType: 'APP', existingFormUuid: 'FORM', processDefinitionFile: 'process.json', replace: false });
+  });
+
+  test('create-process uses the bundled originator approval definition in seed mode', async () => {
+    configureProcess.run.mockResolvedValueOnce({ success: true, processCode: 'TPROC_SEED', processVersion: 1 });
+    await createProcess.run(['APP_XXX', '--formUuid', 'FORM_1', '--seed-template']);
+    expect(configureProcess.run).toHaveBeenCalledWith(['APP_XXX', 'FORM_1'], {
+      suppressOutput: true,
+      processDefinition: { nodes: [{ type: 'approval', name: '本人审批', approver: 'originator' }] },
+    });
   });
 
   test('create-process reuses a form and delegates conversion and publishing to configure-process', async () => {
@@ -154,7 +164,7 @@ describe('small process commands', () => {
     ])).rejects.toMatchObject({
       code: 'PROCESS_COMPILE_APPROVER_REQUIRED',
     });
-    expect(createForm.createFormForLegacyProcess).not.toHaveBeenCalled();
+    expect(createForm.createFormForProcess).not.toHaveBeenCalled();
     expect(utils.httpPost).not.toHaveBeenCalled();
     expect(configureProcess.run).not.toHaveBeenCalled();
   });
@@ -192,7 +202,7 @@ describe('small process commands', () => {
       ? ['APP_XXX', '审批表单', fieldsPath, processDefPath]
       : ['APP_XXX', '--formUuid', 'FORM_1', processDefPath];
     await expect(createProcess.run(args)).rejects.toMatchObject({ code: 'PROCESS_COMPILE_ACTION_CONFIG_INVALID' });
-    expect(createForm.createFormForLegacyProcess).not.toHaveBeenCalled();
+    expect(createForm.createFormForProcess).not.toHaveBeenCalled();
     expect(configureProcess.run).not.toHaveBeenCalled();
     expect(utils.httpPost).not.toHaveBeenCalled();
   });
@@ -202,12 +212,16 @@ describe('small process commands', () => {
     const processDefPath = path.join(tmpDir, 'process.json');
     fs.writeFileSync(fieldsPath, JSON.stringify([{ type: 'TextField', label: '姓名' }]), 'utf8');
     fs.writeFileSync(processDefPath, JSON.stringify({ nodes: [] }), 'utf8');
-    createForm.createFormForLegacyProcess.mockResolvedValueOnce({
+    const defaultView = { viewUuid: 'VIEW_A', readbackVerified: false, mutationAccepted: true,
+      sideEffectState: 'accepted_unverified', causeCode: 'FORM_VIEW_READBACK_MISMATCH' };
+    createForm.createFormForProcess.mockResolvedValueOnce({
       success: true,
       appType: 'APP_XXX',
       formUuid: 'FORM_CREATED',
       formTitle: '流程表单',
       fieldCount: 1,
+      defaultView,
+      createResult: { content: { processCode: 'TPROC_CREATED', processId: 202 } },
     });
     configureProcess.run.mockResolvedValueOnce({
       success: true,
@@ -225,7 +239,7 @@ describe('small process commands', () => {
       processDefPath,
     ]);
 
-    expect(createForm.createFormForLegacyProcess).toHaveBeenCalledWith(
+    expect(createForm.createFormForProcess).toHaveBeenCalledWith(
       expect.objectContaining({ baseUrl: 'https://www.aliwork.com' }),
       {
         appType: 'APP_XXX',
@@ -240,7 +254,7 @@ describe('small process commands', () => {
         'FORM_CREATED',
         processDefPath,
       ],
-      { suppressOutput: true }
+      { suppressOutput: true, createdProcess: { processCode: 'TPROC_CREATED', processId: 202 } }
     );
     expect(result).toEqual({
       success: true,
@@ -249,6 +263,7 @@ describe('small process commands', () => {
       formTitle: '流程表单',
       appType: 'APP_XXX',
       fieldCount: 1,
+      defaultView,
       processCode: 'TPROC_CREATED',
       processId: 202,
       processVersion: 1,
@@ -298,7 +313,7 @@ describe('small process commands', () => {
     });
     expect(payload.recovery.instruction).toContain('禁止移除 --formUuid');
     expect(thrown.details.recovery).toEqual(payload.recovery);
-    expect(createForm.createFormForLegacyProcess).not.toHaveBeenCalled();
+    expect(createForm.createFormForProcess).not.toHaveBeenCalled();
   });
 
   test('failure after creation preserves the new form and a shell-safe full path for reuse', async () => {
@@ -308,7 +323,7 @@ describe('small process commands', () => {
     const fieldsPath = path.join(tmpDir, 'fields.json');
     fs.writeFileSync(processDefPath, JSON.stringify({ nodes: [] }));
     fs.writeFileSync(fieldsPath, JSON.stringify([{ type: 'TextField', label: '姓名' }]));
-    createForm.createFormForLegacyProcess.mockResolvedValueOnce({ success: true, formUuid: 'FORM_CREATED', fieldCount: 1 });
+    createForm.createFormForProcess.mockResolvedValueOnce({ success: true, formUuid: 'FORM_CREATED', fieldCount: 1 });
     configureProcess.run.mockRejectedValueOnce(new CliError('switch failed', { code: 'CONFIGURE_PROCESS_SWITCH_FAILED' }));
     await expect(createProcess.run(['APP_XXX', '审批表', fieldsPath, processDefPath])).rejects.toMatchObject({ code: 'CREATE_PROCESS_CONFIGURE_FAILED' });
     const payload = JSON.parse(logSpy.mock.calls[0][0]);
@@ -336,7 +351,7 @@ describe('small process commands', () => {
     expect(result.status).toBe(0);
     expect(args).toEqual(['APP_XXX', '--formUuid', 'FORM_CREATED', processDefPath]);
     await createProcess.run(args);
-    expect(createForm.createFormForLegacyProcess).toHaveBeenCalledTimes(1);
+    expect(createForm.createFormForProcess).toHaveBeenCalledTimes(1);
     expect(configureProcess.run).toHaveBeenLastCalledWith(['APP_XXX', 'FORM_CREATED', processDefPath], { suppressOutput: true });
   });
 

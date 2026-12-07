@@ -9,6 +9,8 @@ const { buildCommandManifestDigest } = require('../lib/core/agent-capabilities')
 
 const ROOT = path.join(__dirname, '..');
 const BIN = path.join(ROOT, 'bin', 'yida.js');
+// Full capability JSON includes the per-action argument contracts.
+const MAX_CLI_OUTPUT_BYTES = 2 * 1024 * 1024;
 
 let tempHome;
 
@@ -85,6 +87,7 @@ function runOk(args) {
     env: cliEnv(),
     encoding: 'utf8',
     stdio: 'pipe',
+    maxBuffer: MAX_CLI_OUTPUT_BYTES,
     timeout: 10000,
   });
 }
@@ -95,6 +98,7 @@ function runOkWithEnv(args, extraEnv, cwd = ROOT) {
     env: { ...cliEnv(), ...extraEnv },
     encoding: 'utf8',
     stdio: 'pipe',
+    maxBuffer: MAX_CLI_OUTPUT_BYTES,
     timeout: 10000,
   });
 }
@@ -104,6 +108,7 @@ function runAnyWithEnv(args, extraEnv, cwd = ROOT, options = {}) {
     cwd,
     env: { ...cliEnv(), ...extraEnv },
     encoding: 'utf8',
+    maxBuffer: MAX_CLI_OUTPUT_BYTES,
     timeout: options.timeout || 10000,
   });
   const output = `${result.stdout || ''}${result.stderr || ''}`;
@@ -146,6 +151,7 @@ function runAny(args) {
     cwd: ROOT,
     env: cliEnv(),
     encoding: 'utf8',
+    maxBuffer: MAX_CLI_OUTPUT_BYTES,
     timeout: 10000,
   });
   const output = `${result.stdout || ''}${result.stderr || ''}`;
@@ -226,6 +232,65 @@ function classifyManifestInvocation(commands, args) {
   return { entry, decision: permission.unknown_action_mode || permission.mode };
 }
 
+test('actual data help options and mixed-command actions are represented in the manifest', async () => {
+  const { flattenCommandManifest } = require('../lib/core/command-manifest');
+  const commands = flattenCommandManifest();
+  const data = commands.find(entry => entry.id === 'data');
+  const declared = new Set(data.args.flatMap(arg => arg.builder_options || []));
+  const error = await require('../lib/core/query-data').run([]).catch(value => value);
+  expect(error.code).toBe('DATA_INVALID_ARGUMENTS');
+  for (const option of new Set(error.usage.match(/--[a-z][a-z0-9-]*/g))) {
+    expect(declared.has(option)).toBe(true);
+  }
+  for (const id of ['data', 'i18n', 'agent']) {
+    const entry = commands.find(command => command.id === id);
+    const group = entry.usage.match(/^[a-z][a-z0-9-]* <([^>]*\|[^>]*)>/);
+    const actions = new Set(group ? group[1].split('|') : []);
+    const prefix = `openyida ${entry.path.join(' ')} `;
+    for (const usage of entry.usageVariants || []) {
+      const action = usage.startsWith(prefix) ? usage.slice(prefix.length).match(/^[a-z][a-z0-9-]*/)?.[0] : undefined;
+      if (action) {actions.add(action);}
+    }
+    const help = id === 'data' ? error.usage : id === 'i18n'
+      ? require('../lib/i18n-management/i18n-management').USAGE : runOk([id, '--help']);
+    for (const line of help.split('\n')) {
+      const action = line.match(new RegExp(`openyida ${id} ([a-z][a-z0-9-]*) `))?.[1];
+      if (action) {expect(actions.has(action)).toBe(true);}
+    }
+  }
+  expect(data.sideEffect.mutating_actions).toContain('execute');
+  expect(classifyManifestInvocation(commands, ['data', 'execute', 'task', 'APP_TEST']).decision).toBe('ask');
+  const i18n = commands.find(entry => entry.id === 'i18n');
+  expect(i18n.sideEffect.read_actions).not.toContain('config');
+  for (const args of [['config', 'get'], ['list'], ['translate']]) {
+    expect(classifyManifestInvocation(commands, ['i18n', ...args, 'APP_TEST']).decision).toBe('allow');
+  }
+  for (const args of [['config', 'set'], ['batch-upsert'], ['bind'], ['remove'], ['unknown']]) {
+    expect(classifyManifestInvocation(commands, ['i18n', ...args, 'APP_TEST']).decision).toBe('ask');
+  }
+  expect(i18n.sideEffect.read_actions).toContain('translate');
+  expect(i18n.sideEffect.mutating_actions).not.toContain('translate');
+});
+
+test('manifest validation detects a missing option and a missing action effect', () => {
+  const script = `
+    const manifest = require('./lib/core/command-manifest');
+    const flatten = manifest.flattenCommandManifest;
+    manifest.flattenCommandManifest = () => flatten().map(entry => entry.id === 'batch'
+      ? { ...entry, args: entry.args.filter(arg => arg.name !== 'quiet') }
+      : entry.id === 'i18n'
+        ? { ...entry, sideEffect: { ...entry.sideEffect,
+            mutating_actions: entry.sideEffect.mutating_actions.filter(action => !['batch-upsert', 'config set'].includes(action)) } }
+        : entry);
+    require('./scripts/validate-command-manifest');
+  `;
+  const result = spawnSync(process.execPath, ['-e', script], { cwd: ROOT, encoding: 'utf8' });
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain('uses undeclared option "--quiet"');
+  expect(result.stderr).toContain('uses action "batch-upsert" without side-effect metadata');
+  expect(result.stderr).toContain('uses action "config set" without side-effect metadata');
+});
+
 describe('CLI offline smoke', () => {
   test('--version prints package version without requiring login', () => {
     expect(runOk(['--version']).trim()).toBe(version);
@@ -235,7 +300,7 @@ describe('CLI offline smoke', () => {
     const output = runOk(['--help']);
     expect(output).toContain('OpenYida');
     expect(output).toContain('env [--json|setup|list|show|switch|add|remove] [options]');
-    expect(output).toContain('login [--qwenwork] [target-url] [--env <name>|--intl|--overseas|--global|--yidaapps|--alibaba] [--dingtalk <domestic|intl>] [--client-id <clientId>] [--endpoint <url>] [--no-browser]');
+    expect(output).toContain('login [--qwenwork] [target-url] [--env <name>|--intl|--overseas|--global|--yidaapps|--alibaba] [--dingtalk <domestic|intl>] [--client-id <clientId>] [--endpoint <url>] [--corp-id <corpId>] [--user-id <userId>] [--no-browser]');
     expect(output).toContain('org <list|switch> [--json] [--corp-id <corpId>]');
     expect(output).toContain('corp-efficiency');
     expect(output).toContain('create-form');
@@ -414,6 +479,8 @@ describe('CLI offline smoke', () => {
     expect(result.status).toBe(0);
     expect(result.output).toContain('openyida login');
     expect(result.output).toContain('OAuth loopback');
+    expect(result.output).toContain('--device');
+    expect(result.output).toContain('--env-hint');
     expect(result.output).not.toContain('login.dingtalk.com/oauth2/auth');
     expect(result.output).not.toContain('not_logged_in');
   });
@@ -646,6 +713,7 @@ describe('CLI offline smoke', () => {
       'formula.evaluate',
     ]));
     expect(parsed.summary.ask_command_ids).toEqual([
+      'form-layout-upgrade',
       'app-theme.restore',
       'upgrade-app-theme',
       'app-offline',
@@ -834,7 +902,7 @@ describe('CLI offline smoke', () => {
           source: 'option',
           builder_options: ['--layout'],
           default: 'single',
-          values: ['single', 'double', 'card', 'section'],
+          values: ['single', 'double'],
         }),
         expect.objectContaining({
           name: 'theme',
@@ -866,6 +934,7 @@ describe('CLI offline smoke', () => {
         }),
         expect.objectContaining({ name: 'open', source: 'option', builder_options: ['--open'] }),
         expect.objectContaining({ name: 'noOpen', source: 'option', builder_options: ['--no-open'] }),
+        expect.objectContaining({ name: 'json', source: 'option', builder_options: ['--json'] }),
       ],
       canonical: {
         command_id: 'create-form.create',
@@ -1752,6 +1821,7 @@ describe('CLI offline smoke', () => {
     ]));
     expect(parsed.commands.allow_command_ids).toContain('create-app');
     expect(parsed.commands.ask_command_ids).toEqual([
+      'form-layout-upgrade',
       'app-theme.restore',
       'upgrade-app-theme',
       'app-offline',
@@ -1900,6 +1970,10 @@ describe('CLI offline smoke', () => {
       'create-form.create',
       'create-form.icons',
       'create-page',
+      'create-portal',
+      'portal.catalog',
+      'portal.inspect',
+      'portal.configure',
       'publish',
     ]));
     const builderCommands = new Map(parsed.builder_path.command_contract.canonical_builder_commands
@@ -2226,6 +2300,107 @@ describe('CLI offline smoke', () => {
         can_auto_use: false,
       });
       expect(parsed).not.toHaveProperty('handoff_type');
+    } finally {
+      fs.rmSync(workspace, { recursive: true, force: true });
+    }
+  });
+
+  test.each([
+    {
+      host: 'QwenWork desktop',
+      hostEnv: { QWENWORK_INTEGRATION_MODE: 'desktop', QWENWORK_CLIENT_OPENYIDA_ORG_LOGIN: '1' },
+      mode: 'desktop_ticket',
+      command: /^openyida login --qwenwork --json$/,
+    },
+    {
+      host: 'QwenWork Web',
+      hostEnv: { QWENWORK_SANDBOX_ID: 'test-web', QWENWORK_INTEGRATION_MODE: 'desktop' },
+      mode: 'cloud_token',
+      command: /^openyida login --qwenwork\b(?=.* --endpoint https:\/\/davidtest\.aliwork\.com\/?(?: |$))(?=.* --json(?: |$))/,
+    },
+    {
+      host: 'Codex',
+      hostEnv: { CODEX_SHELL: '1', OPENYIDA_ASSUME_DESKTOP: '1', OPENYIDA_ENDPOINT: '' },
+      mode: 'cli_auto_open',
+      command: /^openyida login$/,
+      preservesLegacyError: true,
+    },
+  ])('cold $host status probes and business failures recommend the same login command', ({
+    hostEnv, mode, command, preservesLegacyError,
+  }) => {
+    const workspace = createCodexWorkspace();
+    const env = {
+      OPENYIDA_AUTH_DIR: path.join(workspace, 'auth'),
+      OPENYIDA_AUTH_MODE: '',
+      OPENYIDA_AUTH_PROFILE: '',
+      OPENYIDA_AUTH_CORP_ID: '',
+      OPENYIDA_AUTH_USER_ID: '',
+      OPENYIDA_MANAGED_RUN: '',
+      OPENYIDA_ENDPOINT: 'https://davidtest.aliwork.com',
+      ...hostEnv,
+    };
+
+    try {
+      const summary = JSON.parse(runOkWithEnv(['agent-capabilities', '--summary-json'], env, workspace));
+      const interactive = summary.builder_path.interactive_login;
+      expect(interactive).toMatchObject({ mode, recommended_command: expect.stringMatching(command) });
+      const nextStepCommands = [interactive.recommended_command];
+
+      for (const args of [['auth', 'status', '--json'], ['login', '--check-only', '--json']]) {
+        const status = JSON.parse(runOkWithEnv(args, env, workspace));
+        expect(status).toMatchObject({
+          status: 'not_logged_in',
+          can_auto_use: false,
+          next_step_commands: nextStepCommands,
+        });
+      }
+
+      const applications = runAnyWithEnv(['app-list', '--size', '3'], env, workspace);
+      expect(applications.status).toBe(1);
+      expect(applications.stdout).toBe('');
+      expect(applications.stderr).toContain(interactive.recommended_command);
+
+      const forms = runAnyWithEnv(['list-forms', 'APP_TEST', '--json'], env, workspace);
+      expect(forms.status).toBe(1);
+      expect(forms.stdout).toBe('');
+      const structuredError = forms.stderr.slice(forms.stderr.indexOf('\n{') + 1);
+      const receipt = JSON.parse(structuredError);
+      expect(receipt).toMatchObject({ success: false, errorCode: 'TOKEN_AUTH_REQUIRED' });
+      if (preservesLegacyError) {
+        expect(receipt.details).not.toHaveProperty('next_step_commands');
+      } else {
+        expect(receipt.details.next_step_commands).toEqual(nextStepCommands);
+      }
+    } finally {
+      fs.rmSync(workspace, { recursive: true, force: true });
+    }
+  });
+
+  test('cold QwenWork Web with missing injected tokens requests runtime credentials without suggesting login', () => {
+    const workspace = createCodexWorkspace();
+    const env = {
+      QWENWORK_SANDBOX_ID: 'test-web',
+      OPENYIDA_AUTH_DIR: path.join(workspace, 'auth'),
+      OPENYIDA_AUTH_MODE: 'token',
+      OPENYIDA_MANAGED_RUN: '',
+      OPENYIDA_ENDPOINT: 'https://davidtest.aliwork.com',
+    };
+
+    try {
+      const status = JSON.parse(runOkWithEnv(['auth', 'status', '--json'], env, workspace));
+      expect(status).toMatchObject({ auth_source: 'env', failure_reason: 'env_token_missing', can_auto_use: false });
+      expect(status.next_step_commands ?? []).toEqual([]);
+      expect(status.next_step).toContain('OPENYIDA_ACCESS_TOKEN');
+
+      const summary = JSON.parse(runOkWithEnv(['agent-capabilities', '--summary-json'], env, workspace));
+      expect(summary.runtime.subtype).toBe('qwenwork_web');
+      expect(summary.builder_path.auth.missing_token_action).toBe('STOP_AND_REQUEST_ENV_TOKEN');
+      expect(summary.builder_path.interactive_login.recommended_command).toBeNull();
+
+      const applications = runAnyWithEnv(['app-list', '--size', '3'], env, workspace);
+      expect(applications.status).toBe(1);
+      expect(applications.stderr).toContain('OPENYIDA_ACCESS_TOKEN');
+      expect(applications.stderr).not.toContain('openyida login');
     } finally {
       fs.rmSync(workspace, { recursive: true, force: true });
     }
@@ -2934,13 +3109,13 @@ test('Plan CLI and design-file sample work locally without a login', () => {
     expect(readDesignTokens(patchedDesign)['--pod-nav-menu-item-selected-shadow']).toBe(selectedShadow);
     expect(patchedDesign).toContain(`| 选中项阴影 | --pod-nav-menu-item-selected-shadow | ${selectedShadow} |`);
     expect(css).toContain(`--pod-nav-menu-item-selected-shadow: ${selectedShadow};`);
-    // Named themes retain their authored scopes; only the requested project
-    // tokens change. The shared skeleton's flattened scopes are not the contract.
+    // Defaults precede the authored rules so conditional declarations retain
+    // priority; the authored selector sequence itself remains unchanged.
     const sourceId = metadata.themeProfile.sourceThemeId;
     const paired = fs.readFileSync(path.join(ROOT,
       `yida-skills/skills/yida-design/templates/design-themes/${sourceId}/app_theme.css`), 'utf8');
     const selectors = text => topLevelRules(text).map(rule => rule.selector.replace(/\s+/g, ' ').trim());
-    expect(selectors(css)).toEqual(selectors(paired));
+    expect(selectors(css)).toEqual([':root', '.report-theme-card', ...selectors(paired)]);
     expect(css).toContain(`openyida-theme-source: ${sourceId}`);
     runOk(['sample', 'yida-design', 'app-theme', '--design-file', path.join(dir, 'design.md'), '--output', cssPath]);
     expect(fs.readFileSync(cssPath, 'utf8')).toBe(css);

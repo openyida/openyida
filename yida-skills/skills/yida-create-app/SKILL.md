@@ -15,7 +15,7 @@ description: 创建宜搭应用并返回 appType；仅当没有目标 app 且用
 
 1. 根技能或 `yida-app` 已完成 `resolve_resource_context`；
 2. 本次任务没有明确的既有目标，也没有本任务已创建或预创建的目标 `appType`；
-3. 用户明确要求从零创建应用，或完整搭建缺少 app 且 `allowCreate=true`。
+3. 用户明确要求从零创建、迁移或拆分时创建缺失目标，或完整搭建缺少 app 且 `allowCreate=true`。已有源应用只作读取来源，不视为本轮写入目标。
 
 按 [资源解析规则](../yida-app/workflow/step-1-resource-context.md#资源解析顺序) 判断复用目标。新建独立应用时，确认本次应用名后创建；千问办公默认使用当前组织，用户明确指定其他组织时按宿主规则处理。
 
@@ -24,6 +24,26 @@ description: 创建宜搭应用并返回 appType；仅当没有目标 app 且用
 ## 严格禁止 (NEVER DO)
 - 不要编造 appType，必须从命令返回的 JSON 中提取
 - 不要在同一轮已成功创建应用后重复创建。若接口明确返回名称冲突，单点任务先询问用户；`yida-app` 完整应用统一编排可追加短后缀重试一次，不要为了查重额外探测。
+
+## 导入、拆分和重建已有应用
+
+通过 `use_skill("yida-app")` 进入 [基于已有应用](../yida-app/workflow/existing-app.md)，先确定源应用、每个目标和资源归属，再确认界面、数据与必要适配；额外业务改进先给具体建议，用户采纳后实施。本技能仅执行已确认范围内的目标创建，不将拆分任务简化为导入同一份包多次。
+
+新建空目标后重新搭建时使用 `create-app`，默认新版主题。一个完整 Schema 包适合重建到一个新目标、且用户要求复用时，可执行 `openyida import <file> [name] --theme-mode modern|legacy --json`；import 自己创建应用，不用于向已有或预创建空壳追加资源。已有目标或未完成迁移报告先核实恢复，不重复创建。
+
+- 用户确认“换成新版界面，功能和审批不变”：导入传 `--theme-mode modern`，页面布局和实现按已确认方案另行适配。
+- 用户确认“界面、菜单和操作步骤都照现在的来”：沿用源应用已核实的 modern/legacy 模式；缺少依据时用 `openyida app-theme runtime <sourceAppType> --json` 查询。模式不明先补齐信息，不猜测为 legacy。可支持的布局与外观另行恢复，无法还原项先说明。
+- 尚无明确选择：按专项流程的具体说明提问，等待回答。CLI 返回 `IMPORT_THEME_CHOICE_REQUIRED` 时没有创建目标，不凭推荐项补参数。
+
+主题参数只选择模式，不复制完整外观，也不迁移业务数据、完整流程权限或集成。创建后核实配置和运行态与选择一致，再写表单；失败或中断时保留报告中的 `targetAppType`，先只读排查，不直接重跑创建。
+
+## 更新已创建应用的信息
+
+在已确认的目标和修改范围内，用 `openyida update-app <appType> --name "新名称"` 改名，用 `--desc "新描述"` 更新描述，也可同时传入两者。只改名称走改名接口；描述更新先读取现有配置，再通过应用设置接口保存。
+
+核对结果中的 `submittedFields` 和 `metadataVerification`。回读失败或值不符时，修改尚未确认，先查询应用当前状态，不自动重复提交。当前名称为空或异常时，全量设置保存会停止；经用户明确指定合法名称后，先单独用 `--name` 修复，再继续更新设置。
+
+描述更新要求详情接口提供当前基础配置。缺少配置对象、应用模式、主题色调或图标时返回 `APP_SETTINGS_INCOMPLETE`，不提交默认值；先通过应用设置界面核对当前配置。
 
 ## 严格要求 (MUST DO)
 
@@ -51,11 +71,17 @@ openyida create-app --name <appName> [--desc <description>] [--json]
 openyida update-app <appType> --theme-file <app-theme.css> --nav-theme <light|dark> --logo-source appIcon --layout <side|top|l_shape>
 ```
 
-创建成功后，从返回的 JSON 中提取 `appType`。
+创建成功后，从返回的 JSON 中提取 `appType`。`update-app` 成功时默认输出 JSON 回执，不接受 `--json` 参数。上传主题时保留完整回执，核对 `themeCompletion.complete` 和本次请求的导航设置。
 
 ### 新建应用的主题结果
 
-CLI 默认申请新版主题。创建后通过应用详情接口核对 `appType` 和 modern 配置，并确认查询前后登录身份一致。成功结果的 `themeVerification.appThemeMode` 为 `modern`。这是配置核验，CSS 是否加载仍按实际页面验收。遇到 `APP_CREATED_THEME_UNVERIFIED`，使用 `details.appType` 排查已创建应用，不重跑创建、不静默降级，也不把主题失败解释为登录或 302 问题。正常搭建继续主题上传，无需旧主题注入确认；主题校验过程不向用户播报。
+创建应用时默认申请应用主题，创建后分别核对主题保存配置与实际生效状态，查询前后须为同一登录身份：
+
+- 保存配置核对结果为 `themeVerification.verified=true`。
+- 服务端生效状态为 `runtimeContextVerification.verified=true` 且 `themeCapability=modern`。浏览器是否已加载 CSS 另外验收。
+- 返回 `APP_CREATED_THEME_UNVERIFIED` 时，保留 `details.appType`，用 `app-theme runtime <appType> --json` 查询已创建应用；不重跑创建、不自动降级，也不把主题失败解释为登录或 302 问题。
+
+正常搭建继续主题上传，主题校验过程不向用户播报。
 
 ### 千问办公调用约定
 
