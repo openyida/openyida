@@ -336,7 +336,9 @@ const MAX_TARBALL_BYTES = 3024 * 1024;
 // With QwenWork login and both main changes, Node 20 and 22 measure
 // 10,945,745 unpacked bytes. Round up to the next 16 KiB boundary.
 // Main and designer drafts together measure 11,015,601 unpacked bytes on Node 20.20.2.
-const MAX_UNPACKED_BYTES = 10768 * 1024;
+// Designer draft preservation and reference checks measure 11,045,391 unpacked
+// bytes on Node 20.20.2. Use the next 16 KiB boundary.
+const MAX_UNPACKED_BYTES = 10800 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -407,7 +409,8 @@ const MAX_UNPACKED_BYTES = 10768 * 1024;
 // Designer draft adds four skill documents and shared form fields add one guide.
 // One shared existing-app workflow is the only additional packaged file.
 // Conditional automation deletion adds one shipped runtime module.
-const MAX_ENTRY_COUNT = 880;
+// Automation draft graph validation adds one shipped runtime module.
+const MAX_ENTRY_COUNT = 881;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [

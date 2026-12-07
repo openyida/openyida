@@ -2,6 +2,14 @@
   "version": 1,
   "source": "openyida",
   "entry": "openyida",
+  "mode_routes": {
+    "designer-draft": {
+      "requires_context": "designerContext",
+      "requires_unsaved_canvas": true,
+      "designer_kinds": ["form", "approval_flow", "logic_flow"],
+      "skill": "yida-designer-draft"
+    }
+  },
   "skills": [
     {
       "name": "yida-form-layout-upgrade",
@@ -1675,7 +1683,7 @@
       "name": "yida-designer-draft",
       "path": "skills/yida-designer-draft/SKILL.md",
       "display_name": "设计态本地草稿模式",
-      "description": "仅用于宜搭设计器本地草稿模式（宿主提供未保存画布草稿时），生成表单、审批流程或集成自动化的本地候选，不保存、不发布。",
+      "description": "宿主提供 designerContext 和未保存画布时，按草稿模式优先生成表单、审批流程或集成自动化的本地候选，不保存、不发布。",
       "category": "yida-skills/form",
       "tags": [
         "设计态",
@@ -1699,6 +1707,7 @@
       "modes": [
         "designer-draft"
       ],
+      "command_ids": ["create-form.draft", "process.draft"],
       "requires_login": false
     },
     {

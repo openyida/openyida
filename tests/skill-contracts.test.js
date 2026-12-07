@@ -21,6 +21,25 @@ function readSkill(relativePath) {
   return fs.readFileSync(path.join(ROOT, relativePath), 'utf8');
 }
 
+test('routes all designer draft kinds before narrowing by skill category', () => {
+  const index = JSON.parse(readSkill('yida-skills/skills-index.json'));
+  const mode = index.mode_routes['designer-draft'];
+  expect(mode).toEqual({
+    requires_context: 'designerContext',
+    requires_unsaved_canvas: true,
+    designer_kinds: ['form', 'approval_flow', 'logic_flow'],
+    skill: 'yida-designer-draft',
+  });
+  expect(index.skills.find(entry => entry.name === mode.skill)).toMatchObject({
+    modes: ['designer-draft'],
+    command_ids: ['create-form.draft', 'process.draft'],
+  });
+  for (const filename of ['yida-skills/SKILL.md', 'yida-skills/references/routing-supplement.md', 'scripts/postinstall.js']) {
+    const content = readSkill(filename);
+    expect(content).toMatch(/designerContext[^\n]*form[^\n]*approval_flow[^\n]*logic_flow[^\n]*yida-designer-draft/);
+  }
+});
+
 function listMarkdownAndJsonFiles(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const fullPath = path.join(dir, entry.name);

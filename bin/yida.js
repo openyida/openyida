@@ -633,15 +633,17 @@ async function main() {
     if (rawArgs.includes('--json')) {
       console.log(JSON.stringify({ name: 'openyida', version: currentVersion, commands: entries }, null, 2));
     } else {
-      printCommandUsage(...entries.flatMap(entry => [...(entry.usage_variants || [entry.usage]), entry.description, ...(entry.examples || [])]));
+      printCommandUsage(...entries.flatMap(entry => [
+        ...(entry.usage_variants || [entry.usage]), entry.description, ...(entry.notes || []), ...(entry.examples || []),
+      ]));
     }
     return;
   }
   // Draft commands transform local input without initializing a workspace or authenticating.
   if (isDraftCommand) {
     commandReceipt = { finish() {} };
-    assertManagedInvocation(command, rawArgs);
-    return dispatchCommand();
+    const managedContext = assertManagedInvocation(command, rawArgs);
+    return dispatchCommand({ managedAppType: managedContext?.appType });
   }
   // Template-only preflight; managed runs retain their existing guard contract.
   if (command === 'solution-template' && !hasHelpFlag(rawArgs) && !readManagedContext()) {
@@ -700,7 +702,7 @@ async function main() {
   return runWithCommandContext(dispatchCommand);
 }
 
-async function dispatchCommand() {
+async function dispatchCommand({ managedAppType } = {}) {
   switch (command) {
     case 'commands': {
       if (args[0] === 'validate' || args[0] === 'build') {
@@ -1236,7 +1238,7 @@ async function dispatchCommand() {
         if (hasHelpFlag(subArgs)) {
           printManifestCommandHelp('process draft');
         } else {
-          await require('../lib/process/flow-draft').run(subArgs);
+          await require('../lib/process/flow-draft').run(subArgs, { managedAppType });
         }
       } else if (subCommand === 'fields') {
         await require('../lib/process/process-fields').run(subArgs);
