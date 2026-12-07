@@ -283,6 +283,8 @@ For the current custom page native-component support matrix, see [Yida native co
 
 ### Workflow, Data, and Permissions
 
+`create-process` creates a workflow form directly, then saves its fields and publishes the workflow. To convert an existing ordinary form, pass its `--formUuid` explicitly.
+
 Historical ordinary-form updates do not request an upgrade by default. Explicitly pass `--use-latest-version y` to request an upgrade; submitted fields and the instance version are then always verified. An ineffective upgrade fails without replaying the write. See [historical record updates](docs/guides/form-version-update.md).
 
 ```bash

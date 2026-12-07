@@ -333,6 +333,8 @@ openyida get-schema APP_XXX FORM_XXX
 
 ### 流程审批
 
+`create-process` 直接创建流程表单，再保存字段和发布流程。转换已有普通表单时传入 `--formUuid`，沿用原表单。
+
 ```bash
 openyida create-process APP_XXX "采购申请" .cache/openyida/process/fields.json .cache/openyida/process/process.json
 openyida configure-process APP_XXX FORM_XXX .cache/openyida/process/process.json
