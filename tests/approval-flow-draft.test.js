@@ -101,6 +101,21 @@ describe('native approval draft nodes', () => {
     });
     expect(updatedCond.props.conditions.conditions.condition).toBe('OR');
     expect(updatedCond.props.conditions.conditions.rules[0]).toMatchObject({ id: 'numberField_amount', opCode: 'BiggerOrEqual', value: 5000 });
+
+    const routedApproval = updateApprovalDraftNode(
+      approval,
+      { routeRules: [{ when: 'disagree', jumpTo: '发起人' }] },
+      { nodeNameToIdMap: { 发起人: 'sid_instStart' } }
+    );
+    expect(routedApproval.props.routeRule.rules).toHaveLength(1);
+    expect(routedApproval.props.routeRule.rules[0].nextId).toEqual(['sid_instStart']);
+
+    const [officialMsg] = compileApprovalDraftNodes([{
+      type: 'sendMessage',
+      name: '审批通知',
+      sendMessageRules: { messageInfo: { title: '通知', content: '已完成' } },
+    }]);
+    expect(officialMsg.componentName).toBe('SendMessageNode');
   });
 
   test.each([

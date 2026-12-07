@@ -242,3 +242,56 @@ test('runs both file-based and stdin CLI modes with structured JSON output', () 
     rmSync(directory, { recursive: true, force: true });
   }
 });
+
+test('compiles full integration node types (dataCreate, dataUpdate, initiateApproval, cycle) and updates logic conditions', () => {
+  const draft = canvas(trigger);
+  const inserted = applyFlowDraft({
+    kind: 'logic_flow',
+    appType: 'APP_EXAMPLE',
+    draft,
+    changes: [{
+      op: 'insert',
+      nodes: [
+        {
+          type: 'dataRetrieve',
+          id: 'lookup',
+          formUuid: 'FORM_TARGET',
+          formType: 'receipt',
+          retrieveType: 'batch',
+          quantity: 50,
+          conditions: [{ bFieldId: 'textField_code', componentType: 'TextField', opCode: 'Equal', value: 'A1' }],
+        },
+        {
+          type: 'dataCreate',
+          formUuid: 'FORM_LOG',
+          assignments: [{ fieldId: 'textField_title', value: '已触发' }],
+        },
+        {
+          type: 'dataUpdate',
+          source: 'lookup',
+          assignments: [{ fieldId: 'textField_status', value: 'done' }],
+        },
+        {
+          type: 'initiateApproval',
+          formUuid: 'FORM_PROC',
+          initiator: { type: 'select_user', value: JSON.stringify({ id: 'u1', type: 'employee', name: '张三' }) },
+          assignments: [{ fieldId: 'textField_reason', value: '自动发起' }],
+        },
+        {
+          type: 'cycle',
+          source: 'lookup',
+          nodes: [notice],
+        },
+      ],
+    }],
+  }).draft;
+  expect(inserted.schema.children.map(node => node.componentName)).toEqual([
+    'StartNode',
+    'GetBatchDataNode',
+    'AddDataNode',
+    'UpdateDataNode',
+    'InitiateApprovalNode',
+    'CycleContainer',
+    'EndNode',
+  ]);
+});

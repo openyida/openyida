@@ -229,4 +229,37 @@ describe('create-form draft CLI', () => {
       side_effect: { kind: 'local_read', mutates_local: false, mutates_yida: false },
     });
   });
+
+  test('supports --mode rule and --mode validation offline in create-form draft', () => {
+    const { pages: [page], ...root } = buildEmptyFormSchema();
+    const draft = { ...root, ...page, schemaType: 'superform', schemaVersion: '5.0' };
+    const canvasPath = path.join(workspace, 'canvas-adv.json');
+    const addPath = path.join(workspace, 'add-adv.json');
+    const rulePath = path.join(workspace, 'rule-adv.json');
+    const validationPath = path.join(workspace, 'validation-adv.json');
+    fs.writeFileSync(canvasPath, JSON.stringify(draft));
+    fs.writeFileSync(addPath, JSON.stringify([
+      { action: 'add', field: { type: 'SelectField', label: '报销类型', dataSource: ['差旅', '办公'] } },
+      { action: 'add', field: { type: 'TextField', label: '出差城市' } },
+      { action: 'add', field: { type: 'NumberField', label: '金额' } },
+    ]));
+    fs.writeFileSync(rulePath, JSON.stringify([
+      { when: { field: '报销类型', op: 'equals', value: '差旅' }, then: [{ action: 'show', field: '出差城市' }] },
+    ]));
+    fs.writeFileSync(validationPath, JSON.stringify([
+      { field: '金额', type: 'required', message: '请填写金额' },
+    ]));
+
+    const added = runDraft(['--draft-file', canvasPath, '--data-file', addPath]);
+    expect({ status: added.status, stderr: added.stderr }).toEqual({ status: 0, stderr: '' });
+    fs.writeFileSync(canvasPath, JSON.stringify(JSON.parse(added.stdout).draft));
+
+    const ruled = runDraft(['--draft-file', canvasPath, '--data-file', rulePath, '--mode', 'rule']);
+    expect({ status: ruled.status, stderr: ruled.stderr }).toEqual({ status: 0, stderr: '' });
+    fs.writeFileSync(canvasPath, JSON.stringify(JSON.parse(ruled.stdout).draft));
+
+    const validated = runDraft(['--draft-file', canvasPath, '--data-file', validationPath, '--mode', 'validation']);
+    expect({ status: validated.status, stderr: validated.stderr }).toEqual({ status: 0, stderr: '' });
+    expect(JSON.parse(validated.stdout).changes).toHaveLength(1);
+  });
 });
