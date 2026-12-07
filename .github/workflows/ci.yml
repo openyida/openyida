@@ -32,7 +32,7 @@ jobs:
 
   test:
     name: Test (Node ${{ matrix.node-version }}, ${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.runner || matrix.os }}
     needs: validation
     strategy:
       fail-fast: false
@@ -53,6 +53,11 @@ jobs:
             node-version: '22'
           - os: windows-latest
             node-version: '24'
+        include:
+          # Keep the check name stable while avoiding the constrained macOS arm64 pool.
+          - os: macos-latest
+            node-version: '20'
+            runner: macos-15-intel
 
     steps:
     - name: Checkout code
@@ -79,8 +84,37 @@ jobs:
       if: (success() || failure()) && runner.os == 'Windows'
       run: npm run test:unit -- --testPathIgnorePatterns tests/provider-preflight.test.js tests/agent-background-startup.test.js tests/agent-private-directory-windows.test.js tests/agent-parent-watch.test.js tests/agent-command.test.js tests/postinstall-codex.test.js tests/analysis-theme-browser.test.js
 
+    # Use a pinned Chrome CSS renderer without the VM's desktop display lifecycle.
+    - name: Install macOS headless browser
+      id: macos_browser
+      if: runner.os == 'macOS'
+      env:
+        CHROME_HEADLESS_VERSION: '158.0.8127.88'
+      run: |
+        set -euo pipefail
+        browser_dir="$RUNNER_TEMP/openyida-headless-shell"
+        browser_zip="$browser_dir/browser.zip"
+        mkdir -p "$browser_dir"
+        curl --fail --silent --show-error --location --retry 2 --connect-timeout 15 --max-time 180 \
+          "https://storage.googleapis.com/chrome-for-testing-public/${CHROME_HEADLESS_VERSION}/mac-x64/chrome-headless-shell-mac-x64.zip" \
+          --output "$browser_zip"
+        unzip -q "$browser_zip" -d "$browser_dir"
+        browser_bin="$browser_dir/chrome-headless-shell-mac-x64/chrome-headless-shell"
+        "$browser_bin" --version
+        echo "path=$browser_bin" >> "$GITHUB_OUTPUT"
+
+    - name: Run macOS browser theme test
+      if: runner.os == 'macOS'
+      env:
+        OPENYIDA_BROWSER_BIN: ${{ steps.macos_browser.outputs.path }}
+      run: npm run test:unit -- --runInBand --runTestsByPath tests/analysis-theme-browser.test.js
+
+    - name: Run remaining macOS tests
+      if: (success() || failure()) && runner.os == 'macOS'
+      run: npm run test:unit -- --testPathIgnorePatterns tests/analysis-theme-browser.test.js
+
     - name: Run tests
-      if: runner.os != 'Windows'
+      if: runner.os == 'Linux'
       run: npm run test:unit
 
     - name: Verify native Local Agent processes and runtime

@@ -55,9 +55,26 @@ describe('sample templates', () => {
     const { samples } = JSON.parse(consoleLogSpy.mock.calls.at(-1)[0]);
     expect(samples).toEqual(expect.arrayContaining([
       { skill: 'yida-app', name: 'fast-theme' }, { skill: 'yida-app', name: 'fast-build' },
+      { skill: 'yida-app', name: 'fast-theme-input' },
+      { skill: 'yida-code-workspace', name: 'analysis-card' },
       { skill: 'yida-design', name: 'application-style' }, { skill: 'yida-design', name: 'document' },
     ]));
     expect(new Set(samples.map(sample => sample.skill + '/' + sample.name)).size).toBe(samples.length);
+  });
+  test.each([
+    ['yida-code-workspace', 'analysis-card', 'card.jsx'],
+    ['yida-app', 'fast-theme-input', 'theme-input.json'],
+  ])('%s/%s returns a JSON receipt without losing either sample family', async (skill, name, filename) => {
+    const output = path.join(tmpDir, filename);
+    const result = await run([skill, name, '--output', output, '--json']);
+    expect(result).toMatchObject({ success: true, sample: skill + '/' + name, outputPath: output, outputs: [output] });
+    expect(JSON.parse(consoleLogSpy.mock.calls.at(-1)[0])).toEqual(result);
+    expect(fs.readFileSync(output, 'utf8').trim()).not.toBe('');
+    if (name === 'fast-theme-input') {
+      expect(result.requiresAuthoring).toBe(true);
+      expect(result.inputSchema.required).toEqual(['tokens', 'creativeDirection']);
+      expect(JSON.parse(fs.readFileSync(output, 'utf8')).creativeDirection).toMatchObject({ composition: '', typography: '' });
+    }
   });
   test('empty-query is emitted as usable helpers for form and page searches', async () => {
     const output = path.join(tmpDir, 'empty-query.js');

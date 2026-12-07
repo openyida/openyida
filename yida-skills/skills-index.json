@@ -9,11 +9,39 @@
       "display_name": "历史表单分组迁移",
       "description": "将历史普通表单的卡片或分组容器改为分割线布局，保留业务字段、校验和数据，并迁移隐藏权限。先查看方案再确认执行；涉及流程表单或动态引用时先专项核查。",
       "category": "yida-skills/form",
-      "tags": ["表单分组迁移", "分组换分割线", "字段权限迁移"],
-      "aliases": ["form-layout-upgrade"],
-      "positive_signals": ["历史表单分组替换为分割线", "升级表单布局并保留隐藏权限"],
-      "negative_signals": ["新建表单", "普通主题换色", "原生报表分组"],
-      "command_ids": ["form-layout-upgrade"],
+      "tags": [
+        "表单分组迁移",
+        "分组换分割线",
+        "字段权限迁移"
+      ],
+      "aliases": [
+        "form-layout-upgrade"
+      ],
+      "positive_signals": [
+        "历史表单分组替换为分割线",
+        "升级表单布局并保留隐藏权限"
+      ],
+      "negative_signals": [
+        "新建表单",
+        "普通主题换色",
+        "原生报表分组"
+      ],
+      "command_ids": [
+        "form-layout-upgrade"
+      ],
+      "requires_login": true
+    },
+    {
+      "name": "yida-code-workspace",
+      "path": "skills/yida-code-workspace/SKILL.md",
+      "display_name": "多文件代码工作区",
+      "description": "修改已有应用功能前准备多文件源码；按代码选区意见修改，管理公共组件，统一保存、构建、送测和发布；将旧单文件 Canvas 或 JSX 页面迁移为应用代码。",
+      "category": "yida-skills/page",
+      "tags": ["多文件", "代码目录", "工作区"],
+      "aliases": ["code-workspace"],
+      "positive_signals": ["多文件代码工作区", "批量保存代码目录", "代码Tab标记修改意见", "按选中代码修改", "历史agentApp转应用代码", "单文件Canvas迁移多文件", "JSX应用迁移应用代码"],
+      "negative_signals": ["单文件Canvas发布"],
+      "command_ids": ["code-workspace"],
       "requires_login": true
     },
     {
@@ -1706,7 +1734,7 @@
       "name": "yida-publish-page",
       "path": "skills/yida-publish-page/SKILL.md",
       "display_name": "发布自定义页面",
-      "description": "将自定义页面源码编译为宜搭可运行 Schema 并发布；发布 YidaCodeCanvas 页面时自动注入 yida/utils window 桥；源码依赖 dataSourceMap 但发布无数据源时不能视为完成。",
+      "description": "发布或更新单文件自定义页面，执行编译、保存并确认结果；Canvas 发布器注入 yida/utils window 桥。多文件工作区页面使用 yida-code-workspace；原生表单不使用本技能。",
       "command_ids": [
         "publish"
       ],

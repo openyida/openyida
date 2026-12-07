@@ -182,7 +182,7 @@ openyida/
 
 ### 宜搭 API 调用
 - 所有宜搭 API 调用需通过 `loadAuthData` / `createAuthRef` 读取 token session，并由 HTTP 工具自动注入 `Authorization: Bearer <access_token>`
-- API 基础路径：`https://www.aliwork.com`
+- 默认平台域名为 `https://www.aliwork.com`；实际请求使用当前环境配置，不在命令中固定域名。
 - 参考 `yida-skills/references/yida-api.md` 了解完整 API 列表
 
 ### 环境检测
@@ -197,9 +197,9 @@ openyida/
 - 多组织账号测试时，优先传入 `--corp-id <corpId>`，不要由 AI 代理代替用户选择组织
 
 ### 自定义页面
-- 源码位于 `project/pages/src/`，使用 React + 宜搭 SDK
-- 发布前通过 `lib/babel-transform/` 进行 Babel 编译
-- 编译产物输出到 `project/pages/dist/`
+- 应用代码按工作区的 `project.json` 组织页面、公共模块和样式，由 `lib/code-workspace/build.js` 使用冻结配方构建全部入口。
+- 单文件 Canvas 使用 `lib/app/canvas-compile.js`；旧 JSX 页面使用 `lib/core/babel-transform/`，按页面类型选择编译入口。
+- 单文件工程可使用 `project/pages/src/` 与 `project/pages/dist/`；应用代码的输出目录以构建回执为准。
 
 ### yida-skills 架构规范
 - **源码目录** 保持为 `yida-skills/`，便于与历史安装路径和 Codex/OpenYida 插件兼容
