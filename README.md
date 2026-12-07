@@ -568,7 +568,7 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | `openyida i18n translate-all <appType> --targets <locale1,locale2> --confirm` |  |
 | `openyida i18n upgrade <appType> --confirm` |  |
 | `openyida export <appType> [output]` | Export app (generate migration package) |
-| `openyida import <file> [name]` | Import migration package, rebuild app |
+| `openyida import <file> [name] --theme-mode modern\|legacy [--json]` | Import migration package, rebuild app |
 
 ### Forms & Pages
 

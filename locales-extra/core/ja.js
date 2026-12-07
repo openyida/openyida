@@ -5,6 +5,11 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  import_theme: {
+    usage: '使用法: openyida import <file> [name] --theme-mode modern|legacy [--json]',
+    choice_required: '再作成の前に、最新の YiDA テーマ（推奨、使いやすさが向上しますが外観が変わる場合があります）か元のテーマを維持するかを確認してください。明示的な回答後に --theme-mode modern、または確認済みの元のモード modern/legacy を指定します。元のモードが不明な場合は先に確認してください。アプリは作成されていません。',
+    unverified: 'アプリは作成済みですが、テーマが選択と異なるか未確認です。返されたアプリ ID を確認し、再作成しないでください。',
+  },
   analysis_cli: require('../../lib/core/locales/en').analysis_cli,
   form_layout_upgrade: {'description':'既存フォームの区切り線とフィールド権限の移行を準備・実行','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'フォームの移行が完了していません（{0}）。計画と現在の設定を確認してください。'},
   chart_colors: require('../../lib/core/locales/en').chart_colors,
@@ -426,8 +431,8 @@ module.exports = {
       '  openyida create-process APP_XXX "注文処理フォーム" .cache/openyida/process/fields.json .cache/openyida/process/process-def.json\n' +
       '  openyida export APP_XXX\n' +
       '  openyida export APP_XXX ./my-app-backup.json\n' +
-      '  openyida import ./yida-export.json\n' +
-      '  openyida import ./yida-export.json "品質追跡システム（本番環境）"\n' +
+      '  openyida import ./yida-export.json --theme-mode modern\n' +
+      '  openyida import ./yida-export.json --theme-mode modern "品質追跡システム（本番環境）"\n' +
       '  openyida doctor                                 完全診断\n' +
       '  openyida doctor --fix                           診断して自動修復\n' +
       '  openyida doctor --production --app APP_XXX      本番アプリ診断\n' +
@@ -483,9 +488,9 @@ module.exports = {
     export_usage: '使用方法: openyida export <appType> [output]',
     export_example1: '例: openyida export APP_XXX',
     export_example2: '    openyida export APP_XXX ./my-app-backup.json',
-    import_usage: '使用方法: openyida import <file> [name]',
-    import_example1: '例: openyida import ./yida-export.json',
-    import_example2: '    openyida import ./yida-export.json "品質追跡システム（本番環境）"',
+    import_usage: '使用方法: openyida import <file> [name] --theme-mode modern|legacy [--json]',
+    import_example1: '例: openyida import ./yida-export.json --theme-mode modern',
+    import_example2: '    openyida import ./yida-export.json --theme-mode modern "品質追跡システム（本番環境）"',
     configure_process_usage: 'Usage: openyida configure-process <appType> <formUuid> <processDefinitionFile> [processCode] [--replace]',
     configure_process_example: 'Example: openyida configure-process "APP_XXX" "FORM-YYY" .cache/openyida/process/process-definition.json',
     create_process_usage: 'Usage: openyida create-process <appType> <formTitle> <fieldsJsonFile> <processDefinitionFile> [--replace]\n' +
@@ -578,6 +583,9 @@ module.exports = {
   },
 
   integration: {
+    data_delete_name: 'データを削除',
+    data_delete_invalid: '削除ノード {0} の参照元またはフィルターが無効です。エラーの詳細を確認してください。',
+    data_delete_readback_mismatch: '削除ノードのバージョン、対象、フィルターを検証できませんでした。',
     spec_mixed_structural_flag: '{0} cannot be mixed with --spec. Put the complete node in the spec to prevent silently dropped parameters.',
     spec_message_node_required: 'Notification flags mixed with --spec require an explicit sendMessage node in the spec.',
     spec_get_process_schema: 'Fetch process-form Schema for {0}',
@@ -1133,7 +1141,7 @@ module.exports = {
     fetch_forms_failed: 'フォームリストの取得に失敗しました',
     unnamed_form: '名前のないフォーム'
   },
-  import_example2: '      openyida import ./yida-export.json "Quality Traceability System (Production)"',
+  import_example2: '      openyida import ./yida-export.json --theme-mode modern "Quality Traceability System (Production)"',
   exec_failed: '\n❌ Execution failed: {0}',
   auth_usage: 'Usage: openyida auth <status|login|refresh|logout|profiles|profile switch|qwenwork user-info> [--json]',
   auth_example: 'Examples:\n  openyida auth status                         # View login status\n  openyida auth profiles                       # List existing login profiles\n  openyida auth profile switch <auth_profile>  # Switch current project to an existing profile\n  openyida auth login                          # Add a profile when the target does not exist\n  openyida auth refresh                        # Refresh login session\n  openyida auth logout                         # Unbind current project auth\n  openyida auth logout --profile <auth_profile> # Delete a shared profile explicitly',
@@ -1998,9 +2006,9 @@ module.exports = {
     cache_available: 'Existing CLI token session cache is available; no browser login needed.'
   },
   import: {
-    usage: '使用方法: openyida import <file> [name]',
-    example1: '例: openyida import ./yida-export.json',
-    example2: '    openyida import ./yida-export.json "品質追跡システム（本番環境）"',
+    usage: '使用方法: openyida import <file> [name] --theme-mode modern|legacy [--json]',
+    example1: '例: openyida import ./yida-export.json --theme-mode modern',
+    example2: '    openyida import ./yida-export.json --theme-mode modern "品質追跡システム（本番環境）"',
     title: '  openyida import - Yida アプリインポートツール',
     import_file: '\n  インポートファイル: {0}',
     step_read_file: '\n📂 Step 1: エクスポートファイルを読み込む',
