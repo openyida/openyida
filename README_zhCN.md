@@ -333,6 +333,8 @@ openyida get-schema APP_XXX FORM_XXX
 
 ### 流程审批
 
+`create-process` 直接创建流程表单，再保存字段和发布流程。转换已有普通表单时传入 `--formUuid`，沿用原表单。
+
 ```bash
 openyida create-process APP_XXX "采购申请" .cache/openyida/process/fields.json .cache/openyida/process/process.json
 openyida configure-process APP_XXX FORM_XXX .cache/openyida/process/process.json
@@ -431,10 +433,10 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 
 | 命令 | 说明 |
 |------|------|
-| `openyida login [--qwenwork] [target-url] [--env <name>\|--intl\|--overseas\|--global\|--yidaapps\|--alibaba] [--dingtalk <domestic\|intl>] [--client-id <clientId>] [--endpoint <url>] [--no-browser] [--device [--request-only\|--poll]] [--env-hint <name>]` | 登录（OAuth token 模式） |
+| `openyida login [--qwenwork] [target-url] [--env <name>\|--intl\|--overseas\|--global\|--yidaapps\|--alibaba] [--dingtalk <domestic\|intl>] [--client-id <clientId>] [--endpoint <url>] [--corp-id <corpId>] [--user-id <userId>] [--no-browser] [--device [--request-only\|--poll]] [--env-hint <name>]` | 登录（OAuth token 模式） |
 | `openyida logout` | 退出登录 / 解绑当前项目登录态 |
 | `openyida auth <status\|login\|refresh\|logout\|profiles\|profile switch\|qwenwork user-info> [--json]` | token 登录态与 profile 管理 |
-| `openyida org <list\|switch> [--json] [--corp-id <corpId>] [--no-browser]` | 组织管理（列表 / 优先按已有 profile 切换） |
+| `openyida org <list\|switch> [--json] [--corp-id <corpId>] [--endpoint <url>] [--client-id <clientId>] [--profile <profile>] [--user-id <userId>] [--env-hint <name>] [--no-browser]` | 组织管理（列表 / 优先按已有 profile 切换） |
 | `openyida env [--json\|setup\|list\|show\|switch\|add\|remove] [options]` | 检测 AI 工具环境和 token 登录态 |
 
 ### 应用管理
@@ -484,7 +486,7 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida i18n translate-all <appType> --targets <locale1,locale2> --confirm` |  |
 | `openyida i18n upgrade <appType> --confirm` |  |
 | `openyida export <appType> [output]` | 导出应用（生成迁移包） |
-| `openyida import <file> [name]` | 导入迁移包，重建应用 |
+| `openyida import <file> [name] --theme-mode modern\|legacy [--json]` | 导入迁移包，重建应用 |
 
 ### 表单 & 页面
 

@@ -23,6 +23,10 @@ test('JSON org switch exposes one live authorization URL and persists only the s
     calls.push(req.url);
     req.resume();
     res.setHeader('Content-Type', 'application/json');
+    if (req.url === '/openapi/cli/v1/auth/status') {
+      res.end(JSON.stringify({ status: 'ok', auth_mode: 'token', can_auto_use: true, corp_id: 'corp-target', user_id: 'user-test' }));
+      return;
+    }
     res.end(JSON.stringify({ success: true, content: {
       access_token: 'test-target-access', refresh_token: 'test-target-refresh',
       corp_id: 'corp-target', user_id: 'user-test',
@@ -64,7 +68,7 @@ test('JSON org switch exposes one live authorization URL and persists only the s
     expect(await exit).toBe(0);
     expect(JSON.parse(stdout)).toMatchObject({ ok: true, can_auto_use: true, corp_id: 'corp-target', switch_source: 'oauth_login' });
     expect(stderr.match(/Open this URL to login/g)).toHaveLength(1);
-    expect(calls).toEqual(['/openapi/cli/v1/auth/dingtalk/token']);
+    expect(calls).toEqual(['/openapi/cli/v1/auth/dingtalk/token', '/openapi/cli/v1/auth/status']);
     expect(loadTokenSession({ projectRoot, authDir, env: {} }).corp_id).toBe('corp-target');
     expect(stdout + stderr).not.toMatch(/test-(?:source|target)-(?:access|refresh)/);
   } finally {

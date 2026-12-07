@@ -6,6 +6,11 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  import_theme: {
+    usage: '用法：openyida import <file> [name] --theme-mode modern|legacy [--json]',
+    choice_required: '重建前請先詢問使用者是否升級至宜搭最新主題（建議，體驗更佳，外觀可能改變），或保留原主題。取得明確選擇後傳入 --theme-mode modern，或已核實的原主題模式 modern/legacy。原主題不明時先核實。本次未建立應用程式。',
+    unverified: '應用程式已建立，但主題與選擇不符或尚未核實。請檢查傳回的應用程式 ID，勿重複建立。',
+  },
   analysis_cli: require('../../lib/core/locales/en').analysis_cli,
   form_layout_upgrade: {'description':'準備或執行歷史表單分割線與欄位權限遷移','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'表單結構遷移未完成（{0}）。請檢查方案與目前設定後再處理。'},
   chart_colors: require('../../lib/core/locales/en').chart_colors,
@@ -55,7 +60,8 @@ module.exports = {
     certified_developers: '宜搭開發者認證人數',
   },
   qwenwork: {
-    organization_switch_success: '已透過千問辦公登入切換組織。',
+    organization_device_login_required: '請在自己的瀏覽器完成目標宜搭組織授權，再繼續目前專案。',
+    organization_switch_success: '已切換目前專案的宜搭組織。',
     login_check_failed: 'Unable to verify the login session. Please retry.',
     desktop_login_failed: '千問辦公桌面免登入失敗，請確認桌面登入身分和免登入通道後重試。',
     desktop_login_usage: '用法： openyida login --qwenwork [--json] [--check-only]',
@@ -436,8 +442,8 @@ module.exports = {
       '  openyida create-process APP_XXX "訂單處理表" .cache/openyida/process/fields.json .cache/openyida/process/process-def.json\n' +
       '  openyida export APP_XXX\n' +
       '  openyida export APP_XXX ./my-app-backup.json\n' +
-      '  openyida import ./yida-export.json\n' +
-      '  openyida import ./yida-export.json "品質追溯系統（正式環境）"\n' +
+      '  openyida import ./yida-export.json --theme-mode modern\n' +
+      '  openyida import ./yida-export.json --theme-mode modern "品質追溯系統（正式環境）"\n' +
       '  openyida doctor                                 完整診斷\n' +
       '  openyida doctor --fix                           診斷並自動修復\n' +
       '  openyida doctor --production --app APP_XXX      正式應用程式診斷\n' +
@@ -492,9 +498,9 @@ module.exports = {
     export_usage: '用法：openyida export <appType> [output]',
     export_example1: '範例：openyida export APP_XXX',
     export_example2: '      openyida export APP_XXX ./my-app-backup.json',
-    import_usage: '用法：openyida import <file> [name]',
-    import_example1: '範例：openyida import ./yida-export.json',
-    import_example2: '      openyida import ./yida-export.json "品質追溯系統（正式環境）"',
+    import_usage: '用法：openyida import <file> [name] --theme-mode modern|legacy [--json]',
+    import_example1: '範例：openyida import ./yida-export.json --theme-mode modern',
+    import_example2: '      openyida import ./yida-export.json --theme-mode modern "品質追溯系統（正式環境）"',
     configure_process_usage: '用法：openyida configure-process <appType> <formUuid> <processDefinitionFile> [processCode] [--replace]',
     configure_process_example: '範例：openyida configure-process "APP_XXX" "FORM-YYY" .cache/openyida/process/process-definition.json',
     create_process_usage: '用法：openyida create-process <appType> <formTitle> <fieldsJsonFile> <processDefinitionFile> [--replace]\n' +
@@ -580,6 +586,9 @@ module.exports = {
   },
 
   integration: {
+    data_delete_name: '刪除資料',
+    data_delete_invalid: '自動化刪除節點 {0} 的來源或篩選設定無效，請查看錯誤詳情。',
+    data_delete_readback_mismatch: '無法確認自動化刪除節點的版本、目標及篩選條件與提交一致。',
     spec_mixed_structural_flag: '{0} cannot be mixed with --spec. Put the complete node in the spec to prevent silently dropped parameters.',
     spec_message_node_required: 'Notification flags mixed with --spec require an explicit sendMessage node in the spec.',
     spec_get_process_schema: 'Fetch process-form Schema for {0}',
@@ -1135,7 +1144,7 @@ module.exports = {
     fetch_forms_failed: '取得表單清單失敗',
     unnamed_form: '未命名表單'
   },
-  import_example2: '      openyida import ./yida-export.json "品質追溯系統（正式環境）"',
+  import_example2: '      openyida import ./yida-export.json --theme-mode modern "品質追溯系統（正式環境）"',
   exec_failed: '\n❌ 執行失敗：{0}',
   auth_usage: 'Usage: openyida auth <status|login|refresh|logout|profiles|profile switch|qwenwork user-info> [--json]',
   auth_example: 'Examples:\n  openyida auth status                         # View login status\n  openyida auth profiles                       # List existing login profiles\n  openyida auth profile switch <auth_profile>  # Switch current project to an existing profile\n  openyida auth login                          # Add a profile when the target does not exist\n  openyida auth refresh                        # Refresh login session\n  openyida auth logout                         # Unbind current project auth\n  openyida auth logout --profile <auth_profile> # Delete a shared profile explicitly',
