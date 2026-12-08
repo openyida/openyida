@@ -37,6 +37,14 @@ description: 仅用于宜搭设计器本地草稿模式（宿主已提供未保�
 
 完成后简短概括具体改动，提示用户在画布中检查本地候选，并通过原设计器保存或发布。宿主会根据最终的工作草稿生成候选；没有修改草稿时只返回文字回复。
 
+## 流程与自动化的草稿操作
+
+- `process draft` 按顺序接收 `insert`（新增）、`update`（改属性）、`move`（移动）、`remove`（删除）、`replace_flow`（从空白画布搭建或整图替换）。操作数组中的节点使用该设计器的输入字段，由 CLI 生成和校验原生画布 Schema。
+- `insert` 把待新增节点放在 `nodes` 数组内。`insert` 和 `move` 都可用 `parentId` 指定分支，用 `afterId` 指定同一分支或主干上的前置节点。省略 `parentId` 时操作主干，省略 `afterId` 时追加到末尾或结束节点前。
+- 用宿主提供的选中节点理解“这个节点”等指代，按本轮用户请求确定修改范围。保留标记为 opaque 或不可编辑的节点。
+- 收到 `FLOW_DRAFT_INVALID_FIELDS` 时，根据 `details.field` 和 `details.allowedFields` 修正对应层级后重试一次。仍失败时说明 CLI 返回的错误和当前草稿状态。
+- 新增消息通知或工作通知时，直接用[共用通知节点指南中的草稿示例](../yida-flow-node-config/references/notifications.md#草稿里插入消息通知)。
+
 ## 按设计器类型
 
 | 设计器类型 | 草稿专属规则 | 共享配置技能 |

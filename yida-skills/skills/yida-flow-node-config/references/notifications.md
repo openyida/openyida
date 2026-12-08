@@ -22,6 +22,44 @@
 
 对象可组合。角色 ID 来自目标组织；消息使用 `roleCode/roleName`，人工处理使用 `id/name/roleType`，不要混用。
 
+## 草稿里插入消息通知
+
+审批流程和集成自动化都把下面对应的节点对象放入 `insert` 的 `nodes` 数组，接收人使用上表的字段和已核实的 ID。将操作数组交给 `openyida process draft --data-file <changes.json>`。在 `insert` 层填写可选的 `afterId` 或 `parentId`，省略时追加到主干的结束节点前。
+
+集成自动化（`logic_flow`）的完整操作。标题、正文和接收人字段直接写在节点对象中。
+
+```json
+[
+  {
+    "op": "insert",
+    "nodes": [
+      {
+        "type": "sendMessage",
+        "name": "工作通知",
+        "title": "申请已提交",
+        "content": "请查看申请详情",
+        "toUsers": [{ "userId": "<已核实的 userId>", "userName": "<成员姓名>" }]
+      }
+    ]
+  }
+]
+```
+
+审批流程（`approval_flow`）使用相同的操作。将示例中 `nodes` 数组里的对象替换为下列结构。标题、正文和接收人放在 `sendMessageRules` 下，`appType` 取自当前设计器上下文。
+
+```json
+{
+  "type": "sendMessage",
+  "name": "消息通知",
+  "sendMessageRules": {
+    "messageType": "NORMAL",
+    "appType": "<当前 appType>",
+    "messageInfo": { "title": "审批已完成", "content": "请查看申请详情", "buttons": [] },
+    "toUsers": [{ "userId": "<已核实的 userId>", "userName": "<成员姓名>" }]
+  }
+}
+```
+
 ## 最小示例
 
 自动化 spec 中的消息节点：
