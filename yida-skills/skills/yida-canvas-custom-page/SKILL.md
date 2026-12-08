@@ -5,7 +5,7 @@ description: 编写或修改宜搭自定义页面，使用 React 实现工作台
 
 # 自定义页面开发
 
-修改已有应用的页面或应用代码时，先通过 use_skill 加载 `yida-code-workspace`，用 prepare 在后台准备源码。云端复用属于目标应用的已有目录，其他 Agent 下载到新目录。拿到任务编号后继续设计、数据等独立工作，编辑源码前再查 prepare-status。确认没有工作区或功能未启用时，沿用单页流程；读取失败时先处理错误，保留已有文件。新建页签从已发布目录添加默认组件，编辑组件使用当前草稿。
+修改已有应用的页面或代码时，先通过 use_skill 加载 `yida-code-workspace`，执行 `openyida code-workspace capabilities APP_ID --json`，开放后再 prepare。云端复用目标应用目录，其他 Agent 下载到新目录；准备期间继续独立工作，编辑前再查 prepare-status。未开放且当前页没有 V2 绑定时沿用单页流程；已有 V2 页面停止源码操作，不降级覆盖。读取失败先处理原错误并保留文件。新建页签读取已发布的组件目录，编辑组件使用当前草稿。
 
 已有 V2 绑定，或本轮使用多文件应用代码时，按本技能实现页面内容、主题和数据接入，源码文件及依赖按 `yida-code-workspace` 的规则组织。保存、构建、页面绑定和发布使用工作区流程；下文单文件 compile/publish 命令仅用于传统单文件 Canvas。
 

@@ -6,6 +6,8 @@
  */
 module.exports = {
   code_workspace: {
+    not_enabled: 'Le code applicatif n’est pas activé pour cette application.',
+    capability_invalid: 'Réponse de capacité invalide. Vérifiez la version du service.',
     sync_conflict: 'Des conflits existent. Examinez les différences et résolvez les fichiers en conflit avant la synchronisation vers un nouveau dossier.',
     selection_conflict: 'La sélection diffère du fichier actuel ou correspond à plusieurs emplacements. Vérifiez le brouillon local ou sélectionnez à nouveau le code.',
     portable_failed: 'La validation ou la migration du projet est incomplète. Consultez les détails et conservez le rapport de migration avant de continuer.',

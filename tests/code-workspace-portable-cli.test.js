@@ -15,7 +15,7 @@ jest.mock('../lib/core/yida-client', () => ({ createAuthRef: jest.fn(() => ({
 isTokenAuthRef: () => true, isAuthRefReady: () => true,
 createYidaClient: jest.fn(({ authRef }) => ({ get: (url, params) => require('../lib/core/utils').httpGet(authRef.baseUrl, url, params) })) }));
 jest.mock('../lib/app/form-navigation', () => ({ fetchFormPageList: jest.fn() }));
-jest.mock('../lib/code-workspace/api', () => ({ createWorkspaceApi: jest.fn() }));
+jest.mock('../lib/code-workspace/api', () => ({ ...jest.requireActual('../lib/code-workspace/api'), createWorkspaceApi: jest.fn() }));
 jest.mock('../lib/core/chalk', () => ({ c: {}, ...Object.fromEntries(['banner', 'step', 'label', 'success', 'fail', 'warn', 'info', 'result', 'usage', 'hint', 'listItem'].map(key => [key, jest.fn()])) }));
 
 const utils = require('../lib/core/utils');
@@ -145,6 +145,22 @@ test('theme readback mismatch retains the created app and blocks workspace uploa
   await expect(importApp([file, '--theme-mode', 'modern'])).rejects.toMatchObject({ code: 'IMPORT_RECOVERY_REQUIRED' });
   expect(utils.httpPost).toHaveBeenCalledTimes(1);
 });
+
+test.each(['CODE_WORKSPACE_DISABLED', 'ECONNRESET'])(
+  'workspace capability failure %s stops import before allocating pages and preserves the target app ID', async code => {
+    await exportApp(['APP_OLD', file]);
+    targetApi.get.mockRejectedValue(Object.assign(new Error('capability unavailable'), { code }));
+    await expect(importApp([file, '--theme-mode', 'modern'])).rejects.toMatchObject({
+      code: 'IMPORT_PARTIAL_FAILURE', details: { causeCode: code, targetAppType: 'APP_NEW', retrySafe: false },
+    });
+    const report = JSON.parse(fs.readFileSync(path.join(root, 'yida-migration-report.json')));
+    expect(report).toMatchObject({ status: 'partial', targetAppType: 'APP_NEW', workspace: { status: 'failed', errorCode: code } });
+    expect(report.forms.every(form => form.status === 'pending' && form.newFormUuid === null)).toBe(true);
+    expect(targetApi.multipart).not.toHaveBeenCalled();
+    expect(utils.httpPost.mock.calls.map(call => call[1])).toEqual(['/query/app/registerApp.json']);
+    await expect(importApp([file, '--theme-mode', 'modern'])).rejects.toMatchObject({ code: 'IMPORT_RECOVERY_REQUIRED' });
+    expect(utils.httpPost).toHaveBeenCalledTimes(1);
+  });
 
 test('registration failure retains target IDs and workspace progress; no page binding or duplicate retry', async () => {
   await exportApp(['APP_OLD', file]);

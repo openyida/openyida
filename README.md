@@ -527,7 +527,8 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 
 | Command | Description |
 |---------|-------------|
-| `openyida code-workspace limits <appType> [<directory>] [--json]` | Manage app source files and shared components; build and preview locally, save code and publish app versions. |
+| `openyida code-workspace capabilities <appType> [<directory>] [--json]` | Manage app source files and shared components; build and preview locally, save code and publish app versions. |
+| `openyida code-workspace limits <appType> [<directory>] [--json]` |  |
 | `openyida code-workspace current <appType> [<directory>] [--json]` |  |
 | `openyida code-workspace modules <appType> [<directory>] [--json]` |  |
 | `openyida code-workspace module-source <appType> <directory> --module-id <module-id> [--json]` |  |

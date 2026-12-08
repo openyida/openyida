@@ -81,3 +81,27 @@ test('a malformed current response is not interpreted as no code', async () => {
     .rejects.toMatchObject({ code: 'CODE_WORKSPACE_PREPARE_FAILED' });
   expect(fs.existsSync(directory)).toBe(false);
 });
+
+test('gray removal during source preparation has its own terminal state', async () => {
+  const error = Object.assign(new Error('disabled'), { code: 'CODE_WORKSPACE_DISABLED' });
+  expect(await prepareWorkspace(options, { get: jest.fn().mockRejectedValue(error) }))
+    .toEqual({ status: 'DISABLED', errorCode: 'CODE_WORKSPACE_DISABLED', localFilesPreserved: true });
+  expect(fs.existsSync(directory)).toBe(false);
+});
+
+test('disabled preparation preserves an existing receipt and local edits', async () => {
+  const { head, recipe } = staged();
+  writeState(directory, { ...head, appType: 'APP_A', recipe });
+  fs.writeFileSync(path.join(directory, 'App.tsx'), 'local unsaved edits');
+  const before = readState(directory, 'APP_A');
+  const api = { get: jest.fn().mockRejectedValue(Object.assign(new Error('disabled'), { code: 'CODE_WORKSPACE_DISABLED' })) };
+  expect(await prepareWorkspace(options, api)).toMatchObject({ status: 'DISABLED' });
+  expect(fs.readFileSync(path.join(directory, 'App.tsx'), 'utf8')).toBe('local unsaved edits');
+  expect(readState(directory, 'APP_A')).toEqual(before);
+});
+
+test.each(['000006', 'ECONNRESET'])('preparation retains the original %s failure', async code => {
+  const error = Object.assign(new Error('read failed'), { code });
+  await expect(prepareWorkspace(options, { get: jest.fn().mockRejectedValue(error) })).rejects.toBe(error);
+  expect(fs.existsSync(directory)).toBe(false);
+});

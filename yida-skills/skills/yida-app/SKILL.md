@@ -44,7 +44,7 @@ Fast / Plan 确定主题后，Step 3 的应用主题同步和 Step 7 的页面�
 
 已有任务先按 [续做与恢复](#续做与恢复) 定位当前阶段。
 
-修改已有应用的表单字段、流程、页面或应用代码时，先加载 `yida-code-workspace`，用 prepare 在后台准备源码。云端复用属于目标应用的已有目录，其他 Agent 下载到新目录，保留本地修改。拿到任务编号后继续需求、数据模型和表单等独立工作，编辑源码前再查 prepare-status。仅查询、维护数据记录或调整不涉及功能结构的设置时，无需下载源码。
+修改已有应用结构或代码时，先通过 use_skill 加载 `yida-code-workspace`，执行 `openyida code-workspace capabilities APP_ID --json` 并按结果分流。开放后用 prepare 在后台准备源码；云端复用目标应用的已有目录，其他 Agent 下载到新目录，保留本地修改。拿到任务编号后继续需求、模型和表单等独立工作，编辑前再查 prepare-status。仅查询、维护数据记录或调整非结构设置时，无需下载源码。
 
 千问办公按 [模式路由](../yida-design/references/design-mode.md) 判断 Fast / Plan 及是否 `ask_human`，不依据跨会话记忆或历史偏好代选。
 

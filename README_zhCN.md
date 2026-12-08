@@ -443,7 +443,8 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 
 | 命令 | 说明 |
 |------|------|
-| `openyida code-workspace limits <appType> [<directory>] [--json]` | 管理应用的多文件代码和公共组件，支持本地构建、预览、保存与发布 |
+| `openyida code-workspace capabilities <appType> [<directory>] [--json]` | 管理应用的多文件代码和公共组件，支持本地构建、预览、保存与发布 |
+| `openyida code-workspace limits <appType> [<directory>] [--json]` |  |
 | `openyida code-workspace current <appType> [<directory>] [--json]` |  |
 | `openyida code-workspace modules <appType> [<directory>] [--json]` |  |
 | `openyida code-workspace module-source <appType> <directory> --module-id <module-id> [--json]` |  |

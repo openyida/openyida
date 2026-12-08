@@ -6,6 +6,8 @@
  */
 module.exports = {
   code_workspace: {
+    not_enabled: 'Mã ứng dụng chưa được bật cho ứng dụng này.',
+    capability_invalid: 'Phản hồi khả năng không hợp lệ. Hãy kiểm tra phiên bản dịch vụ.',
     sync_conflict: 'Có xung đột. Kiểm tra khác biệt và xử lý tệp xung đột trước khi đồng bộ sang thư mục mới.',
     selection_conflict: 'Đoạn mã đã chọn khác tệp hiện tại hoặc khớp nhiều vị trí. Kiểm tra bản nháp cục bộ hoặc chọn lại mã.',
     portable_failed: 'Việc xác thực hoặc di chuyển dự án chưa hoàn tất. Xem chi tiết và giữ báo cáo di chuyển trước khi tiếp tục.',
