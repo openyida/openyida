@@ -2,6 +2,14 @@
   "version": 1,
   "source": "openyida",
   "entry": "openyida",
+  "mode_routes": {
+    "designer-draft": {
+      "requires_context": "designerContext",
+      "requires_unsaved_canvas": true,
+      "designer_kinds": ["form", "approval_flow", "logic_flow"],
+      "skill": "yida-designer-draft"
+    }
+  },
   "skills": [
     {
       "name": "yida-form-layout-upgrade",
@@ -1675,6 +1683,64 @@
         "产品路演",
         "培训课件"
       ]
+    },
+    {
+      "name": "yida-form-field-config",
+      "path": "skills/yida-form-field-config/SKILL.md",
+      "display_name": "表单字段配置规范",
+      "description": "宜搭普通表单的字段类型、字段 JSON 写法、建模、布局、企业级质量和表单样式规则；由表单创建更新或设计器草稿按需加载，不创建、保存或发布表单。",
+      "category": "yida-skills/form",
+      "tags": [
+        "字段类型",
+        "字段建模",
+        "表单布局",
+        "Divider",
+        "ColumnContainer",
+        "TableField"
+      ],
+      "positive_signals": [
+        "字段类型怎么选",
+        "子表建模",
+        "表单布局规则",
+        "分组与分栏"
+      ],
+      "negative_signals": [
+        "保存表单",
+        "发布表单",
+        "新建应用"
+      ],
+      "requires_login": false
+    },
+    {
+      "name": "yida-designer-draft",
+      "path": "skills/yida-designer-draft/SKILL.md",
+      "display_name": "设计态本地草稿模式",
+      "description": "宿主提供 designerContext 和未保存画布时，按草稿模式优先生成表单、审批流程或集成自动化的本地候选，不保存、不发布。",
+      "category": "yida-skills/form",
+      "tags": [
+        "设计态",
+        "本地草稿",
+        "designerContext",
+        "画布候选"
+      ],
+      "positive_signals": [
+        "设计器本地草稿",
+        "designerContext",
+        "生成本地候选草稿"
+      ],
+      "negative_signals": [
+        "新建应用",
+        "保存并发布",
+        "修改线上表单",
+        "发布流程",
+        "线上配置审批流",
+        "创建集成自动化"
+      ],
+      "modes": [
+        "designer-draft"
+      ],
+      "command_ids": ["create-form.draft", "process.draft"],
+      "requires_login": false
     },
     {
       "name": "yida-flow-node-config",

@@ -21,6 +21,25 @@ function readSkill(relativePath) {
   return fs.readFileSync(path.join(ROOT, relativePath), 'utf8');
 }
 
+test('routes all designer draft kinds before narrowing by skill category', () => {
+  const index = JSON.parse(readSkill('yida-skills/skills-index.json'));
+  const mode = index.mode_routes['designer-draft'];
+  expect(mode).toEqual({
+    requires_context: 'designerContext',
+    requires_unsaved_canvas: true,
+    designer_kinds: ['form', 'approval_flow', 'logic_flow'],
+    skill: 'yida-designer-draft',
+  });
+  expect(index.skills.find(entry => entry.name === mode.skill)).toMatchObject({
+    modes: ['designer-draft'],
+    command_ids: ['create-form.draft', 'process.draft'],
+  });
+  for (const filename of ['yida-skills/SKILL.md', 'yida-skills/references/routing-supplement.md', 'scripts/postinstall.js']) {
+    const content = readSkill(filename);
+    expect(content).toMatch(/designerContext[^\n]*form[^\n]*approval_flow[^\n]*logic_flow[^\n]*yida-designer-draft/);
+  }
+});
+
 function listMarkdownAndJsonFiles(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const fullPath = path.join(dir, entry.name);
@@ -509,7 +528,7 @@ describe('OpenYida skill contracts', () => {
   });
 
   test('form skills use TextField plus custom validation for phone numbers', () => {
-    const createFormSkill = readSkill('yida-skills/skills/yida-create-form-page/SKILL.md');
+    const createFormSkill = readSkill('yida-skills/skills/yida-form-field-config/SKILL.md');
     const appFormStep = readSkill('yida-skills/skills/yida-app/workflow/step-4-forms-processes.md');
 
     expect(createFormSkill).toContain('电话号码使用 `TextField`');
@@ -1283,7 +1302,7 @@ describe('OpenYida skill contracts', () => {
   });
 
   test('repeated structured records default to TableField unless the user specifies a field type', () => {
-    const createForm = readSkill('yida-skills/skills/yida-create-form-page/SKILL.md');
+    const createForm = readSkill('yida-skills/skills/yida-form-field-config/SKILL.md');
 
     expect(createForm).toContain('重复结构化记录默认使用 `TableField`');
     expect(createForm).toContain('用户未指定具体字段类型时');
@@ -1298,7 +1317,7 @@ describe('OpenYida skill contracts', () => {
   test('form skill describes supported structure and theme capabilities directly', () => {
     const root = readSkill('yida-skills/SKILL.md');
     const appStep4 = readSkill('yida-skills/skills/yida-app/workflow/step-4-forms-processes.md');
-    const createForm = readSkill('yida-skills/skills/yida-create-form-page/SKILL.md');
+    const createForm = readSkill('yida-skills/skills/yida-form-field-config/SKILL.md');
     const manifest = readSkill('lib/core/command-manifest.js');
     const readme = readSkill('README.md');
     const readmeZh = readSkill('README_zhCN.md');

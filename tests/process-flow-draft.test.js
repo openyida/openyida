@@ -5,6 +5,7 @@ const { tmpdir } = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { applyFlowDraft, summarizeFlowDraft } = require('../lib/process/flow-draft');
+const { deleteFixture } = require('./helpers/integration-delete-fixture');
 
 function canvas(start, ...nodes) {
   return {
@@ -143,6 +144,72 @@ test('supports replace_flow and update_global_setting while preserving boundary 
   expect(result.outline.nodes).toHaveLength(4);
 });
 
+test('preserves start permissions updated before replace_flow', () => {
+  const draft = canvas(apply);
+  const config = [{ fieldId: 'textField_notes', fieldBehavior: 'NORMAL' }];
+  const { draft: result } = applyFlowDraft({
+    kind: 'approval_flow',
+    draft,
+    changes: [
+      { op: 'update', nodeId: 'apply', changes: { formConfig: config } },
+      { op: 'replace_flow', nodes: [approval] },
+    ],
+  });
+  expect(result.schema.children[0].props.formConfig.behaviorList).toMatchObject(config);
+  expect(draft.schema.children[0].props.formConfig).toBeUndefined();
+});
+
+test('rejects replacement of a canvas with opaque content nested in an editable branch', () => {
+  const opaque = { componentName: 'ConnectorNode', id: 'opaque', props: {} };
+  const draft = canvas(apply, {
+    componentName: 'ConditionContainer', id: 'route',
+    children: [{ componentName: 'ConditionNode', id: 'branch', children: [opaque] }],
+  });
+  expect(() => applyFlowDraft({
+    kind: 'approval_flow', draft, changes: [{ op: 'replace_flow', nodes: [approval] }],
+  })).toThrow(expect.objectContaining({ code: 'FLOW_DRAFT_NODE_UNSUPPORTED', details: { nodeId: 'opaque' } }));
+});
+
+test('resolves exact approval IDs even when labels collide and refuses canvas targets', () => {
+  const draft = canvas(apply,
+    { componentName: 'ApprovalNode', id: 'original', props: { name: '原有审批' } },
+    { componentName: 'ApprovalNode', id: 'second', props: { name: 'original' } },
+    { componentName: 'ApprovalNode', id: 'third', props: { name: 'original' } });
+  function insert(jumpTo) {
+    return applyFlowDraft({
+      kind: 'approval_flow', draft,
+      changes: [{ op: 'insert', nodes: [{ ...approval, routeRules: [{ when: 'agree', jumpTo }] }] }],
+    });
+  }
+  expect(insert('original').draft.schema.children.at(-2).props.routeRule.rules[0].nextId).toEqual(['original']);
+  expect(() => insert('canvas')).toThrow(expect.objectContaining({ code: 'PROCESS_COMPILE_ROUTE_TARGET_INVALID' }));
+});
+
+test('rejects an approval jump to a removed node unless its route is updated in the same batch', () => {
+  const draft = canvas(apply, {
+    componentName: 'ApprovalNode', id: 'origin', props: { routeRule: { rules: [{ nextId: ['target'] }] } },
+  }, { componentName: 'ApprovalNode', id: 'target', props: {} });
+  const request = { kind: 'approval_flow', draft };
+  const removal = { op: 'remove', nodeId: 'target' };
+  expect(() => applyFlowDraft({ ...request, changes: [removal] })).toThrow(expect.objectContaining({
+    code: 'FLOW_DRAFT_ROUTE_TARGET_MISSING', details: { nodeId: 'origin', targetId: 'target' },
+  }));
+  const { draft: edited } = applyFlowDraft({
+    ...request,
+    changes: [removal, { op: 'update', nodeId: 'origin', changes: { routeRules: [{ when: 'agree', jumpTo: 'end' }] } }],
+  });
+  expect(edited.schema.children[1].props.routeRule.rules[0].nextId).toEqual(['end']);
+  expect(draft.schema.children).toHaveLength(4);
+});
+
+test('does not expose the first ordinary approval node as apply in a boundaryless draft', () => {
+  const draft = canvas({ componentName: 'ApprovalNode', id: 'first', props: {} });
+  expect(() => applyFlowDraft({
+    kind: 'approval_flow', draft,
+    changes: [{ op: 'update', nodeId: 'first', changes: { routeRules: [{ when: 'agree', jumpTo: 'apply' }] } }],
+  })).toThrow(expect.objectContaining({ code: 'PROCESS_COMPILE_ROUTE_TARGET_INVALID' }));
+});
+
 test('summarizes native canvas into a compact outline and marks opaque nodes', () => {
   const opaque = { componentName: 'ConnectorNode', id: 'conn-1', props: { name: '连接器', connectorRules: { secret: 1 } } };
   const draft = { ...canvas(apply, opaque), bindingForm: 'FORM_EXAMPLE' };
@@ -173,6 +240,60 @@ test('compiles a single-record lookup condition as a literal with the native bui
   expect(condition).not.toHaveProperty('valueType');
 });
 
+test('reuses an existing upstream query and detects references broken by later edits', () => {
+  const lookup = {
+    componentName: 'GetBatchDataNode', id: 'existing-query', props: { name: '已有查询' },
+  };
+  const request = { kind: 'logic_flow', appType: 'APP_EXAMPLE', draft: canvas(trigger, lookup) };
+  const update = {
+    type: 'dataUpdate', source: '已有查询',
+    assignments: [{ fieldId: 'textField_status', value: 'done' }],
+  };
+  const result = applyFlowDraft({ ...request, changes: [{ op: 'insert', nodes: [update] }] }).draft;
+  const action = result.schema.children[2];
+  expect(action.props.updateDataRules.sourceId).toBe(lookup.id);
+  for (const change of [
+    { op: 'remove', nodeId: lookup.id },
+    { op: 'move', nodeId: lookup.id, afterId: action.id },
+  ]) {
+    expect(() => applyFlowDraft({ ...request, draft: result, changes: [change] })).toThrow(expect.objectContaining({
+      code: 'FLOW_DRAFT_INVALID_SOURCE', details: expect.objectContaining({ nodeId: action.id, sourceId: lookup.id }),
+    }));
+  }
+  const edited = applyFlowDraft({
+    ...request, draft: result, changes: [{ op: 'remove', nodeId: lookup.id }, { op: 'remove', nodeId: action.id }],
+  }).draft;
+  expect(edited.schema.children.map(node => node.id)).toEqual([trigger.id, 'end']);
+});
+
+test('calculates the cycle limit across separately inserted fragments', () => {
+  const lookup = { componentName: 'GetBatchDataNode', id: 'query', props: {} };
+  const insertCycle = id => ({
+    op: 'insert',
+    nodes: [{ type: 'cycle', source: lookup.id, nodes: [{ ...notice, id }] }],
+  });
+  expect(() => applyFlowDraft({
+    kind: 'logic_flow', appType: 'APP_EXAMPLE', draft: canvas(trigger, lookup),
+    changes: [insertCycle('notice-a'), insertCycle('notice-b')],
+  })).toThrow(expect.objectContaining({ code: 'FLOW_DRAFT_CYCLE_LIMIT' }));
+});
+
+test('rejects an incomplete binary condition in a draft branch', () => {
+  expect(() => applyFlowDraft({
+    kind: 'logic_flow', appType: 'APP_EXAMPLE', draft: canvas(trigger),
+    changes: [{
+      op: 'insert',
+      nodes: [{
+        type: 'route',
+        branches: [
+          { condition: [{ fieldId: 'textField_status', componentType: 'TextField', opCode: 'Equal' }] },
+          { default: true },
+        ],
+      }],
+    }],
+  })).toThrow('A binary condition requires an explicit right-hand value');
+});
+
 test('rejects raw nodes and boundary or opaque mutations', () => {
   const opaque = { componentName: 'ConnectorNode', id: 'connector', props: {} };
   const draft = canvas(trigger, opaque);
@@ -186,6 +307,14 @@ test('rejects raw nodes and boundary or opaque mutations', () => {
     expect(() => applyFlowDraft({ ...request, changes })).toThrow();
     expect(draft.schema.children).toEqual([trigger, opaque, draft.schema.children.at(-1)]);
   }
+});
+
+test.each(['dataDelete', 'DeleteDataNode'])('rejects typed deletion %s without online target verification', type => {
+  const { nodes: [lookup, deletion] } = deleteFixture();
+  expect(() => applyFlowDraft({
+    kind: 'logic_flow', appType: 'APP_EXAMPLE', draft: canvas(trigger),
+    changes: [{ op: 'insert', nodes: [lookup, { ...deletion, type }] }],
+  })).toThrow(`Unsupported logic-flow draft node type: ${type}`);
 });
 
 test('runs both file-based and stdin CLI modes with structured JSON output', () => {
@@ -250,4 +379,105 @@ test('runs both file-based and stdin CLI modes with structured JSON output', () 
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
+});
+
+test('uses the explicit application in file and stdin automation drafts', () => {
+  const directory = mkdtempSync(path.join(tmpdir(), 'openyida-logic-flow-draft-'));
+  const bin = path.resolve(__dirname, '../bin/yida.js');
+  const options = {
+    cwd: directory,
+    env: {
+      PATH: process.env.PATH, HOME: directory, OPENYIDA_LANG: 'en',
+    },
+    encoding: 'utf8', timeout: 5000,
+  };
+  const request = { kind: 'logic_flow', draft: canvas(trigger), changes: [{ op: 'insert', nodes: [notice] }] };
+  const args = [bin, 'process', 'draft'];
+  try {
+    const canvasFile = path.join(directory, 'canvas.json');
+    writeFileSync(canvasFile, JSON.stringify(request.draft), 'utf8');
+    const fileArgs = [
+      ...args, '--draft-file', canvasFile, '--data-file', JSON.stringify(request.changes), '--kind', request.kind,
+    ];
+    const results = [
+      spawnSync(process.execPath, [...fileArgs, '--app-type', 'APP_PAGE'], options),
+      spawnSync(process.execPath, args, { ...options, input: JSON.stringify({ ...request, appType: 'APP_PAGE' }) }),
+    ];
+    for (const result of results) {
+      expect(result.status).toBe(0);
+      const output = JSON.parse(result.stdout);
+      expect(output.outline).toMatchObject({ kind: request.kind, isBlank: false });
+      expect(output.draft.schema.children[1]).toMatchObject({
+        componentName: 'SendMessageNode',
+        props: { sendMessageRules: { appType: 'APP_PAGE' } },
+      });
+    }
+    expect(readdirSync(directory)).toEqual(['canvas.json']);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('compiles full integration node types (dataCreate, dataUpdate, initiateApproval, cycle) and updates logic conditions', () => {
+  const draft = canvas(trigger);
+  const inserted = applyFlowDraft({
+    kind: 'logic_flow',
+    appType: 'APP_EXAMPLE',
+    draft,
+    changes: [{
+      op: 'insert',
+      nodes: [
+        {
+          type: 'dataRetrieve',
+          id: 'lookup',
+          formUuid: 'FORM_TARGET',
+          formType: 'receipt',
+          retrieveType: 'batch',
+          quantity: 50,
+          conditions: [{ bFieldId: 'textField_code', componentType: 'TextField', opCode: 'Equal', value: 'A1' }],
+        },
+        {
+          type: 'dataCreate',
+          formUuid: 'FORM_LOG',
+          assignments: [{ fieldId: 'textField_title', value: '已触发' }],
+        },
+        {
+          type: 'dataUpdate',
+          source: 'lookup',
+          assignments: [{ fieldId: 'textField_status', value: 'done' }],
+        },
+        {
+          type: 'initiateApproval',
+          formUuid: 'FORM_PROC',
+          initiator: { type: 'select_user', value: JSON.stringify({ id: 'u1', type: 'employee', name: '张三' }) },
+          assignments: [{ fieldId: 'textField_reason', value: '自动发起' }],
+        },
+        {
+          type: 'cycle',
+          source: 'lookup',
+          nodes: [notice],
+        },
+      ],
+    }],
+  }).draft;
+  expect(inserted.schema.children.map(node => node.componentName)).toEqual([
+    'StartNode',
+    'GetBatchDataNode',
+    'AddDataNode',
+    'UpdateDataNode',
+    'InitiateApprovalNode',
+    'CycleContainer',
+    'EndNode',
+  ]);
+  const otherNodes = inserted.schema.children;
+  const cycle = otherNodes.at(-2);
+  const moved = applyFlowDraft({
+    kind: 'logic_flow', draft: inserted,
+    changes: [{ op: 'move', nodeId: cycle.id, afterId: otherNodes[1].id }],
+  }).draft;
+  expect(moved.schema.children[2]).toEqual(cycle);
+  const removed = applyFlowDraft({
+    kind: 'logic_flow', draft: moved, changes: [{ op: 'remove', nodeId: cycle.id }],
+  }).draft;
+  expect(removed.schema.children.some(node => node.id === cycle.id)).toBe(false);
 });

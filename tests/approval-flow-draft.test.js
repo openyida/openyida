@@ -47,6 +47,7 @@ describe('native approval draft nodes', () => {
 
   test('changing an actor keeps the current node ID and unrelated native settings', () => {
     const [node] = compileApprovalDraftNodes([{ type: 'approval', approver: 'originator' }]);
+    node.props.description = '由负责本次核验的人员处理';
     node.props.extraProperty = { preserve: true };
     const existing = structuredClone(node);
 
@@ -55,6 +56,53 @@ describe('native approval draft nodes', () => {
     expect(updated).toEqual({ ...existing, props: { ...existing.props, approverRules: updated.props.approverRules } });
     expect(updated.props.approverRules).toMatchObject({ type: 'ext_target_approval', approvals: [{ id: 'user-verified' }] });
     expect(node).toEqual(existing);
+  });
+
+  test('updates only named buttons and preserves native button metadata', () => {
+    const [node] = compileApprovalDraftNodes([{ type: 'approval', approver: 'originator' }]);
+    node.props.actions = {
+      normalActions: [
+        { action: 'agree', hidden: true },
+        { action: 'forward', hidden: true, extra: { enabledFor: 'owner' } },
+        { action: 'append', hidden: false, appendPosition: ['AFTER_APPEND'], appendResult: 'invalid' },
+      ],
+      appendActions: [{ action: 'return', hidden: false }],
+      backScope: ['existing-start'],
+      triggerRule: 'y',
+    };
+    const existing = structuredClone(node);
+
+    const updated = updateApprovalDraftNode(node, { actions: { normalActions: [{ action: 'forward', hidden: false }] } });
+
+    const expected = structuredClone(existing);
+    expected.props.actions.normalActions[1].hidden = false;
+    expect(updated).toEqual(expected);
+    expect(node).toEqual(existing);
+  });
+
+  test('does not add unrelated buttons to a native list with missing actions', () => {
+    const [node] = compileApprovalDraftNodes([{ type: 'approval', approver: 'originator' }]);
+    node.props.actions = { normalActions: [] };
+
+    const updated = updateApprovalDraftNode(node, { actions: { normalActions: [{ action: 'forward', hidden: false }], appendActions: [] } });
+
+    expect(updated.props.actions).toEqual({
+      normalActions: [expect.objectContaining({ action: 'forward', hidden: false })],
+    });
+  });
+
+  test('editing append validates the merged buttons and retains existing append options', () => {
+    const [node] = compileApprovalDraftNodes([{ type: 'approval', approver: 'originator' }]);
+    node.props.actions = {
+      normalActions: [{ action: 'append', hidden: false, appendPosition: ['AFTER_APPEND'], appendResult: 'invalid' }],
+      appendActions: [{ action: 'append', hidden: false }],
+    };
+
+    expect(() => updateApprovalDraftNode(node, { actions: { normalActions: [{ action: 'append', hidden: true }] } }))
+      .toThrow(expect.objectContaining({ code: 'PROCESS_COMPILE_ACTION_CONFIG_INVALID' }));
+    const updated = updateApprovalDraftNode(node, { actions: { appendActions: [{ action: 'append', hidden: true }] } });
+    expect(updated.props.actions.normalActions).toEqual(node.props.actions.normalActions);
+    expect(updated.props.actions.appendActions).toEqual([{ action: 'append', hidden: true }]);
   });
 
   test('changes a multi-approval mode without replacing its participants', () => {
@@ -101,6 +149,55 @@ describe('native approval draft nodes', () => {
     });
     expect(updatedCond.props.conditions.conditions.condition).toBe('OR');
     expect(updatedCond.props.conditions.conditions.rules[0]).toMatchObject({ id: 'numberField_amount', opCode: 'BiggerOrEqual', value: 5000 });
+
+    const routedApproval = updateApprovalDraftNode(
+      approval,
+      { routeRules: [{ when: 'disagree', jumpTo: '发起人' }] },
+      { nodeNameToIdMap: { 发起人: 'sid_instStart' } }
+    );
+    expect(routedApproval.props.routeRule.rules).toHaveLength(1);
+    expect(routedApproval.props.routeRule.rules[0].nextId).toEqual(['sid_instStart']);
+
+    const [officialMsg] = compileApprovalDraftNodes([{
+      type: 'sendMessage',
+      name: '审批通知',
+      sendMessageRules: { messageInfo: { title: '通知', content: '已完成' } },
+    }]);
+    expect(officialMsg.componentName).toBe('SendMessageNode');
+  });
+
+  test.each([
+    { jumpTo: 'missing', targets: { other: 'existing-node' } },
+    { jumpTo: 'previous', targets: Object.create({ previous: 'existing-node' }) },
+    { jumpTo: 'previous', targets: { previous: 123 } },
+  ])('rejects a route target without an own native node ID %#', ({ jumpTo, targets }) => {
+    const [node] = compileApprovalDraftNodes([{ type: 'approval', approver: 'originator' }]);
+    const changes = { routeRules: [{ when: 'disagree', jumpTo }] };
+
+    expect(() => updateApprovalDraftNode(node, changes, { nodeNameToIdMap: targets }))
+      .toThrow(expect.objectContaining({ code: 'PROCESS_COMPILE_ROUTE_TARGET_INVALID' }));
+  });
+
+  test.each(['已有审批', 'existing-id', '同名审批'])('rejects a new node that shadows an existing route identity %s', name => {
+    const options = { nodeNameToIdMap: { 已有审批: 'existing-id', 'existing-id': 'existing-id' }, existingNodeNames: ['同名审批'] };
+    expect(() => compileApprovalDraftNodes([{ type: 'approval', name, approver: 'originator' }], options))
+      .toThrow(expect.objectContaining({ code: 'PROCESS_COMPILE_NODE_NAME_DUPLICATE' }));
+    expect(compileApprovalDraftNodes([{
+      type: 'approval', name: '退回申请', approver: 'originator', routeRules: [{ when: 'disagree', jumpTo: '已有审批' }],
+    }], options)[0].props.routeRule.rules[0].nextId).toEqual(['existing-id']);
+  });
+
+  test.each(['结束', 'finish', 'end'])('prioritizes the exact existing node ID %s over the end alias', jumpTo => {
+    const [node] = compileApprovalDraftNodes([{
+      type: 'approval', name: '再次核验', approver: 'originator', routeRules: [{ when: 'disagree', jumpTo }],
+    }], { endId: 'end-node', nodeNameToIdMap: { [jumpTo]: jumpTo } });
+
+    expect(node.props.routeRule.rules[0].nextId).toEqual([jumpTo]);
+  });
+
+  test.each(['deleteData', 'DeleteDataNode'])('rejects %s without verified deletion settings', type => {
+    expect(() => compileApprovalDraftNodes([{ type, name: '清理数据' }]))
+      .toThrow(expect.objectContaining({ code: 'PROCESS_DRAFT_INVALID' }));
   });
 
   test.each([

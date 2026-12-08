@@ -49,6 +49,17 @@ const SKILL_COVERAGE = {
   'yida-corp-manager': { level: 'offline-unit', tests: ['tests/corp-manager.test.js'], reason: 'enterprise admin mutations are not safe for shared real org E2E' },
   'yida-create-app': { level: 'real-e2e', stages: ['app'], commands: ['create-app'] },
   'yida-create-form-page': { level: 'real-e2e', stages: ['form'], commands: ['create-form create', 'create-form update', 'create-form add-option'] },
+  'yida-form-field-config': {
+    level: 'offline-unit',
+    tests: ['tests/skill-contracts.test.js', 'tests/application-style-library.test.js', 'tests/create-form.test.js'],
+    reason: 'Shared field, layout and validation guidance is checked against skill contracts and the form schema builder.',
+  },
+  'yida-designer-draft': {
+    level: 'offline-unit',
+    commands: ['create-form draft', 'process draft'],
+    tests: ['tests/create-form-draft-cli.test.js', 'tests/approval-flow-draft.test.js', 'tests/process-flow-draft.test.js'],
+    reason: 'Tests compile local form, approval and automation drafts and verify the CLI results using canvas fixtures.',
+  },
   'yida-create-page': { level: 'real-e2e', stages: ['page', 'dashboard'], commands: ['create-page --mode dashboard', 'create-page --mode dashboard --hide-nav'] },
   'yida-create-portal': { level: 'offline-unit', commands: ['create-portal', 'portal catalog', 'portal inspect', 'portal configure'], tests: ['tests/create-page.test.js', 'tests/portal-schema.test.js', 'tests/skill-contracts.test.js'], reason: 'Tests cover native page creation, tile configuration, six-column placement and routing. Live portal writes and rendering use a dedicated test app.' },
   'yida-create-process': { level: 'opt-in-real-e2e', stages: ['process'], commands: ['create-process --formUuid'], reason: 'process stage mutates workflow definitions and is excluded from default full E2E unless explicitly requested' },

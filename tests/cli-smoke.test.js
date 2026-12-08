@@ -172,16 +172,17 @@ test('draft catalog advertises JSON output and local argv without shell redirect
   const result = runAnyWithEnv(['commands', '--json'], { OPENYIDA_LANG: 'en' });
   expect({ status: result.status, stderr: result.stderr }).toEqual({ status: 0, stderr: '' });
   const { commands } = JSON.parse(result.stdout);
-  const usage = 'openyida create-form draft --draft-file <canvas.json> --data-file <changesJsonOrFile>';
+  const usage = 'openyida create-form draft --draft-file <canvas.json> --data-file <changesJsonOrFile> [--mode update|rule|validation|patch]';
   expect(commands.find(command => command.id === 'create-form.draft')).toMatchObject({
     usage,
     args: expect.arrayContaining([
       expect.objectContaining({ required: true, source: 'option', builder_options: ['--draft-file'] }),
       expect.objectContaining({ required: true, source: 'option', builder_options: ['--data-file'] }),
+      expect.objectContaining({ name: 'mode', builder_options: ['--mode'], choices: ['update', 'rule', 'validation', 'patch'] }),
     ]),
     examples: expect.arrayContaining(['openyida create-form draft --draft-file canvas.json --data-file changes.json']),
     canonical: {
-      argv_template: ['create-form', 'draft', '--draft-file', '<canvas.json>', '--data-file', '<changesJsonOrFile>'],
+      argv_template: ['create-form', 'draft', '--draft-file', '<canvas.json>', '--data-file', '<changesJsonOrFile>', '[--mode <mode>]'],
       display: usage,
     },
     requires_login: false,
