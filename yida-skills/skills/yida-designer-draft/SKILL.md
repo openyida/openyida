@@ -34,7 +34,7 @@ description: 仅用于宜搭设计器本地草稿模式（宿主已提供未保�
 | 审批流程、集成自动化 | `openyida process draft --index` | `openyida process draft --inspect <nodeId1,nodeId2>` |
 
 - 已知目标 ID 时直接用 `--inspect`。需要查位置、查子表字段或定位分支时先看索引，再把待核对的 ID 合在一次读取中。缺失或重名时按索引核对真实 ID。少见配置需要更多细节时，只读取工作草稿里对应的部分。
-- 当前画布以工作草稿为准。单个已确认的引用表单用 `get-schema <appType> <formUuid> --resolve-fields <字段1,字段2>`。同一应用内涉及多个引用表单时，用 `get-schema <appType> --resolve-forms '[{"formUuid":"FORM-A","fields":["金额"]},{"formUuid":"FORM-B","fields":["状态"]}]'` 并行查询，重复表单自动合并。
+- 当前画布以工作草稿为准。单个已确认的引用表单用 `openyida get-schema <appType> <formUuid> --resolve-fields <字段1,字段2>`。同一应用内涉及多个引用表单时，用 `openyida get-schema <appType> --resolve-forms '[{"formUuid":"FORM-A","fields":["金额"]},{"formUuid":"FORM-B","fields":["状态"]}]'` 并行查询，重复表单自动合并。
 - 在本轮复用已经查明的数据。草稿修改影响原有字段、位置或引用时，只重新读取受影响的部分。引用表单查询失败、字段缺失或重名时，先解决该依赖再修改相关配置。
 
 ## 编辑草稿
