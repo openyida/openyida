@@ -11,7 +11,7 @@ const bin = process.env.OPENYIDA_TEST_BIN || path.resolve(__dirname, '../bin/yid
 const draftUsage = 'openyida create-form draft --draft-file <canvas.json> --data-file <changesJsonOrFile> [--mode update|rule|validation|patch]';
 const fileDraftExample = 'openyida create-form draft --draft-file canvas.json --data-file changes.json';
 
-function runCli(workspace, args, input) {
+function runCli(workspace, args, input, options = {}) {
   return spawnSync(process.execPath, [bin, ...args], {
     cwd: workspace,
     env: {
@@ -24,6 +24,7 @@ function runCli(workspace, args, input) {
     input,
     encoding: 'utf8',
     timeout: 5000,
+    ...options,
   });
 }
 
@@ -258,7 +259,12 @@ describe('create-form draft CLI', () => {
   });
 
   test('advertises JSON output and a local argv without shell redirection tokens', () => {
-    const result = runCli(workspace, ['commands', '--json']);
+    // Full discovery uses the same process limits as cli-smoke; draft edits keep their shorter limit.
+    const result = runCli(workspace, ['commands', '--json'], undefined, {
+      timeout: 10000,
+      maxBuffer: 4 * 1024 * 1024,
+    });
+    expect(result.error).toBeUndefined();
     expect({ status: result.status, stderr: result.stderr }).toEqual({ status: 0, stderr: '' });
     const { commands } = JSON.parse(result.stdout);
     expect(commands.find(command => command.id === 'create-form.draft')).toMatchObject({
