@@ -2601,3 +2601,12 @@ Object.assign(module.exports.agent || (module.exports.agent = {}), {
   runtime_catalog_unavailable: 'Esta instalação não contém a configuração de execução para este sistema. Verifique a instalação e o suporte ao sistema operacional e à arquitetura do processador.',
   development_paths_required: 'O modo de desenvolvimento exige --runtime-path e --runtime-manifest.'
 });
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_change_approver: "Pré-visualizar, salvar ou publicar a troca de aprovador fixo",
+});
+module.exports.process_change_approver = {
+  invalid_arguments: "Informe o nó de destino e os dois aprovadores e escolha --dry-run, --save ou --publish.",
+  version_unverified: "Não foi possível verificar a versão publicada atual.",
+  node_unverified: "Não foi possível verificar os aprovadores fixos do nó de destino.",
+};

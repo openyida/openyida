@@ -2599,3 +2599,12 @@ Object.assign(module.exports.agent || (module.exports.agent = {}), {
   runtime_catalog_unavailable: 'Bản cài đặt này thiếu cấu hình thực thi cho hệ thống hiện tại. Hãy kiểm tra bản cài đặt và khả năng hỗ trợ hệ điều hành, kiến trúc bộ xử lý.',
   development_paths_required: 'Chế độ phát triển yêu cầu cả --runtime-path và --runtime-manifest.'
 });
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_change_approver: "Xem trước, lưu hoặc phát hành thay đổi người phê duyệt cố định",
+});
+module.exports.process_change_approver = {
+  invalid_arguments: "Cung cấp nút đích và hai người phê duyệt, rồi chọn --dry-run, --save hoặc --publish.",
+  version_unverified: "Không thể xác minh phiên bản đang phát hành.",
+  node_unverified: "Không thể xác minh người phê duyệt cố định ở nút đích.",
+};

@@ -1221,6 +1221,8 @@ async function dispatchCommand() {
 
       if (subCommand === 'fields') {
         await require('../lib/process/process-fields').run(subArgs);
+      } else if (subCommand === 'change-approver') {
+        await require('../lib/process/change-approver').run(subArgs);
       } else if (subCommand === 'preview') {
         if (subArgs.length < 2) {
           throwCliUsage(t('cli.process_preview_usage'), t('cli.process_preview_example'));

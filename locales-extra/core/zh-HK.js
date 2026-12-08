@@ -2562,3 +2562,12 @@ Object.assign(module.exports.agent || (module.exports.agent = {}), {
   runtime_catalog_unavailable: '目前安裝缺少此系統的執行元件設定。請檢查安裝是否完整，以及作業系統與處理器架構是否受支援。',
   development_paths_required: '開發模式必須同時提供 --runtime-path 和 --runtime-manifest。'
 });
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_change_approver: "預覽、儲存或發佈固定審批人替換",
+});
+module.exports.process_change_approver = {
+  invalid_arguments: "請提供目標節點、原審批人、新審批人，並選擇 --dry-run、--save 或 --publish。",
+  version_unverified: "無法核實目前發佈版本。",
+  node_unverified: "無法核實目標節點的固定審批人。",
+};

@@ -2528,3 +2528,12 @@ Object.assign(module.exports.agent || (module.exports.agent = {}), {
   runtime_catalog_unavailable: 'このシステムの実行コンポーネント設定がありません。インストールが完全で、OS とプロセッサのアーキテクチャがサポートされているか確認してください。',
   development_paths_required: '開発モードには --runtime-path と --runtime-manifest の両方が必要です。'
 });
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_change_approver: "固定承認者の変更をプレビュー・保存・公開",
+});
+module.exports.process_change_approver = {
+  invalid_arguments: "対象ノードと変更前後の承認者を指定し、--dry-run、--save、--publish のいずれかを選択してください。",
+  version_unverified: "現在の公開バージョンを確認できません。",
+  node_unverified: "対象ノードの固定承認者を確認できません。",
+};
