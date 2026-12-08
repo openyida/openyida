@@ -349,7 +349,8 @@ const MAX_TARBALL_BYTES = 3040 * 1024;
 // The merged runtime, parameter contracts and active guidance measure about
 // 11.05 MB unpacked; retain the next 16 KiB boundary and the single-file cap.
 // 同一发布包实测 11,069,811 解包字节，推进一档 16 KiB；单文件上限不变。
-const MAX_UNPACKED_BYTES = 10816 * 1024;
+// PR 与 main 的 Fast 主题修复合并测试时为 11,076,545 字节；再推进一档 16 KiB。
+const MAX_UNPACKED_BYTES = 10832 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
