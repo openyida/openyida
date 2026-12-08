@@ -46,6 +46,8 @@ function resolveParameters(entry, argv) {
 
 // Checks argument shape only. It never authenticates, reads inputs or executes a command.
 function validateCommandArguments(entry, argv) {
+  // Legacy commands expose usage strings without a structured argument contract.
+  if (!(entry.args || []).length && !entry.invocations) {return [];}
   if (argv.includes('--help') || argv.includes('-h')) {return [];}
   const contract = resolveParameters(entry, argv);
   if (!contract) {return [`${entry.id}: unknown subcommand`];}
@@ -125,13 +127,19 @@ function validateSkillCommandExamples(content, commands, commandIds) {
   const selected = commands.filter(entry => commandIds.includes(entry.id))
     .sort((a, b) => b.path.length - a.path.length);
   const errors = [];
-  for (const block of content.matchAll(/```(?:bash|sh|shell)\s*\n([\s\S]*?)```/g)) {
+  for (const block of content.matchAll(/```(?:bash|sh|shell|text)\s*\n([\s\S]*?)```/g)) {
     const lines = block[1].replace(/\\\r?\n\s*/g, ' ').split('\n');
     for (const line of lines) {
       if (!/^\s*(?:openyida|yida)\s/.test(line) || /(?:^|\s)\.\.\.(?:$|\s)/.test(line)) {continue;}
       const tokens = parseCommandLine(minimalUsage(line.trim().replace(/\s+#.*$/, ''))).slice(1);
       const entry = selected.find(item => item.path.every((part, i) => tokens[i] === part));
-      if (!entry || (entry.invocations && tokens[entry.path.length]?.startsWith('<'))) {continue;}
+      if (!entry) {
+        if (/^[a-z][a-z0-9-]*$/.test(tokens[0]) && !commands.some(item => item.path.every((part, i) => tokens[i] === part))) {
+          errors.push('unknown command ' + tokens[0]);
+        }
+        continue;
+      }
+      if (entry.invocations && tokens[entry.path.length]?.startsWith('<')) {continue;}
       errors.push(...validateCommandArguments(entry, tokens.slice(entry.path.length)));
     }
   }

@@ -54,6 +54,51 @@ test('result reads all pages without submitting an agent task', async () => {
   expect(global.fetch.mock.calls.every(call=>call[1].method==='GET')).toBe(true);
 });
 
+test.each(['json', 'stream'])('public %s snapshots preserve results without duplicating events', async transport => {
+  const stdout = jest.spyOn(console, 'log').mockImplementation(() => {});
+  jest.spyOn(process.stderr, 'write').mockReturnValue(true);
+  const artifact = { resourceId: 'report-1', title: '业务报告' };
+  const packet = { session_id: 's', run_id: 'r', status: 'completed', answer: '完整答案',
+    artifacts: [artifact], handoff: { targetSessionId: 'next-session' }, proposal: { proposal_id: 'proposal-1' },
+    error: null, privateTrace: 'private reasoning', events: [
+      { type: 'TEXT_MESSAGE_CONTENT', delta: '完整答案' },
+      { type: 'ACTIVITY_SNAPSHOT', content: artifact },
+      { type: 'THINKING_TEXT_MESSAGE_CONTENT', delta: 'private reasoning' },
+    ] };
+  global.fetch = jest.fn().mockResolvedValue(transport === 'stream'
+    ? { ok: true, headers: { get: () => 'text/event-stream' }, ...stream([packet]) }
+    : { ok: true, headers: { get: () => 'application/json' }, json: async () => packet });
+  expect(await run(['result', '--session', 's', '--run', 'r', '--json'])).toBe(false);
+  expect(stdout).toHaveBeenCalledTimes(1);
+  const output = JSON.parse(stdout.mock.calls[0][0]);
+  expect(output).toMatchObject({ status: 'completed', answer: '完整答案', artifacts: [artifact],
+    handoff: packet.handoff, proposal: packet.proposal, error: null });
+  expect(JSON.stringify(output)).not.toContain('private reasoning');
+  expect(global.fetch).toHaveBeenCalledTimes(1);
+});
+
+test('empty snapshot defaults retain the existing public event result and error', async () => {
+  const output = { answer: '', artifacts: [] };
+  jest.spyOn(process.stderr, 'write').mockReturnValue(true);
+  const artifact = { resourceId: 'report-1' };
+  await readStream(stream([{ status: 'failed', answer: '', artifacts: [], error: null, handoff: null, proposal: null,
+    events: [{ type: 'TEXT_MESSAGE_CONTENT', delta: '公开文字' }, { type: 'ACTIVITY_SNAPSHOT', content: artifact },
+      { type: 'RUN_ERROR', code: 'BUSINESS_QUERY_FAILED', message: '查询未完成' },
+      { type: 'SESSION_HANDOFF', targetSessionId: 'next' }, { type: 'ACTION_PROPOSAL', proposal_id: 'p' }] }]), output);
+  expect(output).toMatchObject({ answer: '公开文字', artifacts: [artifact],
+    error: { code: 'BUSINESS_QUERY_FAILED' }, handoff: { targetSessionId: 'next' }, proposal: { proposal_id: 'p' } });
+});
+
+test.each(['failed', 'completed'])('HTTP 200 public errors remain in the JSON result and signal failure (status=%s)', async status => {
+  const stdout = jest.spyOn(console, 'log').mockImplementation(() => {});
+  const error = { code: 'BUSINESS_QUERY_FAILED', message: '查询未完成' };
+  global.fetch = jest.fn().mockResolvedValue({ ok: true, headers: { get: () => 'application/json' },
+    json: async () => ({ session_id: 's', run_id: 'r', status, error }) });
+  expect(await run(['status', '--session', 's', '--run', 'r', '--json'])).toBe(true);
+  expect(JSON.parse(stdout.mock.calls[0][0])).toMatchObject({ status, error });
+  expect(global.fetch).toHaveBeenCalledTimes(1);
+});
+
 
 test('question text reaches HTTP unchanged with a five-minute deadline', async () => {
   const question = '我们采购的钱主要花在哪儿了？哪家供应商、哪种商品最多？\n保留 "A&B" 和 $符号。';

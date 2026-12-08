@@ -352,7 +352,7 @@ openyida process preview APP_XXX PROC_INST_XXX --output .cache/openyida/process/
 ```bash
 openyida data query form APP_XXX FORM_XXX --page 1 --size 20
 openyida data query process APP_XXX FORM_XXX --current-approver USER_ID --count
-openyida data create form APP_XXX FORM_XXX --data-file .cache/openyida/data-import/record.json
+openyida data create form APP_XXX FORM_XXX --data-file .cache/openyida/data-import/record.json --expect-form-name '已核对的表单名称' --expect-form-type receipt
 openyida data query subform APP_XXX FORM_XXX --inst-id FORM_INST_XXX --table-field-id tableField_xxx
 ```
 

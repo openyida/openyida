@@ -123,6 +123,19 @@ function runAnyWithEnv(args, extraEnv, cwd = ROOT, options = {}) {
   };
 }
 
+test.each([['completed', false], ['failed', true], ['completed', true]])('ask status preserves a public snapshot and its error exit through the CLI (status=%s, error=%s)', (status, failed) => {
+  const payload = { session_id: 'session-1', run_id: 'run-1', status,
+    answer: '查询结果', artifacts: [{ resourceId: 'report-1' }],
+    error: failed ? { code: 'BUSINESS_QUERY_FAILED', message: '查询未完成' } : null };
+  const preload = path.join(__dirname, 'fixtures/ask-conversation-preload.js');
+  const result = runAnyWithEnv(['ask', 'status', '--session', 'session-1', '--run', 'run-1', '--json'], {
+    NODE_OPTIONS: `--require ${JSON.stringify(preload.split(path.sep).join('/'))}`,
+    OPENYIDA_NO_AUTO_UPDATE: '1', OPENYIDA_TEST_ASK_SNAPSHOT: JSON.stringify(payload),
+  });
+  expect(result.status).toBe(failed ? 1 : 0);
+  expect(JSON.parse(result.stdout)).toMatchObject(payload);
+});
+
 test('integration help includes detail-log in an extra locale', () => {
   const result = runAnyWithEnv(['integration', '--help'], { OPENYIDA_LANG: 'ja' });
   expect(result.status).toBe(0);

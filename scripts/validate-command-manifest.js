@@ -13,7 +13,8 @@ const {
 
 const { validateManagedPolicy } = require('../lib/core/managed-policy');
 const { getSupportedDataCommandPaths } = require('../lib/core/query-data');
-const { validateManagedCommandPaths, validateDeclaredCommandPaths, validateParameterDeclarations, validateDeclaredUsages } = require('./lib/command-alignment');
+const { validateManagedCommandPaths, validateDeclaredCommandPaths, validateParameterDeclarations, validateDeclaredUsages,
+  validateSkillCommandExamples } = require('./lib/command-alignment');
 
 const ROOT = path.resolve(__dirname, '..');
 const ROUTER_FILE = path.join(ROOT, 'bin/yida.js');
@@ -415,6 +416,25 @@ function validateInvocationCoverage(commands) {
   }
 }
 
+/** Validate executable README and guide examples against the same command declarations. */
+function validateDocumentationExamples(commands) {
+  const files = [...README_FILES];
+  const directories = [path.join(ROOT, 'docs')];
+  while (directories.length) {
+    const directory = directories.pop();
+    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+      const file = path.join(directory, entry.name);
+      if (entry.isDirectory()) {directories.push(file);}
+      else if (entry.name.endsWith('.md')) {files.push(file);}
+    }
+  }
+  const ids = commands.map(command => command.id);
+  for (const file of files) {
+    errors.push(...validateSkillCommandExamples(fs.readFileSync(file, 'utf8'), commands, ids)
+      .map(error => toRelative(file) + ': ' + error));
+  }
+}
+
 function run() {
   const commands = flattenCommandManifest();
 
@@ -423,6 +443,7 @@ function run() {
   validateGroupReferences();
   validateRouterCoverage(commands);
   validateReadmeCoverage(commands);
+  validateDocumentationExamples(commands);
   validateSideEffects(commands);
   validatePermissions(commands);
   validateInvocationCoverage(commands);
