@@ -5,6 +5,21 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  monitor: { description: "YiDA のプロアクティブ監視：ルールの準備、タスクの登録、確認と管理" },
+  ask: {
+    app_selection_help: '明示されたアプリ ID を再利用します。selection.status=needs_selection の場合はユーザーに確認して待機します。選択したアプリを初期化し、元の質問を渡します。既知の機能スキーマを再利用します。',
+    capability_unavailable: "サーバーは必要な操作またはパラメーターに対応していません。サーバーを更新するか、公開されている機能を使用してください。",
+    description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',
+    invalid_arguments: 'Invalid ask arguments. Run openyida ask --help and use capabilities for the operation input schema.',
+    confirmation_required: 'Show the original proposal or notification and obtain explicit user confirmation before using --confirm.',
+    invalid_session: 'The current session identity or business origin changed. Check the active OpenYida session.',
+    invalid_response: 'The ask service returned an incompatible response. Check the service contract version.',
+    forbidden: 'The current identity cannot perform this operation. Do not bypass permissions by logging in or switching identities.',
+    auth_required: 'Ask authentication is unavailable. Restore the OpenYida session without replaying business actions.',
+    request_failed: 'The ask request did not complete. Check service availability and the returned error information.',
+    result_unknown: 'The operation outcome is unknown. Inspect actual business state before retrying.',
+    managed_unsupported: 'Ask requires an ordinary CLI user session; managed task grants cannot be used.',
+  },
   import_theme: {
     usage: '使用法: openyida import <file> [name] --theme-mode modern|legacy [--json]',
     choice_required: '再作成の前に、最新の YiDA テーマ（推奨、使いやすさが向上しますが外観が変わる場合があります）か元のテーマを維持するかを確認してください。明示的な回答後に --theme-mode modern、または確認済みの元のモード modern/legacy を指定します。元のモードが不明な場合は先に確認してください。アプリは作成されていません。',
@@ -317,11 +332,13 @@ module.exports = {
     docs: '📚 ドキュメント:'
   },
   app_list: {
-    usage: '使用方法：openyida app-list [--type managed|created] [--page N] [--size N]',
+    usage: '使用方法：openyida app-list [--type managed|created] [--page N] [--size N] [--keyword <text>] [--json]',
     options: 'オプション：',
     option_type: '  --type TYPE  範囲：managed（管理中、既定）または created（作成済み）',
     option_page: '  --page N     ページ番号、既定：1',
     option_size: '  --size N     1 ページの件数、既定：16',
+    option_keyword: '  --keyword TEXT  現在のページの名前を絞り込む（自動ページ送りなし）',
+    option_json: '  --json      items、ページ情報、アプリ選択状態を出力',
     option_help: '  --help, -h   ヘルプを表示',
     invalid_type: '無効な --type 値「{0}」。有効値：{1}',
     invalid_positive_integer: '{0} は正の整数である必要があります。現在値：「{1}」',

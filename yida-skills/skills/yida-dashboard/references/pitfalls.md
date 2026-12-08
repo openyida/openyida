@@ -22,13 +22,13 @@
 - 或者用 **点击切换**：`onClick={() => self.setCustomState({ activeKpi: k.key })}`，配合 `onClick` 空白处关闭。
 
 ```javascript
-// 方案一：内嵌 CSS
+// 内嵌 CSS 控制悬停展示
 <style dangerouslySetInnerHTML={{ __html: `
   .kpi-card .action-menu { display: none; }
   .kpi-card:hover .action-menu { display: block; }
 `}} />
 
-// 方案二：点击切换
+// 点击切换菜单展示
 <div onClick={function(){ self.setCustomState({ activeKpi: k.key }); }}>
   ...
   {state.activeKpi === k.key && <div>{actionMenu}</div>}
