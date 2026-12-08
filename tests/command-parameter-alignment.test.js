@@ -87,7 +87,7 @@ test('report and schema required inputs are exposed in JSON metadata without hid
   }
   expect(args('create-report', ['APP', '报表'])).toContain('create-report: missing configJsonOrFile');
   expect(args('append-chart', ['APP', 'REPORT'])).toContain('append-chart: missing chartsJsonOrFile');
-  expect(args('get-schema', ['APP'])).toContain('get-schema: at_least_one of formUuid, all');
+  expect(args('get-schema', ['APP'])).toContain('get-schema: at_least_one of formUuid, all, resolveForms');
   expect(args('get-schema', ['APP', '--all', '--analysis-json', '--concurrency', '5'])).toEqual([]);
   expect(args('get-schema', ['APP', 'FORM', '--field-map-json'])).toEqual([]);
 });
@@ -120,6 +120,10 @@ test('report and Schema metadata accept inputs consumed by the actual parsers', 
   const schema = ['APP', '--all', '--parallel', '5', '--retry', '2', '--analysis-json'];
   expect(args('get-schema', schema)).toEqual([]);
   expect(require('../lib/app/get-schema').parseArgs(schema)).toMatchObject({ all: true, concurrency: 5, retries: 2, analysisJson: true });
+  const resolveForms = [{ formUuid: 'FORM-EXAMPLE', fields: ['金额'] }];
+  const targetedSchema = ['APP', '--resolve-forms', JSON.stringify(resolveForms)];
+  expect(args('get-schema', targetedSchema)).toEqual([]);
+  expect(require('../lib/app/get-schema').parseArgs(targetedSchema)).toMatchObject({ resolveForms });
 });
 
 test('the dashboard share/navigation examples pass the actual parsers without network calls', () => {
