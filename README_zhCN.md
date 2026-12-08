@@ -333,6 +333,8 @@ openyida get-schema APP_XXX FORM_XXX
 
 ### 流程审批
 
+`create-process` 直接创建流程表单，再保存字段和发布流程。转换已有普通表单时传入 `--formUuid`，沿用原表单。
+
 ```bash
 openyida create-process APP_XXX "采购申请" .cache/openyida/process/fields.json .cache/openyida/process/process.json
 openyida configure-process APP_XXX FORM_XXX .cache/openyida/process/process.json
@@ -350,7 +352,7 @@ openyida process preview APP_XXX PROC_INST_XXX --output .cache/openyida/process/
 ```bash
 openyida data query form APP_XXX FORM_XXX --page 1 --size 20
 openyida data query process APP_XXX FORM_XXX --current-approver USER_ID --count
-openyida data create form APP_XXX FORM_XXX --data-file .cache/openyida/data-import/record.json
+openyida data create form APP_XXX FORM_XXX --data-file .cache/openyida/data-import/record.json --expect-form-name "客户" --expect-form-type receipt
 openyida data query subform APP_XXX FORM_XXX --inst-id FORM_INST_XXX --table-field-id tableField_xxx
 ```
 
@@ -431,10 +433,10 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 
 | 命令 | 说明 |
 |------|------|
-| `openyida login [--qwenwork] [target-url] [--env <name>\|--intl\|--overseas\|--global\|--yidaapps\|--alibaba] [--dingtalk <domestic\|intl>] [--client-id <clientId>] [--endpoint <url>] [--no-browser] [--device [--request-only\|--poll]] [--env-hint <name>]` | 登录（OAuth token 模式） |
+| `openyida login [--qwenwork] [target-url] [--env <name>\|--intl\|--overseas\|--global\|--yidaapps\|--alibaba] [--dingtalk <domestic\|intl>] [--client-id <clientId>] [--endpoint <url>] [--corp-id <corpId>] [--user-id <userId>] [--no-browser] [--device [--request-only\|--poll]] [--env-hint <name>]` | 登录（OAuth token 模式） |
 | `openyida logout` | 退出登录 / 解绑当前项目登录态 |
 | `openyida auth <status\|login\|refresh\|logout\|profiles\|profile switch\|qwenwork user-info> [--json]` | token 登录态与 profile 管理 |
-| `openyida org <list\|switch> [--json] [--corp-id <corpId>] [--no-browser]` | 组织管理（列表 / 优先按已有 profile 切换） |
+| `openyida org <list\|switch> [--json] [--corp-id <corpId>] [--endpoint <url>] [--client-id <clientId>] [--profile <profile>] [--user-id <userId>] [--env-hint <name>] [--no-browser]` | 组织管理（列表 / 优先按已有 profile 切换） |
 | `openyida env [--json\|setup\|list\|show\|switch\|add\|remove] [options]` | 检测 AI 工具环境和 token 登录态 |
 
 ### 应用管理
@@ -452,7 +454,8 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida app-list [--type managed\|created] [--page N] [--size N]` | 分页查询我管理的或我创建的应用 |
 | `openyida solution-template <search\|detail\|prepare\|ai-build\|enable\|status> [templateId\|requestId] [options] [--json]` | 独立本地 Agent 的方案模板查询、云端 AI 搭建入口与直接启用 |
 | `openyida corp-efficiency [overview\|details\|detail\|groups\|notify] [options] [--open\|--no-open]` | 查询企业效能概览和明细报表 |
-| `openyida create-app "<name>"\|--name <name> [--i18n-file <translations.json>] [options] [--locale zh_CN\|en_US\|ja_JP] [--open\|--no-open] [--json]` | 创建宜搭应用 |
+| `openyida create-app "<name>" [--i18n-file <translations.json>] [--locale zh_CN\|en_US\|ja_JP] [--open\|--no-open] [--json]` | 创建宜搭应用 |
+| `openyida create-app --name <name> [--i18n-file <translations.json>] [--locale zh_CN\|en_US\|ja_JP] [--open\|--no-open] [--json]` |  |
 | `openyida design-plan catalog [--compact] [--json]` | 查询规划可用的主题与页面模式 |
 | `openyida design-plan init <requirement-brief.json> [--theme-id <id>] [--output-dir <dir>] [--json]` | 从已确认需求初始化计划草稿 |
 | `openyida design-plan preview <build-plan.json> --part-file <module.json> [--json]` | 按模块更新方案草稿 |
@@ -490,7 +493,7 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida i18n migrate <appType> --file <plan.json> --confirm` |  |
 | `openyida i18n upgrade <appType> --confirm` |  |
 | `openyida export <appType> [output]` | 导出应用（生成迁移包） |
-| `openyida import <file> [name]` | 导入迁移包，重建应用 |
+| `openyida import <file> [name] --theme-mode modern\|legacy [--json]` | 导入迁移包，重建应用 |
 
 ### 表单 & 页面
 
@@ -649,7 +652,8 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida agent <doctor\|diagnose\|status\|connect\|run\|disconnect\|logout\|logs\|ask-human> [options]` | 连接本地 Agent（Go runtime，开发预览） |
 | `openyida copy [--force]` | 复制 project 工作目录 |
 | `openyida sample [--list] [<skill> <name>] [--output <file-or-directory>] [--var KEY=VALUE ...] [--design-file <design.md>] [--spec-file <spec.json>] [--primary-color <color>] [--tokens-file <theme.json>] [--nav-theme light\|dark] [--check] [--style-id <themeId\|free-creative>] [--theme-ids <id,...>] [--pop-art-context <explicit-request\|showcase>] [--json]` | 输出代码模板 |
-| `openyida doctor [--fix \| --auth [--json] [--probe-auth-store]]` | 环境诊断与自动修复 |
+| `openyida doctor [--fix\|--repair] [--production --app <appType>] [--monitor] [--report markdown\|json\|html]` | 环境诊断与自动修复 |
+| `openyida doctor --auth [--json] [--probe-auth-store]` |  |
 | `openyida db-seq-fix [--fix]` | PostgreSQL Sequence 漂移检测与修复 |
 | `openyida formula evaluate <formula\|file> [--schema file] [--contract field-value\|validation-rule\|business-action\|node-expression] [--context form\|validation\|automation\|business] [--target-type NumberField] [--metadata file] [--strict] [--json]` | 静态检查宜搭公式语法和字段引用 |
 | `openyida formula check <formula\|file> [--schema file] [--contract field-value\|validation-rule\|business-action\|node-expression] [--context form\|validation\|automation\|business] [--target-type NumberField] [--metadata file] [--strict] [--json]` | 检查公式的写法、字段、参数和类型 |

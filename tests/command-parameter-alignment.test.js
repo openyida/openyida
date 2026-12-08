@@ -54,6 +54,22 @@ test('query and get have different required instance and form parameters', () =>
   expect(args('data', ['get', 'subform', 'APP'])).toContain('data: unknown subcommand');
 });
 
+test('application name aliases and diagnostic report flags agree with the command contract', () => {
+  const { parseCreateAppArgs } = require('../lib/app/create-app');
+  for (const tokens of [['客户'], ['--name', '客户'], ['-n', '客户', '-d', '客户资料']]) {
+    expect(args('create-app', tokens)).toEqual([]);
+    expect(parseCreateAppArgs(tokens)).toMatchObject({ appName: '客户' });
+  }
+  expect(args('create-app', [])).toContain('create-app: at_least_one of appName, name');
+  expect(args('create-app', ['客户', '--theme-file', 'theme.css']))
+    .toContain('create-app: unknown option --theme-file');
+  expect(() => parseCreateAppArgs(['客户', '--theme-file', 'theme.css'])).toThrow();
+  expect(args('doctor', ['--report', 'markdown'])).toEqual([]);
+  expect(args('doctor', ['--repair', '--production', '--app', 'APP'])).toEqual([]);
+  expect(entry('doctor').sideEffect.mutating_actions).toContain('--report');
+  expect(entry('doctor').permission.ask_actions).toContain('--auto-submit');
+});
+
 test('write payload choices and identity/confirmation gates are declared per operation', () => {
   const create = ['create', 'form', 'APP', 'FORM', '--expect-form-name', '客户', '--expect-form-type', 'receipt'];
   expect(args('data', create)).toContain('data: exactly_one of dataJson, dataFile');

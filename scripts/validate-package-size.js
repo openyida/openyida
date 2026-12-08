@@ -127,7 +127,13 @@ const path = require('path');
 // compressed bytes. Advance one 16 KiB step; the per-file cap stays unchanged.
 // Combined app i18n and Codex Windows authentication: Node 20.18.1 measures
 // 3,070,547 compressed bytes. Advance one 16 KiB step; per-file cap stays fixed.
-const MAX_TARBALL_BYTES = 3008 * 1024;
+// QwenWork organization login previously measured 3,050,045 packed bytes on Node 22.
+// Existing-app guidance measures 3,056,271 compressed bytes on Node 20.20.2.
+// The combined package measures 3,065,058 bytes on Node 20 and 22.
+// Round up to the next 16 KiB boundary.
+// App i18n plus current organization login, import and native process creation:
+// Node 20 measures about 3.095 MB; retain the next 16 KiB boundary.
+const MAX_TARBALL_BYTES = 3024 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -331,7 +337,16 @@ const MAX_TARBALL_BYTES = 3008 * 1024;
 // bring Node 20 unpacked content to 10,879,672 bytes; next 16 KiB boundary.
 // Combined app i18n and authentication diagnostics measure 10,970,240 unpacked
 // bytes on Node 20.18.1; advance one 16 KiB step for the merged shipped content.
-const MAX_UNPACKED_BYTES = 10720 * 1024;
+// QwenWork organization login previously measured 10,902,088 unpacked bytes.
+// Existing-app migration, split and modernization guidance adds one shared workflow
+// and scoped consumer links. Node 20 measures 10,910,080 unpacked bytes;
+// advance one 16 KiB content step and retain the per-file cap.
+// Conditional automation deletion measures 10,923,329 unpacked bytes on Node 20.
+// With QwenWork login and both main changes, Node 20 and 22 measure
+// 10,945,745 unpacked bytes. Round up to the next 16 KiB boundary.
+// The merged runtime, parameter contracts and active guidance measure about
+// 11.05 MB unpacked; retain the next 16 KiB boundary and the single-file cap.
+const MAX_UNPACKED_BYTES = 10800 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -400,7 +415,9 @@ const MAX_UNPACKED_BYTES = 10720 * 1024;
 // Device authorization adds exactly one shipped runtime module.
 // The merged device authorization module adds one entry to the app i18n package.
 // Two auth runtime modules and one scoped login reference add exactly three files.
-const MAX_ENTRY_COUNT = 882;
+// One shared existing-app workflow is the only additional packaged file.
+// Conditional automation deletion adds one shipped runtime module.
+const MAX_ENTRY_COUNT = 884;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [

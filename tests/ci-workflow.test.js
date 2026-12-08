@@ -33,7 +33,9 @@ describe('CI workflow triggers', () => {
     const serialSuites = probes.run.split('--runTestsByPath ')[1].trim().split(/\s+/);
     const excludedSuites = remaining.run.split('--testPathIgnorePatterns ')[1].trim().split(/\s+/);
     expect(serialSuites).toContain('tests/agent-parent-watch.test.js');
+    expect(serialSuites).toContain('tests/agent-command.test.js');
     expect(serialSuites).toContain('tests/postinstall-codex.test.js');
+    expect(serialSuites).toContain('tests/analysis-theme-browser.test.js');
     expect(new Set(serialSuites).size).toBe(serialSuites.length);
     expect(excludedSuites.slice().sort()).toEqual(serialSuites.slice().sort());
     expect(remaining.if).toBe("(success() || failure()) && runner.os == 'Windows'");

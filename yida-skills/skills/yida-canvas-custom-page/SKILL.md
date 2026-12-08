@@ -7,6 +7,8 @@ description: 编写或修改宜搭自定义页面，使用 React 实现工作台
 
 先按业务目标确定内容区、页内 Tab、表格、图表和交互；按需使用可编程数据卡片。组件数量与布局由实际内容决定。
 
+从应用迁移、复刻、拆分或整体升级进入时，沿用 `yida-app` 的 [基于已有应用](../yida-app/workflow/existing-app.md) 方案及真实资源映射。界面按已确认目标实现，业务约定和数据范围分别验证；额外业务改进只实施用户采纳项。单纯美化仍走下方 UI 改造流程，不自动改运行时。
+
 **Fast 完整应用输入**：由 yida-app 从已确认需求和真实执行回执直接交接，按 [Fast 阶段映射](../yida-app/references/fast-context.md) 使用业务、页面、app_theme.css 与按页素材；不要求 build-context 或完整业务 JSON，不阻塞应用创建。下方要求 PRD/design.md 的文档生成、关联检查与 page-spec 派生步骤仅适用于 Plan/已有文档任务；Fast 不补写长文件。共用业务、数据、权限、样式和发布验收规则照常执行。
 
 

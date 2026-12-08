@@ -44,9 +44,12 @@ describe('create-app argument parsing', () => {
       const file = path.join(dir, 'texts.json');
       fs.writeFileSync(file, JSON.stringify({ appName: { zh_CN: '客户', en_US: 'Customers' }, description: { zh_CN: '客户资料', en_US: 'Customer details' } }));
       const params = parseCreateAppArgs(['--name', '客户', '--i18n-file', file]);
-      const payload = buildCreateAppPayload(params, {}, 'zh_CN', 'n', 'n');
-      expect(JSON.parse(payload.appName)).toMatchObject({ zh_CN: '客户', en_US: 'Customers', ja_JP: '' });
-      expect(JSON.parse(payload.description).en_US).toBe('Customer details');
+      for (const mode of ['modern', 'legacy']) {
+        const payload = buildCreateAppPayload(params, {}, 'zh_CN', 'n', 'n', mode);
+        expect(payload.createWithModernTheme).toBe(mode === 'modern' ? 'y' : 'n');
+        expect(JSON.parse(payload.appName)).toMatchObject({ zh_CN: '客户', en_US: 'Customers', ja_JP: '' });
+        expect(JSON.parse(payload.description).en_US).toBe('Customer details');
+      }
       const plain = buildCreateAppPayload(parseCreateAppArgs(['--name', '客户']), {}, 'zh_CN', 'n', 'n');
       expect(JSON.parse(plain.appName)).toMatchObject({ zh_CN: '客户', en_US: '', ja_JP: '' });
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }

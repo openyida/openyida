@@ -1,6 +1,6 @@
 # OpenYida 功能完整列表
 
-这份清单面向宜搭使用者和 AI Agent，按本地 OpenYida `2026.8.19` 的 101 条命令和技能路由整理。参数细节可以继续查看 `openyida --help`、`openyida <command> --help` 或 `openyida commands --json`。
+这份清单面向宜搭使用者和 AI Agent，按用户任务说明现有能力。当前安装版本的完整命令、参数和权限以 `openyida --help`、`openyida <command> --help` 和 `openyida commands --json` 为准。
 
 <Note>
 日常使用建议先运行 `openyida agent-capabilities --summary-json`，它会轻量返回版本、登录态、组织、工作目录和命令清单摘要。只有排查命令契约、权限元数据或登录异常时，再使用完整的 `openyida agent-capabilities --json`。
@@ -39,7 +39,10 @@
 | 导入应用迁移包 | `openyida import <file> [name]` |
 | 管理左侧导航分组 | `openyida nav-group <list\|create\|rename\|delete\|move\|order\|auto-order\|hide\|show> <appType> ...` |
 | 管理应用管理员 | `openyida app-permission <get\|set\|add\|remove\|search-user> ...` |
-| 管理应用多语言 | `openyida i18n <overview\|config\|languages\|list\|upsert\|delete\|translate\|translate-all\|upgrade> <appType> ...` |
+| 查询和维护应用多语言 | `openyida i18n overview <appType>`、`config get\|set <appType>`，以及 `list/get/upsert/batch-upsert/delete/bind`；本地翻译沿用平台允许的语言和权益 |
+| 提取、写回和迁移原生文案 | `openyida i18n scan\|apply\|migrate <appType> ...`；覆盖页面及明确选择的应用资源，执行前核对提取计划，写入后回读 |
+| 改造 CodeCanvas 源码文案 | `openyida i18n source-scan\|source-apply <appType> ...`；修改本地源码后需编译发布，业务表达式按报告复核 |
+| 平台翻译及结果核验 | `openyida i18n translate\|translate-all\|task-status\|task-wait\|coverage <appType> ...`；平台翻译受权益约束，受理与完成分别核验 |
 | 查询组织基础信息、容量、额度、域名 | `openyida basic-info <overview\|commodity\|grant\|capacity\|quota\|abs-path\|dataflow\|i18n\|domain>` |
 | 查询企业效能 | `openyida corp-efficiency [overview\|details\|detail\|groups\|notify] [options]` |
 | 管理平台管理员和通讯录权限 | `openyida corp-manager <search-user\|list\|add\|remove\|address-book> ...` |
@@ -129,8 +132,8 @@
 | 功能 | 执行操作 |
 |---|---|
 | 查询表单数据 | `openyida data query form <appType> <formUuid> [options]` |
-| 新增表单数据 | `openyida data create form <appType> <formUuid> --data-file <file>` |
-| 更新表单数据 | `openyida data update form <appType> <formUuid> <formInstId> --data-file <file>` |
+| 新增表单数据 | `openyida data create form <appType> <formUuid> --data-file <file> --expect-form-name <name> --expect-form-type receipt` |
+| 更新表单数据 | `openyida data update form <appType> --form-uuid <formUuid> --inst-id <formInstId> --data-file <file> --expect-form-name <name> --expect-form-type receipt` |
 | 查询流程/任务/子表数据 | `openyida data <action> <resource> [args]` |
 | 查询表单权限 | `openyida get-permission <appType> <formUuid>` |
 | 通用数据权限 AND／OR 条件 | `save-permission ... --conditions-file conditions.json --dry-run`；见 [条件编排](../yida-skills/skills/yida-form-permission/references/row-field-access.md) |
@@ -178,7 +181,7 @@
 | 创建集成自动化 | `openyida integration create <appType> ... [--spec file.json]` |
 | 批量取数、新增和复制子表明细 | `integration create --spec`；见 [批量数据配置](../yida-skills/skills/yida-integration/references/batch-data.md) |
 | 获取数据节点按字段筛选 | `dataRetrieve.conditions` / `--data-condition`，目标字段与触发记录／上游单条节点字段比较；数字操作符别名转原生码；见 [条件与变量](../yida-skills/skills/yida-flow-node-config/references/conditions-variables.md) |
-| 开始节点触发过滤、分支的字段比较（待完成） | 与取数筛选是不同消费场域，尚未通过平台保存及运行验收；见 [条件与变量](../yida-skills/skills/yida-flow-node-config/references/conditions-variables.md) |
+| 自动化按条件删除普通表单记录 | `integration create --spec` 的 `deleteData` 节点使用同一应用内已配置筛选与数量上限的上游查询结果；保存后核对节点及关联 |
 | 按角色发送自动化消息 | spec 的 `sendMessage.toRoles`；见 [通知节点](../yida-skills/skills/yida-flow-node-config/references/notifications.md) |
 | 已有自动化安全增量修改 | `integration update ... --patch patch.json --dry-run`，可靠基线仅支持名称、描述和消息正文补丁；见 [安全更新](../yida-skills/skills/yida-integration/references/operations.md) |
 | 定时及字段变化触发 | spec `schedule`、`changedFields`；见 [触发配置](../yida-skills/skills/yida-integration/references/triggers.md) |
@@ -222,7 +225,8 @@
 |---|---|
 | 初始化 project 工作目录 | `openyida copy [--force]` |
 | 查看/输出示例模板 | `openyida sample [--list]` |
-| 环境诊断与自动修复 | `openyida doctor [--fix]` |
+| 环境诊断与自动修复 | `openyida doctor [--fix\|--repair] [--report markdown\|json\|html]`；报告写入本地缓存 |
+| 登录存储诊断 | `openyida doctor --auth --json`；需要目录写入探测时显式追加 `--probe-auth-store` |
 | 批量执行命令文件 | `openyida batch <file> [--stop-on-error] [--json]` |
 | 批量执行内联命令 | `openyida batch --commands "cmd1 ; cmd2" [--stop-on-error] [--json]` |
 | 检查并更新 OpenYida | `openyida update` |

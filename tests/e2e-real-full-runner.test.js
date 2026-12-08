@@ -174,6 +174,20 @@ describe('full real E2E runner', () => {
     expect(parseStages('all')).not.toContain('ai');
   });
 
+  test.each([undefined, 'auto'])('import E2E requires an explicit theme choice (%s) before creating resources', async importThemeMode => {
+    const runCli = jest.fn();
+    const createRegistry = jest.fn();
+    await expect(run({
+      config: { enabled: true, stages: ['app', 'import'], importThemeMode }, runCli, createRegistry,
+    })).rejects.toThrow('OPENYIDA_E2E_IMPORT_THEME_MODE=modern|legacy');
+    expect(runCli).not.toHaveBeenCalled();
+    expect(createRegistry).not.toHaveBeenCalled();
+  });
+
+  test.each(['modern', 'legacy'])('passes an explicit %s import E2E mode through configuration', importThemeMode => {
+    expect(getFullConfig({ OPENYIDA_E2E_IMPORT_THEME_MODE: importThemeMode }).importThemeMode).toBe(importThemeMode);
+  });
+
   test('collects Yida field metadata from schema trees', () => {
     const fields = collectFields({
       componentName: 'FormContainer',

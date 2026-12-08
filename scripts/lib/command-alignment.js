@@ -55,7 +55,9 @@ function validateCommandArguments(entry, argv) {
   for (let i = 0; i < contract.tokens.length; i++) {
     const token = contract.tokens[i];
     if (token === '--quiet') {continue;}
-    if (!token.startsWith('--')) {positionals.push(token); continue;}
+    if (!token.startsWith('--') && !options.some(option => (option.builder_options || []).includes(token))) {
+      positionals.push(token); continue;
+    }
     const equal = token.indexOf('=');
     const flag = equal < 0 ? token : token.slice(0, equal);
     const arg = options.find(option => (option.builder_options || []).includes(flag)
