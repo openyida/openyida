@@ -720,7 +720,7 @@ describe('token-store', () => {
     expect(maskToken('short')).toBe('shor...');
   });
 
-  test('credential file mode only ever tightens: no group or other bits survive a rewrite', () => {
+  test.each([[0o644, 0o600], [0o444, 0o400]])('credential rewrite tightens mode %i to %i', (previousMode, expectedMode) => {
     const options = { projectRoot, authDir };
     const session = {
       access_token: 'first', refresh_token: 'refresh',
@@ -731,15 +731,26 @@ describe('token-store', () => {
 
     saveProjectLegacyTokenSession(session, options);
 
-    // 历史上被其他工具写成全局可读时，重写必须把 group / other 位裁掉，
-    // 而不是把 0644 当成“既有权限”永久保留下去。
-    fs.chmodSync(tokenFile, 0o644);
-    saveProjectLegacyTokenSession({ ...session, access_token: 'second' }, options);
-    expect(fs.statSync(tokenFile).mode & 0o777).toBe(0o600);
-
-    // 用户主动 chmod 444 锁文件时保留属主读位，同样不得留下 group / other 位。
-    fs.chmodSync(tokenFile, 0o444);
-    saveProjectLegacyTokenSession({ ...session, access_token: 'third' }, options);
-    expect(fs.statSync(tokenFile).mode & 0o777).toBe(0o400);
+    // Windows 不支持 POSIX 的 group / other 权限位；用同一份元数据夹具
+    // 在所有平台校验 chmod 请求，POSIX 平台另核对真实磁盘权限和只读文件重写。
+    if (process.platform !== 'win32') {
+      fs.chmodSync(tokenFile, previousMode);
+    }
+    const previousStat = fs.lstatSync(tokenFile);
+    previousStat.mode = (previousStat.mode & ~0o777) | previousMode;
+    const lstatSpy = jest.spyOn(fs, 'lstatSync').mockReturnValue(previousStat);
+    const chmodSpy = jest.spyOn(fs, 'chmodSync');
+    try {
+      saveProjectLegacyTokenSession({ ...session, access_token: 'second' }, options);
+      expect(chmodSpy).toHaveBeenLastCalledWith(tokenFile, expectedMode);
+      expect(JSON.parse(fs.readFileSync(tokenFile, 'utf8')).access_token).toBe('second');
+      if (process.platform !== 'win32') {
+        expect(fs.statSync(tokenFile).mode & 0o777).toBe(expectedMode);
+      }
+    } finally {
+      lstatSpy.mockRestore();
+      chmodSpy.mockRestore();
+      fs.chmodSync(tokenFile, 0o600);
+    }
   });
 });
