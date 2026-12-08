@@ -642,8 +642,8 @@ async function main() {
   // Draft commands transform local input without initializing a workspace or authenticating.
   if (isDraftCommand) {
     commandReceipt = { finish() {} };
-    const managedContext = assertManagedInvocation(command, rawArgs);
-    return dispatchCommand({ managedAppType: managedContext?.appType });
+    assertManagedInvocation(command, rawArgs);
+    return dispatchCommand();
   }
   // Template-only preflight; managed runs retain their existing guard contract.
   if (command === 'solution-template' && !hasHelpFlag(rawArgs) && !readManagedContext()) {
@@ -702,7 +702,7 @@ async function main() {
   return runWithCommandContext(dispatchCommand);
 }
 
-async function dispatchCommand({ managedAppType } = {}) {
+async function dispatchCommand() {
   switch (command) {
     case 'commands': {
       if (args[0] === 'validate' || args[0] === 'build') {
@@ -1238,7 +1238,7 @@ async function dispatchCommand({ managedAppType } = {}) {
         if (hasHelpFlag(subArgs)) {
           printManifestCommandHelp('process draft');
         } else {
-          await require('../lib/process/flow-draft').run(subArgs, { managedAppType });
+          await require('../lib/process/flow-draft').run(subArgs);
         }
       } else if (subCommand === 'fields') {
         await require('../lib/process/process-fields').run(subArgs);

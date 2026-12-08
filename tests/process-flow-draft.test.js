@@ -372,17 +372,13 @@ test('runs both file-based and stdin CLI modes with structured JSON output', () 
   }
 });
 
-test('uses the verified managed application in file and stdin automation drafts', () => {
-  const directory = mkdtempSync(path.join(tmpdir(), 'openyida-managed-flow-draft-'));
+test('uses the explicit application in file and stdin automation drafts', () => {
+  const directory = mkdtempSync(path.join(tmpdir(), 'openyida-logic-flow-draft-'));
   const bin = path.resolve(__dirname, '../bin/yida.js');
   const options = {
     cwd: directory,
     env: {
       PATH: process.env.PATH, HOME: directory, OPENYIDA_LANG: 'en',
-      OPENYIDA_MANAGED_RUN: '1', OPENYIDA_AGENT_APP_TYPE: 'APP_MANAGED',
-      OPENYIDA_AGENT_CORP_ID: 'corp-test', OPENYIDA_AGENT_USER_ID: 'user-test',
-      OPENYIDA_AGENT_RUN_ID: 'run-test', OPENYIDA_AGENT_ATTEMPT_ID: 'attempt-test',
-      OPENYIDA_AGENT_BASE_URL: 'https://example.com', OPENYIDA_AGENT_TASK_GRANT: 'fixture-task-grant',
     },
     encoding: 'utf8', timeout: 5000,
   };
@@ -394,24 +390,19 @@ test('uses the verified managed application in file and stdin automation drafts'
     const fileArgs = [
       ...args, '--draft-file', canvasFile, '--data-file', JSON.stringify(request.changes), '--kind', request.kind,
     ];
-    for (const appArgs of [[], ['--app-type', 'APP_MANAGED'], ['--app-type=APP_MANAGED']]) {
-      const file = spawnSync(process.execPath, [...fileArgs, ...appArgs], options);
-      expect(file.status).toBe(0);
-      expect(JSON.parse(file.stdout)).toMatchObject({ ok: true, outline: { kind: request.kind, isBlank: false } });
+    const results = [
+      spawnSync(process.execPath, [...fileArgs, '--app-type', 'APP_PAGE'], options),
+      spawnSync(process.execPath, args, { ...options, input: JSON.stringify({ ...request, appType: 'APP_PAGE' }) }),
+    ];
+    for (const result of results) {
+      expect(result.status).toBe(0);
+      const output = JSON.parse(result.stdout);
+      expect(output.outline).toMatchObject({ kind: request.kind, isBlank: false });
+      expect(output.draft.schema.children[1]).toMatchObject({
+        componentName: 'SendMessageNode',
+        props: { sendMessageRules: { appType: 'APP_PAGE' } },
+      });
     }
-    for (const appArgs of [['--app-type', 'APP_OTHER'], ['--app-type=APP_MANAGED', '--app-type', 'APP_MANAGED']]) {
-      const rejected = spawnSync(process.execPath, [...fileArgs, ...appArgs], options);
-      expect(rejected.status).toBe(1);
-      expect(rejected.stdout).toBe('');
-    }
-    const stdin = spawnSync(process.execPath, args, { ...options, input: JSON.stringify(request) });
-    expect(stdin.status).toBe(0);
-    expect(JSON.parse(stdin.stdout).draft.schema.children[1].componentName).toBe('SendMessageNode');
-    const mismatch = spawnSync(process.execPath, args, {
-      ...options, input: JSON.stringify({ ...request, appType: 'APP_OTHER' }),
-    });
-    expect(mismatch.status).toBe(1);
-    expect(JSON.parse(mismatch.stdout)).toMatchObject({ ok: false, code: 'MANAGED_APP_MISMATCH' });
     expect(readdirSync(directory)).toEqual(['canvas.json']);
   } finally {
     rmSync(directory, { recursive: true, force: true });
