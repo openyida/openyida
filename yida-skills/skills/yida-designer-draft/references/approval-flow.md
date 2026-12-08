@@ -7,6 +7,32 @@
 - 资源 ID 即当前流程的 `processCode`，绑定表单为画布中的 `bindingForm`。只修改这个流程，不新建流程表单，不切换或替换流程。
 - 画布摘要只包含节点结构，不包含完整表单字段。配置字段权限或条件时，按 `bindingForm` 只读查询字段 ID。
 
+## 插入消息通知
+
+把下面的数组交给 `openyida process draft --data-file <changes.json>`。`appType` 使用当前设计器上下文中的应用 ID，接收人使用已核实的成员 ID 和姓名。示例把节点追加到主干的结束节点前，指定位置时在 `insert` 操作中填写 `afterId` 或 `parentId`。
+
+```json
+[
+  {
+    "op": "insert",
+    "nodes": [
+      {
+        "type": "sendMessage",
+        "name": "消息通知",
+        "sendMessageRules": {
+          "messageType": "NORMAL",
+          "appType": "<当前 appType>",
+          "messageInfo": { "title": "审批已完成", "content": "请查看申请详情", "buttons": [] },
+          "toUsers": [{ "userId": "<已核实的 userId>", "userName": "<成员姓名>" }]
+        }
+      }
+    ]
+  }
+]
+```
+
+- 流程草稿的标题和正文放在 `sendMessageRules.messageInfo` 中，接收人字段放在 `sendMessageRules` 中。至少指定一类已核实的接收对象，可选 `toUsers`、`toRoles` 或 `userFields`，格式见[通知节点](../../yida-flow-node-config/references/notifications.md)。
+
 ## 配置规则
 
 - 节点类型、人员、条件分支、字段权限和操作按钮的结构加载 `yida-flow-node-config`，按类别只读需要的参考；公式加载 `yida-formula`。
@@ -15,7 +41,7 @@
 - 部分更新按钮时只传需要调整的按钮。删除跳转目标时，在同一批变更里一并更新引用它的跳转规则。
 - 发起节点只支持修改字段权限，不改名称和描述；结束节点保持原样。
 - 标记为 opaque 或不可编辑的高级节点（如连接器、子流程、代码、AI 节点）保持原样，不修改、不删除；使用官方组件高级配置时先读[官方组件节点规则](../../yida-process-rule/references/official-component-nodes.md)。
-- 指定成员必须同时提供真实 `id` 和 `name`；用户指向本人时使用当前编辑人。
+- 配置审批人、办理人或抄送人为指定成员时，必须同时提供真实 `id` 和 `name`。用户指向本人时使用当前编辑人。
 
 ## 变更操作
 

@@ -44,6 +44,21 @@ test('compiles a native ApprovalNode while preserving the surrounding designer d
   expect(draft.schema.children).toHaveLength(3);
 });
 
+test('inserts a native message notification into an approval draft with its configured recipient', () => {
+  const sendMessageRules = {
+    messageType: 'NORMAL',
+    appType: 'APP_EXAMPLE',
+    messageInfo: { title: '审批已完成', content: '请查看申请详情', buttons: [] },
+    toUsers: [{ userId: 'USER_TEST', userName: '测试成员' }],
+  };
+  const result = applyFlowDraft({
+    kind: 'approval_flow', appType: 'APP_EXAMPLE', draft: canvas(apply),
+    changes: [{ op: 'insert', nodes: [{ type: 'sendMessage', name: '消息通知', sendMessageRules }] }],
+  }).draft;
+  expect(result.schema.children.map(node => node.componentName)).toEqual(['ApplyNode', 'SendMessageNode', 'EndNode']);
+  expect(result.schema.children[1].props.sendMessageRules).toEqual(sendMessageRules);
+});
+
 test('inserts, moves and updates a native logic notification within a compiled branch', () => {
   const draft = canvas(trigger);
   const withBranch = applyFlowDraft({
