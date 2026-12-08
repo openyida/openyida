@@ -15,7 +15,7 @@ const {
   uploadCustomThemeFile,
 } = require('../lib/app/custom-theme');
 
-describe('application primary color bridge', () => {
+describe('application primary colors', () => {
   const fs = require('fs'), os = require('os');
   let directory;
   beforeEach(() => {directory = fs.mkdtempSync(path.join(os.tmpdir(), 'oyd-brand-bridge-'));});
@@ -25,11 +25,11 @@ describe('application primary color bridge', () => {
     fs.writeFileSync(file, `:root {${buildBrandScale({ '--color-brand1-6': '#897253', '--color-brand-3': value })}}`);
     expect(readThemeCssFile(file).themeColor).toBe('#897253');
   });
-  test('blocks divergent primary colors before any upload', () => {
+  test('accepts independently authored mobile colors and persists the PC primary', () => {
     const file = path.join(directory, 'app_theme.css');
     fs.writeFileSync(file, `:root {${buildBrandScale({ '--color-brand1-6': '#2563EB', '--color-brand-3': '#897253' })}}`);
-    expect(() => readThemeCssFile(file)).toThrow(expect.objectContaining({ code: 'THEME_BRAND_SCALE_INVALID',
-      details: expect.objectContaining({ issues: expect.arrayContaining([expect.objectContaining({ reason: 'PRIMARY_BRAND_MISMATCH' })]) }) }));
+    expect(readThemeCssFile(file).themeColor).toBe('#2563EB');
+    expect(fs.readFileSync(file, 'utf8')).toContain('--color-brand-3: #897253;');
   });
 });
 
