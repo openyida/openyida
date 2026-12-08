@@ -9,6 +9,8 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const SKILLS_DIR = path.join(ROOT, 'yida-skills', 'skills');
 
 const SKILL_COVERAGE = {
+  'yida-ask': { level: 'offline-unit', commands: ['ask capabilities', 'ask initialize-yida-app', 'ask question', 'ask reply', 'ask status/result/cancel', 'ask upload', 'ask report-link', 'app-list --keyword --json'], tests: ['tests/ask.test.js', 'tests/ask-conversation.test.js', 'tests/ask-command-contract.test.js', 'tests/app-list.test.js'], reason: 'Offline tests cover application selection, fixed operation contracts, confirmation, credential isolation, capability discovery, public stream output and recovery without replay. Authenticated business queries, proposals and report permissions require an authorized tenant and are not launched by shared E2E.' },
+  'yida-monitor': { level: 'offline-unit', commands: ['monitor capabilities/prepare/draft/get/list/register/pause/resume/stop/runs/report'], tests: ['tests/monitor.test.js', 'tests/ask.test.js', 'tests/ask-command-contract.test.js'], reason: 'Offline tests cover operation mapping, argument passthrough, confirmation, capability discovery and uncertain mutation outcomes. Real monitor creation and control affect organization schedules and require an explicitly authorized environment.' },
   'yida-report-to-custom-page': { level: 'offline-unit', tests: ['tests/report-to-custom-page-skill.test.js', 'tests/skill-contracts.test.js'], reason: 'Tests execute the documented native-report reader for direct results, serial traceId polling, failures, timeout and stale responses; routing and bindings are checked offline. Publishing a custom page and visitor permission acceptance remain opt-in.' },
   'yida-programmable-card': { level: 'offline-unit', tests: ['tests/programmable-analysis-card.test.js', 'tests/skill-contracts.test.js'], reason: 'Card source and routing contracts are checked offline; native-report and CodeCanvas data binding, permissions and rendering require their host-specific acceptance.' },
   'yida-form-layout-upgrade': { level: 'offline-unit', tests: ['tests/form-layout-migration.test.js', 'tests/form-layout-upgrade.test.js'], reason: 'Replacing existing form groups requires confirmation of a reviewed plan and permission changes. Tests cover read-only inventory, confirmation/hash/drift guards, restrictive permissions before flattening, exact readback and partial failures. Never migrate a shared E2E form automatically; real role and browser acceptance remains opt-in.' },
@@ -41,6 +43,7 @@ const SKILL_COVERAGE = {
   'yida-canvas-data-binding': { level: 'offline-unit', tests: ['skill metadata and packaging validation', 'routing eval scenarios', 'tests/page-linter.test.js', 'tests/task-center-contract-alignment.test.js', 'tests/task-center-workflow.test.js', 'tests/task-center-progress-runtime.test.js'], reason: 'Canvas DataBridge/source contracts and optional workflow components have offline checks; real form reads, visitor permissions and published-page verification require opt-in acceptance.' },
   'yida-canvas-table-form': { level: 'offline-unit', tests: ['skill metadata and packaging validation', 'tests/sample.test.js', 'tests/canvas-compile.test.js'], reason: 'Canvas table-form sample and writeBridge guardrails are validated by metadata/package checks plus sample/canvas compile tests; real write closure requires dedicated bridge verification and is excluded from shared real E2E' },
   'yida-canvas-upgrade': { level: 'offline-unit', tests: ['skill metadata and packaging validation'], reason: 'platform JSX component page migration emits source/report artifacts and may publish through .canvas.jsx after verification; shared real E2E validates metadata and routing to avoid overwriting existing pages' },
+  'yida-code-workspace': { level: 'offline-unit', tests: ['tests/code-workspace.test.js', 'tests/code-bundle-http.test.js'], reason: 'Workspace source, build registration and application publication mutate real applications. Offline tests cover batch boundaries, conflicts, integrity and explicit publication; frozen compiler and online runtime acceptance require a dedicated opt-in application.' },
   'yida-chart': { level: 'real-e2e', stages: ['report', 'dashboard'], tests: ['report chart config generation'] },
   'yida-connector': { level: 'offline', stages: ['connector-local'], commands: ['connector gen-template', 'connector parse-api'] },
   'yida-connector-safe-actions': { level: 'offline', stages: ['connector-local'], commands: ['connector parse-api', 'connector test --action <operationId>'], reason: 'skill documents conservative HTTP connector action generation and repair workflow; shared E2E should validate local parsing without mutating tenant connectors' },
@@ -48,6 +51,17 @@ const SKILL_COVERAGE = {
   'yida-corp-manager': { level: 'offline-unit', tests: ['tests/corp-manager.test.js'], reason: 'enterprise admin mutations are not safe for shared real org E2E' },
   'yida-create-app': { level: 'real-e2e', stages: ['app'], commands: ['create-app'] },
   'yida-create-form-page': { level: 'real-e2e', stages: ['form'], commands: ['create-form create', 'create-form update', 'create-form add-option'] },
+  'yida-form-field-config': {
+    level: 'offline-unit',
+    tests: ['tests/skill-contracts.test.js', 'tests/application-style-library.test.js', 'tests/create-form.test.js'],
+    reason: 'Shared field, layout and validation guidance is checked against skill contracts and the form schema builder.',
+  },
+  'yida-designer-draft': {
+    level: 'offline-unit',
+    commands: ['create-form draft', 'process draft'],
+    tests: ['tests/create-form-draft-cli.test.js', 'tests/approval-flow-draft.test.js', 'tests/process-flow-draft.test.js'],
+    reason: 'Tests compile local form, approval and automation drafts and verify the CLI results using canvas fixtures.',
+  },
   'yida-create-page': { level: 'real-e2e', stages: ['page', 'dashboard'], commands: ['create-page --mode dashboard', 'create-page --mode dashboard --hide-nav'] },
   'yida-create-portal': { level: 'offline-unit', commands: ['create-portal', 'portal catalog', 'portal inspect', 'portal configure'], tests: ['tests/create-page.test.js', 'tests/portal-schema.test.js', 'tests/skill-contracts.test.js'], reason: 'Tests cover native page creation, tile configuration, six-column placement and routing. Live portal writes and rendering use a dedicated test app.' },
   'yida-create-process': { level: 'opt-in-real-e2e', stages: ['process'], commands: ['create-process --formUuid'], reason: 'process stage mutates workflow definitions and is excluded from default full E2E unless explicitly requested' },

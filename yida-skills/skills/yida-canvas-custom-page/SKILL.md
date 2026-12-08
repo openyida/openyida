@@ -5,6 +5,10 @@ description: 编写或修改宜搭自定义页面，使用 React 实现工作台
 
 # 自定义页面开发
 
+修改已有应用的页面或应用代码时，先通过 use_skill 加载 `yida-code-workspace`，用 prepare 在后台准备源码。云端复用属于目标应用的已有目录，其他 Agent 下载到新目录。拿到任务编号后继续设计、数据等独立工作，编辑源码前再查 prepare-status。确认没有工作区或功能未启用时，沿用单页流程；读取失败时先处理错误，保留已有文件。新建页签从已发布目录添加默认组件，编辑组件使用当前草稿。
+
+已有 V2 绑定，或本轮使用多文件应用代码时，按本技能实现页面内容、主题和数据接入，源码文件及依赖按 `yida-code-workspace` 的规则组织。保存、构建、页面绑定和发布使用工作区流程；下文单文件 compile/publish 命令仅用于传统单文件 Canvas。
+
 先按业务目标确定内容区、页内 Tab、表格、图表和交互；按需使用可编程数据卡片。组件数量与布局由实际内容决定。
 
 从应用迁移、复刻、拆分或整体升级进入时，沿用 `yida-app` 的 [基于已有应用](../yida-app/workflow/existing-app.md) 方案及真实资源映射。界面按已确认目标实现，业务约定和数据范围分别验证；额外业务改进只实施用户采纳项。单纯美化仍走下方 UI 改造流程，不自动改运行时。
@@ -123,7 +127,7 @@ description: 编写或修改宜搭自定义页面，使用 React 实现工作台
 
 1. **YidaComp 入口明确**：源码必须导出或返回 `YidaComp`，并把主组件作为默认导出或 `YidaComp` 暴露。
 2. **发布方式正确**：使用 `YidaCodeCanvas` 组件实现的源码写成 `.canvas.jsx` / `.canvas.tsx`，或发布时显式加 `--canvas`。
-3. **源码修改发布闭环**：用户要求发布时，本轮 Write/Edit/Create 了 `project/pages/src/*.canvas.jsx` 或 `project/pages/src/*.canvas.tsx` 后，final 前需要成功执行 `openyida publish <source> <appType> <displayPageFormUuid>`。有 publish 成功证据时表述为“页面已发布”；只有本地校验证据时表述为“已完成修改，待发布”。
+3. **源码修改发布闭环**：用户要求发布时，单文件页面在修改 `project/pages/src/*.canvas.jsx` 或 `project/pages/src/*.canvas.tsx` 后执行 `openyida publish <source> <appType> <displayPageFormUuid>`；V2 绑定或多文件页面使用 `yida-code-workspace`，核对同一源码与构建的保存结果，测试环境开启时还需发布并确认在线版本。只有正式生效证据时表述为“页面已发布”；仅本地校验或测试草稿保存时说明实际状态。
 4. **依赖可加载**：普通 import 只使用 `YidaCodeCanvas` 可用资源清单内的前端资源；React、antd、Ant Design Icons、Recharts、ahooks、lucide-react 等包依赖必须写 `import ... from '包名'`。严禁写未声明裸变量依赖或手写 window 依赖，例如 `const { Drawer } = antd`、`const { Search } = lucideReact`、`const { ConfigProvider } = window.antd`、`const React = window.React`、`window.icons`。宜搭运行态组件才通过 `window.Deep`、`window.DeepYida`、`window.YidaNativeComponents` 探测。
 5. **使用 `YidaCodeCanvas` 组件契约**：页面代码写 `YidaComp` React 函数组件；数据、生命周期和渲染都通过 hooks、props、外层 yida JS-API 桥或连接器完成。组件内部不能直接写 `this.$(fieldId)`、`this.utils.yida.*` 或 `this.dataSourceMap`。
 6. **副作用清理**：`useEffect` 注册事件、定时器、图表实例时必须返回 cleanup。
@@ -188,7 +192,9 @@ antd 页面使用 CanvasThemeProvider，图表通过 useCanvasThemeContext 取�
 
 加载 `use_skill("yida-programmable-card", "在自定义页面 CodeCanvas 中接入可编程数据卡片")`，按该技能的 CodeCanvas 指引配置 V2 查询、内容组件与交互。页面按业务安排卡片、Tab 和其他内容，组件数量与布局由实际需求决定。
 
-完成卡片源码后，继续本技能的编译、发布与回读步骤，再检查实际页面显示。
+页面已由应用代码工作区管理时，使用 [多文件卡片与主题](../yida-code-workspace/references/analysis-cards.md) 的示例，保留各文件导出、原生卡片 CARD 配置和页面绑定，再统一保存工程。选择模板前，先核对代码 Tab 支持的依赖。
+
+完成卡片源码后，工作区页面继续 `yida-code-workspace` 的构建和发布流程；单文件页面继续本技能的编译、发布步骤。
 
 ## 接入真实数据
 

@@ -527,6 +527,38 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 
 | Command | Description |
 |---------|-------------|
+| `openyida code-workspace limits <appType> [<directory>] [--json]` | Manage app source files and shared components; build and preview locally, save code and publish app versions. |
+| `openyida code-workspace current <appType> [<directory>] [--json]` |  |
+| `openyida code-workspace modules <appType> [<directory>] [--json]` |  |
+| `openyida code-workspace module-source <appType> <directory> --module-id <module-id> [--json]` |  |
+| `openyida code-workspace prepare <appType> <directory> [--json]` |  |
+| `openyida code-workspace prepare-status <appType> <directory> [--json]` |  |
+| `openyida code-workspace pull <appType> <directory> [--snapshot <snapshot>] [--json]` |  |
+| `openyida code-workspace check <appType> <directory> [--json]` |  |
+| `openyida code-workspace push <appType> <directory> [--expected-revision <expected-revision>] [--module-changes <module-changes>] [--json]` |  |
+| `openyida code-workspace register <appType> <directory> --build-dir <build-dir> [--json]` |  |
+| `openyida code-workspace save-test-draft <appType> <directory> --draft-version <draft-version> --publish-id <publish-id> [--json]` |  |
+| `openyida code-workspace publish <appType> <directory> --draft-version <draft-version> --publish-id <publish-id> [--json]` |  |
+| `openyida code-workspace restore <appType> <directory> [--expected-revision <expected-revision>] --snapshot <snapshot> [--json]` |  |
+| `openyida code-workspace bind <appType> <directory> --form-uuid <form-uuid> [--canvas-node-id <canvas-node-id>] --entry <entry> [--create-canvas] [--json]` |  |
+| `openyida code-workspace start-test <appType> [<directory>] [--json]` |  |
+| `openyida code-workspace migrate <appType> <directory> --template <template> [--json]` |  |
+| `openyida code-workspace migrate-bind <appType> <directory> [--jsx-review <jsx-review>] [--json]` |  |
+| `openyida code-workspace init <appType> <directory> [--json]` |  |
+| `openyida code-workspace build <appType> <directory> [--build-dir <build-dir>] [--build-location <build-location>] [--json]` |  |
+| `openyida code-workspace preview <appType> <directory> [--build-dir <build-dir>] [--entry <entry>] [--port <port>] [--json]` |  |
+| `openyida code-workspace guide <appType> [<directory>] [--json]` |  |
+| `openyida code-workspace lint <appType> <directory> [--json]` |  |
+| `openyida code-workspace app-preview <appType> <directory> [--build-dir <build-dir>] [--base-version <base-version>] [--bindings <bindings>] [--schema-patches <schema-patches>] [--json]` |  |
+| `openyida code-workspace confirm-preview <appType> <directory> --preview-id <preview-id> --source-digest <source-digest> [--json]` |  |
+| `openyida code-workspace save-preview <appType> <directory> [--build-dir <build-dir>] --preview-id <preview-id> --source-digest <source-digest> [--json]` |  |
+| `openyida code-workspace publish-application <appType> [<directory>] [--json]` |  |
+| `openyida code-workspace doctor <appType> [<directory>] [--form-uuid <form-uuid>] [--host-report <host-report>] [--json]` |  |
+| `openyida code-workspace status <appType> [<directory>] [--form-uuid <form-uuid>] [--host-report <host-report>] [--json]` |  |
+| `openyida code-workspace verify <appType> [<directory>] --form-uuid <form-uuid> --canvas-node-id <canvas-node-id> [--json]` |  |
+| `openyida code-workspace diff <appType> <directory> [--json]` |  |
+| `openyida code-workspace sync <appType> <directory> --output <output> [--json]` |  |
+| `openyida code-workspace resolve-selection <appType> <directory> --reference-file <reference-file> [--json]` |  |
 | `openyida app-settings <appType> [--section theme\|basic\|data-card\|cool-card] [--json]` | Read theme, frontend/backend, native data card and cool card management links |
 | `openyida form-layout-upgrade <prepare\|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> \| --plan <plan.json> --plan-hash <sha256> --confirm] [--json]` | Prepare or apply a historical form Divider and field-permission migration |
 | `openyida chart-colors <appType> --primary-color <color> [--mode analogous\|contrast\|sequential] [--count 1-12] [--background-color <color>] [--output <file>] [--json]` | Generate chart palettes or sequential scales using the server API |
@@ -535,8 +567,72 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | `openyida plugin <dev-list\|get\|version-list\|version-get\|extensions\|installed-list\|installed-get\|runtime-list\|probe\|create\|create-version\|save-dev\|configure\|enable\|disable\|upgrade\|uninstall> [pluginId] [version] [options]` | Manage YiDA platform plugin versions, installation state, and runtime registrations |
 | `openyida app-entry get <appType> [--json]` | Read frontend and management runtime entries |
 | `openyida app-entry set <appType> [--frontend <url>\|--frontend-page <formUuid>] [--management <url>\|--management-page <formUuid>] [--clear-frontend] [--clear-management] [--json]` | Register application entries with partial update and readback |
-| `openyida app-list [--type managed\|created] [--page N] [--size N]` | Page through apps I manage or created |
+| `openyida app-list [--type managed\|created] [--page N] [--size N] [--keyword <text>] [--json]` | Page through apps I manage or created |
 | `openyida solution-template <search\|detail\|prepare\|ai-build\|enable\|status> [templateId\|requestId] [options] [--json]` | Solution templates for independent local agents: discovery, cloud AI handoff and direct enable |
+| `openyida ask capabilities [operation] [--json]` | YiDA ask: queries, analysis, workflow explanations and confirmed business actions |
+| `openyida ask question "<question>" --app <appType> [--session <id>] [--progress] [--json]` |  |
+| `openyida ask reply --session <id> --interrupt <id> (--answer <text>\|--approve\|--reject) [--progress] [--json]` |  |
+| `openyida ask status --session <id> --run <id> [--json]` |  |
+| `openyida ask result --session <id> --run <id> [--json]` |  |
+| `openyida ask cancel --session <id> --run <id> [--json]` |  |
+| `openyida ask upload --file <path> [--session <id>] [--json]` |  |
+| `openyida ask report-link --resource <id> [--json]` |  |
+| `openyida ask question "<question>" --session <id> [--progress] [--json]` |  |
+| `openyida ask get-yida-monitor-capabilities [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask prepare-yida-monitor [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask get-yida-monitor-draft [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask register-yida-monitor [--input <file.json>\|--data <json>] --confirm [--json]` |  |
+| `openyida ask list-yida-monitors [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask get-yida-monitor [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask pause-yida-monitor [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask resume-yida-monitor [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask stop-yida-monitor [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask delete-yida-monitor [--input <file.json>\|--data <json>] --confirm [--json]` |  |
+| `openyida ask prepare-yida-monitor-edit [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask confirm-yida-monitor-edit [--input <file.json>\|--data <json>] --confirm [--json]` |  |
+| `openyida ask list-yida-monitor-runs [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask get-yida-monitor-report [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask get-yida-ask-initialization-status [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask initialize-yida-app [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask notify-yida-ask-initialization-admin [--input <file.json>\|--data <json>] --confirm [--json]` |  |
+| `openyida ask search-yida-platform-objects [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask describe-yida-platform-object [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask query-form-data [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask query-aibi-data [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask query-subtable-data [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask query-organization-directory [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask query-yida-person-instances [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask query-yida-department-instances [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask query-graph-context [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask query-business-relationships [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask trace-business-lineage [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask describe-process-definition [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask describe-automation-definition [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask describe-process-instance-approval-track [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask explain-approver-reason [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask query-app-managers [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask my-tasks [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask search-contacts [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask calc-form-permission-tool [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask analyze-process-performance [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask search-actions [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask get-action [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask prepare-action [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask execute-action [--input <file.json>\|--data <json>] --confirm [--json]` |  |
+| `openyida ask check-yida-use-and-app-create [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida ask request-yida-use-or-app-create [--input <file.json>\|--data <json>] --confirm [--json]` |  |
+| `openyida ask check-yida-request-status [--input <file.json>\|--data <json>] [--json]` |  |
+| `openyida monitor capabilities [--data <json>\|--input <file.json>] [--json]` | YiDA proactive monitoring: prepare, register, inspect and control monitors |
+| `openyida monitor prepare [--data <json>\|--input <file.json>] [--json]` |  |
+| `openyida monitor draft [--data <json>\|--input <file.json>] [--json]` |  |
+| `openyida monitor register [--data <json>\|--input <file.json>] --confirm [--json]` |  |
+| `openyida monitor list [--data <json>\|--input <file.json>] [--json]` |  |
+| `openyida monitor get [--data <json>\|--input <file.json>] [--json]` |  |
+| `openyida monitor pause [--data <json>\|--input <file.json>] [--json]` |  |
+| `openyida monitor resume [--data <json>\|--input <file.json>] [--json]` |  |
+| `openyida monitor stop [--data <json>\|--input <file.json>] [--json]` |  |
+| `openyida monitor runs [--data <json>\|--input <file.json>] [--json]` |  |
+| `openyida monitor report [--data <json>\|--input <file.json>] [--json]` |  |
 | `openyida corp-efficiency [overview\|details\|detail\|groups\|notify] [options] [--open\|--no-open]` | Query enterprise efficiency overview and detail reports |
 | `openyida create-app "<name>"\|--name <name> [options] [--locale zh_CN\|en_US\|ja_JP] [--open\|--no-open] [--json]` | Create a Yida app |
 | `openyida design-plan catalog [--compact] [--json]` | List available planning themes and page patterns |
@@ -569,7 +665,7 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | `openyida i18n translate <appType> --text <text> --targets <locale1,locale2> [--source <locale>]` |  |
 | `openyida i18n translate-all <appType> --targets <locale1,locale2> --confirm` |  |
 | `openyida i18n upgrade <appType> --confirm` |  |
-| `openyida export <appType> [output]` | Export app (generate migration package) |
+| `openyida export <appType> [output] [--with-workspace]` | Export app (generate migration package) |
 | `openyida import <file> [name] --theme-mode modern\|legacy [--json]` | Import migration package, rebuild app |
 
 ### Forms & Pages
@@ -579,6 +675,7 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | `openyida create-form batch <appType> <plan.json> [--concurrency 1..4] [--check] [--json]` | Create forms concurrently by dependency |
 | `openyida create-form create <appType> "<formTitle>" <fieldsJsonFile> [--layout single\|double] [--theme default\|compact\|comfortable] [--label-align top\|left\|right] [--icon auto\|<iconName>] [--locale zh_CN\|en_US\|ja_JP] [--open\|--no-open] [--json]` | Create a form page |
 | `openyida create-form icons [--json]` | List available form navigation icons |
+| `openyida create-form draft --draft-file <canvas.json> --data-file <changesJsonOrFile> [--mode update\|rule\|validation\|patch] [--output <file>]` | Apply changes to a form draft and output candidate JSON |
 | `openyida create-form validate-fields <fieldsJsonOrFile> [--json]` | Validate form field JSON locally |
 | `openyida create-form update <appType> <formUuid> (<changesJsonOrFile> \| --data-file <changesJsonOrFile>) [--locale zh_CN\|en_US\|ja_JP] [--open\|--no-open]` | Update a form page |
 | `openyida create-form resume <appType> <formUuid> <fieldsJsonOrFile> [--json]` | Update a form page |
@@ -659,6 +756,9 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | Command | Description |
 |---------|-------------|
 | `openyida configure-process <appType> <formUuid> <definition> [processCode] [--replace] [--json]` | Configure and publish process rules; Supports append/forward via JSON nodes[].actions.normalActions/appendActions |
+| `openyida process draft --draft-file <canvas.json> --data-file <changesJsonOrFile> --kind <approval_flow\|logic_flow> [--app-type <appType>] [--selected <nodeIds>] [--output <file>]` | Compile edits to a local approval or automation designer draft |
+| `openyida process draft --draft-file <canvas.json> --kind <approval_flow\|logic_flow> --outline [--app-type <appType>] [--selected <nodeIds>]` |  |
+| `openyida process draft < request.json` |  |
 | `openyida create-process <appType> <formTitle> <fieldsJsonFile> <processDefinitionFile> [--replace] [--json] \| create-process <appType> --formUuid <formUuid> <processDefinitionFile> [--replace] [--json] \| create-process <appType> <formTitle> <fieldsJsonFile> --seed-template [--json] \| create-process <appType> --formUuid <formUuid> --seed-template [--json]` | Create process form (all-in-one); Supports append/forward via JSON nodes[].actions.normalActions/appendActions |
 | `openyida ai-form-setting <get\|fields\|models\|enable\|disable\|save> <appType> ...` | Manage process form AI approval prompts |
 | `openyida process preview <appType> ...` | Preview process instance (visual flowchart) |
@@ -728,8 +828,17 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | `openyida agent-capabilities [--json] [--summary-json\|--compact]` | Output one-shot agent capability snapshot |
 | `openyida agent <doctor\|diagnose\|status\|connect\|run\|disconnect\|logout\|logs\|ask-human> [options]` | Connect a local Agent (Go runtime, development preview) |
 | `openyida copy [--force]` | Copy project working directory |
-| `openyida sample [--list] [<skill> <name>] [--output <file-or-directory>] [--var KEY=VALUE ...] [--design-file <design.md>] [--spec-file <spec.json>] [--primary-color <color>] [--tokens-file <theme.json>] [--nav-theme light\|dark] [--check] [--style-id <themeId\|free-creative>] [--theme-ids <id,...>] [--pop-art-context <explicit-request\|showcase>] [--json]` | Output code samples/templates |
-| `openyida doctor [--fix \| --auth [--json] [--probe-auth-store]]` | Environment diagnostics & auto-fix |
+| `openyida sample --list [--json]` | Output code samples/templates |
+| `openyida sample <skill> <name> [--output <file>] [--var KEY=VALUE ...] [--json]` |  |
+| `openyida sample yida-design app-theme [--design-file <file>] [--output <file>] [--json]` |  |
+| `openyida sample yida-design application-style --style-id <themeId> [--output <directory>] [--json]` |  |
+| `openyida sample yida-design document --spec-file <file> [--output <file>] [--json]` |  |
+| `openyida sample yida-app fast-theme-input [--output <file>] [--json]` |  |
+| `openyida sample yida-app fast-theme --style-id <themeId> --primary-color <color> [--output <file>] [--tokens-file <file>] [--nav-theme light\|dark] [--pop-art-context explicit-request\|showcase] [--check] [--json]` |  |
+| `openyida sample yida-app fast-build --spec-file <file> [--output <directory>] [--check] [--json]` |  |
+| `openyida sample yida-design theme-preview --theme-ids <ids> --output <file> [--pop-art-context explicit-request\|showcase] [--json]` |  |
+| `openyida sample yida-design theme-selector [--json]` |  |
+| `openyida doctor [--fix] [--report <json\|markdown\|html>] \| doctor --auth [--json] [--probe-auth-store]` | Environment diagnostics & auto-fix |
 | `openyida db-seq-fix [--fix]` | Detect and repair PostgreSQL sequence drift |
 | `openyida formula evaluate <formula\|file> [--schema file] [--contract field-value\|validation-rule\|business-action\|node-expression] [--context form\|validation\|automation\|business] [--target-type NumberField] [--metadata file] [--strict] [--json]` | Static-check Yida formula syntax and field refs |
 | `openyida formula check <formula\|file> [--schema file] [--contract field-value\|validation-rule\|business-action\|node-expression] [--context form\|validation\|automation\|business] [--target-type NumberField] [--metadata file] [--strict] [--json]` | Check formula syntax, fields, arguments and types |
@@ -814,7 +923,7 @@ Form field definitions can include `alias` or `componentAlias` to populate Yida 
 
 Custom pages use the programmable data card query API to compute metrics, trends, and grouped statistics on the server. Recharts is the default chart library; use `yida-chart` for explicit ECharts requirements. Use `yida-report` when the user chooses a native Yida report page.
 
-`openyida integration create` supports form events (`insert`, `update`, `delete`, `comment`) and approval events (`processFinish`, `activityTask`; aliases: `approval`, `approvalNode`). Approval events require `--approval-actions agree,disagree,terminated`; `activityTask` also requires `--approval-node-ids <nodeId,...>`. Passing `--process-code` selects a full graph replacement and now requires explicit `--replace`; it is not a safe update. `integration update` supports previewing and applying limited node patches to disabled automations with a trusted local baseline, including node names, descriptions and message titles/bodies. It checks the remote version, saves a backup and verifies the saved result. Without a trusted baseline or when the patch exceeds the supported fields, it returns `PLATFORM_PROBE_REQUIRED` without writing. See the [maintenance guide](yida-skills/skills/yida-integration/references/operations.md) for preview, fingerprint and publication examples.
+`openyida integration create` supports form events (`insert`, `update`, `delete`, `comment`) and approval events (`processFinish`, `activityTask`; aliases: `approval`, `approvalNode`). Approval events require `--approval-actions agree,disagree,terminated`; `activityTask` also requires `--approval-node-ids <nodeId,...>`. Passing `--process-code` selects a full graph replacement and now requires explicit `--replace`; it is not a safe update. `integration update` supports previewing and applying limited node patches to disabled automations with a trusted local baseline, including node names, descriptions and message titles/bodies. It checks the remote version, saves a backup and verifies the saved result. Without a trusted baseline or when the patch exceeds the supported fields, it returns `INTEGRATION_BASELINE_UNSAFE` before writing. If saving or readback fails after a write attempt, inspect `remoteWrites`, `retrySafe` and the saved journal before taking further action; do not retry automatically. See the [maintenance guide](yida-skills/skills/yida-integration/references/operations.md) for preview, fingerprint and publication examples.
 
 ### Connect a Local Agent
 
@@ -995,3 +1104,9 @@ Latest contributors: [DDlixin1](https://github.com/DDlixin1), [fcloud](https://g
 ## License
 
 [MIT](./LICENSE) © 2026 Alibaba Group Holding Limited
+
+### YiDA Ask conversations
+
+Initialize the selected app with `openyida ask initialize-yida-app --data '{"app_type":"APP_EXAMPLE"}' --json` and check readiness before submitting the original question with `openyida ask question "<question>" --app APP_EXAMPLE --json`. Continue the same conversation with `--session`.
+
+`ask status/result/cancel` manages an existing run; `ask reply` answers a clarification or explicitly approves or rejects a proposal. `ask upload --file` uploads attachments up to 12 MiB, and `ask report-link --resource` retrieves an authorized HTML report link. Progress goes to stderr and the final JSON goes to stdout. Atomic ask and monitor operations remain available; use `ask capabilities` for the server's supported operations and input schemas.

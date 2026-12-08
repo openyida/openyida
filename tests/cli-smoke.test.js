@@ -9,6 +9,8 @@ const { buildCommandManifestDigest } = require('../lib/core/agent-capabilities')
 
 const ROOT = path.join(__dirname, '..');
 const BIN = path.join(ROOT, 'bin', 'yida.js');
+// Full capability JSON includes the per-action argument contracts.
+const MAX_CLI_OUTPUT_BYTES = 4 * 1024 * 1024;
 
 let tempHome;
 
@@ -85,6 +87,7 @@ function runOk(args) {
     env: cliEnv(),
     encoding: 'utf8',
     stdio: 'pipe',
+    maxBuffer: MAX_CLI_OUTPUT_BYTES,
     timeout: 10000,
   });
 }
@@ -95,6 +98,7 @@ function runOkWithEnv(args, extraEnv, cwd = ROOT) {
     env: { ...cliEnv(), ...extraEnv },
     encoding: 'utf8',
     stdio: 'pipe',
+    maxBuffer: MAX_CLI_OUTPUT_BYTES,
     timeout: 10000,
   });
 }
@@ -104,6 +108,7 @@ function runAnyWithEnv(args, extraEnv, cwd = ROOT, options = {}) {
     cwd,
     env: { ...cliEnv(), ...extraEnv },
     encoding: 'utf8',
+    maxBuffer: MAX_CLI_OUTPUT_BYTES,
     timeout: options.timeout || 10000,
   });
   const output = `${result.stdout || ''}${result.stderr || ''}`;
@@ -117,6 +122,19 @@ function runAnyWithEnv(args, extraEnv, cwd = ROOT, options = {}) {
       .replace(/^\(Use `node --trace-warnings \.\.\.` to show where the warning was created\)\n?/gm, ''),
   };
 }
+
+test.each([['completed', false], ['failed', true], ['completed', true]])('ask status preserves a public snapshot and its error exit through the CLI (status=%s, error=%s)', (status, failed) => {
+  const payload = { session_id: 'session-1', run_id: 'run-1', status,
+    answer: '查询结果', artifacts: [{ resourceId: 'report-1' }],
+    error: failed ? { code: 'BUSINESS_QUERY_FAILED', message: '查询未完成' } : null };
+  const preload = path.join(__dirname, 'fixtures/ask-conversation-preload.js');
+  const result = runAnyWithEnv(['ask', 'status', '--session', 'session-1', '--run', 'run-1', '--json'], {
+    NODE_OPTIONS: `--require ${JSON.stringify(preload.split(path.sep).join('/'))}`,
+    OPENYIDA_NO_AUTO_UPDATE: '1', OPENYIDA_TEST_ASK_SNAPSHOT: JSON.stringify(payload),
+  });
+  expect(result.status).toBe(failed ? 1 : 0);
+  expect(JSON.parse(result.stdout)).toMatchObject(payload);
+});
 
 test('integration help includes detail-log in an extra locale', () => {
   const result = runAnyWithEnv(['integration', '--help'], { OPENYIDA_LANG: 'ja' });
@@ -146,6 +164,7 @@ function runAny(args) {
     cwd: ROOT,
     env: cliEnv(),
     encoding: 'utf8',
+    maxBuffer: MAX_CLI_OUTPUT_BYTES,
     timeout: 10000,
   });
   const output = `${result.stdout || ''}${result.stderr || ''}`;
@@ -164,6 +183,31 @@ function readManifestCommand(commandId) {
   const manifest = JSON.parse(runOk(['commands', '--json']));
   return manifest.commands.find(entry => entry.id === commandId);
 }
+
+test('draft catalog advertises JSON output and local argv without shell redirection tokens', () => {
+  const result = runAnyWithEnv(['commands', '--json'], { OPENYIDA_LANG: 'en' });
+  expect({ status: result.status, stderr: result.stderr }).toEqual({ status: 0, stderr: '' });
+  const { commands } = JSON.parse(result.stdout);
+  const usage = 'openyida create-form draft --draft-file <canvas.json> --data-file <changesJsonOrFile> [--mode update|rule|validation|patch] [--output <file>]';
+  expect(commands.find(command => command.id === 'create-form.draft')).toMatchObject({
+    usage,
+    args: expect.arrayContaining([
+      expect.objectContaining({ required: true, source: 'option', builder_options: ['--draft-file'] }),
+      expect.objectContaining({ required: true, source: 'option', builder_options: ['--data-file'] }),
+      expect.objectContaining({ name: 'mode', builder_options: ['--mode'], choices: ['update', 'rule', 'validation', 'patch'] }),
+      expect.objectContaining({ name: 'output', builder_options: ['--output'] }),
+    ]),
+    examples: expect.arrayContaining(['openyida create-form draft --draft-file canvas.json --data-file changes.json']),
+    canonical: {
+      argv_template: ['create-form', 'draft', '--draft-file', '<canvas.json>', '--data-file', '<changesJsonOrFile>', '[--mode <mode>]', '[--output <file>]'],
+      display: usage,
+    },
+    requires_login: false,
+    output: 'json',
+    managed_run: { scope: 'local' },
+    side_effect: { kind: 'local_write', mutates_local: true, mutates_yida: false },
+  });
+});
 
 function resolveManifestCommand(commands, args) {
   return commands
@@ -357,6 +401,7 @@ describe('CLI offline smoke', () => {
       { args: ['app-offline', '--help'], text: 'openyida app-offline' },
       { args: ['upgrade-app-theme', '--help'], text: 'openyida upgrade-app-theme' },
       { args: ['sample', '--help'], text: 'Code Templates' },
+      { args: ['import', '--help'], text: 'openyida import <file> [name]' },
       { args: ['publish', '--help'], text: 'openyida publish' },
       { args: ['copy', '--help'], text: 'openyida copy' },
       { args: ['copy', '-h'], text: 'openyida copy' },
@@ -421,6 +466,10 @@ describe('CLI offline smoke', () => {
 
   test('CRM Pro command help probes exit successfully without requiring login', () => {
     const probes = [
+      { args: ['code-workspace', '--help'], text: 'openyida code-workspace' },
+      { args: ['code-workspace', '-h'], text: 'openyida code-workspace' },
+      { args: ['code-workspace', 'build', '--help'], text: 'save-test-draft' },
+      { args: ['export', '--help'], text: '--with-workspace' },
       { args: ['get-schema', '--help'], text: 'openyida get-schema' },
       { args: ['query-data', '--help'], text: 'openyida data' },
       { args: ['data-manage', '--help'], text: 'openyida data' },
@@ -554,7 +603,7 @@ describe('CLI offline smoke', () => {
     for (const id of ['design-plan.init', 'design-plan.preview', 'design-plan.materialize', 'design-plan.patch', 'create-form.batch', 'sample']) {
       const entry = entries[id];
       expect(entry).toBeDefined();
-      const documented = [...new Set(entry.usage.match(/--[a-z][a-z-]*/g))].sort();
+      const documented = [...new Set([entry.usage, ...(entry.usage_variants || [])].join('\n').match(/--[a-z][a-z-]*/g))].sort();
       const registered = entry.args.filter(arg => arg.source === 'option').flatMap(arg => arg.builder_options).sort();
       // The README keeps the legacy inline summary; typed file input is documented in argument metadata.
       const expected = id === 'design-plan.patch' ? [...documented, '--set-file'].sort() : documented;
@@ -1330,10 +1379,15 @@ describe('CLI offline smoke', () => {
     });
   });
 
-  test('commands build renders canonical create-form argv without executing', () => {
+  test.each([
+    { prefix: [] },
+    { prefix: ['--env', 'public'] },
+    { prefix: ['--quiet', '--env', 'public'] },
+  ])('commands $prefix build renders canonical create-form argv without executing', ({ prefix }) => {
     const manifestEntry = readManifestCommand('create-form.create');
     const output = runOk([
       'commands',
+      ...prefix,
       'build',
       'create-form.create',
       '--app-type',

@@ -9,6 +9,8 @@ const { execFile } = require('child_process');
 const BIN = process.env.OPENYIDA_TEST_BIN || path.resolve(__dirname, '../bin/yida.js');
 
 test.each([
+  ['managed', 200, '', 'application/json', 'CODE_WORKSPACE_MANAGED_PAGE'],
+  ['managed-force', 200, '', 'application/json', 'CODE_WORKSPACE_MANAGED_PAGE'],
   ['security', 200, '<html>RGV587<script>token=private-response</script></html>', 'text/html', 'PUBLISH_SECURITY_BLOCKED'],
   ['challenge', 200, '<html><script src="/_____tmd_____/challenge?token=private-response"></script></html>', 'text/html', 'PUBLISH_SECURITY_BLOCKED'],
   ['html', 200, '<html>upstream unavailable</html>', 'text/html', 'PUBLISH_NON_JSON_RESPONSE'],
@@ -34,7 +36,10 @@ test.each([
     if (url.pathname.endsWith('/getFormNavigationListByOrder.json')) {
       res.end(JSON.stringify({ success: true, content: [{ formUuid: 'FORM-TEST', title: 'Test', formType: 'display' }] }));
     } else if (url.pathname.endsWith('/getFormSchema.json')) {
-      res.end(JSON.stringify({ success: true, content: { gmtModified: 100, pages: [] } }));
+      const pages = scenario.startsWith('managed') ? [{ componentsTree: [{ componentName: 'YidaCodeCanvas', props: {
+        codeBundle: { version: '2', workspaceId: 'existing-workspace', entryId: 'home' },
+      } }] }] : [];
+      res.end(JSON.stringify({ success: true, content: { gmtModified: 100, pages } }));
     } else if (url.pathname.endsWith('/codeBundle/save.json')) {
       res.statusCode = status;
       res.setHeader('Content-Type', contentType);
@@ -63,7 +68,7 @@ test.each([
   });
   try {
     const run = await new Promise((resolve, reject) => execFile(process.execPath,
-      [BIN, 'publish', source, 'APP_TEST', 'FORM-TEST', '--canvas', '--no-open', '--json'],
+      [BIN, 'publish', source, 'APP_TEST', 'FORM-TEST', '--canvas', '--no-open', '--json', ...(scenario === 'managed-force' ? ['--force'] : [])],
       { cwd: workspace, env, encoding: 'utf8', timeout: 20000 }, (error, stdout, stderr) => {
         if (error && typeof error.code !== 'number') { reject(error); }
         else { resolve({ code: error ? error.code : 0, stdout, stderr }); }
@@ -71,6 +76,11 @@ test.each([
     expect(run.code).toBe(1);
     expect(run.stdout).toBe('');
     const payload = JSON.parse(run.stderr);
+    if (scenario.startsWith('managed')) {
+      expect(payload).toMatchObject({ success: false, errorCode });
+      expect(requests.filter(request => request.method === 'POST')).toEqual([]);
+      return;
+    }
     expect(payload).toMatchObject({
       success: false, errorCode, stage: 'save', retrySafe: false,
       sideEffectState: 'unknown', readbackAllowed: true,

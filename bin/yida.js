@@ -24,6 +24,8 @@ const { COMMAND_GROUPS, buildCommandManifest, findCommandSuggestion } = require(
 const command = process.argv[2];
 const args = process.argv.slice(3);
 const rawArgs = process.argv.slice(3);
+const isDraftCommand = rawArgs[0] === 'draft' && ['create-form', 'process'].includes(command);
+const isCommandCatalog = command === 'commands' && !rawArgs.some(arg => ['build', 'validate'].includes(arg));
 const { beginCommandReceipt } = require('../lib/agent/command-receipt');
 let commandReceipt;
 
@@ -518,13 +520,18 @@ function printCommandUsage(...lines) {
 }
 
 const MANIFEST_HELP_PATHS = Object.freeze({
+  'code-workspace': ['code-workspace'],
+  export: ['export'],
+  import: ['import'],
   'get-schema': ['get-schema'],
+  'create-form draft': ['create-form', 'draft'],
   'query-data': ['data'],
   'data-manage': ['data'],
   data: ['data'],
   report: ['report'],
   'create-process': ['create-process'],
   'configure-process': ['configure-process'],
+  'process draft': ['process', 'draft'],
   'create-report': ['create-report'],
   'append-chart': ['append-chart'],
   'save-share-config': ['save-share-config'],
@@ -630,9 +637,31 @@ async function main() {
     if (rawArgs.includes('--json')) {
       console.log(JSON.stringify({ name: 'openyida', version: currentVersion, commands: entries }, null, 2));
     } else {
-      printCommandUsage(...entries.flatMap(entry => [...(entry.usage_variants || [entry.usage]), entry.description, ...(entry.examples || [])]));
+      printCommandUsage(...entries.flatMap(entry => [
+        ...(entry.usage_variants || [entry.usage]), entry.description, ...(entry.notes || []), ...(entry.examples || []),
+      ]));
     }
     return;
+  }
+  // 设计器草稿模式：宿主声明了未保存画布时，只放行不修改线上宜搭的命令。
+  require('../lib/core/designer-draft').assertDesignerDraftInvocation(command, rawArgs);
+  // Draft commands transform local input without initializing a workspace or authenticating.
+  if (isDraftCommand) {
+    commandReceipt = { finish() {} };
+    assertManagedInvocation(command, rawArgs);
+    return dispatchCommand();
+  }
+  // Static discovery must match its local-read contract without receipts,
+  // auth, updates or command-history directory initialization.
+  if (isCommandCatalog) {
+    commandReceipt = { finish() {} };
+    assertManagedInvocation(command, rawArgs);
+    applyQuietFlag();
+    applyGlobalEnvironmentFlags();
+    if (hasHelpFlag(args) && printManifestCommandHelp(command)) {
+      return;
+    }
+    return dispatchCommand();
   }
   // Template-only preflight; managed runs retain their existing guard contract.
   if (command === 'solution-template' && !hasHelpFlag(rawArgs) && !readManagedContext()) {
@@ -865,6 +894,17 @@ async function dispatchCommand() {
       break;
     }
 
+    case 'monitor': {
+      const { run } = require('../lib/monitor/monitor');
+      if (await run(args)) {process.exitCode = 1;}
+      break;
+    }
+    case 'ask': {
+      const { run } = require('../lib/ask/ask');
+      if (await run(args)) { process.exitCode = 1; }
+      break;
+    }
+
     case 'corp-efficiency': {
       const { run } = require('../lib/corp-efficiency/corp-efficiency');
       await run(args);
@@ -908,6 +948,10 @@ async function dispatchCommand() {
     }
 
     case 'create-form': {
+      if (isDraftCommand && hasHelpFlag(args)) {
+        printManifestCommandHelp('create-form draft');
+        break;
+      }
       const { run } = require('../lib/app/create-form');
       await run(args);
       break;
@@ -947,6 +991,12 @@ async function dispatchCommand() {
     }
     case 'aggregate-table': {
       const { run } = require('../lib/aggregate-table/aggregate-table');
+      await run(args);
+      break;
+    }
+
+    case 'code-workspace': {
+      const { run } = require('../lib/code-workspace');
       await run(args);
       break;
     }
@@ -1219,7 +1269,13 @@ async function dispatchCommand() {
       const subCommand = args[0];
       const subArgs = args.slice(1);
 
-      if (subCommand === 'fields') {
+      if (subCommand === 'draft') {
+        if (hasHelpFlag(subArgs)) {
+          printManifestCommandHelp('process draft');
+        } else {
+          await require('../lib/process/flow-draft').run(subArgs);
+        }
+      } else if (subCommand === 'fields') {
         await require('../lib/process/process-fields').run(subArgs);
       } else if (subCommand === 'preview') {
         if (subArgs.length < 2) {
@@ -1473,9 +1529,13 @@ async function dispatchCommand() {
 }
 
 // Storage diagnostics must not create command-history files while observing a
-// failing filesystem. Ordinary doctor and all other commands keep their logs.
+// failing filesystem. Static discovery also avoids initialization and logs.
+// Ordinary doctor and commands build/validate retain their existing behavior.
 const authDiagnostics = command === 'doctor' && (rawArgs.includes('--auth') || rawArgs.includes('--probe-auth-store'));
-(authDiagnostics ? main() : require('../lib/core/command-context').trackCommand(command, main))
+const execution = isDraftCommand || isCommandCatalog || authDiagnostics
+  ? main()
+  : require('../lib/core/command-context').trackCommand(command, main);
+execution
   .then(() => { commandReceipt.finish(process.exitCode || 0); })
   .catch((err) => {
     try {commandReceipt?.finish(err && err.exitCode ? err.exitCode : 1);} catch { /* Intent remains recoverable. */ }
