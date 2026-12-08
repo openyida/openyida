@@ -46,6 +46,8 @@ function resolveParameters(entry, argv) {
 
 // Checks argument shape only. It never authenticates, reads inputs or executes a command.
 function validateCommandArguments(entry, argv) {
+  // Legacy commands expose usage strings without a structured argument contract.
+  if (!(entry.args || []).length && !entry.invocations) {return [];}
   if (argv.includes('--help') || argv.includes('-h')) {return [];}
   const contract = resolveParameters(entry, argv);
   if (!contract) {return [`${entry.id}: unknown subcommand`];}
@@ -137,7 +139,10 @@ function validateSkillCommandExamples(content, commands, commandIds) {
       const tokens = parseCommandLine(minimalUsage(line.trim().replace(/\s+#.*$/, ''))).slice(1);
       if (['--version', '-v', '--help', '-h'].includes(tokens[0])) {continue;}
       const match = paths.find(item => item.path.every((part, i) => tokens[i] === part));
-      if (!match) {errors.push(`unknown command ${tokens[0]}`); continue;}
+      if (!match) {
+        if (/^[a-z][a-z0-9-]*$/.test(tokens[0])) {errors.push(`unknown command ${tokens[0]}`);}
+        continue;
+      }
       const { entry, path } = match;
       if ((selected && !selected.has(entry.id)) || (!entry.args?.length && !entry.invocations)) {continue;}
       if (entry.invocations && tokens[path.length]?.startsWith('<')) {continue;}

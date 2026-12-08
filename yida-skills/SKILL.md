@@ -1,8 +1,9 @@
 ---
 name: openyida
 description: >
-  宜搭应用开发总入口技能。通过具备代码生成能力的智能体（千问办公/Claude/Open Code 等）+ AI 宜搭，实现一句话搭建或修改完整应用。
+  宜搭应用开发与日常问办总入口技能。通过具备代码生成能力的智能体（千问办公/Claude/Open Code 等）+ AI 宜搭，实现一句话搭建或修改完整应用。
   当用户提到“宜搭”、“yida”、“AI 宜搭”、“创建应用”、“创建表单”、“发布页面”、“自定义页面模板”、“搭建”、“系统”等关键词时，使用此技能；只是讨论通用前端/后端代码、非宜搭平台产品、或只解释概念而不操作宜搭资源时不触发。
+  已有业务的查询、统计分析、流程解释、关系血缘与已发布动作办理，直接加载 yida-ask：先定位应用，多候选立即请用户选择；选定后初始化并通过 ask question 委托完整问办 Agent。不要为了定位应用反复翻帮助、查原子能力或扫描候选业务记录；明确单步任务保留原子操作。
   重要路由规则：完整应用/系统/平台的从零搭建、补齐、迁移、复刻、部分提取、应用拆分或合并、整体现代化升级，必须先加载 yida-app 子技能作为编排入口。已有资源的单点改字段、改页面、发布、权限、数据、主题切换或 Canvas 迁移按对应子技能路由。
 ---
 
@@ -172,6 +173,8 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 
 宿主提供 `designerContext` 和当前未保存画布时，先按草稿模式路由。`form`、`approval_flow`、`logic_flow` 三种设计器都直接加载 `yida-designer-draft`，再按设计器类型读取对应的配置规范。
 
+普通对话中，按用户当前请求重新判断意图：已有搭建会话转为查询、统计或办理时，进入 `yida-ask`，沿用已确认资源，优先按问办技能选择操作；必要的只读降级由该技能判断，不因上轮使用旧命令就固定沿用。
+
 普通任务按用户意图命中一个大类目录，再在该目录内选定最匹配的子技能。机器索引和精排方法见 [路由补充说明](references/routing-supplement.md)。
 
 `yida-data-card` 只在用户显式指定宜搭原生数据卡片，或继续已明确的原生卡片上下文时触发。泛称数据卡片、指标卡、看板、投放、数据播报或发送到群不满足条件；不能在完整应用搭建中自行添加原生数据卡片。用户主动提供原生卡片链接并要求操作该资源属于明确指定；否定原生时按实际页面、图表或自动化意图路由。按本次实际修改对象判断，提及或引用原生卡片不等于请求修改该资源。
@@ -180,12 +183,16 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 
 `yida-solution-template` 和 `solution-template` CLI 仅供独立本地 Agent 处理用户明确要求的模板操作，或继续其已授权任务；云端、受管本地任务及未知环境不使用。云端已注入 `templateReference` 或 `.resources/template-reference.md` 时，保留原生模板 PRD 链路，在当前绑定应用内搭建。普通应用创建继续走 `yida-app`，不默认搜索、推荐或启用方案模板，也不以模板兜底失败。查询不代表同意启用；启用、拒绝后的重试及另建一份分别需要用户明确授权。具体触发与执行边界见 `yida-solution-template`。
 
+普通对话的日常问办加载 `yida-ask` 及其会话说明，初始化后默认委托完整问办 Agent；明确单步任务或有依据的只读降级才进入原子操作。已加载的同包、同版本技能和本任务有效的准备回执直接复用，不重新读取搭建流程、技能索引或运行版本/help 检查。切换包版本、环境、身份或遇到明确错误时再核对相应内容。办理仍须展示提案并取得用户确认；仅为搭建定位资源仍留在原搭建流程。
+
 `yida-digital-employee-approval` 用于钉钉数字员工接入已有宜搭审批、材料预审、补件、跨应用受理跟进与运行排障。新建完整数字员工审批应用仍先加载 `yida-app`，由它在业务规则和流程阶段加载该场景技能。普通个人待办、流程代理、群机器人、宜搭内置 AI 助理和虚拟人形象不触发；“数字人”含义不明时先确认产品与任务。
 
 ### 大类目录
 
 | 大类目录 | 第一层意图信号 | 子技能 |
 | --- | --- | --- |
+| `yida-skills/ask` | 已有业务问答、聚合分析、审批解释、业务关系、血缘、已发布动作办理 | `yida-ask` |
+| `yida-skills/monitor` | 直接创建宜搭主动监控、通过创建回调同步问办任务、查询及控制监控 | `yida-monitor` |
 | `yida-skills/context` | 登录、退出、切换组织、组织版本/容量、Schema、fieldId、执行前检查 | `yida-login`、`yida-logout`、`yida-basic-info`、`yida-get-schema`、`yida-corp-efficiency` |
 | `yida-skills/app` | 完整搭建、迁移、复刻、提取、拆分/合并、整体现代化升级、方案中心模板、应用启停、导航、多语言、原应用主题切换 | `yida-app`、`yida-solution-template`（方案中心模板查询、AI 搭与启用）、`yida-create-app`、`yida-app-lifecycle`、`yida-nav-group`、`yida-i18n`、`yida-upgrade-app-theme`（仅明确升级要求并 ask_human 确认） |
 | `yida-skills/design` | 完整应用需求分析、PRD、视觉设计、单页 UI 改造、应用主题色、全局换肤、图片素材 | `yida-requirement-analysis`、`yida-prd`、`yida-design`、`yida-data-manage-ui`、`yida-image-assets` |
@@ -240,9 +247,10 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 | 权限组成员、通用 AND／OR 条件、操作权限、字段权限、权限组及矩阵本体管理 | `yida-form-permission`，组合配置时按需读取成员、数据范围与字段权限说明 |
 | 流程设计器字段列表空白 | `yida-process-rule`，先用 `process fields` 检查字段来源 |
 | 查字段 ID / 保存 Schema 证据 | `yida-get-schema`；凡涉及 fieldId 的数据、流程、公式、页面代码先取证 |
-| 改表单/流程数据记录、写入示例数据 | `yida-data-management`；示例数据用 `data seed form/process` 一次提交数组、转换日期并核验；流程示例按临时本人审批、seed、编辑及最终发布顺序，完整消费回执，按 recordIndex 复用关联 ID，不为找已有 ID 查询列表或编写造数脚本；不是 `yida-create-form-page` |
-| 查询流程当前任务、管理员转交已有流程任务 | `yida-data-management`；先查询 process-tasks，再 transfer task 并回读实际处理人 |
-| 查询指定应用/流程表单中当前审批人为某人的实例或条数 | `yida-data-management`；`data query process --current-approver <userId> [--count]`，仅统计当前登录人经服务端授权可见的实例 |
+| 搭建调试中的表单/流程数据维护、写入示例数据 | `yida-data-management`；示例数据用 `data seed form/process` 一次提交数组、转换日期并核验；流程示例按临时本人审批、seed、编辑及最终发布顺序，完整消费回执，按 recordIndex 复用关联 ID，不为找已有 ID 查询列表或编写造数脚本；不是 `yida-create-form-page` |
+| 日常查询流程任务或审批经过 | `yida-ask`；按任务中心或实例轨迹能力查询 |
+| 明确要求管理员转交已有流程任务 | `yida-data-management`；先查询 process-tasks，再 transfer task 并回读实际处理人 |
+| 日常查询指定应用/流程表单中某人的审批实例或条数 | `yida-ask`；先确认当前能力能否完整表达审批人和统计范围，不能表达时明确限制，不换底层数据命令绕过 |
 | 配置或修改公式、字段计算、提交校验、节点筛选、报表计算 | 共用 `yida-formula`，按实际保存内容读取说明；查看字段公式、查参数和检查用 `yida-formula-evaluate` |
 | 提交后跨表写入/更新/删除 | 默认 `yida-integration`；用户明确要业务关联规则/高级函数时用 `yida-business-rule` |
 | 集成自动化定时、字段变化触发、并行循环、批量取数及生命周期管理 | `yida-integration` 的 `--spec` 路径，读取 `references/batch-data.md`；已有自动化按其更新能力处理 |
@@ -258,11 +266,11 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 | 按主色生成图表分类套色、对比套色或连续色阶 | `yida-chart-colors`，已有设计师套色优先复用 |
 | 沿用指定原生报表的数据、公式、筛选或接口，重新设计自定义页面 UI；维护已有报表绑定 | `yida-report-to-custom-page`，保留原生报表查询口径，图表库按页面需求选择 |
 | 编写或配置可编程数据卡片 | `yida-programmable-card`，按原生报表或 CodeCanvas 选择数据接入方式 |
-| 查询聚合能力、查找数据源与字段、校验统计配置、执行聚合查询或导出聚合 CSV | `yida-analysis-query` |
+| 卡片数据配置、聚合接口排障、查找数据源与字段、校验聚合配置或明确的脚本化 CSV 导出 | `yida-analysis-query`；普通业务问答和统计使用 `yida-ask` 完整会话 |
 | 产品化经营分析看板/驾驶舱交付 | `yida-dashboard`，按指标分析任务触发 |
 | 自定义内容需要“我创建的”“待我处理”等个人流程任务或业务待处理数据 | `yida-canvas-data-binding`；按用户描述确定任务含义、数据来源和所需能力，不因页面或区块名称默认四类栏目或待办中心 |
 | 用户已明确选择自定义流程任务展示，并需要复用任务列表装配 | `yida-task-center`；按需求选择栏目，已有明确要求不重复确认，沿用应用主题 |
-| 普通待办查询 | `yida-data-management`，使用 CLI 任务查询，不加载 `yida-task-center` |
+| 普通待办查询 | `yida-ask`，使用 `my-tasks`，不加载 `yida-task-center` |
 | 增加待办中心、审批工作台或任务页签，但未指定自定义页面 | 不加载 `yida-task-center`、不默认创建自定义待办页面；先复用原生入口，已有入口整理用 `yida-nav-group`。完整应用仍由 `yida-app` 编排；Agent 建议自定义实现时先 ask_human，明确同意后才交接；Fast、通用授权和已有 Canvas 均不能替代该选择 |
 | 业务操作队列、业务工作台或办事门户页面 | `yida-canvas-custom-page`；接业务数据时加载 `yida-canvas-data-binding`，不因页面名称或辅助统计转为经营看板；不顺带新增自定义审批待办中心 |
 | 批量录入、表格填写、多行编辑 | 默认 `yida-canvas-table-form`；已检测到平台 JSX 组件页面、native 页面或存量源码使用 `this.utils.yida.saveFormData` 时用 `yida-table-form` |

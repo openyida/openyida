@@ -5,6 +5,21 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  monitor: { description: "المراقبة الاستباقية في YiDA: إعداد القواعد وتسجيل مهام المراقبة وعرضها والتحكم فيها" },
+  ask: {
+    app_selection_help: 'استخدم معرّف التطبيق المحدد. عند selection.status=needs_selection اسأل المستخدم وانتظر. هيّئ التطبيق المختار ثم أرسل السؤال الأصلي. أعد استخدام مخططات القدرات المعروفة.',
+    capability_unavailable: "لا يدعم الخادم العملية أو المعلمات المطلوبة. حدّث الخادم أو استخدم الإمكانات التي يعلن عنها.",
+    description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',
+    invalid_arguments: 'Invalid ask arguments. Run openyida ask --help and use capabilities for the operation input schema.',
+    confirmation_required: 'Show the original proposal or notification and obtain explicit user confirmation before using --confirm.',
+    invalid_session: 'The current session identity or business origin changed. Check the active OpenYida session.',
+    invalid_response: 'The ask service returned an incompatible response. Check the service contract version.',
+    forbidden: 'The current identity cannot perform this operation. Do not bypass permissions by logging in or switching identities.',
+    auth_required: 'Ask authentication is unavailable. Restore the OpenYida session without replaying business actions.',
+    request_failed: 'The ask request did not complete. Check service availability and the returned error information.',
+    result_unknown: 'The operation outcome is unknown. Inspect actual business state before retrying.',
+    managed_unsupported: 'Ask requires an ordinary CLI user session; managed task grants cannot be used.',
+  },
   import_theme: {
     usage: 'الاستخدام: openyida import <file> [name] --theme-mode modern|legacy [--json]',
     choice_required: 'قبل إعادة الإنشاء، اسأل عن استخدام أحدث سمة YiDA (موصى بها لتجربة أفضل؛ قد يتغير المظهر) أو الاحتفاظ بالنمط الأصلي. بعد إجابة صريحة، مرر --theme-mode modern أو النمط الأصلي المتحقق منه modern/legacy. تحقق من النمط الأصلي أولاً إن كان غير معروف. لم يتم إنشاء تطبيق.',
@@ -330,11 +345,13 @@ module.exports = {
     docs: '📚 الوثائق:'
   },
   app_list: {
-    usage: 'الاستخدام: openyida app-list [--type managed|created] [--page N] [--size N]',
+    usage: 'الاستخدام: openyida app-list [--type managed|created] [--page N] [--size N] [--keyword <text>] [--json]',
     options: 'الخيارات:',
     option_type: '  --type TYPE  النطاق: managed (افتراضي) أو created',
     option_page: '  --page N     رقم الصفحة، الافتراضي: 1',
     option_size: '  --size N     حجم الصفحة، الافتراضي: 16',
+    option_keyword: '  --keyword TEXT  تصفية أسماء الصفحة الحالية دون تنقل تلقائي',
+    option_json: '  --json      إرجاع items والصفحات وحالة اختيار التطبيق',
     option_help: '  --help, -h   عرض هذه المساعدة',
     invalid_type: 'قيمة --type غير صالحة «{0}»؛ القيم الصالحة: {1}',
     invalid_positive_integer: 'يجب أن تكون {0} عددًا صحيحًا موجبًا؛ القيمة المستلمة: «{1}»',

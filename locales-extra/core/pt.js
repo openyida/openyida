@@ -5,6 +5,21 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  monitor: { description: "Monitoramento proativo YiDA: preparar regras, registrar, consultar e controlar tarefas" },
+  ask: {
+    app_selection_help: 'Reutilize um ID de aplicação explícito. Se selection.status=needs_selection, pergunte ao utilizador e aguarde. Inicialize a aplicação escolhida e envie a pergunta original. Reutilize os esquemas de capacidades conhecidos.',
+    capability_unavailable: "O servidor não suporta a operação ou os parâmetros necessários. Atualize o servidor ou utilize as capacidades anunciadas.",
+    description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',
+    invalid_arguments: 'Invalid ask arguments. Run openyida ask --help and use capabilities for the operation input schema.',
+    confirmation_required: 'Show the original proposal or notification and obtain explicit user confirmation before using --confirm.',
+    invalid_session: 'The current session identity or business origin changed. Check the active OpenYida session.',
+    invalid_response: 'The ask service returned an incompatible response. Check the service contract version.',
+    forbidden: 'The current identity cannot perform this operation. Do not bypass permissions by logging in or switching identities.',
+    auth_required: 'Ask authentication is unavailable. Restore the OpenYida session without replaying business actions.',
+    request_failed: 'The ask request did not complete. Check service availability and the returned error information.',
+    result_unknown: 'The operation outcome is unknown. Inspect actual business state before retrying.',
+    managed_unsupported: 'Ask requires an ordinary CLI user session; managed task grants cannot be used.',
+  },
   import_theme: {
     usage: 'Uso: openyida import <file> [name] --theme-mode modern|legacy [--json]',
     choice_required: 'Antes de recriar, pergunte se deseja o tema mais recente do YiDA (recomendado para uma melhor experiência; a aparência pode mudar) ou manter o original. Após uma resposta explícita, passe --theme-mode modern ou o modo original verificado, modern/legacy. Verifique primeiro um modo original desconhecido. Nenhuma aplicação foi criada.',
@@ -330,11 +345,13 @@ module.exports = {
     docs: '📚 Documentação:'
   },
   app_list: {
-    usage: 'Uso: openyida app-list [--type managed|created] [--page N] [--size N]',
+    usage: 'Uso: openyida app-list [--type managed|created] [--page N] [--size N] [--keyword <text>] [--json]',
     options: 'Opções:',
     option_type: '  --type TYPE  Escopo: managed (padrão) ou created',
     option_page: '  --page N     Número da página, padrão: 1',
     option_size: '  --size N     Tamanho da página, padrão: 16',
+    option_keyword: '  --keyword TEXT  Filtrar nomes na página atual, sem paginação automática',
+    option_json: '  --json      Devolver items, paginação e estado de seleção',
     option_help: '  --help, -h   Mostrar esta ajuda',
     invalid_type: 'Valor de --type inválido “{0}”; valores válidos: {1}',
     invalid_positive_integer: '{0} deve ser um inteiro positivo; valor recebido: “{1}”',

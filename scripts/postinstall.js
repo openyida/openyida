@@ -296,16 +296,23 @@ openyida copy
 
 一般门户、首页和工作台默认使用自定义页面，通过 \`yida-create-page\` 创建并交给 Canvas 开发。用户明确要求宜搭原生门户或明确排除用自定义页面做门户时，加载 \`yida-create-portal\`，使用 \`create-portal\`。
 
-已有流程的当前任务查询、流程审批转交或管理员转交，直接加载 \`yida-data-management\`，使用 \`data query process-tasks\` 和 \`data transfer task\`，并回读实际处理人。修改流程中的转交操作权限才使用 \`yida-process-rule\`。
+已有流程的日常任务查询先加载 \`yida-ask\`。用户明确要求审批转交或管理员转交时，加载 \`yida-data-management\`，先查询 \`data query process-tasks\`，再使用 \`data transfer task\` 并回读实际处理人。修改流程中的转交操作权限才使用 \`yida-process-rule\`。
 原生酷卡片仅在用户明确指定宜搭原生酷卡片（交互/置顶卡片）或继续已明确上下文时加载 \`yida-cool-card\`。它用 cardPageCode/cardTemplateId；CARD 资源和 dataCardDesigner 属于 \`yida-data-card\`，Canvas 展示卡片归页面。酷卡片 CLI 负责创建、读取与模板查询，返回官方入口由用户配置保存，再由 CLI 回读；不代替编辑器保存、发布或发送，不修改权益或官方卡片开关。
 原生数据卡片仅在用户显式指定宜搭原生数据卡片，或继续已明确的原生卡片操作时加载 \`yida-data-card\`。泛称卡片、指标卡、看板、投放或数据播报不触发；完整应用搭建也不自动添加该资源。自定义页面内的卡片随页面发布；页面虽有 CARD 引用，只改外层仍属页面任务，明确修改源卡片才进入原生卡片技能。
 
 宿主提供 \`designerContext\` 和当前未保存画布时，先检查 \`skills-index.json\` 的 \`mode_routes\`。\`form\`、\`approval_flow\`、\`logic_flow\` 三种设计器都直接加载 \`yida-designer-draft\`，再按设计器类型读取对应的配置规范。
 
+普通对话的日常宜搭问办（已有业务查询、分析、流程解释、关系血缘和已发布动作办理）先加载 \`yida-ask\`，统一使用 \`openyida ask\`；办理仍须展示提案并获得用户确认。仅为搭建定位资源继续原搭建流程。
+
+普通对话中，持续关注宜搭业务、按规则定时汇报以及暂停、恢复或停止已有监控时，先加载 \`yida-monitor\`，使用 \`openyida monitor\`。保留已确认的业务条件、频率和结束要求；根据真实注册与回读状态反馈，由现有创建回调同步问办任务。
+
 普通任务先用 \`route_groups[].signals\` 命中一个大类目录，再按 description/tags/signals 在该目录内选择最匹配且适用当前模式的子技能。支持 \`use_skill\` / \`search_skills\` 的宿主调用 \`use_skill("<技能名>", "<本次目的>")\`。其他本地工具按 \`skills/<技能名>/SKILL.md\` 读取当前阶段选定的技能。
+
 
 | 大类目录 | 第一层意图信号 | 子技能 |
 | --- | --- | --- |
+| \`yida-skills/ask\` | 已有业务问答、聚合分析、审批解释、关系血缘、已发布动作办理 | \`yida-ask\` |
+| \`yida-skills/monitor\` | 直接创建宜搭主动监控、持续关注、定时汇报、查询及控制监控 | \`yida-monitor\` |
 | \`yida-skills/context\` | 登录、退出、组织信息、Schema、fieldId、只读预检 | \`yida-login\`, \`yida-logout\`, \`yida-basic-info\`, \`yida-get-schema\`, \`yida-corp-efficiency\` |
 | \`yida-skills/app\` | 从零搭应用、导航、多语言、AI 老应用主题升级 | \`yida-app\`, \`yida-create-app\`, \`yida-nav-group\`, \`yida-i18n\`, \`yida-upgrade-app-theme\`（仅明确要求升级，必须 ask_human 确认） |
 | \`yida-skills/design\` | 完整应用需求分析、产品 PRD、单页 UI 改造、主页面视觉设计、应用主题色、全局换肤、图片素材 | \`yida-requirement-analysis\`, \`yida-prd\`, \`yida-design\`, \`yida-image-assets\` |

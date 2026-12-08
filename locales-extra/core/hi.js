@@ -5,6 +5,21 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  monitor: { description: "YiDA सक्रिय निगरानी: नियम तैयार करें, कार्य पंजीकृत करें और निगरानी प्रबंधित करें" },
+  ask: {
+    app_selection_help: 'स्पष्ट ऐप ID का पुनः उपयोग करें। selection.status=needs_selection होने पर उपयोगकर्ता से पूछें और प्रतीक्षा करें। चुना गया ऐप प्रारंभ करें और मूल प्रश्न भेजें। ज्ञात क्षमता स्कीमा का पुनः उपयोग करें।',
+    capability_unavailable: "सर्वर आवश्यक कार्रवाई या पैरामीटर का समर्थन नहीं करता। सर्वर अपडेट करें या उसकी उपलब्ध क्षमताओं का उपयोग करें।",
+    description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',
+    invalid_arguments: 'Invalid ask arguments. Run openyida ask --help and use capabilities for the operation input schema.',
+    confirmation_required: 'Show the original proposal or notification and obtain explicit user confirmation before using --confirm.',
+    invalid_session: 'The current session identity or business origin changed. Check the active OpenYida session.',
+    invalid_response: 'The ask service returned an incompatible response. Check the service contract version.',
+    forbidden: 'The current identity cannot perform this operation. Do not bypass permissions by logging in or switching identities.',
+    auth_required: 'Ask authentication is unavailable. Restore the OpenYida session without replaying business actions.',
+    request_failed: 'The ask request did not complete. Check service availability and the returned error information.',
+    result_unknown: 'The operation outcome is unknown. Inspect actual business state before retrying.',
+    managed_unsupported: 'Ask requires an ordinary CLI user session; managed task grants cannot be used.',
+  },
   import_theme: {
     usage: 'उपयोग: openyida import <file> [name] --theme-mode modern|legacy [--json]',
     choice_required: 'दोबारा बनाने से पहले पूछें कि नवीनतम YiDA थीम (बेहतर अनुभव के लिए अनुशंसित; रूप बदल सकता है) चाहिए या मूल मोड रखना है। स्पष्ट उत्तर के बाद --theme-mode modern या सत्यापित मूल मोड modern/legacy दें। अज्ञात मूल मोड पहले जाँचें। कोई ऐप नहीं बनाया गया।',
@@ -330,11 +345,13 @@ module.exports = {
     docs: '📚 दस्तावेज़:'
   },
   app_list: {
-    usage: 'उपयोग: openyida app-list [--type managed|created] [--page N] [--size N]',
+    usage: 'उपयोग: openyida app-list [--type managed|created] [--page N] [--size N] [--keyword <text>] [--json]',
     options: 'विकल्प:',
     option_type: '  --type TYPE  दायरा: managed (डिफ़ॉल्ट) या created',
     option_page: '  --page N     पृष्ठ संख्या, डिफ़ॉल्ट: 1',
     option_size: '  --size N     प्रति पृष्ठ संख्या, डिफ़ॉल्ट: 16',
+    option_keyword: '  --keyword TEXT  वर्तमान पृष्ठ पर नाम फ़िल्टर करें; स्वचालित पृष्ठांकन नहीं',
+    option_json: '  --json      items, पृष्ठांकन और ऐप चयन की स्थिति लौटाएँ',
     option_help: '  --help, -h   यह सहायता दिखाएँ',
     invalid_type: 'अमान्य --type मान “{0}”; मान्य मान: {1}',
     invalid_positive_integer: '{0} एक धनात्मक पूर्णांक होना चाहिए; प्राप्त मान: “{1}”',

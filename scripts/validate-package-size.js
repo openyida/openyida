@@ -8,14 +8,14 @@ const os = require('os');
 const path = require('path');
 
 // Bound the compressed package containing runtime code, templates and built-in Skills.
-// Node 20 gzip measures 3,171,642 bytes after designer draft integration; next 16 KiB boundary.
-const MAX_TARBALL_BYTES = 3104 * 1024;
+// Node 20 gzip measures 3,209,236 bytes after workspace, draft and ask integration.
+const MAX_TARBALL_BYTES = 3136 * 1024;
 // Bound installed package bytes independently of compression.
 // Workspace/designer drafts, organization login and native process creation:
-// Node 20 measures 11,310,942 unpacked bytes / 920 files; next 16 KiB boundary.
-const MAX_UNPACKED_BYTES = 11056 * 1024;
+// Node 20 measures 11,430,078 unpacked bytes / 934 files; next 16 KiB boundary.
+const MAX_UNPACKED_BYTES = 11168 * 1024;
 // Keep packaged file growth explicit; runtime resources must also pass required-entry checks.
-const MAX_ENTRY_COUNT = 920;
+const MAX_ENTRY_COUNT = 934;
 // Prevent oversized individual runtime or Skill resources.
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
@@ -30,6 +30,20 @@ const REQUIRED_PACKAGE_FILES = [
   ...['build.js', 'local.js', 'inspect.js', 'authoring.js', 'compare.js', 'selection.js', 'portable.js', 'page-bridge.js', 'cli-contract.js', 'runtime-contract.json', 'authoring-contract.json']
     .map(name => `lib/code-workspace/${name}`),
   'yida-skills/skills/yida-code-workspace/references/tools.md',
+  'lib/ask/ask.js',
+  'lib/ask/client.js',
+  'lib/ask/contract.js',
+  'lib/ask/conversation.js',
+  'lib/ask/operations.json',
+  'lib/monitor/monitor.js',
+  'yida-skills/skills/yida-ask/SKILL.md',
+  'yida-skills/skills/yida-ask/references/atomic-entry.md',
+  'yida-skills/skills/yida-ask/references/conversation.md',
+  'yida-skills/skills/yida-ask/references/operations.md',
+  'yida-skills/skills/yida-ask/references/query-analysis.md',
+  'yida-skills/skills/yida-ask/references/result-contract.md',
+  'yida-skills/skills/yida-ask/references/subjects-relations.md',
+  'yida-skills/skills/yida-monitor/SKILL.md',
   'lib/auth/codex-windows.js',
   'lib/auth/diagnose.js',
   'yida-skills/skills/yida-login/references/codex-windows.md',

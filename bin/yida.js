@@ -879,6 +879,17 @@ async function dispatchCommand() {
       break;
     }
 
+    case 'monitor': {
+      const { run } = require('../lib/monitor/monitor');
+      if (await run(args)) {process.exitCode = 1;}
+      break;
+    }
+    case 'ask': {
+      const { run } = require('../lib/ask/ask');
+      if (await run(args)) { process.exitCode = 1; }
+      break;
+    }
+
     case 'corp-efficiency': {
       const { run } = require('../lib/corp-efficiency/corp-efficiency');
       await run(args);

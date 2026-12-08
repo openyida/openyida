@@ -6,7 +6,7 @@
 
 `data-card` 管理宜搭原生数据卡片，可在原生设计器编辑并供门户等场景使用。简化配置支持九类组件、多指标、日期维度和同源下拉筛选，完整参数见[多组件配置与验收](../../yida-skills/skills/yida-data-card/references/chart-config.md)。
 
-通过 `yida-data-card` Skill 编排搭建，使用 CLI 查询真实字段、创建卡片、配置组件、保存和发布，浏览器负责最终效果与可编辑性验收。研发阶段可以用浏览器核实接口、参数和组件能力，但交付能力必须落实到 CLI 与 Skill；尚未支持的操作应明确说明，不能用浏览器完成后当作 CLI 能力交付。
+通过 `yida-data-card` Skill 编排搭建，使用 CLI 查询真实字段、创建卡片、配置组件、保存和发布，再打开页面核对实际效果与可编辑性。
 
 ```bash
 openyida data-card create APP_XXX --name '销售概览' --out initial.json --json

@@ -9,6 +9,8 @@ const { buildCommandManifestDigest } = require('../lib/core/agent-capabilities')
 
 const ROOT = path.join(__dirname, '..');
 const BIN = path.join(ROOT, 'bin', 'yida.js');
+// Full capability JSON includes the per-action argument contracts.
+const MAX_CLI_OUTPUT_BYTES = 4 * 1024 * 1024;
 
 let tempHome;
 
@@ -85,8 +87,7 @@ function runOk(args) {
     env: cliEnv(),
     encoding: 'utf8',
     stdio: 'pipe',
-    // The full command/agent schema exceeds Node's default 1 MiB after main integration.
-    maxBuffer: 4 * 1024 * 1024,
+    maxBuffer: MAX_CLI_OUTPUT_BYTES,
     timeout: 10000,
   });
 }
@@ -97,7 +98,7 @@ function runOkWithEnv(args, extraEnv, cwd = ROOT) {
     env: { ...cliEnv(), ...extraEnv },
     encoding: 'utf8',
     stdio: 'pipe',
-    maxBuffer: 4 * 1024 * 1024,
+    maxBuffer: MAX_CLI_OUTPUT_BYTES,
     timeout: 10000,
   });
 }
@@ -107,6 +108,7 @@ function runAnyWithEnv(args, extraEnv, cwd = ROOT, options = {}) {
     cwd,
     env: { ...cliEnv(), ...extraEnv },
     encoding: 'utf8',
+    maxBuffer: MAX_CLI_OUTPUT_BYTES,
     timeout: options.timeout || 10000,
   });
   const output = `${result.stdout || ''}${result.stderr || ''}`;
@@ -120,6 +122,19 @@ function runAnyWithEnv(args, extraEnv, cwd = ROOT, options = {}) {
       .replace(/^\(Use `node --trace-warnings \.\.\.` to show where the warning was created\)\n?/gm, ''),
   };
 }
+
+test.each([['completed', false], ['failed', true], ['completed', true]])('ask status preserves a public snapshot and its error exit through the CLI (status=%s, error=%s)', (status, failed) => {
+  const payload = { session_id: 'session-1', run_id: 'run-1', status,
+    answer: '查询结果', artifacts: [{ resourceId: 'report-1' }],
+    error: failed ? { code: 'BUSINESS_QUERY_FAILED', message: '查询未完成' } : null };
+  const preload = path.join(__dirname, 'fixtures/ask-conversation-preload.js');
+  const result = runAnyWithEnv(['ask', 'status', '--session', 'session-1', '--run', 'run-1', '--json'], {
+    NODE_OPTIONS: `--require ${JSON.stringify(preload.split(path.sep).join('/'))}`,
+    OPENYIDA_NO_AUTO_UPDATE: '1', OPENYIDA_TEST_ASK_SNAPSHOT: JSON.stringify(payload),
+  });
+  expect(result.status).toBe(failed ? 1 : 0);
+  expect(JSON.parse(result.stdout)).toMatchObject(payload);
+});
 
 test('integration help includes detail-log in an extra locale', () => {
   const result = runAnyWithEnv(['integration', '--help'], { OPENYIDA_LANG: 'ja' });
@@ -149,6 +164,7 @@ function runAny(args) {
     cwd: ROOT,
     env: cliEnv(),
     encoding: 'utf8',
+    maxBuffer: MAX_CLI_OUTPUT_BYTES,
     timeout: 10000,
   });
   const output = `${result.stdout || ''}${result.stderr || ''}`;

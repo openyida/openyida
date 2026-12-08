@@ -5,6 +5,21 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  monitor: { description: "Giám sát chủ động YiDA: chuẩn bị quy tắc, đăng ký, xem và quản lý tác vụ" },
+  ask: {
+    app_selection_help: 'Dùng lại ID ứng dụng đã chỉ định. Khi selection.status=needs_selection, hãy hỏi người dùng và chờ. Khởi tạo ứng dụng đã chọn rồi chuyển nguyên câu hỏi. Dùng lại lược đồ khả năng đã biết.',
+    capability_unavailable: "Máy chủ không hỗ trợ thao tác hoặc tham số cần thiết. Hãy cập nhật máy chủ hoặc sử dụng các khả năng được công bố.",
+    description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',
+    invalid_arguments: 'Invalid ask arguments. Run openyida ask --help and use capabilities for the operation input schema.',
+    confirmation_required: 'Show the original proposal or notification and obtain explicit user confirmation before using --confirm.',
+    invalid_session: 'The current session identity or business origin changed. Check the active OpenYida session.',
+    invalid_response: 'The ask service returned an incompatible response. Check the service contract version.',
+    forbidden: 'The current identity cannot perform this operation. Do not bypass permissions by logging in or switching identities.',
+    auth_required: 'Ask authentication is unavailable. Restore the OpenYida session without replaying business actions.',
+    request_failed: 'The ask request did not complete. Check service availability and the returned error information.',
+    result_unknown: 'The operation outcome is unknown. Inspect actual business state before retrying.',
+    managed_unsupported: 'Ask requires an ordinary CLI user session; managed task grants cannot be used.',
+  },
   import_theme: {
     usage: 'Cách dùng: openyida import <file> [name] --theme-mode modern|legacy [--json]',
     choice_required: 'Trước khi tạo lại, hãy hỏi có dùng giao diện YiDA mới nhất (khuyến nghị để có trải nghiệm tốt hơn; hình thức có thể thay đổi) hay giữ chế độ gốc. Sau câu trả lời rõ ràng, truyền --theme-mode modern hoặc chế độ gốc đã xác minh modern/legacy. Xác minh chế độ gốc nếu chưa rõ. Chưa tạo ứng dụng.',
@@ -330,11 +345,13 @@ module.exports = {
     docs: '📚 Tài liệu:'
   },
   app_list: {
-    usage: 'Cách dùng: openyida app-list [--type managed|created] [--page N] [--size N]',
+    usage: 'Cách dùng: openyida app-list [--type managed|created] [--page N] [--size N] [--keyword <text>] [--json]',
     options: 'Tùy chọn:',
     option_type: '  --type TYPE  Phạm vi: managed (mặc định) hoặc created',
     option_page: '  --page N     Số trang, mặc định: 1',
     option_size: '  --size N     Kích thước trang, mặc định: 16',
+    option_keyword: '  --keyword TEXT  Lọc tên trên trang hiện tại, không tự động chuyển trang',
+    option_json: '  --json      Trả về items, phân trang và trạng thái chọn ứng dụng',
     option_help: '  --help, -h   Hiển thị trợ giúp',
     invalid_type: 'Giá trị --type không hợp lệ “{0}”; giá trị hợp lệ: {1}',
     invalid_positive_integer: '{0} phải là số nguyên dương; giá trị nhận được: “{1}”',

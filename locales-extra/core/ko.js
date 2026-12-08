@@ -5,6 +5,21 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  monitor: { description: "YiDA 사전 모니터링: 규칙 준비, 작업 등록, 조회 및 관리" },
+  ask: {
+    app_selection_help: '명시된 앱 ID를 재사용합니다. selection.status=needs_selection이면 사용자에게 묻고 기다립니다. 선택한 앱을 초기화한 후 원래 질문을 전달합니다. 알려진 기능 스키마를 재사용합니다.',
+    capability_unavailable: "서버가 필요한 작업 또는 매개변수를 지원하지 않습니다. 서버를 업데이트하거나 제공되는 기능을 사용하세요.",
+    description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',
+    invalid_arguments: 'Invalid ask arguments. Run openyida ask --help and use capabilities for the operation input schema.',
+    confirmation_required: 'Show the original proposal or notification and obtain explicit user confirmation before using --confirm.',
+    invalid_session: 'The current session identity or business origin changed. Check the active OpenYida session.',
+    invalid_response: 'The ask service returned an incompatible response. Check the service contract version.',
+    forbidden: 'The current identity cannot perform this operation. Do not bypass permissions by logging in or switching identities.',
+    auth_required: 'Ask authentication is unavailable. Restore the OpenYida session without replaying business actions.',
+    request_failed: 'The ask request did not complete. Check service availability and the returned error information.',
+    result_unknown: 'The operation outcome is unknown. Inspect actual business state before retrying.',
+    managed_unsupported: 'Ask requires an ordinary CLI user session; managed task grants cannot be used.',
+  },
   import_theme: {
     usage: '사용법: openyida import <file> [name] --theme-mode modern|legacy [--json]',
     choice_required: '재생성 전에 최신 YiDA 테마(더 나은 사용 경험으로 권장, 모양이 달라질 수 있음)로 변경할지 기존 테마를 유지할지 물어보세요. 명확한 답변 후 --theme-mode modern 또는 확인된 기존 모드 modern/legacy를 지정하세요. 기존 모드를 모르면 먼저 확인하세요. 앱은 생성되지 않았습니다.',
@@ -330,11 +345,13 @@ module.exports = {
     docs: '📚 문서:'
   },
   app_list: {
-    usage: '사용법: openyida app-list [--type managed|created] [--page N] [--size N]',
+    usage: '사용법: openyida app-list [--type managed|created] [--page N] [--size N] [--keyword <text>] [--json]',
     options: '옵션:',
     option_type: '  --type TYPE  범위: managed(관리 중, 기본값) 또는 created(내가 생성)',
     option_page: '  --page N     페이지 번호, 기본값: 1',
     option_size: '  --size N     페이지 크기, 기본값: 16',
+    option_keyword: '  --keyword TEXT  현재 페이지의 이름 필터링, 자동 페이지 이동 없음',
+    option_json: '  --json      items, 페이지 정보 및 앱 선택 상태 출력',
     option_help: '  --help, -h   도움말 표시',
     invalid_type: '잘못된 --type 값 "{0}"; 유효한 값: {1}',
     invalid_positive_integer: '{0}은(는) 양의 정수여야 합니다. 현재 값: "{1}"',
