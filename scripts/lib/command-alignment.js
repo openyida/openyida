@@ -1,5 +1,6 @@
 'use strict';
 
+const { parseTraceCliArgs } = require('../../lib/core/trace-context');
 function validateSkillCommandReferences(index, commands) {
   const ids = new Set(commands.map(command => command.id));
   const errors = [];
@@ -47,6 +48,7 @@ function resolveParameters(entry, argv) {
 // Checks argument shape only. It never authenticates, reads inputs or executes a command.
 function validateCommandArguments(entry, argv) {
   if (argv.includes('--help') || argv.includes('-h')) {return [];}
+  try {argv = parseTraceCliArgs(argv).args;} catch (error) {return [`${entry.id}: ${error.message}`];}
   const contract = resolveParameters(entry, argv);
   if (!contract) {return [`${entry.id}: unknown subcommand`];}
   const errors = [], provided = new Set(), positionals = [];
@@ -55,11 +57,11 @@ function validateCommandArguments(entry, argv) {
   for (let i = 0; i < contract.tokens.length; i++) {
     const token = contract.tokens[i];
     if (token === '--quiet') {continue;}
-    if (!token.startsWith('--') && !options.some(option => (option.builder_options || []).includes(token))) {
-      positionals.push(token); continue;
-    }
     const equal = token.indexOf('=');
     const flag = equal < 0 ? token : token.slice(0, equal);
+    if (!token.startsWith('--') && !options.some(option => (option.builder_options || []).includes(flag))) {
+      positionals.push(token); continue;
+    }
     const arg = options.find(option => (option.builder_options || []).includes(flag)
       || (option.builder_option_pattern && new RegExp(option.builder_option_pattern, 'i').test(flag)));
     if (!arg) {errors.push(`${entry.id}: unknown option ${flag}`); continue;}
@@ -72,6 +74,11 @@ function validateCommandArguments(entry, argv) {
   for (const arg of args) {
     if (arg.source === 'positional' && positionals[arg.position] !== undefined) {provided.add(arg.name);}
     if (arg.required && !provided.has(arg.name)) {errors.push(`${entry.id}: missing ${arg.name}`);}
+  }
+  const positionalArgs = args.filter(arg => arg.source === 'positional');
+  if (contract.args && !positionalArgs.some(arg => arg.repeatable || arg.variadic)) {
+    const count = Math.max(-1, ...positionalArgs.map(arg => arg.position)) + 1;
+    if (positionals.length > count) {errors.push(`${entry.id}: unexpected positional argument ${positionals[count]}`);}
   }
   for (const constraint of contract.constraints || []) {
     const count = constraint.args.filter(name => provided.has(name)).length;
@@ -118,8 +125,28 @@ function validateDeclaredUsages(entry) {
 }
 
 function minimalUsage(usage) {
-  return usage.replace(/\[(?:--[^[\]]*|[A-Za-z][A-Za-z0-9]*)\]/g, '')
-    .replace(/\((--[^()]+?|<[^>]+>)\|[^()]+\)/g, '$1').replace(/--<locale>/g, '--en-US');
+  // 由内向外移除嵌套可选参数；不移除命令中的 JSON 数组字面量。
+  let previous;
+  do {
+    previous = usage;
+    usage = usage.replace(/\[(?:--[^[\]]*|[A-Za-z][A-Za-z0-9]*)\]/g, '');
+  } while (usage !== previous);
+  return usage.replace(/\((--[^()]+?|<[^>]+>\s*)\|[^()]+\)/g, '$1')
+    .replace(/(<[^>]+>)\|--[\w-]+\s+(?:"[^"]*"|'[^']*'|<[^>]+>)/g, '$1')
+    .replace(/\.\.\.(?=\s|$)/g, '').replace(/--<locale>/g, '--en-US');
+}
+
+/** 只截去引号外的重定向、管道和注释，保留 JSON 与描述字符串中的同名字符。 */
+function commandPart(line) {
+  let quote = null;
+  for (let i = 0; i < line.length; i++) {
+    const char = line[i];
+    if (char === '\\' && quote !== "'") {i++; continue;}
+    if (quote) {if (char === quote) {quote = null;} continue;}
+    if (char === "'" || char === '"') {quote = char; continue;}
+    if (/[>|#]/.test(char) && (i === 0 || /\s/.test(line[i - 1]))) {return line.slice(0, i).trim();}
+  }
+  return line;
 }
 
 function validateSkillCommandExamples(content, commands, commandIds) {
@@ -130,8 +157,11 @@ function validateSkillCommandExamples(content, commands, commandIds) {
   for (const block of content.matchAll(/```(?:bash|sh|shell)\s*\n([\s\S]*?)```/g)) {
     const lines = block[1].replace(/\\\r?\n\s*/g, ' ').split('\n');
     for (const line of lines) {
-      if (!/^\s*(?:openyida|yida)\s/.test(line) || /(?:^|\s)\.\.\.(?:$|\s)/.test(line)) {continue;}
-      const tokens = parseCommandLine(minimalUsage(line.trim().replace(/\s+#.*$/, ''))).slice(1);
+      if (!/^\s*(?:[A-Za-z_]\w*=(?:'[^']*'|"[^"]*"|\S+)\s+)*(?:openyida|yida)\s/.test(line) || /(?:^|\s)\.\.\.(?:$|\s)/.test(line)) {continue;}
+      let tokens = parseCommandLine(minimalUsage(commandPart(line.trim())));
+      while (/^[A-Za-z_]\w*=/.test(tokens[0])) {tokens.shift();}
+      tokens = tokens.slice(1);
+      try {tokens = parseTraceCliArgs(tokens).args;} catch (error) {errors.push(error.message); continue;}
       const entry = selected.find(item => item.path.every((part, i) => tokens[i] === part));
       if (!entry || (entry.invocations && tokens[entry.path.length]?.startsWith('<'))) {continue;}
       errors.push(...validateCommandArguments(entry, tokens.slice(entry.path.length)));

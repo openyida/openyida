@@ -221,7 +221,7 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 | 创建自定义展示页、一般门户、首页或工作台，或明确用自定义页面实现门户 | `yida-create-page`，之后交给 `yida-canvas-custom-page` 编写页面源码，再交给 `yida-publish-page` 发布 |
 | 明确要求宜搭原生门户，或明确排除用自定义页面开发门户 | `yida-create-portal` 使用 `create-portal` 创建、`portal configure` 配置，并在实际工作台验收 |
 | 开发表单字段结构 / 增删改字段 | 使用 `yida-create-form-page` 落地字段结构 |
-| 创建/查询/回滚应用草稿版本 | `yida-app-version`；创建和回滚携带 `OPENYIDA_SESSION_ID`，回滚前需确认目标版本 |
+| 创建/查询/回滚或显式发布应用草稿版本 | `yida-app-version`；携带可取得的真实会话标识，回滚与发布前确认目标；当前受管执行禁止时不绕过 |
 | 创建带审批的流程表单 | `yida-create-process` |
 | 修改已有流程节点/分支/字段权限，配置加签/转交操作权限 | `yida-process-rule` 保存；人员、字段权限及按钮按需加载 `yida-flow-node-config` |
 | 流程或自动化的节点、人员、字段权限、按钮、条件变量配置 | `yida-flow-node-config` 按六类节点与共用配置项读取；保存交回 `yida-process-rule` 或 `yida-integration` |
@@ -325,18 +325,19 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 22. **默认完成即停止**：完整应用默认以资源发布成功、轻量导航排序与适用的收尾分组完成（用 `use_skill("yida-nav-group")`）、示例数据就绪并提供按用途命名的真实入口与业务交付总结为 doneWhen；验收按[证据规则](references/execution-rules.md#发布与验收证据)执行；截图、超出收尾规则的精细导航整理和额外深读属于 optionalAfterDone，除非用户明确要求。
 23. **说清楚做什么**：用业务语言说明功能、进度、问题影响和处理办法。技术字段、命令、文件与排障过程留在内部。所有任务收尾只总结本轮结果，修改不重述完整应用或字段清单；详见[用户可见表达契约](skills/yida-design/references/ask-human-interaction-contract.md)。交付内容包含简短业务总结、核验结果、剩余事项与真实入口，按用途区分访问态前台、业务后台和开发者后台，最多三类。不得把需求信息文件、PRD、视觉设计、build manifest、资源清单、Schema 或每个表单/流程/报表分别登记成用户可见交付物；入口核验、开发者后台和范围组合按 Step 9 执行；用户明确排除的入口和单页任务范围优先。
 24. **任务收尾与经验复用**：按实际业务结果交付；可复用的配置、排障和验收经验记录在当前项目中，注明适用条件。工具问题保留版本、错误和已完成结果，OpenYida 源码维护按仓库开发指南执行。
-25. **会话追踪注入**：每次调用 `openyida` CLI 命令前，必须将当前 Agent 会话 ID 注入为环境变量，确保服务端能关联请求上下文。注入方式（二选一，优先环境变量）：
+25. **会话追踪注入**：优先携带可取得的真实 Agent 会话 ID，便于关联请求上下文。CLI 参数优先于通用环境变量，再按宿主变量回退；无法取得时不伪造 ID，不增加业务执行门槛：
    - 环境变量：在 shell 命令前内联 `OPENYIDA_SESSION_ID=<当前会话ID> openyida ...`
    - CLI 参数：`openyida --session-id <当前会话ID> <command> ...`
+   - 参数也可放在命令后：`openyida <command> ... --session-id <当前会话ID>`。必须提供有效值；`--` 后的参数不参与全局解析。
 
    会话 ID 取当前 Agent 的 conversation/session/thread ID。不同宿主的取值方式：
 
    | 宿主 | sessionId 来源 |
    | --- | --- |
-   | Qoder | 当前会话 ID |
-   | Claude Code | 当前 conversation session ID |
+   | Qoder | `QODER_SESSION_ID` 或当前会话 ID |
+   | Claude Code | `CLAUDE_CODE_SESSION_ID`，兼容 `CLAUDE_SESSION_ID` |
    | Codex | `CODEX_THREAD_ID` 环境变量值 |
-   | OpenCode | 当前 session ID |
+   | OpenCode | `OPENCODE_SESSION_ID` 或当前会话 ID |
    | 千问办公 | `QWENWORK_CHAT_ID` 环境变量值 |
    | 通用 | Agent 自身的会话标识 |
 

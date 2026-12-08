@@ -140,6 +140,8 @@ describe('resolveBaseUrl', () => {
       expect(resolveBaseUrl({
         base_url: 'https://customer.example.com/path',
       })).toBe('https://pre-yida-performance3.alibaba-inc.com');
+      expect(require('../lib/core/env-manager').resolveEndpoint({ base_url: 'https://customer.example.com/path' }))
+        .toBe('https://pre-yida-performance3.alibaba-inc.com');
     } finally {
       if (originalEndpoint === undefined) {
         delete process.env.OPENYIDA_ENDPOINT;
@@ -160,6 +162,8 @@ describe('resolveBaseUrl', () => {
       expect(resolveBaseUrl({
         base_url: 'https://customer.example.com/path',
       })).toBe('https://customer.example.com');
+      expect(require('../lib/core/env-manager').resolveEndpoint({ base_url: 'https://customer.example.com/path' }))
+        .toBe('https://customer.example.com');
     } finally {
       if (originalEndpoint === undefined) {
         delete process.env.OPENYIDA_ENDPOINT;

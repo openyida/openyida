@@ -22,9 +22,10 @@ const {
 const { COMMAND_GROUPS, buildCommandManifest, findCommandSuggestion } = require('../lib/core/command-manifest');
 const { initTraceContext, filterTraceCliArgs } = require('../lib/core/trace-context');
 
-const command = process.argv[2];
-const args = process.argv.slice(3);
-const rawArgs = process.argv.slice(3);
+const invocationArgs = filterTraceCliArgs(process.argv.slice(2));
+const command = invocationArgs[0];
+const args = invocationArgs.slice(1);
+const rawArgs = invocationArgs.slice(1);
 const { beginCommandReceipt } = require('../lib/agent/command-receipt');
 let commandReceipt;
 
@@ -70,6 +71,7 @@ function printHelp() {
   console.log('');
   console.log(`  ${YELLOW}${t('help.usage')}${RESET}  openyida <command> [args...]`);
   console.log(`  ${DIM}${t('help.alias')}${RESET}  yida`);
+  console.log(`  ${DIM}--session-id <id>${RESET}  ${t('cli.session_id_option')}`);
   console.log(SEP);
 
   for (const group of COMMAND_GROUPS) {
@@ -467,7 +469,7 @@ function applyGlobalEnvironmentFlags() {
 // 解析全局 --session-id：注入 trace context 并从 args 中剔除，
 // 避免子命令解析报错。
 function applyTraceContextFlags() {
-  initTraceContext({ args });
+  initTraceContext({ args: process.argv.slice(2) });
   const filteredArgs = filterTraceCliArgs(args);
   args.splice(0, args.length, ...filteredArgs);
 }
@@ -1112,25 +1114,8 @@ async function dispatchCommand() {
     }
 
     case 'app-version': {
-      const subCommand = args[0];
-      const subArgs = args.slice(1);
-      const versionActions = ['create', 'list', 'rollback', 'publish'];
-      if (!subCommand || subCommand === '--help' || subCommand === '-h') {
-        const { usage } = require('../lib/core/chalk');
-        usage(
-          'openyida app-version <create|list|rollback|publish> <appType> [args]',
-          'openyida app-version create APP_XXX --description "checkpoint"'
-        );
-        break;
-      }
-      if (!versionActions.includes(subCommand)) {
-        throwCliUsage(
-          '用法: openyida app-version <create|list|rollback|publish> <appType> [args]',
-          '示例: openyida app-version create APP_XXX --description "checkpoint"'
-        );
-      }
       const { run: runAppVersion } = require('../lib/app/app-version');
-      await runAppVersion(subCommand, subArgs);
+      await runAppVersion(args[0], args.slice(1));
       break;
     }
 

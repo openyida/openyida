@@ -16,6 +16,7 @@ describe('trace-context', () => {
     delete process.env.OPENYIDA_SESSION_ID;
     delete process.env.CODEX_THREAD_ID;
     delete process.env.CLAUDE_SESSION_ID;
+    delete process.env.CLAUDE_CODE_SESSION_ID;
     delete process.env.QODER_SESSION_ID;
     delete process.env.OPENCODE_SESSION_ID;
     delete process.env.QWENWORK_CHAT_ID;
@@ -34,6 +35,27 @@ describe('trace-context', () => {
   test('无 trace 信息时返回空 headers', () => {
     expect(getTraceHeaders()).toEqual({});
     expect(getSessionId()).toBe('');
+  });
+
+  test('an explicit env snapshot is isolated from the parent host and supports the native Claude variable', () => {
+    process.env.OPENYIDA_SESSION_ID = 'parent-session';
+    initTraceContext({ env: {}, args: [] });
+    expect(getSessionId()).toBe('');
+    initTraceContext({ env: { CLAUDE_CODE_SESSION_ID: 'claude-native' }, args: [] });
+    expect(getSessionId()).toBe('claude-native');
+  });
+
+  test('session flags support prefix, suffix, equals and last-value precedence without leaking into command args', () => {
+    const args = ['--session-id', 'first', 'app-version', 'list', 'APP_1', '--session-id=last', '--json'];
+    initTraceContext({ env: { OPENYIDA_SESSION_ID: 'environment' }, args });
+    expect(getSessionId()).toBe('last');
+    expect(filterTraceCliArgs(args)).toEqual(['app-version', 'list', 'APP_1', '--json']);
+    expect(filterTraceCliArgs(['app-version', '--', '--session-id', 'literal']))
+      .toEqual(['app-version', '--', '--session-id', 'literal']);
+  });
+
+  test.each([['--session-id'], ['--session-id', '-h'], ['--session-id='], ['--session-id', 'bad\r\nheader']])('invalid explicit session arguments fail before a request: %j', (...args) => {
+    expect(() => initTraceContext({ env: {}, args })).toThrow(expect.objectContaining({ code: 'CLI_INVALID_ARGUMENTS' }));
   });
 
   test('读取 OPENYIDA_SESSION_ID', () => {

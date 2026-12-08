@@ -38,6 +38,12 @@ beforeEach(() => {
 });
 
 describe('app version requests', () => {
+  test('list unwraps the nested result array returned by the version service', async () => {
+    utils.httpGet.mockResolvedValue({ success: true, content: { success: true, result: [{ version: 'v2' }] } });
+    await expect(listVersions(parseArgs('list', ['APP_1']))).resolves.toMatchObject({ versions: [{ version: 'v2' }] });
+    utils.httpGet.mockResolvedValue({ success: true, content: { unexpected: true } });
+    await expect(listVersions(parseArgs('list', ['APP_1']))).rejects.toMatchObject({ code: 'APP_VERSION_INVALID_RESPONSE' });
+  });
   test('createDraft builds createAgentDraftVersion URL and body', async () => {
     utils.httpPost.mockResolvedValue({ success: true, content: 'v1.2.3' });
 
@@ -221,6 +227,18 @@ describe('app version requests', () => {
 });
 
 describe('app version argument parsing', () => {
+  test.each(['--description', '--desc', '-d'])('create accepts the declared alias %s with separate or equal values', flag => {
+    expect(parseArgs('create', ['APP_1', flag, 'checkpoint'])).toMatchObject({ description: 'checkpoint' });
+    expect(parseArgs('create', ['APP_1', `${flag}=checkpoint`])).toMatchObject({ description: 'checkpoint' });
+  });
+
+  test.each(['list', 'rollback', 'publish'])('%s rejects create-only description before authentication', async action => {
+    await expect(run(action, ['APP_1', ...(action === 'rollback' ? ['v1'] : []), '--description', 'ignored']))
+      .rejects.toMatchObject({ code: 'CLI_INVALID_ARGUMENTS' });
+    expect(createAuthRef).not.toHaveBeenCalled();
+    expect(utils.httpPost).not.toHaveBeenCalled();
+    expect(utils.httpGet).not.toHaveBeenCalled();
+  });
   test('create parses description option', () => {
     const params = parseArgs('create', ['APP_1', '--description', 'desc', '-d', 'short']);
     expect(params.appType).toBe('APP_1');
@@ -271,6 +289,28 @@ describe('normalizeVersion', () => {
 });
 
 describe('app version run', () => {
+  test.each(['create', 'list', 'rollback', 'publish'])('%s exposes parameterized JSON help without login', async action => {
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      await run(action, ['--help', '--json']);
+      expect(log).toHaveBeenCalledTimes(1);
+      const help = JSON.parse(log.mock.calls[0][0]);
+      expect(help).toMatchObject({ success: true, help: true, action });
+      expect(help.args.find(arg => arg.name === 'version')?.required).toBe(action === 'rollback' ? true : undefined);
+      expect(createAuthRef).not.toHaveBeenCalled();
+    } finally {log.mockRestore();}
+  });
+
+  test.each([[], ['--json']])('list stdout is one JSON document regardless of human progress mode %j', async (...flags) => {
+    utils.httpGet.mockResolvedValue({ success: true, content: [{ version: 'v1' }] });
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      await run('list', ['APP_1', ...flags]);
+      expect(log).toHaveBeenCalledTimes(1);
+      expect(JSON.parse(log.mock.calls[0][0])).toMatchObject({ success: true, versions: [{ version: 'v1' }] });
+    } finally {log.mockRestore(); error.mockRestore();}
+  });
   test('missing appType throws usage', async () => {
     await expect(run('create', [])).rejects.toMatchObject({
       isCliError: true,
