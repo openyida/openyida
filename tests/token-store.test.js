@@ -719,4 +719,27 @@ describe('token-store', () => {
     expect(maskToken('1234567890abcdefg')).toBe('12345678...bcdefg');
     expect(maskToken('short')).toBe('shor...');
   });
+
+  test('credential file mode only ever tightens: no group or other bits survive a rewrite', () => {
+    const options = { projectRoot, authDir };
+    const session = {
+      access_token: 'first', refresh_token: 'refresh',
+      base_url: 'https://www.aliwork.com', client_id: 'cli',
+      corp_id: 'corp-a', user_id: 'user-a',
+    };
+    const tokenFile = getTokenFilePath(options);
+
+    saveProjectLegacyTokenSession(session, options);
+
+    // 历史上被其他工具写成全局可读时，重写必须把 group / other 位裁掉，
+    // 而不是把 0644 当成“既有权限”永久保留下去。
+    fs.chmodSync(tokenFile, 0o644);
+    saveProjectLegacyTokenSession({ ...session, access_token: 'second' }, options);
+    expect(fs.statSync(tokenFile).mode & 0o777).toBe(0o600);
+
+    // 用户主动 chmod 444 锁文件时保留属主读位，同样不得留下 group / other 位。
+    fs.chmodSync(tokenFile, 0o444);
+    saveProjectLegacyTokenSession({ ...session, access_token: 'third' }, options);
+    expect(fs.statSync(tokenFile).mode & 0o777).toBe(0o400);
+  });
 });

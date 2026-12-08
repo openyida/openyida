@@ -2600,3 +2600,39 @@ Object.assign(module.exports.agent || (module.exports.agent = {}), {
   runtime_catalog_unavailable: 'Bản cài đặt này thiếu cấu hình thực thi cho hệ thống hiện tại. Hãy kiểm tra bản cài đặt và khả năng hỗ trợ hệ điều hành, kiến trúc bộ xử lý.',
   development_paths_required: 'Chế độ phát triển yêu cầu cả --runtime-path và --runtime-manifest.'
 });
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_app_version: 'Quản lý phiên bản nháp của ứng dụng (tạo / liệt kê / hoàn tác / xuất bản)',
+});
+
+Object.assign(module.exports, {
+  app_version: {
+    title: 'Quản lý phiên bản nháp ứng dụng Yida',
+    description_label: 'Mô tả',
+    version_label: 'Phiên bản đích',
+    create_usage: 'openyida app-version create <appType> [--description <desc>]',
+    create_example: 'openyida app-version create APP_XXX --description "checkpoint before big change"',
+    list_usage: 'openyida app-version list <appType> [--json]',
+    list_example: 'openyida app-version list APP_XXX',
+    rollback_usage: 'openyida app-version rollback <appType> <version>',
+    rollback_example: 'openyida app-version rollback APP_XXX v123',
+    publish_usage: 'openyida app-version publish <appType>',
+    publish_example: 'openyida app-version publish APP_XXX',
+    missing_app_type: 'Lỗi: thiếu tham số appType',
+    missing_version: 'Lỗi: thiếu tham số phiên bản đích',
+    missing_description_value: 'Lỗi: --description cần giá trị mô tả',
+    invalid_argument: 'Tham số không được hỗ trợ: {0}',
+    invalid_action: 'Thao tác phiên bản không được hỗ trợ: {0}',
+    request_failed: 'Thao tác phiên bản ứng dụng thất bại: {0}',
+    need_login: 'Phiên đăng nhập đã hết hạn, hãy chạy lại openyida login',
+    create_success: 'Đã tạo phiên bản nháp',
+    list_success: 'Tìm thấy {0} phiên bản nháp',
+    rollback_success: 'Đã hoàn tác phiên bản nháp',
+    publish_success: 'Đã xuất bản phiên bản nháp',
+    empty_list: 'Chưa có phiên bản nháp nào',
+    step_create: 'Tạo phiên bản nháp',
+    step_list: 'Liệt kê phiên bản nháp',
+    step_rollback: 'Hoàn tác tài nguyên phiên bản nháp',
+    step_publish: 'Xuất bản phiên bản nháp',
+  },
+});

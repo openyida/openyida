@@ -20,6 +20,7 @@ const {
   toErrorPayload,
 } = require('../lib/core/cli-error');
 const { COMMAND_GROUPS, buildCommandManifest, findCommandSuggestion } = require('../lib/core/command-manifest');
+const { initTraceContext, filterTraceCliArgs } = require('../lib/core/trace-context');
 
 const command = process.argv[2];
 const args = process.argv.slice(3);
@@ -463,6 +464,14 @@ function applyGlobalEnvironmentFlags() {
   args.splice(0, args.length, ...filteredArgs);
 }
 
+// 解析全局 --session-id：注入 trace context 并从 args 中剔除，
+// 避免子命令解析报错。
+function applyTraceContextFlags() {
+  initTraceContext({ args });
+  const filteredArgs = filterTraceCliArgs(args);
+  args.splice(0, args.length, ...filteredArgs);
+}
+
 // 解析全局 --quiet 开关：从 args 中剔除并设置 YIDA_QUIET=1，让 chalk.js
 // 的所有装饰输出（banner/step/info/...）变 no-op，AI 即可直接 `... --quiet | jq`。
 function applyQuietFlag() {
@@ -644,6 +653,7 @@ async function main() {
   });
   assertManagedInvocation(command, rawArgs);
   applyQuietFlag();
+  applyTraceContextFlags();
   // 一次性票据只在当前进程消费，不能先自更新并重启命令。
   switch (command) {
     case 'login-qwenwork':
@@ -1098,6 +1108,29 @@ async function dispatchCommand() {
     case 'app-offline': {
       const { run: runAppLifecycle } = require('../lib/app/app-lifecycle');
       await runAppLifecycle(command === 'app-online' ? 'online' : 'offline', args);
+      break;
+    }
+
+    case 'app-version': {
+      const subCommand = args[0];
+      const subArgs = args.slice(1);
+      const versionActions = ['create', 'list', 'rollback', 'publish'];
+      if (!subCommand || subCommand === '--help' || subCommand === '-h') {
+        const { usage } = require('../lib/core/chalk');
+        usage(
+          'openyida app-version <create|list|rollback|publish> <appType> [args]',
+          'openyida app-version create APP_XXX --description "checkpoint"'
+        );
+        break;
+      }
+      if (!versionActions.includes(subCommand)) {
+        throwCliUsage(
+          '用法: openyida app-version <create|list|rollback|publish> <appType> [args]',
+          '示例: openyida app-version create APP_XXX --description "checkpoint"'
+        );
+      }
+      const { run: runAppVersion } = require('../lib/app/app-version');
+      await runAppVersion(subCommand, subArgs);
       break;
     }
 

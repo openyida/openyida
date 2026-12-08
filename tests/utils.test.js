@@ -19,6 +19,7 @@ const {
   httpGet,
 } = require('../lib/core/utils');
 const { buildBrowserHandoff } = require('../lib/core/browser-handoff');
+const { resetTraceContext } = require('../lib/core/trace-context');
 
 jest.mock('../lib/auth/token-auth', () => ({
   getAccessToken: jest.fn(() => 'test-access-token'),
@@ -100,9 +101,60 @@ describe('resolveBaseUrl', () => {
     }
   });
 
-  test('鉴权服务返回的业务 base_url 优先于 OPENYIDA_ENDPOINT', () => {
+  // isManagedRuntime 的完整判定清单（与 lib/core/env-manager.js 保持一致）。
+  // 跑测试的宿主可能注入其中任意变量（本机就注入过 QWENWORK_*），用例必须
+  // 对它们免疫：先快照再清空，finally 恢复。
+  const MANAGED_RUNTIME_ENV_KEYS = [
+    'QWENWORK', 'AGENT_PLATFORM', 'OPENYIDA_MANAGED_RUNTIME', 'CI', 'CODEX_CI',
+    'QWENWORK_CLIENT', 'QWENWORK_WORKSPACE_DIR', 'QWENWORK_SANDBOX_ID',
+    'QWENWORK_PREVIEW_URL', 'QWENWORK_VNC_URL', 'MULERUN_CHAT_ID',
+    'MULE_DATA_DIR', 'MULE_WORKSPACE_DIR', 'MULE_SANDBOX_ID',
+  ];
+
+  function snapshotManagedEnv() {
+    const snapshot = {};
+    for (const key of MANAGED_RUNTIME_ENV_KEYS) {
+      snapshot[key] = process.env[key];
+      delete process.env[key];
+    }
+    return snapshot;
+  }
+
+  function restoreManagedEnv(snapshot) {
+    for (const key of MANAGED_RUNTIME_ENV_KEYS) {
+      if (snapshot[key] === undefined) {
+        delete process.env[key];
+      } else {
+        process.env[key] = snapshot[key];
+      }
+    }
+  }
+
+  test('受管运行态下 OPENYIDA_ENDPOINT 覆盖登录缓存中的 base_url', () => {
     const originalEndpoint = process.env.OPENYIDA_ENDPOINT;
-    process.env.OPENYIDA_ENDPOINT = 'https://www.aliwork.com';
+    const managedSnapshot = snapshotManagedEnv();
+    process.env.OPENYIDA_ENDPOINT = 'https://pre-yida-performance3.alibaba-inc.com';
+    process.env.QWENWORK = '1';
+
+    try {
+      expect(resolveBaseUrl({
+        base_url: 'https://customer.example.com/path',
+      })).toBe('https://pre-yida-performance3.alibaba-inc.com');
+    } finally {
+      if (originalEndpoint === undefined) {
+        delete process.env.OPENYIDA_ENDPOINT;
+      } else {
+        process.env.OPENYIDA_ENDPOINT = originalEndpoint;
+      }
+      restoreManagedEnv(managedSnapshot);
+    }
+  });
+
+  test('裸用户终端 OPENYIDA_ENDPOINT 不覆盖登录缓存中的 base_url', () => {
+    const originalEndpoint = process.env.OPENYIDA_ENDPOINT;
+    const managedSnapshot = snapshotManagedEnv();
+    // 只设端点变量、清空全部受管态标记，模拟普通用户终端
+    process.env.OPENYIDA_ENDPOINT = 'https://pre-yida-performance3.alibaba-inc.com';
 
     try {
       expect(resolveBaseUrl({
@@ -114,6 +166,7 @@ describe('resolveBaseUrl', () => {
       } else {
         process.env.OPENYIDA_ENDPOINT = originalEndpoint;
       }
+      restoreManagedEnv(managedSnapshot);
     }
   });
 });
@@ -171,27 +224,27 @@ describe('isLoginExpired', () => {
   });
 });
 
+function listen(server) {
+  return new Promise((resolve) => {
+    server.listen(0, '127.0.0.1', () => resolve(server.address().port));
+  });
+}
+
+function closeServer(server) {
+  return new Promise((resolve, reject) => {
+    server.close((err) => {
+      if (err) {
+        reject(err);
+        return;
+      }
+      resolve();
+    });
+  });
+}
+
 // ── HTTP redirect login detection ────────────────────────────────────
 
 describe('http redirect login detection', () => {
-  function listen(server) {
-    return new Promise((resolve) => {
-      server.listen(0, '127.0.0.1', () => resolve(server.address().port));
-    });
-  }
-
-  function closeServer(server) {
-    return new Promise((resolve, reject) => {
-      server.close((err) => {
-        if (err) {
-          reject(err);
-          return;
-        }
-        resolve();
-      });
-    });
-  }
-
   test('httpPost 将 302 跳转识别为需要重新登录', async () => {
     const server = http.createServer((req, res) => {
       res.statusCode = 302;
@@ -322,6 +375,91 @@ describe('http redirect login detection', () => {
   });
 });
 
+// ── trace headers ─────────────────────────────────────────────────────
+
+describe('HTTP trace headers', () => {
+  const originalEnv = { ...process.env };
+
+  beforeEach(() => {
+    resetTraceContext();
+    delete process.env.OPENYIDA_SESSION_ID;
+    delete process.env.CODEX_THREAD_ID;
+  });
+
+  afterEach(() => {
+    resetTraceContext();
+    Object.keys(process.env).forEach((key) => {
+      if (!(key in originalEnv)) {
+        delete process.env[key];
+      }
+    });
+    Object.assign(process.env, originalEnv);
+  });
+
+  test('httpPost 携带 openyida-x-sessionId', async () => {
+    let capturedHeaders = null;
+    const server = http.createServer((req, res) => {
+      capturedHeaders = req.headers;
+      res.statusCode = 200;
+      res.end(JSON.stringify({ success: true }));
+    });
+    const port = await listen(server);
+
+    process.env.OPENYIDA_SESSION_ID = 'sess-http';
+
+    try {
+      await httpPost(`http://127.0.0.1:${port}`, '/trace', 'a=1', { silentStatus: true });
+      expect(capturedHeaders).toMatchObject({
+        'openyida-x-sessionid': 'sess-http',
+      });
+    } finally {
+      await closeServer(server);
+    }
+  });
+
+  test('httpPostJson 携带 trace header', async () => {
+    let capturedHeaders = null;
+    const server = http.createServer((req, res) => {
+      capturedHeaders = req.headers;
+      res.statusCode = 200;
+      res.end(JSON.stringify({ success: true }));
+    });
+    const port = await listen(server);
+
+    process.env.CODEX_THREAD_ID = 'codex-thread-http';
+
+    try {
+      await httpPostJson(`http://127.0.0.1:${port}`, '/trace', {}, { silentStatus: true });
+      expect(capturedHeaders).toMatchObject({
+        'openyida-x-sessionid': 'codex-thread-http',
+      });
+    } finally {
+      await closeServer(server);
+    }
+  });
+
+  test('httpGet 携带 trace header', async () => {
+    let capturedHeaders = null;
+    const server = http.createServer((req, res) => {
+      capturedHeaders = req.headers;
+      res.statusCode = 200;
+      res.end(JSON.stringify({ success: true }));
+    });
+    const port = await listen(server);
+
+    process.env.OPENYIDA_SESSION_ID = 'sess-get';
+
+    try {
+      await httpGet(`http://127.0.0.1:${port}`, '/trace', { a: 1 }, { silentStatus: true });
+      expect(capturedHeaders).toMatchObject({
+        'openyida-x-sessionid': 'sess-get',
+      });
+    } finally {
+      await closeServer(server);
+    }
+  });
+});
+
 // ── requestWithAutoLogin ──────────────────────────────────────────────
 
 describe('requestWithAutoLogin', () => {
@@ -383,8 +521,11 @@ describe('requestWithAutoLogin', () => {
 
   test('登录失效且 refresh 成功时刷新 token 并重试原请求', async () => {
     jest.resetModules();
+    // OPENYIDA_ENDPOINT 在 resolveBaseUrl 里优先级最高，会覆盖 authData.base_url。
+    // 这里断言的是刷新后回写企业业务域名，因此必须对该环境变量免疫，否则宿主
+    // 注入了 OPENYIDA_ENDPOINT 时 baseUrl 断言会跟着变。
     const originalEndpoint = process.env.OPENYIDA_ENDPOINT;
-    process.env.OPENYIDA_ENDPOINT = 'https://www.aliwork.com';
+    delete process.env.OPENYIDA_ENDPOINT;
     try {
       const tokenRefresh = jest.fn().mockResolvedValue({
         access_token: 'new-access-token',

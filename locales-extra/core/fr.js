@@ -2602,3 +2602,39 @@ Object.assign(module.exports.agent || (module.exports.agent = {}), {
   runtime_catalog_unavailable: 'Cette installation ne contient pas de configuration d’exécution pour ce système. Vérifiez l’installation et la prise en charge du système et de l’architecture du processeur.',
   development_paths_required: 'Le mode développement nécessite --runtime-path et --runtime-manifest.'
 });
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_app_version: 'Gérer les versions de brouillon (créer / lister / restaurer / publier)',
+});
+
+Object.assign(module.exports, {
+  app_version: {
+    title: 'Gestion des versions de brouillon de l\u2019application',
+    description_label: 'Description',
+    version_label: 'Version cible',
+    create_usage: 'openyida app-version create <appType> [--description <desc>]',
+    create_example: 'openyida app-version create APP_XXX --description "checkpoint before big change"',
+    list_usage: 'openyida app-version list <appType> [--json]',
+    list_example: 'openyida app-version list APP_XXX',
+    rollback_usage: 'openyida app-version rollback <appType> <version>',
+    rollback_example: 'openyida app-version rollback APP_XXX v123',
+    publish_usage: 'openyida app-version publish <appType>',
+    publish_example: 'openyida app-version publish APP_XXX',
+    missing_app_type: 'Erreur : argument appType manquant',
+    missing_version: 'Erreur : argument de version cible manquant',
+    missing_description_value: 'Erreur : --description nécessite une valeur de description',
+    invalid_argument: 'Argument non pris en charge : {0}',
+    invalid_action: 'Action de version non prise en charge : {0}',
+    request_failed: 'Opération de version échouée : {0}',
+    need_login: 'Session expirée, relancez openyida login',
+    create_success: 'Version de brouillon créée',
+    list_success: '{0} version(s) de brouillon trouvée(s)',
+    rollback_success: 'Version de brouillon restaurée',
+    publish_success: 'Version de brouillon publiée',
+    empty_list: 'Aucune version de brouillon',
+    step_create: 'Créer une version de brouillon',
+    step_list: 'Lister les versions de brouillon',
+    step_rollback: 'Restaurer les ressources de la version de brouillon',
+    step_publish: 'Publier la version de brouillon',
+  },
+});

@@ -2600,3 +2600,39 @@ Object.assign(module.exports.agent || (module.exports.agent = {}), {
   runtime_catalog_unavailable: 'Diese Installation enthält keine Laufzeitkonfiguration für dieses System. Prüfen Sie die Installation und die Unterstützung von Betriebssystem und Prozessorarchitektur.',
   development_paths_required: 'Der Entwicklungsmodus erfordert sowohl --runtime-path als auch --runtime-manifest.'
 });
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_app_version: 'Entwurfsversionen der App verwalten (erstellen / auflisten / zurücksetzen / veröffentlichen)',
+});
+
+Object.assign(module.exports, {
+  app_version: {
+    title: 'Verwaltung der App-Entwurfsversionen',
+    description_label: 'Beschreibung',
+    version_label: 'Zielversion',
+    create_usage: 'openyida app-version create <appType> [--description <desc>]',
+    create_example: 'openyida app-version create APP_XXX --description "checkpoint before big change"',
+    list_usage: 'openyida app-version list <appType> [--json]',
+    list_example: 'openyida app-version list APP_XXX',
+    rollback_usage: 'openyida app-version rollback <appType> <version>',
+    rollback_example: 'openyida app-version rollback APP_XXX v123',
+    publish_usage: 'openyida app-version publish <appType>',
+    publish_example: 'openyida app-version publish APP_XXX',
+    missing_app_type: 'Fehler: Argument appType fehlt',
+    missing_version: 'Fehler: Argument für die Zielversion fehlt',
+    missing_description_value: 'Fehler: --description benötigt einen Beschreibungswert',
+    invalid_argument: 'Nicht unterstütztes Argument: {0}',
+    invalid_action: 'Nicht unterstützte App-Versionsaktion: {0}',
+    request_failed: 'App-Versionsaktion fehlgeschlagen: {0}',
+    need_login: 'Sitzung abgelaufen, bitte openyida login erneut ausführen',
+    create_success: 'Entwurfsversion erstellt',
+    list_success: '{0} Entwurfsversionen gefunden',
+    rollback_success: 'Entwurfsversion zurückgesetzt',
+    publish_success: 'Entwurfsversion veröffentlicht',
+    empty_list: 'Noch keine Entwurfsversionen',
+    step_create: 'Entwurfsversion erstellen',
+    step_list: 'Entwurfsversionen auflisten',
+    step_rollback: 'Ressourcen der Entwurfsversion zurücksetzen',
+    step_publish: 'Entwurfsversion veröffentlichen',
+  },
+});

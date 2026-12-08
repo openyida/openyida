@@ -2602,3 +2602,39 @@ Object.assign(module.exports.agent || (module.exports.agent = {}), {
   runtime_catalog_unavailable: 'يفتقر هذا التثبيت إلى إعداد تشغيل لهذا النظام. تحقق من اكتمال التثبيت ودعم نظام التشغيل وبنية المعالج.',
   development_paths_required: 'يتطلب وضع التطوير كلا الخيارين --runtime-path و--runtime-manifest.'
 });
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_app_version: 'إدارة نسخ التطبيق المسودة (إنشاء / سرد / تراجع / نشر)',
+});
+
+Object.assign(module.exports, {
+  app_version: {
+    title: 'إدارة نسخ التطبيق المسودة في ييدا',
+    description_label: 'الوصف',
+    version_label: 'الإصدار الهدف',
+    create_usage: 'openyida app-version create <appType> [--description <desc>]',
+    create_example: 'openyida app-version create APP_XXX --description "checkpoint before big change"',
+    list_usage: 'openyida app-version list <appType> [--json]',
+    list_example: 'openyida app-version list APP_XXX',
+    rollback_usage: 'openyida app-version rollback <appType> <version>',
+    rollback_example: 'openyida app-version rollback APP_XXX v123',
+    publish_usage: 'openyida app-version publish <appType>',
+    publish_example: 'openyida app-version publish APP_XXX',
+    missing_app_type: 'خطأ: الوسيطة appType مفقودة',
+    missing_version: 'خطأ: وسيطة الإصدار الهدف مفقودة',
+    missing_description_value: 'خطأ: --description تتطلب قيمة للوصف',
+    invalid_argument: 'وسيطة غير مدعومة: {0}',
+    invalid_action: 'عملية إصدار غير مدعومة: {0}',
+    request_failed: 'فشلت عملية إصدار التطبيق: {0}',
+    need_login: 'انتهت صلاحية تسجيل الدخول، يرجى تشغيل openyida login مجددًا',
+    create_success: 'تم إنشاء النسخة المسودة',
+    list_success: 'تم العثور على {0} نسخة مسودة',
+    rollback_success: 'تم التراجع عن النسخة المسودة',
+    publish_success: 'تم نشر النسخة المسودة',
+    empty_list: 'لا توجد نسخ مسودة بعد',
+    step_create: 'إنشاء نسخة مسودة',
+    step_list: 'سرد النسخ المسودة',
+    step_rollback: 'التراجع عن موارد النسخة المسودة',
+    step_publish: 'نشر النسخة المسودة',
+  },
+});

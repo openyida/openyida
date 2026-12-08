@@ -2563,3 +2563,39 @@ Object.assign(module.exports.agent || (module.exports.agent = {}), {
   runtime_catalog_unavailable: '目前安裝缺少此系統的執行元件設定。請檢查安裝是否完整，以及作業系統與處理器架構是否受支援。',
   development_paths_required: '開發模式必須同時提供 --runtime-path 和 --runtime-manifest。'
 });
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_app_version: '管理應用草稿版本（建立 / 查詢 / 回滾 / 發佈）',
+});
+
+Object.assign(module.exports, {
+  app_version: {
+    title: '宜搭應用草稿版本管理',
+    description_label: '描述',
+    version_label: '目標版本',
+    create_usage: 'openyida app-version create <appType> [--description <desc>]',
+    create_example: 'openyida app-version create APP_XXX --description "checkpoint before big change"',
+    list_usage: 'openyida app-version list <appType> [--json]',
+    list_example: 'openyida app-version list APP_XXX',
+    rollback_usage: 'openyida app-version rollback <appType> <version>',
+    rollback_example: 'openyida app-version rollback APP_XXX v123',
+    publish_usage: 'openyida app-version publish <appType>',
+    publish_example: 'openyida app-version publish APP_XXX',
+    missing_app_type: '錯誤: 缺少 appType 參數',
+    missing_version: '錯誤: 缺少目標版本參數',
+    missing_description_value: '錯誤: --description 需要一個描述值',
+    invalid_argument: '不支援的參數: {0}',
+    invalid_action: '不支援的應用版本操作: {0}',
+    request_failed: '應用版本操作失敗: {0}',
+    need_login: '登入態失效，請重新執行 openyida login',
+    create_success: '草稿版本建立成功',
+    list_success: '查詢到 {0} 個草稿版本',
+    rollback_success: '草稿版本回滾成功',
+    publish_success: '草稿版本發佈成功',
+    empty_list: '暫無草稿版本',
+    step_create: '建立草稿版本',
+    step_list: '查詢草稿版本清單',
+    step_rollback: '回滾草稿版本資源',
+    step_publish: '發佈草稿版本',
+  },
+});

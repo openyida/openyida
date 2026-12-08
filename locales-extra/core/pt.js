@@ -2602,3 +2602,39 @@ Object.assign(module.exports.agent || (module.exports.agent = {}), {
   runtime_catalog_unavailable: 'Esta instalação não contém a configuração de execução para este sistema. Verifique a instalação e o suporte ao sistema operacional e à arquitetura do processador.',
   development_paths_required: 'O modo de desenvolvimento exige --runtime-path e --runtime-manifest.'
 });
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_app_version: 'Gerenciar versões de rascunho do app (criar / listar / reverter / publicar)',
+});
+
+Object.assign(module.exports, {
+  app_version: {
+    title: 'Gerenciamento de versões de rascunho do app',
+    description_label: 'Descrição',
+    version_label: 'Versão de destino',
+    create_usage: 'openyida app-version create <appType> [--description <desc>]',
+    create_example: 'openyida app-version create APP_XXX --description "checkpoint before big change"',
+    list_usage: 'openyida app-version list <appType> [--json]',
+    list_example: 'openyida app-version list APP_XXX',
+    rollback_usage: 'openyida app-version rollback <appType> <version>',
+    rollback_example: 'openyida app-version rollback APP_XXX v123',
+    publish_usage: 'openyida app-version publish <appType>',
+    publish_example: 'openyida app-version publish APP_XXX',
+    missing_app_type: 'Erro: argumento appType ausente',
+    missing_version: 'Erro: argumento da versão de destino ausente',
+    missing_description_value: 'Erro: --description requer um valor de descrição',
+    invalid_argument: 'Argumento não compatível: {0}',
+    invalid_action: 'Ação de versão não compatível: {0}',
+    request_failed: 'Falha na operação de versão do app: {0}',
+    need_login: 'Sessão expirada; execute openyida login novamente',
+    create_success: 'Versão de rascunho criada',
+    list_success: '{0} versão(ões) de rascunho encontrada(s)',
+    rollback_success: 'Versão de rascunho revertida',
+    publish_success: 'Versão de rascunho publicada',
+    empty_list: 'Nenhuma versão de rascunho ainda',
+    step_create: 'Criar versão de rascunho',
+    step_list: 'Listar versões de rascunho',
+    step_rollback: 'Reverter recursos da versão de rascunho',
+    step_publish: 'Publicar versão de rascunho',
+  },
+});

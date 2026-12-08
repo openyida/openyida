@@ -2601,3 +2601,39 @@ Object.assign(module.exports.agent || (module.exports.agent = {}), {
   runtime_catalog_unavailable: '현재 시스템의 실행 구성 요소 설정이 없습니다. 설치가 완료되었는지, 운영 체제와 프로세서 아키텍처가 지원되는지 확인하세요.',
   development_paths_required: '개발 모드에는 --runtime-path와 --runtime-manifest가 모두 필요합니다.'
 });
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_app_version: '앱 초안 버전 관리(생성 / 목록 / 롤백 / 게시)',
+});
+
+Object.assign(module.exports, {
+  app_version: {
+    title: 'Yida 앱 초안 버전 관리',
+    description_label: '설명',
+    version_label: '대상 버전',
+    create_usage: 'openyida app-version create <appType> [--description <desc>]',
+    create_example: 'openyida app-version create APP_XXX --description "checkpoint before big change"',
+    list_usage: 'openyida app-version list <appType> [--json]',
+    list_example: 'openyida app-version list APP_XXX',
+    rollback_usage: 'openyida app-version rollback <appType> <version>',
+    rollback_example: 'openyida app-version rollback APP_XXX v123',
+    publish_usage: 'openyida app-version publish <appType>',
+    publish_example: 'openyida app-version publish APP_XXX',
+    missing_app_type: '오류: appType 인수가 없습니다',
+    missing_version: '오류: 대상 버전 인수가 없습니다',
+    missing_description_value: '오류: --description에는 설명 값이 필요합니다',
+    invalid_argument: '지원되지 않는 인수: {0}',
+    invalid_action: '지원되지 않는 앱 버전 작업: {0}',
+    request_failed: '앱 버전 작업 실패: {0}',
+    need_login: '로그인이 만료되었습니다. openyida login을 다시 실행하세요',
+    create_success: '초안 버전이 생성되었습니다',
+    list_success: '초안 버전 {0}개를 찾았습니다',
+    rollback_success: '초안 버전이 롤백되었습니다',
+    publish_success: '초안 버전이 게시되었습니다',
+    empty_list: '아직 초안 버전이 없습니다',
+    step_create: '초안 버전 생성',
+    step_list: '초안 버전 목록',
+    step_rollback: '초안 버전 리소스 롤백',
+    step_publish: '초안 버전 게시',
+  },
+});

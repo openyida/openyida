@@ -2529,3 +2529,39 @@ Object.assign(module.exports.agent || (module.exports.agent = {}), {
   runtime_catalog_unavailable: 'このシステムの実行コンポーネント設定がありません。インストールが完全で、OS とプロセッサのアーキテクチャがサポートされているか確認してください。',
   development_paths_required: '開発モードには --runtime-path と --runtime-manifest の両方が必要です。'
 });
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_app_version: 'アプリのドラフトバージョンを管理（作成 / 一覧 / ロールバック / 公開）',
+});
+
+Object.assign(module.exports, {
+  app_version: {
+    title: 'Yida アプリドラフトバージョン管理',
+    description_label: '説明',
+    version_label: '対象バージョン',
+    create_usage: 'openyida app-version create <appType> [--description <desc>]',
+    create_example: 'openyida app-version create APP_XXX --description "checkpoint before big change"',
+    list_usage: 'openyida app-version list <appType> [--json]',
+    list_example: 'openyida app-version list APP_XXX',
+    rollback_usage: 'openyida app-version rollback <appType> <version>',
+    rollback_example: 'openyida app-version rollback APP_XXX v123',
+    publish_usage: 'openyida app-version publish <appType>',
+    publish_example: 'openyida app-version publish APP_XXX',
+    missing_app_type: 'エラー: appType 引数がありません',
+    missing_version: 'エラー: 対象バージョン引数がありません',
+    missing_description_value: 'エラー: --description には説明の値が必要です',
+    invalid_argument: 'サポートされていない引数: {0}',
+    invalid_action: 'サポートされていないアプリバージョン操作: {0}',
+    request_failed: 'アプリバージョン操作に失敗しました: {0}',
+    need_login: 'ログインの有効期限が切れました。openyida login を再実行してください',
+    create_success: 'ドラフトバージョンを作成しました',
+    list_success: '{0} 件のドラフトバージョンが見つかりました',
+    rollback_success: 'ドラフトバージョンをロールバックしました',
+    publish_success: 'ドラフトバージョンを公開しました',
+    empty_list: 'ドラフトバージョンはまだありません',
+    step_create: 'ドラフトバージョンを作成',
+    step_list: 'ドラフトバージョンを一覧',
+    step_rollback: 'ドラフトバージョンのリソースをロールバック',
+    step_publish: 'ドラフトバージョンを公開',
+  },
+});

@@ -2600,3 +2600,39 @@ Object.assign(module.exports.agent || (module.exports.agent = {}), {
   runtime_catalog_unavailable: 'इस इंस्टॉलेशन में वर्तमान सिस्टम के लिए रनटाइम कॉन्फ़िगरेशन नहीं है। इंस्टॉलेशन तथा ऑपरेटिंग सिस्टम और प्रोसेसर आर्किटेक्चर के समर्थन की जाँच करें।',
   development_paths_required: 'डेवलपमेंट मोड में --runtime-path और --runtime-manifest दोनों आवश्यक हैं।'
 });
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_app_version: 'ऐप ड्राफ्ट संस्करण प्रबंधित करें (बनाएं / सूची / रोलबैक / प्रकाशित)',
+});
+
+Object.assign(module.exports, {
+  app_version: {
+    title: 'Yida ऐप ड्राफ्ट संस्करण प्रबंधन',
+    description_label: 'विवरण',
+    version_label: 'लक्ष्य संस्करण',
+    create_usage: 'openyida app-version create <appType> [--description <desc>]',
+    create_example: 'openyida app-version create APP_XXX --description "checkpoint before big change"',
+    list_usage: 'openyida app-version list <appType> [--json]',
+    list_example: 'openyida app-version list APP_XXX',
+    rollback_usage: 'openyida app-version rollback <appType> <version>',
+    rollback_example: 'openyida app-version rollback APP_XXX v123',
+    publish_usage: 'openyida app-version publish <appType>',
+    publish_example: 'openyida app-version publish APP_XXX',
+    missing_app_type: 'त्रुटि: appType तर्क अनुपस्थित',
+    missing_version: 'त्रुटि: लक्ष्य संस्करण तर्क अनुपस्थित',
+    missing_description_value: 'त्रुटि: --description को विवरण मान चाहिए',
+    invalid_argument: 'असमर्थित तर्क: {0}',
+    invalid_action: 'असमर्थित ऐप संस्करण क्रिया: {0}',
+    request_failed: 'ऐप संस्करण क्रिया विफल: {0}',
+    need_login: 'लॉगिन की मियाद खत्म, कृपया openyida login दोबारा चलाएं',
+    create_success: 'ड्राफ्ट संस्करण बना',
+    list_success: '{0} ड्राफ्ट संस्करण मिले',
+    rollback_success: 'ड्राफ्ट संस्करण रोलबैक हुआ',
+    publish_success: 'ड्राफ्ट संस्करण प्रकाशित हुआ',
+    empty_list: 'अभी कोई ड्राफ्ट संस्करण नहीं',
+    step_create: 'ड्राफ्ट संस्करण बनाएं',
+    step_list: 'ड्राफ्ट संस्करणों की सूची',
+    step_rollback: 'ड्राफ्ट संस्करण के संसाधन रोलबैक करें',
+    step_publish: 'ड्राफ्ट संस्करण प्रकाशित करें',
+  },
+});
