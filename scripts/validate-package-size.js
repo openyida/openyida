@@ -338,7 +338,9 @@ const MAX_TARBALL_BYTES = 3024 * 1024;
 // Main and designer drafts together measure 11,015,601 unpacked bytes on Node 20.20.2.
 // Designer draft preservation and reference checks measure 11,045,391 unpacked
 // bytes on Node 20.20.2. Use the next 16 KiB boundary.
-const MAX_UNPACKED_BYTES = 10800 * 1024;
+// The designer draft command guard and file output measure 11,059,862 unpacked
+// bytes on Node 22. Use the next 16 KiB boundary.
+const MAX_UNPACKED_BYTES = 10816 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -410,7 +412,8 @@ const MAX_UNPACKED_BYTES = 10800 * 1024;
 // One shared existing-app workflow is the only additional packaged file.
 // Conditional automation deletion adds one shipped runtime module.
 // Automation draft graph validation adds one shipped runtime module.
-const MAX_ENTRY_COUNT = 881;
+// The designer draft command guard adds one shipped runtime module.
+const MAX_ENTRY_COUNT = 882;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
