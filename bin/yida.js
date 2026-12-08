@@ -25,6 +25,7 @@ const command = process.argv[2];
 const args = process.argv.slice(3);
 const rawArgs = process.argv.slice(3);
 const isDraftCommand = rawArgs[0] === 'draft' && ['create-form', 'process'].includes(command);
+const isCommandCatalog = command === 'commands' && !['build', 'validate'].includes(rawArgs[0]);
 const { beginCommandReceipt } = require('../lib/agent/command-receipt');
 let commandReceipt;
 
@@ -646,6 +647,17 @@ async function main() {
   if (isDraftCommand) {
     commandReceipt = { finish() {} };
     assertManagedInvocation(command, rawArgs);
+    return dispatchCommand();
+  }
+  // Static discovery must match its local-read contract without receipts,
+  // auth, updates or command-history directory initialization.
+  if (isCommandCatalog) {
+    commandReceipt = { finish() {} };
+    assertManagedInvocation(command, rawArgs);
+    applyQuietFlag();
+    if (hasHelpFlag(args) && printManifestCommandHelp(command)) {
+      return;
+    }
     return dispatchCommand();
   }
   // Template-only preflight; managed runs retain their existing guard contract.
@@ -1514,9 +1526,10 @@ async function dispatchCommand() {
 }
 
 // Storage diagnostics must not create command-history files while observing a
-// failing filesystem. Ordinary doctor and all other commands keep their logs.
+// failing filesystem. Static discovery also avoids initialization and logs.
+// Ordinary doctor and commands build/validate retain their existing behavior.
 const authDiagnostics = command === 'doctor' && (rawArgs.includes('--auth') || rawArgs.includes('--probe-auth-store'));
-const execution = isDraftCommand || authDiagnostics
+const execution = isDraftCommand || isCommandCatalog || authDiagnostics
   ? main()
   : require('../lib/core/command-context').trackCommand(command, main);
 execution
