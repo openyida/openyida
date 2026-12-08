@@ -495,6 +495,7 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida create-form batch <appType> <plan.json> [--concurrency 1..4] [--check] [--json]` | 按依赖并行创建表单 |
 | `openyida create-form create <appType> "<formTitle>" <fieldsJsonFile> [--layout single\|double] [--theme default\|compact\|comfortable] [--label-align top\|left\|right] [--icon auto\|<iconName>] [--locale zh_CN\|en_US\|ja_JP] [--open\|--no-open] [--json]` | 创建表单页面 |
 | `openyida create-form icons [--json]` | 列出可用的表单导航图标 |
+| `openyida create-form draft --draft-file <canvas.json> --data-file <changesJsonOrFile> [--mode update\|rule\|validation\|patch] [--output <file>] \| create-form draft [--draft-file <canvas.json>] (--index\|--inspect <fieldIds>)` | 读取表单草稿和变更，输出完整候选 JSON |
 | `openyida create-form validate-fields <fieldsJsonOrFile> [--json]` | 本地校验表单字段 JSON |
 | `openyida create-form update <appType> <formUuid> (<changesJsonOrFile> \| --data-file <changesJsonOrFile>) [--locale zh_CN\|en_US\|ja_JP] [--open\|--no-open]` | 更新表单页面 |
 | `openyida create-form resume <appType> <formUuid> <fieldsJsonOrFile> [--json]` | 更新表单页面 |
@@ -510,7 +511,7 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida form-view <list\|inspect\|save\|create\|order\|rename\|add-button> <appType> <formUuid> [viewUuid] [--config <file>] [--name <title>] [--button <buttonUuid>] [--with-config] [--expected-hash <hash>] [--backup <file>] [--replace] [--json]` | 原生表单视图：查询、检查并配置显示列、列宽、冻结列和筛选 |
 | `openyida custom-button <list\|inspect\|options\|create\|update\|delete> <appType> <formUuid> [buttonUuid] [--config <file>] [--expected-hash <hash>] [--backup <file>] [--yes] [--json]` | 原生自定义按钮：查询、配置填写表单、自动化流及页面跳转 |
 | `openyida form-message <list\|inspect\|options\|create\|update\|delete> <appType> <formUuid> [messageId] [--config <file>] [--expected-hash <hash>] [--backup <file>] [--yes] [--json]` | 原生表单消息通知：查询触发、接收对象与模板并安全维护配置 |
-| `openyida get-schema <appType> (<formUuid>\|--all) [--compact] [--resolve-fields <labelsOrIds>] [--summary-json\|--field-map-json\|--analysis-json] [--canvas-source-dir <dir>] [--output-dir <dir>] [--keyword <text>] [--concurrency N] [--retries N] [--json]` | 获取单个或全部表单 Schema |
+| `openyida get-schema <appType> (<formUuid>\|--all) [--compact] [--resolve-fields <labelsOrIds>] [--summary-json\|--field-map-json\|--analysis-json] [--canvas-source-dir <dir>] [--output-dir <dir>] [--keyword <text>] [--concurrency N] [--retries N] [--json] \| get-schema <appType> --resolve-forms <requestsJson> [--concurrency N] [--retries N]` | 获取单个或全部表单 Schema |
 | `openyida check-prd-completeness (<prd.md> [--build-manifest <file>] \| --build-spec <build-context.json> [--build-manifest <file>] \| --manifest-only --build-manifest <file>) --app-type <appType> [--json]` | 检查资源、导航显隐及应用主题 |
 | `openyida check-design <design.md> [--prd <prd.md>] [--base-dir <dir>] [--json]` | 检查设计文档、主题变量与 PRD 交接 |
 | `openyida er <appType> [--format mermaid\|json] [--output file] [--include-system] [--include-pages]` | 导出应用实体关系图 |
@@ -575,6 +576,7 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | 命令 | 说明 |
 |------|------|
 | `openyida configure-process <appType> <formUuid> <definition> [processCode] [--replace] [--json]` | 配置并发布流程规则; 支持加签/转交，配置位于 JSON nodes[].actions.normalActions/appendActions |
+| `openyida process draft --draft-file <canvas.json> --data-file <changesJsonOrFile> --kind <approval_flow\|logic_flow> [--app-type <appType>] [--selected <nodeIds>] [--output <file>] [--summary-only] \| process draft [--draft-file <canvas.json>] [--kind <approval_flow\|logic_flow>] (--outline\|--index\|--inspect <nodeIds>) \| process draft < request.json` | 离线编译审批流程或集成自动化设计器的草稿修改 |
 | `openyida create-process <appType> <formTitle> <fieldsJsonFile> <processDefinitionFile> [--replace] [--json] \| create-process <appType> --formUuid <formUuid> <processDefinitionFile> [--replace] [--json] \| create-process <appType> <formTitle> <fieldsJsonFile> --seed-template [--json] \| create-process <appType> --formUuid <formUuid> --seed-template [--json]` | 创建流程表单（一体化）; 支持加签/转交，配置位于 JSON nodes[].actions.normalActions/appendActions |
 | `openyida ai-form-setting <get\|fields\|models\|enable\|disable\|save> <appType> ...` | 管理流程表单 AI 审批提示 |
 | `openyida process preview <appType> ...` | 预览流程实例（可视化流程图） |

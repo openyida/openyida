@@ -59,6 +59,7 @@ description: 确定性解析表单字段 ID、子表路径和表单行为语义�
 
 ```bash
 openyida get-schema <appType> <formUuid> --compact [--resolve-fields <labelOrFieldId,...>]
+openyida get-schema <appType> --resolve-forms <requestsJson> [--concurrency N] [--retries N]
 openyida get-schema <appType> <formUuid> [--summary-json|--field-map-json]
 openyida get-schema <appType> <formUuid> --analysis-json
 openyida get-schema <appType> <formUuid> --canvas-source-dir <dir> --json
@@ -73,6 +74,7 @@ openyida get-schema <appType> --all [--summary-json|--analysis-json] [--output-d
 | `formUuid` | 单表模式必填 | 表单 UUID |
 | `--compact` | 否 | 输出 `yida_schema_field_resolution` contract v1，不输出完整 Schema |
 | `--resolve-fields <query,...>` | 否 | 按精确 label、fieldId、alias、稳定 ID 路径或 `子表/字段` 可读路径筛选；可重复，自动启用 compact |
+| `--resolve-forms <requestsJson>` | 否 | 并行查询同一应用内多个已指定表单的字段。传入 `formUuid` 和 `fields` 数组，按表单合并重复查询 |
 | `--all` | 批量模式必填 | 获取应用下所有表单/页面的 Schema |
 | `--output-dir <dir>` | 否 | 将每个 Schema 写入独立 JSON 文件，并生成 `index.json` |
 | `--keyword <text>` | 否 | 仅批量导出名称、UUID、类型或路径匹配关键词的表单 |
@@ -106,6 +108,16 @@ Agent 只需要少量字段 ID 时，默认使用 `--compact --resolve-fields`�
 <projectRoot>/.cache/openyida/customer/customer-schema.json
 <projectRoot>/.cache/customer-schema.json   # 仅保存 appType/formUuid/fieldId/reportId 等 ID 映射
 ```
+
+### 查询指定表单的字段
+
+已确认多个表单 ID 和各自需要的字段时，可在一次调用中查询。
+
+```bash
+openyida get-schema APP_XXX --resolve-forms '[{"formUuid":"FORM-XXX","fields":["采购金额","费用类型"]},{"formUuid":"FORM-YYY","fields":["预算余额"]}]'
+```
+
+读取成功表单的 `forms[].resolution`，沿用 compact 查询的字段解析规则。查询失败的表单由 `ok: false` 标记。只重查失败或需要消歧的依赖，已解析结果可在本轮复用。
 
 ### 批量模式
 

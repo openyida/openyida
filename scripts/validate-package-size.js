@@ -128,7 +128,8 @@ const path = require('path');
 // The combined package measures 3,065,058 bytes on Node 20 and 22.
 // Round up to the next 16 KiB boundary.
 // Main and designer drafts together measure 3,084,455 packed bytes on Node 20.20.2.
-const MAX_TARBALL_BYTES = 3024 * 1024;
+// Draft indexes and batched field resolution measure 3,101,518 packed bytes on Node 20.
+const MAX_TARBALL_BYTES = 3040 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -340,7 +341,8 @@ const MAX_TARBALL_BYTES = 3024 * 1024;
 // bytes on Node 20.20.2. Use the next 16 KiB boundary.
 // The designer draft command guard and file output measure 11,059,862 unpacked
 // bytes on Node 22. Use the next 16 KiB boundary.
-const MAX_UNPACKED_BYTES = 10816 * 1024;
+// Draft indexes and selective field resolution measure 11,076,360 unpacked bytes on Node 20.
+const MAX_UNPACKED_BYTES = 10832 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
