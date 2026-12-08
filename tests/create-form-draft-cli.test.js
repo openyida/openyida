@@ -9,9 +9,12 @@ const { applyFormDraft } = require('../lib/app/form-draft');
 
 const bin = process.env.OPENYIDA_TEST_BIN || path.resolve(__dirname, '../bin/yida.js');
 const draftUsage = 'openyida create-form draft --draft-file <canvas.json> --data-file <changesJsonOrFile> [--mode update|rule|validation|patch] [--output <file>]';
+const readDraftUsage = 'create-form draft [--draft-file <canvas.json>] (--index|--inspect <fieldIds>)';
 const fileDraftExample = 'openyida create-form draft --draft-file canvas.json --data-file changes.json';
+const indexDraftExample = 'openyida create-form draft --draft-file canvas.json --index';
+const inspectDraftExample = 'openyida create-form draft --draft-file canvas.json --inspect textField_name,numberField_total';
 
-function runCli(workspace, args, input, options = {}) {
+function runCli(workspace, args, input, { env, ...options } = {}) {
   // Preserve native OS startup variables without inheriting credentials or AI host signals.
   const systemEnv = process.platform === 'win32'
     ? Object.fromEntries(Object.entries(process.env)
@@ -26,6 +29,7 @@ function runCli(workspace, args, input, options = {}) {
       OPENYIDA_LANG: 'en',
       OPENYIDA_NO_AUTO_UPDATE: '1',
       NO_COLOR: '1',
+      ...env,
     },
     input,
     encoding: 'utf8',
@@ -65,14 +69,146 @@ describe('create-form draft CLI', () => {
   const canvasArgs = ['--draft-file', 'canvas.json'];
   const changesArgs = ['--data-file', 'changes.json'];
 
-  function runDraft(args, input) {
-    return runCli(workspace, ['create-form', 'draft', ...args], input);
+  function runDraft(args, input, env) {
+    return runCli(workspace, ['create-form', 'draft', ...args], input, { env });
   }
 
   function runDraftFromCanvas(draft, changes) {
     fs.writeFileSync(path.join(workspace, 'canvas.json'), JSON.stringify(draft));
     return runDraft([...canvasArgs, '--data-file', JSON.stringify(changes)]);
   }
+
+  function useHostDraft(draft) {
+    const file = path.join(workspace, 'canvas.json');
+    const source = JSON.stringify(draft);
+    fs.writeFileSync(file, source);
+    return {
+      file,
+      source,
+      env: {
+        OPENYIDA_DESIGNER_APP_TYPE: 'APP_TEST',
+        OPENYIDA_DESIGNER_KIND: 'form',
+        OPENYIDA_DESIGNER_DRAFT_FILE: file,
+      },
+    };
+  }
+
+  test('indexes explicit draft fields, layout columns and nested subtable fields in canvas order', () => {
+    const draft = buildCanvas([
+      { type: 'Divider', title: '费用信息' },
+      { type: 'ColumnContainer', layout: '6:6', children: [
+        [{ type: 'TextField', label: '备注' }],
+        [{ type: 'NumberField', label: '金额' }],
+      ] },
+      { type: 'TableField', label: '费用明细', children: [{ type: 'NumberField', label: '金额' }] },
+    ]);
+    const [divider, layout, table] = formFields(draft);
+    const [left, right] = layout.children;
+    const [note] = left.children;
+    const [amount] = right.children;
+    const [lineAmount] = table.children;
+    const source = JSON.stringify(draft);
+    const file = path.join(workspace, 'canvas.json');
+    fs.writeFileSync(file, source);
+
+    const result = runDraft([...canvasArgs, '--index']);
+    expect({ status: result.status, stderr: result.stderr }).toEqual({ status: 0, stderr: '' });
+    expect(JSON.parse(result.stdout)).toEqual({
+      ok: true,
+      index: {
+        kind: 'form',
+        fields: [
+          { id: divider.id, fieldId: divider.fieldId, componentName: 'Divider', label: '费用信息' },
+          { id: layout.id, fieldId: layout.fieldId, componentName: 'ColumnsLayout', children: [
+            { id: left.id, componentName: 'Column', children: [
+              { id: note.id, fieldId: note.props.fieldId, componentName: 'TextField', label: '备注' },
+            ] },
+            { id: right.id, componentName: 'Column', children: [
+              { id: amount.id, fieldId: amount.props.fieldId, componentName: 'NumberField', label: '金额' },
+            ] },
+          ] },
+          { id: table.id, fieldId: table.props.fieldId, componentName: 'TableField', label: '费用明细', children: [
+            { id: lineAmount.id, fieldId: lineAmount.props.fieldId, componentName: 'NumberField', label: '金额' },
+          ] },
+        ],
+      },
+    });
+    const inspection = runDraft([...canvasArgs, '--inspect', `${left.id},${layout.fieldId}`]);
+    expect(inspection.status).toBe(0);
+    expect(JSON.parse(inspection.stdout).inspection.fields).toMatchObject([
+      { id: left.id, componentName: 'Column', parentId: layout.id, childIds: [note.id] },
+      { id: layout.id, fieldId: layout.fieldId, childIds: [left.id, right.id], config: { layout: '6:6' } },
+    ]);
+    expect(fs.readFileSync(file, 'utf8')).toBe(source);
+  });
+
+  test('inspects only exact requested IDs using the host draft and exposes local config without scripts', () => {
+    const draft = buildCanvas([
+      { type: 'SelectField', label: '类型', dataSource: ['差旅', '办公'] },
+      { type: 'TableField', label: '费用明细', children: [{ type: 'NumberField', label: '金额', precision: 2, required: true }] },
+      { type: 'TextField', label: '未请求字段' },
+    ]);
+    const [category, table] = formFields(draft);
+    const [amount] = table.children;
+    category.props.onChange = {
+      type: 'JSExpression', value: 'EVENT_SCRIPT_MARKER', events: [{ type: 'actionRef', id: 'onCategoryChange' }],
+    };
+    amount.props.validation.push({
+      type: 'customValidate', message: { zh_CN: '检查金额' }, param: { source: 'VALIDATOR_SCRIPT_MARKER' },
+    });
+    amount.props.remoteDataSource = { url: 'REMOTE_URL_MARKER', headers: { Authorization: 'SECRET_MARKER' } };
+    draft.actions = { module: { source: 'WHOLE_ACTION_SOURCE_MARKER' } };
+    const { file, source, env } = useHostDraft(draft);
+
+    const result = runDraft(['--inspect', `${amount.props.fieldId}, ${category.id}, 金额, ${amount.id}, ${table.id}`], undefined, env);
+    expect({ status: result.status, stderr: result.stderr }).toEqual({ status: 0, stderr: '' });
+    const { ok, inspection } = JSON.parse(result.stdout);
+    expect(ok).toBe(true);
+    expect(inspection).toMatchObject({ kind: 'form', missingIds: ['金额'], ambiguousIds: [] });
+    expect(inspection.fields).toMatchObject([
+      { id: amount.id, fieldId: amount.props.fieldId, componentName: 'NumberField', parentId: table.id, config: {
+        precision: 2, hasRemoteDataSource: true, validation: [
+          { type: 'required' }, { type: 'customValidate', message: '检查金额' },
+        ],
+      } },
+      { id: category.id, fieldId: category.props.fieldId, config: {
+        eventBindings: { onChange: ['onCategoryChange'] }, options: [{ label: '差旅' }, { label: '办公' }],
+      } },
+      { id: table.id, fieldId: table.props.fieldId, childIds: [amount.id] },
+    ]);
+    expect(result.stdout).not.toMatch(/_MARKER|未请求字段|componentsTree|componentsMap/);
+    expect(fs.readFileSync(file, 'utf8')).toBe(source);
+    expect(fs.readdirSync(workspace)).toEqual(['canvas.json']);
+  });
+
+  test('reports ambiguous exact IDs without returning either matching field', () => {
+    const draft = buildCanvas([{ type: 'TextField', label: '一级' }, { type: 'TextField', label: '二级' }]);
+    const [first, second] = formFields(draft);
+    first.id = second.props.fieldId;
+    const { env } = useHostDraft(draft);
+
+    const result = runDraft(['--inspect', `${first.id},missing`], undefined, env);
+    expect(result.status).toBe(0);
+    expect(JSON.parse(result.stdout)).toEqual({
+      ok: true,
+      inspection: { kind: 'form', fields: [], missingIds: ['missing'], ambiguousIds: [first.id] },
+    });
+  });
+
+  test.each([
+    [['--index', '--inspect', 'field']],
+    [['--index', '--data-file', '[]']],
+    [['--inspect', 'field', '--mode', 'rule']],
+    [['--index', '--output', 'unwanted.json']],
+    [['--inspect', 'field,']],
+  ])('rejects incompatible read-only arguments %j', args => {
+    const { file, source, env } = useHostDraft(buildCanvas());
+    const result = runDraft(args, undefined, env);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('--inspect <fieldIds>');
+    expect(fs.readFileSync(file, 'utf8')).toBe(source);
+    expect(fs.readdirSync(workspace)).toEqual(['canvas.json']);
+  });
 
   test('returns a complete candidate without initializing a workspace', () => {
     const { pages: [page], ...root } = buildEmptyFormSchema();
@@ -223,7 +359,8 @@ describe('create-form draft CLI', () => {
   test('advertises draft inputs and modes in help', () => {
     const help = runDraft(['--help']);
     expect(help.status).toBe(0);
-    expect(help.stdout.split(/\r?\n/)).toEqual(expect.arrayContaining([draftUsage, fileDraftExample]));
+    expect(help.stdout).toContain(`${draftUsage} | ${readDraftUsage}`);
+    expect(help.stdout.split(/\r?\n/)).toEqual(expect.arrayContaining([fileDraftExample, indexDraftExample, inspectDraftExample]));
     expect(help.stdout).not.toContain('request.json');
   });
 
@@ -240,14 +377,16 @@ describe('create-form draft CLI', () => {
     expect({ status: result.status, stderr: result.stderr }).toEqual({ status: 0, stderr: '' });
     const { commands } = JSON.parse(result.stdout);
     expect(commands.find(command => command.id === 'create-form.draft')).toMatchObject({
-      usage: draftUsage,
+      usage: `${draftUsage} | ${readDraftUsage}`,
       args: expect.arrayContaining([
-        expect.objectContaining({ required: true, source: 'option', builder_options: ['--draft-file'] }),
-        expect.objectContaining({ required: true, source: 'option', builder_options: ['--data-file'] }),
+        expect.objectContaining({ source: 'option', builder_options: ['--draft-file'] }),
+        expect.objectContaining({ source: 'option', builder_options: ['--data-file'] }),
         expect.objectContaining({ name: 'mode', builder_options: ['--mode'], choices: ['update', 'rule', 'validation', 'patch'] }),
+        expect.objectContaining({ name: 'index', type: 'boolean', builder_options: ['--index'] }),
+        expect.objectContaining({ name: 'inspect', type: 'string', builder_options: ['--inspect'] }),
         expect.objectContaining({ name: 'output', builder_options: ['--output'] }),
       ]),
-      examples: expect.arrayContaining([fileDraftExample]),
+      examples: expect.arrayContaining([fileDraftExample, indexDraftExample, inspectDraftExample]),
       canonical: {
         argv_template: ['create-form', 'draft', '--draft-file', '<canvas.json>', '--data-file', '<changesJsonOrFile>', '[--mode <mode>]', '[--output <file>]'],
         display: draftUsage,

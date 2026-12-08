@@ -26,7 +26,7 @@ test('flow draft metadata retains file, outline and stdin modes without inventin
   const draft = entry('process.draft');
   expect(draft).toMatchObject({ requiresLogin: false, output: 'json', managedRun: { scope: 'local' } });
   expect(draft.args.flatMap(arg => arg.builder_options)).toEqual([
-    '--draft-file', '--data-file', '--kind', '--app-type', '--selected', '--outline', '--output',
+    '--draft-file', '--data-file', '--kind', '--app-type', '--selected', '--outline', '--index', '--inspect', '--output', '--summary-only',
   ]);
   expect(draft.args.find(arg => arg.name === 'outline')).toMatchObject({ type: 'boolean', default: false });
   expect(draft.usageVariants).toHaveLength(3);
@@ -34,7 +34,9 @@ test('flow draft metadata retains file, outline and stdin modes without inventin
   expect(args('process.draft', ['--draft-file', 'canvas.json', '--kind', 'logic_flow', '--outline',
     '--app-type', 'APP', '--selected', 'node-1,node-2'])).toEqual([]);
   expect(args('process.draft', ['--draft-file', 'canvas.json', '--kind', 'approval_flow',
-    '--data-file', 'changes.json', '--output', 'candidate.json'])).toEqual([]);
+    '--data-file', 'changes.json', '--output', 'candidate.json', '--summary-only'])).toEqual([]);
+  expect(args('process.draft', ['--index'])).toEqual([]);
+  expect(args('process.draft', ['--inspect', 'lookup,notice'])).toEqual([]);
   expect(args('process.draft', ['--json'])).toContain('process.draft: unknown option --json');
   expect(args('process.draft', ['--selected'])).toContain('process.draft: missing value for --selected');
 });
@@ -196,7 +198,7 @@ test('report and schema required inputs are exposed in JSON metadata without hid
   }
   expect(args('create-report', ['APP', '报表'])).toContain('create-report: missing configJsonOrFile');
   expect(args('append-chart', ['APP', 'REPORT'])).toContain('append-chart: missing chartsJsonOrFile');
-  expect(args('get-schema', ['APP'])).toContain('get-schema: at_least_one of formUuid, all');
+  expect(args('get-schema', ['APP'])).toContain('get-schema: at_least_one of formUuid, all, resolveForms');
   expect(args('get-schema', ['APP', '--all', '--analysis-json', '--concurrency', '5'])).toEqual([]);
   expect(args('get-schema', ['APP', 'FORM', '--field-map-json'])).toEqual([]);
 });
@@ -229,6 +231,10 @@ test('report and Schema metadata accept inputs consumed by the actual parsers', 
   const schema = ['APP', '--all', '--parallel', '5', '--retry', '2', '--analysis-json'];
   expect(args('get-schema', schema)).toEqual([]);
   expect(require('../lib/app/get-schema').parseArgs(schema)).toMatchObject({ all: true, concurrency: 5, retries: 2, analysisJson: true });
+  const resolveForms = [{ formUuid: 'FORM-EXAMPLE', fields: ['金额'] }];
+  const targetedSchema = ['APP', '--resolve-forms', JSON.stringify(resolveForms)];
+  expect(args('get-schema', targetedSchema)).toEqual([]);
+  expect(require('../lib/app/get-schema').parseArgs(targetedSchema)).toMatchObject({ resolveForms });
 });
 
 test('the dashboard share/navigation examples pass the actual parsers without network calls', () => {

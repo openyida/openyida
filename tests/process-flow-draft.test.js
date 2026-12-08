@@ -1,6 +1,6 @@
 'use strict';
 
-const { mkdtempSync, readdirSync, rmSync, writeFileSync } = require('node:fs');
+const { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
@@ -42,6 +42,21 @@ test('compiles a native ApprovalNode while preserving the surrounding designer d
   });
   expect({ ...result, schema: { ...result.schema, children: [start, previous, end] } }).toEqual(draft);
   expect(draft.schema.children).toHaveLength(3);
+});
+
+test('inserts a native message notification into an approval draft with its configured recipient', () => {
+  const sendMessageRules = {
+    messageType: 'NORMAL',
+    appType: 'APP_EXAMPLE',
+    messageInfo: { title: '审批已完成', content: '请查看申请详情', buttons: [] },
+    toUsers: [{ userId: 'USER_TEST', userName: '测试成员' }],
+  };
+  const result = applyFlowDraft({
+    kind: 'approval_flow', appType: 'APP_EXAMPLE', draft: canvas(apply),
+    changes: [{ op: 'insert', nodes: [{ type: 'sendMessage', name: '消息通知', sendMessageRules }] }],
+  }).draft;
+  expect(result.schema.children.map(node => node.componentName)).toEqual(['ApplyNode', 'SendMessageNode', 'EndNode']);
+  expect(result.schema.children[1].props.sendMessageRules).toEqual(sendMessageRules);
 });
 
 test('inserts, moves and updates a native logic notification within a compiled branch', () => {
@@ -337,6 +352,7 @@ test('runs both file-based and stdin CLI modes with structured JSON output', () 
     const outlineCli = spawnSync(process.execPath, [
       bin, 'process', 'draft', '--draft-file', canvasPath, '--kind', 'approval_flow', '--outline',
       '--app-type', 'APP_EXAMPLE', '--selected', 'start',
+      '--output', path.join(directory, 'ignored.json'), '--data-file', 'ignored.json',
     ], options);
     expect(outlineCli.status).toBe(0);
     expect(outlineCli.stderr).toBe('');
@@ -395,7 +411,20 @@ test('uses the explicit application in file and stdin automation drafts', () => 
   const args = [bin, 'process', 'draft'];
   try {
     const canvasFile = path.join(directory, 'canvas.json');
-    writeFileSync(canvasFile, JSON.stringify(request.draft), 'utf8');
+    const originalDraft = JSON.stringify(request.draft);
+    writeFileSync(canvasFile, originalDraft, 'utf8');
+    const invalid = spawnSync(process.execPath, [
+      ...args, '--draft-file', canvasFile, '--kind', request.kind, '--app-type', 'APP_PAGE',
+      '--data-file', JSON.stringify([{ op: 'insert', ...notice }]),
+    ], options);
+    expect(invalid.status).toBe(1);
+    expect(JSON.parse(invalid.stdout)).toMatchObject({
+      ok: false,
+      code: 'FLOW_DRAFT_INVALID_FIELDS',
+      details: { field: 'type', allowedFields: ['op', 'parentId', 'afterId', 'nodes'] },
+    });
+    expect(readFileSync(canvasFile, 'utf8')).toBe(originalDraft);
+
     const fileArgs = [
       ...args, '--draft-file', canvasFile, '--data-file', JSON.stringify(request.changes), '--kind', request.kind,
     ];
@@ -412,6 +441,209 @@ test('uses the explicit application in file and stdin automation drafts', () => 
         props: { sendMessageRules: { appType: 'APP_PAGE' } },
       });
     }
+    expect(readdirSync(directory)).toEqual(['canvas.json']);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('indexes the canvas and looks up multiple nodes without reading other node configuration', () => {
+  const directory = mkdtempSync(path.join(tmpdir(), 'openyida-flow-draft-view-'));
+  const bin = path.resolve(__dirname, '../bin/yida.js');
+  const draftFile = path.join(directory, 'canvas.json');
+  const draft = canvas(trigger, {
+    componentName: 'ConditionContainer', id: 'conditions', props: { name: '按金额分流' },
+    children: [{
+      componentName: 'ConditionNode', id: 'branch', props: {
+        name: '需复核',
+        conditions: { conditions: { condition: 'AND', rules: [
+          { id: 'numberField_amount', opCode: 'Greater', ruleValue: 1000 },
+          { id: 'textField_lookup', opCode: 'Equal', ruleValue: { secret: 'NATIVE_VALUE_SECRET' } },
+          ...Array.from({ length: 12 }, (_, position) => ({
+            id: `textField_${position}`, opCode: 'Equal', ruleValue: 'extra',
+          })),
+        ] } },
+      },
+      children: [{
+        componentName: 'GetBatchDataNode', id: 'lookup', props: {
+          name: '查询记录', getData: {
+            sourceId: 'FORM_LOOKUP', quantity: 10, condition: {
+              rules: [{ id: 'selectField_status', opCode: 'Equal', ruleValue: '待处理' }],
+            }, nativeSecret: 'UNREQUESTED_CONFIG_SECRET',
+          },
+        },
+      }, {
+        componentName: 'CycleContainer', id: 'loop', props: {
+          cycleContainerRules: { sourceId: 'lookup', blockType: 'continue' },
+          actions: { normalActions: Array.from({ length: 25 }, (_, position) => ({ action: `action-${position}` })) },
+          routeRule: { rules: Array.from({ length: 27 }, (_, position) => ({ nextId: `target-${position}` })) },
+        },
+      }],
+    }],
+  }, {
+    componentName: 'SendMessageNode', id: 'opaque', props: {
+      name: '已有连接器', connectorRules: { token: 'CONNECTOR_SECRET' },
+      sendMessageRules: { messageInfo: { content: 'OPAQUE_CONTENT' } },
+    },
+  });
+  draft.globalSetting = {
+    enableSignature: false, behaviorList: [{ fieldId: 'name', secret: 'SETTINGS_SECRET' }],
+    privateFlag: 'SETTINGS_SECRET',
+  };
+  const options = {
+    cwd: directory,
+    env: {
+      PATH: process.env.PATH, OPENYIDA_LANG: 'en',
+      OPENYIDA_DESIGNER_DRAFT_FILE: draftFile,
+      OPENYIDA_DESIGNER_KIND: 'logic_flow',
+      OPENYIDA_DESIGNER_APP_TYPE: 'APP_EXAMPLE',
+      OPENYIDA_DESIGNER_SELECTED: 'branch,removed-selection',
+    },
+    encoding: 'utf8', timeout: 5000,
+  };
+  const cli = (...args) => spawnSync(process.execPath, [bin, 'process', 'draft', ...args], options);
+  const original = JSON.stringify(draft);
+  try {
+    writeFileSync(draftFile, original, 'utf8');
+    const indexed = cli('--index');
+    expect(indexed.status).toBe(0);
+    const { index } = JSON.parse(indexed.stdout);
+    expect(index).toMatchObject({
+      kind: 'logic_flow', bindingForm: 'FORM_EXAMPLE', isBlank: false,
+      selectedNodeIds: ['branch'], missingSelectedNodeIds: ['removed-selection'],
+      globalSetting: { enableSignature: false, behaviorListCount: 1 },
+    });
+    expect(index.nodeCount).toBe(7);
+    expect(index.nodes.map(node => node.id)).toEqual(['trigger', 'conditions', 'opaque', 'end']);
+    const branch = index.nodes[1].children[0];
+    expect(branch).toMatchObject({ id: 'branch', name: '需复核', componentName: 'ConditionNode', selected: true });
+    expect(branch.children.map(node => node.id)).toEqual(['lookup', 'loop']);
+    expect(index.nodes[2]).toMatchObject({ componentName: 'SendMessageNode', opaque: true, editable: false });
+    expect(index.nodes[3]).toMatchObject({ boundary: true, editable: false });
+    expect(indexed.stdout).not.toContain('"details"');
+    expect(indexed.stdout).not.toContain('SETTINGS_SECRET');
+
+    const inspected = cli('--inspect', 'lookup,missing, branch,opaque,loop,lookup');
+    expect(inspected.status).toBe(0);
+    const { inspection } = JSON.parse(inspected.stdout);
+    expect(inspection).toMatchObject({
+      kind: 'logic_flow', bindingForm: 'FORM_EXAMPLE', missingIds: ['missing'],
+      missingSelectedNodeIds: ['removed-selection'],
+    });
+    expect(inspection.nodes.map(node => node.id)).toEqual(['lookup', 'branch', 'opaque', 'loop']);
+    expect(inspection.nodes[0]).toMatchObject({ parentId: 'branch', position: 0, editable: true, details: { data: {
+      sourceId: 'FORM_LOOKUP', quantity: 10,
+      condition: { ruleCount: 1, rules: [{ fieldId: 'selectField_status', op: 'Equal', value: '待处理' }] },
+    } } });
+    expect(inspection.nodes[1]).toMatchObject({ selected: true, details: {
+      condition: { logic: 'AND', ruleCount: 14, rules: expect.arrayContaining([
+        { fieldId: 'numberField_amount', op: 'Greater', value: 1000 },
+        { fieldId: 'textField_lookup', op: 'Equal', valueOmitted: true },
+      ]) },
+    } });
+    expect(inspection.nodes[1].details.condition.rules).toHaveLength(12);
+    expect(inspection.nodes[2]).not.toHaveProperty('details');
+    const loop = inspection.nodes[3].details;
+    expect(loop).toMatchObject({
+      data: { sourceId: 'lookup', blockType: 'continue' },
+      actionCount: 25,
+      route: { ruleCount: 27, targetCount: 27 },
+    });
+    expect(loop.actions).toHaveLength(24);
+    expect(loop.route.targetIds).toHaveLength(24);
+    expect(inspected.stdout).not.toMatch(/_SECRET|OPAQUE_CONTENT|children/);
+    expect(readFileSync(draftFile, 'utf8')).toBe(original);
+    expect(readdirSync(directory)).toEqual(['canvas.json']);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('writes the same validated candidate with only the change summary on request', () => {
+  const directory = mkdtempSync(path.join(tmpdir(), 'openyida-flow-draft-summary-'));
+  const bin = path.resolve(__dirname, '../bin/yida.js');
+  const draftFile = path.join(directory, 'canvas.json');
+  const normalFile = path.join(directory, 'normal.json');
+  const summaryFile = path.join(directory, 'summary.json');
+  const options = {
+    cwd: directory,
+    env: { PATH: process.env.PATH, OPENYIDA_LANG: 'en' },
+    encoding: 'utf8', timeout: 5000,
+  };
+  const cli = (...args) => spawnSync(process.execPath, [
+    bin, 'process', 'draft', '--kind', 'approval_flow', '--draft-file', draftFile, ...args,
+  ], options);
+  const changes = JSON.stringify([{ op: 'update', nodeId: 'original-approval', changes: { name: '复核审批' } }]);
+  const original = JSON.stringify(canvas(apply, {
+    componentName: 'ApprovalNode', id: 'original-approval', props: { name: '原审批' },
+  }));
+  try {
+    writeFileSync(draftFile, original, 'utf8');
+    const normal = cli('--data-file', changes, '--output', normalFile);
+    const summary = cli('--data-file', changes, '--output', summaryFile, '--summary-only');
+    expect(normal.status).toBe(0);
+    expect(summary.status).toBe(0);
+    const normalOutput = JSON.parse(normal.stdout);
+    expect(normalOutput).toHaveProperty('outline');
+    expect(JSON.parse(summary.stdout)).toEqual({
+      ok: true, diffSummary: normalOutput.diffSummary, output: summaryFile,
+    });
+    expect(readFileSync(summaryFile, 'utf8')).toBe(readFileSync(normalFile, 'utf8'));
+    expect(readFileSync(draftFile, 'utf8')).toBe(original);
+
+    const hostResult = spawnSync(process.execPath, [
+      bin, 'process', 'draft', '--data-file', changes, '--summary-only',
+    ], {
+      ...options,
+      env: {
+        ...options.env,
+        OPENYIDA_DESIGNER_DRAFT_FILE: draftFile,
+        OPENYIDA_DESIGNER_KIND: 'approval_flow',
+        OPENYIDA_DESIGNER_APP_TYPE: 'APP_EXAMPLE',
+      },
+    });
+    expect(hostResult.status).toBe(0);
+    expect(JSON.parse(hostResult.stdout)).toEqual({
+      ok: true, diffSummary: normalOutput.diffSummary, output: draftFile,
+    });
+    expect(readFileSync(draftFile, 'utf8')).toBe(readFileSync(normalFile, 'utf8'));
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('rejects incompatible draft modes and preserves files after invalid edits', () => {
+  const directory = mkdtempSync(path.join(tmpdir(), 'openyida-flow-draft-invalid-'));
+  const bin = path.resolve(__dirname, '../bin/yida.js');
+  const draftFile = path.join(directory, 'canvas.json');
+  const output = path.join(directory, 'output.json');
+  const original = JSON.stringify(canvas(apply));
+  const cli = (...args) => spawnSync(process.execPath, [
+    bin, 'process', 'draft', '--kind', 'approval_flow', '--draft-file', draftFile, ...args,
+  ], {
+    cwd: directory,
+    env: { PATH: process.env.PATH, OPENYIDA_LANG: 'en' },
+    encoding: 'utf8', timeout: 5000,
+  });
+  try {
+    writeFileSync(draftFile, original, 'utf8');
+    for (const invalidArgs of [
+      ['--index', '--outline'],
+      ['--inspect', 'end', '--index'],
+      ['--inspect', 'end,,apply'],
+      ['--index', '--data-file', '[]'],
+      ['--inspect', 'end', '--output', output],
+      ['--outline', '--summary-only'],
+      ['--data-file', '[]', '--summary-only'],
+    ]) {
+      const result = cli(...invalidArgs);
+      expect(result.status).toBe(1);
+      expect(JSON.parse(result.stdout)).toMatchObject({ ok: false, code: 'FLOW_DRAFT_INVALID_ARGUMENTS' });
+    }
+    const failure = cli('--data-file', '[{"op":"remove","nodeId":"missing"}]', '--output', output, '--summary-only');
+    expect(failure.status).toBe(1);
+    expect(JSON.parse(failure.stdout)).toMatchObject({ ok: false, code: 'FLOW_DRAFT_NODE_NOT_FOUND' });
+    expect(readFileSync(draftFile, 'utf8')).toBe(original);
     expect(readdirSync(directory)).toEqual(['canvas.json']);
   } finally {
     rmSync(directory, { recursive: true, force: true });
