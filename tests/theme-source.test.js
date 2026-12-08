@@ -104,6 +104,20 @@ test('Plan rematerialization retains template rules and local additions', () => 
   fs.writeFileSync(input, previous);
 });
 
+test.each(['app-platinum', 'app-teal', 'app-terminal'])('Plan primary overrides in %s reach mobile and pass upload preflight', themeId => {
+  const plan = planFor(themeId);
+  plan.visualStyle.forUser.navigationStyle.tone = require('../lib/design-plan/themes').themeNavTheme(
+    loadThemeIndex().themes.find(theme => theme.themeId === themeId));
+  plan.visualStyle.forUser.colorStrategy.primaryColor = '#9A7B4F';
+  plan.visualStyle.tokens = { '--color-brand1-6': '#9A7B4F' };
+  const css = generateThemeCss(renderDesign(plan));
+  const file = path.join(directory, 'theme.css');
+  fs.writeFileSync(file, css);
+  expect(css).toContain('--color-brand1-6: #9A7B4F;');
+  expect(css).toContain('--color-brand-3: var(--color-brand1-6);');
+  expect(require('../lib/app/custom-theme').readThemeCssFile(file).themeColor).toBe('#9A7B4F');
+});
+
 test('theme switches fail without modifying CSS or snapshots, including after file rename', async () => {
   withPairedRules();
   const designFile = path.join(directory, 'design.md');
@@ -358,6 +372,12 @@ test('an explicit project primary override preserves independently authored mobi
   const theme = loadThemeIndex().themes.find(item => item.themeId === 'app-platinum');
   const original = fs.readFileSync(path.join(DESIGN_SKILL_ROOT, theme.templatePath), 'utf8');
   const design = original.replace('"--color-brand1-6": "#897253"', '"--color-brand1-6": "#2563EB"');
+  const read = fs.readFileSync;
+  jest.spyOn(fs, 'readFileSync').mockImplementation((file, ...args) => {
+    const content = read(file, ...args);
+    return String(file) === path.join(DESIGN_SKILL_ROOT, theme.cssTemplatePath)
+      ? content.replace('--color-brand-3: var(--color-brand1-6);', '--color-brand-3: #897253;') : content;
+  });
   const css = generateThemeCss(design);
   const { rootDeclarations } = require('../lib/core/theme-brand-scale');
   const tokens = rootDeclarations(css.replace(/\/\*[\s\S]*?\*\//g, ''));

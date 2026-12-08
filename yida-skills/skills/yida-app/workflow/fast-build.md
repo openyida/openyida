@@ -1,5 +1,7 @@
 # Fast 立即搭建
 
+先按 `yida-app` 确认需求与模式，再进入本流程。能推导 MVP 不代表用户已确认范围或选择 Fast；已有回答或明确委托直接复用。
+
 Fast 在应用名称、业务范围及创建授权明确后，立即创建或复用应用。没有创建前的 Plan、完整业务 JSON、build-context、PRD、design.md、page-spec 或统一物化门槛。主题、页面和业务资源按自己的依赖推进。已有明确需求直接复用，只有实际阻塞业务的缺项才澄清。
 
 基于老应用迁移、复刻、提取、拆分、合并或整体升级时，先读取 [基于已有应用](existing-app.md)，沿用已确认的来源、目标、归属和变更范围再实施。Fast 不省略未决业务取舍，也不强制新增 Plan 或文件；保留现有界面时沿用已确认主题与布局，复制或拆分不执行下方默认示例数据及临时审批流程。
@@ -32,17 +34,21 @@ openyida create-app --name "应用名称" --desc "本轮业务范围" --json
 2. 需要主题目录时一次执行 `openyida design-plan catalog --compact --json`，直接读取完整 JSON 的 `themes` 与 `creativeOption`，按 `styleSummary` 和 `supportedNavigationLayouts` 选择并复用结果。选型无需截断输出、内联解析或将目录重定向到文件。命名主题选定后，用文件读取工具读取该项 `templatePath` 的完整主题及 `cssTemplatePath` 的配对 CSS，核对真实表面、文字、强调色和导航明暗，再确定主色；不按主题名称猜测冷暖或材质。目录与模板读取不代表采用 Plan，不运行 init/materialize/preview。
 3. 在当前任务上下文保留选定主题、主色、选择来源和一句业务理由，沿用共享规则的 `visualDirection.description` 与 `colorStrategy.usage` 说明配色关系。直接用于下面的参数和页面实现，无需新增 JSON、设计文档或确认门槛。
 
+换主色时按[跨端主色准备](../../yida-design/references/application-theme-consistency.md#跨端品牌主色)一起处理 PC 与移动端输入。移动端默认引用 `--color-brand1-6`；模板已有引用直接复用，需要补齐时通过 `--tokens-file` 的 `tokens.--color-brand-3` 写入 `var(--color-brand1-6)`。有明确独立用途时保留覆盖并简短说明，不因两端不同色暂停搭建或增加确认。
+
 ```bash
-openyida sample yida-app fast-theme --style-id <本轮选定themeId> --primary-color '<本轮确定的主色>' --output <绝对路径>/app_theme.css --json
+openyida sample yida-app fast-theme --style-id <本轮选定themeId> --output <绝对路径>/app_theme.css --json
 ```
 
-命令中的占位参数须替换为本轮已确定的实际值。命名主题自动读取配对模板及导航明暗，补齐品牌变量并校验 CSS/文字对比度，不验证业务资源、页面、章节或锚点。`--primary-color` 调整品牌色，不会自动把模板中固定的背景、材质和控件颜色整体重配；按[配色协调规则](../../yida-design/references/theme-selection.md#主色与模板表面的协调)判断是否需要 token 覆盖。返回 `outputs.theme`、`theme.themeColor/navTheme`、`applicationTheme`，不生成任何方案文件。`--check` 只检查本次主题，不写文件；相同产物复用，不同内容保护已有文件，实质改版使用新输出路径。
+命令中的占位参数须替换为本轮已确定的实际值。固定配色模板默认沿用原主色；已有明确项目主色时添加 `--primary-color '<本轮确定的主色>'`。含 `{{PRIMARY_COLOR}}` 的模板和自由创意主题需要项目主色，也可通过主题输入的 `tokens.--color-brand1-6` 提供。不要为了执行 Fast 命令给已选固定配色主题另选颜色。
+
+命名主题自动读取配对模板及导航明暗，补齐品牌变量，并按上传预检及文字对比度校验，不验证业务资源、页面、章节或锚点。`--primary-color` 覆盖 PC 主色；移动主色等角色按模板显式 `var()` 引用联动，项目明确覆盖的 token 优先。模板中固定的背景、材质、控件和其他色阶不会自动整体重配；按[配色协调规则](../../yida-design/references/theme-selection.md#主色与模板表面的协调)判断是否需要 token 覆盖。返回 `outputs.theme`、`theme.themeColor/navTheme`、`applicationTheme`，不生成任何方案文件。`--check` 只检查本次主题，不写文件；相同产物复用，不同内容保护已有文件，实质改版使用新输出路径。
 
 命名主题如需覆盖主题变量，可用 `--tokens-file` 传入含 `tokens` 对象的主题 JSON。有明确自由创意需求时使用 `free-creative`，在同一输入中提供 `creativeDirection`，并传 `--nav-theme light|dark`。app-pop 沿用明确风格/展示任务依据，不因 Fast 自动选择。主题 token 与 CSS 消费、旧主题全局作用域确认等规则仍适用。主题失败只暂缓主题应用，主流程继续已授权且独立的资源/页面工作。
 
 需要输入结构时读取一次 `openyida sample yida-app fast-theme --help --json`，其中包含命名主题覆盖与自由创意的完整 schema。自由创意可先用 `openyida sample yida-app fast-theme-input --output <主题输入.json> --json` 导出待填写骨架；按业务完成全部 token 值和五项 `creativeDirection`，不能将空骨架直接用于生成。token 名使用完整 CSS 变量名。CLI 一次返回独立输入问题及 `repair.inputHash/errorHash`，按 `details.issues` 合并修正，避免原样重试。
 
-appType 和 CSS 各自就绪后，按 `yida-create-app` 的 `update-app` 示例上传主题并设置布局/导航。调用时省略 `--json`，直接从默认回执核对主题和导航。将 applicationTheme 存入逐步积累的 build-manifest。页面直接编写 Canvas 源码并消费共享变量，不补造设计文件或 page-spec。
+appType 和 CSS 各自就绪后，按 `yida-create-app` 的 `update-app` 示例，将 `outputs.theme` 返回的真实 CSS 文件绝对路径传给 `--theme-file`，上传主题并设置布局/导航。需要修正时更新主题输入并生成到新文件路径，再上传新回执中的文件；不使用 `/dev/stdin`、进程替换或 heredoc 充当主题文件。调用时省略 `--json`，直接从默认回执核对主题和导航。将 applicationTheme 存入逐步积累的 build-manifest。页面直接编写 Canvas 源码并消费共享变量，不补造设计文件或 page-spec。
 
 范围内包含数字大屏时，先消费本轮应用实际落地的主题，默认与应用品牌色和明暗搭配。普通大屏用自定义页面消费主题变量；用户明确选择原生 DataV 时加载 `yida-datav`，创建、复制或编辑前读取主题快照，再按组件版本调整画布、图表、地图、控件与浮层。浅色应用不照搬深色模板；保存值回读与应用工作台中的视觉检查分别留证，不以应用主题上传成功代替大屏适配完成。
 

@@ -102,10 +102,19 @@ test('theme contrast is checked on final CSS without a full design/page contract
 
 test('dedicated help explains immediate theme generation and legacy resource enums', () => {
   const theme = JSON.parse(cli(['sample', 'yida-app', 'fast-theme', '--help', '--json']).stdout);
-  expect(theme.required).toEqual(['--style-id', '--primary-color']);
+  expect(theme.required).toEqual(['--style-id']);
+  expect(theme.primaryColor).toContain('fixed');
   const legacy = JSON.parse(cli(['sample', 'yida-app', 'fast-build', '--help']).stdout);
   expect(legacy.resourceTypes).toContain('normal-form'); expect(legacy.scope).toContain('never required before');
   expect(fs.readdirSync(dir)).toEqual([]);
+});
+
+test('the CLI uses the named fixed palette without requiring an invented primary', () => {
+  const output = path.join(dir, 'theme.css');
+  const result = cli(['sample', 'yida-app', 'fast-theme', '--style-id', 'app-platinum', '--output', output, '--json']);
+  expect(result.status).toBe(0);
+  expect(JSON.parse(result.stdout).applicationTheme.themeColor).toBe('#897253');
+  expect(require('../lib/app/custom-theme').readThemeCssFile(output).themeColor).toBe('#897253');
 });
 
 test.each([[], ['--json']])('legacy errors expose all fixes without source inspection: %j', (...flags) => {
