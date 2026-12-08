@@ -1378,10 +1378,15 @@ describe('CLI offline smoke', () => {
     });
   });
 
-  test('commands build renders canonical create-form argv without executing', () => {
+  test.each([
+    { prefix: [] },
+    { prefix: ['--env', 'public'] },
+    { prefix: ['--quiet', '--env', 'public'] },
+  ])('commands $prefix build renders canonical create-form argv without executing', ({ prefix }) => {
     const manifestEntry = readManifestCommand('create-form.create');
     const output = runOk([
       'commands',
+      ...prefix,
       'build',
       'create-form.create',
       '--app-type',

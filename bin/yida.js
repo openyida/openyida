@@ -25,7 +25,7 @@ const command = process.argv[2];
 const args = process.argv.slice(3);
 const rawArgs = process.argv.slice(3);
 const isDraftCommand = rawArgs[0] === 'draft' && ['create-form', 'process'].includes(command);
-const isCommandCatalog = command === 'commands' && !['build', 'validate'].includes(rawArgs[0]);
+const isCommandCatalog = command === 'commands' && !rawArgs.some(arg => ['build', 'validate'].includes(arg));
 const { beginCommandReceipt } = require('../lib/agent/command-receipt');
 let commandReceipt;
 
@@ -655,6 +655,7 @@ async function main() {
     commandReceipt = { finish() {} };
     assertManagedInvocation(command, rawArgs);
     applyQuietFlag();
+    applyGlobalEnvironmentFlags();
     if (hasHelpFlag(args) && printManifestCommandHelp(command)) {
       return;
     }

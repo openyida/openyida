@@ -264,9 +264,12 @@ describe('create-form draft CLI', () => {
     expect(help.stdout).not.toContain('request.json');
   });
 
-  test('advertises JSON output and a local argv without shell redirection tokens', () => {
+  test.each([
+    { prefix: [] },
+    { prefix: ['--env', 'public'] },
+  ])('advertises JSON output and a local argv without shell redirection tokens $prefix', ({ prefix }) => {
     // Full discovery uses the same process limits as cli-smoke; draft edits keep their shorter limit.
-    const result = runCli(workspace, ['commands', '--json'], undefined, {
+    const result = runCli(workspace, ['commands', ...prefix, '--json'], undefined, {
       timeout: 10000,
       maxBuffer: 4 * 1024 * 1024,
     });
