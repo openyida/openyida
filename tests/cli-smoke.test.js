@@ -188,19 +188,25 @@ test('draft catalog advertises JSON output and local argv without shell redirect
   const result = runAnyWithEnv(['commands', '--json'], { OPENYIDA_LANG: 'en' });
   expect({ status: result.status, stderr: result.stderr }).toEqual({ status: 0, stderr: '' });
   const { commands } = JSON.parse(result.stdout);
-  const usage = 'openyida create-form draft --draft-file <canvas.json> --data-file <changesJsonOrFile> [--mode update|rule|validation|patch] [--output <file>]';
+  const applyUsage = 'openyida create-form draft --draft-file <canvas.json> --data-file <changesJsonOrFile> [--mode update|rule|validation|patch] [--output <file>]';
+  const readUsage = 'create-form draft [--draft-file <canvas.json>] (--index|--inspect <fieldIds>)';
   expect(commands.find(command => command.id === 'create-form.draft')).toMatchObject({
-    usage,
+    usage: `${applyUsage} | ${readUsage}`,
     args: expect.arrayContaining([
-      expect.objectContaining({ required: true, source: 'option', builder_options: ['--draft-file'] }),
-      expect.objectContaining({ required: true, source: 'option', builder_options: ['--data-file'] }),
+      expect.objectContaining({ source: 'option', builder_options: ['--draft-file'] }),
+      expect.objectContaining({ source: 'option', builder_options: ['--data-file'] }),
       expect.objectContaining({ name: 'mode', builder_options: ['--mode'], choices: ['update', 'rule', 'validation', 'patch'] }),
+      expect.objectContaining({ name: 'index', type: 'boolean', builder_options: ['--index'] }),
+      expect.objectContaining({ name: 'inspect', type: 'string', builder_options: ['--inspect'] }),
       expect.objectContaining({ name: 'output', builder_options: ['--output'] }),
     ]),
-    examples: expect.arrayContaining(['openyida create-form draft --draft-file canvas.json --data-file changes.json']),
+    examples: expect.arrayContaining([
+      'openyida create-form draft --draft-file canvas.json --data-file changes.json',
+      'openyida create-form draft --draft-file canvas.json --index',
+    ]),
     canonical: {
       argv_template: ['create-form', 'draft', '--draft-file', '<canvas.json>', '--data-file', '<changesJsonOrFile>', '[--mode <mode>]', '[--output <file>]'],
-      display: usage,
+      display: applyUsage,
     },
     requires_login: false,
     output: 'json',
