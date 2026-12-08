@@ -32,6 +32,8 @@ openyida create-app --name "应用名称" --desc "本轮业务范围" --json
 2. 需要主题目录时一次执行 `openyida design-plan catalog --compact --json`，直接读取完整 JSON 的 `themes` 与 `creativeOption`，按 `styleSummary` 和 `supportedNavigationLayouts` 选择并复用结果。选型无需截断输出、内联解析或将目录重定向到文件。命名主题选定后，用文件读取工具读取该项 `templatePath` 的完整主题及 `cssTemplatePath` 的配对 CSS，核对真实表面、文字、强调色和导航明暗，再确定主色；不按主题名称猜测冷暖或材质。目录与模板读取不代表采用 Plan，不运行 init/materialize/preview。
 3. 在当前任务上下文保留选定主题、主色、选择来源和一句业务理由，沿用共享规则的 `visualDirection.description` 与 `colorStrategy.usage` 说明配色关系。直接用于下面的参数和页面实现，无需新增 JSON、设计文档或确认门槛。
 
+换主色时按[跨端主色准备](../../yida-design/references/application-theme-consistency.md#跨端品牌主色)一起处理 PC 与移动端输入。移动端默认引用 `--color-brand1-6`；模板已有引用直接复用，需要补齐时通过 `--tokens-file` 的 `tokens.--color-brand-3` 写入 `var(--color-brand1-6)`。有明确独立用途时保留覆盖并简短说明，不因两端不同色暂停搭建或增加确认。
+
 ```bash
 openyida sample yida-app fast-theme --style-id <本轮选定themeId> --output <绝对路径>/app_theme.css --json
 ```
