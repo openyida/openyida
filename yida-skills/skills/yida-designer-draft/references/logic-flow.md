@@ -8,9 +8,33 @@
 - 触发表单、事件类型和触发条件以画布开始节点为准；用户没有明确要求时不改变触发语义。字段 ID 按触发表单只读查询。
 - 离线编译自动化节点需要应用 ID；草稿模式下 `process draft` 默认使用宿主声明的 `appType`，不要传入其他应用。
 
+## 插入工作通知
+
+替换示例中的标题、正文和已核实的接收人，把整个数组交给 `openyida process draft --data-file <changes.json>`。示例把节点追加到主干的结束节点前。已有明确插入位置时，把 `afterId` 或 `parentId` 写在 `insert` 操作里。
+
+```json
+[
+  {
+    "op": "insert",
+    "nodes": [
+      {
+        "type": "sendMessage",
+        "name": "工作通知",
+        "title": "申请已提交",
+        "content": "请查看申请详情",
+        "toUsers": [{ "userId": "<已核实的 userId>", "userName": "<成员姓名>" }]
+      }
+    ]
+  }
+]
+```
+
+- `type`、`title`、`content` 和接收人字段都直接放在 `nodes` 数组里的节点对象中。接收人至少提供一类，可以是 `toUsers`、`toRoles` 或 `userFields`。角色、表单成员字段和更多选项见[通知节点](../../yida-flow-node-config/references/notifications.md)。
+- 遇到 `FLOW_DRAFT_INVALID_FIELDS`，根据 `details.field` 和 `details.allowedFields` 修正对应层级后重试一次。仍失败时说明 CLI 返回的错误和当前草稿状态。
+
 ## 配置规则
 
-- 数据、通知、条件分支、并行和循环节点的结构加载 `yida-flow-node-config`，按类别只读需要的参考；触发设置读[触发设置](../../yida-integration/references/triggers.md)，节点底层结构读[节点结构参考](../../yida-integration/references/integration-node-schemas.md)；公式加载 `yida-formula`。
+- 其他节点和高级选项加载 `yida-flow-node-config`，按类别只读需要的参考。触发设置读[触发设置](../../yida-integration/references/triggers.md)，查看已有画布结构时读[原生节点结构](../../yida-integration/references/integration-node-schemas.md)。`process draft` 的输入使用业务操作和节点字段，由 CLI 生成原生结构。公式加载 `yida-formula`。
 - 自动化没有审批、办理、抄送等人工节点；需要审批时使用发起审批节点调用目标流程，在目标流程中配置审批人。
 - 当前草稿不支持删除数据、邮件、卡片、代码和 AI 节点。平台设计器有该节点不代表草稿可生成；用户要求时说明缺口，不改用其他节点或改变语义。
 - 连接器节点的动作和输入只能来自只读发现的真实 schema，不自行声明字段；凭据不写入节点参数。

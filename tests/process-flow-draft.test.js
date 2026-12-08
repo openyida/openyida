@@ -1,6 +1,6 @@
 'use strict';
 
-const { mkdtempSync, readdirSync, rmSync, writeFileSync } = require('node:fs');
+const { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
@@ -386,7 +386,20 @@ test('uses the explicit application in file and stdin automation drafts', () => 
   const args = [bin, 'process', 'draft'];
   try {
     const canvasFile = path.join(directory, 'canvas.json');
-    writeFileSync(canvasFile, JSON.stringify(request.draft), 'utf8');
+    const originalDraft = JSON.stringify(request.draft);
+    writeFileSync(canvasFile, originalDraft, 'utf8');
+    const invalid = spawnSync(process.execPath, [
+      ...args, '--draft-file', canvasFile, '--kind', request.kind, '--app-type', 'APP_PAGE',
+      '--data-file', JSON.stringify([{ op: 'insert', ...notice }]),
+    ], options);
+    expect(invalid.status).toBe(1);
+    expect(JSON.parse(invalid.stdout)).toMatchObject({
+      ok: false,
+      code: 'FLOW_DRAFT_INVALID_FIELDS',
+      details: { field: 'type', allowedFields: ['op', 'parentId', 'afterId', 'nodes'] },
+    });
+    expect(readFileSync(canvasFile, 'utf8')).toBe(originalDraft);
+
     const fileArgs = [
       ...args, '--draft-file', canvasFile, '--data-file', JSON.stringify(request.changes), '--kind', request.kind,
     ];
