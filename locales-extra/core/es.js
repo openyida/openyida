@@ -337,6 +337,8 @@ module.exports = {
   },
 
   cli: {
+    invalid_session_id: 'La opción --session-id requiere un ID de sesión no vacío y válido para una cabecera HTTP.',
+    session_id_option: 'ID de sesión real antes o después del comando; tiene prioridad sobre las variables de entorno de sesión.',
     design_plan_entry_mode_required: 'Elige un modo: páginas de trabajo compartidas (unified), interfaces de usuario y gestión separadas (service-management), solo interfaz de usuario (frontend-only) o solo gestión (backend-only).',
     design_plan_backend_only_roles: 'En backend-only, todas las entradas deben usar el rol management.',
     design_plan_local_menu_binding: 'El menú local {0} requiere una página anfitriona y viewKey: sceneKey de la entrada {1} debe coincidir con el de la página, resource con su name y viewKey no puede estar vacío. Se aplica a todos los roles.',
@@ -2601,4 +2603,40 @@ Object.assign(module.exports.agent || (module.exports.agent = {}), {
   runtime_not_configured: 'Falta el componente de ejecución o no coincide con esta versión de OpenYida. Reinstale OpenYida sin omitir las dependencias opcionales.',
   runtime_catalog_unavailable: 'Esta instalación no contiene la configuración de ejecución para este sistema. Compruebe la instalación y la compatibilidad del sistema operativo y la arquitectura del procesador.',
   development_paths_required: 'El modo de desarrollo requiere --runtime-path y --runtime-manifest.'
+});
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_app_version: 'Gestionar versiones de borrador de la app (crear / listar / revertir / publicar)',
+});
+
+Object.assign(module.exports, {
+  app_version: {
+    title: 'Gestión de versiones de borrador de la app',
+    description_label: 'Descripción',
+    version_label: 'Versión de destino',
+    create_usage: 'openyida app-version create <appType> [--description <desc>] [--json]',
+    create_example: 'openyida app-version create APP_XXX --description "checkpoint before big change"',
+    list_usage: 'openyida app-version list <appType> [--json]',
+    list_example: 'openyida app-version list APP_XXX',
+    rollback_usage: 'openyida app-version rollback <appType> <version> [--json]',
+    rollback_example: 'openyida app-version rollback APP_XXX v123',
+    publish_usage: 'openyida app-version publish <appType> [--json]',
+    publish_example: 'openyida app-version publish APP_XXX',
+    missing_app_type: 'Error: falta el argumento appType',
+    missing_version: 'Error: falta el argumento de versión de destino',
+    missing_description_value: 'Error: --description requiere un valor de descripción',
+    invalid_argument: 'Argumento no compatible: {0}',
+    invalid_action: 'Acción de versión no compatible: {0}',
+    request_failed: 'Error en la operación de versión de la app: {0}',
+    need_login: 'La sesión caducó; vuelva a ejecutar openyida login',
+    create_success: 'Versión de borrador creada',
+    list_success: 'Se encontraron {0} versiones de borrador',
+    rollback_success: 'Versión de borrador revertida',
+    publish_success: 'Versión de borrador publicada',
+    empty_list: 'Aún no hay versiones de borrador',
+    step_create: 'Crear versión de borrador',
+    step_list: 'Listar versiones de borrador',
+    step_rollback: 'Revertir recursos de la versión de borrador',
+    step_publish: 'Publicar versión de borrador',
+  },
 });

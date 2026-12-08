@@ -435,6 +435,8 @@ function run() {
   const dataCommand = commands.find(entry => entry.id === 'data');
   errors.push(...validateManagedCommandPaths(dataCommand, getSupportedDataCommandPaths()),
     ...validateDeclaredCommandPaths(dataCommand, getSupportedDataCommandPaths()));
+  const versionActions = Object.keys(require('../lib/app/app-version').ACTIONS);
+  errors.push(...validateDeclaredCommandPaths(commands.find(entry => entry.id === 'app-version'), versionActions));
   for (const entry of commands) {
     try {validateManagedPolicy(entry.managedRun, entry.id);} catch (error) {errors.push(error.message);}
     if (entry.managedRun?.scope === 'app' && entry.sideEffect.kind === 'remote_write' && !entry.managedRun.mutation) {

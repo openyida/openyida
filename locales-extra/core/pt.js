@@ -337,6 +337,8 @@ module.exports = {
   },
 
   cli: {
+    invalid_session_id: 'A opção --session-id exige um ID de sessão não vazio e válido para um cabeçalho HTTP.',
+    session_id_option: 'ID de sessão real antes ou depois do comando; tem prioridade sobre as variáveis de ambiente de sessão.',
     design_plan_entry_mode_required: 'Escolha um modo: páginas de trabalho partilhadas (unified), interfaces de utilizador e gestão separadas (service-management), apenas interface de utilizador (frontend-only) ou apenas gestão (backend-only).',
     design_plan_backend_only_roles: 'Em backend-only, todas as entradas devem usar o papel management.',
     design_plan_local_menu_binding: 'O menu local {0} exige uma página hospedeira e viewKey: sceneKey da entrada {1} deve corresponder ao da página, resource ao name da página e viewKey não pode estar vazio. Aplica-se a todos os papéis.',
@@ -2601,4 +2603,40 @@ Object.assign(module.exports.agent || (module.exports.agent = {}), {
   runtime_not_configured: 'O componente de execução está ausente ou não corresponde a esta versão do OpenYida. Reinstale o OpenYida sem omitir as dependências opcionais.',
   runtime_catalog_unavailable: 'Esta instalação não contém a configuração de execução para este sistema. Verifique a instalação e o suporte ao sistema operacional e à arquitetura do processador.',
   development_paths_required: 'O modo de desenvolvimento exige --runtime-path e --runtime-manifest.'
+});
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_app_version: 'Gerenciar versões de rascunho do app (criar / listar / reverter / publicar)',
+});
+
+Object.assign(module.exports, {
+  app_version: {
+    title: 'Gerenciamento de versões de rascunho do app',
+    description_label: 'Descrição',
+    version_label: 'Versão de destino',
+    create_usage: 'openyida app-version create <appType> [--description <desc>] [--json]',
+    create_example: 'openyida app-version create APP_XXX --description "checkpoint before big change"',
+    list_usage: 'openyida app-version list <appType> [--json]',
+    list_example: 'openyida app-version list APP_XXX',
+    rollback_usage: 'openyida app-version rollback <appType> <version> [--json]',
+    rollback_example: 'openyida app-version rollback APP_XXX v123',
+    publish_usage: 'openyida app-version publish <appType> [--json]',
+    publish_example: 'openyida app-version publish APP_XXX',
+    missing_app_type: 'Erro: argumento appType ausente',
+    missing_version: 'Erro: argumento da versão de destino ausente',
+    missing_description_value: 'Erro: --description requer um valor de descrição',
+    invalid_argument: 'Argumento não compatível: {0}',
+    invalid_action: 'Ação de versão não compatível: {0}',
+    request_failed: 'Falha na operação de versão do app: {0}',
+    need_login: 'Sessão expirada; execute openyida login novamente',
+    create_success: 'Versão de rascunho criada',
+    list_success: '{0} versão(ões) de rascunho encontrada(s)',
+    rollback_success: 'Versão de rascunho revertida',
+    publish_success: 'Versão de rascunho publicada',
+    empty_list: 'Nenhuma versão de rascunho ainda',
+    step_create: 'Criar versão de rascunho',
+    step_list: 'Listar versões de rascunho',
+    step_rollback: 'Reverter recursos da versão de rascunho',
+    step_publish: 'Publicar versão de rascunho',
+  },
 });

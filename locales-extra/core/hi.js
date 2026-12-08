@@ -337,6 +337,8 @@ module.exports = {
   },
 
   cli: {
+    invalid_session_id: '--session-id विकल्प के लिए HTTP हेडर में मान्य, गैर-रिक्त सत्र ID आवश्यक है।',
+    session_id_option: 'कमांड से पहले या बाद में वास्तविक सत्र ID; सत्र के परिवेश चरों से अधिक प्राथमिकता रखती है।',
     design_plan_entry_mode_required: 'उपयोग का तरीका चुनें: साझा कार्य पृष्ठ (unified), उपयोगकर्ता और कार्य प्रबंधन के अलग पृष्ठ (service-management), केवल उपयोगकर्ता पृष्ठ (frontend-only), या केवल कार्य प्रबंधन पृष्ठ (backend-only)।',
     design_plan_backend_only_roles: 'backend-only में प्रत्येक प्रवेश बिंदु का role management होना चाहिए।',
     design_plan_local_menu_binding: 'स्थानीय मेनू {0} को होस्ट पेज और viewKey चाहिए: प्रवेश {1} का sceneKey पेज के sceneKey से, resource पेज के name से मेल खाए और viewKey खाली न हो। यह सभी भूमिकाओं पर लागू है।',
@@ -2599,4 +2601,40 @@ Object.assign(module.exports.agent || (module.exports.agent = {}), {
   runtime_not_configured: 'रनटाइम घटक मौजूद नहीं है या इस OpenYida संस्करण से मेल नहीं खाता। वैकल्पिक निर्भरताएँ छोड़े बिना OpenYida फिर से इंस्टॉल करें।',
   runtime_catalog_unavailable: 'इस इंस्टॉलेशन में वर्तमान सिस्टम के लिए रनटाइम कॉन्फ़िगरेशन नहीं है। इंस्टॉलेशन तथा ऑपरेटिंग सिस्टम और प्रोसेसर आर्किटेक्चर के समर्थन की जाँच करें।',
   development_paths_required: 'डेवलपमेंट मोड में --runtime-path और --runtime-manifest दोनों आवश्यक हैं।'
+});
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_app_version: 'ऐप ड्राफ्ट संस्करण प्रबंधित करें (बनाएं / सूची / रोलबैक / प्रकाशित)',
+});
+
+Object.assign(module.exports, {
+  app_version: {
+    title: 'Yida ऐप ड्राफ्ट संस्करण प्रबंधन',
+    description_label: 'विवरण',
+    version_label: 'लक्ष्य संस्करण',
+    create_usage: 'openyida app-version create <appType> [--description <desc>] [--json]',
+    create_example: 'openyida app-version create APP_XXX --description "checkpoint before big change"',
+    list_usage: 'openyida app-version list <appType> [--json]',
+    list_example: 'openyida app-version list APP_XXX',
+    rollback_usage: 'openyida app-version rollback <appType> <version> [--json]',
+    rollback_example: 'openyida app-version rollback APP_XXX v123',
+    publish_usage: 'openyida app-version publish <appType> [--json]',
+    publish_example: 'openyida app-version publish APP_XXX',
+    missing_app_type: 'त्रुटि: appType तर्क अनुपस्थित',
+    missing_version: 'त्रुटि: लक्ष्य संस्करण तर्क अनुपस्थित',
+    missing_description_value: 'त्रुटि: --description को विवरण मान चाहिए',
+    invalid_argument: 'असमर्थित तर्क: {0}',
+    invalid_action: 'असमर्थित ऐप संस्करण क्रिया: {0}',
+    request_failed: 'ऐप संस्करण क्रिया विफल: {0}',
+    need_login: 'लॉगिन की मियाद खत्म, कृपया openyida login दोबारा चलाएं',
+    create_success: 'ड्राफ्ट संस्करण बना',
+    list_success: '{0} ड्राफ्ट संस्करण मिले',
+    rollback_success: 'ड्राफ्ट संस्करण रोलबैक हुआ',
+    publish_success: 'ड्राफ्ट संस्करण प्रकाशित हुआ',
+    empty_list: 'अभी कोई ड्राफ्ट संस्करण नहीं',
+    step_create: 'ड्राफ्ट संस्करण बनाएं',
+    step_list: 'ड्राफ्ट संस्करणों की सूची',
+    step_rollback: 'ड्राफ्ट संस्करण के संसाधन रोलबैक करें',
+    step_publish: 'ड्राफ्ट संस्करण प्रकाशित करें',
+  },
 });

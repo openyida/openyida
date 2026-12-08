@@ -337,6 +337,8 @@ module.exports = {
   },
 
   cli: {
+    invalid_session_id: 'Die Option --session-id erfordert eine nicht leere, für HTTP-Header gültige Sitzungs-ID.',
+    session_id_option: 'Echte Sitzungs-ID vor oder nach dem Befehl; hat Vorrang vor Sitzungs-Umgebungsvariablen.',
     design_plan_entry_mode_required: 'Zugangsmodus wählen: gemeinsame Geschäftsseiten (unified), getrennte Nutzer- und Bearbeitungsseiten (service-management), nur Nutzerseiten (frontend-only) oder nur Geschäftsbearbeitung (backend-only).',
     design_plan_backend_only_roles: 'Bei backend-only muss jeder Einstieg die Rolle management verwenden.',
     design_plan_local_menu_binding: 'Das lokale Menü {0} benötigt eine Trägerseite und viewKey: sceneKey des Einstiegs {1} muss dem sceneKey der Seite entsprechen, resource ihrem name; viewKey darf nicht leer sein. Dies gilt für alle Rollen.',
@@ -2599,4 +2601,40 @@ Object.assign(module.exports.agent || (module.exports.agent = {}), {
   runtime_not_configured: 'Die Laufzeitkomponente fehlt oder passt nicht zu dieser OpenYida-Version. Installieren Sie OpenYida erneut, ohne optionale Abhängigkeiten auszulassen.',
   runtime_catalog_unavailable: 'Diese Installation enthält keine Laufzeitkonfiguration für dieses System. Prüfen Sie die Installation und die Unterstützung von Betriebssystem und Prozessorarchitektur.',
   development_paths_required: 'Der Entwicklungsmodus erfordert sowohl --runtime-path als auch --runtime-manifest.'
+});
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_app_version: 'Entwurfsversionen der App verwalten (erstellen / auflisten / zurücksetzen / veröffentlichen)',
+});
+
+Object.assign(module.exports, {
+  app_version: {
+    title: 'Verwaltung der App-Entwurfsversionen',
+    description_label: 'Beschreibung',
+    version_label: 'Zielversion',
+    create_usage: 'openyida app-version create <appType> [--description <desc>] [--json]',
+    create_example: 'openyida app-version create APP_XXX --description "checkpoint before big change"',
+    list_usage: 'openyida app-version list <appType> [--json]',
+    list_example: 'openyida app-version list APP_XXX',
+    rollback_usage: 'openyida app-version rollback <appType> <version> [--json]',
+    rollback_example: 'openyida app-version rollback APP_XXX v123',
+    publish_usage: 'openyida app-version publish <appType> [--json]',
+    publish_example: 'openyida app-version publish APP_XXX',
+    missing_app_type: 'Fehler: Argument appType fehlt',
+    missing_version: 'Fehler: Argument für die Zielversion fehlt',
+    missing_description_value: 'Fehler: --description benötigt einen Beschreibungswert',
+    invalid_argument: 'Nicht unterstütztes Argument: {0}',
+    invalid_action: 'Nicht unterstützte App-Versionsaktion: {0}',
+    request_failed: 'App-Versionsaktion fehlgeschlagen: {0}',
+    need_login: 'Sitzung abgelaufen, bitte openyida login erneut ausführen',
+    create_success: 'Entwurfsversion erstellt',
+    list_success: '{0} Entwurfsversionen gefunden',
+    rollback_success: 'Entwurfsversion zurückgesetzt',
+    publish_success: 'Entwurfsversion veröffentlicht',
+    empty_list: 'Noch keine Entwurfsversionen',
+    step_create: 'Entwurfsversion erstellen',
+    step_list: 'Entwurfsversionen auflisten',
+    step_rollback: 'Ressourcen der Entwurfsversion zurücksetzen',
+    step_publish: 'Entwurfsversion veröffentlichen',
+  },
 });

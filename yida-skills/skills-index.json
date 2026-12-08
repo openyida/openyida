@@ -377,7 +377,8 @@
         "应用迁移",
         "应用复刻",
         "应用拆分",
-        "现代化升级"
+        "现代化升级",
+        "草稿检查点"
       ],
       "aliases": [
         "完整应用",
@@ -593,6 +594,41 @@
         "app-offline"
       ],
       "done_when": "CLI 返回 success:true 且 action 与用户明确意图一致；app-offline 执行前已确认目标 appType，失败时不得宣称状态改变。"
+    },
+    {
+      "name": "yida-app-version",
+      "path": "skills/yida-app-version/SKILL.md",
+      "display_name": "应用草稿版本管理",
+      "description": "创建和查询应用草稿检查点，回滚指定版本或显式发布草稿。回滚和发布前确认目标；受管命令执行以当前宿主策略为准。",
+      "category": "yida-skills/app",
+      "tags": [
+        "草稿版本",
+        "检查点",
+        "版本回滚",
+        "应用版本"
+      ],
+      "aliases": [
+        "草稿版本",
+        "应用版本管理"
+      ],
+      "positive_signals": [
+        "创建草稿",
+        "保存检查点",
+        "查询草稿版本",
+        "回滚版本",
+        "回退草稿",
+        "发布应用草稿"
+      ],
+      "negative_signals": [
+        "启用应用",
+        "停用应用",
+        "发布页面",
+        "创建应用"
+      ],
+      "command_ids": [
+        "app-version"
+      ],
+      "done_when": "CLI 返回 success:true 且 action 与操作类型一致；创建成功返回 version，列表成功返回 versions 数组，回滚和发布成功返回 result；受管执行禁止时保留未执行说明。"
     },
     {
       "name": "yida-basic-info",
@@ -2122,6 +2158,9 @@
         "停用应用",
         "上线应用",
         "下线应用",
+        "草稿版本",
+        "检查点",
+        "回滚版本",
         "导航分组",
         "多语言"
       ]

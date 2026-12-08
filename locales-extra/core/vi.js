@@ -337,6 +337,8 @@ module.exports = {
   },
 
   cli: {
+    invalid_session_id: 'Tùy chọn --session-id yêu cầu ID phiên không trống và hợp lệ trong tiêu đề HTTP.',
+    session_id_option: 'ID phiên thực trước hoặc sau lệnh; được ưu tiên hơn các biến môi trường phiên.',
     design_plan_entry_mode_required: 'Chọn cách sử dụng: trang nghiệp vụ dùng chung (unified), tách trang người dùng và xử lý nghiệp vụ (service-management), chỉ trang người dùng (frontend-only), hoặc chỉ trang xử lý nghiệp vụ (backend-only).',
     design_plan_backend_only_roles: 'Với backend-only, mọi điểm truy cập phải có role là management.',
     design_plan_local_menu_binding: 'Menu nội bộ {0} cần trang chứa và viewKey: sceneKey của lối vào {1} phải khớp sceneKey của trang, resource bằng name của trang và viewKey không được trống. Áp dụng cho mọi vai trò.',
@@ -2599,4 +2601,40 @@ Object.assign(module.exports.agent || (module.exports.agent = {}), {
   runtime_not_configured: 'Thành phần thực thi bị thiếu hoặc không khớp với phiên bản OpenYida hiện tại. Hãy cài đặt lại OpenYida và không bỏ qua các phụ thuộc tùy chọn.',
   runtime_catalog_unavailable: 'Bản cài đặt này thiếu cấu hình thực thi cho hệ thống hiện tại. Hãy kiểm tra bản cài đặt và khả năng hỗ trợ hệ điều hành, kiến trúc bộ xử lý.',
   development_paths_required: 'Chế độ phát triển yêu cầu cả --runtime-path và --runtime-manifest.'
+});
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_app_version: 'Quản lý phiên bản nháp của ứng dụng (tạo / liệt kê / hoàn tác / xuất bản)',
+});
+
+Object.assign(module.exports, {
+  app_version: {
+    title: 'Quản lý phiên bản nháp ứng dụng Yida',
+    description_label: 'Mô tả',
+    version_label: 'Phiên bản đích',
+    create_usage: 'openyida app-version create <appType> [--description <desc>] [--json]',
+    create_example: 'openyida app-version create APP_XXX --description "checkpoint before big change"',
+    list_usage: 'openyida app-version list <appType> [--json]',
+    list_example: 'openyida app-version list APP_XXX',
+    rollback_usage: 'openyida app-version rollback <appType> <version> [--json]',
+    rollback_example: 'openyida app-version rollback APP_XXX v123',
+    publish_usage: 'openyida app-version publish <appType> [--json]',
+    publish_example: 'openyida app-version publish APP_XXX',
+    missing_app_type: 'Lỗi: thiếu tham số appType',
+    missing_version: 'Lỗi: thiếu tham số phiên bản đích',
+    missing_description_value: 'Lỗi: --description cần giá trị mô tả',
+    invalid_argument: 'Tham số không được hỗ trợ: {0}',
+    invalid_action: 'Thao tác phiên bản không được hỗ trợ: {0}',
+    request_failed: 'Thao tác phiên bản ứng dụng thất bại: {0}',
+    need_login: 'Phiên đăng nhập đã hết hạn, hãy chạy lại openyida login',
+    create_success: 'Đã tạo phiên bản nháp',
+    list_success: 'Tìm thấy {0} phiên bản nháp',
+    rollback_success: 'Đã hoàn tác phiên bản nháp',
+    publish_success: 'Đã xuất bản phiên bản nháp',
+    empty_list: 'Chưa có phiên bản nháp nào',
+    step_create: 'Tạo phiên bản nháp',
+    step_list: 'Liệt kê phiên bản nháp',
+    step_rollback: 'Hoàn tác tài nguyên phiên bản nháp',
+    step_publish: 'Xuất bản phiên bản nháp',
+  },
 });

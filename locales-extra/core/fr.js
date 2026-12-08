@@ -337,6 +337,8 @@ module.exports = {
   },
 
   cli: {
+    invalid_session_id: 'L’option --session-id exige un identifiant de session non vide et valide dans un en-tête HTTP.',
+    session_id_option: 'Identifiant de session réel avant ou après la commande ; prioritaire sur les variables de session.',
     design_plan_entry_mode_required: 'Choisissez un mode : pages métier partagées (unified), interfaces usager et gestion séparées (service-management), interface usager seule (frontend-only) ou gestion métier seule (backend-only).',
     design_plan_backend_only_roles: 'En mode backend-only, chaque entrée doit utiliser le rôle management.',
     design_plan_local_menu_binding: 'Le menu local {0} nécessite une page hôte et viewKey : le sceneKey de l’entrée {1} doit correspondre à celui de la page, resource au name de la page et viewKey doit être renseigné. Tous les rôles sont concernés.',
@@ -2601,4 +2603,40 @@ Object.assign(module.exports.agent || (module.exports.agent = {}), {
   runtime_not_configured: 'Le composant d’exécution est absent ou incompatible avec cette version d’OpenYida. Réinstallez OpenYida sans exclure les dépendances facultatives.',
   runtime_catalog_unavailable: 'Cette installation ne contient pas de configuration d’exécution pour ce système. Vérifiez l’installation et la prise en charge du système et de l’architecture du processeur.',
   development_paths_required: 'Le mode développement nécessite --runtime-path et --runtime-manifest.'
+});
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_app_version: 'Gérer les versions de brouillon (créer / lister / restaurer / publier)',
+});
+
+Object.assign(module.exports, {
+  app_version: {
+    title: 'Gestion des versions de brouillon de l\u2019application',
+    description_label: 'Description',
+    version_label: 'Version cible',
+    create_usage: 'openyida app-version create <appType> [--description <desc>] [--json]',
+    create_example: 'openyida app-version create APP_XXX --description "checkpoint before big change"',
+    list_usage: 'openyida app-version list <appType> [--json]',
+    list_example: 'openyida app-version list APP_XXX',
+    rollback_usage: 'openyida app-version rollback <appType> <version> [--json]',
+    rollback_example: 'openyida app-version rollback APP_XXX v123',
+    publish_usage: 'openyida app-version publish <appType> [--json]',
+    publish_example: 'openyida app-version publish APP_XXX',
+    missing_app_type: 'Erreur : argument appType manquant',
+    missing_version: 'Erreur : argument de version cible manquant',
+    missing_description_value: 'Erreur : --description nécessite une valeur de description',
+    invalid_argument: 'Argument non pris en charge : {0}',
+    invalid_action: 'Action de version non prise en charge : {0}',
+    request_failed: 'Opération de version échouée : {0}',
+    need_login: 'Session expirée, relancez openyida login',
+    create_success: 'Version de brouillon créée',
+    list_success: '{0} version(s) de brouillon trouvée(s)',
+    rollback_success: 'Version de brouillon restaurée',
+    publish_success: 'Version de brouillon publiée',
+    empty_list: 'Aucune version de brouillon',
+    step_create: 'Créer une version de brouillon',
+    step_list: 'Lister les versions de brouillon',
+    step_rollback: 'Restaurer les ressources de la version de brouillon',
+    step_publish: 'Publier la version de brouillon',
+  },
 });

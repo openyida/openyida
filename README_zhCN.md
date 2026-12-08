@@ -471,6 +471,10 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida upgrade-app-theme <appType> --explicit-request [--confirm \| --prepare --output-dir <dir>] [--json]` | AI 老应用升级新版主题（明确要求并经 ask_human 确认） |
 | `openyida app-online <appType> [--to-ding-app-center] [--show-app-center]` | 启用宜搭应用 |
 | `openyida app-offline <appType> [--to-ding-app-center] [--show-app-center]` | 停用宜搭应用 |
+| `openyida app-version create <appType> [--description <desc>] [--json]` | 管理应用草稿版本（创建 / 查询 / 回滚 / 发布） |
+| `openyida app-version list <appType> [--json]` |  |
+| `openyida app-version rollback <appType> <version> [--json]` |  |
+| `openyida app-version publish <appType> [--json]` |  |
 | `openyida nav-group <list\|create\|rename\|delete\|move\|order\|auto-order\|hide\|show> <appType> ...` | 管理应用左侧导航分组 |
 | `openyida app-permission <get\|set\|add\|remove\|search-user> ...` | 管理应用主管理员、数据管理员和开发成员 |
 | `openyida i18n overview <appType>` | 管理应用多语言文案和语言配置 |
