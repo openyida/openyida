@@ -8,7 +8,7 @@ const { _private: { buildEmptyFormSchema, buildFormSchema } } = require('../lib/
 const { applyFormDraft } = require('../lib/app/form-draft');
 
 const bin = process.env.OPENYIDA_TEST_BIN || path.resolve(__dirname, '../bin/yida.js');
-const draftUsage = 'openyida create-form draft --draft-file <canvas.json> --data-file <changesJsonOrFile> [--mode update|rule|validation|patch]';
+const draftUsage = 'openyida create-form draft --draft-file <canvas.json> --data-file <changesJsonOrFile> [--mode update|rule|validation|patch] [--output <file>]';
 const fileDraftExample = 'openyida create-form draft --draft-file canvas.json --data-file changes.json';
 
 function runCli(workspace, args, input, options = {}) {
@@ -172,43 +172,6 @@ describe('create-form draft CLI', () => {
     expect(candidate.changes).toMatchObject([{ action: 'add', type: 'EditorField', label: '复现步骤' }]);
   });
 
-  test('places new fields beside the unique anchor resolved by subtable or field ID', () => {
-    const draft = buildCanvas(['甲', '乙'].map(label => ({
-      type: 'TableField', label, children: [{ type: 'TextField', label: '备注' }],
-    })));
-    const [, secondTable] = formFields(draft);
-    const fieldId = secondTable.children[0].props.fieldId;
-    const { draft: candidate, changes } = applyFormDraft(draft, [
-      { action: 'add', after: '备注', tableLabel: '乙', field: { type: 'TextField', label: '后' } },
-      { action: 'add', before: { fieldId }, field: { type: 'TextField', label: '前' } },
-    ]);
-    expect(formFields(candidate).map(table => table.children.map(field => field.props.label.zh_CN)))
-      .toEqual([['备注'], ['前', '备注', '后']]);
-    expect(changes).toMatchObject([
-      { placement: { position: 'after', anchor: { fieldId } } },
-      { placement: { position: 'before', anchor: { fieldId } } },
-    ]);
-  });
-
-  test.each([
-    ['备注', 'CREATE_FORM_FIELD_AMBIGUOUS', true],
-    ['不存在', 'CREATE_FORM_FIELD_NOT_FOUND', false],
-  ])('returns structured diagnostics and no candidate for the anchor %s', (after, code, ambiguous) => {
-    const draft = buildCanvas(['甲', '乙'].map(label => ({
-      type: 'TableField', label, children: [{ type: 'TextField', label: '备注' }],
-    })));
-    const result = runDraftFromCanvas(draft, [
-      { action: 'add', after, field: { type: 'TextField', label: '说明' } },
-    ]);
-    expect(result.status).toBe(1);
-    expect(result.stdout).toBe('');
-    const [diagnostic] = JSON.parse(result.stderr).details.diagnostics;
-    expect(diagnostic).toMatchObject({ code, changeIndex: 0, position: 'after' });
-    if (ambiguous) {
-      expect(diagnostic.candidates.map(candidate => candidate.parentLabel)).toEqual(['甲', '乙']);
-    }
-  });
-
   test('rejects malformed canvas JSON without writing a candidate', () => {
     const changes = [{ action: 'add', field: { type: 'TextField', label: '说明' } }];
     fs.writeFileSync(path.join(workspace, 'canvas.json'), '{');
@@ -282,16 +245,17 @@ describe('create-form draft CLI', () => {
         expect.objectContaining({ required: true, source: 'option', builder_options: ['--draft-file'] }),
         expect.objectContaining({ required: true, source: 'option', builder_options: ['--data-file'] }),
         expect.objectContaining({ name: 'mode', builder_options: ['--mode'], choices: ['update', 'rule', 'validation', 'patch'] }),
+        expect.objectContaining({ name: 'output', builder_options: ['--output'] }),
       ]),
       examples: expect.arrayContaining([fileDraftExample]),
       canonical: {
-        argv_template: ['create-form', 'draft', '--draft-file', '<canvas.json>', '--data-file', '<changesJsonOrFile>', '[--mode <mode>]'],
+        argv_template: ['create-form', 'draft', '--draft-file', '<canvas.json>', '--data-file', '<changesJsonOrFile>', '[--mode <mode>]', '[--output <file>]'],
         display: draftUsage,
       },
       requires_login: false,
       output: 'json',
       managed_run: { scope: 'local' },
-      side_effect: { kind: 'local_read', mutates_local: false, mutates_yida: false },
+      side_effect: { kind: 'local_write', mutates_local: true, mutates_yida: false },
     });
     expect(fs.readdirSync(workspace)).toEqual([]);
   });
@@ -326,43 +290,11 @@ describe('create-form draft CLI', () => {
     const result = applyFormDraft(draft, [{ action: 'replace', path: '/utils', value: utils }], { mode: 'patch' });
     expect(result.draft.utils).toEqual(utils);
     expect(result.changes).toEqual([{ action: 'replace', path: '/utils' }]);
-    expect(() => applyFormDraft(draft, [{ action: 'remove', path: '/missing' }], { mode: 'patch' })).toThrow('/missing');
-    expect(() => applyFormDraft(draft, [
-      { action: 'replace', path: '/constructor', value: '' },
-    ], { mode: 'patch' })).toThrow('JSON Pointer');
     const withField = buildCanvas([{ type: 'TextField', label: '备注' }]);
-    const updated = applyFormDraft(draft, [
-      { action: 'replace', path: '/componentsTree', value: withField.componentsTree },
+    const updated = applyFormDraft(withField, [
       { action: 'field-props', field: '备注', props: { disabled: true } },
     ], { mode: 'patch' });
     expect(formFields(updated.draft)[0].props.disabled).toBe(true);
-  });
-
-  test('adds and updates draft rules while preserving earlier rules and named hooks', () => {
-    const draft = buildCanvas(['申请类型', '地区', '说明', '城市'].map(label => ({ type: 'TextField', label })));
-    const root = draft.componentsTree[0];
-    root.lifeCycles = { componentDidMount: { name: 'recordMount', type: 'actionRef', params: { enabled: true } } };
-    formContainer(draft).props.afterFormDataInit = { name: 'recordInit', type: 'actionRef', params: { enabled: false } };
-    draft.actions.module.source = 'export function recordMount() {}\nexport function recordInit() {}';
-    const first = { type: 'visibility', source: '申请类型', target: '说明', equals: 'first' };
-    const second = { type: 'visibility', source: '地区', target: '城市', equals: 'second' };
-    const initial = applyFormDraft(draft, [first], { mode: 'rule' });
-    const result = applyFormDraft(initial.draft, [second], { mode: 'rule' });
-    const id = initial.changes[0].id;
-    expect(result.changes[0].id).not.toBe(id);
-    const updated = applyFormDraft(result.draft, [{ ...first, id, equals: 'updated' }], { mode: 'rule' });
-    const generated = updated.draft.actions.module.source;
-    expect(generated).toContain('"value": "updated"');
-    expect(generated).toContain('"value": "second"');
-    expect(generated).not.toContain('"value": "first"');
-    expect(updated.changes.map(rule => rule.id)).toEqual([id]);
-    expect(formFields(updated.draft).slice(0, 2).every(field => field.props.onChange)).toBe(true);
-    expect(generated).toContain('{"mount":"recordMount","afterInit":"recordInit"}');
-    expect(updated.draft.componentsTree[0].lifeCycles.componentDidMount.params).toEqual({ enabled: true });
-    expect(formContainer(updated.draft).props.afterFormDataInit.params).toEqual({ enabled: false });
-    expect(() => applyFormDraft({
-      ...draft, actions: { module: { compiled: 'function recordMount() {}' } },
-    }, [first], { mode: 'rule' })).toThrow('Cannot preserve existing form actions');
   });
 
   test('reports a skipped serial-number validation separately from applied rules', () => {

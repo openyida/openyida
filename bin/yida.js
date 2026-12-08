@@ -643,6 +643,8 @@ async function main() {
     }
     return;
   }
+  // 设计器草稿模式：宿主声明了未保存画布时，只放行不修改线上宜搭的命令。
+  require('../lib/core/designer-draft').assertDesignerDraftInvocation(command, rawArgs);
   // Draft commands transform local input without initializing a workspace or authenticating.
   if (isDraftCommand) {
     commandReceipt = { finish() {} };

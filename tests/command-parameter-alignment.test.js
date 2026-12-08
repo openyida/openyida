@@ -26,13 +26,15 @@ test('flow draft metadata retains file, outline and stdin modes without inventin
   const draft = entry('process.draft');
   expect(draft).toMatchObject({ requiresLogin: false, output: 'json', managedRun: { scope: 'local' } });
   expect(draft.args.flatMap(arg => arg.builder_options)).toEqual([
-    '--draft-file', '--data-file', '--kind', '--app-type', '--selected', '--outline',
+    '--draft-file', '--data-file', '--kind', '--app-type', '--selected', '--outline', '--output',
   ]);
   expect(draft.args.find(arg => arg.name === 'outline')).toMatchObject({ type: 'boolean', default: false });
   expect(draft.usageVariants).toHaveLength(3);
   expect(args('process.draft', [])).toEqual([]);
   expect(args('process.draft', ['--draft-file', 'canvas.json', '--kind', 'logic_flow', '--outline',
     '--app-type', 'APP', '--selected', 'node-1,node-2'])).toEqual([]);
+  expect(args('process.draft', ['--draft-file', 'canvas.json', '--kind', 'approval_flow',
+    '--data-file', 'changes.json', '--output', 'candidate.json'])).toEqual([]);
   expect(args('process.draft', ['--json'])).toContain('process.draft: unknown option --json');
   expect(args('process.draft', ['--selected'])).toContain('process.draft: missing value for --selected');
 });
