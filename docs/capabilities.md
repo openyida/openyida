@@ -112,6 +112,7 @@
 | 创建流程表单并配置流程 | `openyida create-process <appType> ...` |
 | 配置并发布流程规则 | `openyida configure-process <appType> ...` |
 | 检查流程设计器字段来源和子表路径 | `openyida process fields <appType> <formUuid> --json` |
+| 预览并按版本替换现有流程的固定审批人 | `openyida process change-approver <appType> <formUuid> <nodeId> --from <userId> --to <userId> --dry-run --json`，再用 `--save` 和 `--publish` 确认草稿及发布版本 |
 | 配置发起、审批和办理节点字段权限 | 发起页用顶层 `startFormConfig`，人工节点用 `formConfig`；见 [字段权限](../yida-skills/skills/yida-flow-node-config/references/fields.md) |
 | 人工节点条件选人 | `approver/executor/receiver.kind=conditional`；见 [条件选人](../yida-skills/skills/yida-flow-node-config/references/actors.md#按条件选人) |
 | 配置审批节点的加签、转交 | 在流程定义的 `nodes[].actions.normalActions/appendActions` 中声明，由上述创建/配置命令编译；见 [操作权限配置](../yida-skills/skills/yida-flow-node-config/references/actions.md) |

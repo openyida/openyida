@@ -2600,3 +2600,12 @@ Object.assign(module.exports.agent || (module.exports.agent = {}), {
   runtime_catalog_unavailable: '현재 시스템의 실행 구성 요소 설정이 없습니다. 설치가 완료되었는지, 운영 체제와 프로세서 아키텍처가 지원되는지 확인하세요.',
   development_paths_required: '개발 모드에는 --runtime-path와 --runtime-manifest가 모두 필요합니다.'
 });
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_change_approver: "지정 승인자 변경 미리보기, 저장 또는 게시",
+});
+module.exports.process_change_approver = {
+  invalid_arguments: "대상 노드와 변경 전후 승인자를 입력하고 --dry-run, --save 또는 --publish를 선택하세요.",
+  version_unverified: "현재 게시 버전을 확인할 수 없습니다.",
+  node_unverified: "대상 노드의 지정 승인자를 확인할 수 없습니다.",
+};

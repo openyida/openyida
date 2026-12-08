@@ -2601,3 +2601,12 @@ Object.assign(module.exports.agent || (module.exports.agent = {}), {
   runtime_catalog_unavailable: 'يفتقر هذا التثبيت إلى إعداد تشغيل لهذا النظام. تحقق من اكتمال التثبيت ودعم نظام التشغيل وبنية المعالج.',
   development_paths_required: 'يتطلب وضع التطوير كلا الخيارين --runtime-path و--runtime-manifest.'
 });
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_change_approver: "معاينة تغيير معتمِد ثابت أو حفظه أو نشره",
+});
+module.exports.process_change_approver = {
+  invalid_arguments: "حدد العقدة المستهدفة والمعتمِد الحالي والبديل واختر --dry-run أو --save أو --publish.",
+  version_unverified: "تعذر التحقق من الإصدار المنشور الحالي.",
+  node_unverified: "تعذر التحقق من المعتمِدين الثابتين في العقدة المستهدفة.",
+};
