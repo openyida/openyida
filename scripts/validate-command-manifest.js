@@ -13,7 +13,7 @@ const {
 
 const { validateManagedPolicy } = require('../lib/core/managed-policy');
 const { getSupportedDataCommandPaths } = require('../lib/core/query-data');
-const { validateManagedCommandPaths, validateDeclaredCommandPaths, validateParameterDeclarations, validateDeclaredUsages } = require('./lib/command-alignment');
+const { validateManagedCommandPaths, validateDeclaredCommandPaths, validateParameterDeclarations, validateDeclaredUsages, validateSkillCommandExamples } = require('./lib/command-alignment');
 
 const ROOT = path.resolve(__dirname, '..');
 const ROUTER_FILE = path.join(ROOT, 'bin/yida.js');
@@ -107,6 +107,9 @@ function validateReadmeCoverage(commands) {
 
   for (const readmeFile of README_FILES) {
     const readme = fs.readFileSync(readmeFile, 'utf8');
+    const parameterIds = commands.filter(entry => entry.invocations || (entry.args || []).length).map(entry => entry.id);
+    errors.push(...validateSkillCommandExamples(readme, commands, parameterIds)
+      .map(error => `${toRelative(readmeFile)}: ${error}`));
     for (const root of [...visibleRoots].sort()) {
       const pattern = new RegExp(`openyida\\s+${escapeRegExp(root)}(\\s|\`|$)`);
       if (!pattern.test(readme)) {

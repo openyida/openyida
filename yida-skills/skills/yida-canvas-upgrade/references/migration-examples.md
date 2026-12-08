@@ -44,7 +44,7 @@ export default YidaComp;
 - `_customState` 字段 → `useState`；复杂派生数据 → `useMemo`。
 - `didMount` / `didUnmount` → `useEffect(() => { ...; return cleanup; }, [])`。
 - `this.forceUpdate()` / `setCustomState` 强刷 → 删除，靠 hooks 自然重渲染。
-- `this.utils.yida.*` / `this.dataSourceMap.*` 无法照搬，抽成 props 调用或明确 TODO，不要假装可用（YidaCodeCanvas 组件无平台 JSX 组件实例桥）。
+- `this.utils.yida.*` / `this.dataSourceMap.*` 改为已验证的 props 或数据桥调用。YidaCodeCanvas 没有平台 JSX 组件实例桥；缺少等价能力时保留原页面，不交付占位调用。
 
 ## 升级报告模板
 

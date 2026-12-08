@@ -352,7 +352,7 @@ openyida process preview APP_XXX PROC_INST_XXX --output .cache/openyida/process/
 ```bash
 openyida data query form APP_XXX FORM_XXX --page 1 --size 20
 openyida data query process APP_XXX FORM_XXX --current-approver USER_ID --count
-openyida data create form APP_XXX FORM_XXX --data-file .cache/openyida/data-import/record.json
+openyida data create form APP_XXX FORM_XXX --data-file .cache/openyida/data-import/record.json --expect-form-name "客户" --expect-form-type receipt
 openyida data query subform APP_XXX FORM_XXX --inst-id FORM_INST_XXX --table-field-id tableField_xxx
 ```
 
@@ -454,7 +454,8 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida app-list [--type managed\|created] [--page N] [--size N]` | 分页查询我管理的或我创建的应用 |
 | `openyida solution-template <search\|detail\|prepare\|ai-build\|enable\|status> [templateId\|requestId] [options] [--json]` | 独立本地 Agent 的方案模板查询、云端 AI 搭建入口与直接启用 |
 | `openyida corp-efficiency [overview\|details\|detail\|groups\|notify] [options] [--open\|--no-open]` | 查询企业效能概览和明细报表 |
-| `openyida create-app "<name>"\|--name <name> [options] [--locale zh_CN\|en_US\|ja_JP] [--open\|--no-open] [--json]` | 创建宜搭应用 |
+| `openyida create-app "<name>" [--i18n-file <translations.json>] [--locale zh_CN\|en_US\|ja_JP] [--open\|--no-open] [--json]` | 创建宜搭应用 |
+| `openyida create-app --name <name> [--i18n-file <translations.json>] [--locale zh_CN\|en_US\|ja_JP] [--open\|--no-open] [--json]` |  |
 | `openyida design-plan catalog [--compact] [--json]` | 查询规划可用的主题与页面模式 |
 | `openyida design-plan init <requirement-brief.json> [--theme-id <id>] [--output-dir <dir>] [--json]` | 从已确认需求初始化计划草稿 |
 | `openyida design-plan preview <build-plan.json> --part-file <module.json> [--json]` | 按模块更新方案草稿 |
@@ -474,16 +475,22 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida app-permission <get\|set\|add\|remove\|search-user> ...` | 管理应用主管理员、数据管理员和开发成员 |
 | `openyida i18n overview <appType>` | 管理应用多语言文案和语言配置 |
 | `openyida i18n config get <appType>` |  |
-| `openyida i18n config set <appType> [--default <locale>] [--languages <locale1,locale2>]` |  |
+| `openyida i18n config set <appType> [--default <locale>] [--languages <locale1,locale2>] [--enable <locales>] [--disable <locales>]` |  |
 | `openyida i18n languages <appType> [--extend]` |  |
-| `openyida i18n list <appType> [--keyword <text>] [--page N] [--size N] [--form-uuid <formUuid>] [--target-type page\|flow\|views\|other\|ALL]` |  |
+| `openyida i18n list <appType> [--keyword <text>] [--page N] [--size N] [--form-uuid <formUuid>] [--target-type page\|flow\|views\|other\|ALL] [--language-tag <locale>] [--text-format <format>] [--catalog2 <id>] [--catalog3 <id>]` |  |
 | `openyida i18n get <appType> <i18nKey>` |  |
 | `openyida i18n upsert <appType> <i18nKey> --<locale> <text> [--<locale> <text>] [--bind <formUuid>] [--target-type page]` |  |
 | `openyida i18n batch-upsert <appType> --file <items.json>` |  |
 | `openyida i18n bind <appType> --bind <formUuid> --keys <key1,key2> [--target-type page]` |  |
 | `openyida i18n delete <appType> <i18nKey> --confirm` |  |
 | `openyida i18n translate <appType> --text <text> --targets <locale1,locale2> [--source <locale>]` |  |
-| `openyida i18n translate-all <appType> --targets <locale1,locale2> --confirm` |  |
+| `openyida i18n translate-all <appType> --targets <locale1,locale2> --confirm [--wait] [--timeout <seconds>] [--interval <seconds>]` |  |
+| `openyida i18n status <appType> [--targets <locales>] [--wait] [--timeout <seconds>] [--interval <seconds>]` |  |
+| `openyida i18n scan <appType> [--form-uuid <formUuid>] [--resources pages\|app,buttons,messages,cards,flows\|all] [--write-locale <locale>] [--legacy] [--out <plan.json>]` |  |
+| `openyida i18n source-scan <appType> --source <page.jsx\|page.tsx> --out <plan.json>` |  |
+| `openyida i18n source-apply <appType> --file <plan.json> --confirm [--out <page.jsx\|page.tsx>]` |  |
+| `openyida i18n apply <appType> --file <plan.json> --confirm` |  |
+| `openyida i18n migrate <appType> --file <plan.json> --confirm` |  |
 | `openyida i18n upgrade <appType> --confirm` |  |
 | `openyida export <appType> [output]` | 导出应用（生成迁移包） |
 | `openyida import <file> [name] --theme-mode modern\|legacy [--json]` | 导入迁移包，重建应用 |
@@ -645,7 +652,8 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida agent <doctor\|diagnose\|status\|connect\|run\|disconnect\|logout\|logs\|ask-human> [options]` | 连接本地 Agent（Go runtime，开发预览） |
 | `openyida copy [--force]` | 复制 project 工作目录 |
 | `openyida sample [--list] [<skill> <name>] [--output <file-or-directory>] [--var KEY=VALUE ...] [--design-file <design.md>] [--spec-file <spec.json>] [--primary-color <color>] [--tokens-file <theme.json>] [--nav-theme light\|dark] [--check] [--style-id <themeId\|free-creative>] [--theme-ids <id,...>] [--pop-art-context <explicit-request\|showcase>] [--json]` | 输出代码模板 |
-| `openyida doctor [--fix \| --auth [--json] [--probe-auth-store]]` | 环境诊断与自动修复 |
+| `openyida doctor [--fix\|--repair] [--production --app <appType>] [--monitor] [--report markdown\|json\|html]` | 环境诊断与自动修复 |
+| `openyida doctor --auth [--json] [--probe-auth-store]` |  |
 | `openyida db-seq-fix [--fix]` | PostgreSQL Sequence 漂移检测与修复 |
 | `openyida formula evaluate <formula\|file> [--schema file] [--contract field-value\|validation-rule\|business-action\|node-expression] [--context form\|validation\|automation\|business] [--target-type NumberField] [--metadata file] [--strict] [--json]` | 静态检查宜搭公式语法和字段引用 |
 | `openyida formula check <formula\|file> [--schema file] [--contract field-value\|validation-rule\|business-action\|node-expression] [--context form\|validation\|automation\|business] [--target-type NumberField] [--metadata file] [--strict] [--json]` | 检查公式的写法、字段、参数和类型 |

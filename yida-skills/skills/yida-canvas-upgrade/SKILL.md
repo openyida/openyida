@@ -68,7 +68,7 @@ description: 将基于 JSX 组件 的自定义页面升级/迁移为使用 `Yida
    - 把 `export function renderJsx()` 的 JSX 提取到 `function YidaComp(props)`。
    - 把 `_customState` 拆为 React state；复杂派生数据用 `useMemo`。
    - 把生命周期副作用放进 `useEffect` 并返回 cleanup。
-   - 把普通页面 API 适配逻辑抽成 props 调用或明确的 TODO，不要假装可用。
+   - 将普通页面 API 改为已验证的 props 或数据桥调用。依赖能力未核实时保留原页面，说明受阻功能，不交付占位调用。
    - 保持 UI 结构和文案尽量不变，先做等价迁移，再考虑重构。
 
 4. **处理依赖**
@@ -89,7 +89,7 @@ description: 将基于 JSX 组件 的自定义页面升级/迁移为使用 `Yida
 
 ## 转换模式与升级报告
 
-- 转换核心：`_customState` → `useState`/`useMemo`；`didMount`/`didUnmount` → `useEffect` + cleanup；删掉 `forceUpdate`/timestamp 强刷；`this.utils.yida.*`/`dataSourceMap` 抽成 props 或明确 TODO（`YidaCodeCanvas` 组件没有平台 JSX 组件实例桥，不要假装可用）；JSX 从 `renderJsx()` 提到 `function YidaComp(props)` 并 `export default`。
+- 转换核心：`_customState` → `useState`/`useMemo`；`didMount`/`didUnmount` → `useEffect` + cleanup；删掉 `forceUpdate`/timestamp 强刷；`this.utils.yida.*`/`dataSourceMap` 改为已验证的 props 或数据桥调用，缺少等价能力时保留原页面；JSX 从 `renderJsx()` 提到 `function YidaComp(props)` 并 `export default`。
 - 迁移完成或受阻时保存内部升级记录（含 source/target、status、依赖、schema write path、blockers、验收勾选项）。用户总结按共享规则说明实际变化、结果和影响使用的未完成项；仅用户明确要求技术报告时提供对应细节。
 
 > 📖 before/after 完整转换 JSX 示例 + 升级报告模板 → [references/migration-examples.md](references/migration-examples.md)

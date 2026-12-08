@@ -5,6 +5,7 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  i18n_management: require('../../lib/core/locales/en').i18n_management,
   import_theme: {
     usage: 'الاستخدام: openyida import <file> [name] --theme-mode modern|legacy [--json]',
     choice_required: 'قبل إعادة الإنشاء، اسأل عن استخدام أحدث سمة YiDA (موصى بها لتجربة أفضل؛ قد يتغير المظهر) أو الاحتفاظ بالنمط الأصلي. بعد إجابة صريحة، مرر --theme-mode modern أو النمط الأصلي المتحقق منه modern/legacy. تحقق من النمط الأصلي أولاً إن كان غير معروف. لم يتم إنشاء تطبيق.',
