@@ -12,9 +12,16 @@ const draftUsage = 'openyida create-form draft --draft-file <canvas.json> --data
 const fileDraftExample = 'openyida create-form draft --draft-file canvas.json --data-file changes.json';
 
 function runCli(workspace, args, input, options = {}) {
+  // Normal CLI bookkeeping can launch PowerShell for private Windows log directories.
+  // Preserve OS startup variables without inheriting credentials or AI host signals.
+  const systemEnv = process.platform === 'win32'
+    ? Object.fromEntries(Object.entries(process.env)
+      .filter(([name]) => /^(SystemRoot|WINDIR|ComSpec|PATH|PATHEXT|TEMP|TMP)$/i.test(name)))
+    : {};
   return spawnSync(process.execPath, [bin, ...args], {
     cwd: workspace,
     env: {
+      ...systemEnv,
       HOME: workspace,
       USERPROFILE: workspace,
       OPENYIDA_LANG: 'en',
