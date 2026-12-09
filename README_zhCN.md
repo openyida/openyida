@@ -140,6 +140,8 @@ OpenYida 要求 Node.js 18 或更高版本。安装后会提供 `openyida` 和 `
 
 如果本机已安装 Codex，OpenYida 会在安装后尝试导入本地 Codex 插件。重启 Codex 后，在输入框中输入 `@宜搭` 或 `@openyida` 即可挂载 OpenYida 上下文。
 
+使用支持手动导入技能的客户端时，从 [GitHub Release 附件](https://github.com/openyida/openyida/releases/latest)下载 `yida-skills.zip` 并导入。在 Agent 实际执行命令的环境中另行安装同版本的 `openyida` CLI。
+
 <details>
 <summary>可选：安装钉钉 Workspace CLI（dws）</summary>
 

@@ -102,6 +102,17 @@ jobs:
       env:
         RELEASE_TAG: ${{ github.ref_name }}
 
+    - name: Build standalone skills ZIP
+      run: |
+        archive="$RUNNER_TEMP/yida-skills.zip"
+        git archive --format=zip --output="$archive" HEAD:yida-skills
+        unzip -tq "$archive"
+        unzip -p "$archive" SKILL.md > /dev/null
+        if [ "$(wc -c < "$archive")" -gt 10485760 ]; then
+          echo "::error::The standalone skills ZIP exceeds the 10 MiB import limit."
+          exit 1
+        fi
+
     - name: Publish to npm
       if: steps.npm-version.outputs.exists != 'true'
       run: npm publish --access public --tag ${{ steps.npm-tag.outputs.tag }}
@@ -116,3 +127,5 @@ jobs:
         prerelease: ${{ contains(github.ref_name, '-snapshot') || contains(github.ref_name, '-beta') || contains(github.ref_name, '-alpha') || contains(github.ref_name, '-rc') }}
         body_path: ${{ runner.temp }}/openyida-release-notes.md
         generate_release_notes: false
+        files: ${{ runner.temp }}/yida-skills.zip
+        fail_on_unmatched_files: true
