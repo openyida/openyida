@@ -71,7 +71,7 @@ openyida data seed form <appType> <formUuid> --expect-form-name <真实名称> -
 - `--check` 只执行目标和 Schema 预检并返回转换后的 records，既不写记录也不保存回执；通过不代表已完成真实写入。正常执行返回 completed、formInstIds 或 processInstanceIds、readbackVerified 和 receiptFile。页面继续核对实际展示。
 - 输入旁的 `.seed-receipt.json` 记录每条结果；相同输入、目标、身份和 Schema 重跑复用已核验条目，有 ID 的 pending 只回读后继续。未知写入不重试，保留 failedIndex 和 items 中的 ID/候选 ID；先核实已有实例，不删除回执或另换文件绕过。结果未验证不能宣称完成。
 - 空子表写作 `[]`。详情省略该字段时，CLI 仅补查该实例的该子表；按接口的明确无行返回核验，权限过滤和未知结构保留待核验状态。已有 ID 继续原回执恢复。
-- `.lock` 防止同一输入并发执行。进程崩溃后先确认没有在运行的命令，并核实 pending 记录，再清理遗留锁。未提交字段和动态业务规则不由本命令推断，权限与服务端校验照常生效。
+- `.lock` 防止同一输入并发执行。进程中断后复用原 records-file 执行同一 seed 命令；CLI 仅在锁属主身份可验证且确认已退出时安全回收锁，再按原回执核验。活动进程、PID 可能复用、身份不明、旧空锁或未完成的回收会返回 `DATA_SEED_LOCKED`，保留锁与回执并报告阻塞；不要用 `ps/grep + rm`、删除回执或更换输入文件自行解锁。无可信实例 ID 的 pending 仍是未知写入，停止追加并核实，不得重新 create。未提交字段和动态业务规则不由本命令推断，权限与服务端校验照常生效。
 
 ### 组件支持与未适配配置
 
