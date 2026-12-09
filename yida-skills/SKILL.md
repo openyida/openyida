@@ -338,7 +338,7 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
    | Claude Code | `CLAUDE_CODE_SESSION_ID`，兼容 `CLAUDE_SESSION_ID` |
    | Codex | `CODEX_THREAD_ID` 环境变量值 |
    | OpenCode | `OPENCODE_SESSION_ID` 或当前会话 ID |
-   | 千问办公 | `QWENWORK_CHAT_ID` 环境变量值 |
+   | 千问办公 | `QODERWORK_SOURCE_CHAT_ID` 环境变量值（旧版宿主为 `QWENWORK_CHAT_ID`，均取不到时省略） |
    | 通用 | Agent 自身的会话标识 |
 
 常见问题见 [常见问题解决方案](references/execution-rules.md)。

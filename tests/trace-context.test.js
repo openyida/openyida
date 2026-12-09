@@ -20,6 +20,7 @@ describe('trace-context', () => {
     delete process.env.QODER_SESSION_ID;
     delete process.env.OPENCODE_SESSION_ID;
     delete process.env.QWENWORK_CHAT_ID;
+    delete process.env.QODERWORK_SOURCE_CHAT_ID;
   });
 
   afterEach(() => {
@@ -68,7 +69,7 @@ describe('trace-context', () => {
   test('通用变量优先级高于厂家 fallback', () => {
     process.env.OPENYIDA_SESSION_ID = 'explicit-session';
     process.env.CODEX_THREAD_ID = 'codex-thread';
-    process.env.QWENWORK_CHAT_ID = 'qwenwork-chat';
+    process.env.QODERWORK_SOURCE_CHAT_ID = 'qoderwork-source-chat';
     expect(getSessionId()).toBe('explicit-session');
   });
 
@@ -86,7 +87,16 @@ describe('trace-context', () => {
     });
   });
 
-  test('千问办公 fallback: QWENWORK_CHAT_ID', () => {
+  test('千问办公 fallback: QODERWORK_SOURCE_CHAT_ID 优先于旧变量名', () => {
+    process.env.QODERWORK_SOURCE_CHAT_ID = 'qoderwork-source-chat-789';
+    process.env.QWENWORK_CHAT_ID = 'legacy-qwenwork-chat';
+    expect(getTraceHeaders()).toEqual({
+      'openyida-x-sessionId': 'qoderwork-source-chat-789',
+    });
+  });
+
+  test('千问办公旧变量名兼容: QWENWORK_CHAT_ID', () => {
+    delete process.env.QODERWORK_SOURCE_CHAT_ID;
     process.env.QWENWORK_CHAT_ID = 'qwenwork-chat-789';
     expect(getTraceHeaders()).toEqual({
       'openyida-x-sessionId': 'qwenwork-chat-789',
