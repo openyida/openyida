@@ -95,6 +95,8 @@ Local terminals and AI tools share the same policy. Managed cloud Agent runtimes
 
 If Codex is already installed, OpenYida also imports a local Codex plugin during postinstall. Restart Codex after installation, then type `@宜搭` or `@openyida` in the composer to attach the OpenYida context.
 
+For clients that support manual skill imports, download `yida-skills.zip` from the [GitHub Release assets](https://github.com/openyida/openyida/releases/latest) and import it as a skill. Install the matching `openyida` CLI separately in the environment where the agent runs commands.
+
 <details>
 <summary>Optional: install DingTalk Workspace CLI (dws)</summary>
 
