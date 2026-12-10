@@ -400,7 +400,7 @@ describe('HTTP trace headers', () => {
     Object.assign(process.env, originalEnv);
   });
 
-  test('httpPost 携带 openyida-x-sessionId', async () => {
+  test('普通表单保存不因宿主会话携带测试编辑头', async () => {
     let capturedHeaders = null;
     const server = http.createServer((req, res) => {
       capturedHeaders = req.headers;
@@ -412,16 +412,14 @@ describe('HTTP trace headers', () => {
     process.env.OPENYIDA_SESSION_ID = 'sess-http';
 
     try {
-      await httpPost(`http://127.0.0.1:${port}`, '/trace', 'a=1', { silentStatus: true });
-      expect(capturedHeaders).toMatchObject({
-        'openyida-x-sessionid': 'sess-http',
-      });
+      await httpPost(`http://127.0.0.1:${port}`, '/alibaba/web/APP_1/_view/query/formdesign/saveFormSchema.json', 'a=1', { silentStatus: true });
+      expect(capturedHeaders).not.toHaveProperty('openyida-x-sessionid');
     } finally {
       await closeServer(server);
     }
   });
 
-  test('httpPostJson 携带 trace header', async () => {
+  test('普通 JSON 保存不因 Codex 会话携带测试编辑头', async () => {
     let capturedHeaders = null;
     const server = http.createServer((req, res) => {
       capturedHeaders = req.headers;
@@ -434,15 +432,13 @@ describe('HTTP trace headers', () => {
 
     try {
       await httpPostJson(`http://127.0.0.1:${port}`, '/trace', {}, { silentStatus: true });
-      expect(capturedHeaders).toMatchObject({
-        'openyida-x-sessionid': 'codex-thread-http',
-      });
+      expect(capturedHeaders).not.toHaveProperty('openyida-x-sessionid');
     } finally {
       await closeServer(server);
     }
   });
 
-  test('httpGet 携带 trace header', async () => {
+  test('普通读取不因会话标识改变版本上下文', async () => {
     let capturedHeaders = null;
     const server = http.createServer((req, res) => {
       capturedHeaders = req.headers;
@@ -455,13 +451,34 @@ describe('HTTP trace headers', () => {
 
     try {
       await httpGet(`http://127.0.0.1:${port}`, '/trace', { a: 1 }, { silentStatus: true });
-      expect(capturedHeaders).toMatchObject({
-        'openyida-x-sessionid': 'sess-get',
-      });
+      expect(capturedHeaders).not.toHaveProperty('openyida-x-sessionid');
     } finally {
       await closeServer(server);
     }
   });
+
+  test.each(['createAgentDraftVersion', 'listAgentAppVersions'])(
+    '明确版本动作 %s 的 HTTP 请求保留会话', async action => {
+      let capturedHeaders;
+      const server = http.createServer((req, res) => {
+        capturedHeaders = req.headers;
+        res.end(JSON.stringify({ success: true }));
+      });
+      const port = await listen(server);
+      process.env.OPENYIDA_SESSION_ID = 'explicit-version';
+      const target = `/dingtalk/web/APP_1/query/yidaAppVersion/${action}.json`;
+      try {
+        if (action === 'listAgentAppVersions') {
+          await httpGet(`http://127.0.0.1:${port}`, target, null, { silentStatus: true });
+        } else {
+          await httpPost(`http://127.0.0.1:${port}`, target, '', { silentStatus: true });
+        }
+        expect(capturedHeaders['openyida-x-sessionid']).toBe('explicit-version');
+      } finally {
+        await closeServer(server);
+      }
+    }
+  );
 });
 
 // ── requestWithAutoLogin ──────────────────────────────────────────────

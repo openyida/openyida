@@ -8,6 +8,8 @@ const {
   resetTraceContext,
 } = require('../lib/core/trace-context');
 
+const VERSION_PATH = '/dingtalk/web/APP_1/query/yidaAppVersion/createAgentDraftVersion.json';
+
 describe('trace-context', () => {
   const originalEnv = { ...process.env };
 
@@ -61,7 +63,7 @@ describe('trace-context', () => {
 
   test('读取 OPENYIDA_SESSION_ID', () => {
     process.env.OPENYIDA_SESSION_ID = 'sess-123';
-    expect(getTraceHeaders()).toEqual({
+    expect(getTraceHeaders(VERSION_PATH)).toEqual({
       'openyida-x-sessionId': 'sess-123',
     });
   });
@@ -75,14 +77,14 @@ describe('trace-context', () => {
 
   test('Codex fallback: CODEX_THREAD_ID', () => {
     process.env.CODEX_THREAD_ID = 'codex-thread-abc';
-    expect(getTraceHeaders()).toEqual({
+    expect(getTraceHeaders(VERSION_PATH)).toEqual({
       'openyida-x-sessionId': 'codex-thread-abc',
     });
   });
 
   test('Claude Code fallback: CLAUDE_SESSION_ID', () => {
     process.env.CLAUDE_SESSION_ID = 'claude-session-xyz';
-    expect(getTraceHeaders()).toEqual({
+    expect(getTraceHeaders(VERSION_PATH)).toEqual({
       'openyida-x-sessionId': 'claude-session-xyz',
     });
   });
@@ -90,7 +92,7 @@ describe('trace-context', () => {
   test('千问办公 fallback: QODERWORK_SOURCE_CHAT_ID 优先于旧变量名', () => {
     process.env.QODERWORK_SOURCE_CHAT_ID = 'qoderwork-source-chat-789';
     process.env.QWENWORK_CHAT_ID = 'legacy-qwenwork-chat';
-    expect(getTraceHeaders()).toEqual({
+    expect(getTraceHeaders(VERSION_PATH)).toEqual({
       'openyida-x-sessionId': 'qoderwork-source-chat-789',
     });
   });
@@ -98,7 +100,7 @@ describe('trace-context', () => {
   test('千问办公旧变量名兼容: QWENWORK_CHAT_ID', () => {
     delete process.env.QODERWORK_SOURCE_CHAT_ID;
     process.env.QWENWORK_CHAT_ID = 'qwenwork-chat-789';
-    expect(getTraceHeaders()).toEqual({
+    expect(getTraceHeaders(VERSION_PATH)).toEqual({
       'openyida-x-sessionId': 'qwenwork-chat-789',
     });
   });
@@ -110,6 +112,41 @@ describe('trace-context', () => {
       skipCliParsing: false,
     });
     expect(getSessionId()).toBe('cli-session');
+  });
+
+  test.each([
+    'OPENYIDA_SESSION_ID', 'CODEX_THREAD_ID', 'CLAUDE_CODE_SESSION_ID',
+    'CLAUDE_SESSION_ID', 'QODER_SESSION_ID', 'OPENCODE_SESSION_ID',
+    'QODERWORK_SOURCE_CHAT_ID', 'QWENWORK_CHAT_ID',
+  ])('宿主 %s 的会话不改变普通资源保存模式', key => {
+    initTraceContext({ env: { [key]: 'host-session' }, args: [] });
+    expect(getSessionId()).toBe('host-session');
+    expect(getTraceHeaders()).toEqual({});
+    expect(getTraceHeaders('/alibaba/web/APP_1/_view/query/formdesign/saveFormSchema.json')).toEqual({});
+    expect(getTraceHeaders('/alibaba/web/APP_1/_view/query/formdesign/getFormSchema.json')).toEqual({});
+    expect(getTraceHeaders('/alibaba/web/APP_1/query/codeBundle/save.json')).toEqual({});
+  });
+
+  test('显式 session 参数也不能开启普通保存的测试编辑态', () => {
+    initTraceContext({ env: {}, args: ['--session-id=explicit', 'create-form'] });
+    expect(getTraceHeaders(new URL('https://www.aliwork.com/alibaba/web/APP_1/_view/query/formdesign/saveFormSchema.json'))).toEqual({});
+  });
+
+  test.each(['createAgentDraftVersion', 'listAgentAppVersions', 'rollbackAppVersionResources', 'publishDraft'])(
+    '显式版本动作 %s 保留会话协议', action => {
+      initTraceContext({ env: { CODEX_THREAD_ID: 'version-session' }, args: [] });
+      expect(getTraceHeaders(`/dingtalk/web/APP_1/query/yidaAppVersion/${action}.json?_stamp=1`))
+        .toEqual({ 'openyida-x-sessionId': 'version-session' });
+    }
+  );
+
+  test.each([
+    '/dingtalk/web/APP_1/query/yidaAppVersion/createAgentDraftVersion.json/extra',
+    '/dingtalk/web/APP_1/query/yidaAppVersion/unknown.json',
+    '/alibaba/web/APP_1/_view/query/formdesign/saveFormSchema.json?next=/query/yidaAppVersion/publishDraft.json',
+  ])('相似路径不扩大版本动作会话范围: %s', target => {
+    initTraceContext({ env: { CODEX_THREAD_ID: 'host-session' }, args: [] });
+    expect(getTraceHeaders(target)).toEqual({});
   });
 
   test('CLI flag 位置灵活，值紧跟 flag', () => {
