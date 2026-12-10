@@ -2,6 +2,10 @@
 
 发布新的表单 Schema 不代表历史记录已升级。普通更新默认保留历史版本；仅更新已有字段时，不必升级。CLI 不批量升级其他历史记录。
 
+先确认新增字段已进入已发布表单。`create-form update` 或 `get-schema` 的设计结构中出现字段，不证明它已发布；`--use-latest-version y` 只请求升级指定实例，不会发布表单或应用草稿。新增字段仍在草稿时，原生编辑结构可能没有该字段，预检会以 `DATA_FORM_FIELDS_NOT_EDITABLE` / `unknown_or_misplaced_field` 停止，且 `mutationPerformed=false`。不要将该原因直接解释为账号字段权限不足，也不要绕过预检。
+
+用 `get-form-config <appType> <formUuid> --json` 核对 `config.formStatus` 和已发布的 `config.version`，结合原生编辑结构及应用版本确认目标字段的发布状态。`ONLINE` 表单也可以存在尚未发布的设计改动，不能只看状态。需要发布时，另按[应用草稿版本管理](../../yida-skills/skills/yida-app-version/SKILL.md)确认整个应用的影响范围；未经授权不发布其他草稿。发布后再执行本次已获授权的单实例更新，并核对字段和版本回读。
+
 需要给指定历史记录写入后来新增的字段时，由用户显式选择：
 
 ```sh
