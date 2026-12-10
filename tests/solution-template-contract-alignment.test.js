@@ -29,7 +29,7 @@ describe('solution template explicit intent and contract boundaries', () => {
   });
 
   test('root routing and template workflow preserve ordinary creation and operation-specific consent', () => {
-    const routing = require('../scripts/eval/routing').loadRoutingContext();
+    const routing = read('yida-skills/SKILL.md');
     expect(routing).toContain('普通应用创建继续走 `yida-app`');
     expect(routing).toContain('不默认搜索、推荐或启用方案模板');
     expect(routing).toContain('启用、拒绝后的重试及另建一份分别需要用户明确授权');

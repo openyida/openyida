@@ -18,9 +18,6 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 
 function readSkill(relativePath) {
-  if (relativePath === 'yida-skills/SKILL.md') {
-    return require('./helpers/skill-guide').readRootGuide();
-  }
   return fs.readFileSync(path.join(ROOT, relativePath), 'utf8');
 }
 
@@ -225,8 +222,8 @@ describe('OpenYida skill contracts', () => {
     expect(matchingGroups.map(group => group.name)).toEqual(['yida-skills/app']);
     for (const file of ['yida-skills/SKILL.md', 'scripts/postinstall.js']) {
       const rows = readSkill(file).split('\n').filter(line => line.startsWith('| '));
-      expect(rows.find(line => line.includes('yida-skills/app') || line.startsWith('| 应用管理 |'))).toContain('yida-upgrade-app-theme');
-      expect(rows.find(line => line.includes('yida-skills/design') || line.startsWith('| 需求与设计 |'))).not.toContain('yida-upgrade-app-theme');
+      expect(rows.find(line => line.includes('yida-skills/app'))).toContain('yida-upgrade-app-theme');
+      expect(rows.find(line => line.includes('yida-skills/design'))).not.toContain('yida-upgrade-app-theme');
     }
     expect(readSkill('yida-skills/skills/yida-design/SKILL.md')).not.toContain('upgrade-app-theme');
     const skill = readSkill('yida-skills/skills/yida-upgrade-app-theme/SKILL.md');
@@ -502,12 +499,12 @@ describe('OpenYida skill contracts', () => {
     const skill = readSkill('yida-skills/SKILL.md');
 
     expect(skill).toContain('openyida agent-capabilities --summary-json');
-    expect(skill).toContain('只有诊断命令或能力差异时才读取完整 `--json`');
-    expect(skill).toContain('不把完整快照放进普通搭建流程');
-    expect(skill).toContain('`workdir` 对应完整快照中的 `active.projectRoot`');
-    expect(skill).toContain('interactive_login.mode=caller_open_url');
+    expect(skill).toContain('`openyida agent-capabilities --json` 是完整能力信息');
+    expect(skill).toContain('不要把完整能力信息放进常规完整搭建链路');
+    expect(skill).toContain('`workdir` 对应完整能力信息里的 `active.projectRoot`');
+    expect(skill).toContain('builder_path.interactive_login.mode=caller_open_url');
     expect(skill).toContain('沙箱浏览器 / 内置 Browser');
-    expect(skill).toContain('只有无浏览器工具或工具调用失败时');
+    expect(skill).toContain('只有没有浏览器工具或工具调用失败时');
     expect(skill).not.toContain('优先跑一次 `openyida agent-capabilities --json`');
   });
 
@@ -1476,7 +1473,7 @@ describe('OpenYida skill contracts', () => {
     const index = JSON.parse(readSkill('yida-skills/skills-index.json'));
     const byName = new Map(index.skills.map((skill) => [skill.name, skill]));
 
-    expect(root).toContain('页面源码修改后必须发布');
+    expect(root).toContain('修改页面源码后必须发布');
     expect(root).toContain('project/pages/src/*.{canvas.jsx,canvas.tsx,oyd.jsx,jsx,tsx}');
     expect(root).toContain('openyida publish <source> <appType> <displayPageFormUuid>');
     expect(root).toContain('已完成修改，待发布');

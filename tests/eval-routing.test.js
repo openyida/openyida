@@ -9,7 +9,6 @@ const {
   evaluateScenario,
   summarize,
   runRoutingEval,
-  loadRoutingContext,
 } = require('../scripts/eval/routing');
 const {
   autoScoreScreenshots,
@@ -55,24 +54,6 @@ describe('eval agent.extractJsonObject', () => {
 });
 
 describe('eval routing', () => {
-  test('routing context follows the entry reference, preserves standalone entries and reports missing references', () => {
-    const os = require('os');
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'skill-routing-reference-'));
-    const entry = path.join(dir, 'SKILL.md');
-    try {
-      fs.writeFileSync(entry, 'Standalone routing');
-      expect(loadRoutingContext(entry)).toBe('Standalone routing');
-      fs.mkdirSync(path.join(dir, 'references'));
-      fs.writeFileSync(entry, '[Details](references/routing-supplement.md#selection)');
-      expect(() => loadRoutingContext(entry)).toThrow(/ENOENT/);
-      fs.writeFileSync(path.join(dir, 'references/routing-supplement.md'), 'Explicit card and template boundaries');
-      expect(loadRoutingContext(entry)).toContain('Explicit card and template boundaries');
-      expect(loadRoutingContext()).toContain('启用、拒绝后的重试及另建一份分别需要用户明确授权');
-    } finally {
-      fs.rmSync(dir, { recursive: true, force: true });
-    }
-  });
-
   test('routing fixture avoids retired architecture prompts', () => {
     const fixturePath = path.join(__dirname, '..', 'scripts', 'eval', 'scenarios', 'routing-core.json');
     const fixtureText = fs.readFileSync(fixturePath, 'utf8');

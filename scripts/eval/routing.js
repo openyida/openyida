@@ -20,16 +20,10 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const DEFAULT_SKILL_MD = path.join(ROOT, 'yida-skills', 'SKILL.md');
 
 /**
- * 读取主入口和它明确链接的详细路由，保持评测与实际阅读内容一致。
+ * 读取主 SKILL.md 作为路由权威说明。
  */
 function loadRoutingContext(skillMdPath = DEFAULT_SKILL_MD) {
-  const entry = fs.readFileSync(skillMdPath, 'utf8');
-  const reference = entry.match(/\]\((references\/routing-supplement\.md)(?:#[^)]*)?\)/);
-  if (!reference) {
-    return entry;
-  }
-  const target = path.resolve(path.dirname(skillMdPath), reference[1]);
-  return entry + '\n\n' + fs.readFileSync(target, 'utf8');
+  return fs.readFileSync(skillMdPath, 'utf8');
 }
 
 /**

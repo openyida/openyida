@@ -33,8 +33,6 @@ CLI 明确返回 `YIDA_PLATFORM_ACCESS_REQUIRED` 时，先说明当前组织缺�
 
 ## 先执行
 
-常规任务只读取 `openyida agent-capabilities --summary-json`。摘要的 `workdir` 对应完整快照中的 `active.projectRoot`；只有诊断命令或能力差异时才读取完整 `--json`，不把完整快照放进普通搭建流程。
-
 ```bash
 openyida agent-capabilities --summary-json
 ```
