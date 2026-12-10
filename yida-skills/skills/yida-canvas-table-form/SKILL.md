@@ -1,6 +1,6 @@
 ---
 name: yida-canvas-table-form
-description: 自定义页面表格批量录入技能。使用 `YidaCodeCanvas` 组件和 antd Table、Input、Select、DatePicker、React hooks 实现草稿、行级校验、分批并发提交和行级错误保留。`YidaCodeCanvas` 组件内不能直接调用 this.utils.yida.*；写入默认消费发布层注入的 window.__OPENYIDA_YIDA_API__，提示、跳转等根级工具消费 window.__OPENYIDA_UTILS__，也可走已验证连接器或同源业务桥，未验证时不得声称提交闭环。
+description: 使用 YidaCodeCanvas 和 antd 开发批量录入页面，支持草稿、逐行校验、分批提交和失败行重试。通过 window.__OPENYIDA_YIDA_API__、已验证连接器或同源接口写入数据，提示和跳转使用 window.__OPENYIDA_UTILS__。
 ---
 
 # 自定义页面表格批量录入

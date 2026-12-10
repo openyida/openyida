@@ -712,7 +712,7 @@ describe('OpenYida skill contracts', () => {
     expect(canvas.negative_signals).toEqual(expect.arrayContaining(['renderJsx 平台 Jsx 组件迁移']));
 
     const canvasDataBinding = byName.get('yida-canvas-data-binding');
-    expect(canvasDataBinding.description).toContain('yida/utils window 桥');
+    expect(canvasDataBinding.description).toContain('发布层提供的 yida/utils API');
     expect(canvasDataBinding.description).toContain('表单与流程 API');
     expect(canvasDataBinding.tags).toEqual(expect.arrayContaining(['window.__OPENYIDA_UTILS__']));
 
@@ -752,7 +752,7 @@ describe('OpenYida skill contracts', () => {
     const requirementAnalysis = byName.get('yida-requirement-analysis');
     expect(requirementAnalysis.done_when).toContain('requirement-brief.json');
     const prd = byName.get('yida-prd');
-    expect(prd.description).toContain('读取整理后的用户需求');
+    expect(prd.description).toContain('根据已整理的需求编写业务 PRD');
     expect(prd.done_when).toContain('资源创建顺序');
 
     const designSkill = readSkill('yida-skills/skills/yida-design/SKILL.md');
@@ -1473,7 +1473,7 @@ describe('OpenYida skill contracts', () => {
     const index = JSON.parse(readSkill('yida-skills/skills-index.json'));
     const byName = new Map(index.skills.map((skill) => [skill.name, skill]));
 
-    expect(root).toContain('页面源码修改必须发布闭环');
+    expect(root).toContain('修改页面源码后必须发布');
     expect(root).toContain('project/pages/src/*.{canvas.jsx,canvas.tsx,oyd.jsx,jsx,tsx}');
     expect(root).toContain('openyida publish <source> <appType> <displayPageFormUuid>');
     expect(root).toContain('已完成修改，待发布');
