@@ -28,6 +28,8 @@ OpenYida is a bridge between AI coding tools and Yida. It gives agents a stable 
 
 The result remains a native Yida application: teams can continue editing it in Yida, use existing enterprise security controls, and deploy through the Yida platform.
 
+Ordinary builds, reads, saves and publishes do not enter test editing because a host session ID or `--session-id` is present. Draft checkpoints and version actions require an explicit user request and do not automatically enable an application's test environment.
+
 ## Application Previews
 
 Example applications built with the themes below. Click an image to view it at full size. These are visual references, not ready-made business applications: content, data, brand colors, and layouts are adapted to your requirements.

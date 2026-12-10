@@ -16,8 +16,9 @@ function invoke(baseUrl, cwd, args) {
     OPENYIDA_AUTH_DIR: path.join(cwd, 'auth'), OPENYIDA_ENDPOINT: baseUrl,
     OPENYIDA_TOKEN_CORP_ID: 'ding-test', OPENYIDA_TOKEN_USER_ID: 'user-test',
     OPENYIDA_LANG: 'en', OPENYIDA_NO_AUTO_UPDATE: '1', OPENYIDA_SKIP_UPDATE_CHECK: '1',
+    CODEX_THREAD_ID: 'host-session', QODERWORK_SOURCE_CHAT_ID: 'qwenwork-session',
     NODE_NO_WARNINGS: '1', NO_COLOR: '1', FORCE_COLOR: '0' });
-  return new Promise((resolve, reject) => execFile(process.execPath, [BIN, ...args],
+  return new Promise((resolve, reject) => execFile(process.execPath, [BIN, '--session-id=explicit-session', ...args],
     { cwd, env, encoding: 'utf8', timeout: 25000 }, (error, stdout, stderr) => {
       if (error && typeof error.code !== 'number') {reject(error);}
       else {resolve({ code: error ? error.code : 0, stdout, stderr });}
@@ -45,7 +46,7 @@ test.each(['complete', 'missing-child', 'view-write-fails', 'view-readback-fails
     const url = new URL(req.url, 'http://127.0.0.1'), params = new URLSearchParams(body);
     const endpoint = url.pathname.split('/').pop();
     const id = url.searchParams.get('formUuid') || params.get('formUuid') || params.get('navUuid');
-    requests.push({ endpoint, id });
+    requests.push({ endpoint, id, sessionId: req.headers['openyida-x-sessionid'] || null });
     const result = { success: true, content: {} };
     if (endpoint === 'getFormNavigationListByOrder.json') {
       result.content = [...forms].map(([formUuid, form], index) => ({ id: index + 1,
@@ -101,6 +102,9 @@ test.each(['complete', 'missing-child', 'view-write-fails', 'view-readback-fails
     const result = await invoke(baseUrl, workspace, ['create-form', 'batch', 'APP_TEST', source, '--concurrency', '1', '--json']);
     // Batch JSON is always written to stdout, including a partial failure.
     const output = JSON.parse(result.stdout);
+    // 宿主会话和显式追踪参数都不能把普通建表/保存切入测试态或自动创建检查点。
+    expect(requests.every(request => request.sessionId === null)).toBe(true);
+    expect(requests.some(request => request.endpoint === 'createAgentDraftVersion.json')).toBe(false);
     if (viewFault) {
       expect(result.code).toBe(1);
       expect(output.results.customer).toMatchObject({ status: 'failed', formUuid: 'FORM-LOCAL-1' });
