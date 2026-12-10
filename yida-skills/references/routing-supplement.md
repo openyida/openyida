@@ -2,14 +2,14 @@
 
 ## 用途
 
-主入口 `../SKILL.md` 保留任务分类表，详细选择规则集中在本文件。`../skills-index.json` 是机器索引，供能读取索引的工具、构建、校验和评测使用。本文件说明二者如何对齐，并补充索引比较候选技能方法和没有独立子技能的 CLI。
+主入口 `../SKILL.md` 保留任务分类表，详细选择规则集中在本文件。`../skills-index.json` 供工具搜索和校验技能。本文件说明如何选定一个主技能，以及哪些任务可直接使用 CLI。
 
 ## 主入口与机器索引
 
 - `SKILL.md` 写人可读的执行步骤、任务分类表和共用边界。
 - `skills-index.json` 写机器可读的 `route_groups`、技能 `category`、`tags`、`aliases`、信号和完成条件。
 - 主入口不维护完整子技能清单；完整清单以 `skills-index.json` 为准。
-- 两者只在大类目录、`route_groups[].name` 和技能归类上保持一致。
+- 主入口用业务名称展示分类；索引通过 `route_groups` 和技能的 `category` 记录对应分类。
 
 ## 路由方法
 
@@ -19,7 +19,14 @@
 
 同名卡片按配置归属分流：独立 CARD 资源与页面里的 Canvas/React 展示组件分别处理。页面存在 CARD 引用时，改页面外层仍选页面/UI 技能；只有明确修改源卡片才选 `yida-data-card`。FORM 也可能是原生卡片的数据源，ID 前缀本身不构成选择依据。
 
-如果工具能读取索引，按这个顺序匹配：先用 `route_groups[].signals` 命中 `yida-skills/<area>` 大类；只在该 `category` 下用 skill 的 `description`、`tags`、`aliases`、`positive_signals` 精排；命中 `negative_signals` 的候选降权或剔除；再按下方易混任务表确认；最后调用 `use_skill`。`command_ids` 只用于解释该技能可能调用哪些 CLI，不要替代技能加载；`done_when` 只用于判断完成条件。`category` 是路由目录，不是技能路径，必须保持 `yida-skills/<简名>` 格式。
+工具能读取索引时，按以下顺序选择：
+
+1. 用 `route_groups[].signals` 确定任务大类。
+2. 在该分类中，根据 `description`、`tags`、`aliases` 和 `positive_signals` 比较候选技能；不选择与 `negative_signals` 冲突的候选。
+3. 对照下方易混任务表，确认实际修改对象和用户授权，选定一个主技能。
+4. 调用 `use_skill` 加载该技能；没有该工具时按技能的 `path` 读取文档。
+
+`command_ids` 说明技能可能使用的 CLI，不能代替加载技能；`done_when` 用于判断任务是否完成。`category` 是分类标识，不是文档路径，格式为 `yida-skills/<简名>`。
 
 ## 无独立子技能的 CLI
 
