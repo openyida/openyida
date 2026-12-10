@@ -17,7 +17,7 @@ describe('skill resource boundary copy', () => {
       '准备示例数据', '准备页面图片', '搭建业务页面', '发布页面与配置导航', '检查功能并交付'];
     const fastTitles = ['需求识别与分析', '创建应用', '设计功能和页面', '搭建表单与审批流',
       '准备示例数据', '准备页面图片', '搭建业务页面', '发布页面与配置导航', '检查功能并交付'];
-    for (const file of ['yida-skills/SKILL.md', 'yida-skills/skills/yida-app/SKILL.md',
+    for (const file of ['yida-skills/skills/yida-app/SKILL.md',
       'yida-skills/skills/yida-design/references/ask-human-interaction-contract.md']) {
       const text = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
       for (const mode of ['Plan', 'Fast']) {
@@ -56,10 +56,10 @@ describe('skill resource boundary copy', () => {
     const root = fs.readFileSync(path.join(__dirname, '..', 'yida-skills', 'SKILL.md'), 'utf8');
     const app = fs.readFileSync(path.join(__dirname, '..', 'yida-skills', 'skills', 'yida-app', 'SKILL.md'), 'utf8');
 
-    expect(root).toMatch(/意图识别只决定入口，不展开执行细节/);
-    expect(root).toMatch(/完整搭建 \/ 补齐加载 `yida-app` 后按其 workflow 执行/);
-    expect(root).toMatch(/执行 Step 2 时必须读取 \[资源上下文与补齐判定\]/);
-    expect(root).toMatch(/Step 2 必读/);
+    expect(root).toContain('单项修改只处理本次目标，不自动扩展为完整应用');
+    expect(root).toContain('完整应用由 `yida-app` 分阶段加载');
+    expect(root).toContain('任何写操作前，必须读[资源上下文与补齐判定]');
+    expect(root).toContain('完整应用阶段清单由 `yida-app` 提供');
     expect(root).not.toMatch(/默认使用 `create-app \/ create-form \/ create-page \/ publish`/);
     expect(root).not.toMatch(/resolve_resource_context/);
     expect(root).not.toMatch(/resolve forms\/processes → seed records → reserve main page/);

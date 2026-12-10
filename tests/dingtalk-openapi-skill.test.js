@@ -8,7 +8,7 @@ const read = (relativePath) => fs.readFileSync(path.join(ROOT, relativePath), 'u
 
 describe('DingTalk OpenAPI skill contract', () => {
   test('routes official server APIs through the dedicated skill and rejects unsupported event subscriptions', () => {
-    const root = read('yida-skills/SKILL.md');
+    const root = require('../scripts/eval/routing').loadRoutingContext();
     const index = JSON.parse(read('yida-skills/skills-index.json'));
     const skill = read('yida-skills/skills/yida-dingtalk-openapi/SKILL.md');
 

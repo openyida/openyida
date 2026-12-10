@@ -1,6 +1,6 @@
 ---
 name: yida-aggregate-table
-description: 宜搭聚合表（virtualView）管理。用于列出、创建空聚合表、读取/预览设计配置、保存草稿、发布配置和查询构建状态；严格区分 stash 与 live revision，并在写入前校验固定前端已确认的六数组契约。
+description: 查询、预览、保存和发布宜搭聚合表（virtualView），并查询构建状态。保存时核对草稿版本，发布时核对已发布版本，避免覆盖他人修改。
 ---
 
 # 宜搭聚合表技能

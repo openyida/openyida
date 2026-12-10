@@ -1,6 +1,6 @@
 ---
 name: yida-requirement-analysis
-description: OpenYida 应用生成前的需求分析。从简短需求推导核心功能候选，尽早确认关键范围和实际用法，再推导入口建议，Fast 直接交接已确认需求；Plan 整合 requirement-brief.json 供业务与视觉规划使用。
+description: 新建或补齐宜搭应用前，确认核心功能、业务范围和实际用法。Fast 直接使用已确认需求开始搭建；Plan 整理 requirement-brief.json 供业务与视觉设计使用。
 ---
 
 # 首轮需求分析与简报交接

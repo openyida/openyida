@@ -194,7 +194,7 @@
       "name": "yida-task-center",
       "path": "skills/yida-task-center/SKILL.md",
       "display_name": "自定义待办中心",
-      "description": "仅用户明确要求用自定义页面开发待办中心，或应用搭建中经 ask_human 明确同意后使用；接口与页面装配由 CLI 提供，沿用应用主题。",
+      "description": "用户明确要求自定义待办中心，或在搭建应用时经 ask_human 明确同意后使用；通过 CLI 生成接口调用和页面，沿用应用主题。",
       "category": "yida-skills/page",
       "tags": [
         "自定义待办中心"
@@ -394,7 +394,7 @@
       "name": "yida-requirement-analysis",
       "path": "skills/yida-requirement-analysis/SKILL.md",
       "display_name": "宜搭需求分析",
-      "description": "OpenYida 应用生成前的需求分析。从简短需求推导核心功能候选，尽早确认关键范围和实际用法，再推导入口建议，Fast 直接交接已确认需求；Plan 整合 requirement-brief.json 供业务与视觉规划使用。",
+      "description": "新建或补齐宜搭应用前，确认核心功能、业务范围和实际用法。Fast 直接使用已确认需求开始搭建；Plan 整理 requirement-brief.json 供业务与视觉设计使用。",
       "category": "yida-skills/design",
       "tags": [
         "需求分析",
@@ -421,7 +421,7 @@
       "name": "yida-prd",
       "path": "skills/yida-prd/SKILL.md",
       "display_name": "宜搭应用 PRD",
-      "description": "读取整理后的用户需求，输出 prd/<项目名>/prd.md；负责业务目标、资源蓝图、页面契约、三种顺序与验收，不生成 design.md 或页面源码。",
+      "description": "根据已整理的需求编写业务 PRD，说明目标、表单与流程、页面功能、页面展示顺序、菜单顺序、搭建顺序和验收要求，输出 prd/<项目名>/prd.md；视觉设计和页面源码由对应技能处理。",
       "category": "yida-skills/design",
       "tags": [
         "PRD",
@@ -451,7 +451,7 @@
       "name": "yida-design",
       "path": "skills/yida-design/SKILL.md",
       "display_name": "宜搭应用设计",
-      "description": "基于整理后的用户需求，设计宜搭应用和页面的主题、布局与视觉效果，按任务交接主题 CSS、页面设计或 design.md。美化已有资源时，先确认方案并备份，只改 UI，不满意时恢复；不修改业务逻辑，不编写 PRD 或页面源码。",
+      "description": "基于整理后的用户需求，设计宜搭应用和页面的主题、布局与视觉效果，提供主题 CSS、页面设计或 design.md。美化已有资源时先确认方案并备份，只修改外观，支持恢复；不修改业务逻辑，不编写 PRD 或页面源码。",
       "category": "yida-skills/design",
       "tags": [
         "应用设计",
@@ -781,7 +781,7 @@
       "name": "yida-canvas-data-binding",
       "path": "skills/yida-canvas-data-binding/SKILL.md",
       "display_name": "自定义页面数据绑定",
-      "description": "使用 YidaCodeCanvas 接真实表单、个人流程任务或连接器数据；按用户描述确定任务含义、数据来源和所需能力，复用 CLI 契约及发布层 yida/utils window 桥调用表单与流程 API，处理分页、解析和刷新。",
+      "description": "为 YidaCodeCanvas 页面接入真实表单、个人流程任务或连接器数据，使用发布层提供的 yida/utils API 调用表单与流程 API，处理分页和刷新。用于 dataBinding、DataBridge 数据桥、页面显示 0 条但数据管理有数据、轮询刷新列表或 KPI 等任务。",
       "category": "yida-skills/page",
       "tags": [
         "YidaCodeCanvas",
@@ -826,7 +826,7 @@
       "name": "yida-canvas-table-form",
       "path": "skills/yida-canvas-table-form/SKILL.md",
       "display_name": "自定义页面表格批量录入",
-      "description": "使用 YidaCodeCanvas 组件和 antd 实现批量录入，支持草稿、行级校验、分批并发和行级错误保留；写入默认消费发布层注入的 window.__OPENYIDA_YIDA_API__，根级工具消费 window.__OPENYIDA_UTILS__，也可走已验证连接器或同源业务桥。",
+      "description": "使用 YidaCodeCanvas 和 antd 开发批量录入页面，支持草稿、逐行校验、分批提交和失败行重试。通过 window.__OPENYIDA_YIDA_API__、已验证连接器或同源接口写入数据，提示和跳转使用 window.__OPENYIDA_UTILS__。",
       "category": "yida-skills/form",
       "tags": [
         "YidaCodeCanvas",
@@ -1761,7 +1761,7 @@
       "name": "yida-aggregate-table",
       "path": "skills/yida-aggregate-table/SKILL.md",
       "display_name": "聚合表管理",
-      "description": "宜搭聚合表（virtualView）读取、预览、草稿保存、发布和构建状态查询；严格区分 stash/live revision，并校验固定前端已确认的六数组契约。",
+      "description": "查询、预览、保存和发布宜搭聚合表（virtualView），并查询构建状态。保存时核对草稿版本，发布时核对已发布版本，避免覆盖他人修改。",
       "category": "yida-skills/analytics",
       "tags": [
         "聚合表",
