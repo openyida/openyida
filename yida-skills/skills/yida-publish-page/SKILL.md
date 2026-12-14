@@ -1,9 +1,11 @@
 ---
 name: yida-publish-page
-description: 将已编写的宜搭自定义页面源码发布或更新到指定页面。提供源码路径、应用 ID 和自定义页面 ID 后，执行编译、发布和内容回读；原生表单不使用本技能。
+description: 发布或更新单文件自定义页面，执行编译、保存并确认结果；Canvas 发布器注入 yida/utils window 桥。多文件工作区页面使用 yida-code-workspace；原生表单不使用本技能。
 ---
 
 # 发布自定义页面
+
+先读取目标页面的代码绑定。`YidaCodeCanvas.props.codeBundle.version="2"` 的页面交给 `yida-code-workspace`，按工作区统一保存、构建和发布；本技能的 `openyida publish` 命令用于单文件 Canvas 或平台 JSX 页面。
 
 **Fast 完整应用输入**：由 yida-app 从已确认需求和真实执行回执直接交接，按 [Fast 阶段映射](../yida-app/references/fast-context.md) 使用业务、页面、app_theme.css 与按页素材；不要求 build-context 或完整业务 JSON，不阻塞应用创建。下方要求 PRD/design.md 的文档生成、关联检查与 page-spec 派生步骤仅适用于 Plan/已有文档任务；Fast 不补写长文件。共用业务、数据、权限、样式和发布验收规则照常执行。
 

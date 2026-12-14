@@ -17,6 +17,12 @@ Fast 按 [阶段输入映射](../references/fast-context.md) 直接使用已确�
 - PRD 中的导航顺序；
 - PRD 主页面的 `entryMode`。
 
+## 多文件工作区页面
+
+页面已有 V2 绑定，或本轮使用多文件应用代码时，加载 `yida-code-workspace`。汇总本轮源码变更后统一 push、build、register；新建页面或更换入口时 bind，再保存到测试版本，按用户要求发布应用版本。使用实际 DRAFT 版本号和固定 publish-id，沿用同一构建及保存结果。
+
+工作区页面完成发布后，从下方第 2 步继续导航配置。下方第 1 步的单页 publish 命令只用于传统单文件页面。
+
 ## 自定义导航分支
 
 无论是否分前后台，自定义导航均按 [首页与菜单顺序](../references/entry-navigation.md#每个入口都确定首页与菜单顺序) 实施：发布前核对每个入口菜单数组及分组顺序、`defaultMenuKey` 对应的页面/视图，发布后从实际入口验证首屏。`frontend-only` 不调用平台排序命令，但必须完成上述排序和验收。
@@ -72,7 +78,7 @@ openyida nav-group auto-order <appType>
 
 ## 产出
 
-- 成功的 `openyida publish` 命令结果；
+- 成功的发布结果：单文件页面使用 `openyida publish`；工作区页面提供源码版本、构建和应用发布状态；
 - 可访问主页面 URL；
 - 各入口的默认页、菜单顺序与验收结果；平台排序附结构化回读，自定义导航附实际页面验证，失败时保留发布结果和可恢复诊断；
 - `standalone` 页面导航配置的写后回读结果，或明确未启用独立入口。
@@ -81,7 +87,7 @@ openyida nav-group auto-order <appType>
 
 - [ ] 发布 source 是本轮修改过的源码；
 - [ ] 发布目标是已解析的 display 页面；
-- [ ] Canvas 发布结果为 `publishMode=canvas`，且 `healthCheck.ok=true`、`healthCheck.readback.hasYidaCodeCanvas=true`、`runtimeCodeBytes>0`；
+- [ ] 单文件 Canvas 发布结果为 `publishMode=canvas`，且 `healthCheck.ok=true`、`healthCheck.readback.hasYidaCodeCanvas=true`、`runtimeCodeBytes>0`；工作区页面的源码、构建、入口绑定及发布状态对应同一版本；
 - [ ] 已获得可访问 URL；
 - [ ] 本轮每个业务入口都已核对默认页面、菜单及分组顺序和首屏任务；自定义导航没有因跳过平台排序命令而漏验；
 - [ ] 自定义导航业务工作区切换后的 main 和 iframe 撑满剩余空间；连续展示页的首屏背景覆盖导航背后，滚动进入第二屏及窄屏展开菜单仍可读；检查短/长内容、窗口高度变化和底部操作可达性，无双滚动、背景断带或意外边距变化；

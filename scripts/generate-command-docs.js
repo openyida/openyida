@@ -4,7 +4,8 @@
 
 const fs = require('fs');
 const path = require('path');
-const { COMMAND_GROUPS } = require('../lib/core/command-manifest');
+const { COMMAND_GROUPS, flattenCommandManifest } = require('../lib/core/command-manifest');
+const { validateSkillCommandExamples } = require('./lib/command-alignment');
 const en = require('../lib/core/locales/en');
 const zh = require('../lib/core/locales/zh');
 
@@ -138,6 +139,10 @@ function run() {
         hasError = true;
       } else {
         console.log(target.okMessage);
+      }
+      for (const error of validateSkillCommandExamples(current, flattenCommandManifest())) {
+        console.error(`${path.basename(target.file)}: ${error}`);
+        hasError = true;
       }
       continue;
     }

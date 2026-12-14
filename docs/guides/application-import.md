@@ -1,4 +1,4 @@
-# 应用迁移与表单别名
+# 应用导入导出
 
 `openyida export <appType> <file>` 导出迁移包，`openyida import <file> [name] --theme-mode modern|legacy [--json]` 在当前登录组织创建新应用。导入先核实主题，再创建全部空表，使用完整 UUID 映射保存 Schema，支持前向引用和循环关联。已有不含 alias 的迁移包仍可使用。
 
@@ -46,6 +46,21 @@ openyida import ./yida-export.json "重建应用" --theme-mode modern --json
 导入与普通创建共用注册请求和主题校验：新版显式传 `createWithModernTheme=y`，旧版显式传 `n`；创建后保存配置和服务端运行态都须与选择一致，才开始创建表单。回执和迁移报告分别记录 `themeVerification` 与 `runtimeContextVerification`；`runtimeVerified=false` 表示尚未验收浏览器效果。
 
 ## 表单别名与恢复
+
+## 迁移完整源码工程
+
+应用包含多文件代码页面（V2 绑定）时，export 自动导出当前源码草稿、样式、构建配置、锁文件和公共组件目录。尚未绑定页面、仅有源码或公共组件时，使用 --with-workspace：
+
+```bash
+openyida export SOURCE_APP ./application.json --with-workspace
+openyida import ./application.json 新应用名称 --theme-mode modern --json
+```
+
+import 在创建资源前校验完整工程；有页面入口时还会先在本地编译。随后在目标应用保存源码、分配组件 ID、重新构建，并将页面绑定到新工作区入口。只有源码、没有页面入口时只保存源码。迁移报告的 workspace 字段记录工作区进度和 ID 对应关系。
+
+旧迁移包包含 V2 页面却缺少完整工程时，会在创建资源前停止。请从源应用重新导出后再导入。导出内容是当前草稿，可能与线上版本不同；导入不正式发布。业务记录、权限和外部原生卡片需另行配置。工作区后续操作见[源码工程工具](../../yida-skills/skills/yida-code-workspace/references/tools.md)。
+
+## 表单别名
 
 迁移包中的每个 `forms[]` 可声明唯一的 `alias`（字母开头，允许字母、数字、下划线、点和连字符）。导出默认以原表单 UUID 作为 alias，可在迁移包中调整为业务名称。例如：
 

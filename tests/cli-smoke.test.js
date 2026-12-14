@@ -84,6 +84,8 @@ function runOk(args) {
     cwd: ROOT,
     env: cliEnv(),
     encoding: 'utf8',
+    // The combined workspace/version capability snapshot exceeds Node's 1 MiB default.
+    maxBuffer: 2 * 1024 * 1024,
     stdio: 'pipe',
     timeout: 10000,
   });
@@ -94,6 +96,7 @@ function runOkWithEnv(args, extraEnv, cwd = ROOT) {
     cwd,
     env: { ...cliEnv(), ...extraEnv },
     encoding: 'utf8',
+    maxBuffer: 2 * 1024 * 1024,
     stdio: 'pipe',
     timeout: 10000,
   });
@@ -357,6 +360,7 @@ describe('CLI offline smoke', () => {
       { args: ['app-offline', '--help'], text: 'openyida app-offline' },
       { args: ['upgrade-app-theme', '--help'], text: 'openyida upgrade-app-theme' },
       { args: ['sample', '--help'], text: 'Code Templates' },
+      { args: ['import', '--help'], text: 'openyida import <file> [name]' },
       { args: ['publish', '--help'], text: 'openyida publish' },
       { args: ['copy', '--help'], text: 'openyida copy' },
       { args: ['copy', '-h'], text: 'openyida copy' },
@@ -421,6 +425,10 @@ describe('CLI offline smoke', () => {
 
   test('CRM Pro command help probes exit successfully without requiring login', () => {
     const probes = [
+      { args: ['code-workspace', '--help'], text: 'openyida code-workspace' },
+      { args: ['code-workspace', '-h'], text: 'openyida code-workspace' },
+      { args: ['code-workspace', 'build', '--help'], text: 'save-test-draft' },
+      { args: ['export', '--help'], text: '--with-workspace' },
       { args: ['get-schema', '--help'], text: 'openyida get-schema' },
       { args: ['query-data', '--help'], text: 'openyida data' },
       { args: ['data-manage', '--help'], text: 'openyida data' },
@@ -554,7 +562,7 @@ describe('CLI offline smoke', () => {
     for (const id of ['design-plan.init', 'design-plan.preview', 'design-plan.materialize', 'design-plan.patch', 'create-form.batch', 'sample']) {
       const entry = entries[id];
       expect(entry).toBeDefined();
-      const documented = [...new Set(entry.usage.match(/--[a-z][a-z-]*/g))].sort();
+      const documented = [...new Set([entry.usage, ...(entry.usage_variants || [])].join('\n').match(/--[a-z][a-z-]*/g))].sort();
       const registered = entry.args.filter(arg => arg.source === 'option').flatMap(arg => arg.builder_options).sort();
       // The README keeps the legacy inline summary; typed file input is documented in argument metadata.
       const expected = id === 'design-plan.patch' ? [...documented, '--set-file'].sort() : documented;

@@ -11,7 +11,6 @@
 
 - `prd/crm-pro/prd.md`
 - `prd/crm-pro/design.md`
-- `docs/features/crm-pro-e2e/asset-analysis.md`
 
 原 CRM PRO 的远端 ID 只用于反向分析，不得用于新应用构建。
 
