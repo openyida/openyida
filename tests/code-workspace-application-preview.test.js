@@ -21,6 +21,18 @@ function savedBase() {
   writeState(options.directory, { appType: options.appType, workspaceId: 'W1', sourceSnapshotId: 'S1', revision: 1,
     files: describe(files), recipe, sourceManifestSha256: 'a'.repeat(64), buildRecipeSha256: 'b'.repeat(64) });
 }
+test('compatibility preview confirmation is read-only in both execution and permission metadata', async () => {
+  const f = await applicationFixture();
+  const before = readState(options.directory, options.appType);
+  for (const method of ['post', 'version', 'multipart', 'enterTest']) { f.api[method].mockClear(); }
+  await expect(execute({ ...options, action: 'confirm-preview', 'preview-id': f.preview.previewId,
+    'source-digest': f.preview.sourceDigest }, f.api)).resolves.toEqual({ previewId: 'V1', sourceMatches: true });
+  for (const method of ['post', 'version', 'multipart', 'enterTest']) { expect(f.api[method]).not.toHaveBeenCalled(); }
+  expect(readState(options.directory, options.appType)).toEqual(before);
+  const entry = require('../lib/core/command-manifest').flattenCommandManifest().find(item => item.id === 'code-workspace');
+  expect(entry.permission.read_actions).toContain('confirm-preview');
+});
+
 test('application preview reuses saved draft resources and registered bytes without preview storage or expiry', async () => {
   const f = await applicationFixture();
   expect(f.preview.url).toBe('https://example.test/APP_PREVIEW/code-preview/V1');

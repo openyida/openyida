@@ -26,6 +26,8 @@ module.exports = {
     unverified: 'アプリは作成済みですが、テーマが選択と異なるか未確認です。返されたアプリ ID を確認し、再作成しないでください。',
   },
   code_workspace: {
+    not_enabled: 'このアプリではアプリケーションコードが有効になっていません。',
+    capability_invalid: '機能の応答が無効です。サービスのバージョンを確認してください。',
     sync_conflict: '競合があります。差分を確認し、競合ファイルを解決してから新しいディレクトリに同期してください。',
     selection_conflict: 'コードの選択が現在のファイルと異なるか、複数箇所に一致します。ローカルの下書きを確認するか再選択してください。',
     portable_failed: 'ワークスペースの検証または移行が完了していません。詳細を確認し、移行レポートを保持してから続行してください。',
@@ -36,6 +38,7 @@ module.exports = {
     prepare_failed: "アプリのコードを準備できませんでした。ローカルファイルは保持されています。タスクの状態と権限を確認してください。",
     local_receipt_changed: 'ローカルプロジェクトのバージョン記録が変更されました。ソースファイルは保持されています。プロジェクトのディレクトリとバージョンを確認してから再試行してください。',
   },
+  i18n_management: require('../../lib/core/locales/en').i18n_management,
   analysis_cli: require('../../lib/core/locales/en').analysis_cli,
   form_layout_upgrade: {'description':'既存フォームの区切り線とフィールド権限の移行を準備・実行','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'フォームの移行が完了していません（{0}）。計画と現在の設定を確認してください。'},
   chart_colors: require('../../lib/core/locales/en').chart_colors,
@@ -366,6 +369,8 @@ module.exports = {
   },
 
   cli: {
+    invalid_session_id: '--session-id には、HTTP ヘッダーで使用できる空でないセッション ID が必要です。',
+    session_id_option: 'コマンドの前後に指定できる実際のセッション ID。セッション環境変数より優先されます。',
     design_plan_entry_mode_required: '利用方式を選択してください：共通の業務画面（unified）、利用者画面と業務処理画面を分離（service-management）、利用者画面のみ（frontend-only）、業務処理画面のみ（backend-only）。',
     design_plan_backend_only_roles: 'backend-only では、すべての入口の role を management にしてください。',
     design_plan_local_menu_binding: 'ローカルメニュー {0} には表示ページと viewKey が必要です。入口 {1} の sceneKey はページの sceneKey、resource はページの name と一致し、viewKey は空でない必要があります。すべての役割に適用されます。',
@@ -2558,4 +2563,40 @@ Object.assign(module.exports.agent || (module.exports.agent = {}), {
   runtime_not_configured: '実行コンポーネントがないか、この OpenYida のバージョンと一致しません。オプションの依存関係を省略せずに OpenYida を再インストールしてください。',
   runtime_catalog_unavailable: 'このシステムの実行コンポーネント設定がありません。インストールが完全で、OS とプロセッサのアーキテクチャがサポートされているか確認してください。',
   development_paths_required: '開発モードには --runtime-path と --runtime-manifest の両方が必要です。'
+});
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_app_version: 'アプリのドラフトバージョンを管理（作成 / 一覧 / ロールバック / 公開）',
+});
+
+Object.assign(module.exports, {
+  app_version: {
+    title: 'Yida アプリドラフトバージョン管理',
+    description_label: '説明',
+    version_label: '対象バージョン',
+    create_usage: 'openyida app-version create <appType> [--description <desc>] [--json]',
+    create_example: 'openyida app-version create APP_XXX --description "checkpoint before big change"',
+    list_usage: 'openyida app-version list <appType> [--json]',
+    list_example: 'openyida app-version list APP_XXX',
+    rollback_usage: 'openyida app-version rollback <appType> <version> [--json]',
+    rollback_example: 'openyida app-version rollback APP_XXX v123',
+    publish_usage: 'openyida app-version publish <appType> [--json]',
+    publish_example: 'openyida app-version publish APP_XXX',
+    missing_app_type: 'エラー: appType 引数がありません',
+    missing_version: 'エラー: 対象バージョン引数がありません',
+    missing_description_value: 'エラー: --description には説明の値が必要です',
+    invalid_argument: 'サポートされていない引数: {0}',
+    invalid_action: 'サポートされていないアプリバージョン操作: {0}',
+    request_failed: 'アプリバージョン操作に失敗しました: {0}',
+    need_login: 'ログインの有効期限が切れました。openyida login を再実行してください',
+    create_success: 'ドラフトバージョンを作成しました',
+    list_success: '{0} 件のドラフトバージョンが見つかりました',
+    rollback_success: 'ドラフトバージョンをロールバックしました',
+    publish_success: 'ドラフトバージョンを公開しました',
+    empty_list: 'ドラフトバージョンはまだありません',
+    step_create: 'ドラフトバージョンを作成',
+    step_list: 'ドラフトバージョンを一覧',
+    step_rollback: 'ドラフトバージョンのリソースをロールバック',
+    step_publish: 'ドラフトバージョンを公開',
+  },
 });

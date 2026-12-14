@@ -3,7 +3,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-jest.mock('../lib/code-workspace/api', () => ({ createWorkspaceApi: jest.fn() }));
+jest.mock('../lib/code-workspace/api', () => ({ ...jest.requireActual('../lib/code-workspace/api'), createWorkspaceApi: jest.fn() }));
 const { execute, parseArgs, run } = require('../lib/code-workspace');
 const { sha256, collectFiles, describe, writeState } = require('../lib/code-workspace/files');
 const { createWorkspaceApi } = require('../lib/code-workspace/api');
@@ -72,14 +72,19 @@ test('local check routes through the real command without initializing auth or m
   expect(result).toMatchObject({ valid: true, compilationVerified: false, fileCount: 3 });
   expect(createWorkspaceApi).not.toHaveBeenCalled();
 });
-test('prepare and prepare-status route without waiting for source or initializing foreground auth', async () => {
+test('prepare checks capability before starting its worker while prepare-status remains offline', async () => {
   const preparation = require('../lib/code-workspace/prepare');
+  const api = { get: jest.fn().mockResolvedValue({ maxSourceFileCount: 100, maxSourceSnapshotBytes: 1024 }) };
+  createWorkspaceApi.mockReturnValue(api);
   jest.spyOn(preparation, 'startPreparation').mockReturnValue({ status: 'RUNNING', jobId: 'job' });
   jest.spyOn(preparation, 'readJob').mockReturnValue({ status: 'READY', jobId: 'job' });
   jest.spyOn(console, 'log').mockImplementation(() => {});
   expect(await run(['prepare', 'APP_A', root, '--json'])).toMatchObject({ status: 'RUNNING' });
+  expect(api.get.mock.calls).toEqual([['limits']]);
+  createWorkspaceApi.mockClear();
   expect(await run(['prepare-status', 'APP_A', root, '--json'])).toMatchObject({ status: 'READY' });
   expect(createWorkspaceApi).not.toHaveBeenCalled();
+  expect(api.get).toHaveBeenCalledTimes(1);
 });
 test('a whole editing round produces one patch request and verifies the saved snapshot', async () => {
   project();

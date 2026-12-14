@@ -359,7 +359,11 @@ describe('create-form draft CLI', () => {
   test('advertises draft inputs and modes in help', () => {
     const help = runDraft(['--help']);
     expect(help.status).toBe(0);
-    expect(help.stdout).toContain(`${draftUsage} | ${readDraftUsage}`);
+    expect(help.stdout.split(/\r?\n/)).toEqual(expect.arrayContaining([
+      draftUsage,
+      'openyida create-form draft [--draft-file <canvas.json>] --index',
+      'openyida create-form draft [--draft-file <canvas.json>] --inspect <fieldIds>',
+    ]));
     expect(help.stdout.split(/\r?\n/)).toEqual(expect.arrayContaining([fileDraftExample, indexDraftExample, inspectDraftExample]));
     expect(help.stdout).not.toContain('request.json');
   });
@@ -367,9 +371,11 @@ describe('create-form draft CLI', () => {
   test.each([
     { prefix: [] },
     { prefix: ['--env', 'public'] },
-  ])('advertises JSON output and a local argv without shell redirection tokens $prefix', ({ prefix }) => {
+    { prefix: ['--session-id', 'source-chat'] },
+    { leading: ['--session-id', 'source-chat'], prefix: [] },
+  ])('advertises a read-only catalog with global flags $leading $prefix', ({ prefix, leading = [] }) => {
     // Full discovery uses the same process limits as cli-smoke; draft edits keep their shorter limit.
-    const result = runCli(workspace, ['commands', ...prefix, '--json'], undefined, {
+    const result = runCli(workspace, [...leading, 'commands', ...prefix, '--json'], undefined, {
       timeout: 10000,
       maxBuffer: 4 * 1024 * 1024,
     });
@@ -397,6 +403,17 @@ describe('create-form draft CLI', () => {
       side_effect: { kind: 'local_write', mutates_local: true, mutates_yida: false },
     });
     expect(fs.readdirSync(workspace)).toEqual([]);
+  });
+
+  test('a leading session flag preserves the offline draft path without creating workspace state', () => {
+    const canvas = path.join(workspace, 'canvas.json');
+    const source = JSON.stringify(buildCanvas());
+    fs.writeFileSync(canvas, source);
+    const result = runCli(workspace, ['--session-id', 'source-chat', 'create-form', 'draft', '--draft-file', canvas, '--index']);
+    expect({ status: result.status, stderr: result.stderr }).toEqual({ status: 0, stderr: '' });
+    expect(() => JSON.parse(result.stdout)).not.toThrow();
+    expect(fs.readFileSync(canvas, 'utf8')).toBe(source);
+    expect(fs.readdirSync(workspace)).toEqual(['canvas.json']);
   });
 
   test.each(['sourceFile', 'compiledFile'])('rejects additional file input %s in draft patches', fileKey => {

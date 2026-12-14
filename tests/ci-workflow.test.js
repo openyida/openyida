@@ -24,14 +24,14 @@ describe('CI workflow triggers', () => {
     expect(workflow.on).not.toHaveProperty('pull_request_target');
   });
 
-  test('uses the main runner policy without changing check names or matrix coverage', () => {
+  test('uses current main runner labels and retains complete matrix coverage', () => {
     const job = workflow.jobs.test;
     const matrix = job.strategy.matrix;
     const combinations = matrix.os.flatMap(os => matrix['node-version'].map(version => ({ os, 'node-version': version })))
       .filter(item => !matrix.exclude.some(excluded => Object.entries(excluded).every(([key, value]) => item[key] === value)));
     expect(combinations.map(item => `${item.os}/${item['node-version']}`).sort()).toEqual([
       'ubuntu-latest/18', 'ubuntu-latest/20', 'ubuntu-latest/22', 'ubuntu-latest/24',
-      'macos-latest/20', 'windows-latest/20',
+      'macos-15-intel/20', 'windows-latest/20',
     ].sort());
     expect(matrix).not.toHaveProperty('include');
     expect(job['runs-on']).toBe('${{ matrix.os }}');

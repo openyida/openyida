@@ -26,6 +26,8 @@ module.exports = {
     unverified: 'L’application a été créée, mais son thème diffère du choix ou reste non vérifié. Inspectez l’identifiant retourné ; ne la recréez pas.',
   },
   code_workspace: {
+    not_enabled: 'Le code applicatif n’est pas activé pour cette application.',
+    capability_invalid: 'Réponse de capacité invalide. Vérifiez la version du service.',
     sync_conflict: 'Des conflits existent. Examinez les différences et résolvez les fichiers en conflit avant la synchronisation vers un nouveau dossier.',
     selection_conflict: 'La sélection diffère du fichier actuel ou correspond à plusieurs emplacements. Vérifiez le brouillon local ou sélectionnez à nouveau le code.',
     portable_failed: 'La validation ou la migration du projet est incomplète. Consultez les détails et conservez le rapport de migration avant de continuer.',
@@ -36,6 +38,7 @@ module.exports = {
     prepare_failed: "La préparation du code a échoué. Les fichiers locaux sont conservés ; vérifiez la tâche et les droits d’accès.",
     local_receipt_changed: 'L’enregistrement de version du projet local a changé. Les fichiers source sont conservés. Vérifiez le dossier du projet et sa version avant de réessayer.',
   },
+  i18n_management: require('../../lib/core/locales/en').i18n_management,
   analysis_cli: require('../../lib/core/locales/en').analysis_cli,
   form_layout_upgrade: {'description':'Préparer ou appliquer la migration des séparateurs et droits des champs','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'Migration du formulaire incomplète ({0}). Vérifiez le plan et la configuration actuelle.'},
   chart_colors: require('../../lib/core/locales/en').chart_colors,
@@ -366,6 +369,8 @@ module.exports = {
   },
 
   cli: {
+    invalid_session_id: 'L’option --session-id exige un identifiant de session non vide et valide dans un en-tête HTTP.',
+    session_id_option: 'Identifiant de session réel avant ou après la commande ; prioritaire sur les variables de session.',
     design_plan_entry_mode_required: 'Choisissez un mode : pages métier partagées (unified), interfaces usager et gestion séparées (service-management), interface usager seule (frontend-only) ou gestion métier seule (backend-only).',
     design_plan_backend_only_roles: 'En mode backend-only, chaque entrée doit utiliser le rôle management.',
     design_plan_local_menu_binding: 'Le menu local {0} nécessite une page hôte et viewKey : le sceneKey de l’entrée {1} doit correspondre à celui de la page, resource au name de la page et viewKey doit être renseigné. Tous les rôles sont concernés.',
@@ -2631,4 +2636,40 @@ Object.assign(module.exports.agent || (module.exports.agent = {}), {
   runtime_not_configured: 'Le composant d’exécution est absent ou incompatible avec cette version d’OpenYida. Réinstallez OpenYida sans exclure les dépendances facultatives.',
   runtime_catalog_unavailable: 'Cette installation ne contient pas de configuration d’exécution pour ce système. Vérifiez l’installation et la prise en charge du système et de l’architecture du processeur.',
   development_paths_required: 'Le mode développement nécessite --runtime-path et --runtime-manifest.'
+});
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_app_version: 'Gérer les versions de brouillon (créer / lister / restaurer / publier)',
+});
+
+Object.assign(module.exports, {
+  app_version: {
+    title: 'Gestion des versions de brouillon de l\u2019application',
+    description_label: 'Description',
+    version_label: 'Version cible',
+    create_usage: 'openyida app-version create <appType> [--description <desc>] [--json]',
+    create_example: 'openyida app-version create APP_XXX --description "checkpoint before big change"',
+    list_usage: 'openyida app-version list <appType> [--json]',
+    list_example: 'openyida app-version list APP_XXX',
+    rollback_usage: 'openyida app-version rollback <appType> <version> [--json]',
+    rollback_example: 'openyida app-version rollback APP_XXX v123',
+    publish_usage: 'openyida app-version publish <appType> [--json]',
+    publish_example: 'openyida app-version publish APP_XXX',
+    missing_app_type: 'Erreur : argument appType manquant',
+    missing_version: 'Erreur : argument de version cible manquant',
+    missing_description_value: 'Erreur : --description nécessite une valeur de description',
+    invalid_argument: 'Argument non pris en charge : {0}',
+    invalid_action: 'Action de version non prise en charge : {0}',
+    request_failed: 'Opération de version échouée : {0}',
+    need_login: 'Session expirée, relancez openyida login',
+    create_success: 'Version de brouillon créée',
+    list_success: '{0} version(s) de brouillon trouvée(s)',
+    rollback_success: 'Version de brouillon restaurée',
+    publish_success: 'Version de brouillon publiée',
+    empty_list: 'Aucune version de brouillon',
+    step_create: 'Créer une version de brouillon',
+    step_list: 'Lister les versions de brouillon',
+    step_rollback: 'Restaurer les ressources de la version de brouillon',
+    step_publish: 'Publier la version de brouillon',
+  },
 });
