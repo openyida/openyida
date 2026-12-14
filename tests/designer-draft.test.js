@@ -45,12 +45,13 @@ describe('designer draft guard', () => {
   });
 
   test('resolves relative draft files against the project root', () => {
+    const projectRoot = path.resolve('workspace', 'project');
     const context = readDesignerDraftContext(
       designerEnv('.cache/openyida/designer-draft.json', { OPENYIDA_DESIGNER_SELECTED: 'a, b' }),
-      { resolveRoot: () => '/workspace/project' },
+      { resolveRoot: () => projectRoot },
     );
     expect(context).toEqual({
-      draftFile: '/workspace/project/.cache/openyida/designer-draft.json',
+      draftFile: path.join(projectRoot, '.cache', 'openyida', 'designer-draft.json'),
       kind: 'form',
       appType: 'APP_TEST',
       selectedNodeIds: ['a', 'b'],
@@ -107,12 +108,16 @@ describe('designer draft CLI', () => {
   });
 
   function runCli(args, env = {}) {
-    return spawnSync(process.execPath, [bin, ...args], {
+    const systemEnv = process.platform === 'win32'
+      ? Object.fromEntries(Object.entries(process.env)
+        .filter(([name]) => /^(SystemRoot|WINDIR|ComSpec|PATH|PATHEXT|TEMP|TMP)$/i.test(name)))
+      : { PATH: process.env.PATH };
+    const result = spawnSync(process.execPath, [bin, ...args], {
       cwd: workspace,
       env: {
+        ...systemEnv,
         HOME: workspace,
         USERPROFILE: workspace,
-        PATH: process.env.PATH,
         OPENYIDA_LANG: 'en',
         OPENYIDA_NO_AUTO_UPDATE: '1',
         NO_COLOR: '1',
@@ -121,6 +126,8 @@ describe('designer draft CLI', () => {
       encoding: 'utf8',
       timeout: 10000,
     });
+    if (result.error) { throw result.error; }
+    return result;
   }
 
   test('form draft refines the designer draft file in place and prints only a summary', () => {
@@ -192,9 +199,11 @@ describe('designer draft CLI', () => {
 
   test('online write commands are blocked before any login or network access', () => {
     const draftFile = path.join(workspace, 'designer-draft.json');
-    fs.writeFileSync(draftFile, JSON.stringify(buildCanvas()));
+    const source = JSON.stringify(buildCanvas());
+    fs.writeFileSync(draftFile, source);
     const result = runCli(['create-form', 'update', 'APP_TEST', 'FORM_TEST', '[]', '--json'], designerEnv(draftFile));
     expect(result.status).toBe(1);
     expect(`${result.stdout}${result.stderr}`).toContain('DESIGNER_DRAFT_COMMAND_BLOCKED');
+    expect(fs.readFileSync(draftFile, 'utf8')).toBe(source);
   });
 });

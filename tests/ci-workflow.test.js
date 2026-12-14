@@ -79,7 +79,7 @@ describe('CI workflow triggers', () => {
     expect(browserSuites).toEqual(['tests/analysis-theme-browser.test.js']);
     expect(processes.run.split(/\s+/)).toContain('--runInBand');
     expect(processes.if).toBe("(success() || failure()) && runner.os == 'macOS'");
-    expect(processSuites).toEqual(expect.arrayContaining(['tests/qwenwork-cloud-login.test.js', 'tests/qwenwork-desktop-login.test.js', 'tests/agent-command.test.js', 'tests/create-form-draft-cli.test.js']));
+    expect(processSuites).toEqual(expect.arrayContaining(['tests/qwenwork-cloud-login.test.js', 'tests/qwenwork-desktop-login.test.js', 'tests/agent-command.test.js', 'tests/create-form-draft-cli.test.js', 'tests/designer-draft.test.js']));
     expect(new Set(serialSuites).size).toBe(serialSuites.length);
     expect(excludedSuites).toEqual(serialSuites);
     expect(steps.indexOf(browser)).toBeLessThan(steps.indexOf(processes));
@@ -101,6 +101,7 @@ describe('CI workflow triggers', () => {
     expect(serialSuites).toContain('tests/postinstall-codex.test.js');
     expect(serialSuites).toContain('tests/analysis-theme-browser.test.js');
     expect(serialSuites).toContain('tests/create-form-draft-cli.test.js');
+    expect(serialSuites).toContain('tests/designer-draft.test.js');
     expect(new Set(serialSuites).size).toBe(serialSuites.length);
     expect(excludedSuites.slice().sort()).toEqual(serialSuites.slice().sort());
     expect(remaining.if).toBe("(success() || failure()) && runner.os == 'Windows'");
