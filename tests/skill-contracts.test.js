@@ -21,6 +21,25 @@ function readSkill(relativePath) {
   return fs.readFileSync(path.join(ROOT, relativePath), 'utf8');
 }
 
+test('routes all designer draft kinds before narrowing by skill category', () => {
+  const index = JSON.parse(readSkill('yida-skills/skills-index.json'));
+  const mode = index.mode_routes['designer-draft'];
+  expect(mode).toEqual({
+    requires_context: 'designerContext',
+    requires_unsaved_canvas: true,
+    designer_kinds: ['form', 'approval_flow', 'logic_flow'],
+    skill: 'yida-designer-draft',
+  });
+  expect(index.skills.find(entry => entry.name === mode.skill)).toMatchObject({
+    modes: ['designer-draft'],
+    command_ids: ['create-form.draft', 'process.draft'],
+  });
+  for (const filename of ['yida-skills/SKILL.md', 'yida-skills/references/routing-supplement.md', 'scripts/postinstall.js']) {
+    const content = readSkill(filename);
+    expect(content).toMatch(/designerContext[^\n]*form[^\n]*approval_flow[^\n]*logic_flow[^\n]*yida-designer-draft/);
+  }
+});
+
 function listMarkdownAndJsonFiles(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const fullPath = path.join(dir, entry.name);
@@ -509,7 +528,7 @@ describe('OpenYida skill contracts', () => {
   });
 
   test('form skills use TextField plus custom validation for phone numbers', () => {
-    const createFormSkill = readSkill('yida-skills/skills/yida-create-form-page/SKILL.md');
+    const createFormSkill = readSkill('yida-skills/skills/yida-form-field-config/SKILL.md');
     const appFormStep = readSkill('yida-skills/skills/yida-app/workflow/step-4-forms-processes.md');
 
     expect(createFormSkill).toContain('电话号码使用 `TextField`');
@@ -1283,7 +1302,7 @@ describe('OpenYida skill contracts', () => {
   });
 
   test('repeated structured records default to TableField unless the user specifies a field type', () => {
-    const createForm = readSkill('yida-skills/skills/yida-create-form-page/SKILL.md');
+    const createForm = readSkill('yida-skills/skills/yida-form-field-config/SKILL.md');
 
     expect(createForm).toContain('重复结构化记录默认使用 `TableField`');
     expect(createForm).toContain('用户未指定具体字段类型时');
@@ -1298,7 +1317,7 @@ describe('OpenYida skill contracts', () => {
   test('form skill describes supported structure and theme capabilities directly', () => {
     const root = readSkill('yida-skills/SKILL.md');
     const appStep4 = readSkill('yida-skills/skills/yida-app/workflow/step-4-forms-processes.md');
-    const createForm = readSkill('yida-skills/skills/yida-create-form-page/SKILL.md');
+    const createForm = readSkill('yida-skills/skills/yida-form-field-config/SKILL.md');
     const manifest = readSkill('lib/core/command-manifest.js');
     const readme = readSkill('README.md');
     const readmeZh = readSkill('README_zhCN.md');
@@ -1476,7 +1495,7 @@ describe('OpenYida skill contracts', () => {
     expect(root).toContain('页面源码修改必须发布闭环');
     expect(root).toContain('project/pages/src/*.{canvas.jsx,canvas.tsx,oyd.jsx,jsx,tsx}');
     expect(root).toContain('openyida publish <source> <appType> <displayPageFormUuid>');
-    expect(root).toContain('已完成修改，待发布');
+    expect(root).toContain('没有正式生效证据');
     expect(root).toContain('禁止说“页面已更新 / 已重新发布 / 已上线”');
 
     expect(app).toContain('[Step 7：编写或更新页面]');
@@ -1488,7 +1507,20 @@ describe('OpenYida skill contracts', () => {
     expect(appStep9).toContain('只能交付“已完成修改，待发布”的说明');
     expect(appStep9).toContain('显示至少一条已 query 确认的记录');
 
-    expect(canvas).toContain('final 前需要成功执行 `openyida publish <source> <appType> <displayPageFormUuid>`');
+    expect(canvas).toContain('单文件页面');
+    expect(canvas).toContain('`openyida publish <source> <appType> <displayPageFormUuid>`');
+    for (const text of [root, canvas, appStep8, appStep9]) {
+      expect(text).toContain('yida-code-workspace');
+      expect(text).toContain('测试环境');
+    }
+    const workspace = index.skills.find(skill => skill.name === 'yida-code-workspace');
+    const canvasIndex = index.skills.find(skill => skill.name === 'yida-canvas-custom-page');
+    expect(canvasIndex.command_ids).toContain('code-workspace');
+    expect(canvasIndex.done_when).toContain('多文件页面');
+    expect(workspace.done_when).toContain('TEST_SAVED');
+    expect(workspace.done_when).toContain('effective=false');
+    expect(appStep8).toContain('save-preview');
+    expect(appStep8).toContain('publish-application');
     expect(canvas).toContain('业务源码使用 Write/Edit/patch 编写');
     expect(canvas).toContain('已有 JSX/CSS/JSON 源码只做定点 Edit');
     expect(canvas).toContain('不要写 `project/.cache/...`');
@@ -1496,8 +1528,8 @@ describe('OpenYida skill contracts', () => {
     expect(canvas).not.toContain('node -e');
     expect(canvas).toContain('维护 `.oyd.jsx` / `.oyb.jsx` / `renderJsx` / 平台 `Jsx` 页面时使用 `yida-custom-page`');
     expect(canvas).toContain('交给 `yida-canvas-upgrade`');
-    expect(canvas).toContain('有 publish 成功证据时表述为“页面已发布”');
-    expect(canvas).toContain('只有本地校验证据时表述为“已完成修改，待发布”');
+    expect(canvas).toContain('只有正式生效证据时表述为“页面已发布”');
+    expect(canvas).toContain('仅本地校验或测试草稿保存时说明实际状态');
 
     expect(native).toContain('`check-page` / `compile` 只证明源码可发布，不等于远端页面已更新');
     expect(native).toContain('## 平台 JSX 组件编译与检查');
@@ -1516,7 +1548,8 @@ describe('OpenYida skill contracts', () => {
     expect(publish).not.toContain('## OpenYida 兼容编译');
     expect(publish).not.toContain('兼容构建会自动补齐 `renderJsx`');
 
-    expect(byName.get('yida-app').done_when).toContain('没有 publish 证据只能声明已完成修改，待发布');
+    expect(byName.get('yida-app').done_when).toContain('多文件页面核对工作区应用保存结果');
+    expect(byName.get('yida-app').done_when).toContain('无正式生效证据');
     expect(byName.get('yida-app').done_when).toContain('返回当前页面 URL');
     expect(byName.get('yida-app').done_when).toContain('返回 {base_url}/{appType}/workbench');
     expect(byName.get('yida-app').done_when).toContain('final 仅总结本轮业务变化和真实结果，简单修改一句即可');

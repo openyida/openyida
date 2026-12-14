@@ -15,6 +15,8 @@
 
 能读取索引的工具优先按 `skills-index.json` 自动匹配；不能读取索引时，按主入口技能路由表人工 fallback。
 
+先检查 `mode_routes`。宿主提供 `designerContext` 和当前未保存画布，且设计器类型为 `form`、`approval_flow` 或 `logic_flow` 时，直接加载 `yida-designer-draft`。仅带 `designer-draft` 模式的技能从普通大类匹配中排除。
+
 先应用技能的显式触发边界，再做信号匹配：`yida-data-card` 只处理用户显式指定的宜搭原生数据卡片及其已明确的后续操作。泛称卡片、指标卡、看板或播报不触发；索引命中关键词不能替代用户选择。
 
 同名卡片按配置归属分流：独立 CARD 资源与页面里的 Canvas/React 展示组件分别处理。页面存在 CARD 引用时，改页面外层仍选页面/UI 技能；只有明确修改源卡片才选 `yida-data-card`。FORM 也可能是原生卡片的数据源，ID 前缀本身不构成选择依据。

@@ -13,6 +13,10 @@ description: 配置宜搭自动化的执行时机和处理步骤，修改已有�
 
 审批、办理等人工流程配置使用 `yida-process-rule`。先解析目标应用、表单和已有逻辑流；目标或资源归属不明确时保持零写入。当前入口未封装的触发或节点必须报告具体缺口，不能改变用户要求的触发语义。
 
+## 编辑本地设计器草稿
+
+已有原生逻辑流画布、只生成编辑候选时，通过 `use_skill("yida-process-rule", "本地草稿操作")` 加载草稿用法，执行 `process draft` 并选择 `--kind logic_flow`，需要时传真实 `--app-type`。该命令不调用平台保存、启用或发布；下文 integration 命令用于明确授权的远端配置。
+
 ## 严格禁止 (NEVER DO)
 
 - 不要在未加载本技能内容的情况下编写逻辑流定义，节点格式复杂且易出错。
@@ -66,13 +70,13 @@ description: 配置宜搭自动化的执行时机和处理步骤，修改已有�
 | 复制、重命名或删除 | 读 [日常管理](references/operations.md#日常管理)，先核对目标和影响 |
 | 目标或归属不明确 | 先只读确认，不写入 |
 
-对目标返回 `PLATFORM_PROBE_REQUIRED` 时，表示该目标的安全更新条件未通过，保持 `remoteWrites=0`；按返回原因核对可信基线和远端状态。
+更新返回 `INTEGRATION_BASELINE_UNSAFE` 时，按原因核对可信基线和远端状态。写入前被阻断时 `remoteWrites=0`；已尝试写入后失败时，以回执中的 `remoteWrites`、`retrySafe` 和操作日志为准，不得自动重试。
 
 ## 命令格式
 
 ```bash
 openyida integration create <appType> <formUuid> <flowName> [选项]
-openyida integration update <appType> <formUuid> <processCode> --patch <patch.json> [--dry-run] [--expect <fingerprint>]
+openyida integration update <appType> <formUuid> <processCode> --patch <patch.json> [--dry-run] [--expect <fingerprint>] [--publish]
 openyida integration list <appType> [--flow-types 1,2,3,5,6] [--form-uuid <uuid>] [--status y|n] [--json]
 openyida integration enable <appType> <formUuid> <processCode>
 openyida integration disable <appType> <formUuid> <processCode>
@@ -176,6 +180,6 @@ openyida integration create APP_XXX FORM_XXX "替换已有自动化" --process-c
 | CLI 明确返回权益不足 | 说明当前操作受阻，按返回结果告知所需权益或官方升级入口。 |
 | 循环配置不可用或校验结果无法确认 | 根据错误核对节点、目标应用或登录组织，再处理受阻的操作。 |
 
-安全更新、保存顺序、输出口径和运行验收限制见 [spec 编排的保存与验证规则](references/spec-authoring.md#保存与验证规则)。`PLATFORM_PROBE_REQUIRED` 时必须保持 `remoteWrites=0`，保留 probe artifact 和 blocker；仅有列表或详情存在性不足以解锁更新，也不得降级为通用 JSON Patch。
+安全更新、保存顺序、输出口径和运行验收限制见 [spec 编排的保存与验证规则](references/spec-authoring.md#保存与验证规则)。更新前必须核对可信基线；仅有列表或详情存在性不足以解锁更新，也不得降级为通用 JSON Patch。更新失败时按回执中的写入次数和操作日志处理，不得将结果不明的写入当作未执行。
 
 连接器凭据只由 CLI 安全绑定，不写入页面、普通赋值或命令文本。保存或启用成功只证明控制面配置；`runtimeVerified=false` 时不能宣称连接器已执行或通知已送达。需要运行验收时再按授权范围触发并独立读回，不把本地测试当作运行证据。

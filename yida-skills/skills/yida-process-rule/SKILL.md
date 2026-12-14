@@ -7,6 +7,19 @@ description: 配置已有宜搭流程的节点、分支、人员、字段权限�
 
 本技能负责已有流程的读取、完整定义、保存发布和结果核对。目标不明时先只读确认或询问用户；使用前必须按以下门槛确定目标和操作入口。
 
+## 从本地设计器草稿生成候选
+
+已有设计器导出的完整原生画布、只需生成编辑候选时，先读取节点概要，再应用变更：
+
+```bash
+openyida process draft --draft-file canvas.json --kind approval_flow --outline
+openyida process draft --draft-file canvas.json --data-file changes.json --kind approval_flow
+```
+
+`--kind approval_flow` 用于审批，`logic_flow` 用于集成自动化。`--data-file` 接收变更 JSON 数组或文件路径；操作为 insert、update、move、remove，节点 ID 使用当前画布概要中的实际值。`--selected` 接收逗号分隔的当前选中节点 ID；编译自动化节点时可用 `--app-type` 提供真实应用编码。节点配置按 `yida-flow-node-config` 编写。
+
+也可不传参数，从 stdin 读取 `{kind, appType?, draft, selectedNodeIds?, changes}`。输出始终为 JSON，不传 `--json`。编辑成功返回 `ok:true`、完整 `draft`、`outline` 和 `diffSummary`；`--outline` 模式只返回节点概要。失败返回 `ok:false`、错误码和非零退出码。命令无需登录，不改写输入文件，也不保存或发布平台资源；候选由调用方交回原设计器，后续保存、发布仍需按用户授权核验。
+
 ## Resource-First 使用门槛
 
 本技能是已有流程／表单上下文的默认流程修改入口，必须遵守以下限制：

@@ -17,6 +17,14 @@ describe('npm package smoke', () => {
     expect(getPackageBudgetErrors(budgetLimit)).toEqual([]);
   });
 
+  test('package budgets allow normal growth beyond the combined integration artifact', () => {
+    expect(getPackageBudgetErrors({
+      size: 3.5 * 1024 * 1024,
+      unpackedSize: 12 * 1024 * 1024,
+      entryCount: 1000,
+    })).toEqual([]);
+  });
+
   test('package budget covers AI Yida terminology and localized metric labels on CI Node 20', () => {
     expect(getPackageBudgetErrors({ size: 2736203, unpackedSize: 10058604, entryCount: 800 })).toEqual([]);
   });
@@ -145,6 +153,7 @@ describe('npm package smoke', () => {
       expect(files).toContain('bin/yida.js');
       expect(files).toContain('lib/app/inline-css-guard.js');
       expect(files).toContain('lib/core/utils.js');
+      expect(files).toContain('lib/code-workspace/cli-contract.js');
       expect(files).toContain('lib/app/theme-scope.js');
       expect(files).toContain('lib/core/theme-brand-scale.js');
       expect(files).toContain('lib/design/palette-contrast.js');
