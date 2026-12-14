@@ -19,11 +19,15 @@ test.each(loadThemeIndex().themes.filter(theme => theme.mode !== 'creative').map
       popArtContext: 'explicit-request', output: path.join(dir, `${primaryColor.slice(1)}.css`) });
     expect(result.theme.themeColor).toBe(primaryColor);
     expect(result.paletteContrast.status).toMatch(/pass|partial/);
+    expect(result.paletteContrast.surfaceHierarchy.status).toMatch(/review-required|runtime-check-required/);
+    expect(result.paletteContrast.surfaceHierarchy.checks.length).toBeGreaterThan(0);
     expect(readThemeCssFile(result.outputs.theme).themeColor).toBe(primaryColor);
   }
 });
 
-test.each([['app-platinum', '#897253'], ['app-teal', '#24665F'], ['app-terminal', '#22C55E']])('%s keeps its original primary by default and links mobile changes explicitly', (styleId, original) => {
+test.each([['app-platinum', '#897253'], ['app-teal', '#24665F'], ['app-terminal', '#22C55E'],
+  ['app-qwenwork-office', '#176D43'], ['app-qwenwork-ambassador', '#17643D'],
+  ['app-qwenwork-octopus', '#246B42'], ['app-qwenwork-presentation', '#24613F']])('%s keeps its original primary by default and links mobile changes explicitly', (styleId, original) => {
   const output = path.join(dir, 'original.css');
   const result = prepareFastTheme({ styleId, output });
   expect(result.theme.themeColor).toBe(original);

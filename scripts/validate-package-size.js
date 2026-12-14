@@ -135,7 +135,12 @@ const path = require('path');
 // Node 20 measures about 3.095 MB; retain the next 16 KiB boundary.
 // 草稿版本命令、会话追踪与对应 Skill：CI Node 20.20.2 实测
 // 3,100,586 压缩字节；按既有规则推进至下一档 16 KiB 边界。
-const MAX_TARBALL_BYTES = 3040 * 1024;
+// Four QwenWork design/CSS/layout bundles and their guide add 13 shipped files.
+// Node 20.18.1: 3,126,631 compressed / 11,281,381 unpacked bytes, 900 entries.
+// Advance byte limits to the next 16 KiB boundary; keep the single-file cap fixed.
+// Mascot scene catalog, generation guidance and export metadata measure
+// 3,131,114 packed bytes on Node 20.18.1; advance one 16 KiB boundary.
+const MAX_TARBALL_BYTES = 3072 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -350,7 +355,8 @@ const MAX_TARBALL_BYTES = 3040 * 1024;
 // 11.05 MB unpacked; retain the next 16 KiB boundary and the single-file cap.
 // 同一发布包实测 11,069,811 解包字节，推进一档 16 KiB；单文件上限不变。
 // PR 与 main 的 Fast 主题修复合并测试时为 11,076,545 字节；再推进一档 16 KiB。
-const MAX_UNPACKED_BYTES = 10832 * 1024;
+// The same two shipped files measure 11,294,936 unpacked bytes; next 16 KiB step.
+const MAX_UNPACKED_BYTES = 11040 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -422,7 +428,9 @@ const MAX_UNPACKED_BYTES = 10832 * 1024;
 // One shared existing-app workflow is the only additional packaged file.
 // Conditional automation deletion adds one shipped runtime module.
 // 仅新增 app-version.js、trace-context.js 和 yida-app-version/SKILL.md。
-const MAX_ENTRY_COUNT = 887;
+// QwenWork mascot catalog and generation/hosting guide add exactly two shipped
+// files. Raster originals stay outside npm; the catalog uses verified PC URLs.
+const MAX_ENTRY_COUNT = 902;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
@@ -616,6 +624,8 @@ const REQUIRED_PACKAGE_FILES = [
   'yida-skills/skills/yida-design/templates/design-themes/basic-tokens.json',
   'lib/app/application-style.js',
   'yida-skills/skills/yida-design/references/application-style-library.md',
+  'yida-skills/skills/yida-design/references/qwenwork-mascot-assets.md',
+  'yida-skills/skills/yida-design/templates/design-themes/qwenwork-mascot-assets.json',
   'yida-skills/skills/yida-design/references/theme/application-style-recipes.css',
   ...require('../yida-skills/skills/yida-design/templates/design-themes/index.json').themes
     .flatMap(theme => [theme.templatePath, theme.cssTemplatePath, theme.formLayoutPath]
