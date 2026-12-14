@@ -124,7 +124,10 @@ describe('designer draft CLI', () => {
         ...env,
       },
       encoding: 'utf8',
-      timeout: 10000,
+      // A rejected online command still records its diagnostic locally. On
+      // Windows, the first log directory uses a bounded PowerShell ACL probe
+      // (15 seconds plus the directory batch), before the CLI can exit.
+      timeout: process.platform === 'win32' ? 30000 : 10000,
     });
     if (result.error) { throw result.error; }
     return result;
