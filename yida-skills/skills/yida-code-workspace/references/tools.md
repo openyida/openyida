@@ -47,9 +47,11 @@ sync 将服务端最新文件和本地无冲突修改合并到新目录，保留
 
 ## 完整源码工程的应用迁移
 
+重建前向用户说明新版界面与操作体验的变化，确认采用新版主题或保留已核实的原主题模式。下面示例采用用户已选择的新版主题；保留旧版时传 `--theme-mode legacy`。
+
 ```bash
 openyida export SOURCE_APP ./application.json
-openyida import ./application.json 新应用名称 --theme-mode modern
+openyida import ./application.json 新应用名称 --theme-mode modern --json
 ```
 
 应用含已绑定工作区的页面（V2 页面）时，export 会导出当前草稿的源码、样式、构建配置、锁文件和组件目录。尚无绑定页面、仅有源码或公共组件时，加上 --with-workspace。导出内容是当前可编辑草稿，可能与线上版本不同。
