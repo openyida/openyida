@@ -8,14 +8,14 @@ const os = require('os');
 const path = require('path');
 
 // Bound the compressed package containing runtime code, templates and built-in Skills.
-// Node 20 merged workspace/runtime: 3,143,789 compressed bytes; next 16 KiB boundary.
-const MAX_TARBALL_BYTES = 3072 * 1024;
+// Main adds app-version and resource translation to the workspace runtime/Skills.
+// Node 26: 3,158,894 compressed / 11,352,929 unpacked bytes and 926 files.
+const MAX_TARBALL_BYTES = 3136 * 1024;
 // Bound installed package bytes independently of compression.
-// Node 20 measures 11,211,537 unpacked bytes; next 16 KiB boundary.
-const MAX_UNPACKED_BYTES = 10960 * 1024;
+const MAX_UNPACKED_BYTES = 11104 * 1024;
 // Keep packaged file growth explicit; runtime resources must also pass required-entry checks.
 // Main adds the conditional-delete runtime and the existing-application workflow.
-const MAX_ENTRY_COUNT = 910;
+const MAX_ENTRY_COUNT = 928;
 // Prevent oversized individual runtime or Skill resources.
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 

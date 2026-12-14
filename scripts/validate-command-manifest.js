@@ -109,6 +109,9 @@ function validateReadmeCoverage(commands) {
 
   for (const readmeFile of README_FILES) {
     const readme = fs.readFileSync(readmeFile, 'utf8');
+    const parameterIds = commands.filter(entry => entry.invocations || (entry.args || []).length).map(entry => entry.id);
+    errors.push(...validateSkillCommandExamples(readme, commands, parameterIds)
+      .map(error => `${toRelative(readmeFile)}: ${error}`));
     for (const root of [...visibleRoots].sort()) {
       const pattern = new RegExp(`openyida\\s+${escapeRegExp(root)}(\\s|\`|$)`);
       if (!pattern.test(readme)) {
@@ -457,6 +460,8 @@ function run() {
   const workspaceCommand = commands.find(entry => entry.id === 'code-workspace');
   errors.push(...validateManagedCommandPaths(workspaceCommand, WORKSPACE_ACTIONS),
     ...validateDeclaredCommandPaths(workspaceCommand, WORKSPACE_ACTIONS));
+  const versionActions = Object.keys(require('../lib/app/app-version').ACTIONS);
+  errors.push(...validateDeclaredCommandPaths(commands.find(entry => entry.id === 'app-version'), versionActions));
   for (const entry of commands) {
     try {validateManagedPolicy(entry.managedRun, entry.id);} catch (error) {errors.push(error.message);}
     if (entry.managedRun?.scope === 'app' && entry.sideEffect.kind === 'remote_write' && !entry.managedRun.mutation) {
