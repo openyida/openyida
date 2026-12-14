@@ -167,6 +167,27 @@ test('lost binding response is recovered by fixed-reference readback without ano
   expect(f.api.version.mock.calls.filter(([action]) => action === 'saveApplicationCode')).toHaveLength(1);
 });
 
+test.each([
+  ['save mode', { mode: 'TEST', status: 'TEST_SAVED', effective: false }],
+  ['application version', { appVersion: 'V2', codeWorkspaceDraftVersion: 'V2' }],
+  ['workspace', { workspaceId: 'another-workspace' }],
+  ['source snapshot', { sourceSnapshotId: 'another-source' }],
+  ['build', { codeWorkspaceBuildId: 'another-build' }],
+])('a mismatched %s in the save response cannot be hidden by a later matching readback', async (_name, changed) => {
+  const f = await applicationFixture();
+  const state = readState(options.directory, options.appType);
+  const version = f.api.version.getMockImplementation();
+  f.api.version.mockImplementation(async (action, input) => {
+    const value = await version(action, input);
+    // Persist the requested result, but simulate a response from another save.
+    return action === 'saveApplicationCode' ? { ...value, ...changed } : value;
+  });
+  await expect(f.save()).rejects.toMatchObject({ code: 'CODE_WORKSPACE_BUILD_INPUT_MISMATCH' });
+  expect(f.api.version.mock.calls.filter(([action]) => action === 'saveApplicationCode')).toHaveLength(1);
+  expect(f.api.version.mock.calls.some(([action]) => action === 'getApplicationCodeDraft')).toBe(false);
+  expect(readState(options.directory, options.appType)).toEqual(state);
+});
+
 test('a direct save fails readback when the effective online version differs from its receipt', async () => {
   const f = await applicationFixture();
   const version = f.api.version.getMockImplementation();

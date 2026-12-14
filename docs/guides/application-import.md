@@ -51,7 +51,7 @@ openyida import ./yida-export.json "重建应用" --theme-mode modern --json
 
 ```bash
 openyida export SOURCE_APP ./application.json --with-workspace
-openyida import ./application.json 新应用名称 --theme-mode modern
+openyida import ./application.json 新应用名称 --theme-mode modern --json
 ```
 
 主题示例使用已确认的新版模式；保留原模式时传已核实的 modern 或 legacy。import 在创建资源前校验完整工程；有页面入口时还会先在本地编译。随后在目标应用保存源码、分配组件 ID、重新构建，并将页面绑定到新工作区入口。只有源码、没有页面入口时只保存源码。迁移报告的 workspace 字段记录工作区进度和 ID 对应关系。
@@ -85,3 +85,11 @@ openyida import ./application.json 新应用名称 --theme-mode modern
 - `success`：Schema 已保存，页面、应用、表单引用和字段标识回读一致，不代表关联业务数据、流程执行或自定义页面运行已验证。
 
 存在未完成报告时拒绝直接重跑。先根据报告检查已有资源，在这些资源上修正或手动恢复；报告不能作为自动重试写入的依据。确认需要重新创建整个副本时，归档旧报告后再导入。导入不回滚、删除残留资源，也不迁移业务数据或保证跨组织成员权限有效。
+
+## 真实回归
+
+此文档中的确定性迁移用例明确为两个测试副本选择新版主题，脚本使用 `--theme-mode modern`。全量真实回归中的导入步骤须通过 `OPENYIDA_E2E_IMPORT_THEME_MODE=modern|legacy` 明确选择模式。
+
+`scripts/e2e-real/issue-560-479.js` 提供隔离真实用例，使用已明确选定的测试组织。需设置 `OPENYIDA_E2E=1`、`OPENYIDA_E2E_ISSUES_560_479=1`、`OPENYIDA_E2E_CORP_ID`；可用 `OPENYIDA_E2E_ISSUE_CASES=479` 单独执行迁移。资源和逐步结果记录在 `project/.cache/e2e-real/issues-560-479/<runId>/`，不提交仓库。
+
+用例新建 A/B 双向关联表，分别以 UUID 和 alias 导入两个新应用，核对字段及新表标识，再为每个副本写入两条互相关联记录并真实回读。重用相同 `OPENYIDA_E2E_ISSUE_RUN_ID` 时复用已确认的创建结果，不自动重放失败或未知写入；先核实对应报告。测试应用和记录保留用于审阅，不自动删除。
