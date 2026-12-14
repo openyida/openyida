@@ -19,6 +19,8 @@ test.each(loadThemeIndex().themes.filter(theme => theme.mode !== 'creative').map
       popArtContext: 'explicit-request', output: path.join(dir, `${primaryColor.slice(1)}.css`) });
     expect(result.theme.themeColor).toBe(primaryColor);
     expect(result.paletteContrast.status).toMatch(/pass|partial/);
+    expect(result.paletteContrast.surfaceHierarchy.status).toMatch(/review-required|runtime-check-required/);
+    expect(result.paletteContrast.surfaceHierarchy.checks.length).toBeGreaterThan(0);
     expect(readThemeCssFile(result.outputs.theme).themeColor).toBe(primaryColor);
   }
 });
