@@ -7,6 +7,7 @@ const path = require('path');
 const {
   clearTokenSession,
   getAuthProfilePointerFilePath,
+  getAuthSelectionRevision,
   getBusinessContextFilePath,
   getTokenFilePath,
   getUserProfileFilePath,
@@ -33,6 +34,33 @@ describe('token-store', () => {
 
   afterEach(() => {
     fs.rmSync(projectRoot, { recursive: true, force: true });
+  });
+
+  test('older OAuth completion cannot replace a newer project choice or its credentials', () => {
+    const options = { projectRoot, authDir };
+    const session = { access_token: 'old', refresh_token: 'refresh', base_url: 'https://www.aliwork.com',
+      client_id: 'cli', corp_id: 'corp-a', user_id: 'user-a' };
+    saveTokenSession(session, options);
+    const selectionRevision = getAuthSelectionRevision(options);
+    const selected = saveTokenSession({ ...session, corp_id: 'corp-b', access_token: 'selected' }, options);
+    expect(() => saveTokenSession({ ...selected, access_token: 'stale' }, { ...options, selectionRevision }))
+      .toThrow('auth_selection_changed');
+    expect(loadTokenSession(options)).toMatchObject({ corp_id: 'corp-b', access_token: 'selected' });
+  });
+
+  test('host launcher and npm CLI share the same identity and project selection, while temporary login stays isolated', () => {
+    const env = { QWENWORK_INTEGRATION_MODE: 'desktop',
+      QWENWORK_CLIENT_OPENYIDA_IDENTITY: 'a'.repeat(64), QWENWORK_CLIENT_OPENYIDA_PROJECT: 'b'.repeat(64),
+      OPENYIDA_AUTH_DIR: authDir };
+    const options = { projectRoot, authDir, env };
+    const session = { access_token: 'selected-access', refresh_token: 'selected-refresh',
+      base_url: 'https://www.aliwork.com', client_id: 'cli', corp_id: 'enterprise', user_id: 'employee' };
+    saveTokenSession(session, options);
+    const reloaded = { projectRoot: path.join(projectRoot, 'different-cwd'), env };
+    expect(loadTokenSession(reloaded)).toMatchObject({ corp_id: 'enterprise', access_token: 'selected-access' });
+    const temporary = { ...options, authDir: path.join(projectRoot, 'temporary-auth'), projectRoot: path.join(projectRoot, 'temporary-project') };
+    expect(loadTokenSession(temporary)).toBeNull();
+    expect(loadTokenSession({ ...options, env: { ...env, QWENWORK_CLIENT_OPENYIDA_PROJECT: 'c'.repeat(64) } })).toBeNull();
   });
 
   test('saves and loads token session per environment', () => {
@@ -690,5 +718,39 @@ describe('token-store', () => {
   test('masks token values', () => {
     expect(maskToken('1234567890abcdefg')).toBe('12345678...bcdefg');
     expect(maskToken('short')).toBe('shor...');
+  });
+
+  test.each([[0o644, 0o600], [0o444, 0o400]])('credential rewrite tightens mode %i to %i', (previousMode, expectedMode) => {
+    const options = { projectRoot, authDir };
+    const session = {
+      access_token: 'first', refresh_token: 'refresh',
+      base_url: 'https://www.aliwork.com', client_id: 'cli',
+      corp_id: 'corp-a', user_id: 'user-a',
+    };
+    const tokenFile = getTokenFilePath(options);
+
+    saveProjectLegacyTokenSession(session, options);
+
+    // Windows 不支持 POSIX 的 group / other 权限位；用同一份元数据夹具
+    // 在所有平台校验 chmod 请求，POSIX 平台另核对真实磁盘权限和只读文件重写。
+    if (process.platform !== 'win32') {
+      fs.chmodSync(tokenFile, previousMode);
+    }
+    const previousStat = fs.lstatSync(tokenFile);
+    previousStat.mode = (previousStat.mode & ~0o777) | previousMode;
+    const lstatSpy = jest.spyOn(fs, 'lstatSync').mockReturnValue(previousStat);
+    const chmodSpy = jest.spyOn(fs, 'chmodSync');
+    try {
+      saveProjectLegacyTokenSession({ ...session, access_token: 'second' }, options);
+      expect(chmodSpy).toHaveBeenLastCalledWith(tokenFile, expectedMode);
+      expect(JSON.parse(fs.readFileSync(tokenFile, 'utf8')).access_token).toBe('second');
+      if (process.platform !== 'win32') {
+        expect(fs.statSync(tokenFile).mode & 0o777).toBe(expectedMode);
+      }
+    } finally {
+      lstatSpy.mockRestore();
+      chmodSpy.mockRestore();
+      fs.chmodSync(tokenFile, 0o600);
+    }
   });
 });

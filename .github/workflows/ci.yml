@@ -37,6 +37,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # macos-latest uses arm64; hosted capacity shortages can cancel the job
+        # before any step starts. Pin the standard Intel runner and keep the full
+        # macOS suite plus native runtime smoke coverage.
         os: [ubuntu-latest, macos-latest, windows-latest]
         node-version: ['18', '20', '22', '24']
         exclude:
@@ -74,13 +77,15 @@ jobs:
 
     # Process probes and installer migration run serially so concurrent workers
     # cannot starve process readiness, directory creation or skill-cache copies.
+    # Enrollment also freezes the CLI bundle and starts a real background child.
+    # The real Chrome CSS probe also runs here to avoid parallel worker pressure.
     - name: Run Windows process probes
       if: runner.os == 'Windows'
-      run: npm run test:unit -- --runInBand --runTestsByPath tests/provider-preflight.test.js tests/agent-background-startup.test.js tests/agent-private-directory-windows.test.js tests/agent-parent-watch.test.js tests/postinstall-codex.test.js
+      run: npm run test:unit -- --runInBand --runTestsByPath tests/provider-preflight.test.js tests/agent-background-startup.test.js tests/agent-private-directory-windows.test.js tests/agent-parent-watch.test.js tests/agent-command.test.js tests/postinstall-codex.test.js tests/analysis-theme-browser.test.js
 
     - name: Run remaining Windows tests
       if: (success() || failure()) && runner.os == 'Windows'
-      run: npm run test:unit -- --testPathIgnorePatterns tests/provider-preflight.test.js tests/agent-background-startup.test.js tests/agent-private-directory-windows.test.js tests/agent-parent-watch.test.js tests/postinstall-codex.test.js
+      run: npm run test:unit -- --testPathIgnorePatterns tests/provider-preflight.test.js tests/agent-background-startup.test.js tests/agent-private-directory-windows.test.js tests/agent-parent-watch.test.js tests/agent-command.test.js tests/postinstall-codex.test.js tests/analysis-theme-browser.test.js
 
     # Use a pinned Chrome CSS renderer without the VM's desktop display lifecycle.
     - name: Install macOS headless browser

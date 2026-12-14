@@ -26,6 +26,8 @@ OpenYida 是 AI 编程工具和宜搭之间的桥接层。AI Agent 不需要直�
 
 最终产物仍是原生宜搭应用：团队可以继续在宜搭设计器中编辑，沿用组织权限、安全和部署体系。
 
+普通搭建、查询、保存和发布不会因宿主会话 ID 或 `--session-id` 自动进入测试编辑态。草稿检查点与版本动作仅在用户明确要求时执行，不自动开启应用测试环境。
+
 ## 搭建效果
 
 以下是主题的示例搭建效果，点击图片可查看大图。示例内容不代表一键安装的业务成品；实际页面、数据、品牌色和布局会按你的需求设计。
@@ -140,6 +142,8 @@ OpenYida 要求 Node.js 18 或更高版本。安装后会提供 `openyida` 和 `
 
 如果本机已安装 Codex，OpenYida 会在安装后尝试导入本地 Codex 插件。重启 Codex 后，在输入框中输入 `@宜搭` 或 `@openyida` 即可挂载 OpenYida 上下文。
 
+使用支持手动导入技能的客户端时，从 [GitHub Release 附件](https://github.com/openyida/openyida/releases/latest)下载 `yida-skills.zip` 并导入。在 Agent 实际执行命令的环境中另行安装同版本的 `openyida` CLI。
+
 <details>
 <summary>可选：安装钉钉 Workspace CLI（dws）</summary>
 
@@ -183,6 +187,16 @@ openyida login
 
 OpenYida 默认使用 OAuth token 模式：打开钉钉 OAuth 授权页，通过本地 loopback 回调接收授权码，再由宜搭服务换取并缓存 `access_token` / `refresh_token`。Agent 不需要提取浏览器 Cookie，也不需要手写 `.cache/cookies.json`。
 
+无法在运行环境打开授权页或接收本地回调时，执行以下命令，在自己的电脑或手机打开输出的完整登录链接：
+
+```bash
+openyida login --device
+```
+
+完整登录链接直接进入钉钉，授权后返回 OpenYida 结果页；普通验证地址仍支持手动输入配对码。
+
+需要分两次调用时，先运行 `openyida login --device --request-only`，在浏览器授权后再运行 `openyida login --device --poll`。两次调用须使用相同的目标环境和客户端 ID；第二次若传入 `--env-hint`，也须与申请时一致。轮询遵守 `OPENYIDA_OAUTH_TIMEOUT_MS`，且不会延长设备码有效期。
+
 AI 工具中建议登录后用下面任一命令确认 token session 可用：
 
 ```bash
@@ -208,7 +222,7 @@ openyida auth profile switch <auth_profile>
 如果用户给出明确的宜搭入口 URL，需要把 URL 传给登录命令：
 
 ```bash
-openyida login https://yida-group.alibaba-inc.com/
+openyida login https://<your-yida-entry-url>/
 openyida login --alibaba
 ```
 
@@ -323,6 +337,8 @@ openyida get-schema APP_XXX FORM_XXX
 
 ### 流程审批
 
+`create-process` 直接创建流程表单，再保存字段和发布流程。转换已有普通表单时传入 `--formUuid`，沿用原表单。
+
 ```bash
 openyida create-process APP_XXX "采购申请" .cache/openyida/process/fields.json .cache/openyida/process/process.json
 openyida configure-process APP_XXX FORM_XXX .cache/openyida/process/process.json
@@ -340,7 +356,7 @@ openyida process preview APP_XXX PROC_INST_XXX --output .cache/openyida/process/
 ```bash
 openyida data query form APP_XXX FORM_XXX --page 1 --size 20
 openyida data query process APP_XXX FORM_XXX --current-approver USER_ID --count
-openyida data create form APP_XXX FORM_XXX --expect-form-name "实际表单名称" --expect-form-type receipt --data-file .cache/openyida/data-import/record.json
+openyida data create form APP_XXX FORM_XXX --data-file .cache/openyida/data-import/record.json --expect-form-name "客户" --expect-form-type receipt
 openyida data query subform APP_XXX FORM_XXX --inst-id FORM_INST_XXX --table-field-id tableField_xxx
 ```
 
@@ -421,10 +437,10 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 
 | 命令 | 说明 |
 |------|------|
-| `openyida login [--qwenwork] [target-url] [--env <name>\|--intl\|--overseas\|--global\|--yidaapps\|--alibaba] [--dingtalk <domestic\|intl>] [--client-id <clientId>] [--endpoint <url>] [--no-browser]` | 登录（OAuth token 模式） |
+| `openyida login [--qwenwork] [target-url] [--env <name>\|--intl\|--overseas\|--global\|--yidaapps\|--alibaba] [--dingtalk <domestic\|intl>] [--client-id <clientId>] [--endpoint <url>] [--corp-id <corpId>] [--user-id <userId>] [--no-browser] [--device [--request-only\|--poll]] [--env-hint <name>]` | 登录（OAuth token 模式） |
 | `openyida logout` | 退出登录 / 解绑当前项目登录态 |
 | `openyida auth <status\|login\|refresh\|logout\|profiles\|profile switch\|qwenwork user-info> [--json]` | token 登录态与 profile 管理 |
-| `openyida org <list\|switch> [--json] [--corp-id <corpId>] [--no-browser]` | 组织管理（列表 / 优先按已有 profile 切换） |
+| `openyida org <list\|switch> [--json] [--corp-id <corpId>] [--endpoint <url>] [--client-id <clientId>] [--profile <profile>] [--user-id <userId>] [--env-hint <name>] [--no-browser]` | 组织管理（列表 / 优先按已有 profile 切换） |
 | `openyida env [--json\|setup\|list\|show\|switch\|add\|remove] [options]` | 检测 AI 工具环境和 token 登录态 |
 
 ### 应用管理
@@ -470,7 +486,8 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida app-list [--type managed\|created] [--page N] [--size N]` | 分页查询我管理的或我创建的应用 |
 | `openyida solution-template <search\|detail\|prepare\|ai-build\|enable\|status> [templateId\|requestId] [options] [--json]` | 独立本地 Agent 的方案模板查询、云端 AI 搭建入口与直接启用 |
 | `openyida corp-efficiency [overview\|details\|detail\|groups\|notify] [options] [--open\|--no-open]` | 查询企业效能概览和明细报表 |
-| `openyida create-app "<name>"\|--name <name> [options] [--locale zh_CN\|en_US\|ja_JP] [--open\|--no-open] [--json]` | 创建宜搭应用 |
+| `openyida create-app "<name>" [--i18n-file <translations.json>] [--locale zh_CN\|en_US\|ja_JP] [--open\|--no-open] [--json]` | 创建宜搭应用 |
+| `openyida create-app --name <name> [--i18n-file <translations.json>] [--locale zh_CN\|en_US\|ja_JP] [--open\|--no-open] [--json]` |  |
 | `openyida design-plan catalog [--compact] [--json]` | 查询规划可用的主题与页面模式 |
 | `openyida design-plan init <requirement-brief.json> [--theme-id <id>] [--output-dir <dir>] [--json]` | 从已确认需求初始化计划草稿 |
 | `openyida design-plan preview <build-plan.json> --part-file <module.json> [--json]` | 按模块更新方案草稿 |
@@ -486,23 +503,33 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida upgrade-app-theme <appType> --explicit-request [--confirm \| --prepare --output-dir <dir>] [--json]` | AI 老应用升级新版主题（明确要求并经 ask_human 确认） |
 | `openyida app-online <appType> [--to-ding-app-center] [--show-app-center]` | 启用宜搭应用 |
 | `openyida app-offline <appType> [--to-ding-app-center] [--show-app-center]` | 停用宜搭应用 |
+| `openyida app-version create <appType> [--description <desc>] [--json]` | 管理应用草稿版本（创建 / 查询 / 回滚 / 发布） |
+| `openyida app-version list <appType> [--json]` |  |
+| `openyida app-version rollback <appType> <version> [--json]` |  |
+| `openyida app-version publish <appType> [--json]` |  |
 | `openyida nav-group <list\|create\|rename\|delete\|move\|order\|auto-order\|hide\|show> <appType> ...` | 管理应用左侧导航分组 |
 | `openyida app-permission <get\|set\|add\|remove\|search-user> ...` | 管理应用主管理员、数据管理员和开发成员 |
 | `openyida i18n overview <appType>` | 管理应用多语言文案和语言配置 |
 | `openyida i18n config get <appType>` |  |
-| `openyida i18n config set <appType> [--default <locale>] [--languages <locale1,locale2>]` |  |
+| `openyida i18n config set <appType> [--default <locale>] [--languages <locale1,locale2>] [--enable <locales>] [--disable <locales>]` |  |
 | `openyida i18n languages <appType> [--extend]` |  |
-| `openyida i18n list <appType> [--keyword <text>] [--page N] [--size N] [--form-uuid <formUuid>] [--target-type page\|flow\|views\|other\|ALL]` |  |
+| `openyida i18n list <appType> [--keyword <text>] [--page N] [--size N] [--form-uuid <formUuid>] [--target-type page\|flow\|views\|other\|ALL] [--language-tag <locale>] [--text-format <format>] [--catalog2 <id>] [--catalog3 <id>]` |  |
 | `openyida i18n get <appType> <i18nKey>` |  |
 | `openyida i18n upsert <appType> <i18nKey> --<locale> <text> [--<locale> <text>] [--bind <formUuid>] [--target-type page]` |  |
 | `openyida i18n batch-upsert <appType> --file <items.json>` |  |
 | `openyida i18n bind <appType> --bind <formUuid> --keys <key1,key2> [--target-type page]` |  |
 | `openyida i18n delete <appType> <i18nKey> --confirm` |  |
 | `openyida i18n translate <appType> --text <text> --targets <locale1,locale2> [--source <locale>]` |  |
-| `openyida i18n translate-all <appType> --targets <locale1,locale2> --confirm` |  |
+| `openyida i18n translate-all <appType> --targets <locale1,locale2> --confirm [--wait] [--timeout <seconds>] [--interval <seconds>]` |  |
+| `openyida i18n status <appType> [--targets <locales>] [--wait] [--timeout <seconds>] [--interval <seconds>]` |  |
+| `openyida i18n scan <appType> [--form-uuid <formUuid>] [--resources pages\|app,buttons,messages,cards,flows\|all] [--write-locale <locale>] [--legacy] [--out <plan.json>]` |  |
+| `openyida i18n source-scan <appType> --source <page.jsx\|page.tsx> --out <plan.json>` |  |
+| `openyida i18n source-apply <appType> --file <plan.json> --confirm [--out <page.jsx\|page.tsx>]` |  |
+| `openyida i18n apply <appType> --file <plan.json> --confirm` |  |
+| `openyida i18n migrate <appType> --file <plan.json> --confirm` |  |
 | `openyida i18n upgrade <appType> --confirm` |  |
 | `openyida export <appType> [output] [--with-workspace]` | 导出应用（生成迁移包） |
-| `openyida import <file> [name]` | 导入迁移包，重建应用 |
+| `openyida import <file> [name] --theme-mode modern\|legacy [--json]` | 导入迁移包，重建应用 |
 
 ### 表单 & 页面
 
@@ -666,11 +693,12 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida sample yida-design application-style --style-id <themeId> [--output <directory>] [--json]` |  |
 | `openyida sample yida-design document --spec-file <file> [--output <file>] [--json]` |  |
 | `openyida sample yida-app fast-theme-input [--output <file>] [--json]` |  |
-| `openyida sample yida-app fast-theme --style-id <themeId> --primary-color <color> [--output <file>] [--tokens-file <file>] [--nav-theme light\|dark] [--pop-art-context explicit-request\|showcase] [--check] [--json]` |  |
+| `openyida sample yida-app fast-theme --style-id <themeId> [--primary-color <color>] [--output <file>] [--tokens-file <file>] [--nav-theme light\|dark] [--pop-art-context explicit-request\|showcase] [--check] [--json]` |  |
 | `openyida sample yida-app fast-build --spec-file <file> [--output <directory>] [--check] [--json]` |  |
 | `openyida sample yida-design theme-preview --theme-ids <ids> --output <file> [--pop-art-context explicit-request\|showcase] [--json]` |  |
 | `openyida sample yida-design theme-selector [--json]` |  |
-| `openyida doctor [--fix]` | 环境诊断与自动修复 |
+| `openyida doctor [--fix\|--repair] [--production --app <appType>] [--monitor] [--report markdown\|json\|html]` | 环境诊断与自动修复 |
+| `openyida doctor --auth [--json] [--probe-auth-store]` |  |
 | `openyida db-seq-fix [--fix]` | PostgreSQL Sequence 漂移检测与修复 |
 | `openyida formula evaluate <formula\|file> [--schema file] [--contract field-value\|validation-rule\|business-action\|node-expression] [--context form\|validation\|automation\|business] [--target-type NumberField] [--metadata file] [--strict] [--json]` | 静态检查宜搭公式语法和字段引用 |
 | `openyida formula check <formula\|file> [--schema file] [--contract field-value\|validation-rule\|business-action\|node-expression] [--context form\|validation\|automation\|business] [--target-type NumberField] [--metadata file] [--strict] [--json]` | 检查公式的写法、字段、参数和类型 |

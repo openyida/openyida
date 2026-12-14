@@ -16,6 +16,12 @@ module.exports = {
     prepare_failed: "No se pudo preparar el código. Los archivos locales se conservaron; revisa el estado de la tarea y los permisos.",
     local_receipt_changed: 'El registro de versión del proyecto local ha cambiado. Los archivos fuente se han conservado. Comprueba el directorio y la versión del proyecto antes de reintentar.',
   },
+  i18n_management: require('../../lib/core/locales/en').i18n_management,
+  import_theme: {
+    usage: 'Uso: openyida import <file> [name] --theme-mode modern|legacy [--json]',
+    choice_required: 'Antes de recrear, pregunte si usar el último tema de YiDA (recomendado para una mejor experiencia; puede cambiar la apariencia) o mantener el original. Tras una respuesta explícita, pase --theme-mode modern o el modo original verificado, modern/legacy. Verifique primero un modo original desconocido. No se creó ninguna aplicación.',
+    unverified: 'La aplicación se creó, pero su tema difiere de la elección o no está verificado. Revise el ID devuelto; no la vuelva a crear.',
+  },
   analysis_cli: require('../../lib/core/locales/en').analysis_cli,
   form_layout_upgrade: {'description':'Preparar o aplicar la migración de separadores y permisos de campos','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'La migración del formulario está incompleta ({0}). Revise el plan y la configuración actual.'},
   chart_colors: require('../../lib/core/locales/en').chart_colors,
@@ -58,7 +64,8 @@ module.exports = {
     certified_developers: 'Desarrolladores certificados de Yida',
   },
   qwenwork: {
-    organization_switch_success: 'Se ha cambiado de organización mediante el inicio de sesión en QwenWork.',
+    organization_device_login_required: 'Autoriza la organización YiDA de destino en tu navegador y continúa este proyecto.',
+    organization_switch_success: 'Se ha cambiado la organización de YiDA para este proyecto.',
     login_check_failed: 'Unable to verify the login session. Please retry.',
     desktop_login_failed: 'No se pudo iniciar sesión con QwenWork de escritorio. Compruebe la identidad y el canal de inicio de sesión antes de reintentar.',
     desktop_login_usage: 'Uso： openyida login --qwenwork [--json] [--check-only]',
@@ -341,6 +348,8 @@ module.exports = {
   },
 
   cli: {
+    invalid_session_id: 'La opción --session-id requiere un ID de sesión no vacío y válido para una cabecera HTTP.',
+    session_id_option: 'ID de sesión real antes o después del comando; tiene prioridad sobre las variables de entorno de sesión.',
     design_plan_entry_mode_required: 'Elige un modo: páginas de trabajo compartidas (unified), interfaces de usuario y gestión separadas (service-management), solo interfaz de usuario (frontend-only) o solo gestión (backend-only).',
     design_plan_backend_only_roles: 'En backend-only, todas las entradas deben usar el rol management.',
     design_plan_local_menu_binding: 'El menú local {0} requiere una página anfitriona y viewKey: sceneKey de la entrada {1} debe coincidir con el de la página, resource con su name y viewKey no puede estar vacío. Se aplica a todos los roles.',
@@ -444,8 +453,8 @@ module.exports = {
       '  openyida create-process APP_XXX --formUuid FORM-YYY .cache/openyida/process/process-def.json\n' +
       '  openyida export APP_XXX\n' +
       '  openyida export APP_XXX ./my-app-backup.json\n' +
-      '  openyida import ./yida-export.json\n' +
-      '  openyida import ./yida-export.json "Quality Traceability System (Production)"\n' +
+      '  openyida import ./yida-export.json --theme-mode modern\n' +
+      '  openyida import ./yida-export.json --theme-mode modern "Quality Traceability System (Production)"\n' +
       '  openyida doctor                                 Full diagnosis\n' +
       '  openyida doctor --fix                           Diagnose and auto-fix\n' +
       '  openyida doctor --production --app APP_XXX      Production app diagnosis\n' +
@@ -505,9 +514,9 @@ module.exports = {
     export_usage: 'Usage: openyida export <appType> [output]',
     export_example1: 'Example: openyida export APP_XXX',
     export_example2: '        openyida export APP_XXX ./my-app-backup.json',
-    import_usage: 'Usage: openyida import <file> [name]',
-    import_example1: 'Example: openyida import ./yida-export.json',
-    import_example2: '        openyida import ./yida-export.json "Quality System (Production)"',
+    import_usage: 'Usage: openyida import <file> [name] --theme-mode modern|legacy [--json]',
+    import_example1: 'Example: openyida import ./yida-export.json --theme-mode modern',
+    import_example2: '        openyida import ./yida-export.json --theme-mode modern "Quality System (Production)"',
     configure_process_usage: 'Usage: openyida configure-process <appType> <formUuid> <processDefinitionFile> [processCode] [--replace]',
     configure_process_example: 'Example: openyida configure-process "APP_XXX" "FORM-YYY" .cache/openyida/process/process-definition.json',
     create_process_usage: 'Usage: openyida create-process <appType> <formTitle> <fieldsJsonFile> <processDefinitionFile> [--replace]\n' +
@@ -524,8 +533,8 @@ module.exports = {
     save_permission_usage: 'Usage: openyida save-permission <appType> <formUuid> [--package-uuid <packageUuid>] [--data-permission <json>] [--action-permission <json>] [--package-type <FORM_PACKAGE_VIEW|FORM_PACKAGE_START>]',
     save_permission_example: `Example: openyida save-permission APP_XXX FORM-XXX --data-permission '{"role":"DEFAULT","dataRange":"SELF"}'`,
     exec_failed: '\n❌ Execution failed: {0}',
-    login_usage: 'Usage: openyida login [--qwenwork] [entryUrl|--public|--alibaba|--intl] [--no-browser] [--check-only] [--json] [--client-id <clientId>] [--dingtalk <domestic|intl>]',
-    login_example: 'Examples:\n  openyida login                         # Automatically open the browser via OAuth loopback login\n  openyida login --no-browser            # Let the caller handle the authorization URL\n  openyida login --check-only --json     # Check token auth status only\n  openyida login --intl                  # Login against the international environment\n  OPENYIDA_NO_BROWSER=1 openyida login   # Let the caller handle the authorization URL via env variable\n  openyida auth login                    # Login alias',
+    login_usage: 'Usage: openyida login [--qwenwork] [entryUrl|--public|--alibaba|--intl] [--no-browser] [--device [--request-only|--poll]] [--env-hint <name>] [--check-only] [--json] [--client-id <clientId>] [--dingtalk <domestic|intl>]',
+    login_example: 'Examples:\n  openyida login                         # Automatically open the browser via OAuth loopback login\n  openyida login --device                # Sign in using a browser on another device\n  openyida login --no-browser            # Let the caller handle the authorization URL\n  openyida login --check-only --json     # Check token auth status only\n  openyida login --intl                  # Login against the international environment\n  OPENYIDA_NO_BROWSER=1 openyida login   # Let the caller handle the authorization URL via env variable\n  openyida auth login                    # Login alias',
     login_unsupported_option: 'Removed legacy login option is no longer supported: {0}. Use token/OAuth login; host-injected mode only checks the injected token.',
     first_run_title: '  🤖 OpenYida - AI Conversation Mode Activated!               ',
     first_run_welcome: "  {0}Welcome to OpenYida!{1} Here's a quick start guide:",
@@ -602,6 +611,9 @@ module.exports = {
   },
 
   integration: {
+    data_delete_name: 'Eliminar datos',
+    data_delete_invalid: 'El nodo de eliminación {0} tiene un origen o filtro no válido. Consulte los detalles del error.',
+    data_delete_readback_mismatch: 'No se pudieron verificar la versión, el destino y el filtro del nodo de eliminación.',
     spec_mixed_structural_flag: '{0} cannot be mixed with --spec. Put the complete node in the spec to prevent silently dropped parameters.',
     spec_message_node_required: 'Notification flags mixed with --spec require an explicit sendMessage node in the spec.',
     spec_get_process_schema: 'Fetch process-form Schema for {0}',
@@ -769,6 +781,8 @@ module.exports = {
     version_label: '  Versión:       {0}'
   },
   login: {
+    persistence_failed: 'La autorización ha finalizado, pero no se pudo guardar la sesión. Ejecute openyida doctor --auth --json y corrija el acceso antes de iniciar sesión de nuevo.',
+    storage_access_denied: 'No se puede leer la sesión guardada. Compruebe los permisos del directorio de autenticación antes de iniciar sesión de nuevo.',
     title: '🔐 Inicio de sesión en Yida',
     logout_title: '  openyida logout - Yida Logout Tool',
     cookie_file_label: '\n  Token file: {0}',
@@ -783,9 +797,23 @@ module.exports = {
     playwright_install2: '   npx playwright install chromium',
     browser_opening: '\n🔐 Opening browser for OAuth login...',
     oauth_success_title: 'Inicio de sesión correcto',
-    oauth_success_message: 'El inicio de sesión ha finalizado. Vuelve a la ventana anterior para continuar.',
-    oauth_closing: 'Cerrando esta ventana automáticamente…',
-    oauth_manual_close: 'Esta ventana no se pudo cerrar automáticamente. Ciérrala manualmente y vuelve a la ventana anterior para continuar.',
+    oauth_success_message: 'Vuelve a la ventana anterior para continuar.',
+    oauth_closing: 'Cerrando la página…',
+    oauth_manual_close: 'Puedes cerrar esta página.',
+    device_title: 'Inicio de sesión con código de dispositivo:',
+    device_open: 'Abrir',
+    device_enter_code: 'Introduce el código:',
+    device_or_direct: 'O abre directamente:',
+    device_completed: 'Autorización del dispositivo completada.',
+    device_timeout: 'Se agotó el tiempo de autorización del dispositivo; el código puede seguir pendiente de verificación',
+    device_missing_params: 'El flujo de código de dispositivo requiere authBaseUrl y clientId',
+    device_poll_missing_params: 'La consulta del token de dispositivo requiere authBaseUrl, clientId y deviceCode',
+    device_invalid_code_response: 'El servicio de autenticación no devolvió un código de dispositivo válido',
+    device_link_failed: 'No se pudo crear el enlace de inicio de sesión. Vuelve a iniciar sesión.',
+    device_code_expired: 'El código de dispositivo ha caducado; ejecuta login --device de nuevo',
+    device_access_denied: 'La autorización fue rechazada en la página de verificación',
+    device_2xx_no_token: 'El servicio de autenticación devolvió 2xx sin accessToken',
+    device_context_mismatch: 'El código pendiente pertenece a otro entorno, cliente o indicación de entorno. Ejecute login --device --poll con la configuración original o solicite un nuevo código.',
     oauth_failure_title: 'Inicio de sesión no completado',
     oauth_invalid_state: 'No se pudo verificar la solicitud de inicio de sesión. Vuelve al terminal e inténtalo de nuevo.',
     oauth_missing_code: 'No se recibió información de autorización. Vuelve al terminal e inténtalo de nuevo.',
@@ -1168,7 +1196,7 @@ module.exports = {
     fetch_forms_failed: 'Failed to fetch form list',
     unnamed_form: 'Unnamed form'
   },
-  import_example2: '      openyida import ./yida-export.json "Quality Traceability System (Production)"',
+  import_example2: '      openyida import ./yida-export.json --theme-mode modern "Quality Traceability System (Production)"',
   exec_failed: '\n❌ Execution failed: {0}',
   auth_usage: 'Usage: openyida auth <status|login|refresh|logout|profiles|profile switch|qwenwork user-info> [--json]',
   auth_example: 'Examples:\n  openyida auth status                         # View login status\n  openyida auth profiles                       # List existing login profiles\n  openyida auth profile switch <auth_profile>  # Switch current project to an existing profile\n  openyida auth login                          # Add a profile when the target does not exist\n  openyida auth refresh                        # Refresh login session\n  openyida auth logout                         # Unbind current project auth\n  openyida auth logout --profile <auth_profile> # Delete a shared profile explicitly',
@@ -1483,6 +1511,7 @@ module.exports = {
     failed: 'Page lint check failed'
   },
   publish: {
+    lint_analysis_card_double_surface: 'El Host de la tarjeta programable y la raíz del contenido dibujan ambos una superficie redondeada. Si el Host define el marco, quite el fondo, borde y radio globales del contenido. Para un panel dibujado por la página con un query Host, establezca explícitamente appearance={{ background: "transparent", borderRadius: 0 }}. Compruebe todos los estados y las alturas de los contenedores.',
     canvas_path_missing_app_type: 'Línea {0}: falta appType en el destino. Use canvas-navigation e ID verificados para /{appType}/{pageType}/{formUuid}, no una ruta /custom/ aislada.',
     canvas_theme_fixed_brand_allowed: 'Se conserva el color de marca fijo en la línea {0} ({1}); no seguirá el tema de la aplicación.',
     canvas_theme_fixed_brand_relaxed: 'Línea {0}: ConfigProvider codifica un color de interacción de marca ({1}). La publicación ya no se bloquea de forma predeterminada y continúa tal cual, pero este color no seguirá el tema de la aplicación. Agrega --fix-theme para migrar automáticamente, o migra manualmente a canvas-theme; usa --strict-theme para fallar en CI.',
@@ -2041,9 +2070,9 @@ module.exports = {
     cache_available: 'Existing CLI token session cache is available; no browser login needed.'
   },
   import: {
-    usage: 'Usage: openyida import <file> [name]',
-    example1: 'Example: openyida import ./yida-export.json',
-    example2: '         openyida import ./yida-export.json "Quality Traceability (Production)"',
+    usage: 'Usage: openyida import <file> [name] --theme-mode modern|legacy [--json]',
+    example1: 'Example: openyida import ./yida-export.json --theme-mode modern',
+    example2: '         openyida import ./yida-export.json --theme-mode modern "Quality Traceability (Production)"',
     title: '  openyida import - Yida App Import Tool',
     import_file: '\n  Import file: {0}',
     step_read_file: '\n📂 Step 1: Read export file',
@@ -2586,4 +2615,40 @@ Object.assign(module.exports.agent || (module.exports.agent = {}), {
   runtime_not_configured: 'Falta el componente de ejecución o no coincide con esta versión de OpenYida. Reinstale OpenYida sin omitir las dependencias opcionales.',
   runtime_catalog_unavailable: 'Esta instalación no contiene la configuración de ejecución para este sistema. Compruebe la instalación y la compatibilidad del sistema operativo y la arquitectura del procesador.',
   development_paths_required: 'El modo de desarrollo requiere --runtime-path y --runtime-manifest.'
+});
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_app_version: 'Gestionar versiones de borrador de la app (crear / listar / revertir / publicar)',
+});
+
+Object.assign(module.exports, {
+  app_version: {
+    title: 'Gestión de versiones de borrador de la app',
+    description_label: 'Descripción',
+    version_label: 'Versión de destino',
+    create_usage: 'openyida app-version create <appType> [--description <desc>] [--json]',
+    create_example: 'openyida app-version create APP_XXX --description "checkpoint before big change"',
+    list_usage: 'openyida app-version list <appType> [--json]',
+    list_example: 'openyida app-version list APP_XXX',
+    rollback_usage: 'openyida app-version rollback <appType> <version> [--json]',
+    rollback_example: 'openyida app-version rollback APP_XXX v123',
+    publish_usage: 'openyida app-version publish <appType> [--json]',
+    publish_example: 'openyida app-version publish APP_XXX',
+    missing_app_type: 'Error: falta el argumento appType',
+    missing_version: 'Error: falta el argumento de versión de destino',
+    missing_description_value: 'Error: --description requiere un valor de descripción',
+    invalid_argument: 'Argumento no compatible: {0}',
+    invalid_action: 'Acción de versión no compatible: {0}',
+    request_failed: 'Error en la operación de versión de la app: {0}',
+    need_login: 'La sesión caducó; vuelva a ejecutar openyida login',
+    create_success: 'Versión de borrador creada',
+    list_success: 'Se encontraron {0} versiones de borrador',
+    rollback_success: 'Versión de borrador revertida',
+    publish_success: 'Versión de borrador publicada',
+    empty_list: 'Aún no hay versiones de borrador',
+    step_create: 'Crear versión de borrador',
+    step_list: 'Listar versiones de borrador',
+    step_rollback: 'Revertir recursos de la versión de borrador',
+    step_publish: 'Publicar versión de borrador',
+  },
 });

@@ -279,7 +279,7 @@ async function run(options = {}) {
       }
       const input = fixtureFile('import-' + mode, copy);
       const cwd = path.join(dir, mode);
-      const imported = await cli('import-' + mode, ['import', input, runId + '_' + mode], true, cwd);
+      const imported = await cli('import-' + mode, ['import', input, runId + '_' + mode, '--theme-mode', 'modern'], true, cwd);
       const report = JSON.parse(fs.readFileSync(path.join(cwd, 'yida-migration-report.json'), 'utf8'));
       assert.equal(report.status, 'complete');
       const targetA = report.forms.find(item => item.oldFormUuid === a.formUuid).newFormUuid;

@@ -11,7 +11,10 @@ const { removeFixture } = require('./helpers/agent-bundle-fixture');
 
 describe('runtime parent-watch and bounded stop contract', () => {
   let root, outer, fakePid;
-  beforeEach(() => {root = fs.mkdtempSync(path.join(os.tmpdir(), 'openyida-parent-watch-'));});
+  beforeEach(() => {
+    outer = undefined; fakePid = undefined;
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'openyida-parent-watch-'));
+  });
   afterEach(() => {
     jest.useRealTimers();
     if (outer && outer.exitCode === null && outer.signalCode === null) {outer.kill('SIGKILL');}
@@ -25,10 +28,10 @@ describe('runtime parent-watch and bounded stop contract', () => {
       const c=JSON.parse(text);const stopped=()=>{fs.writeFileSync(${JSON.stringify(receipt)},JSON.stringify({parentStopped:true,notCompletion:true}));process.chdir(require('os').tmpdir());process.exit(0);};
       const ready=()=>console.log(JSON.stringify({type:'ready',pid:process.pid,stdinEnded:true,parentPID:c.parentPID,watchFD:c.parentWatchFD}));
       if(c.parentPID){
-        // Acquire the native process handle before reporting ready. PowerShell
-        // cold module loading can exceed 15s; it is not a slow parent exit.
+        // Use .NET directly to avoid cold-loading the PowerShell management
+        // module, and acquire the native handle before announcing readiness.
         const ps=require('path').join(process.env.SystemRoot,'System32/WindowsPowerShell/v1.0/powershell.exe');
-        const command='$ErrorActionPreference="Stop";$p=Get-Process -Id '+c.parentPID+';[Console]::Out.WriteLine("watch-ready");$p.WaitForExit()';
+        const command='$ErrorActionPreference="Stop";$p=[System.Diagnostics.Process]::GetProcessById('+c.parentPID+');$handle=$p.Handle;[Console]::Out.WriteLine("watch-ready");$p.WaitForExit()';
         const monitor=require('child_process').spawn(ps,['-NoProfile','-NonInteractive','-Command',command],{stdio:['ignore','pipe','pipe'],windowsHide:true});
         let output='';let announced=false;
         monitor.stdout.on('data',chunk=>{output+=chunk;if(!announced && output.includes('watch-ready')){announced=true;ready();}});
@@ -44,13 +47,19 @@ describe('runtime parent-watch and bounded stop contract', () => {
       {spawn:(file,args,options)=>spawn(process.execPath,[file,...args],options)}).catch(()=>{process.exitCode=1;});`;
     outer = spawn(process.execPath, ['-e', code], { stdio: ['ignore', 'pipe', 'pipe'] });
     const event = await new Promise((resolve, reject) => {
-      const timeout = setTimeout(() => reject(new Error('fixture readiness timed out')), process.platform === 'win32' ? 45000 : 10000);
+      let stderr = '';
+      outer.stderr.on('data', chunk => { stderr = (stderr + chunk).slice(-8000); });
+      const timeout = setTimeout(() => reject(new Error(`fixture readiness timed out: ${stderr}`)), process.platform === 'win32' ? 45000 : 10000);
       let text = '';
       outer.stdout.on('data', chunk => {
         text += chunk;
         if (text.includes('\n')) {clearTimeout(timeout); resolve(JSON.parse(text.split('\n')[0]));}
       });
       outer.once('error', error => {clearTimeout(timeout); reject(error);});
+      outer.once('exit', (code, signal) => {
+        clearTimeout(timeout);
+        reject(new Error(`fixture exited before ready (${code}, ${signal || 'none'}): ${stderr}`));
+      });
     });
     fakePid = event.pid;
     expect(event).toMatchObject({ type: 'ready', stdinEnded: true,

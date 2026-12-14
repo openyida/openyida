@@ -8,11 +8,13 @@ const os = require('os');
 const path = require('path');
 
 // Bound the compressed package containing runtime code, templates and built-in Skills.
-const MAX_TARBALL_BYTES = 3024 * 1024;
+// Main adds login, translation and version runtime/Skills to the workspace package.
+// Node 22: 3,170,151 packed / 11,291,186 unpacked bytes, 916 files.
+const MAX_TARBALL_BYTES = 3120 * 1024;
 // Bound installed package bytes independently of compression.
-const MAX_UNPACKED_BYTES = 10768 * 1024;
+const MAX_UNPACKED_BYTES = 11040 * 1024;
 // Keep packaged file growth explicit; runtime resources must also pass required-entry checks.
-const MAX_ENTRY_COUNT = 894;
+const MAX_ENTRY_COUNT = 918;
 // Prevent oversized individual runtime or Skill resources.
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
@@ -21,6 +23,11 @@ const REQUIRED_PACKAGE_FILES = [
   ...['build.js', 'local.js', 'inspect.js', 'authoring.js', 'compare.js', 'selection.js', 'portable.js', 'page-bridge.js', 'cli-contract.js', 'runtime-contract.json', 'authoring-contract.json']
     .map(name => `lib/code-workspace/${name}`),
   'yida-skills/skills/yida-code-workspace/references/tools.md',
+  'lib/auth/codex-windows.js',
+  'lib/auth/diagnose.js',
+  'yida-skills/skills/yida-login/references/codex-windows.md',
+  ...['analysis-metric', 'analysis-chart', 'analysis-echarts']
+    .map(name => `lib/samples/yida-custom-chart-comp/${name}.canvas.jsx`),
   'yida-skills/skills/yida-digital-employee-approval/SKILL.md',
   ...['access', 'data-and-privacy', 'operations', 'workbench']
     .map(name => `yida-skills/skills/yida-digital-employee-approval/references/${name}.md`),

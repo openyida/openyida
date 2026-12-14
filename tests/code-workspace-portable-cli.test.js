@@ -9,7 +9,7 @@ const { zipSync } = require('fflate');
 const compiler = require('esbuild');
 
 jest.mock('../lib/core/utils', () => ({ httpGet: jest.fn(), httpPost: jest.fn(), requestWithAutoLogin: jest.fn((fn, auth) => fn(auth)) }));
-jest.mock('../lib/core/yida-client', () => ({ createAuthRef: jest.fn(() => ({ baseUrl: 'https://example.test', authMode: 'token' })),
+jest.mock('../lib/core/yida-client', () => ({ createAuthRef: jest.fn(() => ({ baseUrl: 'https://example.test', corpId: 'CORP_TEST', authMode: 'token' })),
   isTokenAuthRef: () => true, isAuthRefReady: () => true,
   createYidaClient: jest.fn(({ authRef }) => ({ get: (url, params) => require('../lib/core/utils').httpGet(authRef.baseUrl, url, params) })) }));
 jest.mock('../lib/app/form-navigation', () => ({ fetchFormPageList: jest.fn() }));
@@ -44,9 +44,19 @@ beforeEach(() => {
   } }] }] };
   targetHead = null; targetSchema = { pages: [] };
   fetchFormPageList.mockResolvedValue([{ formUuid: 'FORM-OLD', formName: 'Home', formType: 'display' }]);
-  utils.httpGet.mockImplementation(async (_base, url) => ({ success: true, content: {
-    ...(url.includes('APP_OLD') ? sourceSchema : targetSchema), gmtModified: 42,
-  } }));
+  utils.httpGet.mockImplementation(async (_base, url) => {
+    if (url.includes('getAppIncludingAecpInfo')) {
+      return { success: true, content: { appType: 'APP_NEW', agentAppType: 'A',
+        appThemeEnable: 'y', appThemeMode: 'modern' } };
+    }
+    if (url.includes('getAppRuntimeContext')) {
+      return { success: true, content: { appType: 'APP_NEW', corpId: 'CORP_TEST', agentAppType: 'A',
+        appThemeEnable: 'y', appThemeMode: 'modern' } };
+    }
+    return { success: true, content: {
+      ...(url.includes('APP_OLD') ? sourceSchema : targetSchema), gmtModified: 42,
+    } };
+  });
   utils.httpPost.mockImplementation(async (_base, url, body) => {
     if (url.includes('registerApp')) { return { success: true, content: 'APP_NEW' }; }
     if (url.includes('saveFormSchemaInfo')) { return { success: true, content: 'FORM-NEW' }; }
@@ -79,7 +89,7 @@ afterEach(async () => {
 test('export/import round trip recreates source/build and binds new IDs through the real command paths', async () => {
   await exportApp(['APP_OLD', file]);
   expect(JSON.parse(fs.readFileSync(file)).version).toBe('2.0');
-  await importApp([file, 'Imported']).catch(error => {
+  await importApp([file, 'Imported', '--theme-mode', 'modern']).catch(error => {
     error.message += '\n' + fs.readFileSync(path.join(root, 'yida-migration-report.json'), 'utf8'); throw error;
   });
   expect(targetSchema.pages[0].componentsTree[0].props.codeBundle).toEqual({ version: '2', workspaceId: 'NEW_WORKSPACE', entryId: 'home' });
@@ -89,6 +99,22 @@ test('export/import round trip recreates source/build and binds new IDs through 
   expect(targetApi.multipart.mock.calls.map(call => call[0])).toEqual(['saveDraft', 'registerBuild']);
   expect(targetApi.multipart.mock.calls[0][2].files.some(item => item.content.toString().includes('APP_NEW /FORM-NEW'))).toBe(true);
   expect(utils.httpPost.mock.calls.some(call => call[1].includes('publish'))).toBe(false);
+});
+
+test('workspace import requires the explicit theme choice before allocating resources', async () => {
+  await exportApp(['APP_OLD', file]);
+  await expect(importApp([file, '--json'])).rejects.toMatchObject({ code: 'IMPORT_THEME_CHOICE_REQUIRED' });
+  expect(utils.httpPost).not.toHaveBeenCalled();
+  expect(targetApi.multipart).not.toHaveBeenCalled();
+});
+
+test('workspace import verifies the target theme before saving sources or binding pages', async () => {
+  await exportApp(['APP_OLD', file]);
+  // The server fixture reports modern; an explicitly retained legacy mode must fail verification.
+  await expect(importApp([file, '--theme-mode', 'legacy'])).rejects.toMatchObject({ code: 'IMPORT_PARTIAL_FAILURE',
+    details: { causeCode: 'APP_THEME_MISMATCH', targetAppType: 'APP_NEW', retryCreate: false } });
+  expect(utils.httpPost.mock.calls.map(call => call[1])).toEqual(['/query/app/registerApp.json']);
+  expect(targetApi.multipart).not.toHaveBeenCalled();
 });
 
 test('unsupported source compilation is rejected before creating any target resource', async () => {
@@ -109,12 +135,12 @@ test('registration failure retains target IDs and workspace progress; no page bi
     if (args[0] === 'registerBuild') { throw new Error('registration failed'); }
     return normal(...args);
   });
-  await expect(importApp([file])).rejects.toMatchObject({ code: 'IMPORT_PARTIAL_FAILURE' });
+  await expect(importApp([file, '--theme-mode', 'modern'])).rejects.toMatchObject({ code: 'IMPORT_PARTIAL_FAILURE' });
   const report = JSON.parse(fs.readFileSync(path.join(root, 'yida-migration-report.json')));
   expect(report).toMatchObject({ status: 'partial', targetAppType: 'APP_NEW', workspace: { status: 'failed', workspaceId: 'NEW_WORKSPACE' } });
   expect(targetSchema).toEqual({ pages: [] });
   const count = utils.httpPost.mock.calls.length;
-  await expect(importApp([file])).rejects.toMatchObject({ code: 'IMPORT_RECOVERY_REQUIRED' });
+  await expect(importApp([file, '--theme-mode', 'modern'])).rejects.toMatchObject({ code: 'IMPORT_RECOVERY_REQUIRED' });
   expect(utils.httpPost.mock.calls.length).toBe(count);
 });
 
@@ -123,7 +149,7 @@ test('explicit source-only export/import saves an empty-entry workspace without 
   files['project.json'] = Buffer.from(JSON.stringify(config)); sourceHead.files = describe(files);
   fetchFormPageList.mockResolvedValue([]);
   await exportApp(['APP_OLD', file, '--with-workspace']);
-  await importApp([file, 'Source only']);
+  await importApp([file, 'Source only', '--theme-mode', 'modern']);
   const report = JSON.parse(fs.readFileSync(path.join(root, 'yida-migration-report.json')));
   expect(report).toMatchObject({ status: 'complete', forms: [], workspace: { status: 'source_saved', sourceReadbackVerified: true } });
   expect(targetApi.multipart.mock.calls.map(call => call[0])).toEqual(['saveDraft']);

@@ -52,6 +52,8 @@ openyida data update form <appType> --inst-id <原formInstId> --form-uuid <formU
 
 ## 完整应用默认 seed records
 
+迁移、复刻、提取或拆分已有应用时，按 `yida-app` 已确认的数据范围执行，不套用本节默认示例记录或流程示例。历史记录迁移须核对分类、完整性、附件及关联映射；示例 seed 不等于保留原记录身份、系统历史或在途流程。
+
 `yida-app` 为核心普通表单准备 1–3 条业务记录；流程示例按已确认范围执行[流程 seed 编排](references/process-seed-workflow.md)。页面读取这些真实记录。
 
 - 单对象 1 条、列表/工作台 2 条、排行或状态分布 3 条，按业务生成合理名称、状态、金额、数量和日期。

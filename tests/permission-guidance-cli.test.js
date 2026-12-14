@@ -34,7 +34,7 @@ async function runCli(baseUrl, workspace, mode = 'web', command = 'create-app') 
   if (command === 'import') {
     const filename = path.join(workspace, 'import.json');
     fs.writeFileSync(filename, JSON.stringify({ sourceAppType: 'APP_SOURCE', forms: [{ name: 'Form', formUuid: 'FORM_SOURCE', schema: { pages: [] } }] }));
-    args = [BIN, 'import', filename];
+    args = [BIN, 'import', filename, '--theme-mode', 'modern'];
   }
   return new Promise((resolve, reject) => {
     execFile(process.execPath, args, {

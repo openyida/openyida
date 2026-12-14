@@ -89,6 +89,18 @@ describe('auto update environment guards', () => {
 });
 
 describe('auto update policy', () => {
+  test.each([[['--auth', '--json']], [['--auth', '--probe-auth-store']]])('auth diagnostics bypass updater filesystem and network access: %p', async args => {
+    const fsImpl = { readFileSync: jest.fn(() => { throw new Error('Must not inspect updater cache'); }) };
+    const execFileSyncFn = jest.fn(() => { throw new Error('Must not invoke npm'); });
+    const fetchLatestVersionFn = jest.fn(() => { throw new Error('Must not use network'); });
+    const result = await maybeAutoUpdate({ command: 'doctor', args, currentVersion: '1.0.0', env: {},
+      fsImpl, execFileSyncFn, fetchLatestVersionFn });
+    expect(result).toMatchObject({ status: 'skipped', reason: 'command' });
+    expect(fsImpl.readFileSync).not.toHaveBeenCalled();
+    expect(execFileSyncFn).not.toHaveBeenCalled();
+    expect(fetchLatestVersionFn).not.toHaveBeenCalled();
+  });
+
   test.each(['report', 'logs'])('offline feedback %s bypasses npm and registry access', async action => {
     const execFileSyncFn = jest.fn(() => { throw new Error('Must not invoke npm'); });
     const fetchLatestVersionFn = jest.fn(() => { throw new Error('Must not use network'); });

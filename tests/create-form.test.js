@@ -400,7 +400,7 @@ describe('create exact remote schema verification', () => {
       requestNonIdempotentWithAuthPreflight: requestNonIdempotentOnce,
     }));
     try {
-      await expect(require('../lib/app/create-form').createFormForLegacyProcess({
+      await expect(require('../lib/app/create-form').createFormForProcess({
         baseUrl: 'https://example.test', authData: { corp_id: 'corp' },
       }, { appType: 'APP_TEST', formTitle: '核验表单', fieldsJsonFile: fieldsPath }))
         .rejects.toMatchObject({ code: 'CREATE_FORM_CREATE_READBACK_MISMATCH', details: { formUuid: 'FORM_READBACK', missingFieldCount: 1 } });
@@ -413,7 +413,29 @@ describe('create exact remote schema verification', () => {
   });
 });
 
-describe('legacy process form bridge', () => {
+describe('native process form creation', () => {
+  test('preserves an unknown result without replaying process form creation', async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openyida-process-form-'));
+    const fieldsPath = path.join(tmpDir, 'fields.json');
+    fs.writeFileSync(fieldsPath, JSON.stringify([{ type: 'TextField', label: '申请人' }]));
+    jest.resetModules();
+    const httpPost = jest.fn().mockRejectedValueOnce(new Error('connection closed before response'));
+    const httpGet = jest.fn().mockResolvedValueOnce({ success: true, content: [] });
+    jest.doMock('../lib/core/utils', () => ({ httpGet, httpPost,
+      requestNonIdempotentWithAuthPreflight: requestNonIdempotentOnce }));
+    try {
+      await expect(require('../lib/app/create-form').createFormForProcess({ baseUrl: 'https://example.test' }, {
+        appType: 'APP_TEST', formTitle: '流程申请', fieldsJsonFile: fieldsPath,
+      })).rejects.toMatchObject({ code: 'NON_IDEMPOTENT_RESULT_UNKNOWN', details: { stage: 'create_form', noWriteRetry: true } });
+      expect(httpPost).toHaveBeenCalledTimes(1);
+      expect(httpGet).toHaveBeenCalledTimes(1);
+      expect(httpGet.mock.calls[0][1]).toContain('getFormNavigationListByOrder.json');
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+      jest.dontMock('../lib/core/utils'); jest.resetModules();
+    }
+  });
+
   test('creates through shared form services without stdout or updateFormConfig', async () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openyida-process-form-'));
     const fieldsPath = path.join(tmpDir, 'fields.json');
@@ -443,7 +465,7 @@ describe('legacy process form bridge', () => {
 
     jest.doMock('../lib/core/utils', () => mockUtils);
     const isolatedCreateForm = require('../lib/app/create-form');
-    const result = await isolatedCreateForm.createFormForLegacyProcess({
+    const result = await isolatedCreateForm.createFormForProcess({
       baseUrl: 'https://example.test',
       authMode: 'token',
       authSource: 'token',

@@ -67,11 +67,31 @@ describe('公开千问办公登录入口', () => {
     await expect(ensureQwenWorkLogin({ ...options, env: { ...options.env, OPENYIDA_AUTH_MODE: 'token' } }, { login })).rejects.toMatchObject({ code: 'QWENWORK_LOGIN_FAILED' });
     expect(login).not.toHaveBeenCalled();
   });
+  test('网页态复用已选的独立 OAuth 组织，不重新兑换宿主身份', async () => {
+    saveTokenSession(session, options);
+    const login = jest.fn(); const refresh = jest.fn();
+    const result = await ensureQwenWorkLogin({ ...options, runtime: { tool: 'qwenwork', subtype: 'qwenwork_web' } }, { login, refresh });
+    expect(result.ok).toBe(true);
+    expect(options.fetch).toHaveBeenCalledTimes(1);
+    expect(options.fetch.mock.calls[0][0]).toBe(`${session.base_url}/openapi/cli/v1/auth/status`);
+    expect(login).not.toHaveBeenCalled(); expect(refresh).not.toHaveBeenCalled();
+  });
   test('已有有效登录态不刷新、不调用 OAuth', async () => {
     saveTokenSession(session, options);
     const login = jest.fn(); const refresh = jest.fn();
     expect((await ensureQwenWorkLogin(options, { login, refresh })).ok).toBe(true);
     expect(login).not.toHaveBeenCalled(); expect(refresh).not.toHaveBeenCalled();
+  });
+  test('已选 OAuth 过期时刷新同一组织，刷新失败不转宿主免登', async () => {
+    saveTokenSession({ ...session, credential_source: 'dingtalk_oauth' }, options);
+    options.fetch.mockResolvedValue(new Response('{}', { status: 401 }));
+    const refresh = jest.fn(async () => { throw new Error('refresh rejected'); });
+    const login = jest.fn();
+    await expect(ensureQwenWorkLogin({ ...options, runtime: { tool: 'qwenwork', subtype: 'qwenwork_web' } }, { refresh, login }))
+      .rejects.toMatchObject({ code: 'QWENWORK_LOGIN_FAILED' });
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(login).not.toHaveBeenCalled();
+    expect(options.fetch.mock.calls.every(([url]) => url.endsWith('/auth/status'))).toBe(true);
   });
   test('显式组织与用户约束通过后返回匹配终态，不返回凭据或标识', async () => {
     saveTokenSession(session, options);
