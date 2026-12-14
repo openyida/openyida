@@ -9,7 +9,7 @@
 | `app-qwenwork-octopus` | 章鱼仔灵感 | 培训、员工服务、创意活动 | 奶油白、薄荷绿、20px 圆角与轻底影，6:6 图文区 |
 | `app-qwenwork-presentation` | 深绿汇报 | 经营复盘、项目汇报、成果展示 | 深绿导航和重点区、荧光绿短句、米白正文，8:4 结论与来源 |
 
-每套包含 `design.md`、`app_theme.css`、`form-layout.json`，同时覆盖导航、应用框架、自定义页面、提交/编辑表单和记录详情。它们是应用视觉风格，业务资源与页面按实际需求创建。
+每套包含 `design.md`、`app_theme.css`、`form-layout.json`，同时覆盖导航、应用框架、自定义页面、提交/编辑表单和记录详情。导出四套千问办公风格时还会得到 `qwenwork-mascot-assets.json`，包含六款透明章鱼仔装饰的场景、图片直链和生成提示词。它们是应用视觉风格，业务资源与页面按实际需求创建。
 
 ## 选择、导出和生成
 
@@ -32,7 +32,22 @@ openyida sample yida-design application-style --style-id app-qwenwork-octopus --
 - [AI 生产力大赛](https://aiproductivity.qwenwork.host/)：[完整活动主视觉](https://aiproductivity.qwenwork.host/kv/hero-kv-master.jpg)，包含绿色章鱼仔、手部与活动标题，适合活动封面。使用整图，不裁成“透明章鱼仔”。
 - [千问办公大使](https://ambassador.qwenwork.host/)：黑白网格、绿色强调、章节排版参考。
 
-绿色圆头、大白眼、深色瞳孔、微笑与多条触手共同构成章鱼仔身份。保持原图比例与完整轮廓，使用 `object-fit: contain`；不拉伸、调色、用emoji代替，也不把品牌角色改造成通用业务图标。需要独立角色时使用已确认的透明原图，不从宣传截图里随意裁切。
+绿色圆头、大白眼、深色瞳孔、微笑与多条触手共同构成章鱼仔身份。保持原图比例与完整轮廓，使用 `object-fit: contain`；不拉伸、调色、用emoji代替，也不把品牌角色改造成通用业务图标。需要独立角色时选择完整透明原图、下方兜底素材或基于参考图生成的新装饰，不从宣传截图里随意裁切。
+
+### 按场景生成与兜底
+
+按 [章鱼仔装饰素材](qwenwork-mascot-assets.md) 执行。用户指定的素材优先；已有符合场景的官方原图直接复用。页面需要新的动作或道具且允许生成示意图时，检查宿主真实生图工具，以清单的角色参考图、`generation.identity` 和对应 `generationPrompt` 生成一张新图。不能生图、生成失败或已有兜底图适配时，从 [素材清单](../templates/design-themes/qwenwork-mascot-assets.json) 按场景选择。生成结果和兜底素材均为 `source=generated`、`isIllustrative=true`，不标记为官方原图。
+
+| 场景 ID | 装饰用途 |
+| --- | --- |
+| `welcome` | 欢迎区、轻量引导 |
+| `work` | 办公工作台、任务介绍 |
+| `idea` | 灵感、创意、培训提示 |
+| `collaboration` | 协作、知识共享、活动说明 |
+| `celebrate` | 成果、活动完成、里程碑 |
+| `empty` | 首次使用、尚无记录的友好空状态 |
+
+装饰由当前页面选择，不给每条业务记录自动配图。没有固定图片位置时保留无图布局；空状态图仅在真实查询成功且记录为空时显示，加载中和查询失败分别显示对应状态。
 
 插画放在欢迎区、活动封面、介绍侧栏或空状态，与按钮和文字分离。信息图片使用准确alt，纯装饰图片alt为空。图片加载失败时保留合理布局和说明，不覆盖关键操作；不把整幅宣传海报放进全局CSS背景，不依赖图片承载表单标签、按钮或真实数据。
 

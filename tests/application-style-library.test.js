@@ -302,11 +302,36 @@ test('every catalog entry exports its three source files without rewriting templ
   themeIndex.forEach(theme => {
     const output = path.join(directory, theme.themeId);
     exportApplicationStyle(theme.themeId, output);
-    expect(fs.readdirSync(output).sort()).toEqual(['app_theme.css', 'design.md', 'form-layout.json']);
+    const expected = ['app_theme.css', 'design.md', 'form-layout.json'];
+    if (theme.themeId.startsWith('app-qwenwork-')) {expected.push('qwenwork-mascot-assets.json');}
+    expect(fs.readdirSync(output).sort()).toEqual(expected.sort());
     for (const [name, source] of [['design.md', theme.templatePath], ['app_theme.css', theme.cssTemplatePath], ['form-layout.json', theme.formLayoutPath]]) {
       expect(fs.readFileSync(path.join(output, name), 'utf8')).toBe(fs.readFileSync(path.join(DESIGN_SKILL_ROOT, source), 'utf8'));
     }
   });
+});
+
+test.each(['office', 'ambassador', 'octopus', 'presentation'])('qwenwork %s export includes reusable generated decorations and prompts', name => {
+  const result = exportApplicationStyle(`app-qwenwork-${name}`, directory);
+  const file = path.join(directory, 'qwenwork-mascot-assets.json');
+  expect(result.outputs).toContain(file);
+  const library = JSON.parse(fs.readFileSync(file, 'utf8'));
+  expect(library.assets.map(asset => asset.id)).toEqual(['welcome', 'work', 'idea', 'collaboration', 'celebrate', 'empty']);
+  expect(library.generation.identity).toEqual(expect.any(String));
+  for (const asset of library.assets) {
+    expect(asset).toMatchObject({ source: 'generated', isIllustrative: true, transparent: true, fit: 'contain' });
+    expect(new URL(asset.url).protocol).toBe('https:');
+    expect(asset.generationPrompt.length).toBeGreaterThan(30);
+  }
+});
+
+test('qwenwork catalog conflict is checked before writing any starter file', () => {
+  const file = path.join(directory, 'qwenwork-mascot-assets.json');
+  fs.writeFileSync(file, 'authored catalog');
+  expect(() => exportApplicationStyle('app-qwenwork-octopus', directory))
+    .toThrow(expect.objectContaining({ code: 'APPLICATION_STYLE_OUTPUT_CONFLICT' }));
+  expect(fs.readdirSync(directory)).toEqual(['qwenwork-mascot-assets.json']);
+  expect(fs.readFileSync(file, 'utf8')).toBe('authored catalog');
 });
 
 test('exported CSS accepts a completed design through the CLI and follows later brand changes', async () => {
