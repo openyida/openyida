@@ -13,6 +13,8 @@ description: >
 
 面向用户只介绍主题名称、风格特点和选择方式；说明文档、选择提示及交付总结均不展示主题总套数。
 
+用户指定千问办公、章鱼仔、大使网格或深绿汇报风格时，读取 [千问办公应用风格](references/qwenwork-application-styles.md)，按任务选用对应完整主题，并将导航、页面、表单与详情一起落实；有参考图时继续核对图中的构图与角色特征。
+
 用户询问“主题在哪里配置”“怎么进入主题配置”等设置入口，且没有要求实际修改外观时，执行 `openyida app-settings <appType> --section theme --json`，直接返回其中的 `url`，不进入美化方案确认。业务前后台配置入口使用 `--section basic`；原生数据卡片管理入口使用 `--section data-card`。均以目标应用的真实地址为准。
 
 已有资源的 UI 调整和美化后恢复，先进入 [ui-improve](sub_skill/ui-improve/SKILL.md)，再按其确认、备份和业务保留约束使用下方设计规则。

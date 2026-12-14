@@ -52,10 +52,10 @@ function planFor(themeId) {
   return plan;
 }
 
-test('catalog exposes eighteen presets and creative while eighteen style bundles remain preserved', () => {
-  expect(styles).toHaveLength(18);
-  expect(catalog().themes).toHaveLength(18);
-  expect(catalog().themes.filter(theme => theme.themeId.startsWith('app-')).map(theme => theme.themeId).sort()).toEqual(['app-platinum', 'app-pop', 'app-sage', 'app-teal', 'app-terminal']);
+test('catalog exposes twenty-two presets and creative while historical style bundles remain preserved', () => {
+  expect(styles).toHaveLength(22);
+  expect(catalog().themes).toHaveLength(22);
+  expect(catalog().themes.filter(theme => theme.themeId.startsWith('app-')).map(theme => theme.themeId).sort()).toEqual(['app-platinum', 'app-pop', 'app-qwenwork-ambassador', 'app-qwenwork-octopus', 'app-qwenwork-office', 'app-qwenwork-presentation', 'app-sage', 'app-teal', 'app-terminal']);
   expect(catalog().creativeOption).toMatchObject({ themeId: 'free-creative', mode: 'creative' });
   expect(catalog().themes.some(theme => theme.mode === 'creative')).toBe(false);
   const layouts = new Set(styles.map(theme => JSON.parse(fs.readFileSync(path.join(DESIGN_SKILL_ROOT, theme.formLayoutPath), 'utf8'))[0].layout));
@@ -100,7 +100,7 @@ test('every named theme keeps main navigation tokens without imposing an unrelat
     }
     palettes.add(NAVIGATION_COLOR_TOKENS.map(token => navigation[token]).join('|'));
   });
-  expect(palettes.size).toBe(18);
+  expect(palettes.size).toBe(22);
 });
 
 test('application preset navigation text is readable in ordinary, hover and selected states', () => {
@@ -136,8 +136,8 @@ test.each(themeIndex.filter(theme => theme.mode !== 'creative'))('$themeId bundl
   expect(normalize(values)).toMatchObject(normalize(expected));
 });
 
-test('all nineteen form-layout starters use supported types and direct capability language', () => {
-  expect(applicationStyles).toHaveLength(19);
+test('all application form-layout starters use supported types and direct capability language', () => {
+  expect(applicationStyles).toHaveLength(23);
   const supportedTypes = new Set([...BUSINESS_FIELD_TYPES, ...PRESENTATION_FIELD_TYPES]);
 
   applicationStyles.forEach(style => {
@@ -171,8 +171,8 @@ test('all nineteen form-layout starters use supported types and direct capabilit
   });
 });
 
-test('all nineteen application styles include complete custom-page guidance', () => {
-  expect(applicationStyles).toHaveLength(19);
+test('all application styles include complete custom-page guidance', () => {
+  expect(applicationStyles).toHaveLength(23);
   applicationStyles.forEach(style => {
     const design = fs.readFileSync(path.join(DESIGN_SKILL_ROOT, style.templatePath), 'utf8');
     expect(design).toContain('### 2.5 自定义页面设计');
@@ -184,8 +184,8 @@ test('all nineteen application styles include complete custom-page guidance', ()
   });
 });
 
-test('all nineteen application styles define detail read-only field tokens and guidance', () => {
-  expect(applicationStyles).toHaveLength(19);
+test('all application styles define detail read-only field tokens and guidance', () => {
+  expect(applicationStyles).toHaveLength(23);
   applicationStyles.forEach(style => {
     const design = fs.readFileSync(path.join(DESIGN_SKILL_ROOT, style.templatePath), 'utf8');
     const metadata = parseDesignDocument(design).metadata;

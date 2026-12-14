@@ -1,0 +1,14 @@
+[
+  {
+    "type": "ColumnContainer",
+    "layout": "9:3",
+    "columnGap": "32px",
+    "rowGap": "32px",
+    "display": "VERTICAL",
+    "mobileRowGap": "20px",
+    "children": [
+      [],
+      []
+    ]
+  }
+]
