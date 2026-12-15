@@ -3129,7 +3129,9 @@ test('form recovery command contracts expose bounded recovery and compatible URL
   expect(batch.notes.join(' ')).toContain('inspect_unknown_write_then_reconcile');
   expect(batch.notes.join(' ')).toContain('url remains the compatible form entry');
   expect(resume.notes.join(' ')).toContain('retry missing compatible fields once');
-  expect(resume.usage).toContain('create-form resume <appType> <formUuid> <fieldsJsonOrFile> [--json]');
+  expect(batch.notes.join(' ')).toContain('verify_pending_schemas');
+  expect(resume.notes.join(' ')).toContain('--require-saved-schema forbids schema writes');
+  expect(resume.usage).toContain('create-form resume <appType> <formUuid> <fieldsJsonOrFile> [--require-saved-schema] [--json]');
 });
 
 test('QwenWork declares Bash background separately from synchronous Agent in both CLI capability formats', () => {
