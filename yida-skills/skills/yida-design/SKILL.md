@@ -13,6 +13,8 @@ description: >
 
 面向用户只介绍主题名称、风格特点和选择方式；说明文档、选择提示及交付总结均不展示主题总套数。
 
+用户想要使用千问办公风格时，读取 [千问办公应用风格](references/qwenwork-application-styles.md)，按任务选用对应完整主题，并将导航、页面、表单与详情一起落实；有参考图时继续核对图中的构图与角色特征。
+
 用户询问“主题在哪里配置”“怎么进入主题配置”等设置入口，且没有要求实际修改外观时，执行 `openyida app-settings <appType> --section theme --json`，直接返回其中的 `url`，不进入美化方案确认。业务前后台配置入口使用 `--section basic`；原生数据卡片管理入口使用 `--section data-card`。均以目标应用的真实地址为准。
 
 已有资源的 UI 调整和美化后恢复，先进入 [ui-improve](sub_skill/ui-improve/SKILL.md)，再按其确认、备份和业务保留约束使用下方设计规则。
@@ -20,6 +22,8 @@ description: >
 先按[用户意图与已选主题](references/theme-selection.md#已选风格只确认一次)落实主题、风格和颜色；模板示例的绿、蓝配色不作为默认推荐。只为未明确部分结合真实任务补设计。优先使用已有主题变量，表达不了时再扩展并注明消费位置，见 [主题扩展规则](references/application-theme-consistency.md#平台基础变量是应用主题基础框架)。
 
 导航默认沿用平台样式，像连续目录一样排列。只调整需要改变的颜色、尺寸和状态；边框、阴影可不设置，不要把每个菜单项做成输入框、按钮或卡片。改完后打开实际的数据管理页和业务页面检查，见 [导航形状与密度的案例经验](references/application-theme-consistency.md#导航形状与密度的案例经验)。
+
+按 [导航工作区与内容面的层次](references/application-theme-consistency.md#导航工作区与内容面的层次) 分配背景、内容承载面和品牌强调色；多模块后台与长表单避免同色透明叠加造成区域融合。设计校验的 `paletteContrast.surfaceHierarchy` 是复核提示，须结合实际容器、边界与留白验收，不强制深色导航。
 
 所有页面按[任务驱动的视觉设计](references/task-driven-visual-design.md)从主要任务和信息关系推导表达、构图与视觉重点，主动判断图片的识别、解释和氛围价值，再确定密度与降级。
 

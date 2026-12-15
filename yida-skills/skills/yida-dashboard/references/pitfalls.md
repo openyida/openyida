@@ -15,20 +15,20 @@
 
 **现象**：KPI 卡 hover 弹菜单在本地预览 OK，发布到宜搭后毫无反应。
 
-**根因**：宜搭自定义页面使用阿里内部 Recore 渲染引擎，**不支持** React 的 `onMouseEnter / onMouseLeave` 合成事件。
+**适用范围**：这里指使用平台 `Jsx` 组件的 `.oyd.jsx` 页面及 Recore 事件桥。`YidaCodeCanvas` 内的 React 组件使用自身事件模型，不受这条平台实例桥限制。
 
 **正确做法**：
 - 优先用 **CSS `:hover` 伪类** —— 把 action menu 藏在子元素，用 `:hover .actionMenu { display: block }`。注意宜搭内联样式不支持 `:hover`，需要用内嵌 `<style>` 标签或给元素加 class + 页面级 CSS。
 - 或者用 **点击切换**：`onClick={() => self.setCustomState({ activeKpi: k.key })}`，配合 `onClick` 空白处关闭。
 
 ```javascript
-// 方案一：内嵌 CSS
+// 内嵌 CSS 控制悬浮显示
 <style dangerouslySetInnerHTML={{ __html: `
   .kpi-card .action-menu { display: none; }
   .kpi-card:hover .action-menu { display: block; }
 `}} />
 
-// 方案二：点击切换
+// 点击切换
 <div onClick={function(){ self.setCustomState({ activeKpi: k.key }); }}>
   ...
   {state.activeKpi === k.key && <div>{actionMenu}</div>}

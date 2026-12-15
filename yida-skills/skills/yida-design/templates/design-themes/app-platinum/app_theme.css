@@ -47,7 +47,7 @@
   --color-brand1-10: #C9B99D;
   --color-brand-1: #C9B99D;
   --color-brand-2: #9C835F;
-  --color-brand-3: #897253;
+  --color-brand-3: var(--color-brand1-6);
   --color-brand-4: #755E41;
 
   /* 边界、填充与文字颜色 */

@@ -119,13 +119,30 @@ const path = require('path');
 // Theme preservation, card fixes and chart-colors integration on Node 22.22.3:
 // 3,004,717 packed bytes; advance only to the next 16 KiB boundary.
 // Analysis CLI and its Skill add two packaged files; next 16 KiB compressed step.
+// App i18n measures 3,038,728 compressed bytes on Node 20.18.1;
+// advance one 16 KiB step for the shipped runtime and guidance.
+// Resource translation adapters, JSX/TSX migration and format guidance add six
+// shipped files. Node 20 measures 3,052,057 compressed bytes; next 16 KiB step.
 // Device login plus main's theme/report guidance: Node 20 measures 3,032,129
 // compressed bytes. Advance one 16 KiB step; the per-file cap stays unchanged.
+// Combined app i18n and Codex Windows authentication: Node 20.18.1 measures
+// 3,070,547 compressed bytes. Advance one 16 KiB step; per-file cap stays fixed.
 // QwenWork organization login previously measured 3,050,045 packed bytes on Node 22.
 // Existing-app guidance measures 3,056,271 compressed bytes on Node 20.20.2.
 // The combined package measures 3,065,058 bytes on Node 20 and 22.
 // Round up to the next 16 KiB boundary.
-const MAX_TARBALL_BYTES = 3008 * 1024;
+// App i18n plus current organization login, import and native process creation:
+// Node 20 measures about 3.095 MB; retain the next 16 KiB boundary.
+// 草稿版本命令、会话追踪与对应 Skill：CI Node 20.20.2 实测
+// 3,100,586 压缩字节；按既有规则推进至下一档 16 KiB 边界。
+// Four QwenWork design/CSS/layout bundles and their guide add 13 shipped files.
+// Node 20.18.1: 3,126,631 compressed / 11,281,381 unpacked bytes, 900 entries.
+// Advance byte limits to the next 16 KiB boundary; keep the single-file cap fixed.
+// Mascot scene catalog, generation guidance and export metadata measure
+// 3,131,114 packed bytes on Node 20.18.1; advance one 16 KiB boundary.
+// Native Excel tasks and approver changes together measure 3,150,326 packed
+// bytes on Node 20.17.0. Round to the next 16 KiB boundary.
+const MAX_TARBALL_BYTES = 3088 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -312,15 +329,23 @@ const MAX_TARBALL_BYTES = 3008 * 1024;
 // compressed size, entry count and per-file caps remain unchanged.
 // Aligned sample help, recovery command contracts and complete usage guidance
 // measure 10,817,736 unpacked bytes on Node 20. Advance one 16 KiB step.
+// App i18n extraction, guarded migration, task verification and Canvas guidance:
+// Node 20.18.1 measures 10,863,123 unpacked bytes / 872 files.
+// Round to the next 16 KiB boundary; keep the single-file limit unchanged.
+// The same resource/source additions measure 10,909,053 unpacked bytes.
 // Device login plus main's theme/report guidance: 10,843,081 unpacked bytes.
 // Advance one 16 KiB step; the per-file cap stays unchanged.
 // Device login plus programmable-card surface diagnostics: Node 20 measures
 // 10,855,291 unpacked bytes. Advance one 16 KiB step for the combined runtime.
+// Combined app i18n, device authorization and card guards measure about 10.95 MB
+// unpacked on Node 20; advance to the next 16 KiB boundary.
 // Codex Windows persistence/readback, explicit storage diagnostics and their guide
 // measure 10,875,401 unpacked bytes on Node 20.18.1, +20,110 bytes over main.
 // Advance one 16 KiB step; compressed and single-file caps stay unchanged.
 // Typed auth-diagnostic discovery, storage failure notes and the Skill stop rule
 // bring Node 20 unpacked content to 10,879,672 bytes; next 16 KiB boundary.
+// Combined app i18n and authentication diagnostics measure 10,970,240 unpacked
+// bytes on Node 20.18.1; advance one 16 KiB step for the merged shipped content.
 // QwenWork organization login previously measured 10,902,088 unpacked bytes.
 // Existing-app migration, split and modernization guidance adds one shared workflow
 // and scoped consumer links. Node 20 measures 10,910,080 unpacked bytes;
@@ -328,9 +353,13 @@ const MAX_TARBALL_BYTES = 3008 * 1024;
 // Conditional automation deletion measures 10,923,329 unpacked bytes on Node 20.
 // With QwenWork login and both main changes, Node 20 and 22 measure
 // 10,945,745 unpacked bytes. Round up to the next 16 KiB boundary.
-// The native approval change compiler measures 10,971,227 unpacked bytes.
-// Round to the next 16 KiB boundary without increasing the compressed budget.
-const MAX_UNPACKED_BYTES = 10720 * 1024;
+// The merged runtime, parameter contracts and active guidance measure about
+// 11.05 MB unpacked; retain the next 16 KiB boundary and the single-file cap.
+// 同一发布包实测 11,069,811 解包字节，推进一档 16 KiB；单文件上限不变。
+// PR 与 main 的 Fast 主题修复合并测试时为 11,076,545 字节；再推进一档 16 KiB。
+// The same two shipped files measure 11,294,936 unpacked bytes; next 16 KiB step.
+// The combined Excel and approver changes measure 11,365,308 unpacked bytes.
+const MAX_UNPACKED_BYTES = 11104 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -395,12 +424,17 @@ const MAX_UNPACKED_BYTES = 10720 * 1024;
 // The programmable-card Skill adds its entry, two host guides and a dashboard-only design reference.
 // Shared command usage definitions add exactly one runtime file; byte caps stay unchanged.
 // The native-report custom-page Skill adds one entry and two focused references.
+// App i18n adds five runtime modules, one Canvas sample and one focused guide.
 // Device authorization adds exactly one shipped runtime module.
+// The merged device authorization module adds one entry to the app i18n package.
 // Two auth runtime modules and one scoped login reference add exactly three files.
 // One shared existing-app workflow is the only additional packaged file.
 // Conditional automation deletion adds one shipped runtime module.
-// Approval-assignee changes add the command and its native compiler.
-const MAX_ENTRY_COUNT = 873;
+// 仅新增 app-version.js、trace-context.js 和 yida-app-version/SKILL.md。
+// QwenWork mascot catalog and generation/hosting guide add exactly two shipped
+// files. Raster originals stay outside npm; the catalog uses verified PC URLs.
+// Excel adds one runtime module; approver changes add a command and compiler.
+const MAX_ENTRY_COUNT = 905;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
@@ -594,6 +628,8 @@ const REQUIRED_PACKAGE_FILES = [
   'yida-skills/skills/yida-design/templates/design-themes/basic-tokens.json',
   'lib/app/application-style.js',
   'yida-skills/skills/yida-design/references/application-style-library.md',
+  'yida-skills/skills/yida-design/references/qwenwork-mascot-assets.md',
+  'yida-skills/skills/yida-design/templates/design-themes/qwenwork-mascot-assets.json',
   'yida-skills/skills/yida-design/references/theme/application-style-recipes.css',
   ...require('../yida-skills/skills/yida-design/templates/design-themes/index.json').themes
     .flatMap(theme => [theme.templatePath, theme.cssTemplatePath, theme.formLayoutPath]

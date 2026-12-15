@@ -7,7 +7,6 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { flattenCommandManifest } = require('../lib/core/command-manifest');
 const { validateSkillCommandReferences, validateSkillCommandExamples } = require('./lib/command-alignment');
-const { PARAMETER_CONTRACT_IDS } = require('../lib/core/command-usages');
 
 const ROOT = path.resolve(__dirname, '..');
 const SKILLS_ROOT = path.join(ROOT, 'yida-skills');
@@ -508,9 +507,11 @@ function run() {
 
   const markdownFiles = [];
   collectMarkdownFiles(SKILLS_ROOT, markdownFiles);
+  const commands = flattenCommandManifest();
+  const parameterIds = commands.filter(entry => entry.invocations || (entry.args || []).length).map(entry => entry.id);
   for (const markdownFile of markdownFiles.sort()) {
     validateMarkdownLinks(markdownFile);
-    errors.push(...validateSkillCommandExamples(readText(markdownFile), flattenCommandManifest(), PARAMETER_CONTRACT_IDS)
+    errors.push(...validateSkillCommandExamples(readText(markdownFile), commands, parameterIds)
       .map(error => toRelative(markdownFile) + ': ' + error));
   }
 

@@ -1,6 +1,6 @@
 ---
 name: yida-create-process
-description: 新建带审批的流程表单，或将指定普通表单转成流程；create-process 一次完成字段创建、流程配置、发布和回读，支持 @label 字段引用。
+description: 直接新建带审批的流程表单，或将指定普通表单转成流程；create-process 一次完成字段创建、流程配置、发布和回读，支持 @label 字段引用。
 ---
 
 # 创建流程表单
@@ -16,7 +16,7 @@ description: 新建带审批的流程表单，或将指定普通表单转成流�
 | 已有流程表单、processCode、流程 URL 或绑定流程 | 交给 `yida-process-rule` 读取并编辑原流程 |
 | 多个同级候选 | 按根技能的资源优先级定位；仍有歧义时确认目标 |
 
-完整应用沿用本轮已确认的资源和配置；新建流程默认一次调用 `create-process`。
+完整应用沿用本轮已确认的资源和配置。新建流程一次调用 `create-process`，CLI 直接创建流程表单并核对流程绑定。传入已有普通表单时才执行转换。
 
 ## 工作流
 
@@ -25,6 +25,8 @@ description: 新建带审批的流程表单，或将指定普通表单转成流�
 ### 命令与输入
 
 字段定义沿用 `yida-create-form-page`；字段和流程 JSON 用结构化文件写入工具保存到 `<projectRoot>/.cache/openyida/<任务名>/`。
+
+本轮需要写流程示例时，首次发布使用[内置本人审批模板](#准备流程示例)。其余新建或转换使用业务流程定义。
 
 ```bash
 openyida create-process <appType> <formTitle> <fieldsJsonFile> <processDefinitionFile>
@@ -63,7 +65,7 @@ openyida create-process <appType> --formUuid <已有普通表单UUID> <processDe
 
 ## 准备流程示例
 
-完整应用首次搭建且确认需要流程示例时，首次发布使用内置临时流程：
+单独新建流程、完整应用搭建或明确将已有普通表单转为流程时，本轮确认需要 mock 或其他示例数据，就使用内置模板首次发布临时流程。
 
 ```bash
 openyida create-process <appType> <formTitle> <fieldsJsonFile> --seed-template --json
