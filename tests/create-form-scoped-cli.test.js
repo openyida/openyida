@@ -25,7 +25,7 @@ function invoke(baseUrl, cwd, args) {
     }));
 }
 
-test.each(['complete', 'missing-child', 'view-write-fails', 'view-readback-fails'])('public batch create/readback/resume keeps main/table scopes: %s', async scenario => {
+test.each(['complete', 'save-delayed', 'save-visible', 'stale-shell', 'missing-child', 'view-write-fails', 'view-readback-fails'])('public batch create/readback/resume keeps main/table scopes: %s', async scenario => {
   const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'openyida-scoped-form-cli-'));
   const source = path.join(workspace, 'forms.json');
   const relation = key => ({ key, type: 'AssociationFormField', label: '关联客户',
@@ -40,6 +40,7 @@ test.each(['complete', 'missing-child', 'view-write-fails', 'view-readback-fails
   ] }));
   const forms = new Map(), requests = [];
   const pendingViews = new Map();
+  let stale = scenario === 'save-delayed' || scenario === 'stale-shell';
   let viewFault = scenario.startsWith('view-');
   const server = http.createServer(async (req, res) => {
     let body = '';
@@ -62,6 +63,10 @@ test.each(['complete', 'missing-child', 'view-write-fails', 'view-readback-fails
       result.content = { formUuid };
     } else if (endpoint === 'saveFormSchema.json') {
       forms.get(id).schema = JSON.parse(params.get('content'));
+      if (scenario.startsWith('save-') && id === 'FORM-LOCAL-1') {
+        result.success = false;
+        result.errorMsg = 'Failed to copy saved schema';
+      }
       if (scenario === 'missing-child' && id === 'FORM-LOCAL-2') {
         const remove = nodes => nodes.forEach(node => {
           if (node.componentName === 'TableField' && node.props.label.zh_CN === '交付明细') {node.children = [];}
@@ -90,6 +95,9 @@ test.each(['complete', 'missing-child', 'view-write-fails', 'view-readback-fails
     } else if (endpoint === 'getFormSchema.json') {
       Object.assign(result, { appType: 'APP_TEST', formUuid: id, gmtModified: 101 });
       result.content = forms.get(id)?.schema || { gmtModified: 100 };
+      if (stale && id === 'FORM-LOCAL-1' && forms.get(id).schema) {
+        result.content = scenario === 'stale-shell' ? { pages: [{ componentsTree: [{ componentName: 'Page', children: [] }] }] } : null;
+      }
     } else if (endpoint === 'updateFormNavigation.json') {
       const form = forms.get(id) || [...forms.values()].at(-1);
       form.icon = params.get('icon');
@@ -108,6 +116,39 @@ test.each(['complete', 'missing-child', 'view-write-fails', 'view-readback-fails
     // 宿主会话和显式追踪参数都不能把普通建表/保存切入测试态或自动创建检查点。
     expect(requests.every(request => request.sessionId === null)).toBe(true);
     expect(requests.some(request => request.endpoint === 'createAgentDraftVersion.json')).toBe(false);
+    if (scenario.startsWith('save-') || stale) {
+      let verified = output;
+      if (stale) {
+        expect(result.code).toBe(1);
+        expect(output).toMatchObject({
+          success: false, mutations: [], recoveryAction: 'verify_pending_schemas',
+          results: {
+            customer: { status: 'failed', formUuid: 'FORM-LOCAL-1', schemaReadbackPending: true,
+              originalErrorCode: scenario === 'stale-shell' ? 'CREATE_FORM_CREATE_READBACK_MISMATCH' : 'CREATE_FORM_SAVE_SCHEMA_FAILED',
+              errorCode: 'CREATE_FORM_RESUME_SCHEMA_INVALID' },
+            contract: { status: 'blocked' },
+          },
+        });
+        expect(output.nextAction[0].argv).toEqual(['get-schema', 'APP_TEST', 'FORM-LOCAL-1', '--field-map-json']);
+        expect(count('saveFormSchemaInfo.json')).toBe(1);
+        expect(count('saveFormSchema.json')).toBe(1);
+        expect(count('getFormSchema.json')).toBe(scenario === 'stale-shell' ? 3 : 2);
+        expect(count('updateConfig.json')).toBe(0);
+        stale = false;
+        const retry = await invoke(baseUrl, workspace, ['create-form', 'batch', 'APP_TEST', source, '--json']);
+        expect(retry.code).toBe(0);
+        verified = JSON.parse(retry.stdout);
+      }
+      expect(verified).toMatchObject({ success: true, results: {
+        customer: { schemaVerified: true, defaultViewVerified: true, formUuid: 'FORM-LOCAL-1' },
+        contract: { schemaVerified: true, defaultViewVerified: true, formUuid: 'FORM-LOCAL-2' },
+      } });
+      expect(count('saveFormSchemaInfo.json')).toBe(2);
+      expect(count('saveFormSchema.json')).toBe(2);
+      expect(verified.mutations.filter(m => m.operation === 'create_form').map(m => m.formUuid).sort())
+        .toEqual(scenario === 'save-visible' ? ['FORM-LOCAL-1', 'FORM-LOCAL-2'] : ['FORM-LOCAL-2']);
+      return;
+    }
     if (scenario === 'view-readback-fails') {
       expect(result.code).toBe(1);
       expect(output).toMatchObject({
