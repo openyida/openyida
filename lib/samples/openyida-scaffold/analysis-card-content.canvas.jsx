@@ -67,11 +67,15 @@ function AnalysisChart({ analysis }) {
       color: chartColors(tokens),
       textStyle: { color: tokens.getPropertyValue('--pod-chart-label-color').trim() || '#181c1f' },
       tooltip: { trigger: 'axis', renderMode: 'richText' },
-      legend: { ...appearance?.echartsLegend },
+      legend: { type: 'scroll', ...appearance?.echartsLegend },
       grid: { left: 12, right: 12, top: 48, bottom: 12, containLabel: true },
-      xAxis: { type: 'category', data: rows.map((row, index) => dimension
+      xAxis: { type: 'category', axisLabel: { hideOverlap: true, overflow: 'truncate', width: 100 }, data: rows.map((row, index) => dimension
         ? String(displayRows[index]?.[dimension.key] ?? '—') : '汇总') },
       yAxis: { type: 'value' },
+      media: [
+        { query: { maxWidth: 440 }, option: { xAxis: { axisLabel: { rotate: 30, width: 68 } } } },
+        { option: { xAxis: { axisLabel: { rotate: 0, width: 100 } } } },
+      ],
       series: metrics.map(metric => ({ name: metric.title || metric.key, type: 'bar',
         data: rows.map(row => {
           const value = row[metric.key];
@@ -113,7 +117,10 @@ export default function YidaComp({ analysis }) {
   return <section className="oy-card-content" style={NATIVE_REPORT_LINKS ? {
     display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, minWidth: 0, boxSizing: 'border-box',
   } : undefined}>
-    <style>{`.oy-card-content .oy-card-action{color:inherit;background:transparent;border:0;border-radius:var(--corner-1,4px);padding:8px;cursor:pointer}.oy-card-content .oy-card-action:hover{background:var(--color-fill1-2,#f6f7f9)}.oy-card-content .oy-card-action:focus-visible{outline:2px solid var(--color-brand1-6,#1677ff)}.oy-card-content .oy-card-action:disabled{opacity:.4;cursor:default}.oy-card-content header{display:flex;align-items:center;justify-content:space-between}`}</style>
+    <style>{`
+      /* Some native hosts insert a block between the padded viewport and the authored root. */
+      .youshu-analysis-card-content > div:has(> .oy-card-content){height:100%;min-height:0;box-sizing:border-box}
+      .oy-card-content .oy-card-action{color:inherit;background:transparent;border:0;border-radius:var(--corner-1,4px);padding:8px;cursor:pointer}.oy-card-content .oy-card-action:hover{background:var(--color-fill1-2,#f6f7f9)}.oy-card-content .oy-card-action:focus-visible{outline:2px solid var(--color-brand1-6,#1677ff)}.oy-card-content .oy-card-action:disabled{opacity:.4;cursor:default}.oy-card-content header{display:flex;align-items:center;justify-content:space-between}`}</style>
     <header style={{ flexShrink: 0 }}><strong style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{title}</strong><div style={{ flexShrink: 0 }}>
       {refresh && <button type="button" className="oy-card-action" aria-label="刷新数据" title="刷新数据" onClick={refresh}><AnalysisIcon kind="refresh" /></button>}
       <button type="button" className="oy-card-action" aria-label="导出当前结果 CSV" title="导出当前结果 CSV" onClick={event => exportCurrentResult(columns, rows, event.currentTarget.ownerDocument)}><AnalysisIcon kind="download" /></button>

@@ -12,7 +12,7 @@
 
 ## 卡片高度
 
-单图使用 `analysis-card-report-content`。卡片根节点填满宿主内容区，标题、说明、路径和按钮按内容占高，绘图区取剩余空间。每层 Flex 子项都要能收缩。宿主已提供内边距，避免再加一层相同留白。
+单图使用 `analysis-card-report-content`。在图表配置中用 `"layoutHint": { "kind": "funnel" }` 表明绘制漏斗；还支持 pie、bar、line、horizontalBar。只传布局提示，不在 JSX 中写死整卡高度。保留模板对宿主中间包装层的高度设置，防止百分比高度失效。卡片根节点填满宿主内容区，标题、说明、路径和按钮按内容占高，绘图区取剩余空间。每层 Flex 子项都要能收缩。宿主已提供内边距，避免再加一层相同留白。
 
 ```css
 .channel-card { display: flex; flex-direction: column; box-sizing: border-box; height: 100%; min-height: 0; min-width: 0; }

@@ -180,6 +180,7 @@ test.each([
       appearance: { echartsLegend: { itemWidth: 22 } }, canDrill: true, select: jest.fn(), details: jest.fn(), refresh: jest.fn() };
     const card = Component({ analysis });
     expect(card.props.style).toMatchObject({ height: '100%', display: 'flex', minHeight: 0 });
+    expect(find(card, 'style')[0].children.join('')).toContain('.youshu-analysis-card-content > div:has(> .oy-card-content)');
     button(card, '刷新数据').props.onClick();
     expect(analysis.refresh).toHaveBeenCalledTimes(1);
     const child = card.children.find(node => typeof node?.type === 'function');
