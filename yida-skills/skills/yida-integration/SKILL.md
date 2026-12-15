@@ -94,7 +94,7 @@ openyida integration diagnose --file <异常文件> [--json]
 
 | 类别 | 自动化当前可直接配置 | 差异或限制 |
 | --- | --- | --- |
-| 发起/触发 | 表单事件、流程完成或节点事件、定时 | 定时使用 spec schedule；不设置发起页字段权限；当前不创建应用或卡片触发 |
+| 发起/触发 | 表单事件、流程完成或节点事件、定时、原生自定义按钮 | 定时使用 `schedule`；同一普通表单的按钮流使用 `trigger.type: customButton`，发布回读后绑定 `invokeFlow` |
 | 人工处理 | 无审批、办理、抄送人工节点 | 需要审批时用 `initiateApproval` 发起目标流程，在目标流程中配置审批人 |
 | 流转控制 | `route/parallel/cycle` | 循环为单层，格式见 [流转控制](../yida-flow-node-config/references/control.md) |
 | 数据操作 | `getSelf/dataRetrieve/dataCreate/dataUpdate/dataDelete`，支持批量取数、新增和按条件删除 | 删除引用同一路径的上游取数节点，适用于同一应用的普通表单主表。流程表单新增用发起审批。 |
