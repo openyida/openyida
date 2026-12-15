@@ -3,16 +3,20 @@ name: openyida
 description: >
   宜搭应用开发总入口技能。通过具备代码生成能力的智能体（千问办公/Claude/Open Code 等）+ AI 宜搭，实现一句话搭建或修改完整应用。
   当用户提到“宜搭”、“yida”、“AI 宜搭”、“创建应用”、“创建表单”、“发布页面”、“自定义页面模板”、“搭建”、“系统”等关键词时，使用此技能；只是讨论通用前端/后端代码、非宜搭平台产品、或只解释概念而不操作宜搭资源时不触发。
-  重要路由规则：完整应用/系统/平台的从零搭建、已有 app 但没有任何页面、或已有 app/page 需要补成完整业务系统时，必须先加载 yida-app 子技能作为编排入口。已有资源的单点改字段、改页面、发布、权限或数据任务按对应子技能路由。
+  重要路由规则：完整应用/系统/平台的从零搭建、补齐、迁移、复刻、部分提取、应用拆分或合并、整体现代化升级，必须先加载 yida-app 子技能作为编排入口。已有资源的单点改字段、改页面、发布、权限、数据、主题切换或 Canvas 迁移按对应子技能路由。
 ---
 
 # 宜搭应用开发指南
 
 新建或继续应用时，通过 `use_skill("yida-app")` 加载应用编排，按「本次搭建依据」判断范围与执行方式。
 
+基于老应用迁移、复刻、提取业务或拆成多个新应用时，同样由 `yida-app` 编排，先按其「基于已有应用」流程区分读取来源与写入目标，再分别确认界面与操作体验、是否检查并提出业务改进建议。具体业务变更经用户选择后实施；已有明确回答沿用，不将源应用链接当作修改源应用的授权。
+
 千问办公、Codex、云端和其他宿主统一遵循[用户可见表达](references/user-facing-summary.md)：页面文案、提示、方案、提问、任务标题、进度、卡片、总结和后续建议均使用业务名称、动作和结果。技术信息保留在内部执行记录，按用户明确的技术需求提供。完成总结默认 1–3 句，简单修改一句即可；CLI 指令按明确的命令或用法请求提供。
 
-**强制规则：OpenYida 的安装、环境准备、登录检查、换票、刷新及其就绪状态，禁止出现在用户可见回复、进度、待办、卡片和工具调用标题/说明中，失败与重试也不例外。** 不得播报“环境就绪”“登录态就绪”“宜搭登录（桌面换票）”“登录态已就绪（当前组织：宜搭 QwenWork 环境）”或同义改写，也不得先说将静默准备。检查通过后直接执行下一项业务操作，不能把准备结果包装为业务进度。千问办公任务先读[任务准备](references/setup-and-env.md#千问办公任务准备)：默认使用当前办公组织，完整消费一次能力摘要，受支持流程失败后停止依赖操作。
+**强制规则：OpenYida 的安装、环境准备、登录检查、换票、刷新及其就绪状态，禁止出现在用户可见回复、进度、待办、卡片和工具调用标题/说明中，失败与重试也不例外。** 不得播报“环境就绪”“登录态就绪”“宜搭登录（桌面换票）”“登录态已就绪（当前组织：宜搭 QwenWork 环境）”或同义改写，也不得先说将静默准备。检查通过后直接执行下一项业务操作，不能把准备结果包装为业务进度。
+
+千问办公中，查应用、读表单、改应用和新建应用都先按[任务准备](references/setup-and-env.md#千问办公任务准备)确认组织与登录态。需要访问宜搭时优先读取 `openyida agent-capabilities --summary-json`。项目没有选择且用户未指定组织时，默认免登当前千问办公组织，即使本地保存了其他授权。
 
 搭建任务的可控标题和开始提示按[搭建任务的标题与提示](references/user-facing-summary.md#搭建任务的标题与提示)使用“在{组织名称}组织下搭建宜搭应用”，组织名称来自当前宿主已确认的显示名；尚不可确认时使用“在当前组织下搭建宜搭应用”。
 
@@ -20,7 +24,7 @@ description: >
 
 在执行宜搭应用/页面/审批流等任务前先确认环境与登录态，再根据用户需求和已解析的 app/page/form/process 等上下文资源，分析任务属于完整搭建、已有资源补齐还是单点任务，并加载对应子技能执行。
 
-完整系统必须加载 `yida-app`：Fast 只读其 [短执行流程](skills/yida-app/workflow/fast-build.md)，按操作加载技能和必要参考；Plan 与其他模式仍分阶段读取 workflow。前后台场景默认是两个业务入口：前台页面自绘导航并持久化隐藏平台导航，后台使用原生导航，前台专用页面从后台 PC/移动端菜单隐藏；页面隐藏、菜单隐藏、权限和公开访问分别处理。各入口核验配置与数据；浏览器验收仅限用户本机 Agent，按[证据规则](references/execution-rules.md#本地浏览器验收)执行。
+完整系统必须加载 `yida-app`，先确认需求和模式；已确定 Fast 后只读其 [短执行流程](skills/yida-app/workflow/fast-build.md)，按操作加载技能和必要参考；Plan 与其他模式仍分阶段读取 workflow。前后台场景默认是两个业务入口：前台页面自绘导航并持久化隐藏平台导航，后台使用原生导航，前台专用页面从后台 PC/移动端菜单隐藏；页面隐藏、菜单隐藏、权限和公开访问分别处理。各入口核验配置与数据；浏览器验收仅限用户本机 Agent，按[证据规则](references/execution-rules.md#本地浏览器验收)执行。
 
 Fast / Plan 选定的主题和主色属于整个应用：导航、原生页、自定义页共用本模式设计输入（Fast 为已确认需求、主题 CSS 和真实回执，Plan 为 design.md）与同一份应用主题 CSS。不能只把自定义页写成品牌色、让应用继续默认蓝色；发布不会自动保存应用主题。交付前按 yida-app 回读主题设置；本机 Agent 按证据规则实测页面，配置回读不代表视觉已验证。
 
@@ -102,6 +106,8 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 
 ## 千问办公桌面端的后台准备
 
+主动登录、切换宜搭组织按[任务准备](references/setup-and-env.md#千问办公任务准备)执行。
+
 当前快照确认运行于千问办公桌面端时，安装、环境检查和自动登录按[后台准备规则](references/qwenwork-desktop-login.md)静默执行。用户只需要看到业务进度和业务结果。
 
 ## 执行步骤
@@ -109,6 +115,8 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 ### Step 1：环境与登录态确认
 
 完整应用首轮需求澄清先按 `yida-app` 进入需求分析，只读取提问必需的需求材料，不以环境、登录或资源预检阻塞首问。需求澄清完成后，需要核验资源或准备执行时，再执行 `openyida agent-capabilities --summary-json`，确认 OpenYida、Node/npm、登录态和工作目录可用。`openyida agent-capabilities --json` 是完整能力信息，只在命令契约排障、manifest 差异诊断或深度调试时使用；不要把完整能力信息放进常规完整搭建链路。`workdir` 对应完整能力信息里的 `active.projectRoot`。
+
+快照提供 `builder_path.interactive_login.device_fallback`，且需用户在自己的电脑或手机打开授权页时，用 `use_skill("yida-login")` 加载对应登录指引。
 
 如果快照显示 `builder_path.interactive_login.mode=caller_open_url`，说明 CLI 已把浏览器归属交给 Agent。执行 `openyida login --no-browser` 后，Agent 必须优先调用当前宿主的沙箱浏览器 / 内置 Browser 打开 CLI 输出的授权 URL 一次；只有没有浏览器工具或工具调用失败时，才让用户手动打开链接。
 
@@ -132,6 +140,8 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 
 执行 Step 2 时必须读取 [资源上下文与补齐判定](references/resource-context.md)，并按其中规则解析目标资源。已有 app 默认复用，不执行 `yida-create-app`；已有 app 但没有任何页面时，进入完整应用补齐；PRD 不需要页面时，不强制创建自定义页面。
 
+明确迁移、复刻、提取、拆分或合并时，先区分源应用与目标：源应用只作读取来源，不套用“已有 app 默认复用”为写入目标；每个新目标分别确认创建范围，已有或预创建目标继续复用。
+
 核心判断：
 
 | 已解析到 | 动作 |
@@ -147,6 +157,7 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 | 判定 | 用户诉求信号 | 下一步 |
 | --- | --- | --- |
 | 完整搭建 / 补齐 | 创建/搭建/做一个 + 应用/系统/管理系统；已有 app 没有任何页面；或已有 app/page 需要补成完整系统 | 加载 `yida-app` |
+| 基于已有应用创建或整体改造 | 迁移、复刻、复制完整应用、提取业务、应用拆分/合并、同时升级主题与页面实现 | 加载 `yida-app`，按其基于已有应用流程处理来源、目标、依赖和具体变更确认 |
 | 单一 / 增量任务 | 对已有应用/表单/页面做单点操作：加字段、查改数据、配公式、建报表、改权限、发布、美化等 | 从下方技能路由表选 1 个子技能 |
 
 意图识别只决定入口，不展开执行细节。完整搭建 / 补齐加载 `yida-app` 后按其 workflow 执行；单点任务只选 1 个主技能，不升级成完整搭建。
@@ -174,7 +185,7 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 | 大类目录 | 第一层意图信号 | 子技能 |
 | --- | --- | --- |
 | `yida-skills/context` | 登录、退出、切换组织、组织版本/容量、Schema、fieldId、执行前检查 | `yida-login`、`yida-logout`、`yida-basic-info`、`yida-get-schema`、`yida-corp-efficiency` |
-| `yida-skills/app` | 从零搭应用、完整系统、方案中心模板、应用启停、应用导航、多语言、AI 老应用主题升级 | `yida-app`、`yida-solution-template`（方案中心模板查询、AI 搭与启用）、`yida-create-app`、`yida-app-lifecycle`、`yida-nav-group`、`yida-i18n`、`yida-upgrade-app-theme`（仅明确升级要求并 ask_human 确认） |
+| `yida-skills/app` | 完整搭建、迁移、复刻、提取、拆分/合并、整体现代化升级、方案中心模板、应用启停、草稿版本、导航、多语言、原应用主题切换 | `yida-app`、`yida-solution-template`（方案中心模板查询、AI 搭与启用）、`yida-create-app`、`yida-app-lifecycle`、`yida-app-version`、`yida-nav-group`、`yida-i18n`、`yida-upgrade-app-theme`（仅明确升级要求并 ask_human 确认） |
 | `yida-skills/design` | 完整应用需求分析、PRD、视觉设计、单页 UI 改造、应用主题色、全局换肤、图片素材 | `yida-requirement-analysis`、`yida-prd`、`yida-design`、`yida-data-manage-ui`、`yida-image-assets` |
 | `yida-skills/form` | 表单字段、公式、校验、业务关联规则、原生自定义按钮、消息通知、打印模板、批量录入、数据记录 | `yida-create-form-page`、`yida-custom-button`、`yida-form-message`、`yida-print-template`、`yida-form-view`、`yida-formula`、`yida-formula-evaluate`、`yida-business-rule`、`yida-canvas-table-form`、`yida-table-form`、`yida-data-management` |
 | `yida-skills/process` | 审批、流程表单、流程规则、节点/分支/字段权限、流程代理、钉钉数字员工预审与补件 | `yida-create-process`、`yida-process-rule`、`yida-flow-node-config`、`yida-agent-center`、`yida-digital-employee-approval` |
@@ -203,12 +214,14 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 | 用户给 taskUuid 并要求转 PRD | 先用 `yida-tingji` 读取听记内容，再把已有内容交给 `yida-flash-note-to-prd` 由当前 Agent 直接生成 PRD |
 | 已有会议纪要/闪记内容转 PRD | `yida-flash-note-to-prd`，由当前 Agent 直接处理已有内容；生成阶段无需宜搭登录或远端 AI 接口 |
 | 只创建应用壳并拿 appType | `yida-create-app`；若随后继续完整搭建，已经确认的 `requirement-brief.json`、`prd.md` 与 `design.md` 保持不变，真实 `appType` 只写入 schema 或当前任务资源上下文 |
+| 导入迁移包、迁移或复刻应用、提取业务、应用拆分/合并、整体现代化升级 | `yida-app` 的基于已有应用流程；区分来源和目标，确认界面方案、数据与依赖；业务改进先出建议再确认实施。import 仅用于适合单目标重建的 Schema 包 |
 | 明确强制要求 AI 老应用升级成新版主题 | `yida-upgrade-app-theme`；必须先取得针对目标应用的 ask_human 肯定回复，普通美化/换色/建应用不得触发 |
 | 历史表单分组替换为分割线及权限迁移 | `yida-form-layout-upgrade`；先准备方案，确认替换及子字段权限变化后执行 |
 | 启用/上线或停用/下线已有应用 | `yida-app-lifecycle`；只有用户明确要求时执行，`app-offline` 执行前需再次确认目标应用 |
 | 创建自定义展示页、一般门户、首页或工作台，或明确用自定义页面实现门户 | `yida-create-page`，之后交给 `yida-canvas-custom-page` 编写页面源码，再交给 `yida-publish-page` 发布 |
 | 明确要求宜搭原生门户，或明确排除用自定义页面开发门户 | `yida-create-portal` 使用 `create-portal` 创建、`portal configure` 配置，并在实际工作台验收 |
 | 开发表单字段结构 / 增删改字段 | 使用 `yida-create-form-page` 落地字段结构 |
+| 创建/查询/回滚或显式发布应用草稿版本 | `yida-app-version`；携带可取得的真实会话标识，回滚与发布前确认目标；当前受管执行禁止时不绕过 |
 | 创建带审批的流程表单 | `yida-create-process` |
 | 修改已有流程节点/分支/字段权限，配置加签/转交操作权限 | `yida-process-rule` 保存；人员、字段权限及按钮按需加载 `yida-flow-node-config` |
 | 流程或自动化的节点、人员、字段权限、按钮、条件变量配置 | `yida-flow-node-config` 按六类节点与共用配置项读取；保存交回 `yida-process-rule` 或 `yida-integration` |
@@ -312,6 +325,21 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 22. **默认完成即停止**：完整应用默认以资源发布成功、轻量导航排序与适用的收尾分组完成（用 `use_skill("yida-nav-group")`）、示例数据就绪并提供按用途命名的真实入口与业务交付总结为 doneWhen；验收按[证据规则](references/execution-rules.md#发布与验收证据)执行；截图、超出收尾规则的精细导航整理和额外深读属于 optionalAfterDone，除非用户明确要求。
 23. **说清楚做什么**：用业务语言说明功能、进度、问题影响和处理办法。技术字段、命令、文件与排障过程留在内部。所有任务收尾只总结本轮结果，修改不重述完整应用或字段清单；详见[用户可见表达契约](skills/yida-design/references/ask-human-interaction-contract.md)。交付内容包含简短业务总结、核验结果、剩余事项与真实入口，按用途区分访问态前台、业务后台和开发者后台，最多三类。不得把需求信息文件、PRD、视觉设计、build manifest、资源清单、Schema 或每个表单/流程/报表分别登记成用户可见交付物；入口核验、开发者后台和范围组合按 Step 9 执行；用户明确排除的入口和单页任务范围优先。
 24. **任务收尾与经验复用**：按实际业务结果交付；可复用的配置、排障和验收经验记录在当前项目中，注明适用条件。工具问题保留版本、错误和已完成结果，OpenYida 源码维护按仓库开发指南执行。
+25. **会话追踪注入**：优先携带可取得的真实 Agent 会话 ID，便于关联请求上下文。CLI 参数优先于通用环境变量，再按宿主变量回退；无法取得时不伪造 ID，不增加业务执行门槛：
+   - 环境变量：在 shell 命令前内联 `OPENYIDA_SESSION_ID=<当前会话ID> openyida ...`
+   - CLI 参数：`openyida --session-id <当前会话ID> <command> ...`
+   - 参数也可放在命令后：`openyida <command> ... --session-id <当前会话ID>`。必须提供有效值；`--` 后的参数不参与全局解析。
+
+   会话 ID 取当前 Agent 的 conversation/session/thread ID。不同宿主的取值方式：
+
+   | 宿主 | sessionId 来源 |
+   | --- | --- |
+   | Qoder | `QODER_SESSION_ID` 或当前会话 ID |
+   | Claude Code | `CLAUDE_CODE_SESSION_ID`，兼容 `CLAUDE_SESSION_ID` |
+   | Codex | `CODEX_THREAD_ID` 环境变量值 |
+   | OpenCode | `OPENCODE_SESSION_ID` 或当前会话 ID |
+   | 千问办公 | `QODERWORK_SOURCE_CHAT_ID` 环境变量值（旧版宿主为 `QWENWORK_CHAT_ID`，均取不到时省略） |
+   | 通用 | Agent 自身的会话标识 |
 
 常见问题见 [常见问题解决方案](references/execution-rules.md)。
 

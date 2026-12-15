@@ -45,6 +45,8 @@ jest.mock('../lib/integration/integration-api', () => ({
 }));
 jest.mock('../lib/integration/integration-readback', () => ({
   verifyLogicflowFinalState: jest.fn(),
+  verifyDataDeleteVersion: jest.fn(),
+  verifyCustomButtonVersion: jest.fn(),
   projectAddDataAssignments: jest.fn(() => []),
   projectConnectorAssignments: jest.fn(() => []),
   projectSystemTokenBindings: jest.fn(() => []),
@@ -66,6 +68,7 @@ const connectorSchema = require('../lib/integration/integration-connector-schema
 const systemToken = require('../lib/connector/yida-system-token');
 const { run } = require('../lib/integration/integration-create');
 const { loadIntegrationScenarios } = require('../scripts/eval/integration-contract/scenario-loader');
+const { deleteFixture } = require('./helpers/integration-delete-fixture');
 
 describe('integration create command', () => {
   let logSpy;
@@ -89,6 +92,8 @@ describe('integration create command', () => {
     integrationApi.getFormSchema.mockReset();
     integrationApi.getFormSchema.mockResolvedValue([]);
     integrationApi.saveProcess.mockReset();
+    integrationReadback.verifyDataDeleteVersion.mockReset();
+    integrationReadback.verifyCustomButtonVersion.mockReset();
     fetchFormPageList.mockReset();
     integrationReadback.verifyLogicflowFinalState.mockResolvedValue({
       verificationLevel: 'PLATFORM_LIST_EXACT_DETAIL_PRESENT',
@@ -111,6 +116,58 @@ describe('integration create command', () => {
     logSpy.mockRestore();
     exitSpy.mockRestore();
     tempDirs.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true }));
+  });
+
+  function setupDeletePreflight(targetFormType = 'receipt') {
+    fetchFormPageList.mockResolvedValue([
+      { formUuid: 'FORM-TRIGGER', formType: 'receipt', formName: '触发' },
+      { formUuid: 'FORM-TARGET', formType: targetFormType, formName: '目标' },
+    ]);
+    integrationApi.getFormSchema.mockResolvedValue([{ componentName: 'TextField', props: { fieldId: 'textField_batch' } }]);
+  }
+
+  test.each([
+    ['unfiltered', (nodes) => { nodes[0].filterType = 'all'; nodes[0].conditions = []; }, 'receipt'],
+    ['unknown field', (nodes) => { nodes[0].conditions[0].fieldId = 'textField_unknown'; }, 'receipt'],
+    ['empty value', (nodes) => { nodes[0].conditions[0].value = ''; }, 'receipt'],
+    ['unknown operator', (nodes) => { nodes[0].conditions[0].opCode = 'Unknown'; }, 'receipt'],
+    ['batch without a limit', (nodes) => { delete nodes[0].quantity; }, 'receipt'],
+    ['cross app', (nodes) => { nodes[0].appType = 'APP-OTHER'; }, 'receipt'],
+    ['wrong source order', (nodes) => { nodes.reverse(); }, 'receipt'],
+    ['process form', () => {}, 'process'],
+  ])('rejects deletion before any remote write: %s', async (_name, edit, formType) => {
+    setupDeletePreflight(formType);
+    const spec = deleteFixture();
+    edit(spec.nodes);
+    await expect(run(['APP_TEST', 'FORM-TRIGGER', '删除测试', '--spec', writeTempSpec(spec), '--publish'])).rejects.toThrow();
+    expect(integrationApi.createLogicflow).not.toHaveBeenCalled();
+    expect(integrationApi.saveProcess).not.toHaveBeenCalled();
+  });
+
+  test('checks the exact delete draft before publishing and passes the expected selector to published readback', async () => {
+    setupDeletePreflight();
+    integrationApi.createLogicflow.mockResolvedValue('LPROC-TEST');
+    integrationApi.saveProcess.mockResolvedValue({ success: true });
+    const options = ['APP_TEST', 'FORM-TRIGGER', '删除测试', '--spec', writeTempSpec(deleteFixture()), '--publish'];
+    await run(options);
+    expect(integrationReadback.verifyDataDeleteVersion).toHaveBeenCalledWith(expect.any(Object),
+      { appType: 'APP_TEST', formUuid: 'FORM-TRIGGER', processCode: 'LPROC-TEST' }, 'SAVED',
+      [expect.objectContaining({ formUuid: 'FORM-TARGET', quantity: 2 })]);
+    expect(integrationReadback.verifyDataDeleteVersion.mock.invocationCallOrder[0])
+      .toBeLessThan(integrationApi.saveProcess.mock.invocationCallOrder[1]);
+    expect(integrationReadback.verifyLogicflowFinalState).toHaveBeenCalledWith(expect.any(Object),
+      expect.objectContaining({ expectedDataDeletes: [expect.objectContaining({ formUuid: 'FORM-TARGET', quantity: 2 })] }));
+  });
+
+  test('keeps an unverifiable delete draft disabled', async () => {
+    setupDeletePreflight();
+    integrationApi.createLogicflow.mockResolvedValue('LPROC-TEST');
+    integrationApi.saveProcess.mockResolvedValue({ success: true });
+    integrationReadback.verifyDataDeleteVersion.mockRejectedValue(new Error('draft differs'));
+    await expect(run(['APP_TEST', 'FORM-TRIGGER', '删除测试', '--spec', writeTempSpec(deleteFixture()), '--publish']))
+      .rejects.toMatchObject({ code: 'INTEGRATION_DRAFT_DATA_DELETE_UNVERIFIED', details: { processCode: 'LPROC-TEST', published: false } });
+    expect(integrationApi.saveProcess).toHaveBeenCalledTimes(1);
+    expect(integrationApi.saveProcess.mock.calls[0][1]).toMatchObject({ isOnline: false, oneShot: true });
   });
 
   test.each([
@@ -196,6 +253,86 @@ describe('integration create command', () => {
     expect(require('../lib/core/utils').loadAuthData).not.toHaveBeenCalled();
     expect(integrationApi.createLogicflow).not.toHaveBeenCalled();
     expect(integrationApi.saveProcess).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    ['form events', { events: ['insert'] }, []],
+    ['schedule', { schedule: { startDate: '2030-10-20 09:30:00' } }, []],
+    ['changed fields', { changedFields: ['textField_state'] }, []],
+    ['CLI events', {}, ['--events', 'insert']],
+    ['CLI approval', {}, ['--approval-actions', 'agree']],
+    ['CLI recursive trigger', {}, ['--trigger-recursively']],
+  ])('rejects manual trigger conflict before remote writes: %s', async (_name, conflict, flags) => {
+    const specPath = writeTempSpec({ trigger: { type: 'customButton' }, nodes: [{ type: 'getSelf' }], ...conflict });
+    await expect(run(['APP_TEST', 'FORM-A', 'manual', '--spec', specPath, ...flags])).rejects.toMatchObject({
+      details: { remoteWrites: 0 },
+    });
+    expect(require('../lib/core/utils').loadAuthData).not.toHaveBeenCalled();
+    expect(integrationApi.createLogicflow).not.toHaveBeenCalled();
+    expect(integrationApi.saveProcess).not.toHaveBeenCalled();
+  });
+
+  test.each([undefined, 'process'])('rejects unverified or nonordinary form: %s', async (formType) => {
+    fetchFormPageList.mockResolvedValue(formType ? [{ formUuid: 'FORM-A', formType }] : []);
+    const specPath = writeTempSpec({ trigger: { type: 'customButton' }, nodes: [{ type: 'getSelf' }] });
+    await expect(run(['APP_TEST', 'FORM-A', 'manual', '--spec', specPath])).rejects.toMatchObject({
+      code: 'INTEGRATION_CUSTOM_BUTTON_FORM_INVALID', details: { remoteWrites: 0 },
+    });
+    expect(integrationApi.createLogicflow).not.toHaveBeenCalled();
+    expect(integrationApi.saveProcess).not.toHaveBeenCalled();
+  });
+
+  test('creates type 6 and verifies the compiled start node before publishing', async () => {
+    fetchFormPageList.mockResolvedValue([{ formUuid: 'FORM-A', formType: 'receipt' }]);
+    integrationApi.createLogicflow.mockResolvedValue('LPROC-MANUAL');
+    integrationApi.saveProcess.mockResolvedValue({ success: true });
+    const specPath = writeTempSpec({ trigger: { type: 'customButton' }, nodes: [{ type: 'getSelf' }] });
+    integrationReadback.verifyCustomButtonVersion.mockResolvedValue({ processId: '50', processVersion: 1 });
+    await run(['APP_TEST', 'FORM-A', 'manual', '--spec', specPath, '--publish']);
+    expect(integrationApi.createLogicflow).toHaveBeenCalledWith(expect.any(Object), expect.objectContaining({ type: '6', oneShot: true }));
+    const saved = integrationApi.saveProcess.mock.calls[0][1];
+    const startId = saved.viewJson.schema.children[0].id;
+    expect(saved.processJson.nodes[0]).toMatchObject({ nodeId: startId, props: { triggerType: 'FormActionEvent', inputs: { formUuid: 'FORM-A' } } });
+    expect(saved.processJson.nodes[0].props.inputs).toEqual({ formUuid: 'FORM-A' });
+    expect(saved.viewJson.schema.children[0].props.start).toEqual({ triggerType: 'FormActionEvent', formUuid: 'FORM-A' });
+    expect(saved.processJson.nodes[1].props.condition.rules).toMatchObject([
+      { id: 'form_inst_id', value: '__masterdata_form_inst_id', valueType: 'processVar' },
+    ]);
+    expect(integrationReadback.verifyCustomButtonVersion).toHaveBeenCalledWith(expect.any(Object),
+      { appType: 'APP_TEST', formUuid: 'FORM-A', processCode: 'LPROC-MANUAL' }, 'SAVED', startId);
+    expect(integrationReadback.verifyCustomButtonVersion.mock.invocationCallOrder[0])
+      .toBeLessThan(integrationApi.saveProcess.mock.invocationCallOrder[1]);
+    expect(integrationApi.saveProcess.mock.calls.map(call => [call[1].isOnline, call[1].oneShot])).toEqual([[false, true], [true, true]]);
+    expect(integrationReadback.verifyLogicflowFinalState).toHaveBeenCalledWith(expect.any(Object),
+      expect.objectContaining({ expectedStatus: 'y', expectedCustomButton: startId }));
+    expect(JSON.parse(logSpy.mock.calls.at(-1)[0])).toMatchObject({ triggerType: 'customButton', formEventTypes: [] });
+  });
+
+  test('retains the original flow and stage when the manual publish response is lost', async () => {
+    fetchFormPageList.mockResolvedValue([{ formUuid: 'FORM-A', formType: 'receipt' }]);
+    integrationApi.createLogicflow.mockResolvedValue('LPROC-MANUAL');
+    integrationApi.saveProcess.mockResolvedValueOnce({ success: true }).mockRejectedValueOnce(new Error('connection lost'));
+    integrationReadback.verifyCustomButtonVersion.mockResolvedValue({ processId: '50', processVersion: 1 });
+    const specPath = writeTempSpec({ trigger: { type: 'customButton' }, nodes: [{ type: 'getSelf' }] });
+    await expect(run(['APP_TEST', 'FORM-A', 'manual', '--spec', specPath, '--publish'])).rejects.toMatchObject({
+      code: 'INTEGRATION_CUSTOM_BUTTON_WRITE_UNVERIFIED',
+      details: { processCode: 'LPROC-MANUAL', stage: 'publish', writeOutcome: 'unverified', retryable: false },
+    });
+    expect(integrationApi.createLogicflow).toHaveBeenCalledTimes(1);
+    expect(integrationApi.saveProcess).toHaveBeenCalledTimes(2);
+    expect(integrationReadback.verifyLogicflowFinalState).not.toHaveBeenCalled();
+  });
+
+  test('stops before publishing when the manual draft is unverified', async () => {
+    fetchFormPageList.mockResolvedValue([{ formUuid: 'FORM-A', formType: 'receipt' }]);
+    integrationApi.createLogicflow.mockResolvedValue('LPROC-MANUAL');
+    integrationApi.saveProcess.mockResolvedValue({ success: true });
+    integrationReadback.verifyCustomButtonVersion.mockRejectedValue(new Error('different version'));
+    const specPath = writeTempSpec({ trigger: { type: 'customButton' }, nodes: [{ type: 'getSelf' }] });
+    await expect(run(['APP_TEST', 'FORM-A', 'manual', '--spec', specPath, '--publish'])).rejects.toMatchObject({
+      code: 'INTEGRATION_DRAFT_CUSTOM_BUTTON_UNVERIFIED', details: { processCode: 'LPROC-MANUAL', published: false },
+    });
+    expect(integrationApi.saveProcess).toHaveBeenCalledTimes(1);
   });
 
   test('asks for a repeating timer end condition before authentication or remote operations', async () => {

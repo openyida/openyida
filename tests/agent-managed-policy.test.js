@@ -74,6 +74,18 @@ test.each(['--profile=personal', '--endpoint=https://other.test', '--corp-id', '
   expect(() => run('design-plan', ['catalog', flag])).toThrow(expect.objectContaining({ code: 'MANAGED_OVERRIDE_FORBIDDEN' }));
 });
 
+test('device authorization cannot bypass managed login checks', () => {
+  expect(run('login', ['--check-only', '--json'])).not.toBeNull();
+  for (const flags of [
+    ['--device', '--request-only'],
+    ['--device', '--poll'],
+    ['--check-only', '--device', '--poll'],
+  ]) {
+    expect(() => run('login', flags))
+      .toThrow(expect.objectContaining({ code: 'MANAGED_COMMAND_UNSUPPORTED' }));
+  }
+});
+
 test('scope and mutation receipts consume the same app policy', () => {
   expect(resolveManagedPolicy('create-form', ['update', 'APP_BOUND', 'FORM-x', 'fields.json']).policy)
     .toMatchObject({ scope: 'app', appPosition: 1, mutation: { operation: 'update_form', formUuidPosition: 2 } });

@@ -56,6 +56,14 @@ function fastPrd(refs = '`themeProfile` / `sceneRecipes.workbench` / `components
 }
 
 function check(value = fixture(), options) {return validateDesignDocument(serializeDesignDocument(value), options);}
+
+test('design validation exposes surface review separately from readable text checks', () => {
+  const result = check();
+  expect(result.paletteContrast.surfaceHierarchy).toEqual(expect.objectContaining({
+    status: expect.stringMatching(/review-required|runtime-check-required/),
+    checks: expect.any(Array), findings: expect.any(Array), unresolved: expect.any(Array),
+  }));
+});
 function expectIssue(action, issue) {
   try {action(); throw new Error('Expected validation error');} catch (error) {expect(error.details?.issue).toBe(issue);}
 }
@@ -436,6 +444,9 @@ test('check-design CLI validates local documents without writing and returns str
     const good = invoke([designPath, '--prd', prdPath, '--json']);
     expect({ status: good.status, stderr: good.stderr }).toEqual({ status: 0, stderr: '' });
     expect(JSON.parse(good.stdout)).toMatchObject({ success: true, prdChecked: true });
+    expect(JSON.parse(good.stdout).paletteContrast.surfaceHierarchy).toMatchObject({
+      status: expect.stringMatching(/review-required|runtime-check-required/), checks: expect.any(Array),
+    });
     expect(fs.readFileSync(designPath, 'utf8')).toBe(design);
     expect(fs.readdirSync(dir).sort()).toEqual(['design.md', 'prd.md']);
     fs.writeFileSync(designPath, design.replace('schemaVersion: "1.0"', 'schemaVersion: "0.0"'));
