@@ -253,6 +253,10 @@ console.log(JSON.stringify(reportPageSchema, null, 2));
 
 局部 CSS 使用对应页面或图表的原生 CSS 编辑入口保存。`report configure` 配置零值显示；应用主题上传和完整 Schema 回读分别使用上述 CLI 命令。
 
+### 图表高度与 Token CSS
+
+原生图表按栅格排版。创建或追加时，常规单图省略 `h`，随 `w` 选用有上限的默认行数。漏斗图的 `dynamicHeight` 控制各段比例，不控制卡片高度。自定义 Token CSS 时，把 `--pod-card-padding` 的上下留白、标题、图例和下钻路径计入总高度。不要直接固定画布高度或把整卡的高度再赋给绘图区。回读时对照同一 `fieldId` 的布局 `h` 和 `settings.container.height`，前者是格数，后者是像素值。
+
 ### 已有样式的字段与保留规则
 
 通过 `get-schema` 返回的完整 Schema 核对以下字段；`report inspect` 的组件摘要不包含完整样式。

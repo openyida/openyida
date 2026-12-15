@@ -153,7 +153,7 @@ test.each([
     const output = path.join(dir, 'analysis-card.json');
     await require('../lib/core/sample').run(['openyida-page-template', 'analysis-card-config', '--output', output]);
     const [chart] = JSON.parse(fs.readFileSync(output, 'utf8')).charts;
-    expect(chart).toMatchObject({ type: 'analysis', cubeCode: 'FORM_REPLACE', w: 6, h: 42 });
+    expect(chart).toMatchObject({ type: 'analysis', cubeCode: 'FORM_REPLACE', w: 6 });
     expect(chart.view).toBeUndefined();
     expect(chart.yField[0].aggregateType).toBe('SUM');
     expect(validateChartConfigDetailed(chart)).toEqual([]);
@@ -179,11 +179,15 @@ test.each([
         { key: 'cost', title: '成本（元）', numeric: true }],
       appearance: { echartsLegend: { itemWidth: 22 } }, canDrill: true, select: jest.fn(), details: jest.fn(), refresh: jest.fn() };
     const card = Component({ analysis });
+    expect(card.props.style).toMatchObject({ height: '100%', display: 'flex', minHeight: 0 });
     button(card, '刷新数据').props.onClick();
     expect(analysis.refresh).toHaveBeenCalledTimes(1);
     const child = card.children.find(node => typeof node?.type === 'function');
     cursor = 0;
     let content = child.type(child.props);
+    const plot = find(content, 'div').find(node => node.props?.ref);
+    expect(plot.props.style).toMatchObject({ flex: '1 1 0', minHeight: 0 });
+    expect(plot.props.style.height).toBeUndefined();
     expect(button(content, '下钻所选分组').props.disabled).toBe(true);
     const priorStyle = global.getComputedStyle;
     const priorWindow = global.window;
@@ -273,7 +277,7 @@ test('report validation rejects a Canvas dependency unavailable in the report ho
 test('unauthored analysis cards do not receive a default table presentation', () => {
   const chart = buildChartNode({ type: 'analysis', cubeCode: 'FORM_TEST',
     xField: { fieldCode: 'category' }, yField: [{ fieldCode: 'amount', aggregateType: 'SUM' }] });
-  expect(chart.node.props.settings).toEqual({ container: { height: 248 } });
+  expect(chart.node.props.settings).toEqual({ container: { height: 344 } });
 });
 
 test.each(['table', 'bar', 'donut', 'kpi'])('rejects the unavailable %s preset before creating a sourceless card', view => {

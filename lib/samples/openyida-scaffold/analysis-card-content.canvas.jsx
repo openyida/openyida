@@ -93,7 +93,9 @@ function AnalysisChart({ analysis }) {
     };
   }, [rows, columns, displayRows, appearance]);
   return <>
-    <div ref={element} style={{ width: '100%', height: 280 }} aria-label="当前查询结果柱图" />
+    <div ref={element} style={NATIVE_REPORT_LINKS
+      ? { width: '100%', minWidth: 0, flex: '1 1 0', minHeight: 0, maxHeight: 420 }
+      : { width: '100%', height: 'clamp(200px, 36vh, 420px)' }} aria-label="当前查询结果柱图" />
     {(canDrill || details) && <div>
       {canDrill && <button type="button" className="oy-card-action" aria-label="下钻所选分组" title="下钻所选分组" disabled={!selectedRow} onClick={() => select(selectedRow)}><AnalysisIcon kind="drill" /></button>}
       {details && <button type="button" className="oy-card-action" aria-label="查看明细" title="查看明细" disabled={!selectedRow} onClick={() => details(selectedRow)}><AnalysisIcon kind="details" /></button>}
@@ -108,9 +110,11 @@ export default function YidaComp({ analysis }) {
   if (loading) return <div role="status">正在加载数据…</div>;
   if (!rows.length) return <div role="status">暂无数据</div>;
   if (!columns.some(column => column.numeric)) return <div role="status">请配置数值指标</div>;
-  return <section className="oy-card-content">
+  return <section className="oy-card-content" style={NATIVE_REPORT_LINKS ? {
+    display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, minWidth: 0, boxSizing: 'border-box',
+  } : undefined}>
     <style>{`.oy-card-content .oy-card-action{color:inherit;background:transparent;border:0;border-radius:var(--corner-1,4px);padding:8px;cursor:pointer}.oy-card-content .oy-card-action:hover{background:var(--color-fill1-2,#f6f7f9)}.oy-card-content .oy-card-action:focus-visible{outline:2px solid var(--color-brand1-6,#1677ff)}.oy-card-content .oy-card-action:disabled{opacity:.4;cursor:default}.oy-card-content header{display:flex;align-items:center;justify-content:space-between}`}</style>
-    <header><strong>{title}</strong><div>
+    <header style={{ flexShrink: 0 }}><strong style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{title}</strong><div style={{ flexShrink: 0 }}>
       {refresh && <button type="button" className="oy-card-action" aria-label="刷新数据" title="刷新数据" onClick={refresh}><AnalysisIcon kind="refresh" /></button>}
       <button type="button" className="oy-card-action" aria-label="导出当前结果 CSV" title="导出当前结果 CSV" onClick={event => exportCurrentResult(columns, rows, event.currentTarget.ownerDocument)}><AnalysisIcon kind="download" /></button>
     </div></header>

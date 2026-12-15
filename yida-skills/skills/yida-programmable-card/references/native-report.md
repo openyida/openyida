@@ -10,6 +10,21 @@
 
 `formUuid` 不替代图表配置的 `cubeCode`。当前创建配置使用 `renderCard.source`；已保存的函数字符串格式按原格式维护，函数参数提供 `React`、`antd`、`Recharts` 和卡片数据与操作。
 
+## 卡片高度
+
+单图使用 `analysis-card-report-content`。卡片根节点填满宿主内容区，标题、说明、路径和按钮按内容占高，绘图区取剩余空间。每层 Flex 子项都要能收缩。宿主已提供内边距，避免再加一层相同留白。
+
+```css
+.channel-card { display: flex; flex-direction: column; box-sizing: border-box; height: 100%; min-height: 0; min-width: 0; }
+.channel-card > header { flex: none; overflow-wrap: anywhere; }
+.channel-card .body { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; min-width: 0; }
+.channel-card .plot { flex: 1 1 0; min-width: 0; min-height: 0; max-height: 420px; }
+```
+
+- 用 `ResizeObserver` 观察绘图区并调用 `chart.resize()`，卸载时断开观察并销毁图实例。不要把整卡高度赋给绘图区，也不要用固定的最小像素高度撑开它。
+- 多区块的 `analysis-card-report-explorer` 需要按实际内容设置 `w`、`h` 或拆卡。明细表可在表体内滚动，普通图表不加滚动层。不要用 `overflow:hidden` 裁掉图例或按钮。
+- 在窄列、整行和移动端检查长标题、下钻路径、图例与操作区。单图加载完成后检查宿主内容区的 `scrollHeight <= clientHeight + 1`，同时确认图形与文字完整可见。空间不足时调整栅格行数或精简布局。
+
 ### 分组和指标的显示名称
 
 `xField`、`yField` 的 `aliasName` 会显示在设计器的分组和聚合指标面板。按[字段命名](../../../references/report-field-config-guide.md#字段身份与显示名称)填写真实业务名称，替换示例字段时一起更新。下面只演示字段配置，字段编码须替换为当前数据源的真实编码：
