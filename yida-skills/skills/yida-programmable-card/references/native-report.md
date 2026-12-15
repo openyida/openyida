@@ -12,7 +12,9 @@
 
 ## 卡片高度
 
-单图使用 `analysis-card-report-content`。在图表配置中用 `"layoutHint": { "kind": "funnel" }` 表明绘制漏斗；还支持 pie、bar、line、horizontalBar。只传布局提示，不在 JSX 中写死整卡高度。保留模板对宿主中间包装层的高度设置，防止百分比高度失效。卡片根节点填满宿主内容区，标题、说明、路径和按钮按内容占高，绘图区取剩余空间。每层 Flex 子项都要能收缩。宿主已提供内边距，避免再加一层相同留白。
+单图从 `analysis-card-report-content` 开始。模板默认画柱状图。要画漏斗，先在 `renderCard.source` 中实现漏斗，再在图表配置里加 `"layoutHint": { "kind": "funnel" }`。只改 `kind` 不会改变图形。可选值为 `bar`（默认）、`line`、`pie`、`funnel`、`horizontalBar`。
+
+让标题、下钻路径和按钮先占用需要的空间，剩下的高度留给图表。保留模板中 `.youshu-analysis-card-content` 和 `.oy-card-content` 相关样式，否则外层没有高度时图表可能显示为空白。报表已经给卡片加了内边距，JSX 不要重复加。下面的 CSS 演示各层如何分配高度。
 
 ```css
 .channel-card { display: flex; flex-direction: column; box-sizing: border-box; height: 100%; min-height: 0; min-width: 0; }

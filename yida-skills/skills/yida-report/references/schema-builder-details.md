@@ -224,7 +224,7 @@ console.log(JSON.stringify(reportPageSchema, null, 2));
 | 字段 | 类型 | 说明 |
 |------|------|------|
 | `titleConfig.label` | `string` | 组件标题 |
-| `height` | `number` | 组件高度（默认 300） |
+| `container.height` | `number` | 原生图表容器的备用高度，单位为像素。卡片占几行由布局中的 `h` 决定 |
 | `colorType` | `string` | 颜色类型，`default` 或 `CUSTOM_COLOR` |
 | `customColor` | `string` | 自定义颜色，逗号分隔 |
 | `drillDown` | `boolean` | 是否开启下钻（默认 false） |
@@ -255,7 +255,9 @@ console.log(JSON.stringify(reportPageSchema, null, 2));
 
 ### 图表高度与 Token CSS
 
-原生图表按栅格排版。创建或追加时，常规单图省略 `h`，随 `w` 选用有上限的默认行数。漏斗图的 `dynamicHeight` 控制各段比例，不控制卡片高度。自定义 Token CSS 时，把 `--pod-card-padding` 的上下留白、标题、图例和下钻路径计入总高度。不要直接固定画布高度或把整卡的高度再赋给绘图区。回读时对照同一 `fieldId` 的布局 `h` 和 `settings.container.height`，前者是格数，后者是像素值。
+创建或追加单图时省略 `h`，工具会按内容估算行数。漏斗图的 `dynamicHeight` 只调整漏斗各段的比例。检查保存结果时，用同一个 `fieldId` 找到布局里的 `h`（格数）和图表的 `settings.container.height`（像素）。后者只接受数值，不能写 `auto` 或 `clamp(...)`。
+
+如果标题或图例遮住图形，先检查 `--pod-card-padding`、标题换行和下钻路径占了多少空间。按[图表高度与主题 CSS](../SKILL.md#图表高度与主题-css)填写估算参数，避免用固定画布高度覆盖布局。
 
 ### 已有样式的字段与保留规则
 

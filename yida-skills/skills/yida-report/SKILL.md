@@ -13,9 +13,11 @@ description: "创建或配置宜搭原生报表，支持图表、表格、指标
 
 ### 图表高度与主题 CSS
 
-- 单图优先只指定栅格宽度 `w`。创建或追加时按分组样本、标题、图例和列宽估算高度，相近的同行图自动对齐。显式 `h` 为正整数格数，覆盖自动值。新建报表在内容宽度不超过 700px 时单列排列，追加不改已有页面样式。
-- 漏斗阶段用有序编码，维度字段配置 `orderType: "ASC"`，避免按查询返回的随机顺序绘制。可编程图明确指定 `layoutHint.kind`（funnel、pie、bar、line、horizontalBar）。已知主题内边距和标题区总高时可用 `layoutHint.padding`、`layoutHint.headerHeight` 提供像素估值。
-- Token CSS 用 `--pod-card-padding` 控制留白，计算可用高度时扣掉上下内边距、标题和图例。不要给全局卡片、栅格项或 canvas 写固定高度、强制滚动或裁切。原生图表的容器高度是数值，不能填 CSS 表达式。自写绘图区用可收缩的布局，详见[卡片高度](../yida-programmable-card/references/native-report.md#卡片高度)。
+- 一行共 6 列。两图并排写 `"w": 3`，整行写 `"w": 6`。默认省略 `h`，让工具根据图表类型、分组数、标签、标题和列宽估算高度。只有需要固定行数时才写 `h`，例如 `"h": 30` 表示 30 格，不是 30 像素。
+- 新建报表的内容区宽度不超过 700px 时，卡片从上到下排成一列。切换筛选条件不会重新计算行数。向旧报表追加图表时，只计算新增图表的高度，保留原页面样式。
+- 漏斗图要按业务顺序展示。已有“01 曝光、02 点击、03 支付”这样的阶段字段时，在 `xField` 中写 `"orderType": "ASC"`。只有中文名称时，先确认排序字段，按名称升序可能打乱转化顺序。
+- 可编程卡片的图形由 JSX 绘制。用 `layoutHint.kind` 告诉工具按哪种图形估算高度，详见[卡片高度](../yida-programmable-card/references/native-report.md#卡片高度)。
+- 用 Token CSS 的 `--pod-card-padding` 调整卡片内边距。内边距改为 24px、标题区高 56px 时，在图表配置中加 `"layoutHint": { "padding": 24, "headerHeight": 56 }`。这两个数只用于估算，不会修改主题。不要给所有卡片或画布统一设置固定高度，也不要用 `overflow: hidden` 隐藏溢出的内容。
 
 ### 筛选器设置
 
