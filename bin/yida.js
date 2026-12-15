@@ -20,10 +20,12 @@ const {
   toErrorPayload,
 } = require('../lib/core/cli-error');
 const { COMMAND_GROUPS, buildCommandManifest, findCommandSuggestion } = require('../lib/core/command-manifest');
+const { initTraceContext, filterTraceCliArgs } = require('../lib/core/trace-context');
 
-const command = process.argv[2];
-const args = process.argv.slice(3);
-const rawArgs = process.argv.slice(3);
+const invocationArgs = filterTraceCliArgs(process.argv.slice(2));
+const command = invocationArgs[0];
+const args = invocationArgs.slice(1);
+const rawArgs = invocationArgs.slice(1);
 const { beginCommandReceipt } = require('../lib/agent/command-receipt');
 let commandReceipt;
 
@@ -69,6 +71,7 @@ function printHelp() {
   console.log('');
   console.log(`  ${YELLOW}${t('help.usage')}${RESET}  openyida <command> [args...]`);
   console.log(`  ${DIM}${t('help.alias')}${RESET}  yida`);
+  console.log(`  ${DIM}--session-id <id>${RESET}  ${t('cli.session_id_option')}`);
   console.log(SEP);
 
   for (const group of COMMAND_GROUPS) {
@@ -463,6 +466,14 @@ function applyGlobalEnvironmentFlags() {
   args.splice(0, args.length, ...filteredArgs);
 }
 
+// 解析全局 --session-id：注入 trace context 并从 args 中剔除，
+// 避免子命令解析报错。
+function applyTraceContextFlags() {
+  initTraceContext({ args: process.argv.slice(2) });
+  const filteredArgs = filterTraceCliArgs(args);
+  args.splice(0, args.length, ...filteredArgs);
+}
+
 // 解析全局 --quiet 开关：从 args 中剔除并设置 YIDA_QUIET=1，让 chalk.js
 // 的所有装饰输出（banner/step/info/...）变 no-op，AI 即可直接 `... --quiet | jq`。
 function applyQuietFlag() {
@@ -644,6 +655,7 @@ async function main() {
   });
   assertManagedInvocation(command, rawArgs);
   applyQuietFlag();
+  applyTraceContextFlags();
   // 一次性票据只在当前进程消费，不能先自更新并重启命令。
   switch (command) {
     case 'login-qwenwork':
@@ -1098,6 +1110,12 @@ async function dispatchCommand() {
     case 'app-offline': {
       const { run: runAppLifecycle } = require('../lib/app/app-lifecycle');
       await runAppLifecycle(command === 'app-online' ? 'online' : 'offline', args);
+      break;
+    }
+
+    case 'app-version': {
+      const { run: runAppVersion } = require('../lib/app/app-version');
+      await runAppVersion(args[0], args.slice(1));
       break;
     }
 
