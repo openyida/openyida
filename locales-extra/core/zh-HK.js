@@ -2601,3 +2601,12 @@ Object.assign(module.exports, {
     step_publish: '發佈草稿版本',
   },
 });
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_change_approver: "預覽、儲存或發佈固定審批人替換",
+});
+module.exports.process_change_approver = {
+  invalid_arguments: "請提供目標節點、原審批人、新審批人，並選擇 --dry-run、--save 或 --publish。",
+  version_unverified: "無法核實目前發佈版本。",
+  node_unverified: "無法核實目標節點的固定審批人。",
+};

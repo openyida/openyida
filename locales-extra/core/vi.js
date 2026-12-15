@@ -2638,3 +2638,12 @@ Object.assign(module.exports, {
     step_publish: 'Xuất bản phiên bản nháp',
   },
 });
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_change_approver: "Xem trước, lưu hoặc phát hành thay đổi người phê duyệt cố định",
+});
+module.exports.process_change_approver = {
+  invalid_arguments: "Cung cấp nút đích và hai người phê duyệt, rồi chọn --dry-run, --save hoặc --publish.",
+  version_unverified: "Không thể xác minh phiên bản đang phát hành.",
+  node_unverified: "Không thể xác minh người phê duyệt cố định ở nút đích.",
+};

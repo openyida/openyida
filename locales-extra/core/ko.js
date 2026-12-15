@@ -2639,3 +2639,12 @@ Object.assign(module.exports, {
     step_publish: '초안 버전 게시',
   },
 });
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_change_approver: "지정 승인자 변경 미리보기, 저장 또는 게시",
+});
+module.exports.process_change_approver = {
+  invalid_arguments: "대상 노드와 변경 전후 승인자를 입력하고 --dry-run, --save 또는 --publish를 선택하세요.",
+  version_unverified: "현재 게시 버전을 확인할 수 없습니다.",
+  node_unverified: "대상 노드의 지정 승인자를 확인할 수 없습니다.",
+};

@@ -2640,3 +2640,12 @@ Object.assign(module.exports, {
     step_publish: 'Publier la version de brouillon',
   },
 });
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_change_approver: "Prévisualiser, enregistrer ou publier le remplacement d’un approbateur fixe",
+});
+module.exports.process_change_approver = {
+  invalid_arguments: "Indiquez le nœud cible et les deux approbateurs, puis choisissez --dry-run, --save ou --publish.",
+  version_unverified: "Impossible de vérifier la version actuellement publiée.",
+  node_unverified: "Impossible de vérifier les approbateurs fixes du nœud cible.",
+};

@@ -2638,3 +2638,12 @@ Object.assign(module.exports, {
     step_publish: 'Entwurfsversion veröffentlichen',
   },
 });
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_change_approver: "Änderung eines festen Genehmigers prüfen, speichern oder veröffentlichen",
+});
+module.exports.process_change_approver = {
+  invalid_arguments: "Geben Sie den Zielknoten und beide Genehmiger an und wählen Sie --dry-run, --save oder --publish.",
+  version_unverified: "Die aktuell veröffentlichte Version konnte nicht verifiziert werden.",
+  node_unverified: "Die festen Genehmiger des Zielknotens konnten nicht verifiziert werden.",
+};

@@ -140,7 +140,9 @@ const path = require('path');
 // Advance byte limits to the next 16 KiB boundary; keep the single-file cap fixed.
 // Mascot scene catalog, generation guidance and export metadata measure
 // 3,131,114 packed bytes on Node 20.18.1; advance one 16 KiB boundary.
-const MAX_TARBALL_BYTES = 3072 * 1024;
+// Native Excel tasks and approver changes together measure 3,150,326 packed
+// bytes on Node 20.17.0. Round to the next 16 KiB boundary.
+const MAX_TARBALL_BYTES = 3088 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -356,7 +358,8 @@ const MAX_TARBALL_BYTES = 3072 * 1024;
 // 同一发布包实测 11,069,811 解包字节，推进一档 16 KiB；单文件上限不变。
 // PR 与 main 的 Fast 主题修复合并测试时为 11,076,545 字节；再推进一档 16 KiB。
 // The same two shipped files measure 11,294,936 unpacked bytes; next 16 KiB step.
-const MAX_UNPACKED_BYTES = 11040 * 1024;
+// The combined Excel and approver changes measure 11,365,308 unpacked bytes.
+const MAX_UNPACKED_BYTES = 11104 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -430,7 +433,8 @@ const MAX_UNPACKED_BYTES = 11040 * 1024;
 // 仅新增 app-version.js、trace-context.js 和 yida-app-version/SKILL.md。
 // QwenWork mascot catalog and generation/hosting guide add exactly two shipped
 // files. Raster originals stay outside npm; the catalog uses verified PC URLs.
-const MAX_ENTRY_COUNT = 902;
+// Excel adds one runtime module; approver changes add a command and compiler.
+const MAX_ENTRY_COUNT = 905;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [

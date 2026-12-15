@@ -2640,3 +2640,12 @@ Object.assign(module.exports, {
     step_publish: 'نشر النسخة المسودة',
   },
 });
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_change_approver: "معاينة تغيير معتمِد ثابت أو حفظه أو نشره",
+});
+module.exports.process_change_approver = {
+  invalid_arguments: "حدد العقدة المستهدفة والمعتمِد الحالي والبديل واختر --dry-run أو --save أو --publish.",
+  version_unverified: "تعذر التحقق من الإصدار المنشور الحالي.",
+  node_unverified: "تعذر التحقق من المعتمِدين الثابتين في العقدة المستهدفة.",
+};

@@ -2638,3 +2638,12 @@ Object.assign(module.exports, {
     step_publish: 'ड्राफ्ट संस्करण प्रकाशित करें',
   },
 });
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_change_approver: "निश्चित अनुमोदक का बदलाव देखें, सहेजें या प्रकाशित करें",
+});
+module.exports.process_change_approver = {
+  invalid_arguments: "लक्षित नोड और दोनों अनुमोदक दें और --dry-run, --save या --publish चुनें।",
+  version_unverified: "वर्तमान प्रकाशित संस्करण की पुष्टि नहीं हो सकी।",
+  node_unverified: "लक्षित नोड के निश्चित अनुमोदकों की पुष्टि नहीं हो सकी।",
+};
