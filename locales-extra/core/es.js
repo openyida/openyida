@@ -6,6 +6,18 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_excel: {
+    arguments: "Revise la operación de Excel, el formulario normal, los argumentos y la ayuda.",
+    file: "Seleccione un archivo local compatible y dentro del límite de tamaño.",
+    mapping: "Revise los encabezados y los ID de campo. Los encabezados y los campos de destino deben ser únicos.",
+    sheet: "Seleccione un XLSX con una sola hoja y sin subtablas.",
+    request: "Yida no ha confirmado la operación de Excel. Revise el paso y el código de error de la plataforma.",
+    submission: "El envío de la tarea no está confirmado. Revise el registro de operaciones antes de continuar.",
+    task: "No se pudo verificar la tarea en el formulario y el alcance de búsqueda actuales.",
+    file_url: "No se pudo verificar que el archivo pertenezca al entorno actual de Yida.",
+    download: "No se pudo descargar el libro. Revise el estado, la caducidad y el destino.",
+    selection: "No se pudo verificar la selección filtrada. No se envió ninguna tarea de exportación.",
+  },
   import_theme: {
     usage: 'Uso: openyida import <file> [name] --theme-mode modern|legacy [--json]',
     choice_required: 'Antes de recrear, pregunte si usar el último tema de YiDA (recomendado para una mejor experiencia; puede cambiar la apariencia) o mantener el original. Tras una respuesta explícita, pase --theme-mode modern o el modo original verificado, modern/legacy. Verifique primero un modo original desconocido. No se creó ninguna aplicación.',
@@ -2640,3 +2652,12 @@ Object.assign(module.exports, {
     step_publish: 'Publicar versión de borrador',
   },
 });
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_change_approver: "Previsualizar, guardar o publicar un cambio de aprobador fijo",
+});
+module.exports.process_change_approver = {
+  invalid_arguments: "Indique el nodo de destino y ambos aprobadores y elija --dry-run, --save o --publish.",
+  version_unverified: "No se puede verificar la versión publicada actual.",
+  node_unverified: "No se pueden verificar los aprobadores fijos del nodo de destino.",
+};

@@ -9,6 +9,9 @@ const { acquireSeedReceiptLock } = require('../lib/core/seed-receipt-lock');
 const { run } = require('../lib/core/data-seed');
 const { buildWriteContract } = require('../lib/app/form-data-contract');
 
+// Windows workers each query the OS boot time before competing for the lock.
+if (process.platform === 'win32') {jest.setTimeout(30000);}
+
 describe('seed receipt ownership and crash recovery', () => {
   let root, lock, children;
   beforeEach(() => {
@@ -38,7 +41,12 @@ describe('seed receipt ownership and crash recovery', () => {
     const owner = JSON.parse(fs.readFileSync(lock, 'utf8'));
     expect(owner.pid).toBe(held.child.pid);
     expect(owner.scope).toEqual(expect.any(String));
-    expect(fs.statSync(lock).mode & 0o777).toBe(0o600);
+    // Windows exposes a writable flag rather than separate POSIX permission bits.
+    if (process.platform === 'win32') {
+      expect(() => fs.accessSync(lock, fs.constants.R_OK | fs.constants.W_OK)).not.toThrow();
+    } else {
+      expect(fs.statSync(lock).mode & 0o777).toBe(0o600);
+    }
     fs.utimesSync(lock, new Date(0), new Date(0));
     expect(() => acquireSeedReceiptLock(lock)).toThrow('DATA_SEED_LOCKED');
     expect(JSON.parse(fs.readFileSync(lock, 'utf8'))).toEqual(owner);
@@ -59,13 +67,14 @@ describe('seed receipt ownership and crash recovery', () => {
     const winner = contenders[results.findIndex(item => item.status === 'held')];
     expect(JSON.parse(fs.readFileSync(lock, 'utf8')).pid).toBe(winner.child.pid);
   });
-  test.each(['empty', 'malformed', 'foreign-scope', 'live-pid'])('unproven owner remains intact: %s', async mode => {
+  test.each(['empty', 'malformed', 'unknown-scope', 'foreign-scope', 'live-pid'])('unproven owner remains intact: %s', async mode => {
     const stale = worker();
     await stale.result;
     const owner = JSON.parse(fs.readFileSync(lock, 'utf8'));
     await stop(stale.child);
     let bytes = '';
     if (mode === 'malformed') {bytes = '{';}
+    if (mode === 'unknown-scope') {bytes = JSON.stringify({ ...owner, scope: null });}
     if (mode === 'foreign-scope') {bytes = JSON.stringify({ ...owner, scope: 'f'.repeat(64) });}
     if (mode === 'live-pid') {bytes = JSON.stringify({ ...owner, pid: process.pid });}
     fs.writeFileSync(lock, bytes);

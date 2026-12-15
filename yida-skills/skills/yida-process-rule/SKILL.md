@@ -76,6 +76,16 @@ openyida configure-process <appType> <formUuid> <processDefinitionFile> [process
 
 ## 命令参数与输出
 
+按设计器节点 ID 替换已发布版本中的一名固定审批人。先读取预览，核对目标节点、当前版本与人员差异。保存用本机可解析的 Playwright 和 Chromium 运行宜搭原生编译，验证差异后新建并核对独立草稿。沿用 OpenYida 登录态。
+
+```bash
+openyida process change-approver <appType> <formUuid> <nodeId> --from <userId> --to <userId> --dry-run --json
+openyida process change-approver <appType> <formUuid> <nodeId> --from <userId> --to <userId> --save --expect <viewFingerprint> --json
+openyida process change-approver <appType> <formUuid> <nodeId> --from <userId> --to <userId> --publish <draft.processId> --expect <publishFingerprint> --json
+```
+
+保存使用预览返回的 `viewFingerprint`。发布前展示已回读的草稿差异，获得同意后传入保存返回的草稿 ID 和 `publishFingerprint`。写入结果不明时按回执中的阶段检索流程版本。发布后用实际实例核对旧版和新版派单。
+
 | 参数 | 必填 | 说明 |
 | --- | --- | --- |
 | `appType` | 是 | 目标应用 ID |
