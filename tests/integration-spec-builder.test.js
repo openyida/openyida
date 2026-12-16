@@ -27,6 +27,28 @@ const {
 } = require('../lib/integration/integration-spec-builder');
 
 describe('integration spec builder', () => {
+  test('preserves children for each accepted parallel branch spelling', () => {
+    const notice = id => ({ id, type: 'sendMessage', toUsers: [{ userId: 'EXAMPLE' }], content: id });
+    const built = buildSpecProcessAndViewJson({
+      appType: 'APP-TEST', formUuid: 'FORM-TEST', processCode: 'LPROC-TEST',
+      spec: { nodes: [{
+        type: 'parallel',
+        conditions: [
+          { all: true, childNodes: [notice('first')] },
+          { all: true, children: [notice('second')] },
+        ],
+      }] },
+    });
+    const route = built.processJson.nodes.find(node => node.type === 'route');
+    const container = built.viewJson.schema.children.find(node => node.componentName === 'ConditionContainer');
+    expect(route.childNodes.map(branch => branch.childNodes[0].nodeId)).toEqual([
+      built.nodeIdMap.first, built.nodeIdMap.second,
+    ]);
+    expect(container.children.map(branch => branch.children[0].id)).toEqual([
+      built.nodeIdMap.first, built.nodeIdMap.second,
+    ]);
+  });
+
   test.each(['single', 'batch'])('builds the native delete node referencing a %s query in both graphs', (mode) => {
     const built = buildSpecProcessAndViewJson({
       spec: deleteFixture(mode), appType: 'APP-TEST', formUuid: 'FORM-TRIGGER', processCode: 'LPROC-TEST',

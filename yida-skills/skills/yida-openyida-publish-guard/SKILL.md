@@ -65,9 +65,16 @@ If the schema needs to be inspected from a file, save stdout with the agent's st
 - If the local source is older or missing a user-visible live change, merge the requested change into the live/current behavior.
 - If the user explicitly says "only change X", verify the final diff only touches X and strictly required helper or style code.
 - If live and local differ in unrelated user-visible areas, pause and ask whether to preserve the live changes unless the preservation is obvious.
-- Exception: only when the user explicitly says "use local source" may you skip live-source merging. You must still run env check -> check-page -> compile -> publish --health-check. Skipping live-source merging does not mean skipping safety checks.
+- Exception: only when the user explicitly says "use local source" may you skip live-source merging. Still use the carrier-specific validation in step 6 and publish readback; skipping live-source merging does not skip validation.
 
-6. Only after the merge is scoped and reviewed, run:
+6. Only after the merge is scoped and reviewed, choose validation for the actual source carrier. Canvas (`.canvas.jsx` / `.canvas.tsx`) uses compile, not check-page:
+
+```bash
+openyida compile <source.canvas.jsx> --json
+openyida publish <source.canvas.jsx> <appType> <formUuid> --canvas --health-check
+```
+
+For a legacy platform JSX page, run:
 
 ```bash
 openyida check-page <source>
@@ -94,5 +101,5 @@ The fix was to restore the deleted UI state and add this guardrail: before futur
 
 1. Acknowledge the overwrite plainly.
 2. Restore the overwritten live change immediately, without broad refactors.
-3. Re-run `openyida check-page`, `openyida compile`, and `openyida publish --health-check`.
+3. Re-run the carrier-specific validation and publish readback in step 6.
 4. Update this skill if the failure mode is not already covered.

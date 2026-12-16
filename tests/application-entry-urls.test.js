@@ -1,6 +1,13 @@
 'use strict';
 
 const { buildApplicationEntryUrls, buildDisplayPageEntryUrls } = require('../lib/app/application-entry-urls');
+
+test('CodeApp entry URLs use its own carrier without changing ordinary app routing', () => {
+  expect(buildApplicationEntryUrls({ appType: 'APP_TEST', baseUrl: 'https://example.test', appTag: 'CODE_APP' })).toEqual({
+    appUrl: 'https://example.test/APP_TEST/code-app', codeAppUrl: 'https://example.test/APP_TEST/code-app',
+    adminUrl: 'https://example.test/APP_TEST/admin',
+  });
+});
 const base = { appType: 'APP_TEST', baseUrl: 'https://tenant.aliwork.com/' };
 
 describe('display page entries from persisted navigation', () => {

@@ -5,6 +5,34 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  code_workspace: {
+    not_enabled: 'رمز التطبيق غير مفعّل لهذا التطبيق.',
+    capability_invalid: 'استجابة الإمكانية غير صالحة. تحقق من إصدار الخدمة.',
+    sync_conflict: 'توجد تعارضات. راجع الفروق وعالج الملفات المتعارضة قبل المزامنة إلى مجلد جديد.',
+    selection_conflict: 'يختلف التحديد عن الملف الحالي أو يطابق عدة مواضع. راجع المسودة المحلية أو حدد الكود مجدداً.',
+    portable_failed: 'لم يكتمل التحقق من حزمة المشروع أو ترحيلها. راجع التفاصيل واحتفظ بتقرير الترحيل قبل المتابعة.',
+    single_page_blocked: "تُدار هذه الصفحة عبر مساحة عمل كود التطبيق. استخدم code-workspace أو محرر كود التطبيق.",
+    import_package_blocked: 'تفتقد هذه الحزمة مشروع مصدر التطبيق الكامل. أعد تصديره من التطبيق الأصلي ثم حاول الاستيراد مجددًا. لم يتم إنشاء أي موارد.',
+    description: 'إدارة ملفات مصدر التطبيق والمكونات المشتركة، وبناء الكود ومعاينته محليًا وحفظه ونشر إصدارات التطبيق.',
+    invalid_module: 'فشل التحقق من إعدادات المكون أو الكود المصدري. راجع تفاصيل الخطأ وملفات الدخول والإعدادات قبل المحاولة مجددًا.',
+    prepare_failed: "تعذر إعداد شيفرة التطبيق. تم الاحتفاظ بالملفات المحلية؛ تحقق من حالة المهمة وصلاحيات الوصول.",
+    local_receipt_changed: 'تغيّر سجل إصدار المشروع المحلي. تم الاحتفاظ بملفات المصدر. تحقق من مجلد المشروع وإصداره قبل المحاولة مجددًا.',
+  },
+  monitor: { description: "المراقبة الاستباقية في YiDA: إعداد القواعد وتسجيل مهام المراقبة وعرضها والتحكم فيها" },
+  ask: {
+    app_selection_help: 'استخدم معرّف التطبيق المحدد. عند selection.status=needs_selection اسأل المستخدم وانتظر. هيّئ التطبيق المختار ثم أرسل السؤال الأصلي. أعد استخدام مخططات القدرات المعروفة.',
+    capability_unavailable: "لا يدعم الخادم العملية أو المعلمات المطلوبة. حدّث الخادم أو استخدم الإمكانات التي يعلن عنها.",
+    description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',
+    invalid_arguments: 'Invalid ask arguments. Run openyida ask --help and use capabilities for the operation input schema.',
+    confirmation_required: 'Show the original proposal or notification and obtain explicit user confirmation before using --confirm.',
+    invalid_session: 'The current session identity or business origin changed. Check the active OpenYida session.',
+    invalid_response: 'The ask service returned an incompatible response. Check the service contract version.',
+    forbidden: 'The current identity cannot perform this operation. Do not bypass permissions by logging in or switching identities.',
+    auth_required: 'Ask authentication is unavailable. Restore the OpenYida session without replaying business actions.',
+    request_failed: 'The ask request did not complete. Check service availability and the returned error information.',
+    result_unknown: 'The operation outcome is unknown. Inspect actual business state before retrying.',
+    managed_unsupported: 'Ask requires an ordinary CLI user session; managed task grants cannot be used.',
+  },
   i18n_management: require('../../lib/core/locales/en').i18n_management,
   data_excel: {
     arguments: "تحقق من إجراء Excel والنموذج العادي والوسائط والتعليمات.",
@@ -224,6 +252,7 @@ module.exports = {
     cmd_create_form_batch: 'إنشاء النماذج بالتوازي حسب التبعيات',
     cmd_create_form: 'إنشاء صفحة نموذج',
     cmd_list_form_icons: 'عرض رموز تنقل النماذج المتاحة',
+    cmd_draft_form: 'تطبيق التعديلات على مسودة نموذج من stdin وإخراج النتيجة بصيغة JSON',
     cmd_validate_form: 'Validate form field JSON locally',
     cmd_update_form: 'تحديث صفحة نموذج',
     cmd_list_forms: 'List forms/pages in an app',
@@ -267,6 +296,7 @@ module.exports = {
     cmd_agent_center: 'إدارة تفويضات العمليات والمغادرة',
     group_process: 'العمليات',
     cmd_configure_process: 'تكوين ونشر قواعد العملية; إضافة معتمد وإعادة التوجيه عبر JSON nodes[].actions.normalActions/appendActions',
+    cmd_process_draft: 'تجميع تعديلات مسودة الموافقات أو الأتمتة محليًا',
     cmd_create_process: 'إنشاء نموذج عملية (متكامل); إضافة معتمد وإعادة التوجيه عبر JSON nodes[].actions.normalActions/appendActions',
     create_process_notes: "يميّز formMode=create|reuse الإنشاء عن إعادة الاستخدام. عند إعادة الاستخدام تكون formTitle وfieldCount بقيمة null (لم يتم الاستعلام عنهما)، ويعيد الإنشاء الاسم وعدد الحقول. ينطبق ذلك أيضًا على فشل الإعداد. تحقق من success وverificationLevel. استخدم --replace فقط بإذن صريح لاستبدال كامل عملية موجودة، سواء مسودة أو منشورة.",
     cmd_ai_form_setting: 'Manage process form AI approval prompts',
@@ -330,11 +360,13 @@ module.exports = {
     docs: '📚 الوثائق:'
   },
   app_list: {
-    usage: 'الاستخدام: openyida app-list [--type managed|created] [--page N] [--size N]',
+    usage: 'الاستخدام: openyida app-list [--type managed|created] [--page N] [--size N] [--keyword <text>] [--json]',
     options: 'الخيارات:',
     option_type: '  --type TYPE  النطاق: managed (افتراضي) أو created',
     option_page: '  --page N     رقم الصفحة، الافتراضي: 1',
     option_size: '  --size N     حجم الصفحة، الافتراضي: 16',
+    option_keyword: '  --keyword TEXT  تصفية أسماء الصفحة الحالية دون تنقل تلقائي',
+    option_json: '  --json      إرجاع items والصفحات وحالة اختيار التطبيق',
     option_help: '  --help, -h   عرض هذه المساعدة',
     invalid_type: 'قيمة --type غير صالحة «{0}»؛ القيم الصالحة: {1}',
     invalid_positive_integer: 'يجب أن تكون {0} عددًا صحيحًا موجبًا؛ القيمة المستلمة: «{1}»',
@@ -886,10 +918,12 @@ module.exports = {
     unknown: 'unknown'
   },
   create_app: {
+    invalid_response: 'استجابة الإنشاء غير مكتملة ولا يمكن تأكيد معرّف التطبيق. تحقّق من قائمة التطبيقات قبل المحاولة مجددًا لتجنّب الإنشاء المكرر.',
+    code_app_unverified: 'تم إنشاء التطبيق، لكن تعذّر التحقق من نوع CODE_APP. تحقّق من معرّف التطبيق المعاد قبل إعادة الإنشاء.',
     modern_theme_unverified: "تم إنشاء التطبيق، لكن تعذر التحقق من إعدادات السمة الحديثة. افحص معرّف التطبيق الذي تم إرجاعه، ولا تعِد إنشاء التطبيق أو ترجع إلى السمة القديمة.",
     update_only_option: 'الخيار {0} مخصص لتحديث التطبيق. أنشئ التطبيق أولاً ثم استخدم openyida update-app <appType>.',
     title: '  create-app - أداة إنشاء تطبيق Yida',
-    usage: 'الاستخدام: openyida create-app "<اسم التطبيق>" [--json] أو openyida create-app --name "<اسم التطبيق>" [--desc "..."] [--json]',
+    usage: 'الاستخدام: openyida create-app "<اسم التطبيق>" [--code-app] [--i18n-file <translations.json>] [--json] أو openyida create-app --name "<اسم التطبيق>" [--desc "..."] [--code-app] [--i18n-file <translations.json>] [--json]',
     example: 'مثال: openyida create-app --name "تطبيقي" --desc "وصف التطبيق"',
     available_icons: '\nAvailable icons:',
     icons_list: '  xian-xinwen, xian-zhengfu, xian-yingyong, xian-xueshimao, xian-qiye,\n' +
@@ -1622,6 +1656,7 @@ module.exports = {
     canvas_icon_export_unavailable: 'السطر {2}: مكتبة أيقونات بيئة Yida ‏{0} لا تصدّر {1}. اختر أيقونة مدعومة وأعد الترجمة. البدائل: {3}.',
     canvas_unbound_identifiers: 'يحتوي مصدر Code Canvas على معرّفات غير مصرّح بها: {0}. أضف الاستيراد أو تعريف الدالة أو Ref أو الحالة أو المتغير المحلي المفقود في الملف نفسه، واستخدم الاسم نفسه في جميع المراجع. إذا كان المعرّف مقدمًا من بيئة تشغيل غير قياسية، فاستخدم window.<name> أو parentWindow.<name> بشكل صريح وتحقق من وجوده أولًا.',
     canvas_instance_api_unavailable: 'لا يمكن لمكوّنات Code Canvas استخدام واجهات منصة JSX التالية: {0}. استخدم React hooks أو props أو جسر البيانات window.__OPENYIDA_YIDA_API__.',
+    canvas_workspace_mount_unsupported: 'لا يمكن الحفاظ على منطق تحميل الصفحة الحالية بأمان. حوّله إلى دالة أو مرجع إجراء قبل ربط كود التطبيق.',
     step_login: '\n🔑 Step 2: قراءة بيانات تسجيل الدخول',
     step_publish: '\n📤 Step 3: نشر المخطط\n',
     resend_save_csrf: '  🔄 Resending saveFormSchema request (csrf_token refreshed)...',

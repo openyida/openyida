@@ -212,6 +212,10 @@ description: >
 
 使用 \`openyida\` CLI 帮用户在 Codex 中完成 AI 宜搭操作，包括登录态检查、应用创建、表单管理、自定义页面开发、页面发布、权限配置、报表、连接器、流程和数据查询。
 
+## 载体路由
+
+全码应用（appTag=CODE_APP）与普通宜搭应用是平行路径。已有应用以已核实的 appTag 为准，CODE_APP 加载 yida-code-app；目标缺失且明确新建全码应用时也进入该技能。仅指定 yida-code-workspace 不决定载体；普通单页继续对应页面技能，目标类型与全码意图冲突先确认。yida-code-app 负责页面设计、数据/连接器、内部路由、送测和验收。yida-code-workspace 只管理源码准备、快照、公共组件与构建。用户点名子技能时，仍按目标 appTag 和本轮操作选择技能。引用接口参数或设计参考时，继续使用当前页面的运行时和交付方式。只在CodeApp增加标准应用链接仍属全码修改；实际改原页面才加载普通页面技能，不把两种载体的编码上下文混用。下文普通完整应用、Canvas与主题保存规则仅用于普通宜搭应用，CodeApp正式发布仍需确认。
+
 ## 首要步骤
 
 在执行任何会创建、修改或发布真实宜搭资源的操作前，先运行只读检查：
@@ -300,10 +304,20 @@ openyida copy
 原生酷卡片仅在用户明确指定宜搭原生酷卡片（交互/置顶卡片）或继续已明确上下文时加载 \`yida-cool-card\`。它用 cardPageCode/cardTemplateId；CARD 资源和 dataCardDesigner 属于 \`yida-data-card\`，Canvas 展示卡片归页面。酷卡片 CLI 负责创建、读取与模板查询，返回官方入口由用户配置保存，再由 CLI 回读；不代替编辑器保存、发布或发送，不修改权益或官方卡片开关。
 原生数据卡片仅在用户显式指定宜搭原生数据卡片，或继续已明确的原生卡片操作时加载 \`yida-data-card\`。泛称卡片、指标卡、看板、投放或数据播报不触发；完整应用搭建也不自动添加该资源。自定义页面内的卡片随页面发布；页面虽有 CARD 引用，只改外层仍属页面任务，明确修改源卡片才进入原生卡片技能。
 
+宿主提供 \`designerContext\` 和当前未保存画布时，先检查 \`skills-index.json\` 的 \`mode_routes\`。\`form\`、\`approval_flow\`、\`logic_flow\` 三种设计器都直接加载 \`yida-designer-draft\`，再按设计器类型读取对应的配置规范。
+
+普通任务先用 \`route_groups[].signals\` 命中一个大类目录，再按 description/tags/signals 在该目录内选择最匹配且适用当前模式的子技能。支持 \`use_skill\` / \`search_skills\` 的宿主调用 \`use_skill("<技能名>", "<本次目的>")\`。其他本地工具按 \`skills/<技能名>/SKILL.md\` 读取当前阶段选定的技能。
+
+日常宜搭问办（已有业务查询、分析、流程解释、关系血缘和已发布动作办理）先加载 \`yida-ask\`，统一使用 \`openyida ask\`；办理仍须展示提案并获得用户确认。仅为搭建定位资源继续原搭建流程。
+
+持续关注宜搭业务、按规则定时汇报以及暂停、恢复或停止已有监控时，先加载 \`yida-monitor\`，使用 \`openyida monitor\`。保留已确认的业务条件、频率和结束要求；根据真实注册与回读状态反馈，由现有创建回调同步问办任务。
+
 根据用户意图先命中一个大类目录，再选择最匹配的子技能。支持 \`use_skill\` / \`search_skills\` 的宿主中，必须调用 \`use_skill("<技能名>", "<本次目的>")\` 加载子技能；不要用 Read / read_file / cat 读取 SKILL.md 路径，也不要猜测 .skills、插件缓存或 workspace/project/.skills。\`skills-index.json\` 的 \`route_groups\` 与下表一致，供 yida-agent 或同构宿主做机器路由。机器路由推荐顺序：先用 \`route_groups[].signals\` 命中 \`yida-skills/<area>\` 大类，只在该 \`category\` 下用 skill 的 description/tags/signals 精排，再调用 \`use_skill\`。完全没有 \`use_skill\` 的本地工具，才允许按根技能路由表选定技能，并按 \`skills/<技能名>/SKILL.md\` 定位当前阶段唯一必要的 SKILL.md，禁止并发批量读取多个 SKILL.md。
 
 | 大类目录 | 第一层意图信号 | 子技能 |
 | --- | --- | --- |
+| \`yida-skills/ask\` | 已有业务问答、聚合分析、审批解释、关系血缘、已发布动作办理 | \`yida-ask\` |
+| \`yida-skills/monitor\` | 直接创建宜搭主动监控、持续关注、定时汇报、查询及控制监控 | \`yida-monitor\` |
 | \`yida-skills/context\` | 登录、退出、组织信息、Schema、fieldId、只读预检 | \`yida-login\`, \`yida-logout\`, \`yida-basic-info\`, \`yida-get-schema\`, \`yida-corp-efficiency\` |
 | \`yida-skills/app\` | 从零搭应用、导航、多语言、AI 老应用主题升级 | \`yida-app\`, \`yida-create-app\`, \`yida-nav-group\`, \`yida-i18n\`, \`yida-upgrade-app-theme\`（仅明确要求升级，必须 ask_human 确认） |
 | \`yida-skills/design\` | 完整应用需求分析、产品 PRD、单页 UI 改造、主页面视觉设计、应用主题色、全局换肤、图片素材 | \`yida-requirement-analysis\`, \`yida-prd\`, \`yida-design\`, \`yida-image-assets\` |

@@ -57,7 +57,10 @@ describe('skill resource boundary copy', () => {
     const app = fs.readFileSync(path.join(__dirname, '..', 'yida-skills', 'skills', 'yida-app', 'SKILL.md'), 'utf8');
 
     expect(root).toMatch(/意图识别只决定入口，不展开执行细节/);
-    expect(root).toMatch(/完整搭建 \/ 补齐加载 `yida-app` 后按其 workflow 执行/);
+    expect(root).toContain('普通应用继续按 `yida-app` workflow 执行');
+    expect(root).toContain('已有应用以已核实的 appTag 为准');
+    expect(root).toContain('仅指定 `yida-code-workspace` 不决定载体');
+    expect(root).toContain('CODE_APP 没有普通页面不代表需要转入普通应用补齐');
     expect(root).toMatch(/执行 Step 2 时必须读取 \[资源上下文与补齐判定\]/);
     expect(root).toMatch(/Step 2 必读/);
     expect(root).not.toMatch(/默认使用 `create-app \/ create-form \/ create-page \/ publish`/);
@@ -70,6 +73,18 @@ describe('skill resource boundary copy', () => {
     expect(app).toContain('按真实依赖满足下游输入后继续');
     expect(app).toContain('每页只等待自身资源，独立校验并发布');
     expect(root).not.toMatch(RETIRED_ARCHITECTURE_PATTERN);
+  });
+
+  test('ordinary business materials do not route their caller to CodeApp', () => {
+    const files = [
+      'skills/yida-app/SKILL.md', 'skills/yida-canvas-custom-page/SKILL.md',
+      'skills/yida-custom-page/SKILL.md', 'skills/yida-report/SKILL.md',
+      'skills/yida-canvas-custom-page/references/data-bridge-guide.md', 'references/yida-api.md',
+    ];
+    for (const file of files) {
+      const material = fs.readFileSync(path.join(__dirname, '..', 'yida-skills', file), 'utf8');
+      expect(material).not.toMatch(/yida-code-app|CODE_APP|CodeApp/);
+    }
   });
 
   test.each([

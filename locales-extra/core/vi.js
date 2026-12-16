@@ -5,6 +5,34 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  code_workspace: {
+    not_enabled: 'Mã ứng dụng chưa được bật cho ứng dụng này.',
+    capability_invalid: 'Phản hồi khả năng không hợp lệ. Hãy kiểm tra phiên bản dịch vụ.',
+    sync_conflict: 'Có xung đột. Kiểm tra khác biệt và xử lý tệp xung đột trước khi đồng bộ sang thư mục mới.',
+    selection_conflict: 'Đoạn mã đã chọn khác tệp hiện tại hoặc khớp nhiều vị trí. Kiểm tra bản nháp cục bộ hoặc chọn lại mã.',
+    portable_failed: 'Việc xác thực hoặc di chuyển dự án chưa hoàn tất. Xem chi tiết và giữ báo cáo di chuyển trước khi tiếp tục.',
+    single_page_blocked: "Trang này được quản lý bằng không gian mã ứng dụng. Hãy dùng code-workspace hoặc trình sửa mã ứng dụng.",
+    import_package_blocked: 'Gói này thiếu dự án mã nguồn đầy đủ. Hãy xuất lại từ ứng dụng gốc rồi thử nhập lại. Chưa có tài nguyên nào được tạo.',
+    description: 'Quản lý tệp mã nguồn và thành phần dùng chung; biên dịch, xem trước cục bộ, lưu mã và phát hành phiên bản ứng dụng.',
+    invalid_module: 'Không thể xác minh cấu hình thành phần hoặc mã nguồn. Hãy kiểm tra chi tiết lỗi, tệp đầu vào và cấu hình rồi thử lại.',
+    prepare_failed: "Không thể chuẩn bị mã ứng dụng. Các tệp cục bộ được giữ nguyên; hãy kiểm tra trạng thái tác vụ và quyền truy cập.",
+    local_receipt_changed: 'Bản ghi phiên bản của dự án cục bộ đã thay đổi. Các tệp mã nguồn được giữ nguyên. Hãy kiểm tra thư mục và phiên bản dự án rồi thử lại.',
+  },
+  monitor: { description: "Giám sát chủ động YiDA: chuẩn bị quy tắc, đăng ký, xem và quản lý tác vụ" },
+  ask: {
+    app_selection_help: 'Dùng lại ID ứng dụng đã chỉ định. Khi selection.status=needs_selection, hãy hỏi người dùng và chờ. Khởi tạo ứng dụng đã chọn rồi chuyển nguyên câu hỏi. Dùng lại lược đồ khả năng đã biết.',
+    capability_unavailable: "Máy chủ không hỗ trợ thao tác hoặc tham số cần thiết. Hãy cập nhật máy chủ hoặc sử dụng các khả năng được công bố.",
+    description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',
+    invalid_arguments: 'Invalid ask arguments. Run openyida ask --help and use capabilities for the operation input schema.',
+    confirmation_required: 'Show the original proposal or notification and obtain explicit user confirmation before using --confirm.',
+    invalid_session: 'The current session identity or business origin changed. Check the active OpenYida session.',
+    invalid_response: 'The ask service returned an incompatible response. Check the service contract version.',
+    forbidden: 'The current identity cannot perform this operation. Do not bypass permissions by logging in or switching identities.',
+    auth_required: 'Ask authentication is unavailable. Restore the OpenYida session without replaying business actions.',
+    request_failed: 'The ask request did not complete. Check service availability and the returned error information.',
+    result_unknown: 'The operation outcome is unknown. Inspect actual business state before retrying.',
+    managed_unsupported: 'Ask requires an ordinary CLI user session; managed task grants cannot be used.',
+  },
   i18n_management: require('../../lib/core/locales/en').i18n_management,
   data_excel: {
     arguments: "Kiểm tra thao tác Excel, biểu mẫu thường, đối số và trợ giúp.",
@@ -224,6 +252,7 @@ module.exports = {
     cmd_create_form_batch: 'Tạo biểu mẫu song song theo quan hệ phụ thuộc',
     cmd_create_form: 'Tạo trang biểu mẫu',
     cmd_list_form_icons: 'Liệt kê biểu tượng điều hướng biểu mẫu khả dụng',
+    cmd_draft_form: 'Áp dụng thay đổi vào bản nháp biểu mẫu từ stdin và xuất kết quả JSON',
     cmd_validate_form: 'Validate form field JSON locally',
     cmd_update_form: 'Cập nhật trang biểu mẫu',
     cmd_list_forms: 'List forms/pages in an app',
@@ -267,6 +296,7 @@ module.exports = {
     cmd_agent_center: 'Quản lý ủy quyền quy trình và nghỉ việc',
     group_process: 'Quy trình',
     cmd_configure_process: 'Cấu hình và xuất bản quy tắc quy trình; Thêm người phê duyệt và chuyển giao qua JSON nodes[].actions.normalActions/appendActions',
+    cmd_process_draft: 'Biên dịch ngoại tuyến các chỉnh sửa bản nháp phê duyệt hoặc tự động hóa',
     cmd_create_process: 'Tạo biểu mẫu quy trình (tích hợp); Thêm người phê duyệt và chuyển giao qua JSON nodes[].actions.normalActions/appendActions',
     create_process_notes: "formMode=create|reuse phân biệt tạo mới và tái sử dụng. Khi tái sử dụng, formTitle và fieldCount là null (chưa truy vấn); tạo mới trả về tên và số trường. Quy tắc này cũng áp dụng khi cấu hình thất bại. Kiểm tra success và verificationLevel. Chỉ dùng --replace khi được cho phép rõ ràng để thay toàn bộ quy trình nháp hoặc đã xuất bản.",
     cmd_ai_form_setting: 'Manage process form AI approval prompts',
@@ -330,11 +360,13 @@ module.exports = {
     docs: '📚 Tài liệu:'
   },
   app_list: {
-    usage: 'Cách dùng: openyida app-list [--type managed|created] [--page N] [--size N]',
+    usage: 'Cách dùng: openyida app-list [--type managed|created] [--page N] [--size N] [--keyword <text>] [--json]',
     options: 'Tùy chọn:',
     option_type: '  --type TYPE  Phạm vi: managed (mặc định) hoặc created',
     option_page: '  --page N     Số trang, mặc định: 1',
     option_size: '  --size N     Kích thước trang, mặc định: 16',
+    option_keyword: '  --keyword TEXT  Lọc tên trên trang hiện tại, không tự động chuyển trang',
+    option_json: '  --json      Trả về items, phân trang và trạng thái chọn ứng dụng',
     option_help: '  --help, -h   Hiển thị trợ giúp',
     invalid_type: 'Giá trị --type không hợp lệ “{0}”; giá trị hợp lệ: {1}',
     invalid_positive_integer: '{0} phải là số nguyên dương; giá trị nhận được: “{1}”',
@@ -886,10 +918,12 @@ module.exports = {
     unknown: 'unknown'
   },
   create_app: {
+    invalid_response: 'Phản hồi tạo chưa xác nhận được ID ứng dụng. Hãy kiểm tra danh sách ứng dụng trước khi tạo lại để tránh trùng lặp.',
+    code_app_unverified: 'Ứng dụng đã được tạo nhưng chưa xác minh được loại CODE_APP. Hãy kiểm tra mã ứng dụng được trả về trước khi tạo lại.',
     modern_theme_unverified: "Ứng dụng đã được tạo nhưng chưa xác minh được cấu hình giao diện mới. Hãy kiểm tra ID ứng dụng được trả về; không tạo lại ứng dụng hoặc chuyển về giao diện cũ.",
     update_only_option: '{0} chỉ dùng để cập nhật. Hãy tạo ứng dụng trước rồi dùng openyida update-app <appType>.',
     title: '  create-app - Công cụ tạo ứng dụng Yida',
-    usage: 'Cách dùng: openyida create-app "<tên ứng dụng>" [--json] hoặc openyida create-app --name "<tên ứng dụng>" [--desc "..."] [--json]',
+    usage: 'Cách dùng: openyida create-app "<tên ứng dụng>" [--code-app] [--i18n-file <translations.json>] [--json] hoặc openyida create-app --name "<tên ứng dụng>" [--desc "..."] [--code-app] [--i18n-file <translations.json>] [--json]',
     example: 'Ví dụ: openyida create-app --name "Ứng dụng của tôi" --desc "Mô tả ứng dụng"',
     available_icons: '\nAvailable icons:',
     icons_list: '  xian-xinwen, xian-zhengfu, xian-yingyong, xian-xueshimao, xian-qiye,\n' +
@@ -1622,6 +1656,7 @@ module.exports = {
     canvas_icon_export_unavailable: 'Dòng {2}: thư viện biểu tượng runtime Yida {0} không xuất {1}. Chọn biểu tượng được hỗ trợ và biên dịch lại. Gợi ý thay thế: {3}.',
     canvas_unbound_identifiers: 'Mã nguồn Code Canvas chứa định danh chưa được khai báo: {0}. Hãy bổ sung import hoặc khai báo hàm, Ref, trạng thái hay biến cục bộ trong cùng tệp và dùng cùng một tên cho mọi tham chiếu. Nếu runtime không chuẩn cung cấp định danh, hãy truy cập rõ ràng qua window.<name> hoặc parentWindow.<name> và kiểm tra sự tồn tại trước.',
     canvas_instance_api_unavailable: 'Thành phần Code Canvas không thể dùng các API phiên bản JSX của nền tảng sau: {0}. Hãy dùng React hooks, props hoặc cầu nối dữ liệu window.__OPENYIDA_YIDA_API__.',
+    canvas_workspace_mount_unsupported: 'Không thể giữ an toàn logic tải trang hiện có. Hãy chuyển thành hàm hoặc tham chiếu hành động trước khi liên kết mã ứng dụng.',
     step_login: '\n🔑 Step 2: Đọc thông tin đăng nhập',
     step_publish: '\n📤 Step 3: Xuất bản schema\n',
     resend_save_csrf: '  🔄 Resending saveFormSchema request (csrf_token refreshed)...',

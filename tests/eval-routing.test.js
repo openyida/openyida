@@ -87,6 +87,8 @@ describe('eval routing', () => {
     expect(p).toContain('yida-dashboard');
     expect(p).toContain('mode');
     expect(p).toContain('defaultLoadSkills');
+    expect(p).not.toContain('明确指定 yida-code-workspace 时直接选择 yida-code-workspace');
+    expect(p).not.toContain('全码工作台由 yida-code-workspace 编排');
   });
 
   test('evaluateScenario 命中判定', () => {

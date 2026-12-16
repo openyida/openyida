@@ -108,6 +108,7 @@ function runAnyWithEnv(args, extraEnv, cwd = ROOT, options = {}) {
     cwd,
     env: { ...cliEnv(), ...extraEnv },
     encoding: 'utf8',
+    maxBuffer: CLI_OUTPUT_BUFFER_BYTES,
     timeout: options.timeout || 10000,
   });
   const output = `${result.stdout || ''}${result.stderr || ''}`;
@@ -121,6 +122,19 @@ function runAnyWithEnv(args, extraEnv, cwd = ROOT, options = {}) {
       .replace(/^\(Use `node --trace-warnings \.\.\.` to show where the warning was created\)\n?/gm, ''),
   };
 }
+
+test.each([['completed', false], ['failed', true], ['completed', true]])('ask status preserves a public snapshot and its error exit through the CLI (status=%s, error=%s)', (status, failed) => {
+  const payload = { session_id: 'session-1', run_id: 'run-1', status,
+    answer: '查询结果', artifacts: [{ resourceId: 'report-1' }],
+    error: failed ? { code: 'BUSINESS_QUERY_FAILED', message: '查询未完成' } : null };
+  const preload = path.join(__dirname, 'fixtures/ask-conversation-preload.js');
+  const result = runAnyWithEnv(['ask', 'status', '--session', 'session-1', '--run', 'run-1', '--json'], {
+    NODE_OPTIONS: `--require ${JSON.stringify(preload.split(path.sep).join('/'))}`,
+    OPENYIDA_NO_AUTO_UPDATE: '1', OPENYIDA_TEST_ASK_SNAPSHOT: JSON.stringify(payload),
+  });
+  expect(result.status).toBe(failed ? 1 : 0);
+  expect(JSON.parse(result.stdout)).toMatchObject(payload);
+});
 
 test('integration help includes detail-log in an extra locale', () => {
   const result = runAnyWithEnv(['integration', '--help'], { OPENYIDA_LANG: 'ja' });
@@ -150,6 +164,7 @@ function runAny(args) {
     cwd: ROOT,
     env: cliEnv(),
     encoding: 'utf8',
+    maxBuffer: CLI_OUTPUT_BUFFER_BYTES,
     timeout: 10000,
   });
   const output = `${result.stdout || ''}${result.stderr || ''}`;
@@ -361,6 +376,7 @@ describe('CLI offline smoke', () => {
       { args: ['app-offline', '--help'], text: 'openyida app-offline' },
       { args: ['upgrade-app-theme', '--help'], text: 'openyida upgrade-app-theme' },
       { args: ['sample', '--help'], text: 'Code Templates' },
+      { args: ['import', '--help'], text: 'openyida import <file> [name]' },
       { args: ['publish', '--help'], text: 'openyida publish' },
       { args: ['copy', '--help'], text: 'openyida copy' },
       { args: ['copy', '-h'], text: 'openyida copy' },
@@ -425,6 +441,10 @@ describe('CLI offline smoke', () => {
 
   test('CRM Pro command help probes exit successfully without requiring login', () => {
     const probes = [
+      { args: ['code-workspace', '--help'], text: 'openyida code-workspace' },
+      { args: ['code-workspace', '-h'], text: 'openyida code-workspace' },
+      { args: ['code-workspace', 'build', '--help'], text: 'save-test-draft' },
+      { args: ['export', '--help'], text: '--with-workspace' },
       { args: ['get-schema', '--help'], text: 'openyida get-schema' },
       { args: ['query-data', '--help'], text: 'openyida data' },
       { args: ['data-manage', '--help'], text: 'openyida data' },
@@ -558,7 +578,7 @@ describe('CLI offline smoke', () => {
     for (const id of ['design-plan.init', 'design-plan.preview', 'design-plan.materialize', 'design-plan.patch', 'create-form.batch', 'sample']) {
       const entry = entries[id];
       expect(entry).toBeDefined();
-      const documented = [...new Set(entry.usage.match(/--[a-z][a-z-]*/g))].sort();
+      const documented = [...new Set([entry.usage, ...(entry.usage_variants || [])].join('\n').match(/--[a-z][a-z-]*/g))].sort();
       const registered = entry.args.filter(arg => arg.source === 'option').flatMap(arg => arg.builder_options).sort();
       // The README keeps the legacy inline summary; typed file input is documented in argument metadata.
       const expected = id === 'design-plan.patch' ? [...documented, '--set-file'].sort() : documented;

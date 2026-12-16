@@ -6,6 +6,34 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  code_workspace: {
+    not_enabled: '目前應用程式未開放應用程式碼。',
+    capability_invalid: '應用程式碼能力回應無效，請核實服務版本。',
+    sync_conflict: '存在衝突，請先檢查差異並處理衝突檔案，再同步至新目錄。',
+    selection_conflict: '程式碼選取與目前檔案不符或位置不唯一，請檢查本機草稿或重新選取。',
+    portable_failed: '工程套件驗證或遷移未完成，請查看詳情並保留遷移報告，再繼續處理。',
+    single_page_blocked: "此頁面由應用程式代碼工作區管理，請使用 code-workspace 或應用程式代碼入口編輯。",
+    import_package_blocked: '遷移套件缺少完整的應用程式碼工程。請從來源應用程式重新匯出後再匯入，目前未建立任何資源。',
+    description: '管理應用程式的多檔案程式碼與共用元件，支援本機建置、預覽、儲存及發佈',
+    invalid_module: '共用元件設定或原始碼驗證失敗。請查看錯誤詳情，核對元件入口檔案及設定後重試。',
+    prepare_failed: "無法準備應用程式碼，已保留本機檔案，請檢查任務狀態和存取權限。",
+    local_receipt_changed: '本機工程的版本記錄已變更。原始碼檔案已保留，請確認工程目錄並重新檢查版本後重試。',
+  },
+  monitor: { description: "宜搭主動監控：準備規則、註冊任務、查詢及控制監控" },
+  ask: {
+    app_selection_help: '已有應用 ID 時直接沿用；selection.status=needs_selection 時先詢問用戶並等待。確定應用後初始化，再原樣傳遞業務問題；沿用已讀取的能力說明。',
+    capability_unavailable: "目前伺服器不支援所需操作或參數，請更新伺服器或按實際可用能力處理。",
+    description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',
+    invalid_arguments: 'Invalid ask arguments. Run openyida ask --help and use capabilities for the operation input schema.',
+    confirmation_required: 'Show the original proposal or notification and obtain explicit user confirmation before using --confirm.',
+    invalid_session: 'The current session identity or business origin changed. Check the active OpenYida session.',
+    invalid_response: 'The ask service returned an incompatible response. Check the service contract version.',
+    forbidden: 'The current identity cannot perform this operation. Do not bypass permissions by logging in or switching identities.',
+    auth_required: 'Ask authentication is unavailable. Restore the OpenYida session without replaying business actions.',
+    request_failed: 'The ask request did not complete. Check service availability and the returned error information.',
+    result_unknown: 'The operation outcome is unknown. Inspect actual business state before retrying.',
+    managed_unsupported: 'Ask requires an ordinary CLI user session; managed task grants cannot be used.',
+  },
   i18n_management: require('../../lib/core/locales/en').i18n_management,
   data_excel: {
     arguments: "請檢查 Excel 操作、普通表單、參數及說明。",
@@ -232,6 +260,7 @@ module.exports = {
     cmd_create_form_batch: '按依賴並行建立表單',
     cmd_create_form: '建立表單頁面',
     cmd_list_form_icons: '列出可用的表單導覽圖示',
+    cmd_draft_form: '從 stdin 讀取表單草稿及變更，輸出完整候選 JSON',
     cmd_validate_form: '本機校驗表單欄位 JSON',
     cmd_update_form: '更新表單頁面',
     cmd_list_forms: '列出應用程式下的表單/頁面',
@@ -275,6 +304,7 @@ module.exports = {
     cmd_agent_center: '管理流程代理和離職代理',
     group_process: '流程',
     cmd_configure_process: '設定並發布流程規則; 支援加簽/轉交，設定位於 JSON nodes[].actions.normalActions/appendActions',
+    cmd_process_draft: '離線編譯審批流程或整合自動化設計器的草稿修改',
     cmd_create_process: '建立流程表單（一體化）; 支援加簽/轉交，設定位於 JSON nodes[].actions.normalActions/appendActions',
     create_process_notes: "formMode=create|reuse 區分新建與重用。重用時 formTitle、fieldCount 為 null，表示未查詢；新建時返回名稱和欄位數。成功和配置失敗輸出均遵守此約定，結果看 success 與 verificationLevel。--replace 僅用於已獲明確授權的現有草稿或已發佈流程整圖替換。",
     cmd_ai_form_setting: '管理流程表單 AI 審批提示',
@@ -339,11 +369,13 @@ module.exports = {
     docs: '📚 文件:'
   },
   app_list: {
-    usage: '用法：openyida app-list [--type managed|created] [--page N] [--size N]',
+    usage: '用法：openyida app-list [--type managed|created] [--page N] [--size N] [--keyword <text>] [--json]',
     options: '選項：',
     option_type: '  --type TYPE  查詢範圍：managed（我管理的，預設）或 created（我建立的）',
     option_page: '  --page N     頁碼，預設：1',
     option_size: '  --size N     每頁數量，預設：16',
+    option_keyword: '  --keyword TEXT  按名稱篩選目前頁面，不自動翻頁',
+    option_json: '  --json      輸出 items、分頁及應用選擇狀態',
     option_help: '  --help, -h   顯示說明',
     invalid_type: '無效的 --type 值「{0}」，有效值：{1}',
     invalid_positive_integer: '{0} 必須是正整數，目前值：「{1}」',
@@ -861,10 +893,12 @@ module.exports = {
     unknown: '未知'
   },
   create_app: {
+    invalid_response: '建立結果不完整，無法確認應用 ID。請先核實應用列表，避免重複建立。',
+    code_app_unverified: '應用已建立，但未能確認全碼應用類型。請使用回傳的應用 ID 排查，避免重複建立。',
     modern_theme_unverified: "應用已建立，但未能確認新版主題設定。請使用傳回的應用 ID 排查，不要重複建立或降級為舊主題。",
     update_only_option: '{0} 僅用於更新應用設定，請先建立應用，再使用 openyida update-app <appType>。',
     title: '  openyida create-app - 宜搭應用程式建立工具',
-    usage: '用法：openyida create-app "<appName>" [description] [icon] [iconColor] [--json] 或 openyida create-app --name "<appName>" [--desc "..."] [--json]',
+    usage: '用法：openyida create-app "<appName>" [description] [icon] [iconColor] [--code-app] [--i18n-file <translations.json>] [--json] 或 openyida create-app --name "<appName>" [--desc "..."] [--code-app] [--i18n-file <translations.json>] [--json]',
     example: '範例：openyida create-app --name "考勤管理" --desc "員工考勤打卡系統"',
     available_icons: '\n可用圖示：',
     icons_list: '  xian-xinwen, xian-zhengfu, xian-yingyong, xian-xueshimao, xian-qiye,\n' +
@@ -1571,6 +1605,7 @@ module.exports = {
     canvas_icon_export_unavailable: '第 {2} 行：宜搭執行階段圖示庫 {0} 未匯出 {1}。請選擇支援的圖示並重新編譯；可選替代：{3}。',
     canvas_unbound_identifiers: 'Code Canvas 原始碼存在未宣告識別字：{0}。請在同一檔案補齊 import、函式、Ref、狀態或區域變數宣告，並保持宣告與全部引用同名。若識別字由非標準執行環境提供，請改用 window.<name> 或 parentWindow.<name> 明確存取，並先檢查是否存在。',
     canvas_instance_api_unavailable: 'Code Canvas 元件不能使用平台 JSX 執行個體 API：{0}。請使用 React hooks、props 或 window.__OPENYIDA_YIDA_API__ 資料橋接。',
+    canvas_workspace_mount_unsupported: '舊頁面的載入邏輯無法安全保留。請將其整理為函式或動作參照後，再綁定應用程式碼。',
     step_login: '\n🔑 Step 2：讀取登入態',
     step_publish: '\n📤 Step 3：發布 Schema\n',
     resend_save_csrf: '  🔄 重新傳送 saveFormSchema 請求（csrf_token 已刷新）...',

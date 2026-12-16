@@ -5,6 +5,34 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  code_workspace: {
+    not_enabled: 'このアプリではアプリケーションコードが有効になっていません。',
+    capability_invalid: '機能の応答が無効です。サービスのバージョンを確認してください。',
+    sync_conflict: '競合があります。差分を確認し、競合ファイルを解決してから新しいディレクトリに同期してください。',
+    selection_conflict: 'コードの選択が現在のファイルと異なるか、複数箇所に一致します。ローカルの下書きを確認するか再選択してください。',
+    portable_failed: 'ワークスペースの検証または移行が完了していません。詳細を確認し、移行レポートを保持してから続行してください。',
+    single_page_blocked: "このページはアプリコードのワークスペースで管理されています。code-workspace またはアプリコードエディターで編集してください。",
+    import_package_blocked: 'このパッケージには完全なソースプロジェクトが含まれていません。元のアプリから再度エクスポートし、インポートをやり直してください。リソースは作成されていません。',
+    description: 'アプリのソースファイルと共有コンポーネントを管理し、ローカルでビルドとプレビューを行い、コードの保存とアプリのバージョン公開を行います。',
+    invalid_module: 'コンポーネントの設定またはソースの検証に失敗しました。エラーの詳細、エントリーファイル、設定を確認してから再試行してください。',
+    prepare_failed: "アプリのコードを準備できませんでした。ローカルファイルは保持されています。タスクの状態と権限を確認してください。",
+    local_receipt_changed: 'ローカルプロジェクトのバージョン記録が変更されました。ソースファイルは保持されています。プロジェクトのディレクトリとバージョンを確認してから再試行してください。',
+  },
+  monitor: { description: "YiDA のプロアクティブ監視：ルールの準備、タスクの登録、確認と管理" },
+  ask: {
+    app_selection_help: '明示されたアプリ ID を再利用します。selection.status=needs_selection の場合はユーザーに確認して待機します。選択したアプリを初期化し、元の質問を渡します。既知の機能スキーマを再利用します。',
+    capability_unavailable: "サーバーは必要な操作またはパラメーターに対応していません。サーバーを更新するか、公開されている機能を使用してください。",
+    description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',
+    invalid_arguments: 'Invalid ask arguments. Run openyida ask --help and use capabilities for the operation input schema.',
+    confirmation_required: 'Show the original proposal or notification and obtain explicit user confirmation before using --confirm.',
+    invalid_session: 'The current session identity or business origin changed. Check the active OpenYida session.',
+    invalid_response: 'The ask service returned an incompatible response. Check the service contract version.',
+    forbidden: 'The current identity cannot perform this operation. Do not bypass permissions by logging in or switching identities.',
+    auth_required: 'Ask authentication is unavailable. Restore the OpenYida session without replaying business actions.',
+    request_failed: 'The ask request did not complete. Check service availability and the returned error information.',
+    result_unknown: 'The operation outcome is unknown. Inspect actual business state before retrying.',
+    managed_unsupported: 'Ask requires an ordinary CLI user session; managed task grants cannot be used.',
+  },
   i18n_management: require('../../lib/core/locales/en').i18n_management,
   data_excel: {
     arguments: "Excel 操作、通常フォーム、引数、ヘルプを確認してください。",
@@ -224,6 +252,7 @@ module.exports = {
     cmd_create_form_batch: '依存関係に従ってフォームを並列作成',
     cmd_create_form: 'フォームページを作成',
     cmd_list_form_icons: '利用可能なフォームナビゲーションアイコンを一覧表示',
+    cmd_draft_form: '標準入力のフォーム下書きに変更を適用し、結果を JSON で出力',
     cmd_validate_form: 'フォームフィールド JSON をローカル検証',
     cmd_update_form: 'フォームページを更新',
     cmd_list_forms: 'アプリ内のフォーム/ページを一覧表示',
@@ -267,6 +296,7 @@ module.exports = {
     cmd_agent_center: 'プロセス委任と退職者代理を管理',
     group_process: 'プロセス',
     cmd_configure_process: 'プロセスルールを設定＆公開; 承認者の追加・転送は JSON nodes[].actions.normalActions/appendActions で設定',
+    cmd_process_draft: '承認フローまたは自動化のデザイナーの下書き変更をオフラインでコンパイル',
     cmd_create_process: 'プロセスフォームを作成（一体型）; 承認者の追加・転送は JSON nodes[].actions.normalActions/appendActions で設定',
     create_process_notes: "formMode=create|reuse は新規作成と再利用を区別します。再利用時の formTitle と fieldCount は null（未照会）で、新規作成時は名前と件数を返します。設定失敗時も同じです。結果は success と verificationLevel で確認します。--replace は明示的に許可された既存の下書き・公開済みフロー全体の置換にのみ使います。",
     cmd_ai_form_setting: 'Manage process form AI approval prompts',
@@ -330,11 +360,13 @@ module.exports = {
     docs: '📚 ドキュメント:'
   },
   app_list: {
-    usage: '使用方法：openyida app-list [--type managed|created] [--page N] [--size N]',
+    usage: '使用方法：openyida app-list [--type managed|created] [--page N] [--size N] [--keyword <text>] [--json]',
     options: 'オプション：',
     option_type: '  --type TYPE  範囲：managed（管理中、既定）または created（作成済み）',
     option_page: '  --page N     ページ番号、既定：1',
     option_size: '  --size N     1 ページの件数、既定：16',
+    option_keyword: '  --keyword TEXT  現在のページの名前を絞り込む（自動ページ送りなし）',
+    option_json: '  --json      items、ページ情報、アプリ選択状態を出力',
     option_help: '  --help, -h   ヘルプを表示',
     invalid_type: '無効な --type 値「{0}」。有効値：{1}',
     invalid_positive_integer: '{0} は正の整数である必要があります。現在値：「{1}」',
@@ -860,10 +892,12 @@ module.exports = {
     unknown: '不明'
   },
   create_app: {
+    invalid_response: '作成結果に有効なアプリ ID がありません。重複作成を避けるため、再試行前にアプリ一覧を確認してください。',
+    code_app_unverified: 'アプリは作成されましたが、CODE_APP タイプを確認できませんでした。再作成する前に、返されたアプリ ID を確認してください。',
     modern_theme_unverified: "アプリは作成されましたが、新テーマの設定を確認できませんでした。返されたアプリ ID を調査してください。再作成や旧テーマへの切り替えはしないでください。",
     update_only_option: '{0} は更新用のオプションです。アプリ作成後に openyida update-app <appType> を使用してください。',
     title: '  openyida create-app - Yida アプリ作成ツール',
-    usage: 'Usage: openyida create-app "<appName>" [description] [icon] [iconColor] [--json] または openyida create-app --name "<appName>" [--desc "..."] [--json]',
+    usage: 'Usage: openyida create-app "<appName>" [description] [icon] [iconColor] [--code-app] [--i18n-file <translations.json>] [--json] または openyida create-app --name "<appName>" [--desc "..."] [--code-app] [--i18n-file <translations.json>] [--json]',
     example: '例: openyida create-app --name "勤怠管理" --desc "従業員勤怠システム"',
     available_icons: '\n利用可能なアイコン:',
     icons_list: '  xian-xinwen, xian-zhengfu, xian-yingyong, xian-xueshimao, xian-qiye,\n' +
@@ -1575,6 +1609,7 @@ module.exports = {
     canvas_icon_export_unavailable: '行 {2}: 宜搭ランタイムのアイコンライブラリ {0} は {1} をエクスポートしていません。対応するアイコンを選択し、再コンパイルしてください。代替候補: {3}。',
     canvas_unbound_identifiers: 'Code Canvas ソースに未宣言の識別子があります：{0}。同じファイルに import、関数、Ref、state、またはローカル変数の宣言を追加し、すべての参照で同じ名前を使用してください。非標準ランタイムが提供する識別子は window.<name> または parentWindow.<name> から明示的に参照し、先に存在を確認してください。',
     canvas_instance_api_unavailable: 'Code Canvas コンポーネントでは、次のプラットフォーム JSX インスタンス API を使用できません：{0}。React Hooks、props、または window.__OPENYIDA_YIDA_API__ データブリッジを使用してください。',
+    canvas_workspace_mount_unsupported: '既存ページの読み込み処理を安全に保持できません。関数またはアクション参照に変換してから、アプリコードを関連付けてください。',
     step_login: '\n🔑 Step 2: ログイン情報を読み込む',
     step_publish: '\n📤 Step 3: Schema を公開\n',
     resend_save_csrf: '  🔄 saveFormSchema リクエストを再送信中（csrf_token を更新済み）...',

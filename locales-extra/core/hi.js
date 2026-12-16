@@ -5,6 +5,34 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  code_workspace: {
+    not_enabled: 'इस ऐप के लिए एप्लिकेशन कोड सक्षम नहीं है।',
+    capability_invalid: 'क्षमता की प्रतिक्रिया अमान्य है। सेवा का संस्करण जाँचें।',
+    sync_conflict: 'विरोध मौजूद हैं। अंतर देखें और नई डायरेक्टरी में सिंक करने से पहले विरोध वाले फ़ाइलों को हल करें।',
+    selection_conflict: 'चुना गया कोड वर्तमान फ़ाइल से अलग है या कई स्थानों से मेल खाता है। स्थानीय ड्राफ़्ट जाँचें या कोड फिर चुनें।',
+    portable_failed: 'प्रोजेक्ट पैकेज का सत्यापन या माइग्रेशन अधूरा है। विवरण देखें और जारी रखने से पहले माइग्रेशन रिपोर्ट सुरक्षित रखें।',
+    single_page_blocked: "यह पृष्ठ एप्लिकेशन कोड कार्यक्षेत्र से प्रबंधित है। code-workspace या एप्लिकेशन कोड संपादक का उपयोग करें।",
+    import_package_blocked: 'इस पैकेज में ऐप का पूरा सोर्स प्रोजेक्ट नहीं है। मूल ऐप से दोबारा एक्सपोर्ट करें और फिर इंपोर्ट करें। कोई संसाधन नहीं बनाया गया है।',
+    description: 'ऐप की सोर्स फ़ाइलें और साझा कंपोनेंट प्रबंधित करें; कोड को स्थानीय रूप से बिल्ड और प्रीव्यू करें, सहेजें और ऐप संस्करण प्रकाशित करें।',
+    invalid_module: 'कंपोनेंट की सेटिंग या सोर्स कोड का सत्यापन विफल रहा। त्रुटि का विवरण, एंट्री फ़ाइलें और सेटिंग जाँचकर दोबारा प्रयास करें।',
+    prepare_failed: "ऐप कोड तैयार नहीं हो सका। स्थानीय फ़ाइलें सुरक्षित हैं; कार्य की स्थिति और पहुँच अनुमति जाँचें।",
+    local_receipt_changed: 'स्थानीय प्रोजेक्ट का संस्करण रिकॉर्ड बदल गया है। सोर्स फ़ाइलें सुरक्षित हैं। प्रोजेक्ट डायरेक्टरी और उसका संस्करण जाँचकर दोबारा प्रयास करें।',
+  },
+  monitor: { description: "YiDA सक्रिय निगरानी: नियम तैयार करें, कार्य पंजीकृत करें और निगरानी प्रबंधित करें" },
+  ask: {
+    app_selection_help: 'स्पष्ट ऐप ID का पुनः उपयोग करें। selection.status=needs_selection होने पर उपयोगकर्ता से पूछें और प्रतीक्षा करें। चुना गया ऐप प्रारंभ करें और मूल प्रश्न भेजें। ज्ञात क्षमता स्कीमा का पुनः उपयोग करें।',
+    capability_unavailable: "सर्वर आवश्यक कार्रवाई या पैरामीटर का समर्थन नहीं करता। सर्वर अपडेट करें या उसकी उपलब्ध क्षमताओं का उपयोग करें।",
+    description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',
+    invalid_arguments: 'Invalid ask arguments. Run openyida ask --help and use capabilities for the operation input schema.',
+    confirmation_required: 'Show the original proposal or notification and obtain explicit user confirmation before using --confirm.',
+    invalid_session: 'The current session identity or business origin changed. Check the active OpenYida session.',
+    invalid_response: 'The ask service returned an incompatible response. Check the service contract version.',
+    forbidden: 'The current identity cannot perform this operation. Do not bypass permissions by logging in or switching identities.',
+    auth_required: 'Ask authentication is unavailable. Restore the OpenYida session without replaying business actions.',
+    request_failed: 'The ask request did not complete. Check service availability and the returned error information.',
+    result_unknown: 'The operation outcome is unknown. Inspect actual business state before retrying.',
+    managed_unsupported: 'Ask requires an ordinary CLI user session; managed task grants cannot be used.',
+  },
   i18n_management: require('../../lib/core/locales/en').i18n_management,
   data_excel: {
     arguments: "Excel कार्रवाई, सामान्य फ़ॉर्म, तर्क और सहायता देखें।",
@@ -224,6 +252,7 @@ module.exports = {
     cmd_create_form_batch: 'निर्भरताओं के अनुसार फ़ॉर्म समानांतर बनाएँ',
     cmd_create_form: 'फॉर्म पेज बनाएं',
     cmd_list_form_icons: 'उपलब्ध फ़ॉर्म नेविगेशन आइकन सूचीबद्ध करें',
+    cmd_draft_form: 'stdin से फ़ॉर्म का ड्राफ़्ट पढ़ें, बदलाव लागू करें और नतीजा JSON में दें',
     cmd_validate_form: 'Validate form field JSON locally',
     cmd_update_form: 'फॉर्म पेज अपडेट करें',
     cmd_list_forms: 'List forms/pages in an app',
@@ -267,6 +296,7 @@ module.exports = {
     cmd_agent_center: 'प्रक्रिया और प्रस्थान प्रतिनिधि प्रबंधित करें',
     group_process: 'प्रक्रिया',
     cmd_configure_process: 'प्रक्रिया नियम कॉन्फ़िगर और प्रकाशित करें; JSON nodes[].actions.normalActions/appendActions से अनुमोदक जोड़ें और अग्रेषित करें',
+    cmd_process_draft: 'अनुमोदन या स्वचालन के मसौदे में बदलाव ऑफ़लाइन संकलित करें',
     cmd_create_process: 'प्रक्रिया फॉर्म बनाएं (एकीकृत); JSON nodes[].actions.normalActions/appendActions से अनुमोदक जोड़ें और अग्रेषित करें',
     create_process_notes: "formMode=create|reuse नए और पुनः उपयोग किए गए फ़ॉर्म में अंतर बताता है। पुनः उपयोग पर formTitle और fieldCount null (पूछे नहीं गए) होते हैं; नए फ़ॉर्म पर नाम और फ़ील्ड संख्या लौटती है। कॉन्फ़िगरेशन विफल होने पर भी यही नियम है। परिणाम के लिए success और verificationLevel देखें। --replace केवल स्पष्ट अनुमति से मौजूदा ड्राफ़्ट या प्रकाशित प्रक्रिया को पूरा बदलने के लिए है।",
     cmd_ai_form_setting: 'Manage process form AI approval prompts',
@@ -330,11 +360,13 @@ module.exports = {
     docs: '📚 दस्तावेज़:'
   },
   app_list: {
-    usage: 'उपयोग: openyida app-list [--type managed|created] [--page N] [--size N]',
+    usage: 'उपयोग: openyida app-list [--type managed|created] [--page N] [--size N] [--keyword <text>] [--json]',
     options: 'विकल्प:',
     option_type: '  --type TYPE  दायरा: managed (डिफ़ॉल्ट) या created',
     option_page: '  --page N     पृष्ठ संख्या, डिफ़ॉल्ट: 1',
     option_size: '  --size N     प्रति पृष्ठ संख्या, डिफ़ॉल्ट: 16',
+    option_keyword: '  --keyword TEXT  वर्तमान पृष्ठ पर नाम फ़िल्टर करें; स्वचालित पृष्ठांकन नहीं',
+    option_json: '  --json      items, पृष्ठांकन और ऐप चयन की स्थिति लौटाएँ',
     option_help: '  --help, -h   यह सहायता दिखाएँ',
     invalid_type: 'अमान्य --type मान “{0}”; मान्य मान: {1}',
     invalid_positive_integer: '{0} एक धनात्मक पूर्णांक होना चाहिए; प्राप्त मान: “{1}”',
@@ -886,10 +918,12 @@ module.exports = {
     unknown: 'unknown'
   },
   create_app: {
+    invalid_response: 'निर्माण के उत्तर से ऐप की आईडी की पुष्टि नहीं हो सकी। दोबारा बनाने से पहले ऐप सूची जाँचें, ताकि डुप्लिकेट न बनें।',
+    code_app_unverified: 'ऐप बन गया है, लेकिन उसके CODE_APP प्रकार की पुष्टि नहीं हो सकी। दोबारा बनाने से पहले मिली हुई ऐप आईडी की जाँच करें।',
     modern_theme_unverified: "ऐप बन गया है, लेकिन आधुनिक थीम की सेटिंग सत्यापित नहीं हो सकी। लौटाई गई ऐप आईडी जाँचें; ऐप दोबारा न बनाएँ और पुरानी थीम पर न जाएँ।",
     update_only_option: '{0} केवल अपडेट के लिए है। पहले ऐप बनाएँ, फिर openyida update-app <appType> का उपयोग करें।',
     title: '  create-app - Yida ऐप निर्माण टूल',
-    usage: 'उपयोग: openyida create-app "<ऐप नाम>" [--json] या openyida create-app --name "<ऐप नाम>" [--desc "..."] [--json]',
+    usage: 'उपयोग: openyida create-app "<ऐप नाम>" [--code-app] [--i18n-file <translations.json>] [--json] या openyida create-app --name "<ऐप नाम>" [--desc "..."] [--code-app] [--i18n-file <translations.json>] [--json]',
     example: 'उदाहरण: openyida create-app --name "मेरा ऐप" --desc "ऐप विवरण"',
     available_icons: '\nAvailable icons:',
     icons_list: '  xian-xinwen, xian-zhengfu, xian-yingyong, xian-xueshimao, xian-qiye,\n' +
@@ -1622,6 +1656,7 @@ module.exports = {
     canvas_icon_export_unavailable: 'पंक्ति {2}: Yida रनटाइम आइकन लाइब्रेरी {0}, {1} एक्सपोर्ट नहीं करती। समर्थित आइकन चुनें और फिर से कंपाइल करें। विकल्प: {3}।',
     canvas_unbound_identifiers: 'Code Canvas स्रोत में अघोषित पहचानकर्ता हैं: {0}। उसी फ़ाइल में छूटा हुआ import, फ़ंक्शन, Ref, state या स्थानीय चर घोषित करें और सभी संदर्भों में वही नाम रखें। यदि पहचानकर्ता किसी गैर-मानक runtime से मिलता है, तो window.<name> या parentWindow.<name> से स्पष्ट रूप से पहुँचें और पहले उसके मौजूद होने की जाँच करें।',
     canvas_instance_api_unavailable: 'Code Canvas कॉम्पोनेंट इन प्लेटफ़ॉर्म JSX इंस्टेंस API का उपयोग नहीं कर सकते: {0}। React hooks, props या window.__OPENYIDA_YIDA_API__ डेटा ब्रिज का उपयोग करें।',
+    canvas_workspace_mount_unsupported: 'मौजूदा पेज के लोड होने का तर्क सुरक्षित रूप से बनाए नहीं रखा जा सकता। ऐप कोड जोड़ने से पहले इसे फ़ंक्शन या एक्शन संदर्भ में बदलें।',
     step_login: '\n🔑 Step 2: लॉगिन जानकारी पढ़ें',
     step_publish: '\n📤 Step 3: स्कीमा प्रकाशित करें\n',
     resend_save_csrf: '  🔄 Resending saveFormSchema request (csrf_token refreshed)...',

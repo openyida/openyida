@@ -1,6 +1,6 @@
 ---
 name: yida-report
-description: "创建或配置宜搭原生报表，支持图表、表格、指标、筛选器和可编程数据卡片。用于用户选择原生报表页面的任务；自定义页面的数据分析交给页面或看板技能。零值隐藏默认关闭，仅按用户明确要求隐藏数值、全零分类或图例。"
+description: "只读查询报表数据集和物理字段，创建或配置宜搭原生报表，支持图表、表格、指标、筛选器和可编程数据卡片。用于用户选择原生报表页面的任务；自定义页面的数据分析交给页面或看板技能。零值隐藏默认关闭，仅按用户明确要求隐藏数值、全零分类或图例。"
 ---
 
 # 宜搭原生报表技能
@@ -77,6 +77,17 @@ description: "创建或配置宜搭原生报表，支持图表、表格、指标
 当前原生 PC 报表正文使用 **6 列栅格**：`w` 为 1–6 的整数，`x+w` 不超过 6，整行用 `6`，两张同级图并排用 `3+3`，`h` 为正整数。该约束用于外层磁贴，卡片内部分栏按组件契约配置。图表按配置顺序自动排布，省略尺寸时使用图表类型的默认值。多卡报表先按[看板布局](../yida-dashboard/references/structure-and-layout.md#多卡页面排布)确定卡片顺序，再写配置。
 
 [门户快捷入口](../yida-create-portal/references/native-portal.md#快捷入口条目) `CC_PortalQuickEntryView` 可用 `layout.w:6` 表示满宽磁贴、`columnConfig.pcCount:"12"` 表示卡片内部十二分栏；后者不改变外层磁贴列数，也不作为报表图表宽度。
+
+## 读取数据集与字段
+
+新建报表的数据集与物理字段先通过只读 CLI 核实：
+
+```bash
+openyida report datasets APP_SOURCE --keyword "业务表单名称" --page 1 --page-size 50 --json
+openyida report fields APP_SOURCE CUBE_CODE_FROM_DATASETS --json
+```
+
+用数据集回执的 cubeCode 和字段回执的 fieldCode/dataType 组织配置；hasMore=true 时继续下一页，日期按返回的 timeGranularityType 选择。命令不创建或修改报表；已有原生报表仍按下文 inspect/configure 和原有创建/追加流程处理。
 
 ## 使用公式
 

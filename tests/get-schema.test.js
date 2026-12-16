@@ -945,6 +945,62 @@ describe('run compact compatibility', () => {
     stderrSpy.mockRestore();
   });
 
+  test('resolves exact forms concurrently, merges repeated queries, and preserves partial results', async () => {
+    let inFlight = 0;
+    let peak = 0;
+    utils.httpGet.mockImplementation(async (baseUrl, endpoint, { formUuid }) => {
+      inFlight++;
+      peak = Math.max(peak, inFlight);
+      await Promise.resolve();
+      inFlight--;
+      if (formUuid === 'FORM-B') {
+        return { success: false, errorMsg: 'PRIVATE_SERVER_ERROR' };
+      }
+      return { success: true, content: { pages: [{ componentsTree: [
+        { componentName: 'FormContainer', children: [
+          { componentName: 'TextField', props: { fieldId: 'textField_name', label: '姓名', source: 'PRIVATE_SOURCE' } },
+          { componentName: 'NumberField', props: { fieldId: 'numberField_amount', label: '金额' } },
+        ] },
+      ] }] } };
+    });
+
+    const requests = [
+      { formUuid: 'FORM-A', fields: ['姓名'] },
+      { formUuid: 'FORM-B', fields: ['状态'] },
+      { formUuid: 'FORM-A', fields: ['姓名', '金额', '不存在'] },
+    ];
+    const mockLog = jest.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      await run(['APP_XXX', '--resolve-forms', JSON.stringify(requests), '--concurrency', '2', '--retries', '0']);
+      const rawOutput = mockLog.mock.calls.at(-1)[0];
+      const output = JSON.parse(rawOutput);
+      expect(peak).toBe(2);
+      expect(utils.httpGet.mock.calls.map(([, endpoint, query]) => [endpoint, query.formUuid])).toEqual([
+        ['/alibaba/web/APP_XXX/_view/query/formdesign/getFormSchema.json', 'FORM-A'],
+        ['/alibaba/web/APP_XXX/_view/query/formdesign/getFormSchema.json', 'FORM-B'],
+      ]);
+      expect(fetchFormPageList).not.toHaveBeenCalled();
+      expect(output).toMatchObject({ failedCount: 1, forms: [
+        { ok: true, formUuid: 'FORM-A', resolution: {
+          fields: [{ fieldId: 'textField_name' }, { fieldId: 'numberField_amount' }], missingFields: ['不存在'],
+        } },
+        { ok: false, formUuid: 'FORM-B', code: 'GET_SCHEMA_REQUEST_FAILED' },
+      ] });
+      expect(rawOutput).not.toContain('PRIVATE_');
+    } finally {
+      mockLog.mockRestore();
+    }
+  });
+
+  test('rejects cross-app entries and conflicting export options before reading a schema', async () => {
+    const request = { formUuid: 'FORM-A', fields: ['金额'] };
+    await expect(run(['APP_XXX', '--resolve-forms', JSON.stringify([{ ...request, appType: 'APP_OTHER' }])]))
+      .rejects.toThrow();
+    await expect(run(['APP_XXX', '--resolve-forms', JSON.stringify([request]), '--output-dir', '/tmp/test-schema']))
+      .rejects.toThrow();
+    expect(utils.httpGet).not.toHaveBeenCalled();
+  });
+
   test('compact stdout only contains requested safe field metadata', async () => {
     utils.httpGet.mockResolvedValue({
       success: true,

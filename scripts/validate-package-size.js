@@ -113,36 +113,15 @@ const path = require('path');
 // DataV component/interaction and application-theme guidance: Node 20.18.1
 // measures 2,852,227 compressed bytes; retain the next 16 KiB boundary.
 // Process sample guards and sandbox refresh together measure 2,867,335 packed bytes on Node 23.
-// Digital employee approval adds five public skill documents: Node 20.18.1
-// measures 2,890,220 packed bytes, about 10 KiB above main. Advance one 16 KiB step.
-// Main integration on Node 22.22.3: 2,984,663 packed bytes; next 16 KiB boundary.
-// Theme preservation, card fixes and chart-colors integration on Node 22.22.3:
-// 3,004,717 packed bytes; advance only to the next 16 KiB boundary.
-// Analysis CLI and its Skill add two packaged files; next 16 KiB compressed step.
-// App i18n measures 3,038,728 compressed bytes on Node 20.18.1;
-// advance one 16 KiB step for the shipped runtime and guidance.
-// Resource translation adapters, JSX/TSX migration and format guidance add six
-// shipped files. Node 20 measures 3,052,057 compressed bytes; next 16 KiB step.
-// Device login plus main's theme/report guidance: Node 20 measures 3,032,129
-// compressed bytes. Advance one 16 KiB step; the per-file cap stays unchanged.
-// Combined app i18n and Codex Windows authentication: Node 20.18.1 measures
-// 3,070,547 compressed bytes. Advance one 16 KiB step; per-file cap stays fixed.
-// QwenWork organization login previously measured 3,050,045 packed bytes on Node 22.
-// Existing-app guidance measures 3,056,271 compressed bytes on Node 20.20.2.
-// The combined package measures 3,065,058 bytes on Node 20 and 22.
-// Round up to the next 16 KiB boundary.
-// App i18n plus current organization login, import and native process creation:
-// Node 20 measures about 3.095 MB; retain the next 16 KiB boundary.
-// 草稿版本命令、会话追踪与对应 Skill：CI Node 20.20.2 实测
-// 3,100,586 压缩字节；按既有规则推进至下一档 16 KiB 边界。
-// Four QwenWork design/CSS/layout bundles and their guide add 13 shipped files.
-// Node 20.18.1: 3,126,631 compressed / 11,281,381 unpacked bytes, 900 entries.
-// Advance byte limits to the next 16 KiB boundary; keep the single-file cap fixed.
-// Mascot scene catalog, generation guidance and export metadata measure
-// 3,131,114 packed bytes on Node 20.18.1; advance one 16 KiB boundary.
-// Batch recovery, native Excel and approver changes together measure 3,152,677
-// packed bytes on Node 20. Allow room for small additions across releases.
-const MAX_TARBALL_BYTES = 3200 * 1024;
+// WORKSPACE compiler and starter measure about 2,889,000 compressed bytes on Node 20.
+// CodeApp bundles the pinned build dependencies so installs cannot float the transitive graph.
+// Node 23: 19,939,796 packed / 113,079,929 unpacked bytes, 8,024 files.
+// T4 selected UI/table/error-boundary/animation packages: ~20.84 MB gzip, ~117.61 MB unpacked / 8505 files.
+// T5/T6 add about 20 KiB compressed for navigation, optional samples, local preview and carrier guidance.
+// CodeApp bundled compiler and current main: 8,617 entries, 21,219,810 packed and 118,775,246 unpacked bytes.
+// Integrated CodeApp toolchain, ordinary workspace, Ask and Monitor: 21,353,189 packed,
+// 119,217,494 unpacked bytes and 8,671 files on Node 20. Keep single-file guards.
+const MAX_TARBALL_BYTES = 20896 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -312,54 +291,16 @@ const MAX_TARBALL_BYTES = 3200 * 1024;
 // Integrated package measured 10598408 unpacked bytes; next 16 KiB boundary.
 // Final theme/card integration: 10,594,585 unpacked bytes, still 837 entries.
 // Process sample safeguards and default-view readback together measure 10,461,568 unpacked bytes.
-// The bounded feedback command log and its exporter need the next 16 KiB step.
-// Safe date clearing adds one runtime module and focused Skill/locale guidance.
-// Node 20.18.1: baseline 10,485,069 bytes / 828 files; candidate 10,497,922 / 829.
-// Advance exactly one 16 KiB unpacked step; compressed and per-file caps stay fixed.
-// Digital employee guidance measures 10,521,531 unpacked bytes (+23,438 vs main).
-// Round to the next 16 KiB boundary; the per-file cap remains unchanged.
-// Main integration measures 10,678,375 unpacked bytes; next 16 KiB boundary.
-// Divider migration adds three runtime modules and one Skill; retain 16 KiB steps.
-// The same integration measures 10,741,233 unpacked bytes across 852 entries.
-// Native-display regression fixes and linked-card guide: next 16 KiB boundary.
-// Analysis command, contracts and Skill measure 10,788,569 bytes before final wording.
-// Advance two 16 KiB steps; keep the per-file cap unchanged.
-// Restored report/theme guidance and tile/card column boundaries measure
-// 10,813,364 unpacked bytes on Node 20. Advance one 16 KiB step;
-// compressed size, entry count and per-file caps remain unchanged.
-// Aligned sample help, recovery command contracts and complete usage guidance
-// measure 10,817,736 unpacked bytes on Node 20. Advance one 16 KiB step.
-// App i18n extraction, guarded migration, task verification and Canvas guidance:
-// Node 20.18.1 measures 10,863,123 unpacked bytes / 872 files.
-// Round to the next 16 KiB boundary; keep the single-file limit unchanged.
-// The same resource/source additions measure 10,909,053 unpacked bytes.
-// Device login plus main's theme/report guidance: 10,843,081 unpacked bytes.
-// Advance one 16 KiB step; the per-file cap stays unchanged.
-// Device login plus programmable-card surface diagnostics: Node 20 measures
-// 10,855,291 unpacked bytes. Advance one 16 KiB step for the combined runtime.
-// Combined app i18n, device authorization and card guards measure about 10.95 MB
-// unpacked on Node 20; advance to the next 16 KiB boundary.
-// Codex Windows persistence/readback, explicit storage diagnostics and their guide
-// measure 10,875,401 unpacked bytes on Node 20.18.1, +20,110 bytes over main.
-// Advance one 16 KiB step; compressed and single-file caps stay unchanged.
-// Typed auth-diagnostic discovery, storage failure notes and the Skill stop rule
-// bring Node 20 unpacked content to 10,879,672 bytes; next 16 KiB boundary.
-// Combined app i18n and authentication diagnostics measure 10,970,240 unpacked
-// bytes on Node 20.18.1; advance one 16 KiB step for the merged shipped content.
-// QwenWork organization login previously measured 10,902,088 unpacked bytes.
-// Existing-app migration, split and modernization guidance adds one shared workflow
-// and scoped consumer links. Node 20 measures 10,910,080 unpacked bytes;
-// advance one 16 KiB content step and retain the per-file cap.
-// Conditional automation deletion measures 10,923,329 unpacked bytes on Node 20.
-// With QwenWork login and both main changes, Node 20 and 22 measure
-// 10,945,745 unpacked bytes. Round up to the next 16 KiB boundary.
-// The merged runtime, parameter contracts and active guidance measure about
-// 11.05 MB unpacked; retain the next 16 KiB boundary and the single-file cap.
-// 同一发布包实测 11,069,811 解包字节，推进一档 16 KiB；单文件上限不变。
-// PR 与 main 的 Fast 主题修复合并测试时为 11,076,545 字节；再推进一档 16 KiB。
-// The same two shipped files measure 11,294,936 unpacked bytes; next 16 KiB step.
-// The same combined build measures 11,374,078 unpacked bytes.
-const MAX_UNPACKED_BYTES = 11 * 1024 * 1024;
+// Multi-file workspace adds three runtime modules and one skill. Baseline:
+// 10,461,568 unpacked bytes / 825 files; feature: about 10,488,000 bytes / 829 files.
+// Advance only unpacked and entry ratchets; compressed and single-file caps stay fixed.
+// Two workspace navigation/layout samples plus upload reconciliation: measured
+// 10,502,808 bytes / 832 files on Node 26; retain the next 16 KiB boundary.
+// The WORKSPACE flow and starter measure about 10,529,000 unpacked bytes on Node 20.
+// WORKSPACE connector/MCP guidance adds one reference: 10,540,459 bytes / 836 files.
+// Keep the compressed and single-file caps; round unpacked content to the next 16 KiB.
+// T3 adds twelve editable capability source files alongside the generated template.
+const MAX_UNPACKED_BYTES = 116464 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -412,32 +353,51 @@ const MAX_UNPACKED_BYTES = 11 * 1024 * 1024;
 // Measured on Node 26: 2,834,173 packed / 10,436,340 unpacked bytes, 824 files.
 // Byte and per-file budgets remain unchanged; account only for these two shipped files.
 // The report-to-native-datav orchestration skill adds one packaged entry.
-// Integrated package contains 837 required entries.
-// Feedback submission and attachment handling add two runtime modules.
-// Local feedback diagnostics add one runtime module.
-// The single-record date-clear helper adds exactly one packaged file.
-// Digital employee approval adds its entry and four focused references.
-// Main adds nine packaged files to the existing 837-file feature package.
-// Divider migration adds exactly four shipped files.
-// chart-colors adds exactly one runtime module and one public Skill.
-// Portal readback verifier, linked-card composition and its guide add three shipped files.
-// The programmable-card Skill adds its entry, two host guides and a dashboard-only design reference.
-// Shared command usage definitions add exactly one runtime file; byte caps stay unchanged.
-// The native-report custom-page Skill adds one entry and two focused references.
-// App i18n adds five runtime modules, one Canvas sample and one focused guide.
-// Device authorization adds exactly one shipped runtime module.
-// The merged device authorization module adds one entry to the app i18n package.
-// Two auth runtime modules and one scoped login reference add exactly three files.
-// One shared existing-app workflow is the only additional packaged file.
-// Conditional automation deletion adds one shipped runtime module.
-// 仅新增 app-version.js、trace-context.js 和 yida-app-version/SKILL.md。
-// QwenWork mascot catalog and generation/hosting guide add exactly two shipped
-// files. Raster originals stay outside npm; the catalog uses verified PC URLs.
-// The combined build ships 906 files, including the seed receipt lock.
-const MAX_ENTRY_COUNT = 920;
+// Workspace V2 page binding adds one schema transformation module. CI measured
+// 830 shipped files; keep compressed, unpacked and per-file byte budgets unchanged.
+// WORKSPACE adds the compiler, template reader and a pinned starter JSON.
+// Clean npm ci packaging also retains eight dependency release-note files.
+// T4.1 ships the report facade/hooks, chart/card source, shared contracts and carrier reference.
+// Measured 8549 files; retain the existing byte caps and advance the entry allowance by 16.
+// T5/T6 measure 8558 entries; add a bounded 12-entry allowance without changing unpacked/per-file caps.
+const MAX_ENTRY_COUNT = 8671;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
+const MAX_CODE_APP_DEPENDENCY_FILE_BYTES = 12 * 1024 * 1024;
+
+function isCodeAppDependencyPath(filePath) {
+  const lock = require('../lib/code-workspace/code-app-dependencies.json');
+  const parts = filePath.split('/');
+  const root = parts.slice(0, parts[1]?.startsWith('@') ? 3 : 2).join('/');
+  // fsevents is npm's macOS-only optional watcher dependency, never used by non-watch builds.
+  return root === 'node_modules/fsevents' || Object.hasOwn(lock.packages, root);
+}
 
 const REQUIRED_PACKAGE_FILES = [
+  'lib/app/workspace-page-guard.js',
+  ...['build.js', 'local.js', 'inspect.js', 'authoring.js', 'compare.js', 'selection.js', 'portable.js', 'page-bridge.js', 'cli-contract.js', 'runtime-contract.json', 'authoring-contract.json']
+    .map(name => `lib/code-workspace/${name}`),
+  'yida-skills/skills/yida-code-workspace/references/tools.md',
+  'lib/ask/ask.js',
+  'lib/ask/client.js',
+  'lib/ask/contract.js',
+  'lib/ask/conversation.js',
+  'lib/ask/operations.json',
+  'lib/monitor/monitor.js',
+  'yida-skills/skills/yida-ask/SKILL.md',
+  'yida-skills/skills/yida-ask/references/atomic-entry.md',
+  'yida-skills/skills/yida-ask/references/conversation.md',
+  'yida-skills/skills/yida-ask/references/operations.md',
+  'yida-skills/skills/yida-ask/references/query-analysis.md',
+  'yida-skills/skills/yida-ask/references/result-contract.md',
+  'yida-skills/skills/yida-ask/references/subjects-relations.md',
+  'yida-skills/skills/yida-monitor/SKILL.md',
+  'lib/code-workspace/code-app-dependencies.json',
+  'lib/code-workspace/code-app-dependencies.js',
+  'lib/code-workspace/code-app-typecheck.js',
+  'lib/code-workspace/code-app-css.js',
+  'lib/code-workspace/code-app.js',
+  'lib/code-workspace/code-app-template.js',
+  'lib/code-workspace/templates/yida-code-app-v1.json',
   'lib/auth/codex-windows.js',
   'lib/auth/diagnose.js',
   'yida-skills/skills/yida-login/references/codex-windows.md',
@@ -540,6 +500,10 @@ const REQUIRED_PACKAGE_FILES = [
   'lib/app/mobile-brand-tokens.js',
   'lib/app/report-theme-tokens.js',
   'lib/report/analysis-presentation.js',
+  'lib/samples/yida-code-workspace/analysis-card.jsx',
+  'lib/samples/yida-code-workspace/analysis-content.jsx',
+  'lib/samples/yida-code-workspace/analysis-card.css',
+  'yida-skills/skills/yida-code-workspace/references/analysis-cards.md',
   ...['analysis-card-content', 'analysis-card-explorer', 'canvas-analysis-card']
     .map(name => `lib/samples/openyida-scaffold/${name}.canvas.jsx`),
   ...['analysis-metric', 'analysis-chart', 'analysis-echarts']
@@ -705,6 +669,7 @@ function runNpmPackDryRun() {
   const npmBin = resolveNpmBin();
   const result = spawnSync(npmBin, ['pack', '--dry-run', '--json'], {
     encoding: 'utf8',
+    maxBuffer: 16 * 1024 * 1024,
     env: { ...process.env, npm_config_cache: npmCache, NPM_CONFIG_CACHE: npmCache },
     stdio: 'pipe',
   });
@@ -737,9 +702,10 @@ function runNpmPackDryRun() {
 
 function validateLargestFiles(files) {
   const sorted = [...files].sort((a, b) => b.size - a.size);
-  const oversized = sorted.find(file => file.size > MAX_SINGLE_FILE_BYTES);
+  const fileLimit = file => isCodeAppDependencyPath(file.path) ? MAX_CODE_APP_DEPENDENCY_FILE_BYTES : MAX_SINGLE_FILE_BYTES;
+  const oversized = sorted.find(file => file.size > fileLimit(file));
   if (oversized) {
-    fail(sizeLimitMessage(oversized.path, oversized.size, MAX_SINGLE_FILE_BYTES));
+    fail(sizeLimitMessage(oversized.path, oversized.size, fileLimit(oversized)));
   }
 
   return sorted.slice(0, 5).map(file => `${file.path} (${formatBytes(file.size)})`);
@@ -763,6 +729,9 @@ function validatePackageContents(files) {
   }
 
   for (const filePath of packagePaths) {
+    if (filePath.startsWith('node_modules/') && !isCodeAppDependencyPath(filePath)) {
+      fail(`dependency is outside the frozen CodeApp toolchain: ${filePath}`);
+    }
     const forbiddenPrefix = FORBIDDEN_PACKAGE_PREFIXES.find(prefix => filePath.startsWith(prefix));
     if (forbiddenPrefix) {
       fail(`local-only path was included: ${filePath}`);
@@ -819,4 +788,4 @@ function run() {
 
 if (require.main === module) {run();}
 
-module.exports = { getPackageBudgetErrors, MAX_TARBALL_BYTES, MAX_UNPACKED_BYTES, MAX_ENTRY_COUNT };
+module.exports = { getPackageBudgetErrors, MAX_TARBALL_BYTES, MAX_UNPACKED_BYTES, MAX_ENTRY_COUNT, isCodeAppDependencyPath };

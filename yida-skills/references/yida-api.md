@@ -1,6 +1,6 @@
 # 宜搭跨应用 JS API
 
-调用方式：`this.utils.yida.<函数名>(params)`
+本文调用示例使用 `this.utils.yida.<函数名>(params)`，只读参数与连接器标识见[参数事实](data-runtime-contracts.md)。
 
 所有接口返回 Promise，统一使用 `.then()` 和 `.catch()` 处理结果和异常。
 

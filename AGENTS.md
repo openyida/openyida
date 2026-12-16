@@ -183,7 +183,7 @@ openyida/
 
 ### 宜搭 API 调用
 - 所有宜搭 API 调用需通过 `loadAuthData` / `createAuthRef` 读取 token session，并由 HTTP 工具自动注入 `Authorization: Bearer <access_token>`
-- API 基础路径：`https://www.aliwork.com`
+- 默认平台域名为 `https://www.aliwork.com`；实际请求使用当前环境配置，不在命令中固定域名。
 - 参考 `yida-skills/references/yida-api.md` 了解完整 API 列表
 
 ### 环境检测
@@ -198,9 +198,9 @@ openyida/
 - 多组织账号测试时，优先传入 `--corp-id <corpId>`，不要由 AI 代理代替用户选择组织
 
 ### 自定义页面
-- 源码位于 `project/pages/src/`，使用 React + 宜搭 SDK
-- 发布前通过 `lib/core/babel-transform/` 进行 Babel 编译
-- 编译产物输出到 `project/pages/dist/`
+- 应用代码按工作区的 `project.json` 组织页面、公共模块和样式，由 `lib/code-workspace/build.js` 使用冻结配方构建全部入口。
+- 单文件 Canvas 使用 `lib/app/canvas-compile.js`；旧 JSX 页面使用 `lib/core/babel-transform/`，按页面类型选择编译入口。
+- 单文件工程可使用 `project/pages/src/` 与 `project/pages/dist/`；应用代码的输出目录以构建回执为准。
 
 ### yida-skills 架构规范
 - **源码目录** 保持为 `yida-skills/`，便于与历史安装路径和 Codex/OpenYida 插件兼容
@@ -213,19 +213,21 @@ openyida/
 
 ### yida-skills 技能路由规则（Agent 必读）
 
+全码应用（CODE_APP）与普通宜搭应用是平行路径。已有应用以已核实的 appTag 为准；新建应用按明确的载体意图路由。仅指定 `yida-code-workspace` 不决定载体，它只管理两种应用的源码工作区；普通单页继续对应页面技能，CODE_APP 生成由 `yida-code-app` 编排。目标类型与意图冲突先确认，不直接转换。载体分流集中在总入口和技能索引，普通业务子技能只保留自己的执行契约，不重复 CodeApp 导流。后续 Fast/Plan 和普通页面补齐规则仅适用于普通应用。
+
 Fast 完整应用按 yida-app/workflow/fast-build.md 在范围明确后立即创建/复用应用，独立生成 app_theme.css 与页面，不等待完整 JSON/方案校验，不生成独立 PRD/design.md/Plan HTML/page-spec；旧文档输入按 yida-app/references/fast-context.md 映射。Plan 保留方案物化、确认与派生文档流程。
 
 完整应用先分析需求，首次搭建按 `yida-requirement-analysis/workflow/prepare-brief.md` 确认未决事项，再按已选 Fast / Plan 推进。Fast 沿用需求分析并直接生成短执行上下文；Plan 只在用户确认当前版本后交接派生文件，不再运行 Fast。
 
-**当用户首次创建完整应用/系统/平台时，AI agent 必须加载 `yida-app` 子技能作为唯一编排入口**，由 `yida-app` 按阶段调度 `yida-prd`（业务 PRD）、`yida-design`（视觉设计）、`yida-create-app`、`yida-create-form-page`、`yida-canvas-custom-page`、`yida-publish-page` 等子技能。
+**应用搭建先区分平行路径：全码应用（CODE_APP）直接加载 `yida-code-app`；普通宜搭完整应用/系统/平台加载 `yida-app` 作为编排入口**，由 `yida-app` 按阶段调度 `yida-prd`（业务 PRD）、`yida-design`（视觉设计）、`yida-create-app`、`yida-create-form-page`、`yida-canvas-custom-page`、`yida-publish-page` 等子技能。
 
 | 禁止（NEVER DO） | 正确做法（MUST DO） |
 |------|------|
-| 首次搭建应用时直接调用 `openyida create-app` 然后手动拼接 create-form / create-page / publish | 首次搭建时加载 `yida-app` 子技能，由它按标准编排流程执行 |
+| 首次搭建普通应用时直接调用 `openyida create-app` 然后手动拼接 create-form / create-page / publish | 普通应用首次搭建时加载 `yida-app` 子技能，由它按标准编排流程执行 |
 | 跳过 PRD 设计阶段，凭感觉定义字段和页面结构 | Fast 直接沿用已确认业务、数据、角色、规则与验收，按操作核对真实回执，不以完整 JSON 为创建前置；Plan 由业务源事实物化 PRD。按各自已校验输入创建资源 |
 | 把 `yida-create-app` 当作“搭建应用”的入口 | `yida-create-app` 只是 `yida-app` 编排流程中的一个阶段步骤 |
 
-触发条件：用户消息包含“搭建应用”“创建系统”“做一个管理系统”“从零创建应用”“build an app”等完整应用构建意图，必须路由到 `yida-app`。完整路由规则详见 `yida-skills/SKILL.md` 的"第二步：意图路由"章节。
+普通应用触发条件：用户消息包含“搭建应用”“创建系统”“做一个管理系统”“从零创建应用”“build an app”等完整应用构建意图，且未明确选择全码路径时，路由到 `yida-app`。完整路由规则详见 `yida-skills/SKILL.md` 的 Step 3：意图识别。
 
 ## 开发注意事项
 

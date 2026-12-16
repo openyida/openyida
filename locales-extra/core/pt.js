@@ -5,6 +5,34 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  code_workspace: {
+    not_enabled: 'O código de aplicação não está habilitado para este aplicativo.',
+    capability_invalid: 'Resposta de recurso inválida. Verifique a versão do serviço.',
+    sync_conflict: 'Existem conflitos. Revise as diferenças e resolva os arquivos em conflito antes de sincronizar para um novo diretório.',
+    selection_conflict: 'A seleção difere do arquivo atual ou corresponde a vários locais. Revise o rascunho local ou selecione o código novamente.',
+    portable_failed: 'A validação ou migração do projeto está incompleta. Revise os detalhes e preserve o relatório de migração antes de continuar.',
+    single_page_blocked: "Esta página é gerenciada pelo código do aplicativo. Use code-workspace ou o editor de código do aplicativo.",
+    import_package_blocked: 'Este pacote não contém o projeto de código completo. Exporte novamente a partir do aplicativo de origem e repita a importação. Nenhum recurso foi criado.',
+    description: 'Gerencia arquivos de código e componentes compartilhados; compila e visualiza localmente, salva o código e publica versões do aplicativo.',
+    invalid_module: 'A verificação da configuração do componente ou do código falhou. Confira os detalhes do erro, os arquivos de entrada e a configuração antes de tentar novamente.',
+    prepare_failed: "Não foi possível preparar o código. Os arquivos locais foram preservados; confira a tarefa e as permissões de acesso.",
+    local_receipt_changed: 'O registro de versão do projeto local mudou. Os arquivos de código foram preservados. Confira o diretório e a versão do projeto antes de tentar novamente.',
+  },
+  monitor: { description: "Monitoramento proativo YiDA: preparar regras, registrar, consultar e controlar tarefas" },
+  ask: {
+    app_selection_help: 'Reutilize um ID de aplicação explícito. Se selection.status=needs_selection, pergunte ao utilizador e aguarde. Inicialize a aplicação escolhida e envie a pergunta original. Reutilize os esquemas de capacidades conhecidos.',
+    capability_unavailable: "O servidor não suporta a operação ou os parâmetros necessários. Atualize o servidor ou utilize as capacidades anunciadas.",
+    description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',
+    invalid_arguments: 'Invalid ask arguments. Run openyida ask --help and use capabilities for the operation input schema.',
+    confirmation_required: 'Show the original proposal or notification and obtain explicit user confirmation before using --confirm.',
+    invalid_session: 'The current session identity or business origin changed. Check the active OpenYida session.',
+    invalid_response: 'The ask service returned an incompatible response. Check the service contract version.',
+    forbidden: 'The current identity cannot perform this operation. Do not bypass permissions by logging in or switching identities.',
+    auth_required: 'Ask authentication is unavailable. Restore the OpenYida session without replaying business actions.',
+    request_failed: 'The ask request did not complete. Check service availability and the returned error information.',
+    result_unknown: 'The operation outcome is unknown. Inspect actual business state before retrying.',
+    managed_unsupported: 'Ask requires an ordinary CLI user session; managed task grants cannot be used.',
+  },
   i18n_management: require('../../lib/core/locales/en').i18n_management,
   data_excel: {
     arguments: "Verifique a operação do Excel, o formulário padrão, os argumentos e a ajuda.",
@@ -224,6 +252,7 @@ module.exports = {
     cmd_create_form_batch: 'Criar formulários em paralelo conforme as dependências',
     cmd_create_form: 'Criar página de formulário',
     cmd_list_form_icons: 'Listar ícones de navegação de formulário disponíveis',
+    cmd_draft_form: 'Aplicar alterações a um rascunho de formulário lido de stdin e gerar o resultado em JSON',
     cmd_validate_form: 'Validate form field JSON locally',
     cmd_update_form: 'Atualizar página de formulário',
     cmd_list_forms: 'Listar formulários/páginas de um app',
@@ -267,6 +296,7 @@ module.exports = {
     cmd_agent_center: 'Gerenciar delegações de processo e desligamento',
     group_process: 'Processos',
     cmd_configure_process: 'Configurar e publicar regras de processo; Adicionar aprovadores e encaminhar via JSON nodes[].actions.normalActions/appendActions',
+    cmd_process_draft: 'Compilar localmente alterações em um rascunho de aprovação ou automação',
     cmd_create_process: 'Criar formulário de processo (tudo-em-um); Adicionar aprovadores e encaminhar via JSON nodes[].actions.normalActions/appendActions',
     create_process_notes: "formMode=create|reuse distingue criação e reutilização. Ao reutilizar, formTitle e fieldCount são null (não consultados); a criação retorna nome e quantidade de campos. Isso também vale para falhas de configuração. Verifique success e verificationLevel. Use --replace apenas com autorização explícita para substituir todo um processo existente, rascunho ou publicado.",
     cmd_ai_form_setting: 'Manage process form AI approval prompts',
@@ -330,11 +360,13 @@ module.exports = {
     docs: '📚 Documentação:'
   },
   app_list: {
-    usage: 'Uso: openyida app-list [--type managed|created] [--page N] [--size N]',
+    usage: 'Uso: openyida app-list [--type managed|created] [--page N] [--size N] [--keyword <text>] [--json]',
     options: 'Opções:',
     option_type: '  --type TYPE  Escopo: managed (padrão) ou created',
     option_page: '  --page N     Número da página, padrão: 1',
     option_size: '  --size N     Tamanho da página, padrão: 16',
+    option_keyword: '  --keyword TEXT  Filtrar nomes na página atual, sem paginação automática',
+    option_json: '  --json      Devolver items, paginação e estado de seleção',
     option_help: '  --help, -h   Mostrar esta ajuda',
     invalid_type: 'Valor de --type inválido “{0}”; valores válidos: {1}',
     invalid_positive_integer: '{0} deve ser um inteiro positivo; valor recebido: “{1}”',
@@ -886,10 +918,12 @@ module.exports = {
     unknown: 'unknown'
   },
   create_app: {
+    invalid_response: 'A resposta de criação não permite confirmar o ID do aplicativo. Verifique a lista de aplicativos antes de tentar novamente para evitar duplicatas.',
+    code_app_unverified: 'O aplicativo foi criado, mas não foi possível verificar o tipo CODE_APP. Confira o ID retornado antes de criar outro aplicativo.',
     modern_theme_unverified: "O aplicativo foi criado, mas não foi possível verificar seu tema moderno. Verifique o ID retornado; não recrie o aplicativo nem mude para o tema antigo.",
     update_only_option: '{0} só está disponível para atualizar. Crie o aplicativo primeiro e use openyida update-app <appType>.',
     title: '  create-app - Ferramenta de criação de aplicativos Yida',
-    usage: 'Uso: openyida create-app "<nome do app>" [--json] ou openyida create-app --name "<nome do app>" [--desc "..."] [--json]',
+    usage: 'Uso: openyida create-app "<nome do app>" [--code-app] [--i18n-file <translations.json>] [--json] ou openyida create-app --name "<nome do app>" [--desc "..."] [--code-app] [--i18n-file <translations.json>] [--json]',
     example: 'Exemplo: openyida create-app --name "Meu App" --desc "Descricao do app"',
     available_icons: '\nAvailable icons:',
     icons_list: '  xian-xinwen, xian-zhengfu, xian-yingyong, xian-xueshimao, xian-qiye,\n' +
@@ -1624,6 +1658,7 @@ module.exports = {
     canvas_icon_export_unavailable: 'Linha {2}: a biblioteca de ícones do runtime Yida {0} não exporta {1}. Escolha um ícone compatível e recompile. Alternativas: {3}.',
     canvas_unbound_identifiers: 'O código-fonte do Code Canvas contém identificadores não declarados: {0}. Adicione no mesmo arquivo a importação ou declaração de função, Ref, estado ou variável local ausente e mantenha o mesmo nome em todas as referências. Se um runtime não padrão fornecer o identificador, acesse-o explicitamente por window.<name> ou parentWindow.<name> e verifique antes se ele existe.',
     canvas_instance_api_unavailable: 'Os componentes do Code Canvas não podem usar estas APIs de instância JSX da plataforma: {0}. Use hooks do React, props ou a ponte de dados window.__OPENYIDA_YIDA_API__.',
+    canvas_workspace_mount_unsupported: 'Não é possível preservar com segurança a lógica de carregamento da página. Converta-a em uma função ou referência de ação antes de vincular o código da aplicação.',
     step_login: '\n🔑 Step 2: Ler credenciais de login',
     step_publish: '\n📤 Step 3: Publicar esquema\n',
     resend_save_csrf: '  🔄 Resending saveFormSchema request (csrf_token refreshed)...',

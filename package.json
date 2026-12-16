@@ -1,6 +1,6 @@
 {
   "name": "openyida",
-  "version": "2026.12.15-1",
+  "version": "2026.12.16-beta.0",
   "description": "OpenYida CLI - AI 宜搭应用开发工具（安装即用，零配置）",
   "bin": {
     "openyida": "bin/yida.js",
@@ -63,7 +63,8 @@
     "check:package": "npm pack --dry-run",
     "check:release": "npm run check:ci",
     "check:ci": "bash scripts/validate-ci.sh",
-    "postinstall": "node scripts/postinstall.js"
+    "postinstall": "node scripts/postinstall.js",
+    "build:code-app-toolchain": "node scripts/build-code-app-toolchain.js && node scripts/build-code-app-template.js"
   },
   "keywords": [
     "yida",
@@ -96,15 +97,41 @@
     "@babel/preset-typescript": "^7.29.7",
     "@babel/traverse": "^7.29.12",
     "@babel/types": "^7.29.11",
+    "@radix-ui/react-dialog": "1.1.15",
+    "@radix-ui/react-label": "2.1.7",
+    "@radix-ui/react-separator": "1.1.7",
+    "@radix-ui/react-slot": "1.2.3",
+    "@radix-ui/react-tabs": "1.1.13",
+    "@tanstack/react-table": "8.21.3",
+    "@types/react": "19.2.9",
+    "@types/react-dom": "19.2.3",
+    "autoprefixer": "10.4.21",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "esbuild": "0.25.12",
+    "esbuild-wasm": "0.25.12",
     "esprima": "4.0.1",
+    "fflate": "^0.8.3",
     "globals": "^17.11.0",
     "js-yaml": "^4.3.2",
+    "lucide-react": "0.548.0",
+    "postcss": "8.5.34",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "react-error-boundary": "6.0.0",
+    "react-router-dom": "6.30.6",
+    "sonner": "2.0.7",
+    "tailwind-merge": "2.6.0",
+    "tailwindcss": "3.4.17",
+    "tailwindcss-animate": "1.0.7",
+    "typescript": "5.9.3",
     "uglify-js": "^3.19.3"
   },
   "devDependencies": {
     "eslint": "^8.50.0",
     "eslint-plugin-import": "^2.32.0",
     "jest": "^29.7.0",
+    "jsdom": "26.1.0",
     "ws": "8.22.0"
   },
   "jest": {
@@ -123,9 +150,34 @@
     "endpoint": "https://www.aliwork.com/openyida/agent-api"
   },
   "optionalDependencies": {
-    "@openyida/local-agent-runtime-darwin-arm64": "0.1.8",
-    "@openyida/local-agent-runtime-darwin-x64": "0.1.8",
-    "@openyida/local-agent-runtime-win32-x64": "0.1.8",
-    "@openyida/local-agent-runtime-win32-arm64": "0.1.8"
-  }
+    "@openyida/local-agent-runtime-darwin-arm64": "0.1.9",
+    "@openyida/local-agent-runtime-darwin-x64": "0.1.9",
+    "@openyida/local-agent-runtime-win32-arm64": "0.1.9",
+    "@openyida/local-agent-runtime-win32-x64": "0.1.9"
+  },
+  "bundleDependencies": [
+    "@radix-ui/react-dialog",
+    "@radix-ui/react-label",
+    "@radix-ui/react-separator",
+    "@radix-ui/react-slot",
+    "@radix-ui/react-tabs",
+    "class-variance-authority",
+    "clsx",
+    "lucide-react",
+    "react",
+    "react-dom",
+    "react-router-dom",
+    "sonner",
+    "tailwind-merge",
+    "typescript",
+    "@types/react",
+    "@types/react-dom",
+    "esbuild-wasm",
+    "tailwindcss",
+    "postcss",
+    "autoprefixer",
+    "@tanstack/react-table",
+    "react-error-boundary",
+    "tailwindcss-animate"
+  ]
 }

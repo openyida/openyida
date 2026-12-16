@@ -44,6 +44,11 @@ describe('create-app argument parsing', () => {
       const file = path.join(dir, 'texts.json');
       fs.writeFileSync(file, JSON.stringify({ appName: { zh_CN: '客户', en_US: 'Customers' }, description: { zh_CN: '客户资料', en_US: 'Customer details' } }));
       const params = parseCreateAppArgs(['--name', '客户', '--i18n-file', file]);
+      const codeApp = parseCreateAppArgs(['--code-app', '--i18n-file', file, '--name', '客户']);
+      expect(codeApp.codeApp).toBe(true);
+      const codePayload = buildCreateAppPayload(codeApp, {}, 'zh_CN', 'n', 'n');
+      expect(JSON.parse(codePayload.appName)).toMatchObject({ zh_CN: '客户', en_US: 'Customers' });
+      expect(JSON.parse(codePayload.description).en_US).toBe('Customer details');
       for (const mode of ['modern', 'legacy']) {
         const payload = buildCreateAppPayload(params, {}, 'zh_CN', 'n', 'n', mode);
         expect(payload.createWithModernTheme).toBe(mode === 'modern' ? 'y' : 'n');
