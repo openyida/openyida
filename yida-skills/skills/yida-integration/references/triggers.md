@@ -11,6 +11,7 @@
 | 指定流程节点完成操作 | `events: ["activityTask"]`，同时给出 `approvalActions/approvalNodeIds` |
 | 指定字段内容变化 | `events: ["update"]` 加 `changedFields`，见下文 |
 | 到指定时间或重复执行 | `schedule`，见下文 |
+| 点击普通表单原生自定义按钮 | `trigger: {"type":"customButton"}`，见下文 |
 
 流程事件的 `approvalActions` 使用实际需要的 `agree/disagree/terminated`；节点 ID 从目标流程读取。只用 CLI 选项时使用 `--events/--approval-actions/--approval-node-ids`。使用 `--spec` 时在文件中写完整配置，这些选项不会自动补入文件。
 
@@ -31,7 +32,10 @@
 }
 ```
 
-以上示例只展示触发设置，后续节点按任务补齐。应用事件、手动或卡片触发当前只能查询，CLI 尚未封装创建。保留原触发方式，需要时在平台配置。
+
+## 自定义按钮触发
+
+在普通表单中使用 `trigger: {"type":"customButton"}` 和非空 `nodes`。触发配置与 `events`、`--events`、`schedule`、字段变更及审批事件互斥。`getSelf` 按 `__masterdata_form_inst_id` 读取当前记录。发布时读取具体版本，核对 type 6、当前表单和 `FormActionEvent`；再将输出的 `processCode` 传给同表单的 [`custom-button` 的 `invokeFlow`](../../yida-custom-button/SKILL.md)。写入回执不明时先按表单或 `processCode` 核对，避免重复创建。运行验收点按原生按钮并回读该记录及执行日志。
 
 ## 基本定时
 

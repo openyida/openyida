@@ -2,13 +2,47 @@
 
 const fs = require('fs');
 const path = require('path');
-const { auditPalette, validatePalette } = require('../lib/design/palette-contrast');
+const { auditPalette, validatePalette, auditSurfaceHierarchy } = require('../lib/design/palette-contrast');
 const { loadThemeIndex, DESIGN_SKILL_ROOT, resolveThemeColors } = require('../lib/design-plan/themes');
 const { applyDesignTokens } = require('../lib/app/theme-from-design');
 const { rootDeclarations } = require('../lib/core/theme-brand-scale');
 const { parseDesignDocument, serializeDesignDocument } = require('../lib/design/document');
 const base = fs.readFileSync(path.join(DESIGN_SKILL_ROOT, 'references/theme/app-custom-theme-template.css'), 'utf8');
 const defaults = rootDeclarations(base.replace(/\/\*[\s\S]*?\*\//g, ''));
+
+test('readable text does not hide a flat navigation/workspace/form hierarchy', () => {
+  const tokens = { ...defaults, '--pod-app-root-bg-color': '#EEEEF4', '--pod-page-bg-color': '#EEEEF4',
+    '--pod-shell-theme-bg-color': '#EEEEF4', '--pod-nav-l-container-bg': 'var(--pod-shell-theme-bg-color)',
+    '--yida-form-content-bgcolor': 'transparent', '--pod-page-surface-bg-color': 'transparent',
+    '--pod-shell-content-container-bg-color': 'transparent', '--pod-card-bg-color': '#FFFFFF',
+    '--color-text1-3': '#535861', '--pod-nav-menu-bg-selected-color': '#FFFFFF',
+    '--pod-nav-item-text-selected-color': '#272738' };
+  const before = JSON.stringify(tokens);
+  const report = validatePalette(tokens).surfaceHierarchy;
+  expect(report.status).toBe('review-required');
+  expect(report.findings.map(item => item.role)).toEqual(['navigation.workspace', 'navigation.l-workspace', 'form.workspace', 'page.surface', 'shell.content']);
+  expect(report.checks.every(item => item.ratio === 1)).toBe(true);
+  expect(JSON.stringify(tokens)).toBe(before);
+});
+
+test('monochrome with declared boundaries stays a nonblocking visual review', () => {
+  const report = auditSurfaceHierarchy({ ...defaults, '--pod-page-bg-color': '#FFFFFF',
+    '--pod-shell-theme-bg-color': '#FFFFFF', '--pod-page-surface-border': '1px solid #CCCCCC' });
+  expect(report.findings).toContainEqual(expect.objectContaining({ role: 'navigation.workspace', code: 'SURFACE_SEPARATION_REVIEW' }));
+  expect(report.status).toBe('review-required');
+});
+
+test('different planes still require runtime verification; unknown colors never pass', () => {
+  const tokens = { '--pod-app-root-bg-color': '#EEEEEE', '--pod-page-bg-color': '#EEEEEE',
+    '--pod-shell-theme-bg-color': '#17251D', '--pod-nav-l-container-bg': '#17251D',
+    '--yida-form-content-bgcolor': '#FFFFFF', '--pod-page-surface-bg-color': '#FFFFFF',
+    '--pod-shell-content-container-bg-color': '#FFFFFF' };
+  expect(auditSurfaceHierarchy(tokens)).toMatchObject({ status: 'runtime-check-required', findings: [], unresolved: [] });
+  tokens['--yida-form-content-bgcolor'] = 'var(--missing)';
+  expect(auditSurfaceHierarchy(tokens).unresolved).toContainEqual(expect.objectContaining({ role: 'form.workspace' }));
+  tokens['--yida-form-content-bgcolor'] = 'rgba(238,238,238,.5)';
+  expect(auditSurfaceHierarchy(tokens).findings).toContainEqual(expect.objectContaining({ role: 'form.workspace' }));
+});
 
 test.each(loadThemeIndex().themes)('$themeId reports unresolved and low-contrast pairs without changing authored colors', theme => {
   const source = fs.readFileSync(path.join(DESIGN_SKILL_ROOT, theme.templatePath), 'utf8');

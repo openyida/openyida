@@ -61,6 +61,40 @@ describe('integration control-plane readback', () => {
       code: 'INTEGRATION_READBACK_DATA_DELETE_MISMATCH',
     });
   });
+  test('checks the exact published manual trigger identity, accepting the native eventType field', async () => {
+    const input = { appType: 'APP-TEST', formUuid: 'FORM-TRIGGER', processCode: 'LPROC-MANUAL',
+      expectedStatus: 'y', expectedCustomButton: 'manual-start' };
+    const start = { triggerType: 'FormActionEvent', formUuid: input.formUuid };
+    const detail = { schema: { componentName: 'CanvasEngine', children: [
+      { componentName: 'StartNode', id: 'manual-start', props: { start } },
+    ] } };
+    const flow = { formUuid: input.formUuid, processCode: input.processCode, status: 'y', eventType: 6 };
+    const version = { code: input.processCode, status: 'PUBLISHED', id: 51, version: '2' };
+    const dependencies = {
+      listAllLogicflows: jest.fn(async () => [flow]),
+      getLogicflowDetail: async () => ({ success: true, content: detail }),
+      queryProcessVersions: jest.fn(async () => ({ success: true, content: { data: [version] } })),
+      getProcessById: jest.fn(async () => ({ success: true, content: detail })),
+    };
+    await expect(verifyLogicflowFinalState({}, input, dependencies)).resolves.toMatchObject({
+      customButtonVersion: { processId: '51', processVersion: 2 },
+    });
+    expect(dependencies.getProcessById).toHaveBeenCalledWith({}, expect.objectContaining({ processId: '51', processVersion: 2 }));
+    start.formEventType = ['insert'];
+    await expect(verifyLogicflowFinalState({}, input, dependencies)).rejects.toMatchObject({
+      code: 'INTEGRATION_READBACK_CUSTOM_BUTTON_VERSION_UNVERIFIED',
+    });
+    delete start.formEventType;
+    version.code = 'LPROC-OTHER';
+    await expect(verifyLogicflowFinalState({}, input, dependencies)).rejects.toMatchObject({
+      code: 'INTEGRATION_READBACK_CUSTOM_BUTTON_VERSION_UNVERIFIED',
+    });
+    flow.eventType = 1;
+    await expect(verifyLogicflowFinalState({}, input, dependencies)).rejects.toMatchObject({
+      code: 'INTEGRATION_READBACK_CUSTOM_BUTTON_TYPE_MISMATCH',
+    });
+  });
+
   test('verifies persisted batch controls and rejects a silent batch-to-single downgrade', async () => {
     const built = buildSpecProcessAndViewJson({ ...batchFixture(), appType: 'APP-TEST', formUuid: 'FORM-QUOTE' });
     const detail = JSON.parse(JSON.stringify(built.viewJson));

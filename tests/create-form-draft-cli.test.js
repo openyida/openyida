@@ -352,7 +352,7 @@ describe('create-form draft CLI', () => {
   test('advertises draft inputs and modes in help', () => {
     const help = runDraft(['--help']);
     expect(help.status).toBe(0);
-    expect(help.stdout).toContain(`${draftUsage} | ${readDraftUsage}`);
+    expect(help.stdout.split(/\r?\n/).slice(0, 2)).toEqual([draftUsage, `openyida ${readDraftUsage}`]);
     expect(help.stdout.split(/\r?\n/)).toEqual(expect.arrayContaining([fileDraftExample, indexDraftExample, inspectDraftExample]));
     expect(help.stdout).not.toContain('request.json');
   });

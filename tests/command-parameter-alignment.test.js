@@ -14,6 +14,51 @@ const entries = flattenCommandManifest();
 const entry = id => entries.find(command => command.id === id);
 const args = (id, tokens) => validateCommandArguments(entry(id), tokens);
 
+test('capability identity changes when action parameters or global flags change', () => {
+  const { buildCommandManifestDigest } = require('../lib/core/agent-capabilities');
+  const manifest = buildCommandManifest();
+  const changed = JSON.parse(JSON.stringify(manifest));
+  changed.commands.find(command => command.id === 'app-version').invocations
+    .find(action => action.path[0] === 'rollback').args.find(arg => arg.name === 'version').required = false;
+  expect(buildCommandManifestDigest(changed)).not.toBe(buildCommandManifestDigest(manifest));
+  const globals = JSON.parse(JSON.stringify(manifest));
+  globals.global_options[0].builder_options = ['--other-session'];
+  expect(buildCommandManifestDigest(globals)).not.toBe(buildCommandManifestDigest(manifest));
+});
+
+test('version actions declare the same arguments accepted by the actual parser', () => {
+  const { ACTIONS, parseArgs } = require('../lib/app/app-version');
+  const { validateDeclaredCommandPaths } = require('../scripts/lib/command-alignment');
+  expect(validateDeclaredCommandPaths(entry('app-version'), Object.keys(ACTIONS))).toEqual([]);
+  for (const action of Object.keys(ACTIONS)) {
+    const tokens = ['APP_1', ...(action === 'rollback' ? ['v1'] : []),
+      ...(action === 'create' ? ['--desc', 'checkpoint'] : []), '--json'];
+    expect(args('app-version', [action, ...tokens])).toEqual([]);
+    expect(parseArgs(action, tokens)).toMatchObject({ appType: 'APP_1', json: true });
+  }
+  expect(args('app-version', ['rollback', 'APP_1'])).toEqual(expect.arrayContaining([expect.stringContaining('missing version')]));
+  expect(args('app-version', ['list', 'APP_1', '--description', 'ignored'])).toEqual(expect.arrayContaining([expect.stringContaining('unknown option')]));
+  expect(args('app-version', ['list', 'APP_1', 'extra'])).toEqual(expect.arrayContaining([expect.stringContaining('unexpected positional')]));
+  for (const flag of ['--description', '--desc', '-d']) {
+    const tokens = ['APP_1', `${flag}=checkpoint`];
+    expect(args('app-version', ['create', ...tokens])).toEqual([]);
+    expect(parseArgs('create', tokens)).toMatchObject({ description: 'checkpoint' });
+  }
+  expect(buildCommandManifest().global_options).toEqual(expect.arrayContaining([
+    expect.objectContaining({ builder_options: ['--session-id'] }),
+  ]));
+});
+
+test('Skill examples with environment injection and global trace parameters are checked rather than skipped', () => {
+  const content = '```bash\nOPENYIDA_SESSION_ID=<sessionId> openyida app-version rollback APP_1\n```';
+  expect(validateSkillCommandExamples(content, entries, ['app-version']))
+    .toEqual(expect.arrayContaining([expect.stringContaining('missing version')]));
+  const prefix = '```bash\nopenyida --session-id session app-version rollback APP_1 v1 --json\n```';
+  expect(validateSkillCommandExamples(prefix, entries, ['app-version'])).toEqual([]);
+  expect(validateSkillCommandExamples('```bash\nopenyida get-schema APP_1 FORM_1 > schema.json\n```', entries, ['get-schema'])).toEqual([]);
+  expect(validateSkillCommandExamples('```bash\nopenyida app-version create APP_1 --description "before > after # note"\n```', entries, ['app-version'])).toEqual([]);
+});
+
 test('Skill command IDs resolve to existing manifest entries and stale IDs fail the same validator', () => {
   const index = require('../yida-skills/skills-index.json');
   expect(validateSkillCommandReferences(index, entries)).toEqual([]);
@@ -52,6 +97,22 @@ test('query and get have different required instance and form parameters', () =>
   expect(args('data', ['query', 'subform', 'APP', 'FORM', '--inst-id', 'FINST']))
     .toContain('data: missing tableFieldId');
   expect(args('data', ['get', 'subform', 'APP'])).toContain('data: unknown subcommand');
+});
+
+test('application name aliases and diagnostic report flags agree with the command contract', () => {
+  const { parseCreateAppArgs } = require('../lib/app/create-app');
+  for (const tokens of [['客户'], ['--name', '客户'], ['-n', '客户', '-d', '客户资料']]) {
+    expect(args('create-app', tokens)).toEqual([]);
+    expect(parseCreateAppArgs(tokens)).toMatchObject({ appName: '客户' });
+  }
+  expect(args('create-app', [])).toContain('create-app: at_least_one of appName, name');
+  expect(args('create-app', ['客户', '--theme-file', 'theme.css']))
+    .toContain('create-app: unknown option --theme-file');
+  expect(() => parseCreateAppArgs(['客户', '--theme-file', 'theme.css'])).toThrow();
+  expect(args('doctor', ['--report', 'markdown'])).toEqual([]);
+  expect(args('doctor', ['--repair', '--production', '--app', 'APP'])).toEqual([]);
+  expect(entry('doctor').sideEffect.mutating_actions).toContain('--report');
+  expect(entry('doctor').permission.ask_actions).toContain('--auto-submit');
 });
 
 test('write payload choices and identity/confirmation gates are declared per operation', () => {

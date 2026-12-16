@@ -59,6 +59,8 @@ CLI 的 `assetTasks` 是派发输入，后台执行能力来自宿主。仅支�
 
 工具不可用时复用用户图片，记录剩余缺口，继续其他页面。
 
+千问办公章鱼仔装饰按 [章鱼仔装饰素材](../yida-design/references/qwenwork-mascot-assets.md) 处理：已有用户/官方图片优先；有真实生图工具且场景需要新图时，锁定角色参考图后生成；不能生图或现成素材适配时按六款场景清单选择兜底。生成图和兜底图均标记 `source=generated`、`isIllustrative=true`，不把通用图库照片作为章鱼仔替代。用户指定图片平台时取真实 PC 链接后再按本技能验证。
+
 ## 3. 最多两轮，按页面并发
 
 优先用用户图片，其次搜索 **Unsplash / Pexels**；设计允许示意图时可用宿主生图。来源填写 `source=user|search|generated`，生成图标记 `isIllustrative=true`。

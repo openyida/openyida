@@ -5,6 +5,19 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_excel: {
+    arguments: "Excel 操作、通常フォーム、引数、ヘルプを確認してください。",
+    file: "対応形式とサイズ制限を満たすローカルファイルを指定してください。",
+    mapping: "シートの列名とフォームのフィールド ID を確認してください。それぞれ一意である必要があります。",
+    sheet: "子テーブルを含まない単一シートの XLSX を指定してください。",
+    request: "Excel 操作を確認できません。処理段階とプラットフォームのエラーコードを確認してください。",
+    submission: "タスクの送信結果を確認できません。操作履歴を確認してください。",
+    task: "現在のフォームと検索範囲で対象タスクを確認できません。",
+    file_url: "現在の宜搭環境のファイルであることを確認できません。",
+    download: "ブックをダウンロードできません。タスクの状態、有効期限、保存先を確認してください。",
+    selection: "絞り込んだレコードを確認できなかったため、エクスポートタスクは送信されませんでした。",
+  },
   import_theme: {
     usage: '使用法: openyida import <file> [name] --theme-mode modern|legacy [--json]',
     choice_required: '再作成の前に、最新の YiDA テーマ（推奨、使いやすさが向上しますが外観が変わる場合があります）か元のテーマを維持するかを確認してください。明示的な回答後に --theme-mode modern、または確認済みの元のモード modern/legacy を指定します。元のモードが不明な場合は先に確認してください。アプリは作成されていません。',
@@ -338,6 +351,8 @@ module.exports = {
   },
 
   cli: {
+    invalid_session_id: '--session-id には、HTTP ヘッダーで使用できる空でないセッション ID が必要です。',
+    session_id_option: 'コマンドの前後に指定できる実際のセッション ID。セッション環境変数より優先されます。',
     design_plan_entry_mode_required: '利用方式を選択してください：共通の業務画面（unified）、利用者画面と業務処理画面を分離（service-management）、利用者画面のみ（frontend-only）、業務処理画面のみ（backend-only）。',
     design_plan_backend_only_roles: 'backend-only では、すべての入口の role を management にしてください。',
     design_plan_local_menu_binding: 'ローカルメニュー {0} には表示ページと viewKey が必要です。入口 {1} の sceneKey はページの sceneKey、resource はページの name と一致し、viewKey は空でない必要があります。すべての役割に適用されます。',
@@ -2530,3 +2545,48 @@ Object.assign(module.exports.agent || (module.exports.agent = {}), {
   runtime_catalog_unavailable: 'このシステムの実行コンポーネント設定がありません。インストールが完全で、OS とプロセッサのアーキテクチャがサポートされているか確認してください。',
   development_paths_required: '開発モードには --runtime-path と --runtime-manifest の両方が必要です。'
 });
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_app_version: 'アプリのドラフトバージョンを管理（作成 / 一覧 / ロールバック / 公開）',
+});
+
+Object.assign(module.exports, {
+  app_version: {
+    title: 'Yida アプリドラフトバージョン管理',
+    description_label: '説明',
+    version_label: '対象バージョン',
+    create_usage: 'openyida app-version create <appType> [--description <desc>] [--json]',
+    create_example: 'openyida app-version create APP_XXX --description "checkpoint before big change"',
+    list_usage: 'openyida app-version list <appType> [--json]',
+    list_example: 'openyida app-version list APP_XXX',
+    rollback_usage: 'openyida app-version rollback <appType> <version> [--json]',
+    rollback_example: 'openyida app-version rollback APP_XXX v123',
+    publish_usage: 'openyida app-version publish <appType> [--json]',
+    publish_example: 'openyida app-version publish APP_XXX',
+    missing_app_type: 'エラー: appType 引数がありません',
+    missing_version: 'エラー: 対象バージョン引数がありません',
+    missing_description_value: 'エラー: --description には説明の値が必要です',
+    invalid_argument: 'サポートされていない引数: {0}',
+    invalid_action: 'サポートされていないアプリバージョン操作: {0}',
+    request_failed: 'アプリバージョン操作に失敗しました: {0}',
+    need_login: 'ログインの有効期限が切れました。openyida login を再実行してください',
+    create_success: 'ドラフトバージョンを作成しました',
+    list_success: '{0} 件のドラフトバージョンが見つかりました',
+    rollback_success: 'ドラフトバージョンをロールバックしました',
+    publish_success: 'ドラフトバージョンを公開しました',
+    empty_list: 'ドラフトバージョンはまだありません',
+    step_create: 'ドラフトバージョンを作成',
+    step_list: 'ドラフトバージョンを一覧',
+    step_rollback: 'ドラフトバージョンのリソースをロールバック',
+    step_publish: 'ドラフトバージョンを公開',
+  },
+});
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_change_approver: "固定承認者の変更をプレビュー・保存・公開",
+});
+module.exports.process_change_approver = {
+  invalid_arguments: "対象ノードと変更前後の承認者を指定し、--dry-run、--save、--publish のいずれかを選択してください。",
+  version_unverified: "現在の公開バージョンを確認できません。",
+  node_unverified: "対象ノードの固定承認者を確認できません。",
+};

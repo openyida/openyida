@@ -6,6 +6,19 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_excel: {
+    arguments: "請檢查 Excel 操作、普通表單、參數及說明。",
+    file: "請提供支援且未超出大小限制的本機檔案。",
+    mapping: "請核對工作表欄名和表單欄位 ID，來源欄名和目標欄位必須唯一。",
+    sheet: "請提供一個不含子表的單工作表 XLSX。",
+    request: "宜搭未確認此 Excel 操作，請檢查操作階段及平台錯誤代碼。",
+    submission: "無法確認任務提交結果，請先核對原生操作記錄。",
+    task: "無法在目前表單及查詢範圍內確認該原生任務。",
+    file_url: "無法確認檔案屬於目前宜搭環境。",
+    download: "無法下載原生匯出活頁簿，請檢查任務狀態、檔案有效期及目標路徑。",
+    selection: "無法完整確認篩選結果，尚未提交匯出任務。",
+  },
   import_theme: {
     usage: '用法：openyida import <file> [name] --theme-mode modern|legacy [--json]',
     choice_required: '重建前請先詢問使用者是否升級至宜搭最新主題（建議，體驗更佳，外觀可能改變），或保留原主題。取得明確選擇後傳入 --theme-mode modern，或已核實的原主題模式 modern/legacy。原主題不明時先核實。本次未建立應用程式。',
@@ -347,6 +360,8 @@ module.exports = {
   },
 
   cli: {
+    invalid_session_id: '參數 --session-id 需要非空且可用於請求標頭的會話 ID。',
+    session_id_option: '真實會話 ID，可放在命令前後；優先於會話環境變數。',
     design_plan_entry_mode_required: '請明確入口方式：不分前後台（unified）、分前後台（service-management）、只有訪問前台（frontend-only）或只有訪問後台（backend-only）。',
     design_plan_backend_only_roles: '只有訪問後台（backend-only）時，每個入口的 role 必須為 management。',
     design_plan_local_menu_binding: '本頁選單 {0} 必須關聯承載頁面和 viewKey：入口 {1} 的 sceneKey 對應頁面 sceneKey，resource 等於頁面 name，viewKey 不可空白。此規則適用於所有入口角色。',
@@ -2564,3 +2579,48 @@ Object.assign(module.exports.agent || (module.exports.agent = {}), {
   runtime_catalog_unavailable: '目前安裝缺少此系統的執行元件設定。請檢查安裝是否完整，以及作業系統與處理器架構是否受支援。',
   development_paths_required: '開發模式必須同時提供 --runtime-path 和 --runtime-manifest。'
 });
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_app_version: '管理應用草稿版本（建立 / 查詢 / 回滾 / 發佈）',
+});
+
+Object.assign(module.exports, {
+  app_version: {
+    title: '宜搭應用草稿版本管理',
+    description_label: '描述',
+    version_label: '目標版本',
+    create_usage: 'openyida app-version create <appType> [--description <desc>] [--json]',
+    create_example: 'openyida app-version create APP_XXX --description "checkpoint before big change"',
+    list_usage: 'openyida app-version list <appType> [--json]',
+    list_example: 'openyida app-version list APP_XXX',
+    rollback_usage: 'openyida app-version rollback <appType> <version> [--json]',
+    rollback_example: 'openyida app-version rollback APP_XXX v123',
+    publish_usage: 'openyida app-version publish <appType> [--json]',
+    publish_example: 'openyida app-version publish APP_XXX',
+    missing_app_type: '錯誤: 缺少 appType 參數',
+    missing_version: '錯誤: 缺少目標版本參數',
+    missing_description_value: '錯誤: --description 需要一個描述值',
+    invalid_argument: '不支援的參數: {0}',
+    invalid_action: '不支援的應用版本操作: {0}',
+    request_failed: '應用版本操作失敗: {0}',
+    need_login: '登入態失效，請重新執行 openyida login',
+    create_success: '草稿版本建立成功',
+    list_success: '查詢到 {0} 個草稿版本',
+    rollback_success: '草稿版本回滾成功',
+    publish_success: '草稿版本發佈成功',
+    empty_list: '暫無草稿版本',
+    step_create: '建立草稿版本',
+    step_list: '查詢草稿版本清單',
+    step_rollback: '回滾草稿版本資源',
+    step_publish: '發佈草稿版本',
+  },
+});
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_change_approver: "預覽、儲存或發佈固定審批人替換",
+});
+module.exports.process_change_approver = {
+  invalid_arguments: "請提供目標節點、原審批人、新審批人，並選擇 --dry-run、--save 或 --publish。",
+  version_unverified: "無法核實目前發佈版本。",
+  node_unverified: "無法核實目標節點的固定審批人。",
+};

@@ -109,6 +109,62 @@ describe('token-auth', () => {
     });
   });
 
+  test('OPENYIDA_PERSIST_ENDPOINT preserves env endpoint over server base_url', () => {
+    const originalPersist = process.env.OPENYIDA_PERSIST_ENDPOINT;
+    const originalEndpoint = process.env.OPENYIDA_ENDPOINT;
+    process.env.OPENYIDA_PERSIST_ENDPOINT = '1';
+    process.env.OPENYIDA_ENDPOINT = 'https://pre-yida.example.com';
+    try {
+      const result = normalizeTokenResponse({
+        content: {
+          status: 'ok',
+          access_token: 'access-token',
+          base_url: 'https://ding.server.example.com',
+        },
+      }, 'https://login.example.com', 'openyida-cli');
+      expect(result.base_url).toBe('https://pre-yida.example.com');
+    } finally {
+      if (originalPersist === undefined) {
+        delete process.env.OPENYIDA_PERSIST_ENDPOINT;
+      } else {
+        process.env.OPENYIDA_PERSIST_ENDPOINT = originalPersist;
+      }
+      if (originalEndpoint === undefined) {
+        delete process.env.OPENYIDA_ENDPOINT;
+      } else {
+        process.env.OPENYIDA_ENDPOINT = originalEndpoint;
+      }
+    }
+  });
+
+  test('OPENYIDA_PERSIST_ENDPOINT 关闭时仍写入鉴权服务返回的 base_url', () => {
+    const originalPersist = process.env.OPENYIDA_PERSIST_ENDPOINT;
+    const originalEndpoint = process.env.OPENYIDA_ENDPOINT;
+    delete process.env.OPENYIDA_PERSIST_ENDPOINT;
+    process.env.OPENYIDA_ENDPOINT = 'https://pre-yida.example.com';
+    try {
+      const result = normalizeTokenResponse({
+        content: {
+          status: 'ok',
+          access_token: 'access-token',
+          base_url: 'https://ding.server.example.com',
+        },
+      }, 'https://login.example.com', 'openyida-cli');
+      expect(result.base_url).toBe('https://ding.server.example.com');
+    } finally {
+      if (originalPersist === undefined) {
+        delete process.env.OPENYIDA_PERSIST_ENDPOINT;
+      } else {
+        process.env.OPENYIDA_PERSIST_ENDPOINT = originalPersist;
+      }
+      if (originalEndpoint === undefined) {
+        delete process.env.OPENYIDA_ENDPOINT;
+      } else {
+        process.env.OPENYIDA_ENDPOINT = originalEndpoint;
+      }
+    }
+  });
+
   test('env token mode reports env access token status without local token file', () => {
     const status = tokenStatus({
       projectRoot: tmpDir,

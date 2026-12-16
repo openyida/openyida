@@ -5,6 +5,8 @@ description: 新建或修改宜搭普通表单，添加业务字段、富文本�
 
 # 表单页面创建与更新
 
+用户要求多语言时，通过 `use_skill` 加载 `yida-i18n` 核对权益和语言配置，由当前 Agent 为 label、placeholder、tips 等提供真实国际化对象；中英文基础能力可使用本地译文。额外原生语种启用和平台智能翻译沿用平台权益，未翻译的回退文案不算已完成翻译。
+
 新建表单用 `Divider` 组织章节，横向排布用 `ColumnContainer`。已有分组的结构升级通过 `use_skill` 加载 `yida-form-layout-upgrade`，先确认替换和权限迁移方案。
 
 > 资源边界：本技能处理普通表单创建与更新。目标不明时先只读确认或询问用户。
@@ -125,10 +127,11 @@ Batch 以任务文件指纹和 `<forms.json>.state.json` 共同标识一次批�
 | --- | --- | --- |
 | background pending | 原任务仍在执行，task/state/lock 保持为同一操作 | 保持当前执行单元，后续只接收该任务的最终结果 |
 | `FORM_BATCH_PARTIAL_FAILURE` + `rerun_unchanged_plan` | 已知 `formUuid` 已记录在 state，原任务指纹可安全恢复 | 后续使用原任务文件和原参数重新执行同一 batch，由 CLI 从 state 复用已知资源 |
+| `verify_pending_schemas` | 已有表单 ID，结构仍待核验 | 依次执行 `nextAction[].argv` 只读核验。结构不可用或字段不符时保留原任务和状态，报告待核验；确认字段完整后再用原计划接续。 |
 | `verify_pending_default_views` | 已知表单的默认视图待核验；字段状态另看 `schemaVerified` | 按 `nextAction` 检查原视图；inspect 的 `writableConfigHash` 等于保存回执 `expectedHash` 才能确认。已核验的字段依赖可继续，待验证视图不能算完成 |
 | `FORM_BATCH_PARTIAL_FAILURE` + `inspect_unknown_write_then_reconcile` | 至少一个远端写结果缺少资源 ID，当前指纹进入待核对状态 | 先回读远端资源；核对完成后建立新的 reconcile 任务，用已确认 `formUuid` 表示已有表单，仅保留确定尚未创建的任务 |
 
-CLI 在同一次 batch 内对已取得真实 `formUuid` 的空壳表单执行一次保守恢复。每个结果状态只沿表中对应的下一动作推进。
+保存结果未知时，即使取得了 `formUuid`，也只能先核验原结构，不能将暂时空读当成可重建的空壳。每个结果状态只沿表中对应的下一动作推进。
 
 ## 字段建模与布局
 
@@ -169,7 +172,7 @@ openyida create-form create <appType> <formTitle> <fieldsJsonOrFile> [--layout s
 create 命令失败后，不要立刻重复同一条 create：
 
 1. 先确认字段 JSON 文件存在，且内容是结构化写入后的最终字段数组/对象，不是半截 JSON、update changes 或 shell 拼接残留。
-2. 默认视图失败先执行回执 `nextAction.argv` 的只读检查，核对原视图，不用 `resume` 重放已受理或未知的视图写入。其他字段保存失败时，先按 `formUuid` 回读；缺少 ID 时用 `openyida list-forms <appType> --keyword "<表单名>"` 查找。仅字段缺失且归属明确时使用 `openyida create-form resume <appType> <formUuid> <fieldsJsonOrFile> --json` 补齐兼容字段。冲突或结果未知时停止；普通已知修改用 `update` / `patch`。
+2. `schemaReadbackPending=true` 时先按 `nextAction.argv` 只读核验原表，结构不可用或字段不符时停止写入。默认视图失败先执行回执 `nextAction.argv` 的只读检查，核对原视图，不用 `resume` 重放已受理或未知的视图写入。其他字段保存失败时，先按 `formUuid` 回读；缺少 ID 时用 `openyida list-forms <appType> --keyword "<表单名>"` 查找。仅字段缺失且归属明确时使用 `openyida create-form resume <appType> <formUuid> <fieldsJsonOrFile> --json` 补齐兼容字段。冲突或结果未知时停止；普通已知修改用 `update` / `patch`。
 3. 只有确认远端没有同名目标表单，并且已经修改输入文件、参数、登录态或组织后，才重试 create。
 4. 同一 create 命令最多重试 2 次；仍失败时停止并带上完整 stdout/stderr、字段文件路径、appType、表单名和已发现的 formUuid 给用户。
 

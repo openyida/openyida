@@ -52,10 +52,10 @@ function planFor(themeId) {
   return plan;
 }
 
-test('catalog exposes eighteen presets and creative while eighteen style bundles remain preserved', () => {
-  expect(styles).toHaveLength(18);
-  expect(catalog().themes).toHaveLength(18);
-  expect(catalog().themes.filter(theme => theme.themeId.startsWith('app-')).map(theme => theme.themeId).sort()).toEqual(['app-platinum', 'app-pop', 'app-sage', 'app-teal', 'app-terminal']);
+test('catalog exposes twenty-two presets and creative while historical style bundles remain preserved', () => {
+  expect(styles).toHaveLength(22);
+  expect(catalog().themes).toHaveLength(22);
+  expect(catalog().themes.filter(theme => theme.themeId.startsWith('app-')).map(theme => theme.themeId).sort()).toEqual(['app-platinum', 'app-pop', 'app-qwenwork-ambassador', 'app-qwenwork-octopus', 'app-qwenwork-office', 'app-qwenwork-presentation', 'app-sage', 'app-teal', 'app-terminal']);
   expect(catalog().creativeOption).toMatchObject({ themeId: 'free-creative', mode: 'creative' });
   expect(catalog().themes.some(theme => theme.mode === 'creative')).toBe(false);
   const layouts = new Set(styles.map(theme => JSON.parse(fs.readFileSync(path.join(DESIGN_SKILL_ROOT, theme.formLayoutPath), 'utf8'))[0].layout));
@@ -100,7 +100,7 @@ test('every named theme keeps main navigation tokens without imposing an unrelat
     }
     palettes.add(NAVIGATION_COLOR_TOKENS.map(token => navigation[token]).join('|'));
   });
-  expect(palettes.size).toBe(18);
+  expect(palettes.size).toBe(22);
 });
 
 test('application preset navigation text is readable in ordinary, hover and selected states', () => {
@@ -136,8 +136,8 @@ test.each(themeIndex.filter(theme => theme.mode !== 'creative'))('$themeId bundl
   expect(normalize(values)).toMatchObject(normalize(expected));
 });
 
-test('all nineteen form-layout starters use supported types and direct capability language', () => {
-  expect(applicationStyles).toHaveLength(19);
+test('all application form-layout starters use supported types and direct capability language', () => {
+  expect(applicationStyles).toHaveLength(23);
   const supportedTypes = new Set([...BUSINESS_FIELD_TYPES, ...PRESENTATION_FIELD_TYPES]);
 
   applicationStyles.forEach(style => {
@@ -171,8 +171,8 @@ test('all nineteen form-layout starters use supported types and direct capabilit
   });
 });
 
-test('all nineteen application styles include complete custom-page guidance', () => {
-  expect(applicationStyles).toHaveLength(19);
+test('all application styles include complete custom-page guidance', () => {
+  expect(applicationStyles).toHaveLength(23);
   applicationStyles.forEach(style => {
     const design = fs.readFileSync(path.join(DESIGN_SKILL_ROOT, style.templatePath), 'utf8');
     expect(design).toContain('### 2.5 自定义页面设计');
@@ -184,8 +184,8 @@ test('all nineteen application styles include complete custom-page guidance', ()
   });
 });
 
-test('all nineteen application styles define detail read-only field tokens and guidance', () => {
-  expect(applicationStyles).toHaveLength(19);
+test('all application styles define detail read-only field tokens and guidance', () => {
+  expect(applicationStyles).toHaveLength(23);
   applicationStyles.forEach(style => {
     const design = fs.readFileSync(path.join(DESIGN_SKILL_ROOT, style.templatePath), 'utf8');
     const metadata = parseDesignDocument(design).metadata;
@@ -302,11 +302,36 @@ test('every catalog entry exports its three source files without rewriting templ
   themeIndex.forEach(theme => {
     const output = path.join(directory, theme.themeId);
     exportApplicationStyle(theme.themeId, output);
-    expect(fs.readdirSync(output).sort()).toEqual(['app_theme.css', 'design.md', 'form-layout.json']);
+    const expected = ['app_theme.css', 'design.md', 'form-layout.json'];
+    if (theme.themeId.startsWith('app-qwenwork-')) {expected.push('qwenwork-mascot-assets.json');}
+    expect(fs.readdirSync(output).sort()).toEqual(expected.sort());
     for (const [name, source] of [['design.md', theme.templatePath], ['app_theme.css', theme.cssTemplatePath], ['form-layout.json', theme.formLayoutPath]]) {
       expect(fs.readFileSync(path.join(output, name), 'utf8')).toBe(fs.readFileSync(path.join(DESIGN_SKILL_ROOT, source), 'utf8'));
     }
   });
+});
+
+test.each(['office', 'ambassador', 'octopus', 'presentation'])('qwenwork %s export includes reusable generated decorations and prompts', name => {
+  const result = exportApplicationStyle(`app-qwenwork-${name}`, directory);
+  const file = path.join(directory, 'qwenwork-mascot-assets.json');
+  expect(result.outputs).toContain(file);
+  const library = JSON.parse(fs.readFileSync(file, 'utf8'));
+  expect(library.assets.map(asset => asset.id)).toEqual(['welcome', 'work', 'idea', 'collaboration', 'celebrate', 'empty']);
+  expect(library.generation.identity).toEqual(expect.any(String));
+  for (const asset of library.assets) {
+    expect(asset).toMatchObject({ source: 'generated', isIllustrative: true, transparent: true, fit: 'contain' });
+    expect(new URL(asset.url).protocol).toBe('https:');
+    expect(asset.generationPrompt.length).toBeGreaterThan(30);
+  }
+});
+
+test('qwenwork catalog conflict is checked before writing any starter file', () => {
+  const file = path.join(directory, 'qwenwork-mascot-assets.json');
+  fs.writeFileSync(file, 'authored catalog');
+  expect(() => exportApplicationStyle('app-qwenwork-octopus', directory))
+    .toThrow(expect.objectContaining({ code: 'APPLICATION_STYLE_OUTPUT_CONFLICT' }));
+  expect(fs.readdirSync(directory)).toEqual(['qwenwork-mascot-assets.json']);
+  expect(fs.readFileSync(file, 'utf8')).toBe('authored catalog');
 });
 
 test('exported CSS accepts a completed design through the CLI and follows later brand changes', async () => {

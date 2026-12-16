@@ -66,12 +66,14 @@ description: 创建宜搭应用并返回 appType；仅当没有目标 app 且用
 ## 命令
 
 ```bash
-openyida create-app --name <appName> [--desc <description>] [--json]
+openyida create-app --name <appName> [--desc <description>] [--i18n-file <translations.json>] [--json]
 # 提取返回的 appType 后，单独更新应用基础设置
 openyida update-app <appType> --theme-file <app-theme.css> --nav-theme <light|dark> --logo-source appIcon --layout <side|top|l_shape>
 ```
 
 创建成功后，从返回的 JSON 中提取 `appType`。`update-app` 成功时默认输出 JSON 回执，不接受 `--json` 参数。上传主题时保留完整回执，核对 `themeCompletion.complete` 和本次请求的导航设置。
+
+需要多语言名称或描述时，先由当前 Agent 翻译，传入 `--i18n-file`，文件结构为 `{"appName":{"zh_CN":"客户管理","en_US":"Customer management"},"description":{"zh_CN":"客户服务","en_US":"Customer service"}}`。未提供的译文保留为空，不把同一原文复制到多种语言后视为已翻译。中英文基础能力按平台授权使用，额外语言须通过平台高级多语言权益检查；本地 Agent 翻译不自动解锁原生语言。
 
 ### 新建应用的主题结果
 
