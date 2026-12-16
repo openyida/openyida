@@ -103,6 +103,9 @@ test('a definitive server conflict after rollback keeps the existing local base'
   expect(JSON.parse(fs.readFileSync(path.join(folder, '.openyida/workspace.json'), 'utf8')).revision).toBe(localBase.revision);
 });
 
+// Full scaffold builds run esbuild-wasm and PostCSS, sometimes twice per test.
+const scaffoldBuildTimeout = 120000;
+
 test('compiles the frozen scaffold into repeatable IIFE and stylesheet bytes and registers the exact build', async () => {
   saveFixtureProject();
   const api = { app: jest.fn(getAppTag), get: jest.fn().mockResolvedValue({ ...localBase, files: describe(collectFiles(folder)) }),
@@ -129,7 +132,7 @@ test('compiles the frozen scaffold into repeatable IIFE and stylesheet bytes and
   expect(first.buildId).toBe(second.buildId);
   expect(first.previewUrl).toBeUndefined(); // An uploaded build is not a bound test version.
   expect(first).toMatchObject({ compilationVerified: true, runtimeVerified: false, published: false });
-}, 15000);
+}, scaffoldBuildTimeout);
 
 test('compilation rejects unsupported dependencies and a missing default export', async () => {
   const { files } = readCodeAppTemplate();
@@ -270,7 +273,7 @@ test('CodeApp sync-test carries a metadata-only revision into the exact new test
   expect(api.version).toHaveBeenCalledWith('saveWorkspaceDraft', expect.objectContaining({ sourceSnapshotId: saved.sourceSnapshotId,
     codeWorkspaceBuildId: newBuild.buildId }));
   expect(api.multipart).toHaveBeenCalledTimes(2);
-}, 15000);
+}, scaffoldBuildTimeout);
 
 function unboundWorkspaceApi(versions) {
   const head = { ...localBase, files: describe(collectFiles(folder)) };
@@ -397,7 +400,7 @@ test('an empty CODE_APP saves, compiles, uploads and binds once, and every compl
   expect(second.codeWorkspaceBuildId).not.toBe(first.codeWorkspaceBuildId);
   expect(api.multipart.mock.calls.map(([action]) => action)).toEqual(['savePatch', 'registerBuild']);
   expect(api.version.mock.calls.map(([action]) => action)).toEqual(['getWorkspaceDraft', 'getPreviewUrl', 'getWorkspaceDraft', 'saveWorkspaceDraft', 'getWorkspaceDraft', 'getPreviewUrl']);
-}, 15000);
+}, scaffoldBuildTimeout);
 
 test('an already uploaded build resumes binding with its exact identity even when the bind response is lost', async () => {
   saveFixtureProject();
