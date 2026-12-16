@@ -338,12 +338,12 @@ test('defaults respect unconditional scope and preserve root table overrides', (
   expect(applyReportThemeTokens(css)).toBe(css);
 });
 
-test('token adapters preserve every declaration in all 33 designer CSS sources', () => {
+test('token adapters preserve every declaration in all 37 designer CSS sources', () => {
   const { applyReportThemeTokens } = require('../lib/app/report-theme-tokens');
   const { rootDeclarations } = require('../lib/core/theme-brand-scale');
   const root = path.join(DESIGN_SKILL_ROOT, 'templates/design-themes');
   const files = fs.readdirSync(root, { recursive: true }).filter(file => file.endsWith('app_theme.css'));
-  expect(files).toHaveLength(33);
+  expect(files).toHaveLength(37);
   for (const file of files) {
     const original = fs.readFileSync(path.join(root, file), 'utf8');
     const css = applyReportThemeTokens(original);

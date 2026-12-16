@@ -221,6 +221,41 @@ describe('dependency-aware form batches', () => {
     });
   }
 
+  test('emits independent receipts for new forms and none on a read-only rerun', async () => {
+    write([form('a'), form('b')]);
+    const execute = executor();
+    const output = await run(['APP_X', file, '--json'], { execute });
+    expect(output.mutations).toHaveLength(2);
+    expect(new Set(output.mutations.map(item => item.eventId)).size).toBe(2);
+    expect(output.mutations.map(item => item.formUuid).sort()).toEqual(['FORM-a', 'FORM-b']);
+    expect(output.mutations[0]).toMatchObject({ schemaVersion: 'openyida.mutation.v1',
+      source: 'openyida-cli', operation: 'create_form', status: 'succeeded', appType: 'APP_X' });
+    const rerun = await run(['APP_X', file, '--json'], { execute });
+    expect(rerun.mutations).toEqual([]);
+    expect(execute.mock.calls.filter(([args]) => args[1] === 'create')).toHaveLength(2);
+  });
+
+  test('partial failure preserves successful resource receipts without reporting failed children', async () => {
+    write([form('a'), form('b')]);
+    const base = executor();
+    const output = await run(['APP_X', file, '--json'], { execute: async args => {
+      if (args[1] === 'create' && args[3] === 'b') {throw new Error('create failed');}
+      return base(args);
+    } });
+    expect(output.success).toBe(false);
+    expect(output.mutations).toEqual([expect.objectContaining({ formUuid: 'FORM-a', operation: 'create_form' })]);
+    expect(output.results.b.status).toBe('failed');
+  });
+
+  test('explicit reuse of an existing form does not announce creation', async () => {
+    write([{ ...form('existing'), formUuid: 'FORM-existing' }]);
+    const execute = executor();
+    const output = await run(['APP_X', file, '--json'], { execute });
+    expect(output.success).toBe(true);
+    expect(output.mutations).toEqual([]);
+    expect(execute.mock.calls.filter(([args]) => args[1] === 'create')).toHaveLength(0);
+  });
+
   test('acknowledged pending default views allow dependent schemas and are resumed by reads only', async () => {
     write([form('a'), { ...form('b'), dependsOn: ['a'] }]);
     const expected = { staticConfig: {}, defaultConfig: { showFields: ['name', 'formInstanceTitle'] } };
@@ -244,12 +279,14 @@ describe('dependency-aware form batches', () => {
         argv: ['form-view', 'inspect', 'APP_X', 'FORM-a', 'VIEW-a', '--json'] }] });
     expect(execute.mock.calls.filter(([args]) => args[1] === 'create')).toHaveLength(2);
     expect(execute.mock.calls.some(([args]) => args[1] === 'resume')).toBe(false);
+    expect(first.mutations.map(item => item.formUuid).sort()).toEqual(['FORM-a', 'FORM-b']);
     verified = true;
     execute.mockClear();
     process.exitCode = 0;
     const resumed = await run(['APP_X', file], { execute });
     expect(resumed).toMatchObject({ success: true, results: { a: { defaultViewVerified: true } } });
     expect(execute.mock.calls.some(([args]) => ['create', 'resume'].includes(args[1]))).toBe(false);
+    expect(resumed.mutations).toEqual([]);
     expect(JSON.parse(fs.readFileSync(file + '.state.json')).results.a.defaultViewVerified).toBe(true);
   });
   test('unknown default-view writes stay inspect-only even when the same plan is run again', async () => {
@@ -354,11 +391,13 @@ describe('dependency-aware form batches', () => {
     expect(retry).toMatchObject({
       success: false,
       errorCode: 'FORM_BATCH_PARTIAL_FAILURE',
-      recoveryAction: 'rerun_unchanged_plan',
+      recoveryAction: 'verify_pending_schemas',
     });
-    expect(retry.nextAction).toBe(retry.recoveryAction);
+    expect(retry.nextAction[0].argv).toEqual(['get-schema', 'APP_X', 'FORM-a', '--field-map-json']);
     expect(execute.mock.calls.some(([args]) => args[1] === 'create')).toBe(false);
-    expect(execute.mock.calls.some(([args]) => args[1] === 'resume' && args[3] === 'FORM-a')).toBe(true);
+    expect(execute.mock.calls.filter(([args]) => args[1] === 'resume')).toEqual([[
+      ['create-form', 'resume', 'APP_X', 'FORM-a', JSON.stringify(form('a').fields), '--require-saved-schema', '--json'],
+    ]]);
   });
 
   test('unknown write outcomes require inspection instead of unchanged-plan retry', async () => {
@@ -381,17 +420,58 @@ describe('dependency-aware form batches', () => {
     expect(output.nextAction).toBe(output.recoveryAction);
   });
 
-  test('a post-create failure with a known ID resumes the same form inside the batch', async () => {
+  test('pending saves keep the first error and original ID across retries, without replaying successful peers', async () => {
+    write([form('a'), form('b')]);
+    const base = executor();
+    let visible = false;
+    const execute = jest.fn(async args => {
+      if (args[1] === 'create' && args[3] === 'a') {
+        throw Object.assign(new Error('save failed'), { output: {
+          formUuid: 'FORM-a', errorCode: 'CREATE_FORM_SAVE_SCHEMA_FAILED', errorMsg: 'save failed',
+        } });
+      }
+      if (args[1] === 'resume') {
+        expect(args).toContain('--require-saved-schema');
+        expect(args[3]).toBe('FORM-a');
+        if (!visible) {
+          throw Object.assign(new Error('not visible'), { output: { errorCode: 'CREATE_FORM_RESUME_SCHEMA_INVALID' } });
+        }
+        return { success: true, formUuid: 'FORM-a', defaultView: { readbackVerified: true, changed: false } };
+      }
+      return base(args);
+    });
+    const first = await run(['APP_X', file], { execute });
+    expect(first.results.a).toMatchObject({ originalErrorCode: 'CREATE_FORM_SAVE_SCHEMA_FAILED',
+      originalError: 'save failed', errorCode: 'CREATE_FORM_RESUME_SCHEMA_INVALID', schemaReadbackPending: true });
+    expect(first.mutations.map(m => m.formUuid)).toEqual(['FORM-b']);
+    expect(execute.mock.calls.filter(([args]) => args[1] === 'resume')).toHaveLength(1);
+    const second = await run(['APP_X', file], { execute });
+    expect(second.results.a).toEqual(first.results.a);
+    expect(second.mutations).toEqual([]);
+    // A pre-upgrade file contains only the last read error.
+    const state = JSON.parse(fs.readFileSync(first.stateFile, 'utf8'));
+    state.results.a = { status: 'failed', formUuid: 'FORM-a', errorCode: 'CREATE_FORM_RESUME_SCHEMA_INVALID' };
+    fs.writeFileSync(first.stateFile, JSON.stringify(state));
+    visible = true;
+    const final = await run(['APP_X', file], { execute });
+    expect(final).toMatchObject({ success: true, mutations: [], results: {
+      a: { status: 'success', formUuid: 'FORM-a', schemaVerified: true, defaultViewVerified: true },
+    } });
+    expect(execute.mock.calls.filter(([args]) => args[1] === 'create')).toHaveLength(2);
+    expect(execute.mock.calls.filter(([args]) => args[1] === 'resume')).toHaveLength(3);
+  });
+
+  test.each(['getFormSchema', 'saveFormSchema'])('a failure at %s resumes the known ID with the appropriate write guard', async stage => {
     write([form('a')]);
     const execute = jest.fn(async args => {
       if (args[0] === 'login' || args[1] === 'validate-fields') { return { success: true }; }
       if (args[1] === 'create') {
-        throw Object.assign(new Error('schema save failed'), {
-          output: { success: false, formUuid: 'FORM-HALF-A', stage: 'saveFormSchema' },
+        throw Object.assign(new Error('schema request failed'), {
+          output: { success: false, formUuid: 'FORM-HALF-A', stage },
         });
       }
       if (args[1] === 'resume') {
-        return { success: true, formUuid: args[3], recoveredBlankShell: true };
+        return { success: true, formUuid: args[3], recoveredBlankShell: stage === 'getFormSchema' };
       }
       return { success: true, formUuid: args[2], fields: [{ label: '名称', componentName: 'TextField', fieldId: 'textField_name' }] };
     });
@@ -404,7 +484,8 @@ describe('dependency-aware form batches', () => {
     });
     expect(execute.mock.calls.filter(([args]) => args[1] === 'create')).toHaveLength(1);
     expect(execute.mock.calls.filter(([args]) => args[1] === 'resume')).toEqual([[
-      ['create-form', 'resume', 'APP_X', 'FORM-HALF-A', JSON.stringify(form('a').fields), '--json'],
+      ['create-form', 'resume', 'APP_X', 'FORM-HALF-A', JSON.stringify(form('a').fields),
+        ...(stage === 'saveFormSchema' ? ['--require-saved-schema'] : []), '--json'],
     ]]);
   });
 
@@ -414,7 +495,10 @@ describe('dependency-aware form batches', () => {
     const execute = jest.fn(async args => {
       if (args[0] === 'login' || args[1] === 'validate-fields') { return { success: true }; }
       if (args[1] === 'create') { return { success: true, formUuid: 'FORM-EMPTY-A' }; }
-      if (args[1] === 'resume') { return { success: true, formUuid: 'FORM-EMPTY-A' }; }
+      if (args[1] === 'resume') {
+        expect(args).toContain('--require-saved-schema');
+        return { success: true, formUuid: 'FORM-EMPTY-A' };
+      }
       readCount++;
       return {
         success: true,
@@ -500,6 +584,36 @@ describe('dependency-aware form batches', () => {
     await expect(execute(['create-form', 'create', 'APP_X', 'A', '[]'])).rejects.toMatchObject({
       message: 'save failed', output: { success: false, errorCode: 'CREATE_FORM_SAVE_FAILED', errorMsg: 'save failed', formUuid: 'FORM-A' },
     });
+  });
+
+  test.each(['stdout', 'stderr'])('child default-view recovery details survive %s diagnostics and scheduling', async stream => {
+    const details = { formUuid: 'FORM-A', target: { appType: 'APP_X', formUuid: 'FORM-A', viewUuid: 'VIEW-A', token: 'private-token' },
+      expectedHash: 'a'.repeat(64), mutationAccepted: true, sideEffectState: 'accepted_unverified',
+      causeCode: 'FORM_VIEW_READBACK_MISMATCH', backupPath: '/tmp/view-backup.json', token: 'private-token' };
+    const failure = { success: false, formUuid: 'FORM-A', errorCode: 'CREATE_FORM_DEFAULT_VIEW_FAILED', error: 'readback mismatch', details };
+    const summary = { success: false, errorCode: failure.errorCode, errorMsg: failure.error };
+    const execFileImpl = jest.fn((_node, _argv, _options, callback) => callback(new Error('private argv'),
+      JSON.stringify(stream === 'stdout' ? failure : { success: true, formUuid: 'FORM-A' }),
+      JSON.stringify(stream === 'stderr' ? failure : summary)));
+    const results = await schedule([{ key: 'a', dependsOn: [] }, { key: 'b', dependsOn: ['a'] }], 1, {},
+      () => execute(['create-form', 'create', 'APP_X', 'A', '[]'], { execFile: execFileImpl }), () => {});
+    expect(results.a).toMatchObject({ status: 'failed', formUuid: 'FORM-A', defaultView: {
+      viewUuid: 'VIEW-A', expectedHash: details.expectedHash, mutationAccepted: true,
+      readbackVerified: false, sideEffectState: 'accepted_unverified', causeCode: details.causeCode, backupPath: details.backupPath } });
+    expect(results.b.status).toBe('blocked');
+    expect(execFileImpl).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(results)).not.toMatch(/private-token|private argv/);
+  });
+
+  test('default-view recovery never borrows details from another created form', async () => {
+    const execFileImpl = jest.fn((_node, _argv, _options, callback) => callback(new Error('failed'),
+      JSON.stringify({ success: false, formUuid: 'FORM-OTHER', errorCode: 'CREATE_FORM_DEFAULT_VIEW_FAILED',
+        details: { mutationAccepted: true, expectedHash: 'a'.repeat(64), target: { viewUuid: 'VIEW-OTHER' } } }),
+      JSON.stringify({ success: false, formUuid: 'FORM-A', errorCode: 'CREATE_FORM_DEFAULT_VIEW_FAILED', error: 'failed' })));
+    await expect(execute(['create-form', 'create'], { execFile: execFileImpl })).rejects.toMatchObject({
+      output: { formUuid: 'FORM-A' },
+    });
+    await execute(['create-form', 'create'], { execFile: execFileImpl }).catch(error => expect(error.output.details).toBeUndefined());
   });
 
   test('failure diagnostics redact grant and bearer secrets before truncating', async () => {

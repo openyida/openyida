@@ -10,6 +10,23 @@
 
 `formUuid` 不替代图表配置的 `cubeCode`。当前创建配置使用 `renderCard.source`；已保存的函数字符串格式按原格式维护，函数参数提供 `React`、`antd`、`Recharts` 和卡片数据与操作。
 
+## 卡片高度
+
+单图从 `analysis-card-report-content` 开始。模板默认画柱状图。要画漏斗，先在 `renderCard.source` 中实现漏斗，再在图表配置里加 `"layoutHint": { "kind": "funnel" }`。只改 `kind` 不会改变图形。可选值为 `bar`（默认）、`line`、`pie`、`funnel`、`horizontalBar`。
+
+让标题、下钻路径和按钮先占用需要的空间，剩下的高度留给图表。保留模板中 `.youshu-analysis-card-content` 和 `.oy-card-content` 相关样式，否则外层没有高度时图表可能显示为空白。报表已经给卡片加了内边距，JSX 不要重复加。下面的 CSS 演示各层如何分配高度。
+
+```css
+.channel-card { display: flex; flex-direction: column; box-sizing: border-box; height: 100%; min-height: 0; min-width: 0; }
+.channel-card > header { flex: none; overflow-wrap: anywhere; }
+.channel-card .body { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; min-width: 0; }
+.channel-card .plot { flex: 1 1 0; min-width: 0; min-height: 0; max-height: 420px; }
+```
+
+- 用 `ResizeObserver` 观察绘图区并调用 `chart.resize()`，卸载时断开观察并销毁图实例。不要把整卡高度赋给绘图区，也不要用固定的最小像素高度撑开它。
+- 多区块的 `analysis-card-report-explorer` 需要按实际内容设置 `w`、`h` 或拆卡。明细表可在表体内滚动，普通图表不加滚动层。不要用 `overflow:hidden` 裁掉图例或按钮。
+- 在窄列、整行和移动端检查长标题、下钻路径、图例与操作区。单图加载完成后检查宿主内容区的 `scrollHeight <= clientHeight + 1`，同时确认图形与文字完整可见。空间不足时调整栅格行数或精简布局。
+
 ### 分组和指标的显示名称
 
 `xField`、`yField` 的 `aliasName` 会显示在设计器的分组和聚合指标面板。按[字段命名](../../../references/report-field-config-guide.md#字段身份与显示名称)填写真实业务名称，替换示例字段时一起更新。下面只演示字段配置，字段编码须替换为当前数据源的真实编码：

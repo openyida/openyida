@@ -66,6 +66,7 @@ batch 会在预校验前把紧凑写法规范化为下面的完整结构；前�
 - 结果保存在任务文件旁的 `.state.json`，包含每张表单的 ID、字段和状态。主流程从中汇总资源上下文，再配置导航。
 - 相同任务再次执行时，成功表单回读复用。失败及中断任务保留原状态，其依赖标记为 blocked；独立任务继续。
 - `success:false` 时，`results`、子命令诊断、`.state.json` 和 `recoveryAction` 共同描述本轮终态及下一步。
+- `verify_pending_schemas` 表示已取得表单 ID，保存结果仍待核验。按 `nextAction[].argv` 只读检查各原表及待核验视图。结构暂不可读时保留原计划和状态文件，告知用户稍后接续。字段缺失或冲突须核对实际配置，不能按空读结果重建或覆盖。确认字段完整后，用原任务文件和原参数接续，CLI 按原 ID 验证结构后继续处理默认视图及依赖表单。首次错误见 `originalErrorCode`，最近一次失败见 `errorCode`。
 - `rerun_unchanged_plan` 表示原任务指纹可安全恢复：后续使用原任务文件和原参数执行同一 batch，CLI 从 state 读取已知 ID 并复用成功表单。
 - `inspect_unknown_write_then_reconcile` 表示当前指纹进入待核对状态：先回读远端资源；核对完成后建立新的 reconcile 任务，用已确认 `formUuid` 表示已有表单，仅保留确定尚未创建的任务。
 - `.lock` 防止同一任务重复启动。进程异常退出遗留锁时，确认原进程已结束、核对已创建资源后再清理。

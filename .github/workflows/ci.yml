@@ -119,7 +119,7 @@ jobs:
 
     - name: Run remaining macOS tests
       if: (success() || failure()) && runner.os == 'macOS'
-      run: npm run test:unit -- --testPathIgnorePatterns tests/analysis-theme-browser.test.js tests/provider-preflight.test.js tests/agent-background-startup.test.js tests/agent-parent-watch.test.js tests/agent-command.test.js tests/postinstall-codex.test.js tests/qwenwork-cloud-login.test.js tests/qwenwork-desktop-login.test.js
+      run: node --expose-gc node_modules/jest/bin/jest.js --runInBand --logHeapUsage --testPathIgnorePatterns tests/analysis-theme-browser.test.js tests/provider-preflight.test.js tests/agent-background-startup.test.js tests/agent-parent-watch.test.js tests/agent-command.test.js tests/postinstall-codex.test.js tests/qwenwork-cloud-login.test.js tests/qwenwork-desktop-login.test.js
 
     - name: Run tests
       if: runner.os == 'Linux'

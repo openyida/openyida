@@ -19,6 +19,18 @@ module.exports = {
     local_receipt_changed: 'ローカルプロジェクトのバージョン記録が変更されました。ソースファイルは保持されています。プロジェクトのディレクトリとバージョンを確認してから再試行してください。',
   },
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_excel: {
+    arguments: "Excel 操作、通常フォーム、引数、ヘルプを確認してください。",
+    file: "対応形式とサイズ制限を満たすローカルファイルを指定してください。",
+    mapping: "シートの列名とフォームのフィールド ID を確認してください。それぞれ一意である必要があります。",
+    sheet: "子テーブルを含まない単一シートの XLSX を指定してください。",
+    request: "Excel 操作を確認できません。処理段階とプラットフォームのエラーコードを確認してください。",
+    submission: "タスクの送信結果を確認できません。操作履歴を確認してください。",
+    task: "現在のフォームと検索範囲で対象タスクを確認できません。",
+    file_url: "現在の宜搭環境のファイルであることを確認できません。",
+    download: "ブックをダウンロードできません。タスクの状態、有効期限、保存先を確認してください。",
+    selection: "絞り込んだレコードを確認できなかったため、エクスポートタスクは送信されませんでした。",
+  },
   import_theme: {
     usage: '使用法: openyida import <file> [name] --theme-mode modern|legacy [--json]',
     choice_required: '再作成の前に、最新の YiDA テーマ（推奨、使いやすさが向上しますが外観が変わる場合があります）か元のテーマを維持するかを確認してください。明示的な回答後に --theme-mode modern、または確認済みの元のモード modern/legacy を指定します。元のモードが不明な場合は先に確認してください。アプリは作成されていません。',
@@ -2581,3 +2593,12 @@ Object.assign(module.exports, {
     step_publish: 'ドラフトバージョンを公開',
   },
 });
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_change_approver: "固定承認者の変更をプレビュー・保存・公開",
+});
+module.exports.process_change_approver = {
+  invalid_arguments: "対象ノードと変更前後の承認者を指定し、--dry-run、--save、--publish のいずれかを選択してください。",
+  version_unverified: "現在の公開バージョンを確認できません。",
+  node_unverified: "対象ノードの固定承認者を確認できません。",
+};
