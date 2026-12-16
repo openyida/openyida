@@ -66,7 +66,7 @@ test('the CLI catalog covers indexed themes while unlisted bundles remain on dis
     .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
   expect(all.map(theme => theme.themeId).sort()).toEqual(loadThemeIndex().themes.map(theme => theme.themeId).sort());
   expect(directories).toEqual(expect.arrayContaining(all.map(theme => theme.themeId)));
-  expect(directories.filter(id => id.startsWith('app-'))).toHaveLength(18);
+  expect(directories.filter(id => id.startsWith('app-'))).toHaveLength(22);
   expect(all.every(theme => !theme.themeId.startsWith('nav-'))).toBe(true);
   for (const name of ['navigation-styles.json', 'application-styles.json']) {
     expect(fs.existsSync(path.join(DESIGN_SKILL_ROOT, 'templates', name))).toBe(false);

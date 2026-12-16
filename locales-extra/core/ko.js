@@ -20,6 +20,19 @@ module.exports = {
     result_unknown: 'The operation outcome is unknown. Inspect actual business state before retrying.',
     managed_unsupported: 'Ask requires an ordinary CLI user session; managed task grants cannot be used.',
   },
+  i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_excel: {
+    arguments: "Excel 작업, 일반 양식, 인수 및 도움말을 확인하세요.",
+    file: "지원되는 형식과 크기 제한을 충족하는 로컬 파일을 지정하세요.",
+    mapping: "시트 열 이름과 양식 필드 ID를 확인하세요. 각각 고유해야 합니다.",
+    sheet: "하위 테이블이 없는 단일 시트 XLSX를 지정하세요.",
+    request: "Excel 작업을 확인하지 못했습니다. 단계와 플랫폼 오류 코드를 확인하세요.",
+    submission: "작업 제출 결과를 확인하지 못했습니다. 원래 작업 기록을 확인하세요.",
+    task: "현재 양식과 검색 범위에서 작업을 확인하지 못했습니다.",
+    file_url: "현재 Yida 환경의 파일인지 확인하지 못했습니다.",
+    download: "통합 문서를 다운로드할 수 없습니다. 작업 상태, 만료일 및 저장 경로를 확인하세요.",
+    selection: "필터링된 레코드를 확인하지 못해 내보내기 작업을 제출하지 않았습니다.",
+  },
   import_theme: {
     usage: '사용법: openyida import <file> [name] --theme-mode modern|legacy [--json]',
     choice_required: '재생성 전에 최신 YiDA 테마(더 나은 사용 경험으로 권장, 모양이 달라질 수 있음)로 변경할지 기존 테마를 유지할지 물어보세요. 명확한 답변 후 --theme-mode modern 또는 확인된 기존 모드 modern/legacy를 지정하세요. 기존 모드를 모르면 먼저 확인하세요. 앱은 생성되지 않았습니다.',
@@ -353,6 +366,8 @@ module.exports = {
   },
 
   cli: {
+    invalid_session_id: '--session-id 옵션에는 HTTP 헤더에 사용할 수 있는 비어 있지 않은 세션 ID가 필요합니다.',
+    session_id_option: '명령 앞뒤에 실제 세션 ID를 지정하며 세션 환경 변수보다 우선합니다.',
     design_plan_entry_mode_required: '사용 방식을 선택하세요: 공통 업무 화면(unified), 이용자 화면과 업무 처리 화면 분리(service-management), 이용자 화면만(frontend-only), 업무 처리 화면만(backend-only).',
     design_plan_backend_only_roles: 'backend-only에서는 모든 진입점의 role이 management여야 합니다.',
     design_plan_local_menu_binding: '로컬 메뉴 {0}에는 호스트 페이지와 viewKey가 필요합니다. 진입점 {1}의 sceneKey는 페이지 sceneKey와, resource는 페이지 name과 일치해야 하며 viewKey는 비어 있으면 안 됩니다. 모든 역할에 적용됩니다.',
@@ -2617,3 +2632,48 @@ Object.assign(module.exports.agent || (module.exports.agent = {}), {
   runtime_catalog_unavailable: '현재 시스템의 실행 구성 요소 설정이 없습니다. 설치가 완료되었는지, 운영 체제와 프로세서 아키텍처가 지원되는지 확인하세요.',
   development_paths_required: '개발 모드에는 --runtime-path와 --runtime-manifest가 모두 필요합니다.'
 });
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_app_version: '앱 초안 버전 관리(생성 / 목록 / 롤백 / 게시)',
+});
+
+Object.assign(module.exports, {
+  app_version: {
+    title: 'Yida 앱 초안 버전 관리',
+    description_label: '설명',
+    version_label: '대상 버전',
+    create_usage: 'openyida app-version create <appType> [--description <desc>] [--json]',
+    create_example: 'openyida app-version create APP_XXX --description "checkpoint before big change"',
+    list_usage: 'openyida app-version list <appType> [--json]',
+    list_example: 'openyida app-version list APP_XXX',
+    rollback_usage: 'openyida app-version rollback <appType> <version> [--json]',
+    rollback_example: 'openyida app-version rollback APP_XXX v123',
+    publish_usage: 'openyida app-version publish <appType> [--json]',
+    publish_example: 'openyida app-version publish APP_XXX',
+    missing_app_type: '오류: appType 인수가 없습니다',
+    missing_version: '오류: 대상 버전 인수가 없습니다',
+    missing_description_value: '오류: --description에는 설명 값이 필요합니다',
+    invalid_argument: '지원되지 않는 인수: {0}',
+    invalid_action: '지원되지 않는 앱 버전 작업: {0}',
+    request_failed: '앱 버전 작업 실패: {0}',
+    need_login: '로그인이 만료되었습니다. openyida login을 다시 실행하세요',
+    create_success: '초안 버전이 생성되었습니다',
+    list_success: '초안 버전 {0}개를 찾았습니다',
+    rollback_success: '초안 버전이 롤백되었습니다',
+    publish_success: '초안 버전이 게시되었습니다',
+    empty_list: '아직 초안 버전이 없습니다',
+    step_create: '초안 버전 생성',
+    step_list: '초안 버전 목록',
+    step_rollback: '초안 버전 리소스 롤백',
+    step_publish: '초안 버전 게시',
+  },
+});
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_change_approver: "지정 승인자 변경 미리보기, 저장 또는 게시",
+});
+module.exports.process_change_approver = {
+  invalid_arguments: "대상 노드와 변경 전후 승인자를 입력하고 --dry-run, --save 또는 --publish를 선택하세요.",
+  version_unverified: "현재 게시 버전을 확인할 수 없습니다.",
+  node_unverified: "대상 노드의 지정 승인자를 확인할 수 없습니다.",
+};

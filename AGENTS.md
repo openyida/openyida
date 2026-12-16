@@ -19,7 +19,7 @@ openyida/
 │   │   ├── utils.js         # 公共工具函数（Token、HTTP、路径等）
 │   │   ├── chalk.js         # 终端彩色输出公共样式模块（统一 chalk 风格）
 │   │   ├── i18n.js          # 国际化支持
-│   │   ├── locales/         # 语言包（zh、en、zh-HK、ja、ko、fr、de、es、pt、ar、hi、vi）
+│   │   ├── locales/         # CLI 核心语言包（zh、en）
 │   │   ├── env.js           # 检测 AI 工具环境（Codex/Claude/Cursor/Copilot/Qoder/千问办公 等）
 │   │   ├── env-cmd.js       # env 命令入口（显示当前环境信息）
 │   │   ├── env-manager.js   # 多环境配置管理（私有化部署多环境切换）
@@ -90,7 +90,7 @@ openyida/
 │   ├── dingtalk/            # 钉钉链接生成（AppLink / 页面链接构建）
 │   │   └── dingtalk-link.js # 钉钉 AppLink URL 与页面链接生成
 │   ├── i18n-management/     # 应用多语言管理（语言包配置）
-│   │   └── i18n-management.js # 应用级多语言资源管理（12 种语言）
+│   │   └── i18n-management.js # 应用词条、语言配置与迁移
 │   ├── integration/         # 集成 & 自动化
 │   │   └── integration-create.js  # 创建集成逻辑流
 │   ├── connector/           # HTTP 连接器管理
@@ -132,6 +132,7 @@ openyida/
 │   │   └── constants.js           # 常量与 ID 生成工具
 │   ├── db/                  # 数据库工具
 │   │   └── db-seq-fix.js          # PostgreSQL Sequence 自动修复（解决主键序列漂移）
+├── locales-extra/core/      # CLI 可选语言包
 ├── project/
 │   ├── config.json          # 应用配置（appType、pageId 等）
 │   └── pages/               # 自定义页面源码目录
@@ -198,7 +199,7 @@ openyida/
 
 ### 自定义页面
 - 源码位于 `project/pages/src/`，使用 React + 宜搭 SDK
-- 发布前通过 `lib/babel-transform/` 进行 Babel 编译
+- 发布前通过 `lib/core/babel-transform/` 进行 Babel 编译
 - 编译产物输出到 `project/pages/dist/`
 
 ### yida-skills 架构规范
@@ -234,7 +235,7 @@ Fast 完整应用按 yida-app/workflow/fast-build.md 在范围明确后立即创
 4. **测试**：优先运行 `npm run check:ci`，窄范围修改可先运行相关 Jest 用例
 5. **JS 语法检查**：`node --check <file>` 验证语法正确性
 6. **终端输出样式**：统一使用 `lib/core/chalk.js` 提供的公共样式模块，不要在各命令文件中单独 `require('chalk')` 并自定义颜色
-7. **国际化**：新增用户可见的文案时，需以 `zh` 为基准同步到 `lib/core/locales/` 下所有 12 个语言包（至少补齐 `en`，它是运行时缺失兜底链 `当前语言 → en → zh` 的中转轴）。CI 通过 `npm run check:i18n`（棘轮模式）拦截**新增**漂移；本地可用 `npm run check:i18n:audit` 看完整缺失清单，补齐后运行 `npm run check:i18n:baseline` 收紧基线（`scripts/i18n-baseline.json`）
+7. **国际化**：CLI 界面文案以 `zh` 为基准，同步核心语言 `lib/core/locales/zh.js`、`en.js` 与 `locales-extra/core/` 下的可选语言包；运行时按当前语言、`en`、`zh` 兜底。应用业务文案通过 `i18n` 命令管理，受平台语言配置和权益约束，与 CLI 界面语言分开核验。CI 通过 `npm run check:i18n`（棘轮模式）拦截新增漂移；本地用 `npm run check:i18n:audit` 检查缺失，补齐后运行 `npm run check:i18n:baseline` 收紧基线。
 8. **私有化部署**：多环境配置通过 `lib/core/env-manager.js` 管理，不要在命令文件中硬编码 API 域名
 
 ### 工具修复与经验维护

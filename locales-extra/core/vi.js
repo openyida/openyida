@@ -20,6 +20,19 @@ module.exports = {
     result_unknown: 'The operation outcome is unknown. Inspect actual business state before retrying.',
     managed_unsupported: 'Ask requires an ordinary CLI user session; managed task grants cannot be used.',
   },
+  i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_excel: {
+    arguments: "Kiểm tra thao tác Excel, biểu mẫu thường, đối số và trợ giúp.",
+    file: "Chọn một tệp cục bộ có định dạng và dung lượng được hỗ trợ.",
+    mapping: "Kiểm tra tiêu đề cột và ID trường. Tiêu đề và trường đích phải là duy nhất.",
+    sheet: "Cung cấp tệp XLSX có một trang tính và không có bảng con.",
+    request: "Yida chưa xác nhận thao tác Excel. Kiểm tra bước thực hiện và mã lỗi.",
+    submission: "Chưa xác nhận được việc gửi tác vụ. Hãy kiểm tra nhật ký thao tác trước khi tiếp tục.",
+    task: "Không xác minh được tác vụ trong biểu mẫu và phạm vi tìm kiếm hiện tại.",
+    file_url: "Không xác minh được tệp cho môi trường Yida hiện tại.",
+    download: "Không tải được sổ làm việc. Hãy kiểm tra trạng thái, hạn sử dụng và đường dẫn đích.",
+    selection: "Không xác minh được tập bản ghi đã lọc. Chưa gửi tác vụ xuất.",
+  },
   import_theme: {
     usage: 'Cách dùng: openyida import <file> [name] --theme-mode modern|legacy [--json]',
     choice_required: 'Trước khi tạo lại, hãy hỏi có dùng giao diện YiDA mới nhất (khuyến nghị để có trải nghiệm tốt hơn; hình thức có thể thay đổi) hay giữ chế độ gốc. Sau câu trả lời rõ ràng, truyền --theme-mode modern hoặc chế độ gốc đã xác minh modern/legacy. Xác minh chế độ gốc nếu chưa rõ. Chưa tạo ứng dụng.',
@@ -353,6 +366,8 @@ module.exports = {
   },
 
   cli: {
+    invalid_session_id: 'Tùy chọn --session-id yêu cầu ID phiên không trống và hợp lệ trong tiêu đề HTTP.',
+    session_id_option: 'ID phiên thực trước hoặc sau lệnh; được ưu tiên hơn các biến môi trường phiên.',
     design_plan_entry_mode_required: 'Chọn cách sử dụng: trang nghiệp vụ dùng chung (unified), tách trang người dùng và xử lý nghiệp vụ (service-management), chỉ trang người dùng (frontend-only), hoặc chỉ trang xử lý nghiệp vụ (backend-only).',
     design_plan_backend_only_roles: 'Với backend-only, mọi điểm truy cập phải có role là management.',
     design_plan_local_menu_binding: 'Menu nội bộ {0} cần trang chứa và viewKey: sceneKey của lối vào {1} phải khớp sceneKey của trang, resource bằng name của trang và viewKey không được trống. Áp dụng cho mọi vai trò.',
@@ -2616,3 +2631,48 @@ Object.assign(module.exports.agent || (module.exports.agent = {}), {
   runtime_catalog_unavailable: 'Bản cài đặt này thiếu cấu hình thực thi cho hệ thống hiện tại. Hãy kiểm tra bản cài đặt và khả năng hỗ trợ hệ điều hành, kiến trúc bộ xử lý.',
   development_paths_required: 'Chế độ phát triển yêu cầu cả --runtime-path và --runtime-manifest.'
 });
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_app_version: 'Quản lý phiên bản nháp của ứng dụng (tạo / liệt kê / hoàn tác / xuất bản)',
+});
+
+Object.assign(module.exports, {
+  app_version: {
+    title: 'Quản lý phiên bản nháp ứng dụng Yida',
+    description_label: 'Mô tả',
+    version_label: 'Phiên bản đích',
+    create_usage: 'openyida app-version create <appType> [--description <desc>] [--json]',
+    create_example: 'openyida app-version create APP_XXX --description "checkpoint before big change"',
+    list_usage: 'openyida app-version list <appType> [--json]',
+    list_example: 'openyida app-version list APP_XXX',
+    rollback_usage: 'openyida app-version rollback <appType> <version> [--json]',
+    rollback_example: 'openyida app-version rollback APP_XXX v123',
+    publish_usage: 'openyida app-version publish <appType> [--json]',
+    publish_example: 'openyida app-version publish APP_XXX',
+    missing_app_type: 'Lỗi: thiếu tham số appType',
+    missing_version: 'Lỗi: thiếu tham số phiên bản đích',
+    missing_description_value: 'Lỗi: --description cần giá trị mô tả',
+    invalid_argument: 'Tham số không được hỗ trợ: {0}',
+    invalid_action: 'Thao tác phiên bản không được hỗ trợ: {0}',
+    request_failed: 'Thao tác phiên bản ứng dụng thất bại: {0}',
+    need_login: 'Phiên đăng nhập đã hết hạn, hãy chạy lại openyida login',
+    create_success: 'Đã tạo phiên bản nháp',
+    list_success: 'Tìm thấy {0} phiên bản nháp',
+    rollback_success: 'Đã hoàn tác phiên bản nháp',
+    publish_success: 'Đã xuất bản phiên bản nháp',
+    empty_list: 'Chưa có phiên bản nháp nào',
+    step_create: 'Tạo phiên bản nháp',
+    step_list: 'Liệt kê phiên bản nháp',
+    step_rollback: 'Hoàn tác tài nguyên phiên bản nháp',
+    step_publish: 'Xuất bản phiên bản nháp',
+  },
+});
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_change_approver: "Xem trước, lưu hoặc phát hành thay đổi người phê duyệt cố định",
+});
+module.exports.process_change_approver = {
+  invalid_arguments: "Cung cấp nút đích và hai người phê duyệt, rồi chọn --dry-run, --save hoặc --publish.",
+  version_unverified: "Không thể xác minh phiên bản đang phát hành.",
+  node_unverified: "Không thể xác minh người phê duyệt cố định ở nút đích.",
+};

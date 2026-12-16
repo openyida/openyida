@@ -20,6 +20,19 @@ module.exports = {
     result_unknown: 'The operation outcome is unknown. Inspect actual business state before retrying.',
     managed_unsupported: 'Ask requires an ordinary CLI user session; managed task grants cannot be used.',
   },
+  i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_excel: {
+    arguments: "Verifique a operação do Excel, o formulário padrão, os argumentos e a ajuda.",
+    file: "Selecione um arquivo local compatível e dentro do limite de tamanho.",
+    mapping: "Verifique os cabeçalhos e os IDs dos campos. Os cabeçalhos e os campos de destino devem ser únicos.",
+    sheet: "Selecione um XLSX com uma única planilha e sem subtabelas.",
+    request: "O Yida não confirmou a operação do Excel. Verifique a etapa e o código de erro.",
+    submission: "O envio da tarefa não foi confirmado. Consulte o registro de operações antes de continuar.",
+    task: "Não foi possível verificar a tarefa no formulário e no intervalo de pesquisa atuais.",
+    file_url: "Não foi possível verificar o arquivo para o ambiente atual do Yida.",
+    download: "Não foi possível baixar a pasta de trabalho. Verifique o status, a validade e o destino.",
+    selection: "Não foi possível verificar a seleção filtrada. Nenhuma tarefa de exportação foi enviada.",
+  },
   import_theme: {
     usage: 'Uso: openyida import <file> [name] --theme-mode modern|legacy [--json]',
     choice_required: 'Antes de recriar, pergunte se deseja o tema mais recente do YiDA (recomendado para uma melhor experiência; a aparência pode mudar) ou manter o original. Após uma resposta explícita, passe --theme-mode modern ou o modo original verificado, modern/legacy. Verifique primeiro um modo original desconhecido. Nenhuma aplicação foi criada.',
@@ -353,6 +366,8 @@ module.exports = {
   },
 
   cli: {
+    invalid_session_id: 'A opção --session-id exige um ID de sessão não vazio e válido para um cabeçalho HTTP.',
+    session_id_option: 'ID de sessão real antes ou depois do comando; tem prioridade sobre as variáveis de ambiente de sessão.',
     design_plan_entry_mode_required: 'Escolha um modo: páginas de trabalho partilhadas (unified), interfaces de utilizador e gestão separadas (service-management), apenas interface de utilizador (frontend-only) ou apenas gestão (backend-only).',
     design_plan_backend_only_roles: 'Em backend-only, todas as entradas devem usar o papel management.',
     design_plan_local_menu_binding: 'O menu local {0} exige uma página hospedeira e viewKey: sceneKey da entrada {1} deve corresponder ao da página, resource ao name da página e viewKey não pode estar vazio. Aplica-se a todos os papéis.',
@@ -2618,3 +2633,48 @@ Object.assign(module.exports.agent || (module.exports.agent = {}), {
   runtime_catalog_unavailable: 'Esta instalação não contém a configuração de execução para este sistema. Verifique a instalação e o suporte ao sistema operacional e à arquitetura do processador.',
   development_paths_required: 'O modo de desenvolvimento exige --runtime-path e --runtime-manifest.'
 });
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_app_version: 'Gerenciar versões de rascunho do app (criar / listar / reverter / publicar)',
+});
+
+Object.assign(module.exports, {
+  app_version: {
+    title: 'Gerenciamento de versões de rascunho do app',
+    description_label: 'Descrição',
+    version_label: 'Versão de destino',
+    create_usage: 'openyida app-version create <appType> [--description <desc>] [--json]',
+    create_example: 'openyida app-version create APP_XXX --description "checkpoint before big change"',
+    list_usage: 'openyida app-version list <appType> [--json]',
+    list_example: 'openyida app-version list APP_XXX',
+    rollback_usage: 'openyida app-version rollback <appType> <version> [--json]',
+    rollback_example: 'openyida app-version rollback APP_XXX v123',
+    publish_usage: 'openyida app-version publish <appType> [--json]',
+    publish_example: 'openyida app-version publish APP_XXX',
+    missing_app_type: 'Erro: argumento appType ausente',
+    missing_version: 'Erro: argumento da versão de destino ausente',
+    missing_description_value: 'Erro: --description requer um valor de descrição',
+    invalid_argument: 'Argumento não compatível: {0}',
+    invalid_action: 'Ação de versão não compatível: {0}',
+    request_failed: 'Falha na operação de versão do app: {0}',
+    need_login: 'Sessão expirada; execute openyida login novamente',
+    create_success: 'Versão de rascunho criada',
+    list_success: '{0} versão(ões) de rascunho encontrada(s)',
+    rollback_success: 'Versão de rascunho revertida',
+    publish_success: 'Versão de rascunho publicada',
+    empty_list: 'Nenhuma versão de rascunho ainda',
+    step_create: 'Criar versão de rascunho',
+    step_list: 'Listar versões de rascunho',
+    step_rollback: 'Reverter recursos da versão de rascunho',
+    step_publish: 'Publicar versão de rascunho',
+  },
+});
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_change_approver: "Pré-visualizar, salvar ou publicar a troca de aprovador fixo",
+});
+module.exports.process_change_approver = {
+  invalid_arguments: "Informe o nó de destino e os dois aprovadores e escolha --dry-run, --save ou --publish.",
+  version_unverified: "Não foi possível verificar a versão publicada atual.",
+  node_unverified: "Não foi possível verificar os aprovadores fixos do nó de destino.",
+};

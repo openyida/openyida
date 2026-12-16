@@ -2815,6 +2815,34 @@ describe('create-form create recovery guardrails', () => {
     } finally {consoleSpy.mockRestore();}
   });
 
+  test.each([
+    ['blank', 'CREATE_FORM_RESUME_SCHEMA_INVALID'],
+    ['missing', 'CREATE_FORM_RESUME_READBACK_MISMATCH'],
+    ['conflict', 'CREATE_FORM_RESUME_CONFLICT'],
+    ['foreign', 'CREATE_FORM_RESUME_OWNERSHIP_UNVERIFIED'],
+    ['lost-on-final-read', 'CREATE_FORM_RESUME_SCHEMA_INVALID'],
+  ])('guarded resume never writes through an uncertain %s read', async (scenario, code) => {
+    const formUuid = 'FORM_UNCERTAIN';
+    const fields = [{ type: 'TextField', label: '名称' }];
+    const schema = formCompiler.compileFormDefinition({ formTitle: '已有表单', fields },
+      { appType: 'APP_TEST', formUuid }).schema;
+    const blank = { pages: [{ componentsTree: [{ componentName: 'Page', children: [] }] }] };
+    let reads = 0;
+    const httpGet = jest.fn(async () => ({
+      success: true, appType: 'APP_TEST', formUuid: scenario === 'foreign' ? 'FORM_OTHER' : formUuid,
+      content: scenario === 'blank' || (scenario === 'lost-on-final-read' && reads++ > 0) ? blank : schema,
+      gmtModified: 101,
+    }));
+    const { isolatedCreateForm, mockUtils, consoleSpy } = loadIsolatedCreateFormCommand({ httpGet });
+    const requested = scenario === 'missing' ? [...fields, { type: 'TextField', label: '备注' }]
+      : scenario === 'conflict' ? [{ type: 'NumberField', label: '名称' }] : fields;
+    try {
+      await expect(isolatedCreateForm.run(['resume', 'APP_TEST', formUuid, JSON.stringify(requested),
+        '--require-saved-schema', '--json'])).rejects.toMatchObject({ code });
+      expect(mockUtils.httpPost).not.toHaveBeenCalled();
+    } finally {consoleSpy.mockRestore();}
+  });
+
   test('create-form resume rebuilds a verified blank shell without creating a replacement form', async () => {
     let currentSchema = {
       schemaType: 'superform',
@@ -3106,6 +3134,24 @@ describe('create-form create recovery guardrails', () => {
       diagnostics: [],
     });
     fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  test('failed create save points to a read-only check of the original form', async () => {
+    const httpPost = jest.fn()
+      .mockResolvedValueOnce({ success: true, content: { formUuid: 'FORM_SAVED' } })
+      .mockResolvedValueOnce({ success: false, errorMsg: 'save outcome unknown' });
+    const { isolatedCreateForm, consoleSpy } = loadIsolatedCreateFormCommand({ httpPost });
+    try {
+      await expect(isolatedCreateForm.run(['create', 'APP_TEST', '单据',
+        JSON.stringify([{ type: 'TextField', label: '编号' }]), '--json']))
+        .rejects.toMatchObject({ code: 'CREATE_FORM_SAVE_SCHEMA_FAILED' });
+      const receipt = consoleSpy.mock.calls.map(([line]) => line).filter(line => line?.startsWith('{'))
+        .map(line => JSON.parse(line)).find(item => item.formUuid === 'FORM_SAVED');
+      expect(receipt).toMatchObject({ retrySafe: false, schemaReadbackPending: true,
+        nextAction: { argv: ['get-schema', 'APP_TEST', 'FORM_SAVED', '--field-map-json'] } });
+      expect(receipt.retryAdvice).toBeUndefined();
+      expect(httpPost).toHaveBeenCalledTimes(2);
+    } finally {consoleSpy.mockRestore();}
   });
 
   test('post-create getFormSchema failure emits structured recovery JSON with formUuid', async () => {
