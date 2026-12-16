@@ -46,6 +46,43 @@ test('assembles an existing page at an explicit marker without overwriting its s
   expect(() => run(['--theme-file', themeFile, '--page', page, '--output', output])).toThrow('exactly one');
 });
 
+test('rebuilds the same themed file after successive source fixes without deleting it', () => {
+  const theme = path.join(directory, 'app-theme.css');
+  const page = path.join(directory, 'workbench.canvas.jsx');
+  const output = path.join(directory, 'workbench.themed.canvas.jsx');
+  fs.writeFileSync(theme, css);
+  const rebuild = (source) => {
+    fs.writeFileSync(page, source);
+    run(['--theme-file', theme, '--page', page, '--output', output]);
+    expect(fs.readFileSync(page, 'utf8')).toBe(source);
+    expect(fs.readFileSync(theme, 'utf8')).toBe(css);
+    const generated = fs.readFileSync(output, 'utf8');
+    return compileCanvasLocal(generated, { sourcePath: output });
+  };
+  const template = fs.readFileSync(path.join(__dirname, '../lib/samples/openyida-scaffold/canvas-form-drawer.canvas.jsx'), 'utf8');
+  const drawer = template.split('// @openyida-form-drawer:start')[1].split('// @openyida-form-drawer:end')[0];
+  const source = `/* @canvas-theme-provider */
+    ${drawer}
+    function PageContent({ row }) {
+      const { openForm, formOpenContainer } = useYidaFormOpen('APP_X');
+      function show() {
+        if (!getYidaFormInstId(row)) return;
+        openForm({ type: 'detail', title: '详情', formUuid: 'FORM_XXX', formInstId: row.id });
+      }
+      return <><button onClick={show}>详情</button>{formOpenContainer}</>;
+    }
+    export default function YidaComp(props) {
+      return <CanvasThemeProvider><PageContent {...props} /></CanvasThemeProvider>;
+    }`;
+  expect(() => rebuild(source)).toThrow(/Identifier 'React' has already been declared/);
+  const fixedImport = source.replace('import React, {', 'import {');
+  expect(() => rebuild(fixedImport)).toThrow(expect.objectContaining({
+    code: 'OPENYIDA_CANVAS_FORM_DETAIL_LINK_INVALID',
+  }));
+  const fixedLink = fixedImport.replace('formInstId: row.id', 'formInstId: getYidaFormInstId(row)');
+  expect(rebuild(fixedLink).runtimeCode).toContain('CanvasThemeProvider');
+});
+
 test('the maintained full application theme can generate a compilable preview', () => {
   const themeFile = path.join(__dirname, '../yida-skills/skills/yida-design/references/theme/app-custom-theme-template.css');
   const output = path.join(directory, 'preview.canvas.jsx');
