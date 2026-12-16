@@ -22,7 +22,7 @@ Fast 按 [阶段输入映射](../references/fast-context.md) 直接使用已确�
 
 1. 执行 `use_skill("yida-create-form-page", "创建或更新核心表单字段结构")`，创建或更新普通表单字段结构。
 2. 已有目标表单时，使用 update/patch/rule/bind-datasource。
-3. 缺少支撑 MVP 的核心普通表单且允许创建时，按上述单批次契约创建；只有一个新表单或 batch 契约无法表达当前依赖时才使用单表单 create，并说明原因。
+3. 缺少已确认业务范围所需的核心普通表单且允许创建时，按上述单批次契约创建；只有一个新表单或 batch 契约无法表达当前依赖时才使用单表单 create，并说明原因。
 4. 字段配置文件写入 `.cache/openyida/<项目名>/`。
 5. 拿到真实 `formUuid` 后写入资源上下文。
 6. 批量创建返回的字段映射直接复用。其他页面、数据、流程或公式确需多字段映射时，对每个目标表单最多一次性执行 `openyida get-schema <appType> <formUuid> --field-map-json`，合并写回 `.cache/<项目名>-schema.json`。

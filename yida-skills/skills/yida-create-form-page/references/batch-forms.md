@@ -59,11 +59,14 @@ batch 会在预校验前把紧凑写法规范化为下面的完整结构；前�
 
 ## 检查与恢复
 
+批次分别保存 `schemaVerified`、`defaultViewConfigured`（写入已受理或已有配置）和 `defaultViewVerified`。已受理视图回读不一致时，字段核验通过后允许关联依赖继续，整体回执仍为未全部完成。`verify_pending_default_views` 的 `nextAction` 为检查动作数组：`commandId` 是 `form-view`，`args.action` 为 `inspect` 或 `list`，`argv` 是传给 `openyida` 的参数数组。按回执检查原视图；后续恢复仅核验该视图，不重建表单或重放视图写入。明确复用的既有表单不自动调整视图。
+
 - `--check` 只校验字段和依赖，返回可并行的分组。
 - `--concurrency 1..4` 设置并发上限，默认 3。
 - 结果保存在任务文件旁的 `.state.json`，包含每张表单的 ID、字段和状态。主流程从中汇总资源上下文，再配置导航。
 - 相同任务再次执行时，成功表单回读复用。失败及中断任务保留原状态，其依赖标记为 blocked；独立任务继续。
 - `success:false` 时，`results`、子命令诊断、`.state.json` 和 `recoveryAction` 共同描述本轮终态及下一步。
+- `verify_pending_schemas` 表示已取得表单 ID，保存结果仍待核验。按 `nextAction[].argv` 只读检查各原表及待核验视图。结构暂不可读时保留原计划和状态文件，告知用户稍后接续。字段缺失或冲突须核对实际配置，不能按空读结果重建或覆盖。确认字段完整后，用原任务文件和原参数接续，CLI 按原 ID 验证结构后继续处理默认视图及依赖表单。首次错误见 `originalErrorCode`，最近一次失败见 `errorCode`。
 - `rerun_unchanged_plan` 表示原任务指纹可安全恢复：后续使用原任务文件和原参数执行同一 batch，CLI 从 state 读取已知 ID 并复用成功表单。
 - `inspect_unknown_write_then_reconcile` 表示当前指纹进入待核对状态：先回读远端资源；核对完成后建立新的 reconcile 任务，用已确认 `formUuid` 表示已有表单，仅保留确定尚未创建的任务。
 - `.lock` 防止同一任务重复启动。进程异常退出遗留锁时，确认原进程已结束、核对已创建资源后再清理。

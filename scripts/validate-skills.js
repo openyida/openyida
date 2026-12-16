@@ -5,6 +5,8 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { flattenCommandManifest } = require('../lib/core/command-manifest');
+const { validateSkillCommandReferences, validateSkillCommandExamples } = require('./lib/command-alignment');
 
 const ROOT = path.resolve(__dirname, '..');
 const SKILLS_ROOT = path.join(ROOT, 'yida-skills');
@@ -498,12 +500,19 @@ function run() {
     }
 
     validateSkillsIndex(skillDirNames);
+    if (fs.existsSync(SKILLS_INDEX_FILE)) {
+      errors.push(...validateSkillCommandReferences(readJson(SKILLS_INDEX_FILE), flattenCommandManifest()));
+    }
   }
 
   const markdownFiles = [];
   collectMarkdownFiles(SKILLS_ROOT, markdownFiles);
+  const commands = flattenCommandManifest();
+  const parameterIds = commands.filter(entry => entry.invocations || (entry.args || []).length).map(entry => entry.id);
   for (const markdownFile of markdownFiles.sort()) {
     validateMarkdownLinks(markdownFile);
+    errors.push(...validateSkillCommandExamples(readText(markdownFile), commands, parameterIds)
+      .map(error => toRelative(markdownFile) + ': ' + error));
   }
 
   const instructionFiles = [INDEX_FILE];

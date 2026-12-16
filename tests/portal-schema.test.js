@@ -78,6 +78,58 @@ test('lists all editable components and their source-defined constraints', () =>
   expect(() => portalCatalog('unknown')).toThrow(/Unknown portal component/);
 });
 
+describe.each(['CC_PortalQuickEntryView', 'PortalQuickEntry'])('%s entry icons', componentName => {
+  const entry = { linkType: 'url', title: { type: 'i18n', zh_CN: '客户' }, url: 'https://example.com/customers' };
+  const apply = (content, schema = { pages: [{}] }) => applyPortalConfig(schema, {
+    tiles: [{ key: 'entry', componentName, props: { content } }],
+  }, target);
+
+  test('fills omitted and null icons without changing caller data, links or repeated saves', () => {
+    const content = [{ ...entry }, { ...entry, icon: null }];
+    const original = structuredClone(content);
+    const result = apply(content);
+    for (const item of result.tiles[0].props.content) {
+      expect(item).toMatchObject({ ...entry, icon: { type: 'icon', value: 'yingyong' } });
+    }
+    expect(content).toEqual(original);
+    expect(apply(content, result.schema).changed).toBe(false);
+    expect(applyPortalConfig(result.schema, editablePortalConfig(inspectPortal(result.schema)).config, target).changed).toBe(false);
+  });
+
+  test('preserves explicit native, image, svg and legacy default icons', () => {
+    const icons = [
+      { type: 'icon', value: 'kehu', name: '客户图标', color: '#123456' },
+      { type: 'img', value: 'https://example.com/customer.png' },
+      { type: 'svg', value: 'https://example.com/customer.svg' },
+      { value: 'yingyong' }, {},
+    ];
+    const content = icons.map(icon => ({ ...entry, icon }));
+    expect(apply(content).tiles[0].props.content).toEqual(content);
+  });
+
+  test.each(['yingyong', [], 42, false, { type: 'unknown', value: 'x' },
+    { type: 'icon', value: 42 }, { type: 'img' }, { type: 'svg', value: ' ' }])('rejects malformed icons: %j', icon => {
+    expect(() => apply([{ ...entry, icon }])).toThrow(expect.objectContaining({ code: 'PORTAL_CONFIG_INVALID' }));
+  });
+
+  test('repairs a targeted existing tile while preserving unrelated tiles and page settings', () => {
+    const initial = applyPortalConfig({ pages: [{}] }, { tiles: [
+      { key: 'entry', componentName, props: { content: [{ ...entry, icon: { type: 'icon', value: 'kehu' } }] } },
+      { key: 'unrelated', componentName: 'QuickAccessCard', props: { maxItems: 7 } },
+    ] }, target);
+    const fieldId = initial.tiles[0].fieldId;
+    const root = initial.schema.pages[0].componentsTree[0];
+    root.props.containerStyle = ':root { color: red; }';
+    delete root.children[0].children[0].props.content[0].icon;
+    const before = structuredClone(initial.schema);
+    const fixed = applyPortalConfig(initial.schema, { tiles: [{ key: 'entry', componentName, fieldId, props: {} }] }, target);
+    expect(fixed.tiles[0].props.content[0].icon).toMatchObject({ type: 'icon', value: 'yingyong' });
+    expect(fixed.schema.pages[0].componentsTree[0].props).toEqual(root.props);
+    expect(inspectPortal(fixed.schema).tiles.slice(1)).toEqual(inspectPortal(before).tiles.slice(1));
+    expect(initial.schema).toEqual(before);
+  });
+});
+
 test('exports a reusable edit file and patches theme fields without changing tiles', () => {
   const { schema } = applyPortalConfig({ pages: [{}], actions: { list: [] } }, config, target);
   const portal = inspectPortal(schema);

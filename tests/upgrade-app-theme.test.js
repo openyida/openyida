@@ -8,13 +8,13 @@ jest.mock('../lib/app/prepare-app-theme-upgrade', () => ({ prepareAppThemeUpgrad
 jest.mock('../lib/core/yida-client', () => ({ createAuthRef: jest.fn() }));
 const { httpGet, httpPost } = require('../lib/core/utils');
 const { createAuthRef } = require('../lib/core/yida-client');
-const { parseArgs, parseThemeContext, upgradeAppTheme, run } = require('../lib/app/upgrade-app-theme');
+const { parseArgs, upgradeAppTheme, run } = require('../lib/app/upgrade-app-theme');
 const { flattenCommandManifest } = require('../lib/core/command-manifest');
 const params = { appType: 'APP_1', explicitRequest: true, confirm: true };
 const ok = content => ({ success: true, content });
-const context = (overrides = {}) => `<script>window.pageConfig = ${JSON.stringify({
-  appType: 'APP_1', corpId: 'corp-1', agentAppType: 'local', ...overrides,
-})};</script>`;
+const context = (overrides = {}) => ok({
+  appType: 'APP_1', corpId: 'corp-1', agentAppType: 'local', appThemeEnable: 'n', appThemeMode: 'legacy', ...overrides,
+});
 let state;
 const writes = () => httpPost.mock.calls.filter(call => call[1].includes('updateSingleConfig'))
   .map(call => Object.fromEntries(new URLSearchParams(call[2])));
@@ -63,19 +63,21 @@ test('writes both configs with target identity and verifies configuration only',
     { appType: 'APP_1', key: 'APP_THEME_MODE', value: 'modern', _csrf_token: 'csrf' },
   ]);
   expect(httpPost.mock.calls.every(call => call[0] === 'https://private.example')).toBe(true);
-  expect(httpGet).toHaveBeenCalledTimes(1);
-  expect(httpGet.mock.calls[0][1]).toBe('/APP_1/admin');
+  expect(httpGet).toHaveBeenCalledTimes(2);
+  expect(httpGet.mock.calls[0][1]).toBe('/APP_1/query/app/getAppRuntimeContext.json');
   expect(httpPost.mock.calls.slice(-2).map(call => new URLSearchParams(call[2]).get('key')))
     .toEqual(['CREATED_WITH_MODERN_THEME', 'APP_THEME_MODE']);
 });
 test.each(['local', 'cloud', 'web_local', 'qwenwork', ' CLOUD ', 'future_channel'])('server AI type qualifies regardless of channel: %s', async agentAppType => {
   httpGet.mockResolvedValue(context({ agentAppType, appTag: 'SPACE', appThemeEnable: 'n', appThemeMode: 'legacy', platformVersion: 'V3' }));
   await expect(upgradeAppTheme(params)).resolves.toMatchObject({ success: true });
-  expect(httpGet).toHaveBeenCalledTimes(1); // No gray queries or runtime-mode gate.
+  expect(httpGet).toHaveBeenCalledTimes(2); // Provenance preflight and post-write context; no runtime-mode gate.
 });
 test.each(['none', ' NONE ', '', '  '])('non-AI type %s never writes even with theme enabled', async agentAppType => {
   httpGet.mockResolvedValue(context({ agentAppType, appThemeEnable: 'y', aiApp: 'y' }));
-  await expect(upgradeAppTheme(params)).rejects.toMatchObject({ code: 'APP_THEME_AI_APP_REQUIRED' });
+  await expect(upgradeAppTheme(params)).rejects.toMatchObject({
+    code: agentAppType.trim() ? 'APP_THEME_AI_APP_REQUIRED' : 'APP_THEME_CONTEXT_UNVERIFIED',
+  });
   expect(httpPost).not.toHaveBeenCalled();
 });
 test.each([{ appType: 'OTHER' }, { corpId: 'other-corp' }, { agentAppType: null }])('wrong or missing identity rejects %j', async fields => {
@@ -151,9 +153,11 @@ test('final readback detects concurrent marker change after mode update', async 
 test.each([
   '<html>Login required</html>', '<script>window.pageConfig = getConfig();</script>',
   '<script>window.pageConfig = {...other};</script>', '<script>window.pageConfig = {agentAppType: execute()};</script>',
-  context() + context(), context().replace('"agentAppType":"local"', '"agentAppType":"local","agentAppType":"none"'),
-])('unverifiable config rejects without execution', html => {
-  expect(() => parseThemeContext(html)).toThrow();
+  { success: false }, { success: true, content: { appType: 'APP_1' } },
+])('unverifiable response rejects without execution or writes: %j', async response => {
+  httpGet.mockResolvedValue(response);
+  await expect(upgradeAppTheme(params)).rejects.toMatchObject({ code: 'APP_THEME_CONTEXT_UNVERIFIED' });
+  expect(httpPost).not.toHaveBeenCalled();
 });
 test('help is local', async () => {
   await run(['--help']);

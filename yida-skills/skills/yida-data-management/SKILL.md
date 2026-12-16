@@ -52,6 +52,8 @@ openyida data update form <appType> --inst-id <原formInstId> --form-uuid <formU
 
 ## 完整应用默认 seed records
 
+迁移、复刻、提取或拆分已有应用时，按 `yida-app` 已确认的数据范围执行，不套用本节默认示例记录或流程示例。历史记录迁移须核对分类、完整性、附件及关联映射；示例 seed 不等于保留原记录身份、系统历史或在途流程。
+
 `yida-app` 为核心普通表单准备 1–3 条业务记录；流程示例按已确认范围执行[流程 seed 编排](references/process-seed-workflow.md)。页面读取这些真实记录。
 
 - 单对象 1 条、列表/工作台 2 条、排行或状态分布 3 条，按业务生成合理名称、状态、金额、数量和日期。
@@ -71,7 +73,7 @@ openyida data seed form <appType> <formUuid> --expect-form-name <真实名称> -
 - `--check` 只执行目标和 Schema 预检并返回转换后的 records，既不写记录也不保存回执；通过不代表已完成真实写入。正常执行返回 completed、formInstIds 或 processInstanceIds、readbackVerified 和 receiptFile。页面继续核对实际展示。
 - 输入旁的 `.seed-receipt.json` 记录每条结果；相同输入、目标、身份和 Schema 重跑复用已核验条目，有 ID 的 pending 只回读后继续。未知写入不重试，保留 failedIndex 和 items 中的 ID/候选 ID；先核实已有实例，不删除回执或另换文件绕过。结果未验证不能宣称完成。
 - 空子表写作 `[]`。详情省略该字段时，CLI 仅补查该实例的该子表；按接口的明确无行返回核验，权限过滤和未知结构保留待核验状态。已有 ID 继续原回执恢复。
-- `.lock` 防止同一输入并发执行。进程崩溃后先确认没有在运行的命令，并核实 pending 记录，再清理遗留锁。未提交字段和动态业务规则不由本命令推断，权限与服务端校验照常生效。
+- `.lock` 防止同一输入并发执行。进程中断后复用原 records-file 执行同一 seed 命令；CLI 仅在锁属主身份可验证且确认已退出时安全回收锁，再按原回执核验。活动进程、PID 可能复用、身份不明、旧空锁或未完成的回收会返回 `DATA_SEED_LOCKED`，保留锁与回执并报告阻塞；不要用 `ps/grep + rm`、删除回执或更换输入文件自行解锁。无可信实例 ID 的 pending 仍是未知写入，停止追加并核实，不得重新 create。未提交字段和动态业务规则不由本命令推断，权限与服务端校验照常生效。
 
 ### 组件支持与未适配配置
 
@@ -113,6 +115,25 @@ openyida data seed form <appType> <formUuid> --expect-form-name <真实名称> -
 ```bash
 openyida data query form <appType> <客户formUuid> --inst-id <回执中的formInstId> --json
 ```
+
+## 已有普通表单的 Excel 导入与导出
+
+使用宜搭数据管理页的原生任务。先读取 `get-schema`，以表单字段 ID 准备 JSON 列映射，例如 `{"SKU":"textField_sku","数量":"numberField_count"}`。导入接受一个 `.xlsx` 工作表与主表基础字段，执行新增模式。
+
+```bash
+openyida data import form APP_XXX FORM_XXX --file 库存.xlsx --mapping-file mapping.json --expect-form-name 库存台账 --check --json
+openyida data import form APP_XXX FORM_XXX --file 库存.xlsx --mapping-file mapping.json --expect-form-name 库存台账 --remark 库存迁移-01 --json
+openyida data query import-task APP_XXX FORM_XXX --sequence IMPORT-XXX --json
+openyida data export form APP_XXX FORM_XXX --columns textField_sku,numberField_count --search-file conditions.json --json
+openyida data query export-task APP_XXX FORM_XXX --sequence BE-XXX --json
+openyida data download export-task APP_XXX FORM_XXX --sequence BE-XXX --output 已选库存.xlsx --json
+```
+
+`--check` 走宜搭授权上传及预览，确认工作表和映射后返回，不创建导入任务。`--execute-expressions` 开启原生保存前业务表达式和公式校验。`--execute-page-expressions` 走平台的页面公式路径，平台在该路径优先执行页面公式。用返回的 `sequence` 查处理状态、成功和失败数量，以及原值和失败原因。修正失败行后准备单独的工作簿。
+
+导出复用 `data query form` 筛选格式，支持主表文本、数字、日期和选择字段。完整核对至多 1,000 个匹配的实例 ID，再提交原生选中记录导出。零命中返回 `matchedCount: 0`。没有筛选时由宜搭导出当前用户有权访问的记录。`--columns` 决定导出列和列序。
+
+提交回执不明时先查原生操作记录。导入可按 `--remark` 查找，导出用 `data query export-task` 查看批次。确认原任务后按 `sequence` 查询或续取；较早任务使用 `--page` 与 `--size` 缩小查询范围。下载写入新 `.xlsx`，目标路径已存在时保留原文件。原生 Excel 命令通过普通本地 CLI 执行。
 
 ## 触发条件
 
@@ -182,6 +203,8 @@ openyida data query subform <appType> <formUuid> --inst-id <formInstId> --table-
 
 > `--data-file` / `--search-file` 指向的文件先用 create_file / Write / file edit tool 创建。上方路径默认从 OpenYida project 工作目录执行；从 workspace 根执行命令时路径加 `project/` 前缀。
 
+全量表单明细使用 `openyida data query form <appType> <formUuid> --all --size 100 --max-pages 1000 --json`。核对 `complete=true` 才能确认本次从 `--page` 起的请求范围已读全；它不提供服务端快照保证。`fetchedCount` 是取得的行数，`sourceTotalCount` 是服务端声明的总数，未知时为 `null`；`totalCount` 保留兼容回退，不能据此推断完整性。`success=true, complete=false` 时保留部分结果和 `incompleteReason`，向用户说明未读全，不用部分明细计算全量统计。业务聚合统计优先使用 `yida-analysis-query` 或原生报表。
+
 当 JSON 使用宜搭组件别名作为 key 时，追加 `--resolve-aliases`，OpenYida 会先读取表单 Schema 中的 `componentAlias.items`，再将别名转换为真实 `fieldId` 后调用数据接口。更新类命令若要解析别名，必须额外传 `--form-uuid <formUuid>`。
 
 使用 `openyida data update form` 更新普通表单，仅提交当前账号可编辑的字段。权限不足时向用户反馈“您无更改该数据的权限”；其他失败根据错误提示处理。
@@ -189,6 +212,8 @@ openyida data query subform <appType> <formUuid> --inst-id <formInstId> --table-
 ### 子表超过 50 行
 
 当 `searchFormDatas` 或 `getFormDataById` 返回的 `formData.tableField_xxx` 刚好是 50 行时，优先判断为详情接口对子表内嵌数据做了截断，不要直接下结论为"没有更多数据"。
+
+详情查询带有目标 `formUuid` 时会尝试补读截断子表，只有确认补读完整且取得更多行才替换原内联行。核对 `_openyidaHydratedSubforms` 和 `_openyidaIncompleteSubforms`；后者记录字段、原行数、补读行数和不完整原因，原内联行会保留。存在未完整补读的字段时，按下方流程继续核验目标子表，不把内联行作为子表全量。
 
 正确处理流程：
 

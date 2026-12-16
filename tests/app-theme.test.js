@@ -40,10 +40,10 @@ beforeEach(() => {
     CUSTOM_THEME_STYLE: JSON.stringify({ cssUrl: 'https://cdn.example/theme.css', cssFileName: 'original.css',
       enabled: false, iframePropagation: false }) });
   icon = 'app%%#123456';
-  context = { appType: 'APP_1', corpId: 'corp-1', appThemeEnable: 'n', appThemeMode: 'legacy' };
+  context = { appType: 'APP_1', corpId: 'corp-1', agentAppType: 'local', appThemeEnable: 'n', appThemeMode: 'legacy' };
   fetchCss = jest.fn().mockResolvedValue(css);
-  httpGet.mockReset().mockImplementation(async (_base, endpoint) => endpoint.endsWith('/admin')
-    ? `<script>window.pageConfig = ${JSON.stringify(context)};</script>` : ok({ icon }));
+  httpGet.mockReset().mockImplementation(async (_base, endpoint) => endpoint.endsWith('/getAppRuntimeContext.json')
+    ? ok(context) : ok({ appType: 'APP_1', icon }));
   httpPost.mockReset().mockImplementation(serve);
 });
 afterEach(() => {
@@ -68,6 +68,18 @@ test('snapshots raw old theme, disabled CSS bytes, missing/empty distinctions an
   if (process.platform !== 'win32') {
     expect(fs.statSync(result.snapshot).mode & 0o777).toBe(0o600);
   }
+  expect(writes()).toHaveLength(0);
+});
+
+test('snapshot keeps stored modern and effective legacy in separate fields without opening admin', async () => {
+  config.APP_THEME_MODE = 'modern';
+  config.CREATED_WITH_MODERN_THEME = 'y';
+  const result = await take();
+  expect(loadSnapshot(result.snapshot).state.protected).toMatchObject({
+    modes: { APP_THEME_MODE: 'modern', CREATED_WITH_MODERN_THEME: 'y' },
+    appThemeMode: 'legacy', appThemeEnable: 'n',
+  });
+  expect(httpGet.mock.calls.some(([, endpoint]) => endpoint.endsWith('/admin'))).toBe(false);
   expect(writes()).toHaveLength(0);
 });
 
@@ -109,7 +121,9 @@ test.each([null, ''])('refuses to pretend an absent/empty original %j can be res
 });
 
 test.each(['icon', 'mode'])('blocks unsupported protected %s changes before any restore writes', async field => {
-  const params = await pair(() => { if (field === 'icon') { icon = 'new%%#999999'; } else { config.APP_THEME_MODE = 'modern'; context.appThemeMode = 'modern'; } });
+  const params = await pair(() => { if (field === 'icon') { icon = 'new%%#999999'; } else {
+    config.APP_THEME_MODE = 'modern'; context.appThemeMode = 'modern'; context.appThemeEnable = 'y';
+  } });
   await expect(restore({ ...params, confirm: true }, auth, fetchCss)).rejects.toMatchObject({ code: 'APP_THEME_RESTORE_BLOCKED' });
   expect(writes()).toHaveLength(0);
 });
@@ -193,9 +207,9 @@ test('an API read failure is not recorded as a missing original value', async ()
   expect(fs.existsSync(path.join(root, 'snap-0/snapshot.json'))).toBe(false);
 });
 
-test('rejects an admin response for a different organization before reading config', async () => {
+test('rejects a runtime response for a different organization before reading config', async () => {
   context.corpId = 'other';
-  await expect(take()).rejects.toMatchObject({ code: 'APP_THEME_IDENTITY_INVALID' });
+  await expect(take()).rejects.toMatchObject({ code: 'APP_THEME_CONTEXT_UNVERIFIED' });
   expect(httpPost).not.toHaveBeenCalled();
 });
 

@@ -61,8 +61,6 @@ CLI 当前为 `http://localhost`、`http://127.0.0.1`、`http://0.0.0.0` 和 `ht
 
 HEAD 不带宜搭凭据、不执行脚本；限制重定向并拒绝 HTTPS 降级。405 需另验浏览器 GET。探测不安装、发布、改 CSP 或切组织。
 
-[吸顶时间线样例](https://github.com/openyida/yida-plugin-sticky-timeline/blob/main/docs/validation.md) 0.0.4 已通过 Pages、组织发布启用、设计器拖入、真实运行与吸顶验证；其他消费者交互仍须独立验收。
-
 未指定版本且基础信息没有开发配置时返回 `PROBE_EXPLICIT_VERSION`，先查询明确版本，不以缺失字段推断未配置。`runtime-list` 候选项还需核对启用态，不能代替当前页面消费。
 
 ## 真实宿主验收（获准后）
@@ -70,7 +68,6 @@ HEAD 不带宜搭凭据、不执行脚本；限制重定向并拒绝 HTTPS 降�
 核对 `cdnEntry`、运行时 `cdnUrl`、入口/chunks、HTTPS、响应类型、网络及 CORS/CSP；保存、HEAD、注册不能替代消费者执行。
 
 - 分别验收设计器拖入、属性配置、保存重载，以及预览和正式页面；记录版本、入口和结果，未测宿主单独标明。
-- 吸顶组件定位实际滚动容器，检查中间祖先的 `overflow:hidden`，在组件内兼容。滚动前后测量日期、目录及条目位置，核对容器顶部加偏移、导航定位和高亮；截图辅助留证。
 - 部署完整产物并保留旧版本路径；卸载时移除监听、取消 `requestAnimationFrame`、断开 `ResizeObserver`。验证多实例、重新挂载和嵌套滚动，避免残留回调或跨实例影响。
 
 ## 宿主懒加载

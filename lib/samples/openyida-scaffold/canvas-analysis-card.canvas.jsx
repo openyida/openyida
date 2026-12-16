@@ -38,7 +38,7 @@ function exportVisibleRows(columns, rows) {
 }
 
 /** Editable composition: the platform supplies data/actions; this component owns every visible element. */
-function AnalysisContent({ analysis }) {
+function AnalysisContent({ analysis, standalone = false }) {
   const [showTable, setShowTable] = useState(false);
   const { rows = [], displayRows = rows, columns = [], loading, error, refresh, select, canDrill = !!select, back,
     drillPath = [], title = '数据分析' } = analysis || {};
@@ -55,10 +55,11 @@ function AnalysisContent({ analysis }) {
   const palette = ['var(--analysis-series-1,var(--color-brand1-6,#17695f))', 'var(--analysis-series-2,color-mix(in oklab,var(--color-brand1-6,#17695f) 46%,var(--pod-card-bg-color,#fff)))', 'var(--analysis-series-3,#647d90)', 'var(--analysis-series-4,#8b8071)', 'var(--analysis-series-5,#a4afb6)'];
   const choose = item => { const row = item?.payload?.row || item?.row; if (row && canDrill) select?.(row); };
   return (
-    <section className="oy-programmable-analysis" aria-busy={!!loading}>
+    <section className={'oy-programmable-analysis' + (standalone ? ' is-standalone' : '')} aria-busy={!!loading}>
       <style>{`
         .oy-analysis-icon{display:inline-grid;place-items:center;min-width:36px;min-height:36px;padding:0;border:0;border-radius:8px;background:transparent;color:inherit;cursor:pointer;touch-action:manipulation}.oy-analysis-icon:hover:not(:disabled),.oy-analysis-icon:focus-visible{background:var(--color-fill1-2,#f2f5f5)}.oy-analysis-icon:focus-visible{outline:2px solid var(--color-brand1-6,#147d73);outline-offset:2px}.oy-analysis-icon:disabled{opacity:.45;cursor:default}@media(pointer:coarse){.oy-analysis-icon{min-width:44px;min-height:44px}}
-        .oy-programmable-analysis { color:var(--color-text1-4,#1c2534); background:var(--pod-card-bg-color,#fff); border:1px solid var(--color-line1-1,#e8edf3); border-radius:var(--pod-card-border-radius,16px); padding:clamp(16px,3vw,24px); min-width:0; }
+        .oy-programmable-analysis { color:var(--color-text1-4,#1c2534); padding:clamp(16px,3vw,24px); min-width:0; box-sizing:border-box; }
+        .oy-programmable-analysis.is-standalone { background:var(--pod-card-bg-color,#fff); border:1px solid var(--color-line1-1,#e8edf3); border-radius:var(--pod-card-border-radius,16px); }
         .oy-programmable-analysis * { box-sizing:border-box; }
         .oy-programmable-analysis .head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
         .oy-programmable-analysis h2 { margin:0; font-size:18px; }
@@ -134,7 +135,7 @@ function AnalysisContent({ analysis }) {
   );
 }
 
-/** Canvas pages embed the same standalone component; no second query implementation. */
+/** Hosted content has no outer skin; only the hostless result/demo owns a surface. */
 export default function YidaComp(props = {}) {
   const { analysis, nativeCardCode, query, drillDimensions, title = '数据分析' } = props;
   if (analysis) return <AnalysisContent analysis={analysis} />;
@@ -154,7 +155,7 @@ export default function YidaComp(props = {}) {
       (row[fields.metric] !== null && !Number.isFinite(row[fields.metric])))) {
     return <p role="alert">数据字段或数值类型与卡片配置不匹配。</p>;
   }
-  return <AnalysisContent analysis={{
+  return <AnalysisContent standalone analysis={{
     title: demo ? title + ' · 示例数据' : title, rows,
     columns: [{ key: fields.dimension, title: '分组' }, { key: fields.metric, title: '指标', numeric: true }],
     select: props.onSelect ? row => props.onSelect(row[fields.dimension]) : undefined,

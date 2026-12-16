@@ -155,7 +155,7 @@ openyida formula inspect APP_XXX FORM_XXX --field numberField_total --json
 ]
 ```
 
-通过 `create-form update APP_XXX FORM_XXX changes.json` 保存。单价 12.30、数量 2 的行金额预期为 24.60；单价 5、数量 3 的行金额预期为 15；主表合计预期为 39.60。修改第一行数量时，关注第一行及主表合计是否变化，第二行金额应按其自己的单价和数量计算。这些是后续验收的业务预期，不表示本轮已运行。
+通过 `create-form update APP_XXX FORM_XXX changes.json` 保存，并在目标表单核对计算结果。单价 12.30、数量 2 的行金额预期为 24.60；单价 5、数量 3 的行金额预期为 15；主表合计预期为 39.60。修改第一行数量时，关注第一行及主表合计是否变化，第二行金额应按其自己的单价和数量计算。
 
 完整示例用 `ISEMPTY` 为零行明细返回 0。业务允许空表时保留这一分支，使用空表样例检查；单独 `SUM` 空列在平台上可能没有字段值。
 

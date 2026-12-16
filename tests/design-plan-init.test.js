@@ -41,7 +41,7 @@ beforeEach(() => {
 afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 
 test.each(fs.readdirSync(path.join(__dirname, '../yida-skills/skills/yida-design/templates/design-themes'))
-  .filter(id => id.startsWith('app-') && !['app-pop', 'app-platinum', 'app-sage', 'app-teal', 'app-terminal'].includes(id)))('unlisted %s cannot initialize or export even though its files remain', themeId => {
+  .filter(id => id.startsWith('app-') && !require('../lib/design-plan/themes').loadThemeIndex().themes.some(theme => theme.themeId === id)))('unlisted %s cannot initialize or export even though its files remain', themeId => {
   const { exportApplicationStyle } = require('../lib/app/application-style');
   const before = fs.readdirSync(dir);
   brief.visualSelection.themeId = themeId;
@@ -527,7 +527,8 @@ test.each(['#6F4E37', '#7C3AED', '#C2410C'])('selected theme and explicit brand 
   expect(profile.sourceThemeId).toBe('app-sage');
   expect(tokens).toMatchObject(brief.visualSelection.tokens);
   const rules = require('../lib/app/theme-scope').topLevelRules(css);
-  const shared = rules.find(rule => rule.selector.split(',').some(selector => selector.trim() === ':root'));
+  const shared = rules.find(rule => rule.selector.split(',').some(selector => selector.trim() === ':root')
+    && /--color-brand1-6\s*:/.test(rule.body));
   expect(shared.body).toContain(`--color-brand1-6: ${primaryColor};`);
   expect(shared.body).toContain('--pod-card-border-radius: 19px;');
   for (const mode of ['.pod-premium.is-light', '.pod-premium.is-dark',
@@ -611,7 +612,7 @@ test('catalog is read-only and its theme IDs initialize through the public CLI w
   expect(result.themes.find(theme => theme.themeId === 'soft-inset-surfaces').previewImage.url)
     .toBe('https://img.alicdn.com/imgextra/i3/O1CN01UEEmuLlMF3I5pHky_!!6000000006290-2-tps-2870-1798.png');
   expect(result.creativeOption).not.toHaveProperty('previewImage');
-  expect(result.themes.filter(theme => theme.themeId.startsWith('app-')).map(theme => theme.themeId).sort()).toEqual(['app-platinum', 'app-pop', 'app-sage', 'app-teal', 'app-terminal']);
+  expect(result.themes.filter(theme => theme.themeId.startsWith('app-')).map(theme => theme.themeId).sort()).toEqual(['app-platinum', 'app-pop', 'app-qwenwork-ambassador', 'app-qwenwork-octopus', 'app-qwenwork-office', 'app-qwenwork-presentation', 'app-sage', 'app-teal', 'app-terminal']);
   expect(result.pagePatterns).toEqual(patterns.patterns.map(({ id, label, mustKeep }) => ({ id, label, mustKeep })));
   const initialized = JSON.parse(execFileSync(process.execPath, [bin, 'design-plan', 'init', briefPath,
     '--theme-id', result.themes[0].themeId, '--output-dir', path.join(dir, 'catalog-plan'), '--json'], options));
@@ -701,12 +702,6 @@ test.each(require('../yida-skills/skills/yida-design/templates/design-themes/ind
     business.ready = true;
     business.facts = { overview: source.overview, dataModels: source.dataModels, businessFlows: source.businessFlows, pages: source.pages };
     fs.writeFileSync(businessFile, JSON.stringify(business));
-    if (['outlined-texture-duotone', 'soft-inset-surfaces', 'soft-rail-bold-band', 'warm-canvas-contrast-panels'].includes(theme.themeId)) {
-      expect(() => materialize(result.output, { businessFile, visualFile: result.preparedInputs.visual }))
-        .toThrow(expect.objectContaining({ code: 'DESIGN_THEME_CONTRAST_LOW' }));
-      expect(fs.existsSync(path.join(path.dirname(result.output), 'app-theme.css'))).toBe(false);
-      return;
-    }
     const output = materialize(result.output, { businessFile, visualFile: result.preparedInputs.visual });
     expect(output.success).toBe(true);
     expect(output).toMatchObject({ previousRevision: '1', revision: '1' });

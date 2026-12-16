@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "collection": "qwenwork-octopus-decorations",
+  "description": "千问办公章鱼仔生成装饰素材，非官方原图。按场景选择或作为生成新图的参考。",
+  "generation": {
+    "referenceAssetId": "welcome",
+    "identity": "Use the reference image to preserve the green round head/body, two very large white oval eyes with black pupils, curved dark brows, tiny curved smile, eight short rounded green tentacles and plain darkgreen neckband. Keep soft mint highlights, deeper green underside, and fine-grained matte 3D clay illustration.",
+    "constraints": [
+      "One complete isolated character with props, with clear padding on all sides.",
+      "True transparent alpha background; preserve transparency when uploading.",
+      "No text, letters, numbers, logos, watermarks, frames, floor or environment.",
+      "Use rounded tentacles without human hands or fingers; keep face and silhouette consistent.",
+      "Inspect the reference and result; retain source=generated and isIllustrative=true."
+    ]
+  },
+  "assets": [
+    {
+      "id": "welcome",
+      "name": "欢迎",
+      "scenes": [
+        "welcome",
+        "onboarding"
+      ],
+      "url": "https://img.alicdn.com/imgextra/i4/O1CN01wpM2KUblpkI2XrKe_!!6000000001364-2-tps-1254-1254.png",
+      "source": "generated",
+      "isIllustrative": true,
+      "official": false,
+      "transparent": true,
+      "width": 1254,
+      "height": 1254,
+      "mimeType": "image/png",
+      "fit": "contain",
+      "alt": "绿色章鱼仔欢迎生成示意图",
+      "sourcePage": "https://qwenwork.cn/",
+      "license": "",
+      "licenseUrl": "",
+      "licenseCheckedAt": "",
+      "authorizationEvidence": [],
+      "generationPrompt": "One friendly octopus sitting upright, one tentacle raised in a welcoming wave, full complete silhouette, three-quarter view, warm approachable competent expression. Single character only, no props.",
+      "decorative": true
+    },
+    {
+      "id": "work",
+      "name": "办公",
+      "scenes": [
+        "office",
+        "tasks"
+      ],
+      "url": "https://img.alicdn.com/imgextra/i1/O1CN01ACrtRrNaxTE2XrKe_!!6000000005677-2-tps-1254-1254.png",
+      "source": "generated",
+      "isIllustrative": true,
+      "official": false,
+      "transparent": true,
+      "width": 1254,
+      "height": 1254,
+      "mimeType": "image/png",
+      "fit": "contain",
+      "alt": "绿色章鱼仔办公生成示意图",
+      "sourcePage": "https://qwenwork.cn/",
+      "license": "",
+      "licenseUrl": "",
+      "licenseCheckedAt": "",
+      "authorizationEvidence": [],
+      "generationPrompt": "Productive office assistant seated behind a small open warm silver laptop with a plain blank lid, two front tentacles typing gently on keyboard, another holding a cream mug. Character head visible above laptop, cheerful focused gaze. All props integrated into one compact centered composition.",
+      "decorative": true
+    },
+    {
+      "id": "idea",
+      "name": "灵感",
+      "scenes": [
+        "ideas",
+        "training",
+        "creation"
+      ],
+      "url": "https://img.alicdn.com/imgextra/i2/O1CN01b6A7VfOsN4L2XrKe_!!6000000003315-2-tps-1254-1254.png",
+      "source": "generated",
+      "isIllustrative": true,
+      "official": false,
+      "transparent": true,
+      "width": 1254,
+      "height": 1254,
+      "mimeType": "image/png",
+      "fit": "contain",
+      "alt": "绿色章鱼仔灵感生成示意图",
+      "sourcePage": "https://qwenwork.cn/",
+      "license": "",
+      "licenseUrl": "",
+      "licenseCheckedAt": "",
+      "authorizationEvidence": [],
+      "generationPrompt": "Inspired creator looks up toward a small glowing pale-yellow lightbulb held above its head in one lifted tentacle; another tentacle points upward with excitement. Small understated mint sparkle shapes only near bulb. Friendly thoughtful smile, compact entire silhouette.",
+      "decorative": true
+    },
+    {
+      "id": "collaboration",
+      "name": "协作",
+      "scenes": [
+        "collaboration",
+        "knowledge",
+        "events"
+      ],
+      "url": "https://img.alicdn.com/imgextra/i3/O1CN01hlSkXfWbRTE2XrKe_!!6000000006908-2-tps-1254-1254.png",
+      "source": "generated",
+      "isIllustrative": true,
+      "official": false,
+      "transparent": true,
+      "width": 1254,
+      "height": 1254,
+      "mimeType": "image/png",
+      "fit": "contain",
+      "alt": "绿色章鱼仔协作生成示意图",
+      "sourcePage": "https://qwenwork.cn/",
+      "license": "",
+      "licenseUrl": "",
+      "licenseCheckedAt": "",
+      "authorizationEvidence": [],
+      "generationPrompt": "One collaborative assistant holds two small cream note cards in two tentacles and points helpfully to a third simple mint card with abstract thin horizontal bars, no text or numbers. Friendly confident look, all cards visible, compact balanced composition. One character, not two.",
+      "decorative": true
+    },
+    {
+      "id": "celebrate",
+      "name": "庆祝",
+      "scenes": [
+        "achievement",
+        "milestone",
+        "completion"
+      ],
+      "url": "https://img.alicdn.com/imgextra/i1/O1CN01L457f4rw79F2XrKe_!!6000000007378-2-tps-1254-1254.png",
+      "source": "generated",
+      "isIllustrative": true,
+      "official": false,
+      "transparent": true,
+      "width": 1254,
+      "height": 1254,
+      "mimeType": "image/png",
+      "fit": "contain",
+      "alt": "绿色章鱼仔庆祝生成示意图",
+      "sourcePage": "https://qwenwork.cn/",
+      "license": "",
+      "licenseUrl": "",
+      "licenseCheckedAt": "",
+      "authorizationEvidence": [],
+      "generationPrompt": "Celebration and achievement: one lifted tentacle holds a small soft gold trophy with a plain blank face, another raised joyfully, a few restrained mint and palegold confetti pieces immediately above the head. Cheerful closed smile, eyes match reference. Entire isolated compact composition, no platform.",
+      "decorative": true
+    },
+    {
+      "id": "empty",
+      "name": "空状态",
+      "scenes": [
+        "empty",
+        "first-use"
+      ],
+      "url": "https://img.alicdn.com/imgextra/i1/O1CN01PjDwlEXQJlB2XrKe_!!6000000004040-2-tps-1254-1254.png",
+      "source": "generated",
+      "isIllustrative": true,
+      "official": false,
+      "transparent": true,
+      "width": 1254,
+      "height": 1254,
+      "mimeType": "image/png",
+      "fit": "contain",
+      "alt": "绿色章鱼仔空状态生成示意图",
+      "sourcePage": "https://qwenwork.cn/",
+      "license": "",
+      "licenseUrl": "",
+      "licenseCheckedAt": "",
+      "authorizationEvidence": [],
+      "generationPrompt": "Quietly sitting and holding a small open cream folder in front with a single blank pale mint sheet peeking out; friendly expectant expression suggesting ready to start. Empty-state decoration, no sad face or error sign. No human hands or fingers, only simple flexible rounded tentacles.",
+      "decorative": true
+    }
+  ]
+}

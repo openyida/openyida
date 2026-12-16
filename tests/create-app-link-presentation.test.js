@@ -22,7 +22,7 @@ beforeEach(() => {
     success: true, content: url === '/query/app/registerApp.json' ? 'APP_NEW' : {},
   }));
   utils.httpGet.mockResolvedValue({ success: true, content: {
-    appType: 'APP_NEW', corpId: 'corp-test', appThemeEnable: 'y', appThemeMode: 'modern',
+    appType: 'APP_NEW', corpId: 'corp-test', agentAppType: 'local', appThemeEnable: 'y', appThemeMode: 'modern',
   } });
   utils.detectRuntimeCapabilities.mockReturnValue({ tool: 'qwenwork', subtype: 'qwenwork_web' });
   jest.spyOn(fs, 'existsSync').mockReturnValue(false);

@@ -9,7 +9,7 @@ openyida report datasets APP_SOURCE --keyword "业务表单名称" --page 1 --pa
 openyida report fields APP_SOURCE CUBE_CODE_FROM_DATASETS --json
 ```
 
-使用 datasets 回执中的真实 cubeCode；hasMore=true 时继续下一页，不把第一页当完整目录。fields 返回当前数据集的物理 fieldCode、dataType、层级 path 和 timeGranularityType；日期的同一字段可以有多个粒度节点，节点 id 不是字段编码。下拉显示值字段必须从回执选择，不自行补 `_value`。两个命令只读元数据，不需要已有原生报表，也不创建或发布资源。失败、无权限、数据集缺失应按真实错误处理，不猜编码或另写认证/HTTP 辅助脚本。V2 的 source/field 归属、日期粒度、受限公式、排序和筛选树遵循 [独立查询协议](../../yida-dashboard/references/independent-query-api.md)。
+使用 datasets 回执中的真实 cubeCode；hasMore=true 时继续下一页，不把第一页当完整目录。fields 返回当前数据集的物理 fieldCode、dataType、层级 path 和 timeGranularityType；日期的同一字段可以有多个粒度节点，节点 id 不是字段编码。下拉显示值字段必须从回执选择，不自行补 `_value`。两个命令只读元数据，不需要已有原生报表，也不创建或发布资源。失败、无权限、数据集缺失应按真实错误处理，不猜编码或另写认证/HTTP 辅助脚本。V2 的 source/field 归属、日期粒度、受限公式、排序和筛选树遵循 [独立查询协议](../../yida-programmable-card/references/independent-query-api.md)。
 
 生成代码统一使用 useCodeApp().utils.report；capabilities({appType}) 先核对版本和目标操作，validate({appType,config}) 校验后仍需真实查询。宿主方法缺失和服务端不支持分别停止对应能力，不用 mock 或普通明细绕过。
 

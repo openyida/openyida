@@ -89,6 +89,40 @@ describe('configure-process replacement and verification safety', () => {
     jest.dontMock('../lib/core/chalk');
   });
 
+  test.each(['', 'TPROC_OTHER'])('a newly created form with binding %j never falls back to conversion', async observedCode => {
+    const h = loadSubject();
+    h.mockGet.mockResolvedValueOnce({ success: true, content: { formUuid: 'FORM_TEST', procCode: observedCode } });
+    try {
+      await expect(h.subject.run(['APP_TEST', 'FORM_TEST', h.definitionFile], {
+        suppressOutput: true, createdProcess: { processCode: 'TPROC_TEST' },
+      })).rejects.toMatchObject({
+        code: 'NON_IDEMPOTENT_RESULT_UNKNOWN',
+        details: { stage: 'resolve_process_code', noWriteRetry: true, context: { formUuid: 'FORM_TEST' } },
+      });
+      expect(h.mockGet).toHaveBeenCalledTimes(1);
+      expect(h.mockPostFormOnce).not.toHaveBeenCalled();
+    } finally { fs.rmSync(h.tempDir, { recursive: true, force: true }); }
+  });
+
+  test.each([
+    ['unacknowledged draft', [], [{ id: 101, version: 1 }], {}],
+    ['different draft', [], [{ id: 102, version: 1 }], { processId: 101 }],
+    ['multiple drafts', [], [{ id: 101, version: 1 }, { id: 102, version: 2 }], { processId: 101 }],
+    ['published version', [{ id: 102, version: 1 }], [{ id: 101, version: 1 }], { processId: 101 }],
+  ])('native creation with an %s still requires explicit replacement', async (_label, published, saved, receipt) => {
+    const h = loadSubject();
+    h.mockGet
+      .mockResolvedValueOnce({ success: true, content: { formUuid: 'FORM_TEST', procCode: 'TPROC_TEST' } })
+      .mockResolvedValueOnce({ success: true, content: { data: published } })
+      .mockResolvedValueOnce({ success: true, content: { data: saved } });
+    try {
+      await expect(h.subject.run(['APP_TEST', 'FORM_TEST', h.definitionFile], {
+        suppressOutput: true, createdProcess: receipt,
+      })).rejects.toMatchObject({ code: 'CONFIGURE_PROCESS_REPLACE_REQUIRED' });
+      expect(h.mockPostFormOnce).not.toHaveBeenCalled();
+    } finally { fs.rmSync(h.tempDir, { recursive: true, force: true }); }
+  });
+
   test('rejects the Issue 651 guessed enum before any API call', async () => {
     const h = loadSubject({ definition: { nodes: [{ type: 'operator', executor: {
       approvalType: 'ext_target_approval_field', approvals: [['employeeField_owner']],

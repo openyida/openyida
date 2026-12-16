@@ -1,0 +1,6 @@
+[
+  { "id": "programmable-card-report-source", "prompt": "给已有原生报表中的可编程数据卡片编写 renderCard.source，保留它的数据配置和原生下钻。", "expectedSkill": "yida-programmable-card", "mustNotTrigger": ["yida-data-card"] },
+  { "id": "programmable-card-canvas-query", "prompt": "在已有 CodeCanvas 自定义页面中接入 YidaAnalysisCard，用 V2 查询配置和 renderContent 显示聚合数据。", "expectedSkill": "yida-programmable-card", "mustNotTrigger": ["yida-report", "yida-data-card"] },
+  { "id": "programmable-card-cli-only", "prompt": "只用 CLI 查找可编程卡片数据源与字段，校验聚合查询，不编写卡片。", "expectedSkill": "yida-analysis-query", "mustNotTrigger": ["yida-programmable-card"] },
+  { "id": "programmable-card-native-resource", "prompt": "查询已有宜搭原生数据卡片资源，并把它投放播报到指定群。", "expectedSkill": "yida-data-card", "mustNotTrigger": ["yida-programmable-card"] }
+]

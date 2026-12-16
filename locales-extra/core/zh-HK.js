@@ -12,7 +12,27 @@ module.exports = {
     prepare_failed: "無法準備應用程式碼，已保留本機檔案，請檢查任務狀態和存取權限。",
     local_receipt_changed: "本機工作區狀態已變更，已保留檔案，請核對後重試。",
   },
+  i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_excel: {
+    arguments: "請檢查 Excel 操作、普通表單、參數及說明。",
+    file: "請提供支援且未超出大小限制的本機檔案。",
+    mapping: "請核對工作表欄名和表單欄位 ID，來源欄名和目標欄位必須唯一。",
+    sheet: "請提供一個不含子表的單工作表 XLSX。",
+    request: "宜搭未確認此 Excel 操作，請檢查操作階段及平台錯誤代碼。",
+    submission: "無法確認任務提交結果，請先核對原生操作記錄。",
+    task: "無法在目前表單及查詢範圍內確認該原生任務。",
+    file_url: "無法確認檔案屬於目前宜搭環境。",
+    download: "無法下載原生匯出活頁簿，請檢查任務狀態、檔案有效期及目標路徑。",
+    selection: "無法完整確認篩選結果，尚未提交匯出任務。",
+  },
+  import_theme: {
+    usage: '用法：openyida import <file> [name] --theme-mode modern|legacy [--json]',
+    choice_required: '重建前請先詢問使用者是否升級至宜搭最新主題（建議，體驗更佳，外觀可能改變），或保留原主題。取得明確選擇後傳入 --theme-mode modern，或已核實的原主題模式 modern/legacy。原主題不明時先核實。本次未建立應用程式。',
+    unverified: '應用程式已建立，但主題與選擇不符或尚未核實。請檢查傳回的應用程式 ID，勿重複建立。',
+  },
+  analysis_cli: require('../../lib/core/locales/en').analysis_cli,
   form_layout_upgrade: {'description':'準備或執行歷史表單分割線與欄位權限遷移','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'表單結構遷移未完成（{0}）。請檢查方案與目前設定後再處理。'},
+  chart_colors: require('../../lib/core/locales/en').chart_colors,
   connector_runtime: require('../../lib/core/locales/zh').connector_runtime,
   connector_account: require('../../lib/core/locales/zh').connector_account,
   data_upgrade: {
@@ -59,7 +79,8 @@ module.exports = {
     certified_developers: '宜搭開發者認證人數',
   },
   qwenwork: {
-    organization_switch_success: '已透過千問辦公登入切換組織。',
+    organization_device_login_required: '請在自己的瀏覽器完成目標宜搭組織授權，再繼續目前專案。',
+    organization_switch_success: '已切換目前專案的宜搭組織。',
     login_check_failed: 'Unable to verify the login session. Please retry.',
     desktop_login_failed: '千問辦公桌面免登入失敗，請確認桌面登入身分和免登入通道後重試。',
     desktop_login_usage: '用法： openyida login --qwenwork [--json] [--check-only]',
@@ -343,6 +364,8 @@ module.exports = {
   },
 
   cli: {
+    invalid_session_id: '參數 --session-id 需要非空且可用於請求標頭的會話 ID。',
+    session_id_option: '真實會話 ID，可放在命令前後；優先於會話環境變數。',
     design_plan_entry_mode_required: '請明確入口方式：不分前後台（unified）、分前後台（service-management）、只有訪問前台（frontend-only）或只有訪問後台（backend-only）。',
     design_plan_backend_only_roles: '只有訪問後台（backend-only）時，每個入口的 role 必須為 management。',
     design_plan_local_menu_binding: '本頁選單 {0} 必須關聯承載頁面和 viewKey：入口 {1} 的 sceneKey 對應頁面 sceneKey，resource 等於頁面 name，viewKey 不可空白。此規則適用於所有入口角色。',
@@ -438,8 +461,8 @@ module.exports = {
       '  openyida create-process APP_XXX "訂單處理表" .cache/openyida/process/fields.json .cache/openyida/process/process-def.json\n' +
       '  openyida export APP_XXX\n' +
       '  openyida export APP_XXX ./my-app-backup.json\n' +
-      '  openyida import ./yida-export.json\n' +
-      '  openyida import ./yida-export.json "品質追溯系統（正式環境）"\n' +
+      '  openyida import ./yida-export.json --theme-mode modern\n' +
+      '  openyida import ./yida-export.json --theme-mode modern "品質追溯系統（正式環境）"\n' +
       '  openyida doctor                                 完整診斷\n' +
       '  openyida doctor --fix                           診斷並自動修復\n' +
       '  openyida doctor --production --app APP_XXX      正式應用程式診斷\n' +
@@ -494,9 +517,9 @@ module.exports = {
     export_usage: '用法：openyida export <appType> [output]',
     export_example1: '範例：openyida export APP_XXX',
     export_example2: '      openyida export APP_XXX ./my-app-backup.json',
-    import_usage: '用法：openyida import <file> [name]',
-    import_example1: '範例：openyida import ./yida-export.json',
-    import_example2: '      openyida import ./yida-export.json "品質追溯系統（正式環境）"',
+    import_usage: '用法：openyida import <file> [name] --theme-mode modern|legacy [--json]',
+    import_example1: '範例：openyida import ./yida-export.json --theme-mode modern',
+    import_example2: '      openyida import ./yida-export.json --theme-mode modern "品質追溯系統（正式環境）"',
     configure_process_usage: '用法：openyida configure-process <appType> <formUuid> <processDefinitionFile> [processCode] [--replace]',
     configure_process_example: '範例：openyida configure-process "APP_XXX" "FORM-YYY" .cache/openyida/process/process-definition.json',
     create_process_usage: '用法：openyida create-process <appType> <formTitle> <fieldsJsonFile> <processDefinitionFile> [--replace]\n' +
@@ -510,8 +533,8 @@ module.exports = {
     save_permission_usage: '用法：openyida save-permission <appType> <formUuid> [--package-uuid <packageUuid>] [--data-permission <json>] [--action-permission <json>] [--package-type <FORM_PACKAGE_VIEW|FORM_PACKAGE_START>]',
     save_permission_example: `範例：openyida save-permission APP_XXX FORM-XXX --data-permission '{"role":"DEFAULT","dataRange":"SELF"}'`,
     exec_failed: '\n❌ 執行失敗：{0}',
-    login_usage: '用法：openyida login [--qwenwork] [entryUrl|--public|--alibaba|--intl] [--no-browser] [--check-only] [--json] [--client-id <clientId>] [--dingtalk <domestic|intl>]',
-    login_example: '範例：\n  openyida login                         # 透過 OAuth loopback 自動開啟瀏覽器登入\n  openyida login --no-browser            # 不自動開啟瀏覽器，由調用方接管授權連結\n  openyida login --check-only --json     # 只檢查 token 登入態\n  openyida login --intl                  # 使用國際站環境登入\n  OPENYIDA_NO_BROWSER=1 openyida login   # 透過環境變數由調用方接管授權連結\n  openyida auth login                    # 登入入口別名',
+    login_usage: '用法：openyida login [--qwenwork] [entryUrl|--public|--alibaba|--intl] [--no-browser] [--device [--request-only|--poll]] [--env-hint <name>] [--check-only] [--json] [--client-id <clientId>] [--dingtalk <domestic|intl>]',
+    login_example: '範例：\n  openyida login                         # 透過 OAuth loopback 自動開啟瀏覽器登入\n  openyida login --device                # 無法在執行環境開啟授權頁時登入\n  openyida login --no-browser            # 不自動開啟瀏覽器，由調用方接管授權連結\n  openyida login --check-only --json     # 只檢查 token 登入態\n  openyida login --intl                  # 使用國際站環境登入\n  OPENYIDA_NO_BROWSER=1 openyida login   # 透過環境變數由調用方接管授權連結\n  openyida auth login                    # 登入入口別名',
     login_unsupported_option: '已刪除的舊登入參數不再支援：{0}。請使用 token/OAuth 登入；host 注入模式下只檢查宿主注入的 token。',
     first_run_title: '  🤖 OpenYida - AI 問答模式已開啟！                         ',
     first_run_welcome: '  {0}歡迎首次使用 OpenYida！{1} 以下是快速上手指南：',
@@ -582,6 +605,9 @@ module.exports = {
   },
 
   integration: {
+    data_delete_name: '刪除資料',
+    data_delete_invalid: '自動化刪除節點 {0} 的來源或篩選設定無效，請查看錯誤詳情。',
+    data_delete_readback_mismatch: '無法確認自動化刪除節點的版本、目標及篩選條件與提交一致。',
     spec_mixed_structural_flag: '{0} cannot be mixed with --spec. Put the complete node in the spec to prevent silently dropped parameters.',
     spec_message_node_required: 'Notification flags mixed with --spec require an explicit sendMessage node in the spec.',
     spec_get_process_schema: 'Fetch process-form Schema for {0}',
@@ -744,6 +770,8 @@ module.exports = {
     unknown: '(未知)'
   },
   login: {
+    persistence_failed: '授權已完成，但登入狀態未能儲存。請執行 openyida doctor --auth --json，修復儲存存取後再登入。',
+    storage_access_denied: '無法讀取已儲存的登入狀態。請檢查認證目錄的存取權限，暫勿重複登入。',
     title: '  openyida login - 宜搭登入工具',
     logout_title: '  openyida logout - 宜搭登出工具',
     cookie_file_label: '\n  Token 檔案：{0}',
@@ -758,9 +786,23 @@ module.exports = {
     playwright_install2: '   npx playwright install chromium',
     browser_opening: '\n🔐 正在開啟瀏覽器完成 OAuth 登入...',
     oauth_success_title: '登入成功',
-    oauth_success_message: '登入已完成，請返回剛才的視窗繼續操作。',
-    oauth_closing: '正在自動關閉此視窗…',
-    oauth_manual_close: '此視窗未能自動關閉，請手動關閉後返回剛才的視窗繼續操作。',
+    oauth_success_message: '請返回原視窗繼續操作。',
+    oauth_closing: '正在關閉頁面…',
+    oauth_manual_close: '可以關閉此頁面。',
+    device_title: '裝置碼登入：',
+    device_open: '開啟',
+    device_enter_code: '輸入驗證碼：',
+    device_or_direct: '或直接開啟：',
+    device_completed: '裝置授權完成。',
+    device_timeout: '裝置授權逾時；裝置碼可能仍在等待驗證',
+    device_missing_params: '裝置碼流程需要 authBaseUrl 和 clientId',
+    device_poll_missing_params: '裝置權杖輪詢需要 authBaseUrl、clientId 和 deviceCode',
+    device_invalid_code_response: '認證服務未傳回可用的裝置碼',
+    device_link_failed: '無法產生登入授權連結，請重新發起登入',
+    device_code_expired: '裝置碼已過期；請重新執行 login --device',
+    device_access_denied: '授權已在驗證頁面被拒絕',
+    device_2xx_no_token: '認證服務傳回 2xx 但未包含 accessToken',
+    device_context_mismatch: '待處理裝置碼的環境、用戶端或環境提示與目前命令不一致；請使用申請時的設定執行 login --device --poll，或重新申請裝置碼',
     oauth_failure_title: '登入未完成',
     oauth_invalid_state: '登入驗證資訊無效，請返回終端機重新發起登入。',
     oauth_missing_code: '未收到登入授權資訊，請返回終端機重新發起登入。',
@@ -830,7 +872,7 @@ module.exports = {
     modern_theme_unverified: "應用已建立，但未能確認新版主題設定。請使用傳回的應用 ID 排查，不要重複建立或降級為舊主題。",
     update_only_option: '{0} 僅用於更新應用設定，請先建立應用，再使用 openyida update-app <appType>。',
     title: '  openyida create-app - 宜搭應用程式建立工具',
-    usage: '用法：openyida create-app "<appName>" [description] [icon] [iconColor] [--code-app] [--json] 或 openyida create-app --name "<appName>" [--desc "..."] [--code-app] [--json]',
+    usage: '用法：openyida create-app "<appName>" [description] [icon] [iconColor] [--code-app] [--i18n-file <translations.json>] [--json] 或 openyida create-app --name "<appName>" [--desc "..."] [--code-app] [--i18n-file <translations.json>] [--json]',
     example: '範例：openyida create-app --name "考勤管理" --desc "員工考勤打卡系統"',
     available_icons: '\n可用圖示：',
     icons_list: '  xian-xinwen, xian-zhengfu, xian-yingyong, xian-xueshimao, xian-qiye,\n' +
@@ -1123,7 +1165,7 @@ module.exports = {
     fetch_forms_failed: '取得表單清單失敗',
     unnamed_form: '未命名表單'
   },
-  import_example2: '      openyida import ./yida-export.json "品質追溯系統（正式環境）"',
+  import_example2: '      openyida import ./yida-export.json --theme-mode modern "品質追溯系統（正式環境）"',
   exec_failed: '\n❌ 執行失敗：{0}',
   auth_usage: 'Usage: openyida auth <status|login|refresh|logout|profiles|profile switch|qwenwork user-info> [--json]',
   auth_example: 'Examples:\n  openyida auth status                         # View login status\n  openyida auth profiles                       # List existing login profiles\n  openyida auth profile switch <auth_profile>  # Switch current project to an existing profile\n  openyida auth login                          # Add a profile when the target does not exist\n  openyida auth refresh                        # Refresh login session\n  openyida auth logout                         # Unbind current project auth\n  openyida auth logout --profile <auth_profile> # Delete a shared profile explicitly',
@@ -1425,6 +1467,7 @@ module.exports = {
     failed: '页面规范检查失败'
   },
   publish: {
+    lint_analysis_card_double_surface: '可編程卡片 Host 與內容根面板重複繪製背景和圓角。由 Host 承擔外殼時移除內容根的整卡背景、邊框和圓角；自訂頁面自行繪製面板且使用 query Host 時，明確設定 appearance={{ background: "transparent", borderRadius: 0 }}，並檢查各狀態與容器高度。',
     canvas_path_missing_app_type: '第 {0} 行的跳轉地址缺少 appType。請用 canvas-navigation 與真實 ID 建立 /{appType}/{pageType}/{formUuid}，不要直接跳轉 /custom/ 等路徑。',
     canvas_theme_fixed_brand_allowed: '已保留第 {0} 行 {1} 的固定品牌色覆寫；該色值不會跟隨應用主題。',
     canvas_theme_fixed_brand_relaxed: '第 {0} 行的 ConfigProvider 寫死了品牌互動色（{1}）。預設不再阻斷發佈，已按原樣繼續；但該色值不會跟隨應用主題。建議加 --fix-theme 自動遷移，或手動遷移到 canvas-theme；如需在 CI 強制攔截可加 --strict-theme。',
@@ -2249,6 +2292,7 @@ module.exports.upgrade_app_theme = require('../../lib/core/locales/en').upgrade_
 module.exports.help.cmd_upgrade_app_theme = require('../../lib/core/locales/en').help.cmd_upgrade_app_theme;
 
 module.exports.app_theme = require('../../lib/core/locales/en').app_theme;
+module.exports.help.cmd_app_theme_runtime = '查詢應用實際生效的主題上下文（唯讀）';
 module.exports.help.cmd_app_theme_snapshot = require('../../lib/core/locales/en').help.cmd_app_theme_snapshot;
 module.exports.help.cmd_app_theme_restore = require('../../lib/core/locales/en').help.cmd_app_theme_restore;
 
@@ -2345,7 +2389,7 @@ Object.assign(module.exports.formula_v2, {
   "reference_details_unknown": "尚未確認欄位或子屬性 {0} 的完整定義和類型。",
   "contract_not_supported": "此檢查器尚未支援 {0} 的語法和執行方式；請使用目標設定的檢查入口。",
   "consumer_required": "{0} 需要目標設定的預處理和資料上下文，請在對應入口檢查。",
-  "contracts_help": "設定方式：field-value 欄位取值；validation-rule 原生驗證；business-action 業務動作；node-expression 節點運算式。dataset-expression 和 javascript 尚未接入檢查器。相同方式可用於不同設計器；詳情加 --json。"
+  "contracts_help": "支援檢查：field-value 欄位取值、validation-rule 原生驗證、business-action 業務動作和 node-expression 節點運算式。不支援檢查 dataset-expression 和 javascript，請在對應設定入口檢查。詳情加 --json。"
 });
 Object.assign(module.exports.help, {"cmd_formula_contracts": "查看公式儲存方式和檢查範圍"});
 
@@ -2534,4 +2578,55 @@ module.exports.data_clear = {
   preflight_failed: "無法安全清空日期欄位。請核對欄位校驗、原版本與記錄資料；主表日期清空須單獨提交，不能同時更新其他欄位或升級版本。",
   write_unverified: "日期清空結果尚未確認。請回讀原記錄，勿重複提交。",
   readback_mismatch: "日期清空回讀不一致，或其他可讀欄位、表單版本發生變化。請核對原記錄，勿重複提交。",
+};
+
+Object.assign(module.exports.agent || (module.exports.agent = {}), {
+  runtime_not_configured: '執行元件未安裝或與目前 OpenYida 版本不符。請完整重新安裝 OpenYida，安裝時不要略過可選相依項。',
+  runtime_catalog_unavailable: '目前安裝缺少此系統的執行元件設定。請檢查安裝是否完整，以及作業系統與處理器架構是否受支援。',
+  development_paths_required: '開發模式必須同時提供 --runtime-path 和 --runtime-manifest。'
+});
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_app_version: '管理應用草稿版本（建立 / 查詢 / 回滾 / 發佈）',
+});
+
+Object.assign(module.exports, {
+  app_version: {
+    title: '宜搭應用草稿版本管理',
+    description_label: '描述',
+    version_label: '目標版本',
+    create_usage: 'openyida app-version create <appType> [--description <desc>] [--json]',
+    create_example: 'openyida app-version create APP_XXX --description "checkpoint before big change"',
+    list_usage: 'openyida app-version list <appType> [--json]',
+    list_example: 'openyida app-version list APP_XXX',
+    rollback_usage: 'openyida app-version rollback <appType> <version> [--json]',
+    rollback_example: 'openyida app-version rollback APP_XXX v123',
+    publish_usage: 'openyida app-version publish <appType> [--json]',
+    publish_example: 'openyida app-version publish APP_XXX',
+    missing_app_type: '錯誤: 缺少 appType 參數',
+    missing_version: '錯誤: 缺少目標版本參數',
+    missing_description_value: '錯誤: --description 需要一個描述值',
+    invalid_argument: '不支援的參數: {0}',
+    invalid_action: '不支援的應用版本操作: {0}',
+    request_failed: '應用版本操作失敗: {0}',
+    need_login: '登入態失效，請重新執行 openyida login',
+    create_success: '草稿版本建立成功',
+    list_success: '查詢到 {0} 個草稿版本',
+    rollback_success: '草稿版本回滾成功',
+    publish_success: '草稿版本發佈成功',
+    empty_list: '暫無草稿版本',
+    step_create: '建立草稿版本',
+    step_list: '查詢草稿版本清單',
+    step_rollback: '回滾草稿版本資源',
+    step_publish: '發佈草稿版本',
+  },
+});
+
+Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_change_approver: "預覽、儲存或發佈固定審批人替換",
+});
+module.exports.process_change_approver = {
+  invalid_arguments: "請提供目標節點、原審批人、新審批人，並選擇 --dry-run、--save 或 --publish。",
+  version_unverified: "無法核實目前發佈版本。",
+  node_unverified: "無法核實目標節點的固定審批人。",
 };

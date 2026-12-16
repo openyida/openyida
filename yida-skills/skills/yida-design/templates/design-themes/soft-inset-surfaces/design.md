@@ -22,18 +22,18 @@ tokens:
         "--pod-shell-theme-bg-color": "#F7F7F7"
         "--pod-nav-item-text-color": "rgba(255, 255, 255, 0.6)"
         "--pod-nav-item-text-hover-color": "rgba(255, 255, 255, 0.8)"
-        "--pod-nav-item-text-selected-color": "rgba(255, 255, 255, 0.8)"
+        "--pod-nav-item-text-selected-color": "<生成实际色值：在 --pod-nav-menu-bg-selected-color 上选择黑白对比度更高的文字色>"
         "--pod-nav-menu-bg-hover-color": "rgba(255, 255, 255, 0.12)"
         "--pod-nav-menu-bg-selected-color": "var(--color-brand1-6)"
         "--pod-nav-menu-item-height": "36px"
         "--pod-nav-menu-item-radius": "8px"
         "--pod-nav-menu-item-selected-font-weight": "500"
-        "--pod-nav-popup-bg-color": "var(--pod-shell-theme-bg-color)"
+        "--pod-nav-popup-bg-color": "var(--pod-page-header-bg-color)"
         "--pod-nav-slide-aside-collapsed-padding": "12px 12px 12px 12px"
         "--pod-nav-search-bg-color": "rgba(255, 255, 255, 0.12)"
         "--pod-nav-search-bg-hover-color": "rgba(255, 255, 255, 0.12)"
         "--pod-nav-search-bg-active-color": "rgba(255, 255, 255, 0.12)"
-        "--pod-nav-search-placeholder-color": "rgba(255, 255, 255, 0.08)"
+        "--pod-nav-search-placeholder-color": "rgba(255, 255, 255, 0.65)"
         "--pod-nav-search-text-color": "rgba(255, 255, 255, 0.4)"
         "--pod-nav-search-icon-color": "rgba(255, 255, 255, 0.2)"
         "--pod-nav-item-text-disabled-color": "rgba(255, 255, 255, 0.8)"
@@ -192,7 +192,8 @@ tokens:
 | 一级卡片、表单主容器、详情面板 | `--pod-card-bg-color` | `--corner-5`；可用细弱边界 `--color-line1-1` 和 `--oyd-shadow-resting`，不叠加全局重阴影 | 标题与主值使用 `--color-text1-4` |
 | 表格正文单元格 | `--pod-table-cell-color`；原生覆盖见 3.4 | 原生数据区承接近白画布，按行用 `--color-line1-1` 分隔，无独立阴影 | `--color-text1-4`，元信息用 `--color-text1-3` |
 | 内部分段、辅助信息 | `--color-fill1-1`；需明确选中时用 `--color-fill1-2` | 优先留白或单条分隔线；有独立辅助区块时用 `--corner-4`，不增加阴影 | 主次文字沿用内容区语义 |
-| 下拉、浮层、气泡、弹窗、弹出日历、导航弹出层 | `--color-fill1-5` | 独立不透明白面；`--corner-3`、`--color-line1-1`，普通小浮层用 `--shadow-1`，遮挡范围较大时用 `--shadow-2` | `--color-text1-4`、`--color-text1-3`；选项状态依照自身白色表面 |
+| 下拉、浮层、气泡、弹窗、弹出日历 | `--color-fill1-5` | 独立不透明白面；`--corner-3`、`--color-line1-1`，普通小浮层用 `--shadow-1`，遮挡范围较大时用 `--shadow-2` | `--color-text1-4`、`--color-text1-3`；选项状态依照自身白色表面 |
+| 导航弹出层 | `--pod-nav-popup-bg-color` | 沿用深色页头表面，独立于侧栏背景图 | 使用导航浅色文字；选中项按实际品牌底色生成可读文字 |
 | 抽屉 | `--color-fill1-5` | `--corner-5` 用于露出的外角，贴边处 `--corner-zero`；默认 `--shadow-2` | 与浅色内容前景配套 |
 | 图表读数浮卡 | `--color-fill1-5` | `--corner-3` 与 `--shadow-2`；细弱边界，仅在实际读数位置出现 | 序列圆点、次级标签和深色值，不把整卡做成深底 |
 | 短提示 Tooltip | `--color-fill1-10` | 紧凑轮廓，`--corner-3`，不扩大成信息面板 | 固定配对 `--color-text1-5` |

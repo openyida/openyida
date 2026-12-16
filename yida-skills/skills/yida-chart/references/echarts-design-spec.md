@@ -1,181 +1,32 @@
-# ECharts 报表视觉风格规范
+# ECharts 图表样式与验收
 
-> 本文档包含 ECharts 报表页面的默认视觉风格、配色方案、图表配置模板等。
-> 由 `yida-chart` 主技能拆分而来，设计 ECharts 页面样式时参考本文档。
+使用 ECharts 展示数据时，沿用当前应用和已确认的页面设计。图表库选择、数据接入与发布步骤见 [ECharts 技能](../SKILL.md)，可编程卡片的组件与外观参数见[卡片展示指引](../../yida-programmable-card/references/presentation.md)。
 
----
+## 主题与配色
 
-## 默认风格：白底简洁商务风
+1. 读取应用当前主题与页面实际样式，保留已有卡片、图表系列和业务状态的显式配置。主题取色见[看板主题与配色](../../yida-dashboard/references/theme-presets.md)。
+2. 卡片背景、文字、边界和控件分别使用对应主题角色。主系列、对照、分类和状态色各有含义，同一类别在图形与图例中保持一致；状态同时提供文字或标记。
+3. 浅色与深色都沿用当前应用主题。需要局部差异时，将覆盖限制在当前页面或卡片，并核对文字、坐标轴、tooltip、选区与焦点的对比度。
+4. 需要补充套色时，按[图表配色技能](../../yida-chart-colors/SKILL.md)生成并保存实际色组，保留已有设计师套色与业务配色。
 
-> ⚠️ **ECharts 报表页面默认使用白底简洁商务风**，除非用户明确要求“暗色主题”“深色”“暗黑”“夜间”“高对比”“暗色科技风”等关键词。
+ECharts Canvas 绘制使用实际颜色值。通过 `getComputedStyle` 从图表所在容器解析主题变量后传给 option，主题变化时重新取色并更新图表。HTML 外框仍可直接使用 CSS 变量。可编程卡片收到 `analysis.appearance` 时，按展示指引传递卡片和图例外观。
 
-### 风格选择规则
+## 布局与信息
 
-| 用户关键词 | 使用风格 |
-|-----------|----------|
-| 无特殊要求 / "报表" / "看板" / "Dashboard" | **白底商务风**（默认） |
-| "酷炫" / "美观" / "高级" | **白底商务风**（默认，"酷炫"不等于暗色） |
-| "大屏" / "监控大屏" / "科技风" | **白底商务风**（默认，大屏不等于暗色） |
-| "暗色" / "深色" / "暗黑" / "夜间" / "高对比" / "暗色科技风" / "深色大屏" | 暗色科技风 |
+- 按业务问题选择指标、图形、筛选或数据表，说明数值单位、统计口径和查询范围。主次比例与列数由信息重要性、内容长度和容器宽度决定。
+- 卡片圆角、内边距和组件间距沿用主题及显式配置，保留零值。窄容器按阅读顺序重排，检查长名称、图例、坐标轴和操作区域是否完整可读。
+- 金额与数量可紧凑展示，tooltip 和数据表保留精确值。缺失数据、零值和异常分别表达；合计只用于可加总指标。
+- 数据表按实际用途配置排序、分页、筛选或链接。链接使用已确认目标与真实记录标识，筛选作用范围在界面中说明。
 
-### 默认配色方案
+## 交互与运行
 
-```javascript
-var COLORS = {
-  primary: '#1e40af',
-  primaryLight: '#3b82f6',
-  accent: '#0ea5e9',
-  success: '#059669',
-  warning: '#d97706',
-  danger: '#dc2626',
-  neutral: '#64748b',
-  bg: '#f8fafc',
-  cardBg: '#ffffff',
-  textPrimary: '#0f172a',
-  textSecondary: '#475569',
-  textMuted: '#94a3b8',
-  border: '#e2e8f0',
-};
+- 刷新显示加载状态，失败时提供可理解的提示与重试入口；成功后清除旧错误。没有数据时显示查询范围与空态。
+- 图元点击标明是选择、联动、下钻还是导航，并提供等效键盘入口。下钻只使用已配置的层级，显示当前位置与返回操作。
+- 时间选择按需求配置 `dataZoom` 或 Brush。局部裁剪说明当前结果范围；服务端重查使用对应时间字段和实际过滤条件。相关摘要、数据表和导出保持范围一致。
+- 使用容器尺寸监听触发 `resize`；更新数据和主题时复用实例；卸载时移除监听并 `dispose`。使用当前宿主的依赖加载方式与固定版本。
 
-var CHART_COLORS = ['#3b82f6', '#0ea5e9', '#059669', '#d97706', '#dc2626', '#8b5cf6', '#ec4899', '#14b8a6'];
-```
+## 验收
 
-### 卡片样式
+检查加载、正常、空数据、错误、零值、负值和长名称。在实际容器宽度与手机宽度核对布局，验证主题切换、局部覆盖及恢复继承。
 
-```javascript
-var cardStyle = {
-  background: COLORS.cardBg,
-  borderRadius: 8,
-  padding: 20,
-  marginBottom: 16,
-  border: '1px solid ' + COLORS.border,
-  boxShadow: '0 1px 3px rgba(0, 0, 0, 0.06)',
-};
-```
-
-### 设计要素
-
-| 要素 | 规范 |
-|------|------|
-| 页面背景 | `#f8fafc`（极浅灰），避免纯白 |
-| 卡片 | 白底 + `border-radius: 10px` + `1px solid #e2e8f0` 细边框 |
-| 字体 | `-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif` |
-| KPI 数字 | `font-size: 26px` + `font-weight: 700` + `font-feature-settings: "tnum"` |
-| 图表 tooltip | 深色半透明背景 `rgba(15, 23, 42, 0.92)` + 圆角 8px |
-| 分割线 | `#f1f5f9` 虚线（`type: [4, 4]`） |
-| 标签文字 | `12-13px`，颜色用 `textSecondary` 或 `textMuted` |
-
----
-
-## 报表必备组件
-
-| 组件 | 作用 | 必要性 |
-|------|------|--------|
-| **KPI 指标卡** | 展示核心数字 | ✅ 必须 |
-| **图表区域** | 展示趋势和分布 | ✅ 必须 |
-| **数据明细表格** | 展示每条数据详情 | ✅ 必须 |
-| **全局筛选栏** | 按维度筛选数据 | ✅ 推荐 |
-
-## 全局筛选器位置
-
-筛选器应放在**页面顶层**（标题栏下方、KPI 卡片上方），作为全局筛选器。
-
-## 刷新状态 UI 提示
-
-```javascript
-// 标题旁刷新提示
-{_customState.refreshing && <span style={{ marginLeft: 8, color: '#3b82f6' }}>🔄 刷新中...</span>}
-
-// 顶部进度条
-{_customState.refreshing && (
-  <div style={{
-    position: 'fixed', top: 0, left: 0, right: 0,
-    height: 3, background: 'linear-gradient(90deg, #3b82f6 0%, #60a5fa 50%, #3b82f6 100%)',
-    zIndex: 9999,
-  }}></div>
-)}
-```
-
----
-
-## 常用图表配置模板
-
-> ⚠️ `label.formatter` 返回 rich text 模板在宜搭自定义页面环境不稳定。需要强调标签时，优先使用普通 formatter 字符串、`label.color/fontWeight` 等样式，或在数据处理阶段预先拼好展示文本。
-
-### 柱状图
-
-```javascript
-export function renderBarChart(categories, values, title) {
-  var chart = this.createChart('chart-bar');
-  if (!chart) return;
-  chart.setOption({
-    title: { text: title || '', left: 'center' },
-    tooltip: { trigger: 'axis' },
-    xAxis: {
-      type: 'category', data: categories,
-      axisLabel: { rotate: categories.length > 8 ? 30 : 0, fontSize: this.utils.isMobile() ? 10 : 12 },
-    },
-    yAxis: { type: 'value' },
-    series: [{ type: 'bar', data: values, itemStyle: { color: '#0089FF' }, barMaxWidth: 40 }],
-    grid: { left: '3%', right: '4%', bottom: '10%', containLabel: true },
-  });
-}
-```
-
-## 多端适配
-
-```javascript
-export function getChartHeight(chartType) {
-  var isMobile = this.utils.isMobile();
-  var heightMap = {
-    bar: isMobile ? '280px' : '400px',
-    line: isMobile ? '280px' : '400px',
-    pie: isMobile ? '300px' : '380px',
-    gauge: isMobile ? '250px' : '300px',
-  };
-  return heightMap[chartType] || (isMobile ? '280px' : '400px');
-}
-```
-
-布局建议：
-- **PC 端**：`flexWrap: 'wrap'`，每个图表占 `48%` 宽度
-- **移动端**：单列布局，每个图表占 `100%` 宽度
-
----
-
-## 表格样式规范
-
-```javascript
-var thStyle = {
-  padding: '10px 12px', textAlign: 'left', fontWeight: 600,
-  color: '#475569', fontSize: 12,
-  borderBottom: '2px solid #e2e8f0',
-  background: '#f8fafc', whiteSpace: 'nowrap', cursor: 'pointer',
-};
-
-var tdStyle = {
-  padding: '10px 12px', borderBottom: '1px solid #e2e8f0',
-  color: '#475569', fontSize: 13,
-};
-
-var statusBadgeStyle = {
-  display: 'inline-block', padding: '2px 8px', borderRadius: 4,
-  fontSize: 11, fontWeight: 600, lineHeight: '18px',
-};
-
-var detailLinkStyle = {
-  color: '#3b82f6', fontSize: 12, textDecoration: 'none',
-  cursor: 'pointer', fontWeight: 500,
-};
-```
-
-### 表格功能要求
-
-| 功能 | 说明 |
-|------|------|
-| **列排序** | 点击表头切换升序/降序 |
-| **分页** | 每页 10 条，底部分页器 |
-| **详情链接** | 项目名称可点击跳转详情页 |
-| **状态标签** | 彩色 badge 展示 |
-| **斑马纹** | 奇偶行交替背景色 |
-| **筛选联动** | 跟随全局筛选器 |
+按页面实际配置逐项验证筛选与清空、刷新、选择、下钻与返回、分页或导出。发布内容回读、浏览器渲染和交互结果分别核对；导出还须检查下载文件的字段、数值与范围。

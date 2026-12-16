@@ -11,6 +11,8 @@ jest.mock('../lib/auth/token-auth', () => ({
 const { tokenLogin } = require('../lib/auth/token-auth');
 const { ensureQwenWorkLogin } = require('../lib/auth/qwenwork-login');
 const { loadTokenSession } = require('../lib/auth/token-store');
+const { saveEnvsConfig } = require('../lib/core/env-manager');
+const EXCHANGE_ORIGIN = 'https://davidtest.aliwork.com';
 const AGENT = 'fixture-cloud-agent-secret';
 const YIDA = 'fixture-yida-secret';
 const USER = 'fixture-qwen-user';
@@ -36,7 +38,7 @@ describe('千问办公网页态云端免登', () => {
   beforeEach(() => {
     tokenLogin.mockReset().mockRejectedValue(new Error('fixture OAuth unavailable'));
     root = fs.mkdtempSync(path.join(os.tmpdir(), 'qwenwork-cloud-login-'));
-    options = { projectRoot: root, env: environment(root, 'https://gateway.example.test'), endpoint: 'https://yida.example.test' };
+    options = { projectRoot: root, env: environment(root, 'https://gateway.example.test'), endpoint: EXCHANGE_ORIGIN };
     state = { response: session(), yidaStatus: 200, status: 200 };
     original = globalThis.fetch;
     fetch = jest.fn(async (url, init) => {
@@ -57,11 +59,11 @@ describe('千问办公网页态云端免登', () => {
     expect(await ensureQwenWorkLogin(options, { login: oauth })).toEqual({ ok: true, status: 'ok', can_auto_use: true, identity_type: 'ORGANIZATION', organization_type: 'DINGTALK' });
     expect(oauth).not.toHaveBeenCalled();
     expect(fetch.mock.calls.map(([url]) => url)).toEqual([
-      'https://yida.example.test/openapi/cli/v1/auth/qwenwork/token', 'https://yida.example.test/openapi/cli/v1/auth/status',
+      `${EXCHANGE_ORIGIN}/openapi/cli/v1/auth/qwenwork/token`, `${EXCHANGE_ORIGIN}/openapi/cli/v1/auth/status`,
     ]);
     expect(fetch.mock.calls[0][1].headers.authorization).toBe(`Bearer ${AGENT}`);
     expect(fetch.mock.calls[0][1]).toMatchObject({ method: 'POST', redirect: 'error', headers: { authorization: `Bearer ${AGENT}` }, body: JSON.stringify({ gateway_url: 'https://gateway.example.test' }) });
-    expect(loadTokenSession(options)).toMatchObject({ access_token: YIDA, credential_source: 'qwenwork_cloud', base_url: 'https://yida.example.test', corp_id: CORP, user_id: 'yida-user' });
+    expect(loadTokenSession(options)).toMatchObject({ access_token: YIDA, credential_source: 'qwenwork_cloud', base_url: EXCHANGE_ORIGIN, corp_id: CORP, user_id: 'yida-user' });
     const read = directory => fs.readdirSync(directory, { withFileTypes: true }).flatMap(e => e.isDirectory() ? read(path.join(directory, e.name)) : [fs.readFileSync(path.join(directory, e.name), 'utf8')]);
     const stored = read(root).join('');
     expect(stored).not.toContain(AGENT); expect(stored).not.toContain(QWEN);
@@ -69,6 +71,38 @@ describe('千问办公网页态云端免登', () => {
   test('DingTalk corp constraint is still sent in the exchange request', async () => {
     await ensureQwenWorkLogin({ ...options, corpId: CORP });
     expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ gateway_url: 'https://gateway.example.test', corp_id: CORP });
+  });
+  test.each(['https://www.aliwork.com', 'https://yida.qwenwork.cn', EXCHANGE_ORIGIN])(
+    'accepts a recognized exchange origin from the current environment configuration: %s', async baseUrl => {
+      delete options.endpoint;
+      delete options.env.OPENYIDA_ENDPOINT;
+      saveEnvsConfig({ current: 'public', environments: { public: { baseUrl } } }, root);
+
+      await expect(ensureQwenWorkLogin(options)).resolves.toMatchObject({ ok: true });
+      expect(fetch.mock.calls[0][0]).toBe(`${baseUrl}/openapi/cli/v1/auth/qwenwork/token`);
+    },
+  );
+  test.each([
+    ['option', 'https://davidtest.aliwork.com.example.invalid'],
+    ['environment', 'http://davidtest.aliwork.com'],
+    ['project configuration', 'https://unapproved.example.invalid'],
+    ['project configuration', 'https://davidtest.aliwork.com:8443'],
+  ])('blocks an unapproved exchange origin from %s before transport or fallback: %s', async (source, baseUrl) => {
+    delete options.endpoint;
+    delete options.env.OPENYIDA_ENDPOINT;
+    if (source === 'option') {
+      options.endpoint = baseUrl;
+    } else if (source === 'environment') {
+      options.env.OPENYIDA_ENDPOINT = baseUrl;
+    } else {
+      saveEnvsConfig({ current: 'public', environments: { public: { baseUrl } } }, root);
+    }
+    const oauth = jest.fn();
+
+    await expect(ensureQwenWorkLogin(options, { login: oauth })).rejects.toMatchObject({ code: 'QWENWORK_CLOUD_ENDPOINT_INVALID' });
+    expect(fetch).not.toHaveBeenCalled();
+    expect(oauth).not.toHaveBeenCalled();
+    expect(loadTokenSession(options)).toBeNull();
   });
   test.each(['organization-user', 'personal-user'])('ODS identity %s is preserved with both tokens and no ding_uid', async userId => {
     Object.assign(state.response, { identity_type: 'ORGANIZATION', organization_type: 'QWENWORK', corp_id: ODS, user_id: userId, refresh_token: REFRESH, refresh_token_expires_in: 2592000,
@@ -191,7 +225,7 @@ describe('千问办公网页态云端免登', () => {
     state.identity = { corp_id: 'dingd8e1123006514592' };
     await expect(ensureQwenWorkLogin(options)).resolves.toMatchObject({ ok: true });
     expect(fetch.mock.calls.map(([url]) => url)).toEqual([
-      'https://yida.example.test/openapi/cli/v1/auth/qwenwork/token', `${base}/openapi/cli/v1/auth/status`,
+      `${EXCHANGE_ORIGIN}/openapi/cli/v1/auth/qwenwork/token`, `${base}/openapi/cli/v1/auth/status`,
     ]);
     expect(loadTokenSession(options)).toMatchObject({ base_url: base, corp_id: 'dingd8e1123006514592' });
   });
@@ -295,7 +329,7 @@ describe('千问办公网页态云端免登', () => {
 });
 
 describe('真实 CLI 子进程消费网页沙箱凭据', () => {
-  let root; let server; let base; let env; let calls; let issuedSession; let expireAccess;
+  let root; let server; let base; let env; let loginEnv; let calls; let issuedSession; let expireAccess;
   beforeEach(async () => {
     root = fs.mkdtempSync(path.join(os.tmpdir(), 'qwenwork-cloud-cli-')); calls = []; issuedSession = session(); expireAccess = false;
     const fixture = path.join(__dirname, 'fixtures/qwenwork-desktop-tls');
@@ -304,7 +338,7 @@ describe('真实 CLI 子进程消费网页沙箱凭据', () => {
       if (req.url === '/openapi/cli/v1/auth/qwenwork/token') {
         let body = ''; req.on('data', chunk => { body += chunk; }); req.on('end', () => {
           if (req.headers.authorization !== `Bearer ${AGENT}` || JSON.parse(body).gateway_url !== base) { res.writeHead(400).end('{}'); }
-          else { res.end(JSON.stringify(issuedSession)); }
+          else { res.end(JSON.stringify({ base_url: base, ...issuedSession })); }
         });
       }
       else if (req.url === '/openapi/cli/v1/auth/refresh') {
@@ -324,6 +358,10 @@ describe('真实 CLI 子进程消费网页沙箱凭据', () => {
         res.end(JSON.stringify({ success: true, content: { appType: 'APP_ODS_TEST', corpId: issuedSession.corp_id,
           agentAppType: 'qwenwork', config: { CREATED_WITH_MODERN_THEME: 'y' } } }));
       }
+      else if (req.url.startsWith('/APP_ODS_TEST/query/app/getAppRuntimeContext.json')) {
+        res.end(JSON.stringify({ success: true, content: { appType: 'APP_ODS_TEST', corpId: issuedSession.corp_id,
+          agentAppType: 'qwenwork', appThemeEnable: 'y', appThemeMode: 'modern' } }));
+      }
       else if (req.url === '/query/app/registerApp.json') {
         let body = ''; req.on('data', chunk => { body += chunk; }); req.on('end', () => {
           if (req.headers.authorization !== `Bearer ${issuedSession.access_token}` || new URLSearchParams(body).get('createWithModernTheme') !== 'y') { res.writeHead(400).end('{}'); return; }
@@ -336,10 +374,18 @@ describe('真实 CLI 子进程消费网页沙箱凭据', () => {
     base = `https://127.0.0.1:${port}`;
     env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('OPENYIDA_') && !k.startsWith('QWENWORK_') && !k.startsWith('MULE_') && k !== 'AGENT_TOKEN'));
     Object.assign(env, environment(root, base), { CI: '1', OPENYIDA_SKIP_UPDATE_CHECK: '1', OPENYIDA_NO_BROWSER: '1', OPENYIDA_OAUTH_TIMEOUT_MS: '50', NODE_EXTRA_CA_CERTS: path.join(fixture, 'cert.pem') });
+    const preload = path.join(__dirname, 'fixtures/qwenwork-web-login-preload.js');
+    loginEnv = {
+      ...env,
+      OPENYIDA_ENDPOINT: EXCHANGE_ORIGIN,
+      OPENYIDA_TEST_EXCHANGE_ORIGIN: EXCHANGE_ORIGIN,
+      OPENYIDA_TEST_SERVICE_URL: base,
+      NODE_OPTIONS: `--require ${JSON.stringify(preload.split(path.sep).join('/'))}`,
+    };
   });
   afterEach(async () => { await new Promise(resolve => { server.close(resolve); server.closeAllConnections(); }); fs.rmSync(root, { recursive: true, force: true }); });
-  test.each([['login'], ['login', '--qwenwork'], ['auth', 'login']].map(args => [args]))('%j 都走云端免登，并供新进程复用', async args => {
-    const result = await run([...args, '--json'], root, env);
+  test.each([['login', '--qwenwork'], ['auth', 'login', '--qwenwork']].map(args => [args]))('%j 使用显式免登，并供新进程复用', async args => {
+    const result = await run([...args, '--json'], root, loginEnv);
     expect(result).toMatchObject({ code: 0 });
     expect(JSON.parse(result.stdout)).toEqual({ ok: true, status: 'ok', can_auto_use: true, identity_type: 'ORGANIZATION', organization_type: 'DINGTALK' });
     for (const secret of [AGENT, QWEN, YIDA]) { expect(result.stdout + result.stderr).not.toContain(secret); }
@@ -360,11 +406,11 @@ describe('真实 CLI 子进程消费网页沙箱凭据', () => {
     const targetBase = `https://127.0.0.1:${target.address().port}`;
     issuedSession = { ...session(), base_url: targetBase, corp_id: group };
     try {
-      const login = await run(['login', '--json'], root, env); expect(login.code).toBe(0);
+      const login = await run(['login', '--qwenwork', '--json'], root, loginEnv); expect(login.code).toBe(0);
       const next = await run(['login', '--check-only', '--json'], root, env); expect(next.code).toBe(0);
       expect(JSON.parse(next.stdout)).toMatchObject({ ok: true, can_auto_use: true });
       expect(calls).toEqual(['/openapi/cli/v1/auth/qwenwork/token']);
-      expect(targetCalls).toEqual(['/openapi/cli/v1/auth/status', '/openapi/cli/v1/auth/status']);
+      expect(targetCalls).toEqual(['/openapi/cli/v1/auth/status']);
       expect(loadTokenSession({ projectRoot: root, env })).toMatchObject({ base_url: targetBase, corp_id: group });
       for (const secret of [AGENT, QWEN, YIDA]) { expect(login.stdout + login.stderr + next.stdout + next.stderr).not.toContain(secret); }
     } finally { await new Promise(resolve => { target.close(resolve); target.closeAllConnections(); }); }
@@ -376,11 +422,11 @@ describe('真实 CLI 子进程消费网页沙箱凭据', () => {
   ])('ODS login, profile reuse, refresh and create-app run across CLI processes: %j', async ({ corp_id: corpId, ...classification }) => {
     issuedSession = { ...session(), ...classification, corp_id: corpId, refresh_token: REFRESH, client_id: 'suite9xvlxxerybljwheo' };
     const options = { projectRoot: root, env };
-    const login = await run(['login', '--json'], root, env); expect(login.code).toBe(0);
+    const login = await run(['login', '--qwenwork', '--json'], root, loginEnv); expect(login.code).toBe(0);
     expect(JSON.parse(login.stdout)).toMatchObject(classification);
     const initial = loadTokenSession(options);
     expect(initial).toMatchObject({ ...classification, corp_id: corpId, refresh_token: REFRESH });
-    const reuse = await run(['login', '--profile', initial.auth_profile, '--json'], root, env);
+    const reuse = await run(['login', '--qwenwork', '--profile', initial.auth_profile, '--json'], root, loginEnv);
     expect(reuse.code).toBe(0); expect(JSON.parse(reuse.stdout)).toMatchObject(classification);
     const authStatus = await run(['auth', 'status', '--json'], root, env);
     expect(authStatus.code).toBe(0); expect(JSON.parse(authStatus.stdout)).toMatchObject(classification);
@@ -389,25 +435,60 @@ describe('真实 CLI 子进程消费网页沙箱凭据', () => {
     expect(created.code).toBe(0);
     expect(created.stdout).toContain('APP_ODS_TEST'); expect(created.stdout).toContain(corpId);
     expect(created.stdout).toContain('"appThemeMode":"modern"');
+    expect(calls.some(url => url.startsWith('/APP_ODS_TEST/query/app/getAppRuntimeContext.json'))).toBe(true);
+    const runtime = await run(['app-theme', 'runtime', 'APP_ODS_TEST', '--json'], root, env);
+    expect(runtime.code).toBe(0);
+    expect(JSON.parse(runtime.stdout)).toMatchObject({ success: true, corpId,
+      themeCapability: 'modern', scope: 'server_runtime_context', runtimeVerified: false });
     expect(calls).toContain('/openapi/cli/v1/auth/refresh'); expect(calls).toContain('/query/app/registerApp.json');
     expect(loadTokenSession(options)).toMatchObject({ ...classification, corp_id: corpId, access_token: 'fixture-rotated-access', refresh_token: 'fixture-rotated-refresh' });
     for (const secret of [AGENT, REFRESH, YIDA, 'fixture-rotated-access', 'fixture-rotated-refresh']) {
-      expect(login.stdout + login.stderr + reuse.stdout + reuse.stderr + created.stdout + created.stderr).not.toContain(secret);
+      expect(login.stdout + login.stderr + reuse.stdout + reuse.stderr + created.stdout + created.stderr + runtime.stdout + runtime.stderr).not.toContain(secret);
     }
   });
   test('ODS login --json preserves noncredential exchange diagnostics', async () => {
     issuedSession = { status: 'qwen_identity_unmapped', stage: 'qwen_verify', exchange_id: 'b61957b6-d679-4d93-aa71-33c1ea82797c', message: AGENT + REFRESH };
-    const result = await run(['login', '--json'], root, env);
+    const result = await run(['login', '--qwenwork', '--json'], root, loginEnv);
     expect(result.code).not.toBe(0);
     const text = (result.stdout + result.stderr).trim();
     expect(text).toContain('qwen_verify'); expect(text).toContain('b61957b6-d679-4d93-aa71-33c1ea82797c');
     expect(text).toContain('status_code'); expect(text).not.toContain(AGENT); expect(text).not.toContain(REFRESH);
   });
   test('能力快照选择云端免登并声明普通 OAuth 回退', async () => {
-    const result = await run(['agent-capabilities', '--summary-json'], root, env);
+    const result = await run(['agent-capabilities', '--summary-json'], root, {
+      ...env, OPENYIDA_ENDPOINT: 'https://davidtest.aliwork.com',
+    });
     const snapshot = JSON.parse(result.stdout);
     expect(snapshot.builder_path.auth.auth_runtime).toBe('qwenwork_cloud_exchange');
     expect(snapshot.builder_path.interactive_login).toMatchObject({ mode: 'cloud_token', browser_owner: 'cli_if_auth_required', oauth_fallback: { completion_signal: 'process_exit_and_final_json' }, invocation: { required_runtime: { tool: 'qwenwork', subtype: 'qwenwork_web' } } });
     expect(calls).toEqual([]);
+  });
+  test('能力快照不会为自定义服务地址推荐云端免登', async () => {
+    const result = await run(['agent-capabilities', '--summary-json'], root, env);
+    const snapshot = JSON.parse(result.stdout);
+    expect(snapshot.builder_path.auth.next_step_commands).toEqual([]);
+    expect(snapshot.builder_path.interactive_login).toMatchObject({
+      recommended_command: null, reason: 'qwenwork_endpoint_required',
+    });
+    expect(calls).toEqual([]);
+  });
+  test('项目配置的非受信地址不产生免登建议，执行环境仍会拒绝发送凭据', async () => {
+    saveEnvsConfig({ current: 'public', environments: { public: { baseUrl: base } } }, root);
+    const configuredEnv = { ...env };
+    delete configuredEnv.OPENYIDA_ENDPOINT;
+
+    const statusResult = await run(['auth', 'status', '--json'], root, configuredEnv);
+    expect(JSON.parse(statusResult.stdout)).toMatchObject({
+      missing_token_action: 'RESOLVE_QWENWORK_ENDPOINT', next_step_commands: [],
+    });
+    const snapshot = await run(['agent-capabilities', '--summary-json'], root, configuredEnv);
+    expect(JSON.parse(snapshot.stdout).builder_path.interactive_login).toMatchObject({
+      recommended_command: null, reason: 'qwenwork_endpoint_required',
+    });
+    const login = await run(['login', '--qwenwork', '--json'], root, configuredEnv);
+    expect(login.code).not.toBe(0);
+    expect(login.stdout + login.stderr).toContain('QWENWORK_CLOUD_ENDPOINT_INVALID');
+    expect(calls).toEqual([]);
+    expect(loadTokenSession({ projectRoot: root, env: configuredEnv })).toBeNull();
   });
 });

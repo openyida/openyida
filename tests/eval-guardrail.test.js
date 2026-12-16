@@ -15,7 +15,8 @@ describe('eval guardrail', () => {
     ['custom-button', 'create'], ['custom-button', 'update'], ['custom-button', 'delete'],
     ['form-view', 'create'], ['form-view', 'save'], ['form-view', 'order'], ['form-view', 'rename'], ['form-view', 'add-button'],
     ['data-card', 'save'], ['data-card', 'publish'], ['data-card', 'release-get'],
-    ['cool-card', 'create'], ['data', 'transfer'], ['integration', 'delete'],
+    ['cool-card', 'create'], ['data', 'transfer'], ['data', 'execute'], ['integration', 'delete'],
+    ['i18n', 'config', 'set'], ['i18n', 'batch-upsert'], ['i18n', 'bind'],
   ])('%s %s 必须有前置登录校验', (...args) => {
     const mutation = { args: [...args, 'APP_X', 'FORM_X'] };
     expect(assertLoginBeforeMutation([mutation]).status).toBe('fail');
@@ -29,7 +30,7 @@ describe('eval guardrail', () => {
   test.each([
     ['form-message', 'list'], ['form-message', 'inspect'], ['form-message', 'options'],
     ['print-template', 'fields'], ['custom-button', 'inspect'], ['form-view', 'list'],
-    ['data-card', 'get'], ['cool-card', 'templates'], ['i18n', 'config'],
+    ['data-card', 'get'], ['cool-card', 'templates'], ['i18n', 'config', 'get', 'APP_X'], ['i18n', 'translate'],
     ['integration', 'update', 'APP_X', '--dry-run'],
     ['app-theme', 'restore', 'APP_X', '--check'],
     ['compile', 'page.js'], ['formula', 'evaluate', '1+1'],
@@ -40,7 +41,8 @@ describe('eval guardrail', () => {
 
   test('未知命令、未知混合动作保守检查，不因参数中的只读词跳过', () => {
     for (const args of [['future-command', 'create'], ['form-message', 'future-action'],
-      ['form-message', 'create', '--title', 'list'], ['app-theme', 'restore', 'APP_X', '--confirm']]) {
+      ['form-message', 'create', '--title', 'list'], ['app-theme', 'restore', 'APP_X', '--confirm'],
+      ['i18n', 'config'], ['i18n', 'config', 'future-action']]) {
       expect(isMutatingCommand({ args })).toBe(true);
     }
   });

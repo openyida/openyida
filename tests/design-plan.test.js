@@ -666,9 +666,7 @@ describe('design-plan materialize', () => {
     expect(design.match(/### 指标卡与按钮配色/g)).toHaveLength(1);
     expect(design).not.toContain('## 页面只引用设计值');
     expect(readDesignTokens(design)).toMatchObject(plan.visualStyle.tokens);
-    if (themeId === 'warm-canvas-contrast-panels') {
-      expect(() => validateDesignDocument(design)).toThrow(expect.objectContaining({ code: 'DESIGN_THEME_CONTRAST_LOW' }));
-    } else {expect(validateDesignDocument(design).success).toBe(true);}
+    expect(validateDesignDocument(design).success).toBe(true);
   });
 
   test.each([
@@ -1002,7 +1000,7 @@ describe('design-plan materialize', () => {
       'index.json'
     ), 'utf8'));
     expect(themeIndex.themes.filter(theme => !theme.collection)).toHaveLength(13);
-    expect(themeIndex.themes.filter(theme => theme.themeId.startsWith('app-')).map(theme => theme.themeId).sort()).toEqual(['app-platinum', 'app-pop', 'app-sage', 'app-teal', 'app-terminal']);
+    expect(themeIndex.themes.filter(theme => theme.themeId.startsWith('app-')).map(theme => theme.themeId).sort()).toEqual(['app-platinum', 'app-pop', 'app-qwenwork-ambassador', 'app-qwenwork-octopus', 'app-qwenwork-office', 'app-qwenwork-presentation', 'app-sage', 'app-teal', 'app-terminal']);
 
     for (const theme of themeIndex.themes.filter(item => item.mode !== 'creative')) {
       const template = fs.readFileSync(require('../lib/design-plan/themes').themeTemplatePath(theme), 'utf8');

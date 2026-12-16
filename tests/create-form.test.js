@@ -37,6 +37,67 @@ const { createDefinitionReaders } = require('../lib/app/create-form/definition-r
 const formCompiler = require('../lib/app/services/form-compiler');
 const { verifyFieldBindings } = require('../lib/app/services/field-bindings');
 
+describe('native rich text fields', () => {
+  const title = { type: 'TextField', label: '缺陷标题' };
+  const editor = { type: 'EditorField', label: '复现步骤', placeholder: '填写复现步骤', required: true };
+
+  function formChildren(schema) {
+    const root = schema.pages[0].componentsTree[0];
+    function findFormContainer(node) {
+      if (node.componentName === 'FormContainer') { return node; }
+      return (node.children || []).map(findFormContainer).find(Boolean);
+    }
+    return findFormContainer(root).children;
+  }
+
+  test.each([['create-form', createForm._private.buildFormSchema], ['shared compiler', formCompiler.buildFormSchema]])(
+    '%s emits the native rich text editor and its registry entry', (_name, buildFormSchema) => {
+      const schema = buildFormSchema('缺陷反馈', [title, editor], 'FORM_TEST', 'corp', 'APP_TEST');
+      const [text, richText] = formChildren(schema);
+      expect(text.componentName).toBe('TextField');
+      expect(richText).toMatchObject({
+        componentName: 'EditorField',
+        props: {
+          fieldId: expect.stringMatching(/^editorField_/),
+          label: { zh_CN: '复现步骤' },
+          placeholder: { zh_CN: '填写复现步骤' },
+          value: '',
+          saveType: 'asl',
+          imagePreview: 'ALL',
+          submittable: 'ALWAYS',
+          validation: expect.arrayContaining([expect.objectContaining({ type: 'required' })]),
+        },
+      });
+      expect(richText.props).not.toHaveProperty('maxLength');
+      expect(schema.pages[0].componentsMap).toContainEqual({
+        package: '@ali/vc-deep-yida', componentName: 'EditorField',
+      });
+      const { extractFieldSummary } = require('../lib/app/get-schema');
+      expect(extractFieldSummary({ content: schema })).toContainEqual(expect.objectContaining({
+        fieldId: richText.props.fieldId, componentName: 'EditorField', label: '复现步骤',
+      }));
+    }
+  );
+
+  test('appends a rich text field without changing existing fields and preserves a saved native value on rename', () => {
+    const schema = createForm._private.buildFormSchema('缺陷反馈', [title], 'FORM_TEST', 'corp', 'APP_TEST');
+    const original = JSON.parse(JSON.stringify(formChildren(schema)[0]));
+    createForm._private.applyChangesToSchema(schema, [{ action: 'add', field: editor }]);
+    const [text, richText] = formChildren(schema);
+    expect(text).toEqual(original);
+    expect(richText.props.saveType).toBe('asl');
+    richText.props.value = '["root",{},["p",{},"已有默认内容"]]';
+    createForm._private.applyChangesToSchema(schema, [
+      { action: 'update', fieldId: richText.props.fieldId, changes: { label: '详细复现步骤' } },
+    ]);
+    expect(formChildren(schema)[1]).toMatchObject({ componentName: 'EditorField', props: {
+      fieldId: richText.props.fieldId, label: { zh_CN: '详细复现步骤' },
+      saveType: 'asl', value: '["root",{},["p",{},"已有默认内容"]]',
+    } });
+    expect(schema.pages[0].componentsMap.filter(component => component.componentName === 'EditorField')).toHaveLength(1);
+  });
+});
+
 describe('server-generated serial numbers do not require frontend input', () => {
   afterEach(() => {
     jest.restoreAllMocks();
@@ -339,7 +400,7 @@ describe('create exact remote schema verification', () => {
       requestNonIdempotentWithAuthPreflight: requestNonIdempotentOnce,
     }));
     try {
-      await expect(require('../lib/app/create-form').createFormForLegacyProcess({
+      await expect(require('../lib/app/create-form').createFormForProcess({
         baseUrl: 'https://example.test', authData: { corp_id: 'corp' },
       }, { appType: 'APP_TEST', formTitle: '核验表单', fieldsJsonFile: fieldsPath }))
         .rejects.toMatchObject({ code: 'CREATE_FORM_CREATE_READBACK_MISMATCH', details: { formUuid: 'FORM_READBACK', missingFieldCount: 1 } });
@@ -352,7 +413,29 @@ describe('create exact remote schema verification', () => {
   });
 });
 
-describe('legacy process form bridge', () => {
+describe('native process form creation', () => {
+  test('preserves an unknown result without replaying process form creation', async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openyida-process-form-'));
+    const fieldsPath = path.join(tmpDir, 'fields.json');
+    fs.writeFileSync(fieldsPath, JSON.stringify([{ type: 'TextField', label: '申请人' }]));
+    jest.resetModules();
+    const httpPost = jest.fn().mockRejectedValueOnce(new Error('connection closed before response'));
+    const httpGet = jest.fn().mockResolvedValueOnce({ success: true, content: [] });
+    jest.doMock('../lib/core/utils', () => ({ httpGet, httpPost,
+      requestNonIdempotentWithAuthPreflight: requestNonIdempotentOnce }));
+    try {
+      await expect(require('../lib/app/create-form').createFormForProcess({ baseUrl: 'https://example.test' }, {
+        appType: 'APP_TEST', formTitle: '流程申请', fieldsJsonFile: fieldsPath,
+      })).rejects.toMatchObject({ code: 'NON_IDEMPOTENT_RESULT_UNKNOWN', details: { stage: 'create_form', noWriteRetry: true } });
+      expect(httpPost).toHaveBeenCalledTimes(1);
+      expect(httpGet).toHaveBeenCalledTimes(1);
+      expect(httpGet.mock.calls[0][1]).toContain('getFormNavigationListByOrder.json');
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+      jest.dontMock('../lib/core/utils'); jest.resetModules();
+    }
+  });
+
   test('creates through shared form services without stdout or updateFormConfig', async () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openyida-process-form-'));
     const fieldsPath = path.join(tmpDir, 'fields.json');
@@ -382,7 +465,7 @@ describe('legacy process form bridge', () => {
 
     jest.doMock('../lib/core/utils', () => mockUtils);
     const isolatedCreateForm = require('../lib/app/create-form');
-    const result = await isolatedCreateForm.createFormForLegacyProcess({
+    const result = await isolatedCreateForm.createFormForProcess({
       baseUrl: 'https://example.test',
       authMode: 'token',
       authSource: 'token',
@@ -2732,6 +2815,34 @@ describe('create-form create recovery guardrails', () => {
     } finally {consoleSpy.mockRestore();}
   });
 
+  test.each([
+    ['blank', 'CREATE_FORM_RESUME_SCHEMA_INVALID'],
+    ['missing', 'CREATE_FORM_RESUME_READBACK_MISMATCH'],
+    ['conflict', 'CREATE_FORM_RESUME_CONFLICT'],
+    ['foreign', 'CREATE_FORM_RESUME_OWNERSHIP_UNVERIFIED'],
+    ['lost-on-final-read', 'CREATE_FORM_RESUME_SCHEMA_INVALID'],
+  ])('guarded resume never writes through an uncertain %s read', async (scenario, code) => {
+    const formUuid = 'FORM_UNCERTAIN';
+    const fields = [{ type: 'TextField', label: '名称' }];
+    const schema = formCompiler.compileFormDefinition({ formTitle: '已有表单', fields },
+      { appType: 'APP_TEST', formUuid }).schema;
+    const blank = { pages: [{ componentsTree: [{ componentName: 'Page', children: [] }] }] };
+    let reads = 0;
+    const httpGet = jest.fn(async () => ({
+      success: true, appType: 'APP_TEST', formUuid: scenario === 'foreign' ? 'FORM_OTHER' : formUuid,
+      content: scenario === 'blank' || (scenario === 'lost-on-final-read' && reads++ > 0) ? blank : schema,
+      gmtModified: 101,
+    }));
+    const { isolatedCreateForm, mockUtils, consoleSpy } = loadIsolatedCreateFormCommand({ httpGet });
+    const requested = scenario === 'missing' ? [...fields, { type: 'TextField', label: '备注' }]
+      : scenario === 'conflict' ? [{ type: 'NumberField', label: '名称' }] : fields;
+    try {
+      await expect(isolatedCreateForm.run(['resume', 'APP_TEST', formUuid, JSON.stringify(requested),
+        '--require-saved-schema', '--json'])).rejects.toMatchObject({ code });
+      expect(mockUtils.httpPost).not.toHaveBeenCalled();
+    } finally {consoleSpy.mockRestore();}
+  });
+
   test('create-form resume rebuilds a verified blank shell without creating a replacement form', async () => {
     let currentSchema = {
       schemaType: 'superform',
@@ -3023,6 +3134,24 @@ describe('create-form create recovery guardrails', () => {
       diagnostics: [],
     });
     fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  test('failed create save points to a read-only check of the original form', async () => {
+    const httpPost = jest.fn()
+      .mockResolvedValueOnce({ success: true, content: { formUuid: 'FORM_SAVED' } })
+      .mockResolvedValueOnce({ success: false, errorMsg: 'save outcome unknown' });
+    const { isolatedCreateForm, consoleSpy } = loadIsolatedCreateFormCommand({ httpPost });
+    try {
+      await expect(isolatedCreateForm.run(['create', 'APP_TEST', '单据',
+        JSON.stringify([{ type: 'TextField', label: '编号' }]), '--json']))
+        .rejects.toMatchObject({ code: 'CREATE_FORM_SAVE_SCHEMA_FAILED' });
+      const receipt = consoleSpy.mock.calls.map(([line]) => line).filter(line => line?.startsWith('{'))
+        .map(line => JSON.parse(line)).find(item => item.formUuid === 'FORM_SAVED');
+      expect(receipt).toMatchObject({ retrySafe: false, schemaReadbackPending: true,
+        nextAction: { argv: ['get-schema', 'APP_TEST', 'FORM_SAVED', '--field-map-json'] } });
+      expect(receipt.retryAdvice).toBeUndefined();
+      expect(httpPost).toHaveBeenCalledTimes(2);
+    } finally {consoleSpy.mockRestore();}
   });
 
   test('post-create getFormSchema failure emits structured recovery JSON with formUuid', async () => {

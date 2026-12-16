@@ -9,7 +9,12 @@ const { DESIGN_SKILL_ROOT, loadThemeIndex } = require('../lib/design-plan/themes
 const baseline = require('../scripts/theme-palette-baseline.json');
 
 const clone = value => JSON.parse(JSON.stringify(value));
-const reports = () => clone(baseline.templates);
+// Exercise regression guards independently of defects in shipped templates.
+const regressionBaseline = { ...baseline, templates: [...baseline.templates, {
+  themeId: 'low-contrast-fixture', sourceHash: '0'.repeat(64), unresolved: [],
+  issues: [{ role: 'page.body', foreground: '--test-text', background: '--test-bg', minimum: 4.5, ratio: 4.4 }],
+}] };
+const reports = () => clone(regressionBaseline.templates);
 
 test('reviewed main findings remain visible, while strict audit still rejects them', () => {
   const onReview = jest.fn();
@@ -17,7 +22,7 @@ test('reviewed main findings remain visible, while strict audit still rejects th
   expect(onReview).toHaveBeenCalledTimes(1);
   const result = onReview.mock.calls[0][0];
   expect(result.map(item => item.themeId)).toEqual(baseline.templates.map(item => item.themeId));
-  expect(result.flatMap(item => item.issues)).toHaveLength(10);
+  expect(result.flatMap(item => item.issues)).toHaveLength(0);
   expect(result.flatMap(item => item.unresolved)).toHaveLength(15);
   expect(() => build({ check: true })).toThrow(expect.objectContaining({ code: 'THEME_PALETTE_REVIEW_REQUIRED' }));
 });
@@ -32,7 +37,7 @@ test.each(['new-theme', 'new-role', 'worse-ratio', 'changed-source', 'changed-pa
     if (mode === 'changed-source') {item.sourceHash = 'unreviewed-source';}
     if (mode === 'changed-pair') {item.issues[0].foreground = '--different-color';}
     if (mode === 'changed-minimum') {item.issues[0].minimum = 3;}
-    expect(reviewPalette(current, baseline).regressions).not.toEqual([]);
+    expect(reviewPalette(current, regressionBaseline).regressions).not.toEqual([]);
   }
 );
 
@@ -41,24 +46,24 @@ test('new unresolved backgrounds and lost measurable contrast still block', () =
   const item = current.find(report => report.issues.length);
   const issue = item.issues.shift();
   item.unresolved.push({ ...issue, reason: 'COLOR_OR_SURFACE_UNRESOLVED' });
-  expect(reviewPalette(current, baseline).regressions[0].unresolved).toContainEqual(item.unresolved[0]);
+  expect(reviewPalette(current, regressionBaseline).regressions[0].unresolved).toContainEqual(item.unresolved[0]);
 });
 
 test('runtime exceptions cannot cover a different selector or reason', () => {
   const current = reports();
   const item = current.find(report => report.unresolved.some(entry => entry.selectors));
   item.unresolved.find(entry => entry.selectors).selectors = ['.different-surface'];
-  expect(reviewPalette(current, baseline).regressions).not.toEqual([]);
+  expect(reviewPalette(current, regressionBaseline).regressions).not.toEqual([]);
   const changed = reports();
   changed.find(report => report.unresolved.length).unresolved[0].reason = 'NEW_REASON';
-  expect(reviewPalette(changed, baseline).regressions).not.toEqual([]);
+  expect(reviewPalette(changed, regressionBaseline).regressions).not.toEqual([]);
 });
 
 test('removed or improved findings do not require weakening the threshold', () => {
   expect(reviewPalette([], baseline)).toEqual({ known: [], regressions: [] });
   const current = reports();
   current.find(item => item.issues.length).issues[0].ratio += 0.1;
-  expect(reviewPalette(current, baseline).regressions).toEqual([]);
+  expect(reviewPalette(current, regressionBaseline).regressions).toEqual([]);
 });
 
 test('baseline cannot change the audit seed or contrast threshold', () => {

@@ -1,6 +1,6 @@
 # 看板避坑清单
 
-> 本文档汇总开发过程中实际踩过、并已修复的坑。每一条都有**现象 → 根因 → 正确做法**。
+> 按现象查找原因和处理方法，完成后核对目标页面的实际结果。
 >
 > 涉及 Recore、`_customState`、`renderJsx`、`didMount`、`this.utils`、ECharts CDN 的条目均为平台 JSX 组件页面排障资料；Canvas 优先检查 hooks cleanup、同源 DataBridge、Recharts 响应式容器和 `runtimeCode`。业务级数据、待办、截图和 URL 结论仍适用。
 >
@@ -15,20 +15,20 @@
 
 **现象**：KPI 卡 hover 弹菜单在本地预览 OK，发布到宜搭后毫无反应。
 
-**根因**：宜搭自定义页面使用阿里内部 Recore 渲染引擎，**不支持** React 的 `onMouseEnter / onMouseLeave` 合成事件。
+**适用范围**：这里指使用平台 `Jsx` 组件的 `.oyd.jsx` 页面及 Recore 事件桥。`YidaCodeCanvas` 内的 React 组件使用自身事件模型，不受这条平台实例桥限制。
 
 **正确做法**：
 - 优先用 **CSS `:hover` 伪类** —— 把 action menu 藏在子元素，用 `:hover .actionMenu { display: block }`。注意宜搭内联样式不支持 `:hover`，需要用内嵌 `<style>` 标签或给元素加 class + 页面级 CSS。
 - 或者用 **点击切换**：`onClick={() => self.setCustomState({ activeKpi: k.key })}`，配合 `onClick` 空白处关闭。
 
 ```javascript
-// 方案一：内嵌 CSS
+// 内嵌 CSS 控制悬浮显示
 <style dangerouslySetInnerHTML={{ __html: `
   .kpi-card .action-menu { display: none; }
   .kpi-card:hover .action-menu { display: block; }
 `}} />
 
-// 方案二：点击切换
+// 点击切换
 <div onClick={function(){ self.setCustomState({ activeKpi: k.key }); }}>
   ...
   {state.activeKpi === k.key && <div>{actionMenu}</div>}
@@ -347,7 +347,7 @@ searchCondition[FIELD.planDate] = JSON.stringify([startTs, endTs]);
 - 宜搭导航栏组件有 30 秒内存缓存
 
 **正确做法**：
-- 发布带 `--health-check` 校验首屏
+- 发布带 `--health-check` 核对保存内容回读；首屏显示与交互另用浏览器验收
 - 告诉用户**硬刷新**（macOS Cmd+Shift+R / Windows Ctrl+F5）
 - 或等 1 分钟再打开
 - 如果是组织内短链，短链指向的是最新版，直接用短链打开更准

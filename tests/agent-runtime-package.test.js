@@ -5,6 +5,7 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const { resolveRuntime, canonicalPath } = require('../lib/agent/runtime-package');
+const { t } = require('../lib/core/i18n');
 
 describe('explicit agent runtime package', () => {
   let root;
@@ -25,6 +26,25 @@ describe('explicit agent runtime package', () => {
   });
   afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
   const resolve = () => resolveRuntime({ developmentRuntime: true, runtimePath: executable, manifestPath });
+  test.each(['runtimePath', 'manifestPath'])('development mode reports missing %s without installation advice', (missing) => {
+    const options = { developmentRuntime: true, runtimePath: executable, manifestPath };
+    delete options[missing];
+    expect(() => resolveRuntime(options)).toThrow(expect.objectContaining({
+      code: 'AGENT_RUNTIME_NOT_CONFIGURED', message: t('agent.development_paths_required'),
+    }));
+  });
+  test('production catalog errors do not suggest development flags or make publication claims', () => {
+    expect(() => resolveRuntime({ platform: 'darwin', arch: 'x64', catalog: { schemaVersion: 1, keys: {}, releases: [] } }))
+      .toThrow(expect.objectContaining({ code: 'AGENT_RUNTIME_NOT_CONFIGURED', message: t('agent.runtime_catalog_unavailable') }));
+    expect(t('agent.runtime_catalog_unavailable')).not.toMatch(/--runtime-|npm|尚未发布|not published/i);
+  });
+  test('an unavailable production package gives installation advice instead of development flags', () => {
+    fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ optionalDependencies: {} }));
+    expect(() => resolveRuntime({ platform: 'darwin', arch: 'x64', packageRoot: root }))
+      .toThrow(expect.objectContaining({ code: 'AGENT_RUNTIME_PACKAGE_UNAVAILABLE', message: t('agent.runtime_not_configured') }));
+    expect(t('agent.runtime_not_configured')).not.toMatch(/--runtime-|npm|尚未发布|not published/i);
+    expect(t('agent.runtime_not_configured')).not.toBe(t('agent.runtime_catalog_unavailable'));
+  });
   test('v1 and environment overrides never silently enable development mode', () => {
     expect(() => resolveRuntime({ runtimePath: executable, manifestPath })).toThrow(expect.objectContaining({ code: 'AGENT_RUNTIME_DEVELOPMENT_REQUIRED' }));
     expect(() => resolveRuntime({ platform: 'darwin', arch: 'x64', catalog: { schemaVersion: 1, keys: {}, releases: [] }, env: { OPENYIDA_AGENT_RUNTIME_PATH: executable, OPENYIDA_AGENT_RUNTIME_MANIFEST: manifestPath, OPENYIDA_DEVELOPMENT_RUNTIME: '1' } })).toThrow(expect.objectContaining({ code: 'AGENT_RUNTIME_NOT_CONFIGURED' }));

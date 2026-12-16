@@ -1,6 +1,6 @@
 ---
 name: yida-canvas-custom-page
-description: 宜搭自定义页面开发规范，使用 `YidaCodeCanvas` 组件实现现代 React18 自定义页面。用于官网、看板、工作台、列表、详情、门户壳、可视化、hooks 交互、表单入口，以及需要门户组件、数据管理视图、成员、部门或附件/图片上传的场景；发布层自动注入 yida/utils 和 OpenAPI 文件上传桥。
+description: 编写或修改宜搭自定义页面，使用 React 实现工作台、列表、详情、门户和图表交互。可在页面中加入可编程数据卡片，配置数据源、分组、指标和筛选，由服务端查询聚合数据。也支持表单入口、门户组件、成员部门及附件上传。
 ---
 
 # 自定义页面开发
@@ -8,6 +8,10 @@ description: 宜搭自定义页面开发规范，使用 `YidaCodeCanvas` 组件�
 为用户提供的已有应用新增、修改或删除页面/应用代码时，先通过 use_skill 加载 `yida-code-workspace`，用 prepare 后台准备源码；云端复用匹配应用的沙箱预置目录，其他 Agent 拉取到新目录。获得任务回执后继续设计、数据等独立工作，编辑源码前再查 prepare-status。prepare-status 成功返回 EMPTY 时可沿用既有单页流程；FAILED 仅在 errorCode=CODE_WORKSPACE_DISABLED 时继续该流程，读取页面当前 Schema/源码，不覆盖已有目录或改变绑定。权限、网络、超时和快照异常不能降级；按已加载的 yida-code-workspace 中的准备状态规则处理原错误。新建页签按正式公共组件目录选择默认装配项，编辑组件使用当前草稿。
 
 prepare 只准备源码，不改变既有 Canvas 的 codeBundle 绑定或运行时。单文件修改继续读取当前页面源码并走原 compile/publish 流程，不因准备目录而改变页面绑定。
+
+先按业务目标确定内容区、页内 Tab、表格、图表和交互；按需使用可编程数据卡片。组件数量与布局由实际内容决定。
+
+从应用迁移、复刻、拆分或整体升级进入时，沿用 `yida-app` 的 [基于已有应用](../yida-app/workflow/existing-app.md) 方案及真实资源映射。界面按已确认目标实现，业务约定和数据范围分别验证；额外业务改进只实施用户采纳项。单纯美化仍走下方 UI 改造流程，不自动改运行时。
 
 **Fast 完整应用输入**：由 yida-app 从已确认需求和真实执行回执直接交接，按 [Fast 阶段映射](../yida-app/references/fast-context.md) 使用业务、页面、app_theme.css 与按页素材；不要求 build-context 或完整业务 JSON，不阻塞应用创建。下方要求 PRD/design.md 的文档生成、关联检查与 page-spec 派生步骤仅适用于 Plan/已有文档任务；Fast 不补写长文件。共用业务、数据、权限、样式和发布验收规则照常执行。
 
@@ -17,6 +21,8 @@ prepare 只准备源码，不改变既有 Canvas 的 codeBundle 绑定或运行�
 本页的“数据卡片、指标卡、统计卡”通常是页面内展示组件，配置归页面源码并随页面发布，不自动创建宜搭原生 `CARD-xxx` 资源。已有页面引用原生 CARD 时，外层布局或引用配置仍归页面任务；只有用户明确要求修改源卡片自身配置，才转 `yida-data-card`。原生卡片内的 FORM 数据源引用也不表示它是自定义页面；先核对配置归属。仅改外观继续遵守下方 UI 改造流程。
 
 ## 编码前必读（MUST）
+
+用户要求多语言时，先用 `yida-i18n` 读取应用语言配置和平台权益，并按[当前 Agent 翻译与 CodeCanvas 文案](../yida-i18n/references/local-translation.md)生成文案字典。跟随宿主有效语言并回退应用默认语言；本地翻译不自动启用额外原生语种。普通文案需提供真实译文，复制原文只算回退。
 
 待办中心或审批任务区块只有在用户明确要求自定义实现，或经 ask_human 明确同意后才交接 `yida-task-center`；已有 Canvas、普通工作台需求或 Fast 模式不构成选择。未选择时保留原生能力，不直接手写任务中心。
 
@@ -48,9 +54,9 @@ prepare 只准备源码，不改变既有 Canvas 的 codeBundle 绑定或运行�
 
 ## 核心定位
 
-可编程分析卡片的指标设计、多图组合与交互使用 [可编程卡片设计与交互](../yida-dashboard/references/programmable-cards.md)，可提取 `analysis-card-explorer`；在 AI 画布中通过 `YidaAnalysisCard.renderContent` 组合，普通自定义页也可独立挂载同一分析组件。 发布前按[视觉与交互验收](../yida-dashboard/references/programmable-cards.md#视觉与交互验收)检查首屏和真实操作。
+用户要求基于已有原生报表重新设计页面、保留原数据或统计口径时，加载 `yida-report-to-custom-page` 接入报表查询。本技能继续负责页面布局、Tab、状态、编译和发布。普通分析页面按下方可编程数据卡片流程接入。
 
-按组件复用 `analysis-metric` / `analysis-chart` / `analysis-echarts`；高级图表含雷达、词云、箱型、面积、饼图等配方及自定义 option。每个区块独立 Host/query，组件只负责绘图；跨卡联动由页面显式映射筛选，不共享第一张卡的数据或用单个 Host 包住整个看板。
+页面需要可编程数据卡片时，加载 `yida-programmable-card`，按[CodeCanvas 接入](../yida-programmable-card/references/code-canvas.md)配置查询与展示。本技能负责页面布局、Tab、编译、发布和页面验收。
 
 用 React18 函数组件编写 `.canvas.jsx` / `.canvas.tsx` 页面。适用于官网、工作台、列表、详情、门户、看板，以及含图表、表单入口和复杂交互的页面。
 
@@ -184,9 +190,17 @@ antd 页面使用 CanvasThemeProvider，图表通过 useCanvasThemeContext 取�
 
 页面入口按 `YidaComp → CanvasThemeProvider → PageContent` 组织，主题 hook 放在 PageContent 或其子组件内。编译通过后，打开实际页面检查首屏、主题和交互。
 
+## 可编程数据卡片
+
+加载 `use_skill("yida-programmable-card", "在自定义页面 CodeCanvas 中接入可编程数据卡片")`，按该技能的 CodeCanvas 指引配置 V2 查询、内容组件与交互。页面按业务安排卡片、Tab 和其他内容，组件数量与布局由实际需求决定。
+
+完成卡片源码后，继续本技能的编译、发布与回读步骤，再检查实际页面显示。
+
 ## 接入真实数据
 
-需要可编程分析卡片时，运行 `openyida sample openyida-page-template canvas-analysis-card --output pages/src/analysis-card.jsx`。模板包含可编辑的指标、分组对比、占比图和表格组合，不限制最终图表或布局。已有聚合结果传给 `aggregatedRows`，用 `fields.dimension/metric` 指定字段；`onSelect` 接收原始维度值。示例数据明确标注，空结果不替换为示例数据。
+列表、详情和编辑场景按本节连接业务记录；统计卡片的查询、筛选和聚合按上节卡片 API 配置。
+
+统计卡片按 `yida-programmable-card` 的 CodeCanvas 指引接入；本节用于列表、详情和编辑等业务记录。
 
 - 完整应用或真实交付页先解析真实 `appType/formUuid/fieldId`；普通表单使用 `dataBinding.mode=form`，流程表单使用 `dataBinding.mode=process`。已有 `page-spec.json` 时同步该绑定。
 - 完整应用默认先用 `yida-data-management` 把 1-3 条业务化 seed records 写入核心普通表单并抽查，再让页面读取；前端静态数据只能用于明确标注的离线演示态。流程示例沿用已确认的[流程 seed 编排](../yida-data-management/references/process-seed-workflow.md)，页面按目标类型读取。

@@ -69,7 +69,7 @@ Plan 的 `build-plan.json/pageSpecHandoff` 中 `dataBinding:"form"` 是数据源
 | `process` | 读流程业务记录 | `appType`、`formUuid`、`fields` | `getProcessInstances(params)`；维护的读取片段将返回的 data 归一到 formData，保留真实流程 ID 和状态 |
 | `connector` | 读平台连接器代理 | `connectorName`（`Http_*`）、`operationId`；鉴权连接器另需 `connectionId` | 调用 `window.__OPENYIDA_CONNECTOR_API__.invoke(binding, inputs)`，鉴权留在平台侧 |
 | `url` | 读同源业务接口 | `endpoint` | 同源 `fetch` |
-| `report` | 读报表或聚合结果 | 报表 schema 参数 | 使用平台聚合结果，不在前端拉全量猜聚合 |
+| `report` | 复用指定原生报表查询 | 当前报表 Schema 参数 | 加载 `yida-report-to-custom-page` 核对绑定与原生查询；普通统计默认使用 `yida-programmable-card` |
 
 页面实现通过以下入口消费数据契约：
 

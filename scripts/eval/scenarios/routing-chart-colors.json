@@ -1,0 +1,5 @@
+[
+  { "id": "chart-colors-category", "prompt": "已有应用需要按主色生成六个图表分类配色，调用宜搭服务端接口，先不要修改主题。", "expectedSkill": "yida-chart-colors" },
+  { "id": "chart-colors-sequential", "prompt": "为已有热力图按主色生成从浅到深的连续色阶，保留设计师已经设好的分类套色。", "expectedSkill": "yida-chart-colors" },
+  { "id": "chart-colors-preserve-template", "prompt": "创建一个包含收入指标和趋势分析的经营看板，继续保留现有主题，不要重新配色。", "expectedSkill": "yida-dashboard", "mustNotTrigger": ["yida-chart-colors"] }
+]

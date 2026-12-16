@@ -22,6 +22,7 @@ const path = require('path');
 // Anonymous form submission guidance adds about 14 KiB of required runtime skill content.
 // app-entry/fix-theme commands and WAF-safe authoring guidance push the gzipped tarball
 // past the previous 2128 KiB ratchet (CI Node 20 gzip runs ~2 KiB heavier than newer Node).
+// Device code login adds one packaged runtime module and its CLI/i18n documentation.
 // Retain modest growth headroom and round budgets to 16 KiB boundaries.
 // Merging the theme preview/query guidance with Local Agent adds runtime modules
 // and skills, including the JavaScript Plan renderer replacing the Python dependency.
@@ -117,7 +118,8 @@ const path = require('path');
 // Node 23: 19,939,796 packed / 113,079,929 unpacked bytes, 8,024 files.
 // T4 selected UI/table/error-boundary/animation packages: ~20.84 MB gzip, ~117.61 MB unpacked / 8505 files.
 // T5/T6 add about 20 KiB compressed for navigation, optional samples, local preview and carrier guidance.
-const MAX_TARBALL_BYTES = 20564 * 1024;
+// CodeApp bundled compiler and current main: 8,617 entries, 21,219,810 packed and 118,775,246 unpacked bytes.
+const MAX_TARBALL_BYTES = 20768 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -296,12 +298,13 @@ const MAX_TARBALL_BYTES = 20564 * 1024;
 // WORKSPACE connector/MCP guidance adds one reference: 10,540,459 bytes / 836 files.
 // Keep the compressed and single-file caps; round unpacked content to the next 16 KiB.
 // T3 adds twelve editable capability source files alongside the generated template.
-const MAX_UNPACKED_BYTES = 115968 * 1024;
+const MAX_UNPACKED_BYTES = 116032 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
 // Theme scope, brand-scale and palette validation add three runtime modules;
 // removing the application-styles/navigation-styles catalogs offsets two files.
+// Device code login adds one packaged runtime module.
 // App theme upgrades add two CLI modules and an independent skill with its migration guide.
 // Retain two entries of headroom; per-file limits remain unchanged.
 // Shared node references split six node categories and four common settings;
@@ -355,7 +358,7 @@ const MAX_UNPACKED_BYTES = 115968 * 1024;
 // T4.1 ships the report facade/hooks, chart/card source, shared contracts and carrier reference.
 // Measured 8549 files; retain the existing byte caps and advance the entry allowance by 16.
 // T5/T6 measure 8558 entries; add a bounded 12-entry allowance without changing unpacked/per-file caps.
-const MAX_ENTRY_COUNT = 8568;
+const MAX_ENTRY_COUNT = 8617;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 const MAX_CODE_APP_DEPENDENCY_FILE_BYTES = 12 * 1024 * 1024;
 
@@ -375,6 +378,9 @@ const REQUIRED_PACKAGE_FILES = [
   'lib/code-workspace/code-app.js',
   'lib/code-workspace/code-app-template.js',
   'lib/code-workspace/templates/yida-code-app-v1.json',
+  'lib/auth/codex-windows.js',
+  'lib/auth/diagnose.js',
+  'yida-skills/skills/yida-login/references/codex-windows.md',
   ...['analysis-metric', 'analysis-chart', 'analysis-echarts']
     .map(name => `lib/samples/yida-custom-chart-comp/${name}.canvas.jsx`),
 
@@ -468,6 +474,8 @@ const REQUIRED_PACKAGE_FILES = [
   'yida-skills/skills/yida-data-manage-ui/references/custom-layouts.md',
   'yida-skills/skills/yida-data-manage-ui/references/column-emphasis.md',
   'lib/app/app-theme.js',
+  'lib/app/analysis.js',
+  'yida-skills/skills/yida-analysis-query/SKILL.md',
   'lib/app/theme-source.js',
   'lib/app/mobile-brand-tokens.js',
   'lib/app/report-theme-tokens.js',
@@ -476,8 +484,14 @@ const REQUIRED_PACKAGE_FILES = [
     .map(name => `lib/samples/openyida-scaffold/${name}.canvas.jsx`),
   ...['analysis-metric', 'analysis-chart', 'analysis-echarts']
     .map(name => `lib/samples/yida-custom-chart-comp/${name}.canvas.jsx`),
-  'yida-skills/skills/yida-dashboard/references/independent-query-api.md',
-  'yida-skills/skills/yida-dashboard/references/programmable-cards.md',
+  'yida-skills/skills/yida-programmable-card/references/independent-query-api.md',
+  'yida-skills/skills/yida-programmable-card/references/presentation.md',
+  'yida-skills/skills/yida-programmable-card/SKILL.md',
+  'yida-skills/skills/yida-report-to-custom-page/SKILL.md',
+  'yida-skills/skills/yida-report-to-custom-page/references/binding.md',
+  'yida-skills/skills/yida-report-to-custom-page/references/query-api.md',
+  'yida-skills/skills/yida-programmable-card/references/code-canvas.md',
+  'yida-skills/skills/yida-programmable-card/references/native-report.md',
   'lib/core/theme-widget.js',
   'lib/app/nav-group-create.js',
   'yida-skills/skills/yida-design/references/responsive-layout.md',
@@ -554,6 +568,8 @@ const REQUIRED_PACKAGE_FILES = [
   'yida-skills/skills/yida-design/templates/design-themes/basic-tokens.json',
   'lib/app/application-style.js',
   'yida-skills/skills/yida-design/references/application-style-library.md',
+  'yida-skills/skills/yida-design/references/qwenwork-mascot-assets.md',
+  'yida-skills/skills/yida-design/templates/design-themes/qwenwork-mascot-assets.json',
   'yida-skills/skills/yida-design/references/theme/application-style-recipes.css',
   ...require('../yida-skills/skills/yida-design/templates/design-themes/index.json').themes
     .flatMap(theme => [theme.templatePath, theme.cssTemplatePath, theme.formLayoutPath]

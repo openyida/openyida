@@ -60,7 +60,7 @@ Divider > Field
 
 映射到 `componentName: "Divider"`。
 
-OpenYida 支持以下 **23 个可见样式**，不接受 `none`（无分割线）。外观来自 `vc-deep-yida` 的 `components/yida-divider/index.tsx`、`style.less` 和样式选择器；场景列是选型建议，不是固定映射或优先级。
+OpenYida 支持以下 **23 个可见样式**，不接受 `none`（无分割线）。根据应用风格和内容选择样式，场景列供选型参考。
 
 | `dividerType` | 实际外观 | 适合的内容 |
 | --- | --- | --- |

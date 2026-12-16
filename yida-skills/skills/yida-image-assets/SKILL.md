@@ -59,6 +59,8 @@ CLI 的 `assetTasks` 是派发输入，后台执行能力来自宿主。仅支�
 
 工具不可用时复用用户图片，记录剩余缺口，继续其他页面。
 
+千问办公章鱼仔装饰按 [章鱼仔装饰素材](../yida-design/references/qwenwork-mascot-assets.md) 处理：已有用户/官方图片优先；有真实生图工具且场景需要新图时，锁定角色参考图后生成；不能生图或现成素材适配时按六款场景清单选择兜底。生成图和兜底图均标记 `source=generated`、`isIllustrative=true`，不把通用图库照片作为章鱼仔替代。用户指定图片平台时取真实 PC 链接后再按本技能验证。
+
 ## 3. 最多两轮，按页面并发
 
 优先用用户图片，其次搜索 **Unsplash / Pexels**；设计允许示意图时可用宿主生图。来源填写 `source=user|search|generated`，生成图标记 `isIllustrative=true`。
@@ -84,6 +86,10 @@ CLI 的 `assetTasks` 是派发输入，后台执行能力来自宿主。仅支�
 查看实际图片的内容、比例、清晰度和主体位置。商品、房源、人员、案例使用真实图片。来源记录和使用条件见 [来源规则](references/source-policy.md)。
 
 ## 4. 检查图片并写入清单
+
+先确定输入和输出：`--input` 读取图片草稿，`--manifest` 指定结果清单。少量图片也可用多次 `--slot <位置>=<路径或URL>`，与 `--input` 二选一。按页执行时，各页使用独立清单文件。
+
+设计依据参数按需提供：`--design` 读取设计说明，`--build-spec` 读取已有构建上下文，两者不同时使用；草稿已有所需信息时可省略。`--page-id` 选择本次处理的页面。`--source` 标明 user、search 或 generated，`--offline` 用于离线准备，未核实项保留为缺口。请求时长用 `--timeout`（毫秒），多页共同截止时间用 `--deadline-at`（ISO 时间）。
 
 按 [清单契约](references/manifest-contract.md) 写每页草稿。每张图片同时记录已取得的图片 ID、作者、来源页、许可链接、实际核对日期及必要授权凭证，字段见[来源与授权留证](references/manifest-contract.md#来源与授权留证)：
 

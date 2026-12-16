@@ -71,7 +71,7 @@ YidaCodeCanvas 里的平台运行态组件按“先探测、可用增强、fallb
 
 ### DataCard 使用边界
 
-数据卡片采用 Canvas 自绘卡片 + `fetch`/连接器/`yida-report` 取数。`DataCard` 需要完整门户数据卡片上下文，只有目标运行态确认该上下文可用时才接入。
+统计卡片使用 `YidaAnalysisCard` 配置服务端查询，并在页面中编写展示；查询方式见[卡片查询 API](../../yida-programmable-card/references/independent-query-api.md)。门户内置的 `DataCard` 依赖门户上下文，仅在目标运行态确认该上下文可用时复用。
 
 页面只需要「门户风格」时，使用 Canvas 自绘卡片并通过 fetch/连接器取数据；需要复用宜搭门户内置的快捷/最近应用卡片时，按上面方式启用 `QuickAccessCard` / `RecentlyUsedCard`。
 

@@ -67,7 +67,7 @@ GET https://template.aliwork.com/alibaba/web/{APP_TYPE}/query/formdesign/getSche
 
 只读抓取可以落到 `.cache/openyida/<项目名>/`，不要把原始 schema、cookie、token 或模板详情提交进仓库。
 
-## 本轮样本分布
+## 样本覆盖范围
 
 156 个 capacity 示例全部能通过上述链路拿到默认访问页 schema。默认页类型分布：
 

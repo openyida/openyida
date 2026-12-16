@@ -2,7 +2,7 @@
 
 `form-view` reads and updates the native data-management views of an existing form. It preserves the form schema, records and permissions.
 
-Creating a form with `create-form create` (including new forms in `batch`) automatically saves the first native table view's server-side default columns with the visible instance title last. Other column visibility and relative order, filters, sorting, widths and frozen columns are preserved. The creation receipt includes `defaultView.viewUuid`, `showFields` and `readbackVerified`. A failed view save or verification fails creation with the existing form ID; recover with `create-form resume` rather than creating another form. Explicitly reused forms are unchanged. Apply any user-specified column order with `form-view save` after creation. Browser-specific preferences can override server defaults and require separate UI verification.
+Creating a form with `create-form create` (including new forms in `batch`) automatically saves the first native table view's server-side default columns with the visible instance title last. Other column visibility and relative order, filters, sorting, widths and frozen columns are preserved. The creation receipt includes `defaultView.viewUuid`, `showFields` and `readbackVerified`. A failed view save or verification retains the existing form ID and returns a read-only `nextAction`; pass its `argv` to `openyida` to inspect the original view. Compare `writableConfigHash` with the saved `expectedHash` when provided. Do not replay accepted or unknown view writes through `create-form resume`; use resume for missing compatible fields. Explicitly reused forms are unchanged. Apply any user-specified column order with `form-view save` after creation. Browser-specific preferences can override server defaults and require separate UI verification.
 
 ```bash
 openyida form-view list APP_XXX FORM_XXX --with-config --json
@@ -14,7 +14,7 @@ openyida form-view rename APP_XXX FORM_XXX VIEW_XXX --name "Pending orders" --js
 openyida form-view add-button APP_XXX FORM_XXX VIEW_XXX --button BUTTON_XXX --expected-hash HASH_FROM_INSPECT --json
 ```
 
-Use the UUIDs returned by `list`. `inspect` returns native static/default configuration, a content hash, and available fields with their supported filter operators. `list --with-config` reads every view configuration, including non-table views; writing settings currently supports table views.
+Use the UUIDs returned by `list`. `inspect` returns native static/default configuration, `configHash` for `--expected-hash`, `writableConfigHash` for readback verification, and available fields with their supported filter operators. Do not interchange these hashes. `list --with-config` reads every view configuration, including non-table views; writing settings currently supports table views.
 
 Example patch, using real field IDs from `inspect`:
 

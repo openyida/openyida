@@ -713,7 +713,7 @@ this.utils.yida.getProcessInstanceById({
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `_csrf_token` | String | 是 | CSRF Token（由 yida-login 获取） |
-| `formType` | String | 是 | 表单类型，固定 `receipt` |
+| `formType` | String | 是 | `receipt` 创建普通表单，`process` 创建流程表单 |
 | `title` | String (JSON) | 是 | 表单名称，i18n 格式：`{"zh_CN":"名称","en_US":"名称","type":"i18n"}` |
 
 - **返回值**：
@@ -724,6 +724,8 @@ this.utils.yida.getProcessInstanceById({
   "success": true
 }
 ```
+
+创建流程表单时，响应可能同时返回 `processCode`。配置流程前按 `formUuid` 查询流程绑定，核对流程归属。
 
 ### getFormSchema（获取表单 Schema，update 模式）
 

@@ -116,7 +116,7 @@ chore: upgrade dependencies
 - Use meaningful English names for variables and functions; avoid abbreviations
 - Handle errors completely — don't silently swallow exceptions
 - When adding a new command, update the CLI command table in `README.md`
-- When adding user-visible text, update all locale files under `lib/core/locales/`
+- When adding CLI text, update the core `zh`/`en` packs under `lib/core/locales/` and optional packs under `locales-extra/core/`. Application translations use the platform i18n commands and entitlement checks.
 
 ## Project Structure
 

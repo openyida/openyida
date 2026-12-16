@@ -5,6 +5,33 @@ const {
   packReportLayout,
 } = require('../lib/report/layout');
 
+const { buildChartNode } = require('../lib/report/chart-builder');
+
+test.each(['funnel', 'bar', 'line', 'pie', 'combo', 'analysis'])('%s sizes the grid and numeric fallback together', type => {
+  const make = (w, h) => buildChartNode({ type, w, h, cubeCode: 'FORM_TEST',
+    xField: { fieldCode: 'category' }, yField: [{ fieldCode: 'amount' }] });
+  for (const [width, override, rows, plotHeight, cardHeight] of [
+    [1, undefined, 28, 236, 320],
+    [3, undefined, 30, 260, 344],
+    [6, undefined, 36, 332, 416],
+    [3, 22, 22, 164, 248],
+    [6, 42, 42, 404, 488],
+    [3, 8, 8, 120, 180],
+  ]) {
+    const card = make(width, override);
+    expect(card.h).toBe(rows);
+    expect(card.node.props.settings.container.height).toBe(type === 'analysis' ? cardHeight : plotHeight);
+  }
+});
+
+test('standalone cards keep their own sizing and report tables retain their layout', () => {
+  const card = buildChartNode({ type: 'bar', cubeCode: 'FORM_TEST', w: 6 }, 'tenant', { standalone: true });
+  expect(card.node.props.settings.container.height).toBe(248);
+  const table = buildChartNode({ type: 'table', cubeCode: 'FORM_TEST', w: 3 });
+  expect(table.h).toBe(38);
+  expect(table.node.props.settings.container.height).toBe(472);
+});
+
 describe('report RGL layout packer', () => {
   test('uses the tallest item in a mixed-height row when wrapping', () => {
     const layout = packReportLayout([

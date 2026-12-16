@@ -309,7 +309,8 @@ test('skill separates hosting guidance, manual consent and unverified runtime hi
   for (const term of ['verifiedInCurrentHost=false', 'unresolved-relative-path', 'publicPath', 'createPluginRuntimeRegistry']) {
     expect(contract).toContain(term);
   }
-  expect(contract).toContain('消费者交互仍须独立验收');
+  expect(contract).toMatch(/真实宿主验收[\s\S]*设计器[\s\S]*预览和正式页面/);
+  expect(contract).toContain('返回模块后仍需验证业务组件渲染');
 });
 
 test('frontend deploy skill has its own routing and coverage entry', () => {
