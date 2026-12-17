@@ -190,6 +190,70 @@ describe('designer draft CLI', () => {
     expect(JSON.parse(result.stdout)).toMatchObject({ ok: false, code: 'FLOW_DRAFT_INVALID_ARGUMENTS' });
   });
 
+  test('rejects a stale approval update before writing and accepts a corrected batch after switching nodes', () => {
+    const draftFile = path.join(workspace, 'approval.json');
+    const draft = flowCanvas();
+    const approval = id => ({ componentName: 'ApprovalNode', id, props: { name: { zh_CN: '审批人' } } });
+    const branch = { componentName: 'ConditionNode', id: 'branch', children: [approval('last')] };
+    draft.schema.children.splice(1, 0, approval('first'), {
+      componentName: 'ConditionContainer', id: 'route', children: [branch],
+    });
+    const original = JSON.stringify(draft);
+    fs.writeFileSync(draftFile, original);
+    const update = nodeId => ({ op: 'update', nodeId, changes: { name: '财务复核' } });
+    const edit = (selected, changes, ...args) => runCli([
+      'process', 'draft', '--summary-only', '--data-file', JSON.stringify(changes), ...args,
+    ], designerEnv(draftFile, { OPENYIDA_DESIGNER_KIND: 'approval_flow', OPENYIDA_DESIGNER_SELECTED: selected }));
+
+    const wrong = edit('last', [update('first')]);
+    expect(wrong.status).toBe(1);
+    expect(JSON.parse(wrong.stdout)).toMatchObject({
+      ok: false, code: 'FLOW_DRAFT_SELECTION_MISMATCH',
+      details: { selectedNodeId: 'last', selectedNodeName: '审批人', targetNodeId: 'first' },
+    });
+    expect(fs.readFileSync(draftFile, 'utf8')).toBe(original);
+    const insert = { op: 'insert', afterId: 'apply', nodes: [{ type: 'approval', name: '加签', approver: 'originator' }] };
+    const mixed = edit('last', [insert, update('last'), update('first')], '--selected', 'first');
+    expect(JSON.parse(mixed.stdout).code).toBe('FLOW_DRAFT_SELECTION_MISMATCH');
+    expect(JSON.parse(edit('missing', [update('first')]).stdout).code).toBe('FLOW_DRAFT_UNKNOWN_SELECTED_NODE');
+    expect(fs.readFileSync(draftFile, 'utf8')).toBe(original);
+    expect(edit('last', [update('last')]).status).toBe(0);
+    branch.children[0].props.name.zh_CN = '财务复核';
+    expect(JSON.parse(fs.readFileSync(draftFile, 'utf8'))).toEqual(draft);
+    expect(edit('first', [update('last')]).status).toBe(1);
+    expect(edit('first', [update('first')]).status).toBe(0);
+    expect(edit('first', [insert]).status).toBe(0);
+  });
+
+  test('keeps --selected as a focus hint outside designer mode', () => {
+    const draftFile = path.join(workspace, 'standalone.json');
+    const draft = flowCanvas();
+    draft.schema.children.splice(1, 0, { componentName: 'ApprovalNode', id: 'other', props: { name: '审核' } });
+    fs.writeFileSync(draftFile, JSON.stringify(draft));
+    const result = runCli(['process', 'draft', '--kind', 'approval_flow', '--draft-file', draftFile,
+      '--selected', 'apply', '--data-file', JSON.stringify([{ op: 'update', nodeId: 'other', changes: { name: '复核' } }])]);
+    expect(result.status).toBe(0);
+    expect(JSON.parse(result.stdout).diffSummary[0]).toMatchObject({ nodeId: 'other', name: '复核' });
+  });
+
+  test.each([
+    ['approval_flow', ''], ['approval_flow', 'apply,end'], ['logic_flow', 'apply'],
+  ])('keeps update behavior for %s with selection "%s"', (kind, selected) => {
+    const draft = flowCanvas();
+    const draftFile = path.join(workspace, 'flow.json');
+    if (kind === 'logic_flow') {
+      draft.schema.children[0].componentName = 'StartNode';
+      draft.schema.children[0].props.start = { type: 'form', formUuid: 'FORM_TEST' };
+    }
+    draft.schema.children.splice(1, 0, { componentName: 'SendMessageNode', id: 'notice', props: { name: '通知' } });
+    fs.writeFileSync(draftFile, JSON.stringify(draft));
+    const result = runCli(['process', 'draft', '--data-file', JSON.stringify([
+      { op: 'update', nodeId: 'notice', changes: { name: '已更新' } },
+    ])], designerEnv(draftFile, { OPENYIDA_DESIGNER_KIND: kind, OPENYIDA_DESIGNER_SELECTED: selected }));
+    expect(result.status).toBe(0);
+    expect(JSON.parse(fs.readFileSync(draftFile, 'utf8')).schema.children[1].props.name).toBe('已更新');
+  });
+
   test('online write commands are blocked before any login or network access', () => {
     const draftFile = path.join(workspace, 'designer-draft.json');
     fs.writeFileSync(draftFile, JSON.stringify(buildCanvas()));
