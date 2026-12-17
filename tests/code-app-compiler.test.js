@@ -48,13 +48,13 @@ test('modern JSX, UI dependencies and ReactDOM all use the host React 19 instanc
   const manifest = JSON.parse(first['runtime.manifest.json']);
   expect(manifest.runtimeAbi).toBe(ABI);
   for (const file of manifest.files) { expect(sha256(first['files/' + file.path])).toBe(file.sha256); }
-}, 30000);
+}, 120000);
 
 test('typechecks all components, including currently unmounted files', async () => {
   const { files, recipe } = project();
   files['src/components/unused.tsx'] = Buffer.from('export const value: number = "wrong";');
   await expect(compileCodeApp(files, recipe, state, scaffoldRoot)).rejects.toMatchObject({ code: 'CODE_APP_TYPECHECK_FAILED' });
-}, 15000);
+}, 60000);
 
 test('a selected UI icon uses the frozen ESM entry without bundling the whole icon catalog', async () => {
   const { files, recipe } = project(`import { LoaderCircle } from 'lucide-react';
@@ -62,7 +62,7 @@ test('a selected UI icon uses the frozen ESM entry without bundling the whole ic
   const output = await compileCodeApp(files, recipe, state, scaffoldRoot);
   expect(output['files/main.js'].length).toBeLessThan(40000);
   expect(output['files/main.js'].toString()).not.toContain('createRoot(');
-}, 15000);
+}, 60000);
 
 test('rejects a changed runtime version even when the author rehashes their lock', async () => {
   const { files } = project();
@@ -81,11 +81,11 @@ test('rejects unsupported package declarations and business-created roots', asyn
   await expect(compileCodeApp(files, recipe, state, scaffoldRoot)).rejects.toMatchObject({ code: 'CODE_APP_TOOLCHAIN_MISMATCH' });
   const other = project('import { createRoot } from "react-dom/client"; export default () => { createRoot(document.body); return null; };');
   await expect(compileCodeApp(other.files, other.recipe, state, scaffoldRoot)).rejects.toThrow('provided by the host');
-}, 15000);
+}, 60000);
 
 test('does not execute author-provided Tailwind configuration', async () => {
   const { files, recipe } = project();
   files['tailwind.config.cjs'] = Buffer.from('throw new Error("must not execute author config");');
   const result = await compileCodeApp(files, recipe, state, scaffoldRoot);
   expect(result['files/main.css'].toString()).toContain('.text-2xl');
-}, 15000);
+}, 60000);

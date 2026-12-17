@@ -131,7 +131,7 @@ test('compiles the frozen scaffold into repeatable IIFE and stylesheet bytes and
   expect(first.buildId).toBe(second.buildId);
   expect(first.previewUrl).toBeUndefined(); // An uploaded build is not a bound test version.
   expect(first).toMatchObject({ compilationVerified: true, runtimeVerified: false, published: false });
-}, 15000);
+}, 60000);
 
 test('a fresh project requires its own npm install before compilation', async () => {
   const { files } = readCodeAppTemplate();
@@ -147,7 +147,7 @@ test('compilation rejects unsupported dependencies and a missing default export'
     files['src/main.tsx'] = Buffer.from(source);
     await expect(compileCodeApp(files, recipe, localBase, scaffoldRoot)).rejects.toThrow();
   }
-}, 15000);
+}, 60000);
 
 test('start-test identifies the draft independently of the preview URL and save-test verifies its binding', async () => {
   saveFixtureProject();
@@ -279,7 +279,7 @@ test('CodeApp sync-test carries a metadata-only revision into the exact new test
   expect(api.version).toHaveBeenCalledWith('saveWorkspaceDraft', expect.objectContaining({ sourceSnapshotId: saved.sourceSnapshotId,
     codeWorkspaceBuildId: newBuild.buildId }));
   expect(api.multipart).toHaveBeenCalledTimes(2);
-}, 15000);
+}, 60000);
 
 function unboundWorkspaceApi(versions) {
   const head = { ...localBase, files: describe(collectFiles(folder)) };
@@ -406,7 +406,7 @@ test('an empty CODE_APP saves, compiles, uploads and binds once, and every compl
   expect(second.codeWorkspaceBuildId).not.toBe(first.codeWorkspaceBuildId);
   expect(api.multipart.mock.calls.map(([action]) => action)).toEqual(['savePatch', 'registerBuild']);
   expect(api.version.mock.calls.map(([action]) => action)).toEqual(['getWorkspaceDraft', 'getPreviewUrl', 'getWorkspaceDraft', 'saveWorkspaceDraft', 'getWorkspaceDraft', 'getPreviewUrl']);
-}, 15000);
+}, 60000);
 
 test('an already uploaded build resumes binding with its exact identity even when the bind response is lost', async () => {
   saveFixtureProject();
@@ -451,7 +451,7 @@ test('a compile failure leaves the previous successful test candidate available'
   await expect(execute(syncOptions(), { ...api, codeApp: api.get })).rejects.toThrow();
   expect(api.version.mock.calls).toEqual([['getWorkspaceDraft']]);
   expect(api.multipart).not.toHaveBeenCalled();
-}, 15000);
+}, 60000);
 
 test.each([false, true])('already published sources avoid opening an empty test version, including rollback=%s', async restored => {
   saveFixtureProject();

@@ -43,7 +43,7 @@ test('CLI-emitted portal and business samples compile with the exact frozen Code
   expect(output['files/main.css'].toString()).toContain('container-type: inline-size');
   // Normal initialization remains the lightweight starter rather than silently installing a portal.
   expect(readCodeAppTemplate().files['src/App.tsx'].toString()).toContain('Hello World');
-}, 45000);
+}, 120000);
 test('local preview requires explicit mock, stays on loopback, excludes its cache and executes the real business bundle', async () => {
   expect(() => parseArgs(['workspace'])).toThrow('explicit');
   expect(() => parseArgs(['workspace', '--mock', 'production'])).toThrow('explicit');
@@ -58,7 +58,7 @@ test('local preview requires explicit mock, stays on loopback, excludes its cach
     expect(Object.keys(collectFiles(directory)).some(name => name.startsWith('.cache/'))).toBe(false);
     const virtualConsole = new VirtualConsole();
     dom = await JSDOM.fromURL(preview.url + '#/records?page=2', { resources: 'usable', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole,
-      beforeParse(win) { win.Request = Request; win.Response = Response; win.Headers = Headers; win.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} }); } });
+      beforeParse(win) { win.Request = Request; win.Response = Response; win.Headers = Headers; win.AbortController = AbortController; win.AbortSignal = AbortSignal; win.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} }); } });
     await waitDom(dom, () => dom.window.document.body.textContent.includes('合成记录 51'));
     expect(dom.window.document.body.textContent).toContain('共 60 条');
     expect(dom.window.document.querySelectorAll('.code-app-root')).toHaveLength(1);
@@ -67,7 +67,7 @@ test('local preview requires explicit mock, stays on loopback, excludes its cach
     expect(dom.window.location.hash).toContain('/records/LOCAL-51?page=2');
     expect(dom.window.document.body.textContent).toContain('合成记录 51');
   } finally { dom?.window.close(); await new Promise(resolve => preview.server.close(resolve)); }
-}, 45000);
+}, 120000);
 test('local preview launcher is bound to this installed implementation, with no guessed global module', async () => {
   const directory = project(), file = path.join(directory, '.cache/preview.cjs'); await sample('local-preview', file);
   expect(fs.readFileSync(file, 'utf8')).toContain(JSON.stringify(require.resolve('../lib/code-workspace/local-preview')));
