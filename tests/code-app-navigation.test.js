@@ -1,21 +1,22 @@
 /* eslint-env browser */
 'use strict';
+const { projectRequire } = require('./helpers/code-app');
 const path = require('path');
-const React = require('react');
+const React = projectRequire('react');
 const { act } = React;
-const { createRoot } = require('react-dom/client');
+const { createRoot } = projectRequire('react-dom/client');
 const { JSDOM } = require('jsdom');
 let lib, dom, root, router, options, dirty, onSave, scrollNode;
 beforeAll(async () => {
   const directory = path.resolve(__dirname, '../lib/code-workspace/scaffold/src');
-  const result = await require('esbuild-wasm').build({ stdin: { resolveDir: directory, loader: 'tsx', contents: 'export * from \'./navigation\'; export { createMemoryRouter, RouterProvider } from \'react-router-dom\';' },
+  const result = await projectRequire('esbuild-wasm').build({ stdin: { resolveDir: directory, loader: 'tsx', contents: 'export * from \'./navigation\'; export { createMemoryRouter, RouterProvider } from \'react-router-dom\';' },
     alias: { '@': directory }, bundle: true, write: false, platform: 'node', format: 'cjs', jsx: 'automatic',
     external: ['react', 'react/jsx-runtime', 'react-dom', 'react-dom/client'], plugins: [{ name: 'explicit-hook-fixture', setup(build) {
       build.onResolve({ filter: /^@\/code-app$/ }, () => ({ path: 'code-app', namespace: 'fixture' }));
       build.onResolve({ filter: /^@\/components\/providers\/ui-provider$/ }, () => ({ path: 'ui', namespace: 'fixture' }));
       build.onLoad({ filter: /.*/, namespace: 'fixture' }, args => ({ contents: args.path === 'ui' ? 'export const useUi = () => global.__NAV_UI__;' : 'export const useCodeApp = () => global.__NAV_CODE_APP__;' }));
     } }] });
-  const module = { exports: {} }; new Function('module', 'exports', 'require', result.outputFiles[0].text)(module, module.exports, require); lib = module.exports;
+  const module = { exports: {} }; new Function('module', 'exports', 'require', result.outputFiles[0].text)(module, module.exports, projectRequire); lib = module.exports;
 });
 beforeEach(() => {
   dom = new JSDOM('<div id="test"></div>', { url: 'http://localhost/', pretendToBeVisual: true });

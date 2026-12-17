@@ -1,4 +1,5 @@
 'use strict';
+const { scaffoldRoot, projectRequire } = require('./helpers/code-app');
 
 const fs = require('fs');
 const os = require('os');
@@ -28,6 +29,7 @@ function saveFixtureProject() {
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, bytes);
   }
+  fs.symlinkSync(path.join(scaffoldRoot, 'node_modules'), path.join(folder, 'node_modules'), 'junction');
   writeState(folder, { ...localBase, appType, files: describe(files) });
 }
 
@@ -103,9 +105,6 @@ test('a definitive server conflict after rollback keeps the existing local base'
   expect(JSON.parse(fs.readFileSync(path.join(folder, '.openyida/workspace.json'), 'utf8')).revision).toBe(localBase.revision);
 });
 
-// Full scaffold builds run esbuild-wasm and PostCSS, sometimes twice per test.
-const scaffoldBuildTimeout = 120000;
-
 test('compiles the frozen scaffold into repeatable IIFE and stylesheet bytes and registers the exact build', async () => {
   saveFixtureProject();
   const api = { app: jest.fn(getAppTag), get: jest.fn().mockResolvedValue({ ...localBase, files: describe(collectFiles(folder)) }),
@@ -113,7 +112,7 @@ test('compiles the frozen scaffold into repeatable IIFE and stylesheet bytes and
     multipart: jest.fn(async (_action, fields, parts) => {
       const manifest = JSON.parse(parts.runtimeManifest.content);
       const sandbox = { window: { __YIDA_CODE_APP_RUNTIME__: { abi: 'yida-code-app/react19-iife-v1', reactVersion: '19.2.7',
-        React: require('react'), ReactDOM: require('react-dom'), jsxRuntime: require('react/jsx-runtime') } }, console, setTimeout, clearTimeout };
+        React: projectRequire('react'), ReactDOM: projectRequire('react-dom'), jsxRuntime: projectRequire('react/jsx-runtime') } }, console, setTimeout, clearTimeout };
       vm.runInNewContext(parts.files.find(file => file.fileName === 'main.js').content.toString(), sandbox);
       expect(typeof sandbox.YidaCodeApp.default).toBe('function');
       expect(manifest).toMatchObject({
@@ -132,14 +131,21 @@ test('compiles the frozen scaffold into repeatable IIFE and stylesheet bytes and
   expect(first.buildId).toBe(second.buildId);
   expect(first.previewUrl).toBeUndefined(); // An uploaded build is not a bound test version.
   expect(first).toMatchObject({ compilationVerified: true, runtimeVerified: false, published: false });
-}, scaffoldBuildTimeout);
+}, 15000);
+
+test('a fresh project requires its own npm install before compilation', async () => {
+  const { files } = readCodeAppTemplate();
+  expect(JSON.parse(files['package-lock.json']).packages[''].devDependencies).toEqual(JSON.parse(files['package.json']).devDependencies);
+  await expect(compileCodeApp(files, readRecipe(folder, files), localBase, folder))
+    .rejects.toMatchObject({ code: 'CODE_APP_DEPENDENCIES_MISSING', message: expect.stringContaining('npm ci') });
+});
 
 test('compilation rejects unsupported dependencies and a missing default export', async () => {
   const { files } = readCodeAppTemplate();
   const recipe = readRecipe(folder, files);
   for (const source of ['export const App = () => null', 'import X from "antd"; export default X']) {
     files['src/main.tsx'] = Buffer.from(source);
-    await expect(compileCodeApp(files, recipe, localBase)).rejects.toThrow();
+    await expect(compileCodeApp(files, recipe, localBase, scaffoldRoot)).rejects.toThrow();
   }
 }, 15000);
 
@@ -273,7 +279,7 @@ test('CodeApp sync-test carries a metadata-only revision into the exact new test
   expect(api.version).toHaveBeenCalledWith('saveWorkspaceDraft', expect.objectContaining({ sourceSnapshotId: saved.sourceSnapshotId,
     codeWorkspaceBuildId: newBuild.buildId }));
   expect(api.multipart).toHaveBeenCalledTimes(2);
-}, scaffoldBuildTimeout);
+}, 15000);
 
 function unboundWorkspaceApi(versions) {
   const head = { ...localBase, files: describe(collectFiles(folder)) };
@@ -400,7 +406,7 @@ test('an empty CODE_APP saves, compiles, uploads and binds once, and every compl
   expect(second.codeWorkspaceBuildId).not.toBe(first.codeWorkspaceBuildId);
   expect(api.multipart.mock.calls.map(([action]) => action)).toEqual(['savePatch', 'registerBuild']);
   expect(api.version.mock.calls.map(([action]) => action)).toEqual(['getWorkspaceDraft', 'getPreviewUrl', 'getWorkspaceDraft', 'saveWorkspaceDraft', 'getWorkspaceDraft', 'getPreviewUrl']);
-}, scaffoldBuildTimeout);
+}, 15000);
 
 test('an already uploaded build resumes binding with its exact identity even when the bind response is lost', async () => {
   saveFixtureProject();

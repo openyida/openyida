@@ -70,6 +70,7 @@ function countJsFiles(dir) {
   for (let i = 0; i < entries.length; i++) {
     const entry = entries[i];
     if (entry.isDirectory()) {
+      if (entry.name === 'node_modules') { continue; }
       count += countJsFiles(path.join(dir, entry.name));
     } else if (entry.name.endsWith('.js')) {
       count++;

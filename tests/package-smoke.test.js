@@ -82,6 +82,13 @@ describe('npm package smoke', () => {
     expect(getPackageBudgetErrors({ ...budgetLimit, [field]: budgetLimit[field] + 1 })).toHaveLength(1);
   });
 
+  test('CodeApp dependencies are declared only by the scaffold', () => {
+    const scaffold = require('../lib/code-workspace/scaffold/package.json');
+    const cli = { ...packageJson.dependencies, ...packageJson.devDependencies, ...packageJson.optionalDependencies };
+    const names = Object.keys({ ...scaffold.dependencies, ...scaffold.devDependencies });
+    expect(names.filter(name => Object.hasOwn(cli, name))).toEqual([]);
+  });
+
   test('runtime dependencies stay lightweight for agent installs', () => {
     expect(packageJson.dependencies).not.toHaveProperty('@babel/standalone');
     expect(packageJson.dependencies).not.toHaveProperty('playwright');
@@ -179,11 +186,7 @@ describe('npm package smoke', () => {
       ]);
       expect(files).not.toContain('.env.local');
       expect(files.some((file) => file.startsWith('tests/'))).toBe(false);
-      const { isCodeAppDependencyPath } = require('../scripts/validate-package-size');
-      const bundled = files.filter(file => file.startsWith('node_modules/'));
-      expect(bundled.length).toBeGreaterThan(0);
-      expect(bundled.every(isCodeAppDependencyPath)).toBe(true);
-      expect(isCodeAppDependencyPath('node_modules/unrelated-private-package/index.js')).toBe(false);
+      expect(files.filter(file => file.split('/').includes('node_modules'))).toEqual([]);
     } finally {
       fs.rmSync(npmCache, { recursive: true, force: true });
     }

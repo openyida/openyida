@@ -1,4 +1,5 @@
 'use strict';
+const { scaffoldRoot } = require('./helpers/code-app');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -12,6 +13,7 @@ const temporary = [];
 function project() {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'code-app-samples-')); temporary.push(directory);
   for (const [name, bytes] of Object.entries(readCodeAppTemplate().files)) { const file = path.join(directory, name); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, bytes); }
+  fs.symlinkSync(path.join(scaffoldRoot, 'node_modules'), path.join(directory, 'node_modules'), 'junction');
   return directory;
 }
 async function sample(name, file) { const log = jest.spyOn(console, 'log').mockImplementation(() => {}), errors = jest.spyOn(console, 'error').mockImplementation(() => {}); try { await run(['yida-code-app', name, '--output', file]); } finally { log.mockRestore(); errors.mockRestore(); } }
@@ -33,10 +35,10 @@ function waitDom(dom, predicate) {
 afterAll(() => { for (const directory of temporary) {fs.rmSync(directory, { recursive: true, force: true });} });
 test('CLI-emitted portal and business samples compile with the exact frozen CodeApp toolchain', async () => {
   const directory = await businessProject();
-  let files = collectFiles(directory); await expect(compileCodeApp(files, readRecipe(directory, files), { workspaceId: 'test', sourceSnapshotId: 'snapshot' })).resolves.toHaveProperty(['files/main.js']);
+  let files = collectFiles(directory); await expect(compileCodeApp(files, readRecipe(directory, files), { workspaceId: 'test', sourceSnapshotId: 'snapshot' }, directory)).resolves.toHaveProperty(['files/main.js']);
   await sample('business', path.join(directory, 'src/Business.tsx'));
   await sample('portal', path.join(directory, 'src/App.tsx'));
-  files = collectFiles(directory); const output = await compileCodeApp(files, readRecipe(directory, files), { workspaceId: 'test', sourceSnapshotId: 'snapshot' });
+  files = collectFiles(directory); const output = await compileCodeApp(files, readRecipe(directory, files), { workspaceId: 'test', sourceSnapshotId: 'snapshot' }, directory);
   expect(output['files/main.js'].toString()).not.toContain('createRoot(');
   expect(output['files/main.css'].toString()).toContain('container-type: inline-size');
   // Normal initialization remains the lightweight starter rather than silently installing a portal.

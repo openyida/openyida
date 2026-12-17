@@ -1068,6 +1068,7 @@ Useful checks:
 
 | Command | Purpose |
 |---------|---------|
+| `npm run setup:code-app` | Install scaffold dependencies before the first full or CodeApp test run and after scaffold lockfile changes |
 | `npm test` | Run Jest tests |
 | `npm run lint` | Run ESLint |
 | `npm run check:quick` | Run structure, manifest, syntax, and lint checks |

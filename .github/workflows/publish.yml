@@ -36,6 +36,9 @@ jobs:
     - name: Validate skills
       run: npm run check:skills
 
+    - name: Install CodeApp test dependencies
+      run: npm run setup:code-app
+
     - name: Run tests
       run: npm test
 

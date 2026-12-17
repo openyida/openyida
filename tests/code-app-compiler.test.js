@@ -1,4 +1,5 @@
 'use strict';
+const { scaffoldRoot, projectRequire } = require('./helpers/code-app');
 
 const vm = require('vm');
 const { readCodeAppTemplate } = require('../lib/code-workspace/code-app-template');
@@ -27,12 +28,12 @@ test('modern JSX, UI dependencies and ReactDOM all use the host React 19 instanc
     Object.assign(App, { useState, jsx, createPortal, HashRouter, toast, Check });
     export default App;
   `);
-  const first = await compileCodeApp(files, recipe, state);
-  const second = await compileCodeApp(files, recipe, state);
+  const first = await compileCodeApp(files, recipe, state, scaffoldRoot);
+  const second = await compileCodeApp(files, recipe, state, scaffoldRoot);
   for (const name of Object.keys(first)) { expect(first[name].equals(second[name])).toBe(true); }
-  const React = require('react');
-  const ReactDOM = require('react-dom');
-  const jsxRuntime = require('react/jsx-runtime');
+  const React = projectRequire('react');
+  const ReactDOM = projectRequire('react-dom');
+  const jsxRuntime = projectRequire('react/jsx-runtime');
   const scope = { window: { __YIDA_CODE_APP_RUNTIME__: { abi: ABI, reactVersion: '19.2.7', React, ReactDOM, jsxRuntime } },
     setTimeout, clearTimeout, console };
   vm.runInNewContext(first['files/main.js'].toString(), scope);
@@ -52,13 +53,13 @@ test('modern JSX, UI dependencies and ReactDOM all use the host React 19 instanc
 test('typechecks all components, including currently unmounted files', async () => {
   const { files, recipe } = project();
   files['src/components/unused.tsx'] = Buffer.from('export const value: number = "wrong";');
-  await expect(compileCodeApp(files, recipe, state)).rejects.toMatchObject({ code: 'CODE_APP_TYPECHECK_FAILED' });
+  await expect(compileCodeApp(files, recipe, state, scaffoldRoot)).rejects.toMatchObject({ code: 'CODE_APP_TYPECHECK_FAILED' });
 }, 15000);
 
 test('a selected UI icon uses the frozen ESM entry without bundling the whole icon catalog', async () => {
   const { files, recipe } = project(`import { LoaderCircle } from 'lucide-react';
     export default function Icon() { return <LoaderCircle />; }`);
-  const output = await compileCodeApp(files, recipe, state);
+  const output = await compileCodeApp(files, recipe, state, scaffoldRoot);
   expect(output['files/main.js'].length).toBeLessThan(40000);
   expect(output['files/main.js'].toString()).not.toContain('createRoot(');
 }, 15000);
@@ -71,20 +72,20 @@ test('rejects a changed runtime version even when the author rehashes their lock
   const recipe = JSON.parse(files['project.json']);
   recipe.lockfileHash = sha256(files['workspace.lock.json']);
   files['project.json'] = Buffer.from(JSON.stringify(recipe));
-  await expect(compileCodeApp(files, readRecipe('', files), state)).rejects.toMatchObject({ code: 'CODE_APP_TOOLCHAIN_MISMATCH' });
+  await expect(compileCodeApp(files, readRecipe('', files), state, scaffoldRoot)).rejects.toMatchObject({ code: 'CODE_APP_TOOLCHAIN_MISMATCH' });
 });
 
 test('rejects unsupported package declarations and business-created roots', async () => {
   const { files, recipe } = project();
   files['package.json'] = Buffer.from(JSON.stringify({ dependencies: { react: '18.3.1' } }));
-  await expect(compileCodeApp(files, recipe, state)).rejects.toMatchObject({ code: 'CODE_APP_TOOLCHAIN_MISMATCH' });
+  await expect(compileCodeApp(files, recipe, state, scaffoldRoot)).rejects.toMatchObject({ code: 'CODE_APP_TOOLCHAIN_MISMATCH' });
   const other = project('import { createRoot } from "react-dom/client"; export default () => { createRoot(document.body); return null; };');
-  await expect(compileCodeApp(other.files, other.recipe, state)).rejects.toThrow('provided by the host');
+  await expect(compileCodeApp(other.files, other.recipe, state, scaffoldRoot)).rejects.toThrow('provided by the host');
 }, 15000);
 
 test('does not execute author-provided Tailwind configuration', async () => {
   const { files, recipe } = project();
   files['tailwind.config.cjs'] = Buffer.from('throw new Error("must not execute author config");');
-  const result = await compileCodeApp(files, recipe, state);
+  const result = await compileCodeApp(files, recipe, state, scaffoldRoot);
   expect(result['files/main.css'].toString()).toContain('.text-2xl');
 }, 15000);

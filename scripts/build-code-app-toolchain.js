@@ -3,17 +3,17 @@
 // Maintainer-only generation. Compilation never installs packages or runs project configuration.
 const fs = require('fs');
 const path = require('path');
-const { ROOT, LOCK_PATH, packageDirectory, packageDigest } = require('../lib/code-workspace/code-app-dependencies');
+const { LOCK_PATH, packageDirectory, packageDigest } = require('../lib/code-workspace/code-app-dependencies');
 const { sha256 } = require('../lib/code-workspace/files');
 
-const imports = ['react', 'react-dom', 'react-router-dom', 'clsx', 'tailwind-merge', 'class-variance-authority',
-  '@radix-ui/react-dialog', '@radix-ui/react-slot', '@radix-ui/react-label', '@radix-ui/react-tabs',
-  '@radix-ui/react-separator', 'lucide-react', 'sonner', '@tanstack/react-table', 'react-error-boundary'].sort();
-const tools = ['typescript', '@types/react', '@types/react-dom', 'esbuild-wasm', 'tailwindcss', 'postcss', 'autoprefixer', 'tailwindcss-animate'];
+const ROOT = path.join(path.dirname(LOCK_PATH), 'scaffold');
+const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+const imports = Object.keys(manifest.dependencies).sort();
+const tools = Object.keys(manifest.devDependencies);
 const npmLock = JSON.parse(fs.readFileSync(path.join(ROOT, 'package-lock.json'), 'utf8'));
 const packages = {};
 function visit(name, from) {
-  const directory = packageDirectory(name, from);
+  const directory = packageDirectory(name, from, ROOT);
   const relative = path.relative(ROOT, directory).split(path.sep).join('/');
   if (!relative.startsWith('node_modules/')) { throw new Error('Dependency is outside this installation: ' + name); }
   if (packages[relative]) { return relative; }

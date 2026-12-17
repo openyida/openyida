@@ -13,6 +13,7 @@ fi
 
 echo "=== Step 1: Install dependencies ==="
 npm ci --ignore-scripts
+npm run setup:code-app
 
 echo ""
 echo "=== Step 2: Validate project structure ==="

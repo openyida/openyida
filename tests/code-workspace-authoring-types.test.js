@@ -3,7 +3,8 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const ts = require('typescript');
+const { projectRequire } = require('./helpers/code-app');
+const ts = projectRequire('typescript');
 const { initWorkspace, localAction } = require('../lib/code-workspace/local');
 
 let directory, workspace;

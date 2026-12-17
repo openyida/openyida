@@ -38,6 +38,8 @@ openyida code-workspace pull APP_ID ./code-app --init-if-empty --json
 
 核对创建回执 appTag=CODE_APP，保留 appType、codeAppUrl 和 adminUrl。已有应用直接 pull 到新目录；已有本轮目录继续修改，普通 pull 读取实际快照，不用新模板覆盖用户源码。
 
+首次构建、送测或本地预览前，在 CodeApp 工程目录执行 `npm ci --include=dev --ignore-scripts`。依赖已安装且锁文件未变时复用 `node_modules`。安装失败时先检查 npm 源和网络，保留锁文件。
+
 阅读初始化工程 SCAFFOLD.md，保留 main.tsx 的 CodeAppProvider 装配和真实 runtime。业务统一通过 `const codeApp = useCodeApp()` 调用 `codeApp.utils`、`codeApp.utils.yida` 和 `codeApp.connector`；不复制普通页面的 this、Canvas window 桥或另建 mock context。沿用工程固定的 React 版本、依赖和编译 preset；保持宿主挂载方式、锁文件及受控依赖，不另建 ReactDOM root。
 
 最小启动页适用于轻量页面。需要应用组合、列表详情或路由时从包内样例按需提取，依工程 SCAFFOLD.md 的真实接口装配；真实资源配置与业务展示分开。样例不是固定页面设计，不把示例文案与数据直接冒充用户业务。内部采用 hash 路由；涉及未保存保护时使用受控依赖提供的 hash data router。标准应用保持正常刷新跳转，不 SPA 内嵌、不加 iframe。

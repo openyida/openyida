@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > **版本规则**：版本号采用日期格式 `YYYY.M.D`，同日追加版本使用 `-1`、`-2` 等后缀；Git tag 在 npm 包版本前加 `v`，例如 `v2026.10.16-3`。
 
+## [2026.12.17-beta.0] - 2026-12-17
+
+- 预发测试版拆分全码应用构建依赖，更新工程模板、本地预览与构建验证。
+
 ## 说明
 
 海外版宜搭暂不适用当前 OAuth token 登录与创建应用链路；如需在海外版宜搭创建应用，请使用 `2026.7.14-2` 以前的版本，例如 `npm install -g openyida@2026.7.13`。

@@ -1,9 +1,10 @@
 'use strict';
+const { projectRequire } = require('./helpers/code-app');
 
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const ts = require('typescript');
+const ts = projectRequire('typescript');
 const { readCodeAppTemplate } = require('../lib/code-workspace/code-app-template');
 const source = path.join(__dirname, '../lib/code-workspace/scaffold/src/code-app');
 
@@ -28,7 +29,7 @@ function loadModules() {
         if (request.startsWith('./') || request.startsWith('../')) {return load(path.resolve(path.dirname(filename), request));}
         if (request.startsWith('@/')) {return load(path.join(source, '..', request.slice(2)));}
         if (request === 'sonner') {return { toast };}
-        return require(request);
+        return projectRequire(request);
       },
     }, { filename });
     return module.exports;
