@@ -700,6 +700,7 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | `openyida create-report <appType> "<name>" <configJsonOrFile> [--check] [--json] [--open\|--no-open]` | Create a Yida report |
 | `openyida append-chart <appType> <reportId> <chartsJsonOrFile> [--json] [--open\|--no-open]` | Append chart to existing report |
 | `openyida report inspect <appType> <reportId> [--json]` | Inspect report runtime bindings (read-only) |
+| `openyida report edit <appType> <reportId> --file <changes.json> [--dry-run] [--confirm-remove <cid,cid>] [--json]` | Preview, edit, reorder or remove existing native charts by cid |
 | `openyida report configure <appType> <reportId> <cid> --hide-zero-values <true\|false> [--hide-zero-categories <true\|false>] [--hide-zero-legends <true\|false>] [--dry-run] [--json]` | Configure dynamic zero-value hiding on a native bar chart (explicit opt-in) |
 
 ### Connectors
