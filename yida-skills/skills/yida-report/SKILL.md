@@ -82,6 +82,27 @@ description: "创建或配置宜搭原生报表，支持图表、表格、指标
 
 涉及计算表达式时，通过 `use_skill` 加载统一的 `yida-formula`，按其中的公式规则和示例配置。本技能提供当前数据集的真实字段、分组与聚合设置，以及报表配置保存和查询入口；表达式保存细节见 [数据集表达式](../yida-formula/references/expression-formats.md#数据集表达式)。
 
+## 编辑已有原生报表
+
+1. 执行 `openyida report inspect <appType> <reportId> --json`，根据所属页、容器、标题、类型和位置确认唯一图表，记录其 `cid` 与报表 `revision`。遇到同名且不能确定目标时先澄清。
+2. 将变更单保存到项目 `.cache/openyida/<任务名>/edits.json`。下例修改第一张图的中文标题并与第二张图交换位置。替换所有标识、版本和坐标。可修改已有语言的标题、`showComponentTitle` 和六列网格的 `x/y/w/h`。每个 cid 只出现一次，保留未指定属性。
+
+```json
+{
+  "appType": "APP_XXX",
+  "reportId": "REPORT_XXX",
+  "expectedRevision": 1790000000000,
+  "changes": [
+    { "cid": "cid_a", "title": { "zh_CN": "区域成交金额" }, "layout": { "x": 3 } },
+    { "cid": "cid_b", "layout": { "x": 0 } }
+  ]
+}
+```
+
+3. 先执行 `openyida report edit <appType> <reportId> --file <edits.json> --dry-run --json`，核对变更范围，确认后去掉 `--dry-run` 保存。移动后按最终布局校验边界和重叠。
+4. 用户明确要求删除时，用 `{"cid":"cid_b","remove":true}` 替换该图的修改项。删除默认保留空位，需要填补时在同一单中调整留存图位置。预览后核对待删图表，保存时附加 `--confirm-remove cid_b`，多项用逗号分隔，必须与删除集合完全一致。受管任务仅支持预览删除。保留至少一张图，存在未解决的外部引用或孤立筛选器时先处理依赖。
+5. 保存后确认 `readbackVerified` 和 `runtimeQueryVerified`，并核对使用页的图表和筛选效果。无变化时 `mutationPerformed=false`。遇到过期版本、未确认的保存、回读或查询失败，重新 inspect 并对照原变更，不重复提交旧文件。
+
 ## 按用户明确要求动态隐藏零值
 
 仅支持原生柱状图／条形图 `type: "bar"`（`YoushuGroupedBarChart`）。创建或追加时，在该图表配置上显式设置 `"hideZeroValues": true`；省略或设为 `false` 保持现有显示。其他图表类型不得照搬该配置，不得绕过 CLI 校验手写接口。
