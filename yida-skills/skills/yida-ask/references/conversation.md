@@ -38,12 +38,47 @@ JSON 响应中的公开答案、产物、错误、提案和转交信息会保留
 | `interaction` | 需向用户展示的澄清或确认请求；没有交互时可以为空 |
 | `error`、`proposal`、`handoff` | 有返回时分别按错误、确认或转交语义处理 |
 
+- **交互优先**：先检查待处理 `interaction` 或提案，再判断完成状态。有有效交互时必须按下面的闭环调用宿主原生提问工具，等待用户真实反馈后通过 `reply` 恢复；不能只转述问题、替用户回答或自动批准。`interrupted` 不等于完成，即使同时出现 `completed` 也不能跳过待处理交互。handoff 按下方规则处理。
 - **成功即交付**：`status=completed`，无 `error`、待处理交互或 handoff，且已有可用 `answer` 或产物时，直接组织用户回答并结束本轮。不再例行查询 `status/result`、保存 JSON、写 Python 或重新查询业务数据。可以精简过程性文字，但不重新计算、补造结论或丢弃限制；运行完成不等于其中每项业务都成功，办理仍以实际执行回执为准。
-- **交互优先**：有 `interaction` 或提案时先展示并等待用户真实反馈，通过 `reply` 恢复；`interrupted` 不等于完成，不能自动批准。handoff 按下方规则处理。
 - **未完成或未知**：只有断线、超时、`ASK_RESULT_UNKNOWN` 或结果仍为运行中时，才按已有标识读取状态/结果，不重发问题。`failed/cancelled` 或 `error` 保留实际失败/取消信息，不解释为零条数据。
 - **必要内容缺失**：明确截断、只有完成状态但没有答案/产物，或用户要求的必要信息被宿主摘要省略时，才补读实际返回的完整输出引用，或用已有 `session_id/run_id` 调用 `result`。不猜临时文件名或输出路径。补读后仍缺失则说明限制，不循环获取相同结果；缺少可选字段不是补读理由。
 
 **会话与原子操作是两种结果契约**：本入口不要求 `ask_context`、`resolved_context`、`result_scope`、`execution_status`、`answer_contract`、`total_count` 或 `has_more`。不因缺少这些字段运行脚本遍历 JSON，也不把缺失解释成查询不完整。会话的实际范围和来源以回答及产物中明确提供的内容为准；没有给出就不声称覆盖全部数据。原子操作才读取[原子结果说明](result-contract.md)。
+
+## 原生提问与回复闭环
+
+按 `读取回执 → 原生提问 → 等待用户 → ask reply → 检查新回执` 执行，不重新发起 `ask question` 来回答中断。
+
+1. 读取原 `session_id`、当前 `run_id`、`interaction.interruptId`、`interruptType` 和实际返回的 `revision`。`interaction` 为 null 或空对象不表示有问题。若状态为 interrupted 却缺少问题、恢复标识，或只有提案没有可恢复的中断，使用已有标识补读 `status/result`；仍缺失时说明阻塞并停止，不猜 ID 或接口。
+2. 调用当前宿主已经暴露的原生用户提问工具。千问办公 OpenCode 的工具名为 `question`；其他宿主按实际工具 Schema 使用 AskUserQuestion / ask_human 等能力。保留原问题、选项、选择方式和必要的业务范围；办理确认还须展示实际 `proposal`、`reviewMarkdown`、`confirmationSnapshot` 或 `permissionSummary`。可以按宿主 Schema 调整结构，不能改变问题含义、捏造选项或默认同意。
+3. 等待该工具返回真实用户反馈。此时不调用 `reply`、不轮询 `status/result`，也不继续依赖该回答的查询、监测注册或办理。历史用户问题、模型分析和 stderr 过程文字都不能充当本次答案。宿主没有原生提问工具时，正文展示问题并结束本轮，等用户后续消息再恢复。
+4. 按用户反馈选择下表中的恢复方式。只使用该问题对应的原会话、中断和版本，不全局复用“最近一次”ID。用户答案只作必要的 JSON / Shell 转义，不加模型自行推断的口径。
+
+| 用户反馈与交互类型 | 后续动作 |
+|---|---|
+| 澄清或选择问题已获得真实答案 | 通过 `ask reply --answer` 传递原答案；服务端要求结构化答案时使用 `--data` 中的 `answers` |
+| 用户明确同意已展示的实际办理提案 | 通过 `ask reply --approve`，或 `--data` 中的 `confirmed: true` 恢复 |
+| 用户明确拒绝该办理提案 | 通过 `ask reply --reject`，或 `--data` 中的 `confirmed: false` 恢复；不改成批准或另走原子执行 |
+| 提问工具被关闭、取消、超时，或没有得到答案 | 不构造答案、不自动批准或把关闭当作业务拒绝；说明尚未完成并停止依赖步骤，保留恢复标识 |
+| 用户明确要求取消整个问办运行 | 使用原 `session_id/run_id` 调用 `ask cancel`；普通关闭提问不自动取消整个运行 |
+
+5. `reply` 后重新检查回执：有新交互就继续原生提问；使用新回执中的运行、中断和版本，不重复提交旧问题。明确失败、取消、过期或冲突时展示实际结果并停止，不把拒绝恢复成新建请求。只有明确 completed 且无待处理交互时才结束处理。
+
+例如，服务端实际回执是：
+
+```json
+{"session_id":"SESSION_ID","run_id":"RUN_ID","status":"interrupted","interaction":{"interruptId":"INTERRUPT_ID","interruptType":"ask_human","question":"监测今年签订的履约中合同，还是全部履约中合同？","options":["今年签订的履约中合同","全部履约中合同"],"revision":"REVISION"}}
+```
+
+下一步调用宿主原生提问工具展示上述问题和选项。只有工具返回用户选择“今年签订的履约中合同”后，才调用：
+
+```bash
+openyida ask reply --data '{"session_id":"SESSION_ID","interrupt_id":"INTERRUPT_ID","answer":"今年签订的履约中合同","revision":"REVISION"}' --progress --json
+```
+
+示例 ID 和版本必须替换为真实回执；没有返回 revision 时省略该字段，不能自行生成。该答案不能由模型根据“之前查询过今年合同”推断，也不能在收到用户反馈前先调用上述命令。
+
+仅有“请到客户端确认卡片”等回答文字，不等于已经交付可操作的提问或监测卡片；按实际结构化交互和回执处理，不编造卡片入口或用草稿 ID 代替 interruptId。
 
 ## 等待和超时
 

@@ -302,7 +302,7 @@ openyida copy
 
 日常宜搭问办（已有业务查询、分析、流程解释、关系血缘和已发布动作办理）先加载 \`yida-ask\`，统一使用 \`openyida ask\`；办理仍须展示提案并获得用户确认。仅为搭建定位资源继续原搭建流程。
 
-持续关注宜搭业务、按规则定时汇报以及暂停、恢复或停止已有监控时，先加载 \`yida-monitor\`，使用 \`openyida monitor\`。保留已确认的业务条件、频率和结束要求；根据真实注册与回读状态反馈，由现有创建回调同步问办任务。
+持续关注宜搭业务、按规则定时汇报以及暂停、恢复或停止已有监控时，先加载 \`yida-monitor\`，使用 \`openyida monitor\`。保留已确认的业务条件、频率和结束要求；根据真实注册与回读状态反馈，报告在宜搭原会话查看。
 
 根据用户意图先命中一个大类目录，再选择最匹配的子技能。支持 \`use_skill\` / \`search_skills\` 的宿主中，必须调用 \`use_skill("<技能名>", "<本次目的>")\` 加载子技能；不要用 Read / read_file / cat 读取 SKILL.md 路径，也不要猜测 .skills、插件缓存或 workspace/project/.skills。\`skills-index.json\` 的 \`route_groups\` 与下表一致，供 yida-agent 或同构宿主做机器路由。机器路由推荐顺序：先用 \`route_groups[].signals\` 命中 \`yida-skills/<area>\` 大类，只在该 \`category\` 下用 skill 的 description/tags/signals 精排，再调用 \`use_skill\`。完全没有 \`use_skill\` 的本地工具，才允许按根技能路由表选定技能，并按 \`skills/<技能名>/SKILL.md\` 定位当前阶段唯一必要的 SKILL.md，禁止并发批量读取多个 SKILL.md。
 

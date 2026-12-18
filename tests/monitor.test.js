@@ -10,11 +10,11 @@ describe('monitor command delegates the fixed authenticated contract', () => {
   beforeEach(() => {
     output = jest.spyOn(console, 'log').mockImplementation(() => {});
     invoke.mockReset();
-    invoke.mockResolvedValue({ status: 'success', data: { monitorTaskId: 'monitor', paused: true } });
+    invoke.mockResolvedValue({ status: 'success', data: { monitorTaskId: 'monitor', task: { status: 'ACTIVE', paused: false } } });
   });
   afterEach(() => output.mockRestore());
   test('requires explicit registration confirmation and preserves exact request', async () => {
-    const data = { clientRequestId: 'request', draftId: 'draft', expectedDraftVersion: 1, externalTaskId: 'qwen-task' };
+    const data = { clientRequestId: 'request', draftId: 'draft', expectedDraftVersion: 1, title: 'Orders' };
     await expect(run(['register', '--data', JSON.stringify(data)])).rejects.toMatchObject({ code: 'ASK_CONFIRMATION_REQUIRED' });
     expect(invoke).not.toHaveBeenCalled();
     expect(await run(['register', '--data', JSON.stringify(data), '--confirm', '--json'])).toBe(false);
@@ -48,9 +48,11 @@ describe('monitor command delegates the fixed authenticated contract', () => {
     expect(invoke).toHaveBeenLastCalledWith('get-yida-monitor-draft', recovery);
     expect(invoke).toHaveBeenCalledTimes(2);
   });
-  test('draft recovery preserves the original request identity', async () => {
-    await run(['draft', 'get', '--data', '{"clientRequestId":"original","externalTaskId":"qwen-task"}']);
-    expect(invoke).toHaveBeenCalledWith('get-yida-monitor-draft', { clientRequestId: 'original', externalTaskId: 'qwen-task' });
+  test.each(['prepare', 'draft', 'register'])('rejects retired host bindings on %s before dispatch', async action => {
+    const args = [action, '--data', JSON.stringify({ externalTaskId: 'legacy' })];
+    if (action === 'register') { args.push('--confirm'); }
+    await expect(run(args)).rejects.toMatchObject({ code: 'INVALID_ARGUMENTS' });
+    expect(invoke).not.toHaveBeenCalled();
   });
   test('rejects user identity override and arbitrary operations', async () => {
     await expect(run(['prepare', '--data', '{"corpId":"foreign"}'])).rejects.toMatchObject({ code: 'INVALID_ARGUMENTS' });
