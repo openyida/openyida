@@ -22,7 +22,16 @@ openyida create-form patch <appType> <formUuid> <patchJsonOrFile>
 | `field-action` | 原子写入动作函数、注册动作并绑定字段事件；字段自定义事件默认使用此操作 |
 | `bind-datasource` | 给选项类字段绑定远程搜索数据源（高阶入口优先用 bind-datasource 模式） |
 
-字段事件动作不得只写 `actions-module`。默认使用 `field-action`，并以返回的 `designerBindingFound: true` 和 `readbackVerified: true` 为完成条件：
+### 字段动作命名与复用
+
+字段事件动作不得只写 `actions-module`。默认使用 `field-action`。写入源码时，`field-action` 按动作名替换表单动作模块中同名的生成代码块。即使目标字段还没有绑定事件，也可能覆盖其他字段正在使用的函数。
+
+- **新增动作**：先检查整张表单的动作列表和导出函数，选用全表唯一的名称。同步修改 `name` 和 `source` 中的导出函数名。
+- **复用动作**：先核对引用该动作的所有字段和事件。只需绑定已有导出函数时，省略 `source` 和 `sourceFile`。确需修改共享函数时，保留原有逻辑，并逐一验证受影响的字段。
+
+保存后确认 `designerBindingFound: true` 和 `readbackVerified: true`。这两项检查只能确认绑定，无法证明原函数的行为未变。还要分别触发新增和原有事件，核对实际效果。
+
+以下示例为“状态”字段新增动作：
 
 ```json
 [
@@ -109,7 +118,9 @@ openyida create-form patch <appType> <formUuid> <patchJsonOrFile>
 
 金额的自定义校验读取上限时，`getFieldValue` 只负责取值。只改上限，金额可能不报错，也可能保留旧错误。先列出每条规则读取的字段，区分提交时拦截与填写时实时提示。只要求提交时拦截时，保留原有提交校验即可。
 
-需要实时提示时，比较条件、空值处理和错误文案只在金额字段维护。上限变化后调用金额组件的 [validate](https://docs.aliwork.com/docs/developer/guide/concept/validation)，复用该字段的校验规则。以下是普通表单主表数字字段的 `create-form patch` 示例，使用前替换上限标签和金额字段 ID：
+需要实时提示时，比较条件、空值处理和错误文案只在金额字段维护。上限变化后调用金额组件的 [validate](https://docs.aliwork.com/docs/developer/guide/concept/validation)，复用该字段的校验规则。
+
+下面的 `create-form patch` 示例适用于普通表单主表的数字字段。替换上限标签和金额字段 ID 后，按[字段动作命名与复用](#字段动作命名与复用)检查全表动作名。若 `revalidateAmount` 已被其他逻辑占用，在 `name` 和 `source` 的导出函数声明中换用同一个新名称。
 
 ```json
 [
