@@ -642,6 +642,8 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | `openyida data get form <appType> --inst-id <formInstId> [--form-uuid <formUuid>] [--no-hydrate-subforms]` |  |
 | `openyida data import form <appType> <formUuid> --file <file.xlsx> --mapping-file <mapping.json> --expect-form-name <name> [--check] [--remark <text>] [--execute-expressions] [--execute-page-expressions] [--json]` |  |
 | `openyida data export form <appType> <formUuid> --columns <fieldId,fieldId> [--search-json JSON\|--search-file <conditions.json>] [--resolve-aliases] [--json]` |  |
+| `openyida data query form-history <appType> <formUuid> --inst-id <formInstId> [--page N] [--size N] [--json]` |  |
+| `openyida data query modify-task <appType> <formUuid> [--page N] [--size N] [--record-uuid <uuid> --detail-status SUCCESS\|FAIL [--detail-page N]] [--json]` |  |
 | `openyida data query import-task <appType> <formUuid> [--sequence <sequence>\|--remark <text>] [--page N] [--size N] [--json]` |  |
 | `openyida data query export-task <appType> <formUuid> [--sequence <sequence>] [--page N] [--size N] [--json]` |  |
 | `openyida data download export-task <appType> <formUuid> --sequence <sequence> --output <file.xlsx> [--page N] [--size N] [--json]` |  |

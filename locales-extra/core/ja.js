@@ -6,6 +6,12 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_history: {
+    invalid_arguments: "通常フォーム、レコード、ページ、バッチ詳細の指定を確認してください。",
+    request_failed: "履歴を取得できません。ログイン状態、権限、応答形式を確認してください。",
+    forbidden: "この履歴を表示する権限がありません。",
+    target_unverified: "フォーム、レコード、または指定ページのバッチを確認できません。",
+  },
   data_excel: {
     arguments: "Excel 操作、通常フォーム、引数、ヘルプを確認してください。",
     file: "対応形式とサイズ制限を満たすローカルファイルを指定してください。",

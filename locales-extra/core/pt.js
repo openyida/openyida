@@ -6,6 +6,12 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_history: {
+    invalid_arguments: "Verifique o formulário, o registro, a paginação e os parâmetros do lote.",
+    request_failed: "Não foi possível ler o histórico. Verifique a sessão, as permissões e o formato da resposta.",
+    forbidden: "Você não tem permissão para ver este histórico.",
+    target_unverified: "Não foi possível verificar o formulário, o registro ou o lote na página indicada.",
+  },
   data_excel: {
     arguments: "Verifique a operação do Excel, o formulário padrão, os argumentos e a ajuda.",
     file: "Selecione um arquivo local compatível e dentro do limite de tamanho.",

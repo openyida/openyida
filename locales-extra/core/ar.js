@@ -6,6 +6,12 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_history: {
+    invalid_arguments: "تحقق من النموذج والسجل والصفحة ومعلمات تفاصيل الدفعة.",
+    request_failed: "تعذرت قراءة السجل. تحقق من تسجيل الدخول والأذونات وتنسيق الاستجابة.",
+    forbidden: "ليس لديك إذن لعرض هذا السجل.",
+    target_unverified: "تعذر التحقق من النموذج أو السجل أو الدفعة في الصفحة المحددة.",
+  },
   data_excel: {
     arguments: "تحقق من إجراء Excel والنموذج العادي والوسائط والتعليمات.",
     file: "اختر ملفًا محليًا بنوع وحجم مدعومين.",

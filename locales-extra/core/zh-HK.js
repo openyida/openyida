@@ -7,6 +7,12 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_history: {
+    invalid_arguments: "請核對普通表單、資料記錄、分頁或批次明細參數。",
+    request_failed: "無法讀取原生記錄，請檢查登入狀態、權限及回應格式。",
+    forbidden: "目前帳戶無權查看此記錄。",
+    target_unverified: "無法確認表單、記錄歸屬或指定列表頁中的批次。",
+  },
   data_excel: {
     arguments: "請檢查 Excel 操作、普通表單、參數及說明。",
     file: "請提供支援且未超出大小限制的本機檔案。",

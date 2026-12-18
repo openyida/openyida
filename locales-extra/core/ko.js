@@ -6,6 +6,12 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_history: {
+    invalid_arguments: "일반 양식, 레코드, 페이지 및 일괄 작업 상세 매개변수를 확인하세요.",
+    request_failed: "기록을 불러올 수 없습니다. 로그인 상태, 권한 및 응답 형식을 확인하세요.",
+    forbidden: "이 기록을 볼 권한이 없습니다.",
+    target_unverified: "양식, 레코드 또는 지정한 목록 페이지의 일괄 작업을 확인할 수 없습니다.",
+  },
   data_excel: {
     arguments: "Excel 작업, 일반 양식, 인수 및 도움말을 확인하세요.",
     file: "지원되는 형식과 크기 제한을 충족하는 로컬 파일을 지정하세요.",
