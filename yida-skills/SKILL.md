@@ -341,6 +341,8 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
    | 千问办公 | `QODERWORK_SOURCE_CHAT_ID` 环境变量值（旧版宿主为 `QWENWORK_CHAT_ID`，均取不到时省略） |
    | 通用 | Agent 自身的会话标识 |
 
+配置业务关联规则、流程或自动化时，先按[平台能力契约与任务结束条件](references/platform-contracts.md)区分开发验收、配置回读和持续业务对账；证据齐全且适用条件未变时复用结论，完成本次验收后推进交付。未知写入、权限或并发变化、异步未完成仍按领域规则检查。
+
 常见问题见 [常见问题解决方案](references/execution-rules.md)。
 
 ## 参考文件
@@ -351,6 +353,7 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 | [资源上下文与补齐判定](references/resource-context.md) | 资源优先级、绑定上下文、create-or-update、已有 app 无页面 | Step 2 必读 |
 | [路由补充说明](references/routing-supplement.md) | 索引精排方法、无独立子技能 CLI | Step 3 排障或索引匹配不准时 |
 | [常见问题解决方案](references/execution-rules.md) | 常见问题处理路径 | 遇到发布、字段、表单更新或 corpId 问题时 |
+| [平台能力契约与任务结束条件](references/platform-contracts.md) | 配置与运行证据、原生能力组合、结论复用与重验条件 | 业务关联规则、流程节点更新、自动化与验收收尾时 |
 | [环境准备与登录检测](references/setup-and-env.md) | 环境依赖、env 解读、多环境 token 登录、project 初始化 | 环境异常或登录问题时 |
 | [本地 Agent 连接预检](references/local-agent-preflight.md) | connect/doctor、指定 Provider、桌面版与 CLI、安装与登录修复 | 用户需要接入本地 Agent 或预检失败时 |
 | [本地 Agent 诊断](references/local-agent-diagnostics.md) | 电脑/CLI 发现、连接鉴权、local_ 会话投递诊断 | 用户反馈网页关联本地 Agent 异常时 |
