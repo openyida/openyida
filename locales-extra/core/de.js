@@ -6,6 +6,10 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_batch: {
+    failed: 'Stapelprüfung fehlgeschlagen ({0}). Eingaben, Berechtigungen und Plan prüfen.',
+    stopped: 'Stapel angehalten ({0}). Beleg prüfen und Schreibvorgänge nicht wiederholen.',
+  },
   data_excel: {
     arguments: "Prüfen Sie Excel-Vorgang, Standardformular, Argumente und Hilfe.",
     file: "Wählen Sie eine lokale Datei in einem unterstützten Format und innerhalb der Größenbeschränkung.",

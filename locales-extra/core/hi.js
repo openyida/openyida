@@ -6,6 +6,10 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_batch: {
+    failed: 'बैच सत्यापन विफल ({0})। इनपुट, अनुमतियाँ और योजना जाँचें।',
+    stopped: 'बैच रुक गया ({0})। रसीद जाँचें और बदलाव दोबारा न लिखें।',
+  },
   data_excel: {
     arguments: "Excel कार्रवाई, सामान्य फ़ॉर्म, तर्क और सहायता देखें।",
     file: "समर्थित प्रकार और आकार की स्थानीय फ़ाइल दें।",

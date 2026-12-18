@@ -6,6 +6,10 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_batch: {
+    failed: 'Xác thực lô thất bại ({0}). Kiểm tra dữ liệu, quyền và kế hoạch.',
+    stopped: 'Lô đã dừng ({0}). Kiểm tra biên nhận và không ghi lại dữ liệu.',
+  },
   data_excel: {
     arguments: "Kiểm tra thao tác Excel, biểu mẫu thường, đối số và trợ giúp.",
     file: "Chọn một tệp cục bộ có định dạng và dung lượng được hỗ trợ.",

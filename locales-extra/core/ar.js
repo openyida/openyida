@@ -6,6 +6,10 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_batch: {
+    failed: 'فشل التحقق من الدفعة ({0}). تحقق من المدخلات والأذونات والخطة.',
+    stopped: 'توقفت الدفعة ({0}). تحقق من الإيصال ولا تكرر الكتابة.',
+  },
   data_excel: {
     arguments: "تحقق من إجراء Excel والنموذج العادي والوسائط والتعليمات.",
     file: "اختر ملفًا محليًا بنوع وحجم مدعومين.",
