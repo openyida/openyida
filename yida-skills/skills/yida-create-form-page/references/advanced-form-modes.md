@@ -24,7 +24,7 @@ openyida create-form patch <appType> <formUuid> <patchJsonOrFile>
 
 ### 字段动作命名与复用
 
-字段事件默认使用 `field-action`，不能只写 `actions-module`。写入源码时，`field-action` 按动作名替换表单动作模块中同名的生成代码块。即使目标字段还没有绑定事件，也可能覆盖其他字段正在使用的函数。
+字段事件动作不得只写 `actions-module`。默认使用 `field-action`。写入源码时，`field-action` 按动作名替换表单动作模块中同名的生成代码块。即使目标字段还没有绑定事件，也可能覆盖其他字段正在使用的函数。
 
 - **新增动作**：先检查整张表单的动作列表和导出函数，选用全表唯一的名称。同步修改 `name` 和 `source` 中的导出函数名。
 - **复用动作**：先核对引用该动作的所有字段和事件。只需绑定已有导出函数时，省略 `source` 和 `sourceFile`。确需修改共享函数时，保留原有逻辑，并逐一验证受影响的字段。
