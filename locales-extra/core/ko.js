@@ -2604,6 +2604,11 @@ module.exports.data_verify = {
   "mismatch": "쓰기가 수락되었지만 다시 읽은 필드가 제출한 데이터와 다릅니다."
 };
 
+module.exports.data_subform = {
+  blocked: '하위 양식 작업이 차단되었습니다({0}). 대상, 권한 및 스냅샷을 확인하세요.',
+  unverified: '저장 결과를 확인할 수 없습니다. 다시 쓰지 말고 원래 레코드를 조회하세요.',
+};
+
 module.exports.data_clear = {
   preflight_failed: "날짜를 안전하게 비울 수 없습니다. 검증 규칙, 원래 버전과 레코드를 확인하세요. 주 테이블 날짜 비우기는 다른 업데이트나 버전 변경과 별도로 제출하세요.",
   write_unverified: "날짜 비우기 결과가 확인되지 않았습니다. 기존 레코드를 다시 읽고 쓰기를 반복하지 마세요.",

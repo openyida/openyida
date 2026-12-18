@@ -2605,6 +2605,11 @@ module.exports.data_verify = {
   "mismatch": "Escritura aceptada, pero los campos leídos difieren de los datos enviados."
 };
 
+module.exports.data_subform = {
+  blocked: 'Operación de subformulario bloqueada ({0}). Compruebe el destino, los permisos y los datos.',
+  unverified: 'Guardado sin verificar. Consulte el registro original sin repetir la escritura.',
+};
+
 module.exports.data_clear = {
   preflight_failed: "No se pueden vaciar las fechas de forma segura. Compruebe la validación, la versión original y el registro. Envíe el vaciado de fechas principales por separado de otros cambios y actualizaciones de versión.",
   write_unverified: "El resultado del vaciado de fechas no está confirmado. Lea el registro existente antes de intentar otra escritura.",

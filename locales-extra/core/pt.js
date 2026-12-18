@@ -2605,6 +2605,11 @@ module.exports.data_verify = {
   "mismatch": "Gravação aceita, mas os campos lidos diferem dos dados enviados."
 };
 
+module.exports.data_subform = {
+  blocked: 'Operação de subformulário bloqueada ({0}). Verifique o destino, as permissões e os dados.',
+  unverified: 'Gravação não verificada. Consulte o registro original sem repetir a gravação.',
+};
+
 module.exports.data_clear = {
   preflight_failed: "Não é possível limpar as datas com segurança. Verifique a validação, a versão original e o registro. Limpe as datas principais separadamente de outras alterações e atualizações de versão.",
   write_unverified: "O resultado da limpeza das datas não foi confirmado. Leia o registro existente antes de tentar outra gravação.",

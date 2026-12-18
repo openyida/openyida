@@ -226,6 +226,34 @@ openyida data query subform <appType> <formUuid> --inst-id <formInstId> --table-
 
 不要把"创建自定义数据源"作为解决宜搭表单/子表 50 行截断的首选方案；只有在确实需要调用 HTTP 连接器、第三方接口或外部系统数据时，才切换到 `yida-data-source-connectors`。
 
+### 按行编辑普通表单子表
+
+单张普通表单、一个父实例、一张可编辑子表的追加、改列、删行或组合操作，使用以下命令。更新明细时不要将局部行数组传给 `data update form`，该操作可能覆盖整张子表。
+
+1. 用 `--complete` 读取完整快照。需要记录编辑权限，子表及全部列都必须可编辑。核对表单、父实例、子表、`total`、`rows` 里的 `index`（从 1 开始）、`rowId` 和 `values`。用户按行号指定时，在这份原始快照一次性定位所有行。执行只用原始 `rowId`，内容相同的行也不能互换。
+
+```bash
+openyida data query subform <appType> <formUuid> --inst-id <formInstId> --table-field-id <tableFieldId> --complete --json
+```
+
+2. 在当前任务的独立目录准备 patch.json，以下示例同时追加、改列和删除。只写需要的动作。子列用真实字段 ID，使用已配置别名时查询、预览、执行均加 `--resolve-aliases`。可选列按字段格式使用空字符串、null 或空数组清空，数量 0 有效。关联字段传完整对象数组并核对关联目标实例 ID。部门列传部门 ID 数组，CLI 会从通讯录核对名称，无法确认时停止写入。原有未提供的列保持原值。
+
+```json
+{
+  "append": [{"textField_product":"纸张","numberField_qty":1}],
+  "update": [{"rowId":"原第3行ID","values":{"numberField_qty":20}}],
+  "delete": ["原第5行ID"]
+}
+```
+
+3. 先预览再执行。核对 `diff`、`beforeCount`、`afterCount`、`target` 和待删除 ID。得到对应变更授权后，原命令原文件追加 `--confirm-plan <planHash>`。含删除时另加 `--confirm-delete <rowId1,rowId2>`，逗号分隔，必须与删除集合完全相同。受管任务禁止执行删行。
+
+```bash
+openyida data update subform <appType> <formUuid> --inst-id <formInstId> --table-field-id <tableFieldId> --expect-form-name <真实名称> --expect-form-type receipt --data-file .cache/openyida/patch.json --json
+```
+
+4. `mutationPerformed=false` 表示预览或无变化。保存后检查 `readbackVerified=true`、`rowIds` 和 `appended`。允许清空的子表删除最后一行时，服务端可能生成一个全空占位行。若回执包含 `emptyPlaceholder.rowId`，原行均已移除，报告实际 `afterCount=1`，不要宣称物理零行。历史版本无法映射、权限受限、隐藏列、行数或必填约束不满足时停止。过期冲突需重新查询预览并确认。写入未知或回读不符时只读核对原实例，不自动重放。
+
 ### 流程实例
 
 示例使用 `openyida data seed process <appType> <formUuid> --process-code <processCode> --expect-form-name <name> --records-file <绝对路径>/records.json --json`；该命令真实发起审批，编排见[流程 seed 编排](references/process-seed-workflow.md)。
