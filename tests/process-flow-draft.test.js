@@ -255,6 +255,83 @@ test('compiles a single-record lookup condition as a literal with the native bui
   expect(condition).not.toHaveProperty('valueType');
 });
 
+test('uses the bound form title and the same upstream query in both branches of a draft', () => {
+  const start = structuredClone(trigger);
+  start.props.start.formTitle = { zh_CN: '采购申请', en_US: 'Request' };
+  const update = value => ({
+    type: 'dataUpdate', source: 'record', assignments: [{ column: 'textField_status', valueType: 'literal', value }],
+  });
+  const nodes = [
+    { type: 'getSelf', id: 'record', name: '读取申请', formType: 'receipt' },
+    { type: 'route', branches: [
+      { conditions: [{ fieldId: 'numberField_amount', opCode: 'GreaterThan', value: 100 }], nodes: [update('审批中')] },
+      { isDefault: true, nodes: [update('完成')] },
+    ] },
+  ];
+  const { draft } = applyFlowDraft({
+    kind: 'logic_flow', appType: 'APP_EXAMPLE', draft: canvas(start), changes: [{ op: 'insert', nodes }],
+  });
+  const [, query, route] = draft.schema.children;
+  expect(query.props.getData.targetItem.formItem).toMatchObject({ formUuid: 'FORM_EXAMPLE', title: '采购申请' });
+  expect(query.props.description).toContain('采购申请');
+  expect(route.children).toHaveLength(2);
+  route.children.forEach((branch, index) => {
+    expect(branch.children[0].props).toMatchObject({
+      description: '在 [读取申请] 中更新数据',
+      updateDataRules: { sourceId: query.id, assignments: [{ value: index ? '完成' : '审批中' }] },
+    });
+  });
+});
+
+test('reuses only matching local form metadata and preserves explicit descriptions', () => {
+  const lookup = {
+    componentName: 'GetSingleDataNode', id: 'previous',
+    props: { name: { zh_CN: '历史记录' }, getData: {
+      sourceId: 'FORM_B', appType: 'APP_EXAMPLE',
+      targetItem: { formItem: { formUuid: 'FORM_B', title: { zh_CN: '库存' } } },
+    } },
+  };
+  const read = { type: 'dataRetrieve', formUuid: 'FORM_B', formType: 'receipt', filterType: 'all' };
+  const run = () => applyFlowDraft({
+    kind: 'logic_flow', appType: 'APP_EXAMPLE', draft: canvas(trigger, lookup),
+    changes: [{ op: 'insert', nodes: [read, {
+      type: 'dataUpdate', source: lookup.id, description: '保留自定义摘要',
+      assignments: [{ column: 'textField_status', valueType: 'literal', value: '完成' }],
+    }] }],
+  }).draft.schema.children;
+  const [, original, query, action] = run();
+  expect(original).toEqual(lookup);
+  expect(query.props.getData.targetItem.formItem.title).toBe('库存');
+  expect(action.props.description).toBe('保留自定义摘要');
+  lookup.props.getData.appType = 'APP_OTHER';
+  expect(run()[2].props).toMatchObject({
+    description: '从目标表单中获取单条数据',
+    getData: { targetItem: { formItem: { formUuid: 'FORM_B', title: '' } } },
+  });
+  lookup.props.getData.appType = 'APP_EXAMPLE';
+  lookup.props.getData.sourceId = 'FORM_C';
+  expect(run()[2].props.getData.targetItem.formItem.title).toBe('');
+});
+
+test('uses actual titles for a draft and keeps references distinct when display names match', () => {
+  const start = structuredClone(trigger);
+  Object.assign(start.props.start, { formTitle: {}, formName: '当前表' });
+  const nodes = [
+    { type: 'getSelf', id: 'first', name: '查询', formType: 'receipt', formName: 'FORM_EXAMPLE' },
+    { type: 'dataRetrieve', id: 'other', name: '查询', formUuid: 'FORM_B', filterType: 'all', formType: 'receipt' },
+    { type: 'dataRetrieve', formUuid: 'FORM_B', formType: 'receipt', formName: '关联表', filterType: 'all' },
+    { type: 'dataUpdate', source: 'other', assignments: [{ column: 'textField_status', value: '完成' }] },
+  ];
+  const { draft } = applyFlowDraft({
+    kind: 'logic_flow', appType: 'APP_EXAMPLE', draft: canvas(start), changes: [{ op: 'insert', nodes }],
+  });
+  const [, first, other, , action] = draft.schema.children;
+  expect(first.props.getData.targetItem.formItem.title).toBe('当前表');
+  expect(other.props.getData.targetItem.formItem.title).toBe('关联表');
+  expect(action.props.updateDataRules.sourceId).toBe(other.id);
+  expect(action.props.description).toBe('在 [查询] 中更新数据');
+});
+
 test('reuses an existing upstream query and detects references broken by later edits', () => {
   const lookup = {
     componentName: 'GetBatchDataNode', id: 'existing-query', props: { name: '已有查询' },
@@ -267,6 +344,7 @@ test('reuses an existing upstream query and detects references broken by later e
   const result = applyFlowDraft({ ...request, changes: [{ op: 'insert', nodes: [update] }] }).draft;
   const action = result.schema.children[2];
   expect(action.props.updateDataRules.sourceId).toBe(lookup.id);
+  expect(action.props.description).toBe('在 [已有查询] 中更新数据');
   for (const change of [
     { op: 'remove', nodeId: lookup.id },
     { op: 'move', nodeId: lookup.id, afterId: action.id },

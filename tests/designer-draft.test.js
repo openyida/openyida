@@ -181,6 +181,31 @@ describe('designer draft CLI', () => {
     expect(candidate.schema.children.map(node => node.componentName)).toEqual(['ApplyNode', 'ApprovalNode', 'EndNode']);
   });
 
+  test('logic flow draft keeps a missing form title distinct from its display label across turns', () => {
+    const draftFile = path.join(workspace, 'designer-draft.json');
+    const canvas = flowCanvas();
+    canvas.schema.children[0] = {
+      componentName: 'StartNode', id: 'start', props: { start: { type: 'form', formUuid: 'FORM_TEST' } },
+    };
+    fs.writeFileSync(draftFile, JSON.stringify(canvas));
+    const insert = nodes => {
+      const result = runCli(['process', 'draft', '--data-file', JSON.stringify([{ op: 'insert', nodes }])],
+        designerEnv(draftFile, { OPENYIDA_DESIGNER_KIND: 'logic_flow' }));
+      expect(result.status).toBe(0);
+      return JSON.parse(fs.readFileSync(draftFile, 'utf8')).schema.children;
+    };
+    const [, query] = insert([{ type: 'getSelf', name: '获取当前记录', formType: 'receipt' }]);
+    expect(query.props.getData.targetItem.formItem).toMatchObject({ formUuid: 'FORM_TEST', title: '' });
+    expect(query.props.getData.targetItem).not.toHaveProperty('label');
+    expect(query.props.description).toBe('从触发表单中获取单条数据');
+    const [, saved, update] = insert([{
+      type: 'dataUpdate', sourceId: query.id, assignments: [{ column: 'textField_status', value: '完成' }],
+    }]);
+    expect(saved).toEqual(query);
+    expect(update.props.description).toBe('在 [获取当前记录] 中更新数据');
+    expect(update.props.updateDataRules.sourceId).toBe(query.id);
+  });
+
   test('process draft rejects a kind that differs from the designer context', () => {
     const draftFile = path.join(workspace, 'designer-draft.json');
     fs.writeFileSync(draftFile, JSON.stringify(flowCanvas()));
