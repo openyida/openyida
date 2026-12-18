@@ -2526,7 +2526,8 @@ module.exports.batch = {
 
 module.exports.data_verify = {
   'binding_invalid': 'ページのデータ参照が実際の項目または選択肢と一致しません。details を確認してください。',
-  "invalid_usage": "--verify-write は通常フォームの create/update 専用フラグです。",
+  "invalid_usage": "--verify-write は通常フォームとプロセスの create/update 専用フラグです。",
+  "write_unverified": "プロセスの書き込み結果は未確認です。再送信せず、既存のインスタンスを確認してください。",
   "preflight_failed": "データ書き込みの事前検証に失敗しました（{0} 件）。",
   "readback_failed": "書き込みは受理されましたが、読み戻しを検証できません。既存レコードを確認し、書き込みを繰り返さないでください。",
   "mismatch": "書き込みは受理されましたが、読み戻したフィールドが送信データと一致しません。"
