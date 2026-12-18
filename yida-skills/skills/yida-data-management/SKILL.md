@@ -1,6 +1,6 @@
 ---
 name: yida-data-management
-description: 查询和维护宜搭表单、流程、任务和子表数据；清空普通记录的主表日期并保留原版本；data seed form/process 批量写入示例、转换日期、核验并返回实例 ID；支持流程当前审批人统计、任务转交和普通记录删除。历史实例版本升级须用户显式选择，并回读核验版本与字段值。
+description: 查询和维护宜搭表单、流程、任务和子表数据，查看普通表单变更历史和批量修改记录；清空普通记录的主表日期并保留原版本；data seed form/process 批量写入示例、转换日期、核验并返回实例 ID；支持流程当前审批人统计、任务转交和普通记录删除。历史实例版本升级须用户显式选择，并回读核验版本与字段值。
 ---
 
 # 数据管理
@@ -115,6 +115,20 @@ openyida data seed form <appType> <formUuid> --expect-form-name <真实名称> -
 ```bash
 openyida data query form <appType> <客户formUuid> --inst-id <回执中的formInstId> --json
 ```
+
+## 普通表单的变更历史与批量修改记录
+
+查询一条记录由谁在何时修改、字段原值和新值时，使用普通表单的实例 ID。查询数据管理页的批量修改记录时，先列出批次，选择原列表页返回的 `recordUuid` 再查明细。两类查询均只读。
+
+```bash
+openyida data query form-history <appType> <formUuid> --inst-id <formInstId> --page 1 --size 10 --json
+openyida data query modify-task <appType> <formUuid> --page 1 --size 10 --json
+openyida data query modify-task <appType> <formUuid> --page 1 --size 10 --record-uuid <recordUuid> --detail-status SUCCESS --detail-page 1 --json
+```
+
+- `events` 保留服务端顺序，按 `fieldId` 核对 `before` 和 `after`。值为 0、空字符串和字段缺失含义不同。权限限制可能使记录不可见或被遮蔽，不能从总数推断隐藏值。总数未知时为 null。
+- `--page` 定位批次列表页，`--detail-page` 定位明细页，`--size` 为 1 到 100。查失败明细时用 `--detail-status FAIL`。批次在指定页未找到时，先重新查列表。条件和影响条数见 `details.items`，逐条前后值通过实例历史核实。
+- 导入、导出记录分别用 `data query import-task` 和 `data query export-task`，流程审批操作用 `data query operation-records`。查询失败或无权时保留错误，不把结果解释为空。
 
 ## 已有普通表单的 Excel 导入与导出
 

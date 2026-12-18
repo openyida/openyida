@@ -6,6 +6,12 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_history: {
+    invalid_arguments: "फ़ॉर्म, रिकॉर्ड, पृष्ठ और बैच विवरण के पैरामीटर जाँचें।",
+    request_failed: "इतिहास पढ़ा नहीं जा सका। लॉगिन, अनुमतियाँ और उत्तर का प्रारूप जाँचें।",
+    forbidden: "आपको यह इतिहास देखने की अनुमति नहीं है।",
+    target_unverified: "फ़ॉर्म, रिकॉर्ड या चुने गए पृष्ठ पर बैच की पुष्टि नहीं हो सकी।",
+  },
   data_excel: {
     arguments: "Excel कार्रवाई, सामान्य फ़ॉर्म, तर्क और सहायता देखें।",
     file: "समर्थित प्रकार और आकार की स्थानीय फ़ाइल दें।",

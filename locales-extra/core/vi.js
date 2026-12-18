@@ -6,6 +6,12 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_history: {
+    invalid_arguments: "Kiểm tra biểu mẫu, bản ghi, phân trang và tham số chi tiết của lô.",
+    request_failed: "Không thể đọc lịch sử. Hãy kiểm tra đăng nhập, quyền và định dạng phản hồi.",
+    forbidden: "Bạn không có quyền xem lịch sử này.",
+    target_unverified: "Không thể xác minh biểu mẫu, bản ghi hoặc lô trên trang đã chọn.",
+  },
   data_excel: {
     arguments: "Kiểm tra thao tác Excel, biểu mẫu thường, đối số và trợ giúp.",
     file: "Chọn một tệp cục bộ có định dạng và dung lượng được hỗ trợ.",
