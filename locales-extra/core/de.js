@@ -2603,6 +2603,11 @@ module.exports.data_verify = {
   "mismatch": "Schreiben akzeptiert, aber die zurückgelesenen Felder unterscheiden sich von den gesendeten Daten."
 };
 
+module.exports.data_subform = {
+  blocked: 'Unterformularaktion blockiert ({0}). Ziel, Rechte und Datenstand prüfen.',
+  unverified: 'Speicherung ungeprüft. Ursprünglichen Datensatz lesen und nicht erneut schreiben.',
+};
+
 module.exports.data_clear = {
   preflight_failed: "Datumsfelder können nicht sicher geleert werden. Prüfen Sie Validierung, ursprüngliche Version und Datensatz. Leeren Sie Datumsfelder der Haupttabelle getrennt von anderen Änderungen und Versionswechseln.",
   write_unverified: "Das Leeren der Datumsfelder ist nicht bestätigt. Lesen Sie den vorhandenen Datensatz vor einem weiteren Schreibversuch zurück.",
