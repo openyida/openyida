@@ -2598,7 +2598,8 @@ module.exports.batch = {
 
 module.exports.data_verify = {
   'binding_invalid': '페이지 데이터 바인딩이 실제 필드 또는 옵션과 일치하지 않습니다. details를 확인하세요.',
-  "invalid_usage": "--verify-write는 일반 폼 create/update 전용 플래그입니다.",
+  "invalid_usage": "--verify-write는 양식 및 프로세스 create/update 전용 플래그입니다.",
+  "write_unverified": "프로세스 쓰기 결과를 확인할 수 없습니다. 다시 제출하지 말고 기존 인스턴스를 확인하세요.",
   "preflight_failed": "데이터 쓰기 사전 검증 실패 ({0}개 문제).",
   "readback_failed": "쓰기가 수락되었지만 다시 읽은 결과를 검증할 수 없습니다. 기존 레코드를 확인하고 쓰기를 반복하지 마세요.",
   "mismatch": "쓰기가 수락되었지만 다시 읽은 필드가 제출한 데이터와 다릅니다."

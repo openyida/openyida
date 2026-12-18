@@ -332,9 +332,112 @@ test('read-only native editor behavior still stops a verified update before muta
   expect(utils.httpPost).not.toHaveBeenCalled();
 });
 
+describe('verified process mutations', () => {
+  const source = { appType: 'APP_SOURCE', formUuid: 'FORM-SOURCE', formType: 'receipt' };
+  const ref = { ...source, title: '同名供应商', instanceId: 'A' };
+  const write = (action, data = { supplier: [ref] }, extra = ['--verify-write']) =>
+    run([action, 'process', 'APP_TEST', ...(action === 'create'
+      ? ['FORM-TEST', '--process-code', 'PROC', '--dept-id', '42']
+      : ['--form-uuid', 'FORM-TEST', '--process-inst-id', 'PROC-INST']),
+    '--expect-form-name', '验证表单', '--expect-form-type', 'process', '--data-json', JSON.stringify(data), ...extra]);
+  const instanceReads = () => utils.httpGet.mock.calls.filter(call => call[1].includes('getInstanceById'));
+
+  beforeEach(() => {
+    require('../lib/app/form-navigation').fetchFormPageList.mockResolvedValue([
+      { formUuid: 'FORM-TEST', formName: '验证表单', formType: 'process' },
+    ]);
+    require('../lib/app/services/form-mode-service').readFormMode.mockResolvedValue({ mode: 'process', processCode: 'PROC' });
+    schema.content.pages[0].componentsTree.push({ componentName: 'AssociationFormField',
+      props: { fieldId: 'supplier', multiple: false, associationForm: source } });
+    record = { processCode: 'PROC', processInstanceId: 'PROC-INST', formUuid: 'FORM-TEST',
+      data: { supplier_id: JSON.stringify(JSON.stringify([{ ...ref, title: '新标题' }])) } };
+    utils.httpPost.mockResolvedValue({ success: true, content: { processInstanceId: 'PROC-INST' } });
+  });
+
+  test.each(['create', 'update'])('%s verifies the bound instance and submitted fields only', async action => {
+    await write(action);
+    expect(utils.httpPost).toHaveBeenCalledTimes(1);
+    const params = new URLSearchParams(utils.httpPost.mock.calls[0][2]);
+    expect(params.get(action === 'create' ? 'deptId' : 'processInstanceId')).toBe(action === 'create' ? '42' : 'PROC-INST');
+    expect(JSON.parse(params.get(action === 'create' ? 'formDataJson' : 'updateFormDataJson'))).toEqual({
+      supplier: [{ ...ref, subTitle: '' }],
+    });
+    expect(instanceReads()).toHaveLength(action === 'create' ? 1 : 2);
+    expect(JSON.parse(log.mock.calls[0][0])).toMatchObject({ processInstanceId: 'PROC-INST', readbackVerified: true,
+      verification: { processInstanceId: 'PROC-INST', verifiedFields: ['supplier'], schemaHash: expect.any(String) } });
+  });
+
+  test('resolves aliases and verifies an explicit empty association on the existing instance', async () => {
+    schema.content.pages[0].componentAlias.items.push({ fieldId: 'supplier', alias: 'reference' });
+    utils.httpPost.mockImplementation(async () => {
+      record.data = JSON.stringify({ supplier_id: JSON.stringify('[]') });
+      return { success: true, content: null };
+    });
+    await write('update', { reference: [] }, ['--verify-write', '--resolve-aliases']);
+    expect(JSON.parse(log.mock.calls[0][0]).verification.verifiedFields).toEqual(['supplier']);
+    expect(utils.httpPost).toHaveBeenCalledTimes(1);
+  });
+
+  test.each([{ processCode: undefined }, { processCode: 'WRONG' }, { appType: 'APP_OTHER' },
+    { processInstanceId: 'OTHER' }, { modelUuid: 'FORM-OTHER' }])('rejects conflicting update identity before writing %j', async stale => {
+    Object.assign(record, stale);
+    await expect(write('update')).rejects.toMatchObject({ details: { sideEffectState: 'none' } });
+    expect(utils.httpPost).not.toHaveBeenCalled();
+  });
+
+  test.each([{ supplier: [{ ...ref, formUuid: 'FORM-OTHER' }] }, { supplier: [ref, ref] },
+    { supplier_id: [ref] }, { supplier: [{ instanceId: 'A' }] }])('refuses invalid payload before starting a process %j', async data => {
+    await expect(write('create', data)).rejects.toMatchObject({ code: 'DATA_WRITE_PREFLIGHT_FAILED' });
+    expect(utils.httpPost).not.toHaveBeenCalled();
+  });
+
+  test.each([{}, { supplier: [{ ...ref, instanceId: 'B' }] }, { supplier: [{ ...ref, formType: 'process' }] }])(
+    'does not verify a missing, same-title or foreign reference %j', async data => {
+      record.data = data;
+      await expect(write('create')).rejects.toMatchObject({ code: 'DATA_WRITE_READBACK_MISMATCH', details: {
+        mutationAccepted: true, retrySafe: false, partial: { processInstanceId: 'PROC-INST' } } });
+      expect(utils.httpPost).toHaveBeenCalledTimes(1);
+    });
+
+  test.each([[null, null], ['A', 'B']])('never guesses an ambiguous start result %j', async (first, second) => {
+    utils.httpPost.mockResolvedValue({ success: true, processInstanceId: first, content: second });
+    await expect(write('create')).rejects.toMatchObject({ code: 'DATA_WRITE_READBACK_UNVERIFIED',
+      details: { mutationAccepted: true, retrySafe: false, partial: { processInstanceId: null, candidateIds: first ? ['A', 'B'] : [] } } });
+    expect(utils.httpPost).toHaveBeenCalledTimes(1);
+    expect(instanceReads()).toHaveLength(0);
+  });
+
+  test('a foreign process code after update leaves the write accepted and unverified', async () => {
+    utils.httpPost.mockImplementation(async () => {
+      record.processCode = 'OTHER';
+      return { success: true };
+    });
+    await expect(write('update')).rejects.toMatchObject({ code: 'DATA_WRITE_READBACK_UNVERIFIED',
+      details: { mutationAccepted: true, retrySafe: false, target: { processInstanceId: 'PROC-INST' } } });
+    expect(utils.httpPost).toHaveBeenCalledTimes(1);
+  });
+
+  test.each(['create', 'update'])('a lost %s response is not a rejected or accepted write', async action => {
+    utils.httpPost.mockRejectedValueOnce(new Error('timeout'));
+    const failure = await write(action).catch(error => error);
+    expect(failure).toMatchObject({ code: 'DATA_WRITE_UNVERIFIED', details: { retrySafe: false,
+      sideEffectState: 'unknown', partial: { processInstanceId: action === 'create' ? null : 'PROC-INST' } } });
+    expect(failure.details.mutationAccepted).toBeUndefined();
+    expect(utils.httpPost).toHaveBeenCalledTimes(1);
+  });
+
+  test.each(['create', 'update'])('legacy %s performs no schema or post-write requests', async action => {
+    await write(action, { supplier: [ref] }, []);
+    expect(utils.httpGet).toHaveBeenCalledTimes(action === 'create' ? 0 : 1);
+    expect(JSON.parse(log.mock.calls[0][0]).readbackVerified).toBeUndefined();
+    expect(utils.httpPost).toHaveBeenCalledTimes(1);
+  });
+});
+
 test.each([
   ['query', 'form', 'APP_TEST', 'FORM-TEST', '--verify-write'],
-  ['create', 'process', 'APP_TEST', 'FORM-TEST', '--verify-write'],
+  ['get', 'process', 'APP_TEST', '--verify-write'],
+  ['create', 'process', 'APP_TEST', 'FORM-TEST', '--verify-write', 'false'],
   ['create', 'form', 'APP_TEST', 'FORM-TEST', '--verify-write=false'],
 ])('rejects misplaced verification flags before authentication: %j', async (...args) => {
   await expect(run(args)).rejects.toMatchObject({ code: 'DATA_VERIFY_WRITE_UNSUPPORTED' });

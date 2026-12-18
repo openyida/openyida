@@ -2597,7 +2597,8 @@ module.exports.batch = {
 
 module.exports.data_verify = {
   'binding_invalid': 'Die Datenbindungen stimmen nicht mit den tatsächlichen Feldern oder Optionen überein. Siehe details.',
-  "invalid_usage": "--verify-write ist ein Schalter nur für create/update gewöhnlicher Formulare.",
+  "invalid_usage": "--verify-write ist nur für create/update von Formularen und Prozessen verfügbar.",
+  "write_unverified": "Prozessänderung nicht bestätigt. Bestehende Instanzen prüfen und nicht erneut senden.",
   "preflight_failed": "Datenprüfung vor dem Schreiben fehlgeschlagen ({0} Probleme).",
   "readback_failed": "Schreiben akzeptiert, Rücklesen jedoch nicht verifiziert. Prüfen Sie den vorhandenen Datensatz; wiederholen Sie das Schreiben nicht.",
   "mismatch": "Schreiben akzeptiert, aber die zurückgelesenen Felder unterscheiden sich von den gesendeten Daten."

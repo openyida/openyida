@@ -2599,7 +2599,8 @@ module.exports.batch = {
 
 module.exports.data_verify = {
   'binding_invalid': 'روابط بيانات الصفحة لا تطابق الحقول أو الخيارات الفعلية. راجع details.',
-  "invalid_usage": "الخيار --verify-write مخصص فقط لعمليتي create/update للنماذج العادية.",
+  "invalid_usage": "يُستخدم الخيار --verify-write فقط مع create/update للنماذج والعمليات.",
+  "write_unverified": "لم يتم تأكيد كتابة العملية. تحقّق من المثيلات الحالية ولا تُعِد الإرسال.",
   "preflight_failed": "فشل فحص البيانات قبل الكتابة ({0} مشكلات).",
   "readback_failed": "تم قبول الكتابة لكن تعذر التحقق من القراءة. افحص السجل الموجود ولا تكرر الكتابة.",
   "mismatch": "تم قبول الكتابة لكن الحقول المقروءة تختلف عن البيانات المرسلة."

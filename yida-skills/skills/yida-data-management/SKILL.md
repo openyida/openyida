@@ -143,7 +143,7 @@ openyida data download export-task APP_XXX FORM_XXX --sequence BE-XXX --output �
 
 - 使用真实 Schema 字段、已核验实例 ID 和当前目标类型；类型或身份不匹配时核实原目标。
 - 配置和导入文件使用结构化写入工具创建到任务目录；shell heredoc、重定向及私有接口不作为替代路径。
-- 已有记录先按 ID 确认；单条普通新增/更新使用 `--verify-write --json`。示例数组使用对应 seed，按 readbackVerified 与 requestedFieldsVerified 记录范围。
+- 已有记录先按 ID 确认；单条普通表单和流程实例新增/更新使用 `--verify-write --json`。示例数组使用对应 seed，按 readbackVerified 与 requestedFieldsVerified 记录范围。
 - 普通更新仅提交当前账号可编辑字段；权限不足反馈“您无更改该数据的权限”。
 - 流程实例支持查询、发起、更新及任务操作；`DATA_PROCESS_DELETE_UNSUPPORTED` 表示流程删除能力缺口，保留原实例，不改用脚本或私有 API。
 
@@ -228,15 +228,17 @@ openyida data query subform <appType> <formUuid> --inst-id <formInstId> --table-
 
 ### 流程实例
 
+单条发起或更新流程时使用 `--verify-write --json` 核对提交字段。发起会产生真实审批。更新前核对原实例与当前表单绑定的流程编码。关联表单以目标实例 ID 为准，清空传 `[]`。写入结果未知或回读失败时，保留 `processInstanceId`，用 `data get process` 核对已有实例，避免重复发起。详见[字段级写入核验](references/data-format-guide.md#字段级写入核验)。
+
 示例使用 `openyida data seed process <appType> <formUuid> --process-code <processCode> --expect-form-name <name> --records-file <绝对路径>/records.json --json`；该命令真实发起审批，编排见[流程 seed 编排](references/process-seed-workflow.md)。
 
 ```bash
 openyida data query process <appType> <formUuid> [--instance-status RUNNING] [--search-file .cache/openyida/<项目名或任务名>/data-import/process-search.json] [--resolve-aliases]
 openyida data get process <appType> --process-inst-id <processInstanceId>
-openyida data create process <appType> <formUuid> --process-code <processCode> --expect-form-name <name> --expect-form-type process --data-json '<json>' [--resolve-aliases]
-openyida data create process <appType> <formUuid> --process-code <processCode> --expect-form-name <name> --expect-form-type process --data-file .cache/openyida/<项目名或任务名>/data-import/process-record.json [--resolve-aliases]
-openyida data update process <appType> --process-inst-id <processInstanceId> --form-uuid <formUuid> --expect-form-name <name> --expect-form-type process --data-json '<json>' [--resolve-aliases]
-openyida data update process <appType> --process-inst-id <processInstanceId> --form-uuid <formUuid> --expect-form-name <name> --expect-form-type process --data-file .cache/openyida/<项目名或任务名>/data-import/process-patch.json [--resolve-aliases]
+openyida data create process <appType> <formUuid> --process-code <processCode> --expect-form-name <name> --expect-form-type process --data-json '<json>' [--resolve-aliases] [--verify-write]
+openyida data create process <appType> <formUuid> --process-code <processCode> --expect-form-name <name> --expect-form-type process --data-file .cache/openyida/<项目名或任务名>/data-import/process-record.json [--resolve-aliases] [--verify-write]
+openyida data update process <appType> --process-inst-id <processInstanceId> --form-uuid <formUuid> --expect-form-name <name> --expect-form-type process --data-json '<json>' [--resolve-aliases] [--verify-write]
+openyida data update process <appType> --process-inst-id <processInstanceId> --form-uuid <formUuid> --expect-form-name <name> --expect-form-type process --data-file .cache/openyida/<项目名或任务名>/data-import/process-patch.json [--resolve-aliases] [--verify-write]
 openyida data query operation-records <appType> --process-inst-id <processInstanceId>
 openyida data execute task <appType> --task-id <taskId> --process-inst-id <processInstanceId> --form-uuid <formUuid> --expect-form-name <name> --expect-form-type process --out-result AGREE --remark '同意' [--data-file .cache/openyida/<项目名或任务名>/data-import/task-data.json] [--resolve-aliases]
 ```

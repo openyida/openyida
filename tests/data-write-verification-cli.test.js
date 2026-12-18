@@ -8,7 +8,7 @@ const { execFile } = require('child_process');
 
 const BIN = process.env.OPENYIDA_TEST_BIN || path.resolve(__dirname, '../bin/yida.js');
 
-function invoke(baseUrl, workspace, data) {
+function invoke(baseUrl, workspace, data, command = ['create', 'form', 'APP_TEST', 'FORM-TEST']) {
   const env = { ...process.env };
   for (const key of Object.keys(env)) {
     if (/^OPENYIDA_|QWENWORK|QODER|MULE|AGENT_PLATFORM|__CFBundleIdentifier/.test(key)) {delete env[key];}
@@ -20,8 +20,8 @@ function invoke(baseUrl, workspace, data) {
     OPENYIDA_LANG: 'en', OPENYIDA_NO_AUTO_UPDATE: '1', OPENYIDA_SKIP_UPDATE_CHECK: '1',
     NODE_NO_WARNINGS: '1', NO_COLOR: '1', FORCE_COLOR: '0',
   });
-  return new Promise((resolve, reject) => execFile(process.execPath, [BIN, 'data', 'create', 'form', 'APP_TEST', 'FORM-TEST',
-    '--expect-form-name', 'Verification', '--expect-form-type', 'receipt', '--verify-write', '--json',
+  return new Promise((resolve, reject) => execFile(process.execPath, [BIN, 'data', ...command,
+    '--expect-form-name', 'Verification', '--expect-form-type', command[1] === 'process' ? 'process' : 'receipt', '--verify-write', '--json',
     '--data-json', JSON.stringify(data)], { cwd: workspace, env, encoding: 'utf8', timeout: 20000 },
   (error, stdout, stderr) => {
     if (error && typeof error.code !== 'number') {reject(error);}
@@ -92,3 +92,55 @@ test.each(['verified', 'empty', 'foreign', 'conflicting-ids', 'preflight'])('CLI
     fs.rmSync(workspace, { recursive: true, force: true });
   }
 }, 30000);
+
+test('CLI starts a process, changes a same-title association and clears it on the same instance', async () => {
+  const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'openyida-process-verify-'));
+  const source = { appType: 'APP_SOURCE', formUuid: 'FORM-SOURCE', formType: 'receipt' };
+  const writes = [];
+  let current;
+  const server = http.createServer(async (req, res) => {
+    let body = '';
+    for await (const chunk of req) {body += chunk;}
+    const endpoint = req.url.split('?')[0].split('/').pop();
+    let content;
+    if (endpoint === 'getFormNavigationListByOrder.json') {
+      content = [{ formUuid: 'FORM-TEST', title: 'Verification', formType: 'process' }];
+    } else if (endpoint === 'getBindingByFormUuid.json') {
+      content = { formUuid: 'FORM-TEST', procCode: 'PROC' };
+    } else if (endpoint === 'getFormSchema.json') {
+      content = { pages: [{ componentsTree: [{ componentName: 'AssociationFormField',
+        props: { fieldId: 'supplier', multiple: false, associationForm: source } }] }] };
+    } else if (endpoint === 'startInstance.json' || endpoint === 'updateInstance.json') {
+      const params = new URLSearchParams(body);
+      const create = endpoint === 'startInstance.json';
+      current = JSON.parse(params.get(create ? 'formDataJson' : 'updateFormDataJson')).supplier;
+      writes.push([endpoint, params.get('processInstanceId'), current.map(item => item.instanceId)]);
+      content = create ? 'INSTANCE' : null;
+    } else if (endpoint === 'getInstanceById.json') {
+      content = { processInstanceId: 'INSTANCE', formUuid: 'FORM-TEST', processCode: 'PROC',
+        data: { supplier_id: JSON.stringify(JSON.stringify(current)) } };
+    }
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify({ success: content !== undefined, content }));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  try {
+    for (const id of ['A', 'B', null]) {
+      const command = id === 'A'
+        ? ['create', 'process', 'APP_TEST', 'FORM-TEST', '--process-code', 'PROC']
+        : ['update', 'process', 'APP_TEST', '--form-uuid', 'FORM-TEST', '--process-inst-id', 'INSTANCE'];
+      const supplier = id ? [{ ...source, title: 'same name', instanceId: id }] : [];
+      const result = await invoke(`http://127.0.0.1:${server.address().port}`, workspace, { supplier }, command);
+      expect(result.code).toBe(0);
+      expect(JSON.parse(result.stdout)).toMatchObject({ processInstanceId: 'INSTANCE', readbackVerified: true,
+        verification: { verifiedFields: ['supplier'] } });
+    }
+    expect(writes).toEqual([
+      ['startInstance.json', null, ['A']], ['updateInstance.json', 'INSTANCE', ['B']], ['updateInstance.json', 'INSTANCE', []],
+    ]);
+  } finally {
+    server.closeAllConnections();
+    await new Promise(resolve => server.close(resolve));
+    fs.rmSync(workspace, { recursive: true, force: true });
+  }
+}, 60000);
