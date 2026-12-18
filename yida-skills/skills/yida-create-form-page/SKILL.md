@@ -256,6 +256,8 @@ openyida create-form rule <appType> <formUuid> <rulesJsonOrFile>
 
 常见字段比较、条件必填优先用结构化规则。这里自定义 `expression/formula/source` 接收的是 JavaScript，例如 `Number(value) <= Number(getFieldValue('numberField_stock'))`，自定义校验返回 `true` 表示通过。原生公式校验则读取 [校验保存说明](../yida-formula/references/expression-formats.md#提交校验)，确认公式原文、预处理后的执行内容及阻断含义。
 
+字段校验引用其他字段时，先确认是否要求实时提示。需要时按[跨字段重校验](references/advanced-form-modes.md#跨字段重校验)配置依赖字段的触发动作，并验证错误出现与清除。
+
 ## 半成功 create 恢复
 
 create 已返回真实 `formUuid`、但字段保存或回读未完成时，使用以下保守恢复命令。默认视图失败先按 `nextAction.argv` 只读核验；该命令会保存默认视图，不能当作视图回读工具：

@@ -105,6 +105,28 @@ openyida create-form patch <appType> <formUuid> <patchJsonOrFile>
 
 如必须桥接 JS 面板函数，使用 `field-action` 原子写入并绑定入口函数，再在字段自定义函数里通过 `this.xxx()` 调用。
 
+### 跨字段重校验
+
+金额的自定义校验读取上限时，`getFieldValue` 只负责取值。只改上限，金额可能不报错，也可能保留旧错误。先列出每条规则读取的字段，区分提交时拦截与填写时实时提示。只要求提交时拦截时，保留原有提交校验即可。
+
+需要实时提示时，比较条件、空值处理和错误文案只在金额字段维护。上限变化后调用金额组件的 [validate](https://docs.aliwork.com/docs/developer/guide/concept/validation)，复用该字段的校验规则。以下是普通表单主表数字字段的 `create-form patch` 示例，使用前替换上限标签和金额字段 ID：
+
+```json
+[
+  {
+    "action": "field-action",
+    "field": "上限",
+    "event": "onChange",
+    "name": "revalidateAmount",
+    "source": "export function revalidateAmount() {\n  this.$('numberField_amount').validate(function () {});\n}"
+  }
+]
+```
+
+- 先检查已有事件。已有动作时把重校验合入原动作，保留其余逻辑，避免直接覆盖。多个来源同时更新时，在相关值更新完成后对每个受影响字段只校验一次，不要用回写字段值触发校验。
+- 公式计算、联动回填和 JS 赋值要分别确认是否触发 `onChange`。未触发时，在可控的赋值完成处调用同一重校验动作。子表单须单独确认行上下文和目标组件，不能直接套用主表示例。
+- 按上文检查事件绑定及回读，再在目标端验证。以金额不超过上限为例，金额固定为 800，只改上限 1000 → 500 → 800 → 1200，确认超限时报错、恢复时清除。再测零值、清空、反复切换和修改金额本身，按原规则判断空值，最后确认超限仍阻止提交。仅回读配置无法证明提示会刷新。
+
 ## rule 模式（字段联动与自动赋值）
 
 常见字段联动不要直接修改表单底层配置，优先使用 rule 模式：
