@@ -17,6 +17,14 @@ Fast 按 [阶段输入映射](../references/fast-context.md) 直接使用已确�
 - PRD 中的导航顺序；
 - PRD 主页面的 `entryMode`。
 
+## 多文件工作区页面
+
+页面已有 V2 绑定，或本轮使用多文件应用代码时，加载 `yida-code-workspace`，按[应用预览与源码保存](../../yida-code-workspace/references/preview.md)统一 build、app-preview 和 save-preview。新建页面或更换入口时使用该流程的 schema-patches/bindings；沿用预览返回的草稿版本、源码摘要和同一份构建，不再执行单页 publish。
+
+测试环境关闭时，save-preview 成功后直接生效；开启时先 start-test，保存结果为 TEST_SAVED，正式访问仍为上一版，再按用户要求执行 publish-application。分别核对保存未发布、发布后的正式访问结果。已有 push/build/register/bind 流程仍可用于明确的测试版本操作，其 save-test-draft/publish 使用实际 DRAFT 版本号和固定 publish-id。
+
+工作区页面完成发布后，从下方第 2 步继续导航配置。下方第 1 步的单页 publish 命令只用于传统单文件页面。
+
 ## 自定义导航分支
 
 无论是否分前后台，自定义导航均按 [首页与菜单顺序](../references/entry-navigation.md#每个入口都确定首页与菜单顺序) 实施：发布前核对每个入口菜单数组及分组顺序、`defaultMenuKey` 对应的页面/视图，发布后从实际入口验证首屏。`frontend-only` 不调用平台排序命令，但必须完成上述排序和验收。
@@ -27,7 +35,7 @@ PRD 的应用工作区导航 `execution.appConfig.navigationType=custom` 时，�
 
 ## 操作
 
-若 `constraints.prohibitedActions` 含 `publish`，跳过本步骤的所有 `openyida publish` 写操作并记录“未发布”；不得以历史版本、编译成功或现有 URL 冒充本轮发布。若因 `page-source` 禁止而本轮没有源码变更，也不得用一次无变化发布伪造完成证据。
+若 `constraints.prohibitedActions` 含 `publish`，跳过单页 publish、工作区 publish/publish-application，以及测试环境关闭时会立即生效的 save-preview，记录“未发布”；不得以历史版本、编译成功或现有 URL 冒充本轮发布。若因 `page-source` 禁止而本轮没有源码变更，也不得用一次无变化发布伪造完成证据。
 
 1. 对本轮有源码变更的 display 页面执行 `use_skill("yida-publish-page", "发布已完成页面")`；`<source>` 使用本轮修改过的源码，`<displayPageFormUuid>` 使用该页真实 ID。逐页发布不触发导航排序：
 
@@ -72,7 +80,7 @@ openyida nav-group auto-order <appType>
 
 ## 产出
 
-- 成功的 `openyida publish` 命令结果；
+- 成功的发布结果：单文件页面使用 `openyida publish`；工作区页面提供源码版本、构建和应用发布状态；
 - 可访问主页面 URL；
 - 各入口的默认页、菜单顺序与验收结果；平台排序附结构化回读，自定义导航附实际页面验证，失败时保留发布结果和可恢复诊断；
 - `standalone` 页面导航配置的写后回读结果，或明确未启用独立入口。
@@ -81,7 +89,7 @@ openyida nav-group auto-order <appType>
 
 - [ ] 发布 source 是本轮修改过的源码；
 - [ ] 发布目标是已解析的 display 页面；
-- [ ] Canvas 发布结果为 `publishMode=canvas`，且 `healthCheck.ok=true`、`healthCheck.readback.hasYidaCodeCanvas=true`、`runtimeCodeBytes>0`；
+- [ ] 单文件 Canvas 发布结果为 `publishMode=canvas`，且 `healthCheck.ok=true`、`healthCheck.readback.hasYidaCodeCanvas=true`、`runtimeCodeBytes>0`；工作区页面的源码、构建、入口绑定及发布状态对应同一版本；
 - [ ] 已获得可访问 URL；
 - [ ] 本轮每个业务入口都已核对默认页面、菜单及分组顺序和首屏任务；自定义导航没有因跳过平台排序命令而漏验；
 - [ ] 自定义导航业务工作区切换后的 main 和 iframe 撑满剩余空间；连续展示页的首屏背景覆盖导航背后，滚动进入第二屏及窄屏展开菜单仍可读；检查短/长内容、窗口高度变化和底部操作可达性，无双滚动、背景断带或意外边距变化；

@@ -508,10 +508,9 @@ function run() {
   const markdownFiles = [];
   collectMarkdownFiles(SKILLS_ROOT, markdownFiles);
   const commands = flattenCommandManifest();
-  const parameterIds = commands.filter(entry => entry.invocations || (entry.args || []).length).map(entry => entry.id);
   for (const markdownFile of markdownFiles.sort()) {
     validateMarkdownLinks(markdownFile);
-    errors.push(...validateSkillCommandExamples(readText(markdownFile), commands, parameterIds)
+    errors.push(...validateSkillCommandExamples(readText(markdownFile), commands)
       .map(error => toRelative(markdownFile) + ': ' + error));
   }
 

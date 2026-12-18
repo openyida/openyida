@@ -48,7 +48,9 @@
 
 ### 组件优先，页面只是组合示例
 
-独立图表组件模板放在 `lib/samples/yida-custom-chart-comp`，整页和组合示例使用 `openyida-page-template`。用 `openyida sample yida-custom-chart-comp analysis-metric` 提取单个指标卡，用 `openyida sample yida-custom-chart-comp analysis-chart` 提取单个图表组件。复制进组合源码时将默认 `YidaComp` 分别重命名为 `MetricCard`、`AnalysisChart`，合并 import，最终只保留一个页面或卡片入口。模板由 CLI 提取源码后在编辑阶段组合。
+独立图表组件模板放在 `lib/samples/yida-custom-chart-comp`，整页和组合示例使用 `openyida-page-template`。用 `openyida sample yida-custom-chart-comp analysis-metric` 提取指标卡，用 `openyida sample yida-custom-chart-comp analysis-chart` 提取图表组件，再按页面需要组合。
+
+单文件页面中，将默认 `YidaComp` 分别重命名为 `MetricCard`、`AnalysisChart`，合并 import，只保留一个页面或卡片入口。多文件工程保留各文件的默认导出和相对 import，统一构建。代码 Tab 中使用 [多文件卡片与主题](../../yida-code-workspace/references/analysis-cards.md) 的 React 示例，并按该指引核对依赖、平台能力和 CSS 产物。
 
 | 组件 | 数据与展示参数 | 交互参数 |
 | --- | --- | --- |

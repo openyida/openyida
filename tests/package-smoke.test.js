@@ -145,6 +145,7 @@ describe('npm package smoke', () => {
       expect(files).toContain('bin/yida.js');
       expect(files).toContain('lib/app/inline-css-guard.js');
       expect(files).toContain('lib/core/utils.js');
+      expect(files).toContain('lib/code-workspace/cli-contract.js');
       expect(files).toContain('lib/app/theme-scope.js');
       expect(files).toContain('lib/core/theme-brand-scale.js');
       expect(files).toContain('lib/design/palette-contrast.js');

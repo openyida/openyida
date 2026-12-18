@@ -5,6 +5,19 @@
  * Missing keys are completed from the core fallback language so optional packs stay schema-compatible.
  */
 module.exports = {
+  code_workspace: {
+    not_enabled: 'Le code applicatif n’est pas activé pour cette application.',
+    capability_invalid: 'Réponse de capacité invalide. Vérifiez la version du service.',
+    sync_conflict: 'Des conflits existent. Examinez les différences et résolvez les fichiers en conflit avant la synchronisation vers un nouveau dossier.',
+    selection_conflict: 'La sélection diffère du fichier actuel ou correspond à plusieurs emplacements. Vérifiez le brouillon local ou sélectionnez à nouveau le code.',
+    portable_failed: 'La validation ou la migration du projet est incomplète. Consultez les détails et conservez le rapport de migration avant de continuer.',
+    single_page_blocked: "Cette page est gérée par le code de l’application. Utilisez code-workspace ou l’éditeur de code de l’application.",
+    import_package_blocked: 'Le projet source complet manque dans ce paquet. Exportez-le à nouveau depuis l’application source, puis relancez l’importation. Aucune ressource n’a été créée.',
+    description: 'Gérer les fichiers source et les composants partagés ; compiler et prévisualiser en local, enregistrer le code et publier les versions.',
+    invalid_module: 'La vérification des paramètres du composant ou du code source a échoué. Consultez les détails de l’erreur, les fichiers d’entrée et les paramètres avant de réessayer.',
+    prepare_failed: "La préparation du code a échoué. Les fichiers locaux sont conservés ; vérifiez la tâche et les droits d’accès.",
+    local_receipt_changed: 'L’enregistrement de version du projet local a changé. Les fichiers source sont conservés. Vérifiez le dossier du projet et sa version avant de réessayer.',
+  },
   i18n_management: require('../../lib/core/locales/en').i18n_management,
   data_excel: {
     arguments: "Vérifiez l’opération Excel, le formulaire standard, les arguments et l’aide.",
@@ -1624,6 +1637,7 @@ module.exports = {
     canvas_icon_export_unavailable: 'Ligne {2} : la bibliothèque d’icônes du runtime Yida {0} n’exporte pas {1}. Choisissez une icône prise en charge et recompilez. Alternatives : {3}.',
     canvas_unbound_identifiers: 'Le code source Code Canvas contient des identifiants non déclarés : {0}. Ajoutez dans le même fichier la déclaration import, fonction, Ref, état ou variable locale manquante et conservez le même nom pour toutes les références. Si un environnement non standard fournit l’identifiant, utilisez explicitement window.<name> ou parentWindow.<name> et vérifiez d’abord son existence.',
     canvas_instance_api_unavailable: 'Les composants Code Canvas ne peuvent pas utiliser ces API d’instance JSX de la plateforme : {0}. Utilisez les hooks React, props ou le pont de données window.__OPENYIDA_YIDA_API__.',
+    canvas_workspace_mount_unsupported: 'Le traitement au chargement de la page ne peut pas être conservé en toute sécurité. Convertissez-le en fonction ou en référence d’action avant de lier le code de l’application.',
     step_login: '\n🔑 Step 2 : Lecture des identifiants',
     step_publish: '\n📤 Step 3 : Publication du schéma\n',
     resend_save_csrf: '  🔄 Resending saveFormSchema request (csrf_token refreshed)...',

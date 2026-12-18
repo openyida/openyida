@@ -19,7 +19,7 @@ const {
   httpGet,
 } = require('../lib/core/utils');
 const { buildBrowserHandoff } = require('../lib/core/browser-handoff');
-const { resetTraceContext } = require('../lib/core/trace-context');
+const { initTraceContext, resetTraceContext } = require('../lib/core/trace-context');
 
 jest.mock('../lib/auth/token-auth', () => ({
   getAccessToken: jest.fn(() => 'test-access-token'),
@@ -249,6 +249,29 @@ function closeServer(server) {
 // ── HTTP redirect login detection ────────────────────────────────────
 
 describe('http redirect login detection', () => {
+  test('application preview context is captured in memory and sent separately from bearer identity', async () => {
+    const headers = [];
+    const server = http.createServer((req, res) => {
+      headers.push(req.headers);
+      res.setHeader('Set-Cookie', ['unrelated=do-not-use; HttpOnly', '__previewVersion=server-context; HttpOnly']);
+      res.end(JSON.stringify({ success: true }));
+    });
+    const port = await listen(server);
+    let previewVersion;
+    try {
+      initTraceContext({ args: ['--session-id', 'workspace-session'], env: {} });
+      await httpGet(`http://127.0.0.1:${port}`, '/context', {}, {
+        silentStatus: true, onPreviewVersion: value => { previewVersion = value; },
+      });
+      expect(previewVersion).toBe('server-context');
+      await httpPost(`http://127.0.0.1:${port}`, '/save', '', { silentStatus: true, previewVersion });
+      expect(headers[1]['x-yida-preview-version']).toBe('server-context');
+      expect(headers[1].authorization).toBe('Bearer test-access-token');
+      expect(headers[1].cookie).toBeUndefined();
+      expect(headers[0]['x-yida-preview-version']).toBeUndefined();
+      expect(headers.every(header => header['openyida-x-sessionid'] === undefined)).toBe(true);
+    } finally { resetTraceContext(); await closeServer(server); }
+  });
   test('httpPost 将 302 跳转识别为需要重新登录', async () => {
     const server = http.createServer((req, res) => {
       res.statusCode = 302;

@@ -359,7 +359,8 @@ const MAX_TARBALL_BYTES = 3200 * 1024;
 // PR 与 main 的 Fast 主题修复合并测试时为 11,076,545 字节；再推进一档 16 KiB。
 // The same two shipped files measure 11,294,936 unpacked bytes; next 16 KiB step.
 // The same combined build measures 11,374,078 unpacked bytes.
-const MAX_UNPACKED_BYTES = 11 * 1024 * 1024;
+// Multi-file workspace CLI, samples and guides: 946 entries, 11,662,446 unpacked bytes.
+const MAX_UNPACKED_BYTES = 11424 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -434,10 +435,14 @@ const MAX_UNPACKED_BYTES = 11 * 1024 * 1024;
 // QwenWork mascot catalog and generation/hosting guide add exactly two shipped
 // files. Raster originals stay outside npm; the catalog uses verified PC URLs.
 // The combined build ships 906 files, including the seed receipt lock.
-const MAX_ENTRY_COUNT = 920;
+const MAX_ENTRY_COUNT = 946;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
+  'lib/app/workspace-page-guard.js',
+  ...['build.js', 'local.js', 'inspect.js', 'authoring.js', 'compare.js', 'selection.js', 'portable.js', 'page-bridge.js', 'cli-contract.js', 'runtime-contract.json', 'authoring-contract.json']
+    .map(name => `lib/code-workspace/${name}`),
+  'yida-skills/skills/yida-code-workspace/references/tools.md',
   'lib/auth/codex-windows.js',
   'lib/auth/diagnose.js',
   'yida-skills/skills/yida-login/references/codex-windows.md',
@@ -540,6 +545,10 @@ const REQUIRED_PACKAGE_FILES = [
   'lib/app/mobile-brand-tokens.js',
   'lib/app/report-theme-tokens.js',
   'lib/report/analysis-presentation.js',
+  'lib/samples/yida-code-workspace/analysis-card.jsx',
+  'lib/samples/yida-code-workspace/analysis-content.jsx',
+  'lib/samples/yida-code-workspace/analysis-card.css',
+  'yida-skills/skills/yida-code-workspace/references/analysis-cards.md',
   ...['analysis-card-content', 'analysis-card-explorer', 'canvas-analysis-card']
     .map(name => `lib/samples/openyida-scaffold/${name}.canvas.jsx`),
   ...['analysis-metric', 'analysis-chart', 'analysis-echarts']
