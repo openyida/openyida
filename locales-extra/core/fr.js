@@ -6,6 +6,10 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_batch: {
+    failed: 'Validation du lot impossible ({0}). Vérifiez les données, les droits et le plan.',
+    stopped: 'Lot arrêté ({0}). Vérifiez le reçu et ne répétez pas les écritures.',
+  },
   data_excel: {
     arguments: "Vérifiez l’opération Excel, le formulaire standard, les arguments et l’aide.",
     file: "Sélectionnez un fichier local dans un format et une taille pris en charge.",

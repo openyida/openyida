@@ -7,6 +7,10 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_batch: {
+    failed: '批量操作未通過驗證（{0}）。請檢查輸入、權限及計劃。',
+    stopped: '批量操作已停止（{0}）。請核對回執，勿重複寫入。',
+  },
   data_excel: {
     arguments: "請檢查 Excel 操作、普通表單、參數及說明。",
     file: "請提供支援且未超出大小限制的本機檔案。",

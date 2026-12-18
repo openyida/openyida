@@ -6,6 +6,10 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_batch: {
+    failed: '일괄 작업 검증 실패({0}). 입력, 권한 및 계획을 확인하세요.',
+    stopped: '일괄 작업 중지({0}). 기록을 확인하고 중복 저장하지 마세요.',
+  },
   data_excel: {
     arguments: "Excel 작업, 일반 양식, 인수 및 도움말을 확인하세요.",
     file: "지원되는 형식과 크기 제한을 충족하는 로컬 파일을 지정하세요.",
