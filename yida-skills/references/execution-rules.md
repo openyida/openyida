@@ -11,6 +11,8 @@
 
 按环境、组织、appType 保存本轮 CLI 原始回执。
 
+业务关联、流程及自动化按[平台能力契约与任务结束条件](platform-contracts.md)确定证据范围与结束条件。配置回读、实际运行验收和业务持续对账分别记录；复用有效结论不取消 CLI 的必要校验，也不自动新增定时扫描。
+
 ### 应用运行态主题
 
 使用 `openyida app-theme runtime <appType> --json` 读取实际主题准入和生效模式。`themeCapability=modern` 要求服务端 Agent 来源有效、`appThemeEnable=y` 且 `appThemeMode=modern`；旧版返回 `legacy`。查询失败、缺失字段或身份不一致时保持未核实，不能改用应用详情里的保存值推断新版。接口不提供 `isV4`，平台版本和灰度由服务端决定。
