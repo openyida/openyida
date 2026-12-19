@@ -215,4 +215,31 @@ describe('connector shared contract', () => {
     expect(() => canonicalizeConnectorTestResponse({ statusCode: 200 }))
       .toThrow('连接器测试返回了无法识别的响应契约。');
   });
+
+  test('normalizes nested Object Body childList and children paths for connector actions', () => {
+    const { normalizeOperations } = require('../lib/connector/operation-normalizer');
+    const operations = normalizeOperations([{
+      operationId: 'syncNested',
+      url: 'sync',
+      inputs: [
+        {
+          name: 'Body',
+          paramLocation: 'body',
+          componentName: 'ObjectField',
+          children: [
+            {
+              name: 'nestedField',
+              componentName: 'TextField',
+              required: true,
+            },
+          ],
+        },
+      ],
+    }]);
+    const input = operations[0].inputs[0];
+    expect(input.childList).toHaveLength(1);
+    expect(input.childList[0].name).toBe('nestedField');
+    expect(input.children).toHaveLength(1);
+    expect(input.children[0].name).toBe('nestedField');
+  });
 });
