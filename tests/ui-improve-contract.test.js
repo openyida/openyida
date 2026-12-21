@@ -24,7 +24,7 @@ describe('UI improvement discovery and CLI contracts', () => {
 
   test('human and machine skill descriptions stay identical', () => {
     const frontmatter = read(path.join(designDir, 'SKILL.md')).split('---')[1];
-    const description = frontmatter.split('description: >')[1].trim().split('\n').map(line => line.trim()).join(' ');
+    const description = require('js-yaml').load(frontmatter).description;
     const entry = JSON.parse(read(path.join(root, 'yida-skills/skills-index.json'))).skills.find(skill => skill.name === 'yida-design');
     expect(entry.description).toBe(description);
   });

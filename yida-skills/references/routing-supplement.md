@@ -19,7 +19,14 @@
 
 同名卡片按配置归属分流：独立 CARD 资源与页面里的 Canvas/React 展示组件分别处理。页面存在 CARD 引用时，改页面外层仍选页面/UI 技能；只有明确修改源卡片才选 `yida-data-card`。FORM 也可能是原生卡片的数据源，ID 前缀本身不构成选择依据。
 
-如果工具能读取索引，按这个顺序匹配：先用 `route_groups[].signals` 命中 `yida-skills/<area>` 大类；只在该 `category` 下用 skill 的 `description`、`tags`、`aliases`、`positive_signals` 精排；命中 `negative_signals` 的候选降权或剔除；再用“高频分歧”覆盖易混场景；最后调用 `use_skill`。`command_ids` 只用于解释该技能可能调用哪些 CLI，不要替代技能加载；`done_when` 只用于判断完成条件。`category` 是路由目录，不是技能路径，必须保持 `yida-skills/<简名>` 格式。
+工具能读取索引时，按以下顺序选择：
+
+1. 根据 `route_groups[].signals` 确定 `yida-skills/<area>` 任务分类。
+2. 只在该 `category` 下，根据 `description`、`tags`、`aliases` 和 `positive_signals` 比较候选技能。与 `negative_signals` 冲突的候选不优先选择；有明确禁止条件时直接排除。
+3. 对照主入口的“高频分歧”，确认实际修改对象和用户授权，再选定一个主技能。
+4. 调用 `use_skill` 加载；没有该工具时，按索引中的技能 `path` 读取文档。
+
+`command_ids` 说明技能可能使用的 CLI，不能代替技能加载；`done_when` 用于判断是否完成。`category` 是分类标识，不是文档路径，格式为 `yida-skills/<简名>`。
 
 ## 无独立子技能的 CLI
 
