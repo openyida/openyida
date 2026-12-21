@@ -6,6 +6,12 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_history: {
+    invalid_arguments: "Formular, Datensatz, Seitennummer und Stapelparameter prüfen.",
+    request_failed: "Verlauf nicht lesbar. Anmeldung, Berechtigungen und Antwortformat prüfen.",
+    forbidden: "Sie dürfen diesen Verlauf nicht anzeigen.",
+    target_unverified: "Formular, Datensatz oder Stapel auf der angegebenen Seite konnte nicht bestätigt werden.",
+  },
   data_excel: {
     arguments: "Prüfen Sie Excel-Vorgang, Standardformular, Argumente und Hilfe.",
     file: "Wählen Sie eine lokale Datei in einem unterstützten Format und innerhalb der Größenbeschränkung.",
