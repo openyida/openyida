@@ -6,7 +6,17 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_history: {
+    invalid_arguments: "일반 양식, 레코드, 페이지 및 일괄 작업 상세 매개변수를 확인하세요.",
+    request_failed: "기록을 불러올 수 없습니다. 로그인 상태, 권한 및 응답 형식을 확인하세요.",
+    forbidden: "이 기록을 볼 권한이 없습니다.",
+    target_unverified: "양식, 레코드 또는 지정한 목록 페이지의 일괄 작업을 확인할 수 없습니다.",
+  },
   data_batch: {
+    pending: '일괄 수정이 접수되었습니다. 다시 제출하지 말고 나중에 --status 로 결과를 확인하세요.',
+    confirm_upload: '대조를 위해 {0}행을 Yida에 업로드할지 확인하세요. 파일은 보관되며 기록은 변경되지 않습니다.',
+    confirm_update: '목록을 검토하고 {0}건의 수정을 확인하세요. 되돌릴 수 없습니다.',
+    confirm_delete: '{0}건 삭제를 명시적으로 확인하세요. 관련 데이터에 영향을 줄 수 있으며 복구는 보장되지 않습니다.',
     failed: '일괄 작업 검증 실패({0}). 입력, 권한 및 계획을 확인하세요.',
     stopped: '일괄 작업 중지({0}). 기록을 확인하고 중복 저장하지 마세요.',
   },
@@ -2602,7 +2612,8 @@ module.exports.batch = {
 
 module.exports.data_verify = {
   'binding_invalid': '페이지 데이터 바인딩이 실제 필드 또는 옵션과 일치하지 않습니다. details를 확인하세요.',
-  "invalid_usage": "--verify-write는 일반 폼 create/update 전용 플래그입니다.",
+  "invalid_usage": "--verify-write는 양식 및 프로세스 create/update 전용 플래그입니다.",
+  "write_unverified": "프로세스 쓰기 결과를 확인할 수 없습니다. 다시 제출하지 말고 기존 인스턴스를 확인하세요.",
   "preflight_failed": "데이터 쓰기 사전 검증 실패 ({0}개 문제).",
   "readback_failed": "쓰기가 수락되었지만 다시 읽은 결과를 검증할 수 없습니다. 기존 레코드를 확인하고 쓰기를 반복하지 마세요.",
   "mismatch": "쓰기가 수락되었지만 다시 읽은 필드가 제출한 데이터와 다릅니다."

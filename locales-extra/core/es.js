@@ -6,7 +6,17 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_history: {
+    invalid_arguments: "Revisa el formulario, el registro, la paginación y los parámetros del lote.",
+    request_failed: "No se pudo leer el historial. Revisa la sesión, los permisos y el formato de respuesta.",
+    forbidden: "No tienes permiso para ver este historial.",
+    target_unverified: "No se pudo verificar el formulario, el registro o el lote en la página indicada.",
+  },
   data_batch: {
+    pending: 'Se aceptó la actualización por lotes. Consulte el resultado con --status más tarde sin volver a enviarla.',
+    confirm_upload: 'Confirme la carga de {0} filas a Yida para cotejo. El archivo se conserva sin modificar registros.',
+    confirm_update: 'Revise la lista y confirme la modificación de {0} registros. Es irreversible.',
+    confirm_delete: 'Confirme expresamente la eliminación de {0} registros. Puede afectar datos relacionados y no se garantiza su recuperación.',
     failed: 'Error al validar el lote ({0}). Revise la entrada, los permisos y el plan.',
     stopped: 'Lote detenido ({0}). Revise el recibo y no repita las escrituras.',
   },
@@ -2603,7 +2613,8 @@ module.exports.batch = {
 
 module.exports.data_verify = {
   'binding_invalid': 'Los enlaces de datos no coinciden con los campos u opciones reales. Consulte details.',
-  "invalid_usage": "--verify-write es una opción exclusiva de create/update de formularios ordinarios.",
+  "invalid_usage": "--verify-write solo se aplica a create/update de formularios y procesos.",
+  "write_unverified": "Escritura del proceso sin confirmar. Compruebe las instancias existentes sin volver a enviar.",
   "preflight_failed": "Falló la validación previa de los datos ({0} problemas).",
   "readback_failed": "Escritura aceptada, pero no se verificó la lectura. Revise el registro existente; no repita la escritura.",
   "mismatch": "Escritura aceptada, pero los campos leídos difieren de los datos enviados."

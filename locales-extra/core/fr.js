@@ -6,7 +6,17 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_history: {
+    invalid_arguments: "Vérifiez le formulaire, la fiche, la pagination et les paramètres du lot.",
+    request_failed: "Lecture impossible. Vérifiez la connexion, les autorisations et le format de réponse.",
+    forbidden: "Vous ne pouvez pas consulter cet historique.",
+    target_unverified: "Impossible de vérifier le formulaire, la fiche ou le lot sur la page demandée.",
+  },
   data_batch: {
+    pending: 'La modification groupée a été acceptée. Vérifiez le résultat avec --status plus tard sans la renvoyer.',
+    confirm_upload: 'Confirmez l’envoi de {0} lignes à Yida pour comparaison. Le fichier est conservé sans modifier les données.',
+    confirm_update: 'Vérifiez la liste et confirmez la modification irréversible de {0} enregistrements.',
+    confirm_delete: 'Confirmez explicitement la suppression de {0} enregistrements. Les données liées peuvent être affectées et la restauration n’est pas garantie.',
     failed: 'Validation du lot impossible ({0}). Vérifiez les données, les droits et le plan.',
     stopped: 'Lot arrêté ({0}). Vérifiez le reçu et ne répétez pas les écritures.',
   },
@@ -2603,7 +2613,8 @@ module.exports.batch = {
 
 module.exports.data_verify = {
   'binding_invalid': 'Les liaisons de données ne correspondent pas aux champs ou options réels. Consultez details.',
-  "invalid_usage": "--verify-write est un indicateur réservé à create/update des formulaires ordinaires.",
+  "invalid_usage": "--verify-write est réservé à create/update des formulaires et processus.",
+  "write_unverified": "Écriture du processus non confirmée. Vérifiez les instances existantes sans renvoyer la demande.",
   "preflight_failed": "Échec du contrôle préalable des données ({0} problèmes).",
   "readback_failed": "Écriture acceptée, mais relecture non vérifiée. Contrôlez le dossier existant sans répéter l’écriture.",
   "mismatch": "Écriture acceptée, mais les champs relus diffèrent des données envoyées."

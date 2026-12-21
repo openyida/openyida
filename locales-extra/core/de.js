@@ -6,7 +6,17 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_history: {
+    invalid_arguments: "Formular, Datensatz, Seitennummer und Stapelparameter prüfen.",
+    request_failed: "Verlauf nicht lesbar. Anmeldung, Berechtigungen und Antwortformat prüfen.",
+    forbidden: "Sie dürfen diesen Verlauf nicht anzeigen.",
+    target_unverified: "Formular, Datensatz oder Stapel auf der angegebenen Seite konnte nicht bestätigt werden.",
+  },
   data_batch: {
+    pending: 'Die Stapeländerung wurde angenommen. Ergebnis später mit --status prüfen. Nicht erneut senden.',
+    confirm_upload: 'Upload von {0} Zeilen zum Abgleich in Yida bestätigen. Die Datei bleibt gespeichert. Keine Datenänderung.',
+    confirm_update: 'Liste prüfen und Änderung von {0} Datensätzen bestätigen. Nicht rückgängig zu machen.',
+    confirm_delete: 'Löschen von {0} Datensätzen ausdrücklich bestätigen. Verknüpfte Daten können betroffen sein. Wiederherstellung ohne Garantie.',
     failed: 'Stapelprüfung fehlgeschlagen ({0}). Eingaben, Berechtigungen und Plan prüfen.',
     stopped: 'Stapel angehalten ({0}). Beleg prüfen und Schreibvorgänge nicht wiederholen.',
   },
@@ -2601,7 +2611,8 @@ module.exports.batch = {
 
 module.exports.data_verify = {
   'binding_invalid': 'Die Datenbindungen stimmen nicht mit den tatsächlichen Feldern oder Optionen überein. Siehe details.',
-  "invalid_usage": "--verify-write ist ein Schalter nur für create/update gewöhnlicher Formulare.",
+  "invalid_usage": "--verify-write ist nur für create/update von Formularen und Prozessen verfügbar.",
+  "write_unverified": "Prozessänderung nicht bestätigt. Bestehende Instanzen prüfen und nicht erneut senden.",
   "preflight_failed": "Datenprüfung vor dem Schreiben fehlgeschlagen ({0} Probleme).",
   "readback_failed": "Schreiben akzeptiert, Rücklesen jedoch nicht verifiziert. Prüfen Sie den vorhandenen Datensatz; wiederholen Sie das Schreiben nicht.",
   "mismatch": "Schreiben akzeptiert, aber die zurückgelesenen Felder unterscheiden sich von den gesendeten Daten."

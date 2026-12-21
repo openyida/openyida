@@ -6,7 +6,17 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_history: {
+    invalid_arguments: "通常フォーム、レコード、ページ、バッチ詳細の指定を確認してください。",
+    request_failed: "履歴を取得できません。ログイン状態、権限、応答形式を確認してください。",
+    forbidden: "この履歴を表示する権限がありません。",
+    target_unverified: "フォーム、レコード、または指定ページのバッチを確認できません。",
+  },
   data_batch: {
+    pending: '一括更新は受け付けられました。再送信せず、後ほど --status で結果を確認してください。',
+    confirm_upload: '照合用に {0} 行を宜搭にアップロードします。ファイルは保存され、レコードは変更されません。確認してください。',
+    confirm_update: '一覧を確認し、{0} 件の更新を承認してください。元に戻せません。',
+    confirm_delete: '{0} 件の削除を明示的に承認してください。関連データに影響する可能性があり、復元は保証されません。',
     failed: '一括操作の検証に失敗しました（{0}）。入力、権限、計画を確認してください。',
     stopped: '一括操作を停止しました（{0}）。結果を確認し、書き込みを繰り返さないでください。',
   },
@@ -2530,7 +2540,8 @@ module.exports.batch = {
 
 module.exports.data_verify = {
   'binding_invalid': 'ページのデータ参照が実際の項目または選択肢と一致しません。details を確認してください。',
-  "invalid_usage": "--verify-write は通常フォームの create/update 専用フラグです。",
+  "invalid_usage": "--verify-write は通常フォームとプロセスの create/update 専用フラグです。",
+  "write_unverified": "プロセスの書き込み結果は未確認です。再送信せず、既存のインスタンスを確認してください。",
   "preflight_failed": "データ書き込みの事前検証に失敗しました（{0} 件）。",
   "readback_failed": "書き込みは受理されましたが、読み戻しを検証できません。既存レコードを確認し、書き込みを繰り返さないでください。",
   "mismatch": "書き込みは受理されましたが、読み戻したフィールドが送信データと一致しません。"

@@ -6,7 +6,17 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_history: {
+    invalid_arguments: "Verifique o formulário, o registro, a paginação e os parâmetros do lote.",
+    request_failed: "Não foi possível ler o histórico. Verifique a sessão, as permissões e o formato da resposta.",
+    forbidden: "Você não tem permissão para ver este histórico.",
+    target_unverified: "Não foi possível verificar o formulário, o registro ou o lote na página indicada.",
+  },
   data_batch: {
+    pending: 'A atualização em lote foi aceita. Verifique o resultado com --status mais tarde sem reenviar.',
+    confirm_upload: 'Confirme o envio de {0} linhas ao Yida para comparação. O arquivo é mantido sem alterar registros.',
+    confirm_update: 'Confira a lista e confirme a alteração de {0} registros. Esta ação é irreversível.',
+    confirm_delete: 'Confirme explicitamente a exclusão de {0} registros. Dados relacionados podem ser afetados e a recuperação não é garantida.',
     failed: 'Falha ao validar o lote ({0}). Confira os dados, as permissões e o plano.',
     stopped: 'Lote interrompido ({0}). Confira o recibo e não repita as gravações.',
   },
@@ -2603,7 +2613,8 @@ module.exports.batch = {
 
 module.exports.data_verify = {
   'binding_invalid': 'As vinculações de dados não correspondem aos campos ou opções reais. Consulte details.',
-  "invalid_usage": "--verify-write é uma opção exclusiva de create/update de formulários comuns.",
+  "invalid_usage": "--verify-write aplica-se apenas a create/update de formulários e processos.",
+  "write_unverified": "Gravação do processo não confirmada. Verifique as instâncias existentes sem reenviar.",
   "preflight_failed": "Falha na validação prévia dos dados ({0} problemas).",
   "readback_failed": "Gravação aceita, mas a leitura não foi verificada. Confira o registro existente; não repita a gravação.",
   "mismatch": "Gravação aceita, mas os campos lidos diferem dos dados enviados."

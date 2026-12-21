@@ -6,7 +6,17 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_history: {
+    invalid_arguments: "Kiểm tra biểu mẫu, bản ghi, phân trang và tham số chi tiết của lô.",
+    request_failed: "Không thể đọc lịch sử. Hãy kiểm tra đăng nhập, quyền và định dạng phản hồi.",
+    forbidden: "Bạn không có quyền xem lịch sử này.",
+    target_unverified: "Không thể xác minh biểu mẫu, bản ghi hoặc lô trên trang đã chọn.",
+  },
   data_batch: {
+    pending: 'Đã tiếp nhận cập nhật hàng loạt. Hãy kiểm tra kết quả bằng --status sau, không gửi lại.',
+    confirm_upload: 'Xác nhận tải {0} dòng lên Yida để đối chiếu. Tệp được lưu và chưa sửa bản ghi.',
+    confirm_update: 'Kiểm tra danh sách và xác nhận sửa {0} bản ghi. Không thể hoàn tác.',
+    confirm_delete: 'Xác nhận rõ việc xóa {0} bản ghi. Có thể ảnh hưởng dữ liệu liên quan và không đảm bảo khôi phục.',
     failed: 'Xác thực lô thất bại ({0}). Kiểm tra dữ liệu, quyền và kế hoạch.',
     stopped: 'Lô đã dừng ({0}). Kiểm tra biên nhận và không ghi lại dữ liệu.',
   },
@@ -2601,7 +2611,8 @@ module.exports.batch = {
 
 module.exports.data_verify = {
   'binding_invalid': 'Liên kết dữ liệu không khớp trường hoặc tùy chọn thực tế. Xem details.',
-  "invalid_usage": "--verify-write chỉ là cờ dành cho create/update biểu mẫu thông thường.",
+  "invalid_usage": "--verify-write chỉ dùng cho create/update biểu mẫu và quy trình.",
+  "write_unverified": "Chưa xác nhận kết quả ghi quy trình. Hãy kiểm tra các phiên bản hiện có và không gửi lại.",
   "preflight_failed": "Kiểm tra dữ liệu trước khi ghi thất bại ({0} vấn đề).",
   "readback_failed": "Đã chấp nhận ghi nhưng chưa xác minh được dữ liệu đọc lại. Kiểm tra bản ghi hiện có; không ghi lại.",
   "mismatch": "Đã chấp nhận ghi nhưng các trường đọc lại khác với dữ liệu đã gửi."

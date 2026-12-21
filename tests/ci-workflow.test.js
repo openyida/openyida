@@ -44,14 +44,27 @@ describe('CI workflow triggers', () => {
   test('runs the complete macOS suite serially without weakening deadlines or coverage', () => {
     const steps = workflow.jobs.test.steps;
     const mac = steps.find(step => step.name === 'Run macOS tests serially');
-    const linux = steps.find(step => step.name === 'Run tests');
     expect(mac.if).toBe("runner.os == 'macOS'");
     const args = mac.run.split(/\s+/);
     expect(args).toEqual(['node', '--expose-gc', 'node_modules/jest/bin/jest.js', '--runInBand', '--logHeapUsage']);
-    expect(linux.if).toBe("runner.os == 'Linux'");
-    expect(linux.run).toBe('npm run test:unit');
     const native = steps.find(step => step.name === 'Verify native Local Agent processes and runtime');
     expect(native.if).toBe("(success() || failure()) && (runner.os == 'Windows' || runner.os == 'macOS')");
     expect(native.run).toBe('node scripts/local-agent-native-smoke.js');
+  });
+
+  test('isolates the Linux Chrome probe and keeps every suite in exactly one partition', () => {
+    const steps = workflow.jobs.test.steps;
+    const probe = steps.find(step => step.name === 'Run Linux browser probe');
+    const remaining = steps.find(step => step.name === 'Run tests');
+    expect(probe.if).toBe("runner.os == 'Linux'");
+    expect(probe.run.split(/\s+/)).toContain('--runInBand');
+    const serialSuites = probe.run.split('--runTestsByPath ')[1].trim().split(/\s+/);
+    const excludedSuites = remaining.run.split('--testPathIgnorePatterns ')[1].trim().split(/\s+/);
+    expect(serialSuites).toEqual(['tests/analysis-theme-browser.test.js']);
+    expect(new Set(serialSuites).size).toBe(serialSuites.length);
+    expect(excludedSuites.slice().sort()).toEqual(serialSuites.slice().sort());
+    expect(serialSuites.every(suite => fs.existsSync(path.join(__dirname, '..', suite)))).toBe(true);
+    expect(remaining.if).toBe("(success() || failure()) && runner.os == 'Linux'");
+    expect(steps.indexOf(probe)).toBeLessThan(steps.indexOf(remaining));
   });
 });

@@ -17,6 +17,15 @@ function context() {
 }
 
 describe('managed task-grant preflight', () => {
+  test('report edits respect app boundaries and dry-run is not a mutation', () => {
+    const args = ['edit', 'APP_BOUND', 'REPORT_1', '--file', 'edits.json'];
+    expect(assertManagedInvocation('report', args, { env: context() })).toMatchObject({ appType: 'APP_BOUND' });
+    expect(classifyManagedMutation('report', args)).toEqual({ operation: 'update_report', formUuid: 'REPORT_1' });
+    expect(classifyManagedMutation('report', [...args, '--dry-run'])).toBeNull();
+    expect(() => assertManagedInvocation('report', ['edit', 'APP_OTHER', ...args.slice(2)], { env: context() }))
+      .toThrow(expect.objectContaining({ code: 'MANAGED_APP_MISMATCH' }));
+  });
+
   test('report preflight retains the app boundary without recording a create mutation', () => {
     const args = ['APP_BOUND', '经营报表', 'report.json', '--check', '--json'];
     expect(assertManagedInvocation('create-report', args, { env: context() })).toMatchObject({ appType: 'APP_BOUND' });
