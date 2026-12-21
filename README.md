@@ -659,6 +659,8 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | `openyida data update form <appType> --inst-id <formInstId> --form-uuid <formUuid> (--data-json <JSON>\|--data-file .cache/openyida/data.json) --expect-form-name <name> --expect-form-type receipt [--use-latest-version y] [--resolve-aliases] [--verify-write]` |  |
 | `openyida data delete form <appType> <formUuid> --inst-id <formInstId> --expect-form-name <name> --expect-form-type receipt --confirm [--json]` |  |
 | `openyida data query subform <appType> <formUuid> --inst-id <formInstId> --table-field-id <fieldId\|alias> [--page N] [--size N] [--resolve-aliases]` |  |
+| `openyida data query subform <appType> <formUuid> --inst-id <formInstId> --table-field-id <fieldId\|alias> --complete [--resolve-aliases]` |  |
+| `openyida data update subform <appType> <formUuid> --inst-id <formInstId> --table-field-id <fieldId\|alias> --expect-form-name <name> --expect-form-type receipt --data-file .cache/openyida/patch.json [--resolve-aliases] [--confirm-plan <hash>] [--confirm-delete <rowIds>]` |  |
 | `openyida data query process <appType> <formUuid> [--page N] [--size N] [--search-json JSON\|--search-file .cache/openyida/search.json] [--resolve-aliases] [--task-id ID] [--instance-status STATUS] [--approved-result RESULT]` |  |
 | `openyida data query process <appType> <formUuid> --current-approver <userId> [--count] [--size 100] [--max-pages 1000] [--search-json JSON\|--search-file PATH] [--resolve-aliases]` |  |
 | `openyida data get process <appType> --process-inst-id <processInstanceId>` |  |

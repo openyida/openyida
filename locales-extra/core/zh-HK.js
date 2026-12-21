@@ -2574,6 +2574,11 @@ module.exports.data_verify = {
   "mismatch": "寫入已獲接受，但回讀欄位與提交內容不一致。"
 };
 
+module.exports.data_subform = {
+  blocked: '子表操作已阻止（{0}）。請檢查目標、權限與快照。',
+  unverified: '子表儲存結果未核實，請回讀原記錄，切勿重複寫入。',
+};
+
 module.exports.data_clear = {
   preflight_failed: "無法安全清空日期欄位。請核對欄位校驗、原版本與記錄資料；主表日期清空須單獨提交，不能同時更新其他欄位或升級版本。",
   write_unverified: "日期清空結果尚未確認。請回讀原記錄，勿重複提交。",

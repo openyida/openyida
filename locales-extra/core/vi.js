@@ -2611,6 +2611,11 @@ module.exports.data_verify = {
   "mismatch": "Đã chấp nhận ghi nhưng các trường đọc lại khác với dữ liệu đã gửi."
 };
 
+module.exports.data_subform = {
+  blocked: 'Đã chặn thao tác biểu mẫu con ({0}). Kiểm tra đích, quyền và dữ liệu.',
+  unverified: 'Chưa xác minh việc lưu. Đọc lại bản ghi gốc, không ghi lại.',
+};
+
 module.exports.data_clear = {
   preflight_failed: "Không thể xóa giá trị ngày an toàn. Kiểm tra quy tắc xác thực, phiên bản gốc và bản ghi. Gửi thao tác xóa ngày ở bảng chính riêng với các cập nhật khác và nâng cấp phiên bản.",
   write_unverified: "Chưa xác nhận kết quả xóa ngày. Đọc lại bản ghi hiện có trước khi thử ghi lần nữa.",

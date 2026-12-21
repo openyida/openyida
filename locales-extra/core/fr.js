@@ -2613,6 +2613,11 @@ module.exports.data_verify = {
   "mismatch": "Écriture acceptée, mais les champs relus diffèrent des données envoyées."
 };
 
+module.exports.data_subform = {
+  blocked: 'Opération de sous-formulaire bloquée ({0}). Vérifiez la cible, les droits et les données.',
+  unverified: 'Enregistrement non vérifié. Relisez la fiche sans répéter l’écriture.',
+};
+
 module.exports.data_clear = {
   preflight_failed: "Impossible de vider les dates en toute sécurité. Vérifiez la validation, la version initiale et le dossier. Envoyez la suppression des dates principales séparément des autres modifications et des mises à niveau.",
   write_unverified: "Le résultat de la suppression des dates est non confirmé. Relisez le dossier existant avant toute nouvelle écriture.",
