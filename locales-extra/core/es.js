@@ -2599,7 +2599,8 @@ module.exports.batch = {
 
 module.exports.data_verify = {
   'binding_invalid': 'Los enlaces de datos no coinciden con los campos u opciones reales. Consulte details.',
-  "invalid_usage": "--verify-write es una opción exclusiva de create/update de formularios ordinarios.",
+  "invalid_usage": "--verify-write solo se aplica a create/update de formularios y procesos.",
+  "write_unverified": "Escritura del proceso sin confirmar. Compruebe las instancias existentes sin volver a enviar.",
   "preflight_failed": "Falló la validación previa de los datos ({0} problemas).",
   "readback_failed": "Escritura aceptada, pero no se verificó la lectura. Revise el registro existente; no repita la escritura.",
   "mismatch": "Escritura aceptada, pero los campos leídos difieren de los datos enviados."

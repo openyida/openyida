@@ -2560,7 +2560,8 @@ module.exports.batch = {
 
 module.exports.data_verify = {
   'binding_invalid': '頁面資料綁定與實際欄位或選項不符，請查看 details。',
-  "invalid_usage": "--verify-write 僅支援普通表單 create/update，且不接受參數值。",
+  "invalid_usage": "--verify-write 僅支援普通表單及流程實例 create/update，且不接受參數值。",
+  "write_unverified": "流程寫入結果尚未確認，請核實已有實例，勿重複提交。",
   "preflight_failed": "資料寫入預檢未通過（{0} 項問題）。",
   "readback_failed": "寫入已獲接受，但無法驗證回讀結果。請核實現有實例，勿重複寫入。",
   "mismatch": "寫入已獲接受，但回讀欄位與提交內容不一致。"

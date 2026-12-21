@@ -297,11 +297,15 @@ openyida process preview APP_XXX PROC_INST_XXX --output .cache/openyida/process/
 openyida data query form APP_XXX FORM_XXX --page 1 --size 20
 openyida data query form APP_XXX FORM_XXX --dynamic-order '{"dateField_xxx":"-"}'
 openyida data query process APP_XXX FORM_XXX --current-approver USER_ID --count
+openyida data create process APP_XXX FORM_XXX --process-code TPROC_XXX --expect-form-name 申请 --expect-form-type process --data-file request.json --verify-write --json
+openyida data update process APP_XXX --form-uuid FORM_XXX --process-inst-id PROC_INST_XXX --expect-form-name 申请 --expect-form-type process --data-file patch.json --verify-write --json
 openyida data create form APP_XXX FORM_XXX --expect-form-name 客户 --expect-form-type receipt --data-file .cache/openyida/data-import/record.json
 openyida data seed form APP_XXX FORM_XXX --expect-form-name 客户 --records-file .cache/openyida/data-import/customers.json --timezone +08:00 --json
 openyida data seed process APP_XXX FORM_XXX --process-code TPROC_XXX --expect-form-name 申请 --records-file .cache/openyida/data-import/applications.json --json
 openyida get-permission APP_XXX FORM_XXX
 ```
+
+Add `--verify-write` to a single form or process create/update to check the live schema and read back submitted fields. Associations are compared by instance ID, including selections inside subforms. Creating a process starts a real approval. If verification fails after acceptance, inspect the returned instance ID before taking further action. Do not repeat the write.
 
 `--current-approver` takes an exact userId, not a display name. It scans running instances and their current TODO records, counts each matching instance once, and respects the current login's server-authorized data scope. Omit `--count` to include matching instance data. An incomplete scan or permission failure is reported as an error; the result does not claim application-wide visibility.
 
@@ -654,8 +658,8 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | `openyida data query process <appType> <formUuid> [--page N] [--size N] [--search-json JSON\|--search-file .cache/openyida/search.json] [--resolve-aliases] [--task-id ID] [--instance-status STATUS] [--approved-result RESULT]` |  |
 | `openyida data query process <appType> <formUuid> --current-approver <userId> [--count] [--size 100] [--max-pages 1000] [--search-json JSON\|--search-file PATH] [--resolve-aliases]` |  |
 | `openyida data get process <appType> --process-inst-id <processInstanceId>` |  |
-| `openyida data create process <appType> <formUuid> --process-code <processCode> (--data-json <JSON>\|--data-file .cache/openyida/data.json) --expect-form-name <name> --expect-form-type process [--dept-id ID] [--resolve-aliases]` |  |
-| `openyida data update process <appType> --process-inst-id <processInstanceId> --form-uuid <formUuid> (--data-json <JSON>\|--data-file .cache/openyida/data.json) --expect-form-name <name> --expect-form-type process [--resolve-aliases]` |  |
+| `openyida data create process <appType> <formUuid> --process-code <processCode> (--data-json <JSON>\|--data-file .cache/openyida/data.json) --expect-form-name <name> --expect-form-type process [--dept-id ID] [--resolve-aliases] [--verify-write]` |  |
+| `openyida data update process <appType> --process-inst-id <processInstanceId> --form-uuid <formUuid> (--data-json <JSON>\|--data-file .cache/openyida/data.json) --expect-form-name <name> --expect-form-type process [--resolve-aliases] [--verify-write]` |  |
 | `openyida data query operation-records <appType> --process-inst-id <processInstanceId>` |  |
 | `openyida data query process-tasks <appType> --process-inst-id <processInstanceId> [--json]` |  |
 | `openyida data transfer task <appType> --process-inst-id <processInstanceId> --form-uuid <formUuid> --to-user-id <userId> --expect-form-name <name> --expect-form-type process [--remark <text>] [--task-id <taskId>] [--json]` |  |
