@@ -955,6 +955,7 @@ module.exports = {
     failed: '  ❌ 查询失败: {0}',
     no_login: '  ❌ 无法获取有效登录态'
   },
+  initial_value: require('../../lib/core/locales/en').initial_value,
   create_form: {
     create_readback_mismatch: 'The created form does not contain all requested fields. Recover this existing form ID; do not create another form.',
     divider_type_invalid: '不支援的分隔線樣式：{0}。可選值：{1}',
