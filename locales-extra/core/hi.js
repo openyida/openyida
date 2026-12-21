@@ -6,6 +6,12 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_history: {
+    invalid_arguments: "फ़ॉर्म, रिकॉर्ड, पृष्ठ और बैच विवरण के पैरामीटर जाँचें।",
+    request_failed: "इतिहास पढ़ा नहीं जा सका। लॉगिन, अनुमतियाँ और उत्तर का प्रारूप जाँचें।",
+    forbidden: "आपको यह इतिहास देखने की अनुमति नहीं है।",
+    target_unverified: "फ़ॉर्म, रिकॉर्ड या चुने गए पृष्ठ पर बैच की पुष्टि नहीं हो सकी।",
+  },
   data_excel: {
     arguments: "Excel कार्रवाई, सामान्य फ़ॉर्म, तर्क और सहायता देखें।",
     file: "समर्थित प्रकार और आकार की स्थानीय फ़ाइल दें।",
@@ -980,6 +986,7 @@ module.exports = {
     failed: '  ❌ Query failed: {0}',
     no_login: '  ❌ Unable to get valid login credentials'
   },
+  initial_value: require('../../lib/core/locales/en').initial_value,
   create_form: {
     create_readback_mismatch: 'The created form does not contain all requested fields. Recover this existing form ID; do not create another form.',
     divider_type_invalid: 'असमर्थित विभाजक शैली: {0}। समर्थित मान: {1}',
@@ -2597,7 +2604,8 @@ module.exports.batch = {
 
 module.exports.data_verify = {
   'binding_invalid': 'पृष्ठ डेटा बाइंडिंग वास्तविक फ़ील्ड या विकल्पों से मेल नहीं खाती। details देखें।',
-  "invalid_usage": "--verify-write केवल सामान्य फ़ॉर्म के create/update का फ़्लैग है।",
+  "invalid_usage": "--verify-write केवल फ़ॉर्म और प्रक्रिया के create/update का फ़्लैग है।",
+  "write_unverified": "प्रक्रिया लिखने की पुष्टि नहीं हुई। मौजूदा इंस्टेंस जाँचें और दोबारा सबमिट न करें।",
   "preflight_failed": "डेटा लिखने से पहले जाँच विफल ({0} समस्याएँ)।",
   "readback_failed": "लेखन स्वीकार हुआ, लेकिन दोबारा पढ़े परिणाम का सत्यापन नहीं हुआ। मौजूदा रिकॉर्ड जाँचें; लेखन दोहराएँ नहीं।",
   "mismatch": "लेखन स्वीकार हुआ, लेकिन दोबारा पढ़े फ़ील्ड भेजे गए डेटा से अलग हैं।"

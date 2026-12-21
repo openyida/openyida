@@ -6,6 +6,12 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_history: {
+    invalid_arguments: "일반 양식, 레코드, 페이지 및 일괄 작업 상세 매개변수를 확인하세요.",
+    request_failed: "기록을 불러올 수 없습니다. 로그인 상태, 권한 및 응답 형식을 확인하세요.",
+    forbidden: "이 기록을 볼 권한이 없습니다.",
+    target_unverified: "양식, 레코드 또는 지정한 목록 페이지의 일괄 작업을 확인할 수 없습니다.",
+  },
   data_excel: {
     arguments: "Excel 작업, 일반 양식, 인수 및 도움말을 확인하세요.",
     file: "지원되는 형식과 크기 제한을 충족하는 로컬 파일을 지정하세요.",
@@ -980,6 +986,7 @@ module.exports = {
     failed: '  ❌ Query failed: {0}',
     no_login: '  ❌ Unable to get valid login credentials'
   },
+  initial_value: require('../../lib/core/locales/en').initial_value,
   create_form: {
     create_readback_mismatch: 'The created form does not contain all requested fields. Recover this existing form ID; do not create another form.',
     divider_type_invalid: '지원하지 않는 구분선 스타일: {0}. 지원 값: {1}',
@@ -2598,7 +2605,8 @@ module.exports.batch = {
 
 module.exports.data_verify = {
   'binding_invalid': '페이지 데이터 바인딩이 실제 필드 또는 옵션과 일치하지 않습니다. details를 확인하세요.',
-  "invalid_usage": "--verify-write는 일반 폼 create/update 전용 플래그입니다.",
+  "invalid_usage": "--verify-write는 양식 및 프로세스 create/update 전용 플래그입니다.",
+  "write_unverified": "프로세스 쓰기 결과를 확인할 수 없습니다. 다시 제출하지 말고 기존 인스턴스를 확인하세요.",
   "preflight_failed": "데이터 쓰기 사전 검증 실패 ({0}개 문제).",
   "readback_failed": "쓰기가 수락되었지만 다시 읽은 결과를 검증할 수 없습니다. 기존 레코드를 확인하고 쓰기를 반복하지 마세요.",
   "mismatch": "쓰기가 수락되었지만 다시 읽은 필드가 제출한 데이터와 다릅니다."

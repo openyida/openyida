@@ -6,6 +6,12 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_history: {
+    invalid_arguments: "Vérifiez le formulaire, la fiche, la pagination et les paramètres du lot.",
+    request_failed: "Lecture impossible. Vérifiez la connexion, les autorisations et le format de réponse.",
+    forbidden: "Vous ne pouvez pas consulter cet historique.",
+    target_unverified: "Impossible de vérifier le formulaire, la fiche ou le lot sur la page demandée.",
+  },
   data_excel: {
     arguments: "Vérifiez l’opération Excel, le formulaire standard, les arguments et l’aide.",
     file: "Sélectionnez un fichier local dans un format et une taille pris en charge.",
@@ -980,6 +986,7 @@ module.exports = {
     failed: '  ❌ Query failed: {0}',
     no_login: '  ❌ Unable to get valid login credentials'
   },
+  initial_value: require('../../lib/core/locales/en').initial_value,
   create_form: {
     create_readback_mismatch: 'The created form does not contain all requested fields. Recover this existing form ID; do not create another form.',
     divider_type_invalid: 'Style de séparateur non pris en charge : {0}. Valeurs acceptées : {1}',
@@ -2599,7 +2606,8 @@ module.exports.batch = {
 
 module.exports.data_verify = {
   'binding_invalid': 'Les liaisons de données ne correspondent pas aux champs ou options réels. Consultez details.',
-  "invalid_usage": "--verify-write est un indicateur réservé à create/update des formulaires ordinaires.",
+  "invalid_usage": "--verify-write est réservé à create/update des formulaires et processus.",
+  "write_unverified": "Écriture du processus non confirmée. Vérifiez les instances existantes sans renvoyer la demande.",
   "preflight_failed": "Échec du contrôle préalable des données ({0} problèmes).",
   "readback_failed": "Écriture acceptée, mais relecture non vérifiée. Contrôlez le dossier existant sans répéter l’écriture.",
   "mismatch": "Écriture acceptée, mais les champs relus diffèrent des données envoyées."

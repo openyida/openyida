@@ -6,6 +6,12 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_history: {
+    invalid_arguments: "通常フォーム、レコード、ページ、バッチ詳細の指定を確認してください。",
+    request_failed: "履歴を取得できません。ログイン状態、権限、応答形式を確認してください。",
+    forbidden: "この履歴を表示する権限がありません。",
+    target_unverified: "フォーム、レコード、または指定ページのバッチを確認できません。",
+  },
   data_excel: {
     arguments: "Excel 操作、通常フォーム、引数、ヘルプを確認してください。",
     file: "対応形式とサイズ制限を満たすローカルファイルを指定してください。",
@@ -948,6 +954,7 @@ module.exports = {
     failed: '  ❌ Query failed: {0}',
     no_login: '  ❌ Unable to get valid login credentials'
   },
+  initial_value: require('../../lib/core/locales/en').initial_value,
   create_form: {
     create_readback_mismatch: 'The created form does not contain all requested fields. Recover this existing form ID; do not create another form.',
     divider_type_invalid: '未対応の区切り線スタイル: {0}。対応する値: {1}',
@@ -2526,7 +2533,8 @@ module.exports.batch = {
 
 module.exports.data_verify = {
   'binding_invalid': 'ページのデータ参照が実際の項目または選択肢と一致しません。details を確認してください。',
-  "invalid_usage": "--verify-write は通常フォームの create/update 専用フラグです。",
+  "invalid_usage": "--verify-write は通常フォームとプロセスの create/update 専用フラグです。",
+  "write_unverified": "プロセスの書き込み結果は未確認です。再送信せず、既存のインスタンスを確認してください。",
   "preflight_failed": "データ書き込みの事前検証に失敗しました（{0} 件）。",
   "readback_failed": "書き込みは受理されましたが、読み戻しを検証できません。既存レコードを確認し、書き込みを繰り返さないでください。",
   "mismatch": "書き込みは受理されましたが、読み戻したフィールドが送信データと一致しません。"

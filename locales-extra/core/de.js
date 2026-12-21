@@ -6,6 +6,12 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_history: {
+    invalid_arguments: "Formular, Datensatz, Seitennummer und Stapelparameter prüfen.",
+    request_failed: "Verlauf nicht lesbar. Anmeldung, Berechtigungen und Antwortformat prüfen.",
+    forbidden: "Sie dürfen diesen Verlauf nicht anzeigen.",
+    target_unverified: "Formular, Datensatz oder Stapel auf der angegebenen Seite konnte nicht bestätigt werden.",
+  },
   data_excel: {
     arguments: "Prüfen Sie Excel-Vorgang, Standardformular, Argumente und Hilfe.",
     file: "Wählen Sie eine lokale Datei in einem unterstützten Format und innerhalb der Größenbeschränkung.",
@@ -980,6 +986,7 @@ module.exports = {
     failed: '  ❌ Query failed: {0}',
     no_login: '  ❌ Unable to get valid login credentials'
   },
+  initial_value: require('../../lib/core/locales/en').initial_value,
   create_form: {
     create_readback_mismatch: 'The created form does not contain all requested fields. Recover this existing form ID; do not create another form.',
     divider_type_invalid: 'Nicht unterstützter Trennlinienstil: {0}. Unterstützte Werte: {1}',
@@ -2597,7 +2604,8 @@ module.exports.batch = {
 
 module.exports.data_verify = {
   'binding_invalid': 'Die Datenbindungen stimmen nicht mit den tatsächlichen Feldern oder Optionen überein. Siehe details.',
-  "invalid_usage": "--verify-write ist ein Schalter nur für create/update gewöhnlicher Formulare.",
+  "invalid_usage": "--verify-write ist nur für create/update von Formularen und Prozessen verfügbar.",
+  "write_unverified": "Prozessänderung nicht bestätigt. Bestehende Instanzen prüfen und nicht erneut senden.",
   "preflight_failed": "Datenprüfung vor dem Schreiben fehlgeschlagen ({0} Probleme).",
   "readback_failed": "Schreiben akzeptiert, Rücklesen jedoch nicht verifiziert. Prüfen Sie den vorhandenen Datensatz; wiederholen Sie das Schreiben nicht.",
   "mismatch": "Schreiben akzeptiert, aber die zurückgelesenen Felder unterscheiden sich von den gesendeten Daten."
