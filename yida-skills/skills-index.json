@@ -1919,6 +1919,7 @@
         "原生报表指标卡",
         "原生报表表格",
         "原生报表筛选器",
+        "原生报表图表改名、重排或删除",
         "原生报表隐藏零值"
       ],
       "negative_signals": [
@@ -1931,6 +1932,7 @@
         "create-report",
         "append-chart",
         "report.inspect",
+        "report.edit",
         "report.configure"
       ],
       "done_when": "原生报表或图表创建成功并返回 reportId / 页面链接；已有图表配置保存须严格回读并验证查询，浏览器效果单独验收。"
