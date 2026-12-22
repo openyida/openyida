@@ -2594,10 +2594,13 @@ Object.assign(module.exports, {
 });
 
 Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_edit: "承認ノード、CC 送信先、分岐条件を編集",
   cmd_process_change_approver: "固定承認者の変更をプレビュー・保存・公開",
 });
 module.exports.process_change_approver = {
+  edit_invalid: "変更を検証できません。ノード、ルール、変更ファイルを確認してください。",
   invalid_arguments: "対象ノードと変更前後の承認者を指定し、--dry-run、--save、--publish のいずれかを選択してください。",
   version_unverified: "現在の公開バージョンを確認できません。",
   node_unverified: "対象ノードの固定承認者を確認できません。",
 };
+module.exports.cli.process_usage += '\n  edit <appType> <formUuid> [--patch-file <path>] [--dry-run | --save | --publish]  ' + module.exports.help.cmd_process_edit;

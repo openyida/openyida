@@ -2665,10 +2665,13 @@ Object.assign(module.exports, {
 });
 
 Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_edit: "अनुमोदन चरण, प्रतिलिपि प्राप्तकर्ता और शाखा शर्तें बदलें",
   cmd_process_change_approver: "निश्चित अनुमोदक का बदलाव देखें, सहेजें या प्रकाशित करें",
 });
 module.exports.process_change_approver = {
+  edit_invalid: "बदलाव की पुष्टि नहीं हो सकी। नोड, नियम और बदलाव की फ़ाइल जाँचें।",
   invalid_arguments: "लक्षित नोड और दोनों अनुमोदक दें और --dry-run, --save या --publish चुनें।",
   version_unverified: "वर्तमान प्रकाशित संस्करण की पुष्टि नहीं हो सकी।",
   node_unverified: "लक्षित नोड के निश्चित अनुमोदकों की पुष्टि नहीं हो सकी।",
 };
+module.exports.cli.process_usage += '\n  edit <appType> <formUuid> [--patch-file <path>] [--dry-run | --save | --publish]  ' + module.exports.help.cmd_process_edit;

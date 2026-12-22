@@ -2665,10 +2665,13 @@ Object.assign(module.exports, {
 });
 
 Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_edit: "Sửa bước phê duyệt, người nhận bản sao và điều kiện rẽ nhánh",
   cmd_process_change_approver: "Xem trước, lưu hoặc phát hành thay đổi người phê duyệt cố định",
 });
 module.exports.process_change_approver = {
+  edit_invalid: "Không thể xác minh thay đổi. Hãy kiểm tra nút, quy tắc và tệp thay đổi.",
   invalid_arguments: "Cung cấp nút đích và hai người phê duyệt, rồi chọn --dry-run, --save hoặc --publish.",
   version_unverified: "Không thể xác minh phiên bản đang phát hành.",
   node_unverified: "Không thể xác minh người phê duyệt cố định ở nút đích.",
 };
+module.exports.cli.process_usage += '\n  edit <appType> <formUuid> [--patch-file <path>] [--dry-run | --save | --publish]  ' + module.exports.help.cmd_process_edit;
