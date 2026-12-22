@@ -692,6 +692,7 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | `openyida ai-form-setting <get\|fields\|models\|enable\|disable\|save> <appType> ...` | Manage process form AI approval prompts |
 | `openyida process preview <appType> ...` | Preview process instance (visual flowchart) |
 | `openyida process fields <appType> <formUuid> [--json]` | Check process designer field loading and subtable field paths |
+| `openyida process edit <appType> <formUuid> [--patch-file <path>] [options]` | Edit approval nodes, recipients and branch conditions |
 | `openyida process change-approver <appType> <formUuid> <nodeId> --from <userId> --to <userId> [options]` | Preview, save, or publish a fixed approver change |
 
 ### Page Config & Sharing

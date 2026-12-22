@@ -2666,10 +2666,13 @@ Object.assign(module.exports, {
 });
 
 Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_edit: "승인 노드, 참조 수신자 및 분기 조건 편집",
   cmd_process_change_approver: "지정 승인자 변경 미리보기, 저장 또는 게시",
 });
 module.exports.process_change_approver = {
+  edit_invalid: "변경 사항을 확인할 수 없습니다. 노드, 규칙 및 변경 파일을 확인하세요.",
   invalid_arguments: "대상 노드와 변경 전후 승인자를 입력하고 --dry-run, --save 또는 --publish를 선택하세요.",
   version_unverified: "현재 게시 버전을 확인할 수 없습니다.",
   node_unverified: "대상 노드의 지정 승인자를 확인할 수 없습니다.",
 };
+module.exports.cli.process_usage += '\n  edit <appType> <formUuid> [--patch-file <path>] [--dry-run | --save | --publish]  ' + module.exports.help.cmd_process_edit;

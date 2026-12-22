@@ -1239,6 +1239,8 @@ async function dispatchCommand() {
 
       if (subCommand === 'fields') {
         await require('../lib/process/process-fields').run(subArgs);
+      } else if (subCommand === 'edit') {
+        await require('../lib/process/edit').run(subArgs);
       } else if (subCommand === 'change-approver') {
         await require('../lib/process/change-approver').run(subArgs);
       } else if (subCommand === 'preview') {

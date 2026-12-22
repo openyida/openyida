@@ -2667,10 +2667,13 @@ Object.assign(module.exports, {
 });
 
 Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_edit: "Modifier les étapes d’approbation, les destinataires en copie et les conditions",
   cmd_process_change_approver: "Prévisualiser, enregistrer ou publier le remplacement d’un approbateur fixe",
 });
 module.exports.process_change_approver = {
+  edit_invalid: "Impossible de vérifier la modification. Vérifiez le nœud, la règle et le fichier.",
   invalid_arguments: "Indiquez le nœud cible et les deux approbateurs, puis choisissez --dry-run, --save ou --publish.",
   version_unverified: "Impossible de vérifier la version actuellement publiée.",
   node_unverified: "Impossible de vérifier les approbateurs fixes du nœud cible.",
 };
+module.exports.cli.process_usage += '\n  edit <appType> <formUuid> [--patch-file <path>] [--dry-run | --save | --publish]  ' + module.exports.help.cmd_process_edit;

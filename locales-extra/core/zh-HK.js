@@ -2628,10 +2628,13 @@ Object.assign(module.exports, {
 });
 
 Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_edit: "局部編輯審批節點、抄送對象及分支條件",
   cmd_process_change_approver: "預覽、儲存或發佈固定審批人替換",
 });
 module.exports.process_change_approver = {
+  edit_invalid: "無法核實流程修改，請檢查節點、規則及變更檔案。",
   invalid_arguments: "請提供目標節點、原審批人、新審批人，並選擇 --dry-run、--save 或 --publish。",
   version_unverified: "無法核實目前發佈版本。",
   node_unverified: "無法核實目標節點的固定審批人。",
 };
+module.exports.cli.process_usage += '\n  edit <appType> <formUuid> [--patch-file <path>] [--dry-run | --save | --publish]  ' + module.exports.help.cmd_process_edit;

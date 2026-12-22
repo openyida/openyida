@@ -2665,10 +2665,13 @@ Object.assign(module.exports, {
 });
 
 Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_edit: "Genehmigungsschritte, Kopieempfänger und Bedingungen bearbeiten",
   cmd_process_change_approver: "Änderung eines festen Genehmigers prüfen, speichern oder veröffentlichen",
 });
 module.exports.process_change_approver = {
+  edit_invalid: "Die Prozessänderung konnte nicht überprüft werden. Prüfen Sie den Knoten, die Regel und die Änderungsdatei.",
   invalid_arguments: "Geben Sie den Zielknoten und beide Genehmiger an und wählen Sie --dry-run, --save oder --publish.",
   version_unverified: "Die aktuell veröffentlichte Version konnte nicht verifiziert werden.",
   node_unverified: "Die festen Genehmiger des Zielknotens konnten nicht verifiziert werden.",
 };
+module.exports.cli.process_usage += '\n  edit <appType> <formUuid> [--patch-file <path>] [--dry-run | --save | --publish]  ' + module.exports.help.cmd_process_edit;
