@@ -478,6 +478,34 @@ describe('integration spec builder', () => {
     );
   });
 
+  const customButtonUrl = 'https://example.com/workbench/FORM-DETAIL?formInstId=record-1&ddtab=true';
+  const defaultButtonUrl = '//yidalogin.aliwork.com/APP-SPEC/formDetail/FORM-A?formInstId=${formInstId}&isRenderNav=false';
+
+  test.each([
+    ['custom', { buttonName: '查看课程', buttonUrl: customButtonUrl }, '查看课程', 'custom', customButtonUrl],
+    ['default', {}, '查看详情', 'commit', defaultButtonUrl],
+    ['empty URL', { buttonUrl: '' }, '查看详情', 'commit', defaultButtonUrl],
+  ])('builds the %s notification button in both configurations', (_, buttonOptions, name, type, value) => {
+    const { processJson, viewJson } = buildSpecProcessAndViewJson({
+      spec: {
+        events: ['insert'],
+        nodes: [{ type: 'sendMessage', receivers: ['user-1'], content: '请查看详情', ...buttonOptions }],
+      },
+      processCode: 'LPROC-SPEC',
+      appType: 'APP-SPEC',
+      formUuid: 'FORM-A',
+      flowName: 'Spec Flow',
+    });
+    const runtime = processJson.nodes.find(node => node.type === 'sendMessage');
+    const designer = viewJson.schema.children.find(node => node.componentName === 'SendMessageNode');
+    const expectedButtons = [{ name, type, value, buttonUuid: 'button-fixed' }];
+
+    expect({
+      runtime: runtime.props.messageInfo.buttons,
+      designer: designer.props.sendMessageRules.messageInfo.buttons,
+    }).toEqual({ runtime: expectedButtons, designer: expectedButtons });
+  });
+
   test('does not use duplicate display names as node aliases', () => {
     const built = buildSpecProcessAndViewJson({
       spec: {
