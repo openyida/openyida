@@ -922,6 +922,7 @@ describe('integration spec builder', () => {
 
     const updateNode = built.processJson.nodes.find((node) => node.nodeId === built.nodeIdMap.update);
     const updateViewNode = built.viewJson.schema.children.find((node) => node.id === built.nodeIdMap.update);
+    expect(updateViewNode.props.description).toBe(updateNode.description);
     const expectedAssignment = {
       value: `\${${built.nodeIdMap.lookup}}.numberField_total+1`,
       __source: `#{${built.nodeIdMap.lookup}//numberField_total}+1`,

@@ -14,6 +14,23 @@ const { httpGetCodeBundleText, httpPostMultipart } = require('../lib/core/utils'
 const limits = { success: true, content: { maxSourceFileCount: 100, maxSourceSnapshotBytes: 1024 } };
 
 beforeEach(() => jest.resetAllMocks());
+test.each([
+  ['saveDraft', undefined, 'CODE_WORKSPACE_NON_JSON_RESPONSE'],
+  ['registerBuild', 'RGV587', 'CODE_WORKSPACE_SECURITY_BLOCKED'],
+])('identifies the failed upload at %s without returning raw response data', async (action, marker, code) => {
+  const { requestWithAutoLogin } = require('../lib/core/utils');
+  mockClient.get.mockResolvedValue(limits);
+  requestWithAutoLogin.mockImplementation(fn => fn({ baseUrl: 'https://example.test', userId: 'user' }));
+  httpPostMultipart.mockResolvedValue({ success: false, __nonJsonResponse: true, __httpStatus: 200,
+    __securityMarker: marker, errorMsg: 'private response',
+    __responseMetadata: { requestId: 'request-1', context: 'private response' } });
+  const result = createWorkspaceApi('APP_TEST').multipart(action, {}, {});
+  await expect(result).rejects.toMatchObject({ code, message: expect.stringContaining(action),
+    details: { stage: action, retryable: false, response: { status: 200, requestId: 'request-1' } } });
+  await expect(result).rejects.not.toHaveProperty('details.response.context');
+  await expect(result).rejects.not.toThrow('private response');
+  expect(httpPostMultipart).toHaveBeenCalledTimes(1);
+});
 test('archive download uses the fixed snapshot endpoint and preserves structured stale-draft errors', async () => {
   require('../lib/core/utils').requestWithAutoLogin.mockImplementation(fn => fn({ baseUrl: 'https://example.test', userId: 'user' }));
   const api = createWorkspaceApi('APP_TEST');

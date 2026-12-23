@@ -208,7 +208,7 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 | `yida-skills/form` | 表单字段、公式、校验、业务关联规则、原生自定义按钮、消息通知、打印模板、批量录入、数据记录 | `yida-create-form-page`、`yida-form-field-config`（字段类型、建模与布局规范）、`yida-custom-button`、`yida-form-message`、`yida-print-template`、`yida-form-view`、`yida-formula`、`yida-formula-evaluate`、`yida-business-rule`、`yida-canvas-table-form`、`yida-table-form`、`yida-data-management` |
 | `yida-skills/process` | 审批、流程表单、流程规则、节点/分支/字段权限、流程代理、钉钉数字员工预审与补件 | `yida-create-process`、`yida-process-rule`、`yida-flow-node-config`、`yida-agent-center`、`yida-digital-employee-approval` |
 | `yida-skills/page` | 源码工作区、多文件源码、工作台、办事门户、任务看板、自定义展示页、页面源码开发、平台 JSX 组件页面维护、页面发布、页面内导航、PPT 页面 | `yida-create-page`、`yida-create-portal`、`yida-canvas-custom-page`、`yida-custom-page`、`yida-canvas-data-binding`、`yida-task-center`（仅显式选择自定义待办）、`yida-canvas-upgrade`、`yida-publish-page`、`yida-openyida-publish-guard`、`yida-density`、`yida-nav-shell`、`yida-ppt-slider` |
-| `yida-skills/analytics` | 用户显式指定宜搭原生数据卡片（含其投放播报）；聚合表、虚拟视图、报表、统计、图表、Recharts、ECharts、经营分析看板、驾驶舱、大屏 | `yida-data-card`、`yida-aggregate-table`、`yida-report`、`yida-rechart`、`yida-chart`、`yida-chart-colors`、`yida-programmable-card`、`yida-report-to-custom-page`、`yida-analysis-query`、`yida-dashboard`、`yida-datav`（仅显式原生大屏）、`report-to-native-datav`（报表与原生大屏等价搭建） |
+| `yida-skills/analytics` | 用户显式指定宜搭原生数据卡片（含其投放播报）；聚合表发布与结果查询、聚合表库存联动、虚拟视图、报表、统计、图表、Recharts、ECharts、经营分析看板、驾驶舱、大屏 | `yida-data-card`、`yida-aggregate-table`、`yida-report`、`yida-rechart`、`yida-chart`、`yida-chart-colors`、`yida-programmable-card`、`yida-report-to-custom-page`、`yida-analysis-query`、`yida-dashboard`、`yida-datav`（仅显式原生大屏）、`report-to-native-datav`（报表与原生大屏等价搭建） |
 | `yida-skills/integration` | 用户明确指定宜搭平台插件或原生酷卡片；连接器、钉钉开放平台、外部 API、执行动作、设计器数据源、集成自动化、逻辑流 | `yida-plugin-lifecycle`、`yida-plugin-frontend-deploy`、`yida-cool-card`、`yida-integration`、`yida-flow-node-config`、`yida-dingtalk-openapi`、`yida-connector`、`yida-connector-safe-actions`、`yida-data-source-connectors` |
 | `yida-skills/access` | 平台/应用/表单/页面权限、公开访问、分享 | `yida-corp-manager`、`yida-app-permission`、`yida-form-permission`、`yida-page-config` |
 | `yida-skills/ops` | Sequence、主键冲突、VOC、OpenYida 宜搭反馈、Issue/Fork PR | `yida-db-seq-fix`、`yida-voc`、`yida-feedback` |
@@ -254,14 +254,16 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 | 开发表单字段结构 / 增删改字段 | 使用 `yida-create-form-page` 落地字段结构 |
 | 创建/查询/回滚或显式发布应用草稿版本 | `yida-app-version`；携带可取得的真实会话标识，回滚与发布前确认目标；当前受管执行禁止时不绕过 |
 | 创建带审批的流程表单 | `yida-create-process` |
-| 修改已有流程节点/分支/字段权限，配置加签/转交操作权限 | `yida-process-rule` 保存；人员、字段权限及按钮按需加载 `yida-flow-node-config` |
+| 修改已有流程节点/分支/字段权限，配置加签/转交操作权限 | `yida-process-rule` 局部修改优先用 `process edit`，完整定义用 `configure-process`；人员、字段权限及按钮按需加载 `yida-flow-node-config` |
 | 流程或自动化的节点、人员、字段权限、按钮、条件变量配置 | `yida-flow-node-config` 按六类节点与共用配置项读取；保存交回 `yida-process-rule` 或 `yida-integration` |
 | 设置发起节点能填写、只读或隐藏哪些字段 | `yida-process-rule` 入口，通用节点技能的字段权限说明；使用顶层 `startFormConfig` |
 | 设置谁能发起或提交 | `yida-form-permission`，查询和保存都指定 `FORM_PACKAGE_START` |
 | 权限组成员、通用 AND／OR 条件、操作权限、字段权限、权限组及矩阵本体管理 | `yida-form-permission`，组合配置时按需读取成员、数据范围与字段权限说明 |
 | 流程设计器字段列表空白 | `yida-process-rule`，先用 `process fields` 检查字段来源 |
 | 查字段 ID / 保存 Schema 证据 | `yida-get-schema`；凡涉及 fieldId 的数据、流程、公式、页面代码先取证 |
+| 批量修改、批量删除普通表单数据或恢复批次 | `yida-data-management` 的 `references/business-batch.md`，先预览并展示清单，上传、修改和删除分别取得用户明确确认 |
 | 搭建调试中的表单/流程数据维护、写入示例数据 | `yida-data-management`；示例数据用 `data seed form/process` 一次提交数组、转换日期并核验；流程示例按临时本人审批、seed、编辑及最终发布顺序，完整消费回执，按 recordIndex 复用关联 ID，不为找已有 ID 查询列表或编写造数脚本；不是 `yida-create-form-page` |
+| 查普通表单变更历史、批量修改记录 | `yida-data-management`，按实例查 form-history，按表单查 modify-task |
 | 日常查询流程任务或审批经过 | `yida-ask`；按任务中心或实例轨迹能力查询 |
 | 明确要求管理员转交已有流程任务 | `yida-data-management`；先查询 process-tasks，再 transfer task 并回读实际处理人 |
 | 日常查询指定应用/流程表单中某人的审批实例或条数 | `yida-ask`；先确认当前能力能否完整表达审批人和统计范围，不能表达时明确限制，不换底层数据命令绕过 |
@@ -309,7 +311,7 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 | 将原生报表转为原生 DataV 大屏，或要求报表和原生大屏都搭建并对照 | `report-to-native-datav` 编排报表与大屏的等价搭建，逐图核对维度、指标、聚合、时间粒度及筛选；保留两端访问入口 |
 | 明确要求宜搭原生数字大屏、原生数据大屏或 DataV 大屏，或继续已有原生大屏操作 | `yida-datav`，使用 `datav templates/create/inspect/components/config/data/configure-data/copy/rename/publish`；CLI 可读取并更新已有图层的宜搭查询，布局、首次数据源绑定和蓝图在原生设计器编辑 |
 | 数据看板（Dashboard）、数据大屏或驾驶舱 | `yida-dashboard` 组织分析内容，默认用 `yida-canvas-custom-page` 承载；仅在用户明确要求宜搭原生大屏时转交 `yida-datav` |
-| 报表数据集和字段元数据（report datasets / report fields）、创建或配置宜搭原生报表页面、原生报表零值隐藏 | `yida-report`；隐藏数值 0 必须由用户明确要求，默认关闭 |
+| 报表数据集和字段元数据（report datasets / report fields）、创建或配置宜搭原生报表页面、原生报表日期区间和组合筛选、图表点击联动、零值隐藏、修改或删除图表、调整报表布局 | `yida-report`；隐藏数值 0 必须由用户明确要求，默认关闭 |
 | 聚合表 / 虚拟视图的读取、预览、草稿保存或发布 | `yida-aggregate-table`；save 验证 stash revision，publish 验证 live revision |
 | PPT 页面 | `yida-ppt-slider` |
 | 公开访问/组织内分享 | `yida-page-config` |
@@ -373,6 +375,8 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
    | 千问办公 | `QODERWORK_SOURCE_CHAT_ID` 环境变量值（旧版宿主为 `QWENWORK_CHAT_ID`，均取不到时省略） |
    | 通用 | Agent 自身的会话标识 |
 
+配置业务关联规则、流程或自动化时，先按[平台能力契约与任务结束条件](references/platform-contracts.md)区分开发验收、配置回读和持续业务对账；证据齐全且适用条件未变时复用结论，完成本次验收后推进交付。未知写入、权限或并发变化、异步未完成仍按领域规则检查。
+
 常见问题见 [常见问题解决方案](references/execution-rules.md)。
 
 ## 参考文件
@@ -383,6 +387,7 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 | [资源上下文与补齐判定](references/resource-context.md) | 资源优先级、绑定上下文、create-or-update、已有 app 无页面 | Step 2 必读 |
 | [路由补充说明](references/routing-supplement.md) | 索引精排方法、无独立子技能 CLI | Step 3 排障或索引匹配不准时 |
 | [常见问题解决方案](references/execution-rules.md) | 常见问题处理路径 | 遇到发布、字段、表单更新或 corpId 问题时 |
+| [平台能力契约与任务结束条件](references/platform-contracts.md) | 配置与运行证据、原生能力组合、结论复用与重验条件 | 业务关联规则、流程节点更新、自动化与验收收尾时 |
 | [环境准备与登录检测](references/setup-and-env.md) | 环境依赖、env 解读、多环境 token 登录、project 初始化 | 环境异常或登录问题时 |
 | [本地 Agent 连接预检](references/local-agent-preflight.md) | connect/doctor、指定 Provider、桌面版与 CLI、安装与登录修复 | 用户需要接入本地 Agent 或预检失败时 |
 | [本地 Agent 诊断](references/local-agent-diagnostics.md) | 电脑/CLI 发现、连接鉴权、local_ 会话投递诊断 | 用户反馈网页关联本地 Agent 异常时 |

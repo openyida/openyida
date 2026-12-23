@@ -34,6 +34,20 @@ module.exports = {
     managed_unsupported: 'Ask requires an ordinary CLI user session; managed task grants cannot be used.',
   },
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_history: {
+    invalid_arguments: "Kiểm tra biểu mẫu, bản ghi, phân trang và tham số chi tiết của lô.",
+    request_failed: "Không thể đọc lịch sử. Hãy kiểm tra đăng nhập, quyền và định dạng phản hồi.",
+    forbidden: "Bạn không có quyền xem lịch sử này.",
+    target_unverified: "Không thể xác minh biểu mẫu, bản ghi hoặc lô trên trang đã chọn.",
+  },
+  data_batch: {
+    pending: 'Đã tiếp nhận cập nhật hàng loạt. Hãy kiểm tra kết quả bằng --status sau, không gửi lại.',
+    confirm_upload: 'Xác nhận tải {0} dòng lên Yida để đối chiếu. Tệp được lưu và chưa sửa bản ghi.',
+    confirm_update: 'Kiểm tra danh sách và xác nhận sửa {0} bản ghi. Không thể hoàn tác.',
+    confirm_delete: 'Xác nhận rõ việc xóa {0} bản ghi. Có thể ảnh hưởng dữ liệu liên quan và không đảm bảo khôi phục.',
+    failed: 'Xác thực lô thất bại ({0}). Kiểm tra dữ liệu, quyền và kế hoạch.',
+    stopped: 'Lô đã dừng ({0}). Kiểm tra biên nhận và không ghi lại dữ liệu.',
+  },
   data_excel: {
     arguments: "Kiểm tra thao tác Excel, biểu mẫu thường, đối số và trợ giúp.",
     file: "Chọn một tệp cục bộ có định dạng và dung lượng được hỗ trợ.",
@@ -1014,6 +1028,7 @@ module.exports = {
     failed: '  ❌ Query failed: {0}',
     no_login: '  ❌ Unable to get valid login credentials'
   },
+  initial_value: require('../../lib/core/locales/en').initial_value,
   create_form: {
     create_readback_mismatch: 'The created form does not contain all requested fields. Recover this existing form ID; do not create another form.',
     divider_type_invalid: 'Kiểu đường phân cách không được hỗ trợ: {0}. Giá trị được hỗ trợ: {1}',
@@ -1982,7 +1997,7 @@ module.exports = {
     summary_ok: 'All Sequences are OK'
   },
   aggregate_table: {
-    usage: 'Usage: openyida aggregate-table <list|create-empty|inspect|preview|save|publish|status> <appType> ...',
+    usage: 'Usage: openyida aggregate-table <list|create-empty|inspect|preview|save|publish|status|query> <appType> ...',
     commands_title: 'Subcommands:',
     cmd_list: 'list <appType> [--keyword <text>] [--json]              List aggregate tables in an app',
     cmd_create_empty: 'create-empty <appType> "<name>" [--open|--no-open]  Create a blank aggregate table and return the designer URL',
@@ -1990,6 +2005,8 @@ module.exports = {
     cmd_preview: 'preview <appType> <formUuid> <design.json> [--json]   Preview config without saving',
     cmd_save: 'save <appType> <formUuid> <design.json> [--json]         Save an aggregate table draft',
     cmd_publish: 'publish <appType> <formUuid> <design.json> [--json]   Publish aggregate table config',
+    cmd_query: 'query <appType> <formUuid> [--page N] [--size 1..100] [--json]  Truy vấn kết quả tổng hợp đã phát hành',
+    runtime_error: 'Xác minh thất bại ({0}). Kiểm tra phiên bản đã phát hành, trạng thái tính toán và ánh xạ trường.',
     cmd_status: 'status <appType> <formUuid> [--json]                   Query aggregate table build status',
     examples_title: 'Examples:',
     example_list: 'openyida aggregate-table list APP_XXX',
@@ -2632,10 +2649,16 @@ module.exports.batch = {
 
 module.exports.data_verify = {
   'binding_invalid': 'Liên kết dữ liệu không khớp trường hoặc tùy chọn thực tế. Xem details.',
-  "invalid_usage": "--verify-write chỉ là cờ dành cho create/update biểu mẫu thông thường.",
+  "invalid_usage": "--verify-write chỉ dùng cho create/update biểu mẫu và quy trình.",
+  "write_unverified": "Chưa xác nhận kết quả ghi quy trình. Hãy kiểm tra các phiên bản hiện có và không gửi lại.",
   "preflight_failed": "Kiểm tra dữ liệu trước khi ghi thất bại ({0} vấn đề).",
   "readback_failed": "Đã chấp nhận ghi nhưng chưa xác minh được dữ liệu đọc lại. Kiểm tra bản ghi hiện có; không ghi lại.",
   "mismatch": "Đã chấp nhận ghi nhưng các trường đọc lại khác với dữ liệu đã gửi."
+};
+
+module.exports.data_subform = {
+  blocked: 'Đã chặn thao tác biểu mẫu con ({0}). Kiểm tra đích, quyền và dữ liệu.',
+  unverified: 'Chưa xác minh việc lưu. Đọc lại bản ghi gốc, không ghi lại.',
 };
 
 module.exports.data_clear = {
@@ -2687,10 +2710,13 @@ Object.assign(module.exports, {
 });
 
 Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_edit: "Sửa bước phê duyệt, người nhận bản sao và điều kiện rẽ nhánh",
   cmd_process_change_approver: "Xem trước, lưu hoặc phát hành thay đổi người phê duyệt cố định",
 });
 module.exports.process_change_approver = {
+  edit_invalid: "Không thể xác minh thay đổi. Hãy kiểm tra nút, quy tắc và tệp thay đổi.",
   invalid_arguments: "Cung cấp nút đích và hai người phê duyệt, rồi chọn --dry-run, --save hoặc --publish.",
   version_unverified: "Không thể xác minh phiên bản đang phát hành.",
   node_unverified: "Không thể xác minh người phê duyệt cố định ở nút đích.",
 };
+module.exports.cli.process_usage += '\n  edit <appType> <formUuid> [--patch-file <path>] [--dry-run | --save | --publish]  ' + module.exports.help.cmd_process_edit;

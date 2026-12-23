@@ -4457,3 +4457,259 @@ test.each(['missing', 'unavailable'])('business 500 uses readback without retryi
     expect(httpPost).toHaveBeenCalledTimes(1);
   } finally { consoleSpy.mockRestore(); }
 });
+
+describe('editable native initialValue', () => {
+  const current = { type: 'EmployeeField', label: 'Owner', initialValue: { variable: 'currentUser' } };
+  const amount = { type: 'NumberField', label: 'Amount', initialValue: { value: 0 } };
+  const status = { type: 'SelectField', label: 'Status',
+    options: [{ text: 'Draft', value: 'draft' }, { text: 'Done', value: 'done' }], initialValue: { value: 'draft' } };
+  const date = { type: 'DateField', label: 'Date', initialValue: { variable: 'today' } };
+  const compile = (input, builder = createForm._private.buildFormNodeComponent) => builder(input).props;
+  const newSchema = () => createForm._private.buildFormSchema('Claims', [current, amount, status],
+    'FORM_TEST', 'corp', 'APP_TEST');
+  const update = (label, initialValue) => ({ action: 'update', label, changes: { initialValue } });
+
+  test.each([['create-form', createForm._private.buildFormNodeComponent],
+    ['shared', formCompiler.buildFieldComponent]])('%s uses runtime variables and preserves falsy values', (_, build) => {
+    const props = field => compile(field, build);
+    expect(props(current)).toMatchObject({ value: [], valueType: 'variable', variable: { type: 'user' },
+      complexValue: { complexType: 'formula', formula: 'USER()' } });
+    expect(props({ type: 'DepartmentSelectField', label: 'Dept', initialValue: { variable: 'currentDepartment' } }))
+      .toMatchObject({ value: [], valueType: 'variable', variable: { type: 'deptBuilder' }, fillRule: 'main',
+        complexValue: { formula: 'DeptBuilder()' } });
+    expect(props(date)).toMatchObject({ value: '', variable: { type: 'today' },
+      complexValue: { formula: 'TIMESTAMP(TODAY())' } });
+    expect(props({ ...date, initialValue: { value: 0 } })).toMatchObject({ value: 0, valueType: 'custom' });
+    expect(props(amount)).toMatchObject({ value: 0, complexValue: { value: 0 } });
+    expect(props(status)).toMatchObject({ value: 'draft', complexValue: { value: 'draft' },
+      dataSource: [{ defaultChecked: true }, { defaultChecked: false }] });
+    expect(props({ ...status, type: 'MultiSelectField', initialValue: { value: [] } }).value).toEqual([]);
+    expect(props({ ...status, type: 'CheckboxField', options: [{ value: 0 }], initialValue: { value: [0] } }).value).toEqual([0]);
+    expect(props({ type: 'TextField', label: 'Name', initialValue: { value: '' } }).value.zh_CN).toBe('');
+    const identity = [{ value: 'u-1', text: 'Example' }];
+    expect(props({ ...current, initialValue: { value: identity } })).toMatchObject({
+      valueType: 'custom', variable: '', value: [{ value: 'u-1', name: 'Example', displayName: 'Example' }],
+      complexValue: { value: [{ name: 'Example' }], formula: '' },
+    });
+    expect(props({ type: 'EmployeeField', label: 'Legacy' }).variable).toEqual({ type: 'user' });
+    expect(props({ type: 'RadioField', label: 'Legacy', options: ['a', 'b'], defaultValue: 'a' }).value).toBe('a');
+    expect(props({ type: 'NumberField', label: 'Legacy', formula: 'SUM(1,2)' }).valueType).toBe('formula');
+  });
+
+  test.each([
+    { ...status, initialValue: { value: 'Draft' } },
+    { ...status, initialValue: { value: ['draft'] } },
+    { ...status, options: [{ value: 'draft', defaultChecked: true }] },
+    { ...status, dataSourceUrl: 'https://example.test' },
+    { ...date, initialValue: { value: '2026-02-31' } },
+    { ...amount, initialValue: { value: '0' } },
+    { ...current, initialValue: { variable: 'today' } },
+    { ...current, initialValue: { value: ['Name'] } },
+    { ...current, initialValue: { value: [{ value: '1', text: 'A' }, { value: '2', text: 'B' }] } },
+    { ...amount, initialValue: { clear: true, value: 0 } },
+    { ...amount, props: { value: 12 } },
+    { ...amount, formula: 'SUM(1,2)' },
+    { type: 'SerialNumberField', label: 'Serial', initialValue: { value: 0 } },
+  ])('reports invalid $type at the nested path before creation', async field => {
+    const fields = [{ type: 'TableField', label: 'Items', children: [field] }];
+    expect(createForm._private.collectFormFieldValidationDiagnostics(fields)).toContainEqual(
+      expect.objectContaining({ code: 'INVALID_INITIAL_VALUE', path: 'fields[0].children[0].initialValue' }));
+    const { isolatedCreateForm, mockUtils, consoleSpy } = loadIsolatedCreateFormCommand();
+    try {
+      await expect(isolatedCreateForm.run(['create', 'APP_TEST', 'Claims', JSON.stringify(fields)]))
+        .rejects.toMatchObject({ code: 'CREATE_FORM_INVALID_INITIAL_VALUE' });
+      expect(mockUtils.httpPost).not.toHaveBeenCalled();
+    } finally { consoleSpy.mockRestore(); }
+  });
+
+  test('protects business formulas and leaves unrelated siblings, labels and validation intact', () => {
+    const schema = newSchema();
+    const apply = changes => createForm._private.applyChangesToSchema(schema, changes);
+    apply([{ action: 'update', label: 'Amount', changes: { formula: 'SUM(1,2)' } }]);
+    expect(() => apply([update('Amount', { clear: true })])).toThrow(/replaceFormula/);
+    apply([update('Amount', { value: 0, replaceFormula: true }), update('Owner', { clear: true }),
+      update('Status', { clear: true })]);
+    const { fieldSnapshot } = require('../lib/app/create-form/initial-value');
+    const fields = [...fieldSnapshot(schema).values()].map(([, props]) => props);
+    expect(fields.find(p => p.label?.zh_CN === 'Amount')).toMatchObject({ value: 0, valueType: 'custom', formula: '' });
+    expect(fields.find(p => p.label?.zh_CN === 'Owner')).toMatchObject({
+      variable: '', value: [], complexValue: { formula: '', complexType: 'custom' },
+    });
+    expect(fields.find(p => p.label?.zh_CN === 'Status')).toMatchObject({
+      value: '', defaultDataSource: { options: [{ defaultChecked: false }, { defaultChecked: false }] },
+    });
+    expect(fields.every(p => !Object.hasOwn(p, 'initialValue'))).toBe(true);
+  });
+
+  test('protects a same-named parent when setting a subtable default', () => {
+    const schema = createForm._private.buildFormSchema('Claims', [amount, { type: 'TableField',
+      label: 'Items', children: [amount] }], 'FORM_TEST', 'corp', 'APP_TEST');
+    const { fieldSnapshot, changedFields } = require('../lib/app/create-form/initial-value');
+    const before = fieldSnapshot(schema);
+    createForm._private.applySchemaPatchOperations(schema, [{ action: 'field-props', tableLabel: 'Items',
+      field: 'Amount', props: { initialValue: { value: 5 } } }]);
+    const after = fieldSnapshot(schema);
+    const paths = changedFields(before, after);
+    expect(paths).toHaveLength(1);
+    expect(paths[0]).toContain('tableField_');
+    expect(after.get(paths[0])[1].value).toBe(5);
+  });
+
+  test('resume refuses to mark a form complete if the default was dropped', async () => {
+    const schema = newSchema();
+    createForm._private.applyChangesToSchema(schema, [update('Owner', { clear: true })]);
+    const { isolatedCreateForm, mockUtils, consoleSpy } = loadIsolatedCreateFormCommand({
+      httpGet: jest.fn(async () => ({ success: true, content: schema, gmtModified: 100 })),
+    });
+    try {
+      await expect(isolatedCreateForm.run(['resume', 'APP_TEST', 'FORM_TEST',
+        JSON.stringify([current, amount, status]), '--require-saved-schema', '--json']))
+        .rejects.toMatchObject({ code: 'CREATE_FORM_RESUME_CONFLICT',
+          details: { diagnostics: [expect.objectContaining({ code: 'CREATE_FORM_INITIAL_VALUE_MISMATCH' })] } });
+      expect(mockUtils.httpPost).not.toHaveBeenCalled();
+    } finally { consoleSpy.mockRestore(); }
+  });
+
+  test('does not accept an unrelated directory result with the same display name', async () => {
+    const { isolatedCreateForm, mockUtils, consoleSpy } = loadIsolatedCreateFormCommand();
+    const search = jest.spyOn(require('../lib/corp-manager/api'), 'searchUsers')
+      .mockResolvedValue({ users: [{ userId: 'other', userName: 'Example' }] });
+    try {
+      const field = { ...current, initialValue: { value: [{ value: 'expected', text: 'Example' }] } };
+      await expect(isolatedCreateForm.run(['create', 'APP_TEST', 'Claims', JSON.stringify([field])]))
+        .rejects.toMatchObject({ code: 'CREATE_FORM_INITIAL_IDENTITY_UNVERIFIED' });
+      expect(mockUtils.httpPost).not.toHaveBeenCalled();
+    } finally { search.mockRestore(); consoleSpy.mockRestore(); }
+  });
+
+  function transport(fault) {
+    let schema = newSchema();
+    let reads = 0;
+    return {
+      httpGet: jest.fn(async (_, url) => {
+        if (url.includes('searchFormDatas')) {
+          return { success: true, content: { totalCount: fault === 'unknown' ? undefined : 1 } };
+        }
+        reads++;
+        const content = JSON.parse(JSON.stringify(schema));
+        if (reads === 3 && fault === 'dropped') {
+          createForm._private.applyChangesToSchema(content, [update('Owner', { variable: 'currentUser' })]);
+        }
+        return { success: true, content, gmtModified: reads === 2 && fault === 'stale' ? 101 : 100 };
+      }),
+      httpPost: jest.fn(async (_, url, data) => {
+        if (fault === 'timeout') { throw new Error('timeout'); }
+        schema = JSON.parse(querystring.parse(data).content);
+        return { success: true };
+      }),
+    };
+  }
+
+  test.each([
+    ['unknown', 'CREATE_FORM_RECORD_COUNT_UNKNOWN', 0],
+    ['stale', 'CREATE_FORM_INITIAL_VALUE_STALE', 0],
+    ['timeout', 'CREATE_FORM_INITIAL_VALUE_UNVERIFIED', 1],
+    ['dropped', 'CREATE_FORM_INITIAL_VALUE_UNVERIFIED', 1],
+  ])('fails closed on %s without replay', async (fault, code, writes) => {
+    const { isolatedCreateForm, mockUtils, consoleSpy } = loadIsolatedCreateFormCommand(transport(fault));
+    try {
+      await expect(isolatedCreateForm.run(['update', 'APP_TEST', 'FORM_TEST',
+        JSON.stringify([update('Owner', { clear: true })]), '--force'])).rejects.toMatchObject({ code,
+        ...(writes ? { details: { retrySafe: false, nextAction: { commandId: 'get-schema' } } } : {}) });
+      expect(mockUtils.httpPost).toHaveBeenCalledTimes(writes);
+    } finally { consoleSpy.mockRestore(); }
+  });
+
+  test('patch confirms existing records, saves once, reads back and skips repeated edits', async () => {
+    const { isolatedCreateForm, mockUtils, consoleSpy } = loadIsolatedCreateFormCommand(transport());
+    const args = ['patch', 'APP_TEST', 'FORM_TEST', JSON.stringify([
+      { action: 'field-props', field: 'Owner', props: { initialValue: { clear: true } } },
+    ])];
+    try {
+      await isolatedCreateForm.run([...args]);
+      expect(mockUtils.httpPost).not.toHaveBeenCalled();
+      await isolatedCreateForm.run([...args, '--force']);
+      await isolatedCreateForm.run([...args, '--force']);
+      expect(mockUtils.httpPost).toHaveBeenCalledTimes(1);
+      expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('"mutationPerformed":false'));
+    } finally { consoleSpy.mockRestore(); }
+  });
+});
+
+describe('published aggregate linkage patch', () => {
+  const op = { action: 'aggregate-linkage', sourceFormUuid: 'FORM-STOCK', metricId: 'numberField_qty',
+    fieldId: 'numberField_stock', match: { textField_key: 'textField_sku' } };
+  const live = { appType: 'APP_TEST', formUuid: 'FORM-STOCK', gmtModified: 10, isDeleted: 'n',
+    status: 'ENABLE', isStashConfig: 'n', auxFields: [],
+    formulaFields: [{ id: op.metricId }], aggregatedFields: [{ id: 'textField_key', componentName: 'TextField' }] };
+  function fixture(fault) {
+    const schema = { pages: [{ componentsTree: [{ componentName: 'FormContainer', children: [
+      { componentName: 'TextField', props: { fieldId: 'textField_sku' } },
+      { componentName: 'NumberField', props: { fieldId: op.fieldId, value: fault === 'occupied' ? 0 : '' } },
+    ] }] }] };
+    let current = schema;
+    let sourceReads = 0;
+    const { isolatedCreateForm, consoleSpy, mockUtils } = loadIsolatedCreateFormCommand({
+      httpGet: jest.fn(async (_, url) => {
+        if (url.includes('virtualview/get')) {
+          sourceReads++;
+          if (fault === 'changed' && sourceReads > 1) {
+            return { success: true, content: { ...live, formulaFields: [{ id: op.metricId, formula: 'SUM(other)' }] } };
+          }
+          return { success: true, content: { ...live, gmtModified: fault === 'moved' && sourceReads > 1 ? 11 : 10 } };
+        }
+        if (url.includes('queryBuildState')) { return { success: true, content: { status: 'SUCCESS' } }; }
+        if (url.includes('searchFormDatas')) { return { success: true, content: { totalCount: 0 } }; }
+        return { success: true, content: JSON.parse(JSON.stringify(current)), gmtModified: 123 };
+      }),
+      httpPost: jest.fn(async (_, url, body) => {
+        if (fault === 'timeout') { throw new Error('timeout'); }
+        if (fault !== 'dropped') { current = JSON.parse(querystring.parse(body).content); }
+        return { success: true };
+      }),
+    });
+    return {
+      send: (patch = [op]) => isolatedCreateForm.run(['patch', 'APP_TEST', 'FORM-REQUEST', JSON.stringify(patch)]),
+      consoleSpy, mockUtils, target: () => current.pages[0].componentsTree[0].children[1].props,
+    };
+  }
+
+  test('saves native field linkage once and verifies the readback before reporting success', async () => {
+    const { send, consoleSpy, mockUtils, target } = fixture();
+    try {
+      await send();
+      const { linkage, valueType, complexValue } = target();
+      expect(valueType).toBe('linkage');
+      expect(linkage.event.onChange[0].params.value).toBe(
+        'FETCHDISTINCTDATA("FORM-STOCK","numberField_qty",false,QUERYAND(QUERYEQ("textField_key",#{textField_sku})))');
+      expect(complexValue).toEqual({ complexType: 'linkage', formula: linkage });
+      expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('"aggregateLinkageVerified":true'));
+      await send();
+      expect(mockUtils.httpPost).toHaveBeenCalledTimes(1);
+      expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('"mutationPerformed":false'));
+    } finally { consoleSpy.mockRestore(); }
+  });
+
+  test.each([
+    ['moved', 'REVISION_CHANGED', 0], ['changed', 'REVISION_CHANGED', 0], ['occupied', 'FIELD_OCCUPIED', 0],
+    ['timeout', 'LINKAGE_UNVERIFIED', 1], ['dropped', 'LINKAGE_UNVERIFIED', 1],
+  ])('does not overwrite or replay on %s', async (fault, code, count) => {
+    const { send, consoleSpy, mockUtils } = fixture(fault);
+    try {
+      await expect(send()).rejects.toMatchObject({ code: 'AGGREGATE_' + code });
+      expect(mockUtils.httpPost).toHaveBeenCalledTimes(count);
+    } finally { consoleSpy.mockRestore(); }
+  });
+
+  test.each([
+    [{ ...op, match: {} }], [{ ...op, metricId: 'numberField_unknown' }],
+    [{ ...op, match: { textField_key: 'numberField_stock' } }], [{ ...op, fieldId: 'textField_sku' }],
+    [op, { action: 'remove', path: '/pages' }],
+  ])('rejects invalid binding %j before any write', async (...patch) => {
+    const { send, consoleSpy, mockUtils } = fixture();
+    try {
+      await expect(send(patch)).rejects.toMatchObject({ code: expect.stringMatching(/^AGGREGATE_/) });
+      expect(mockUtils.httpPost).not.toHaveBeenCalled();
+    } finally { consoleSpy.mockRestore(); }
+  });
+});

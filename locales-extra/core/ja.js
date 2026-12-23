@@ -34,6 +34,20 @@ module.exports = {
     managed_unsupported: 'Ask requires an ordinary CLI user session; managed task grants cannot be used.',
   },
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_history: {
+    invalid_arguments: "通常フォーム、レコード、ページ、バッチ詳細の指定を確認してください。",
+    request_failed: "履歴を取得できません。ログイン状態、権限、応答形式を確認してください。",
+    forbidden: "この履歴を表示する権限がありません。",
+    target_unverified: "フォーム、レコード、または指定ページのバッチを確認できません。",
+  },
+  data_batch: {
+    pending: '一括更新は受け付けられました。再送信せず、後ほど --status で結果を確認してください。',
+    confirm_upload: '照合用に {0} 行を宜搭にアップロードします。ファイルは保存され、レコードは変更されません。確認してください。',
+    confirm_update: '一覧を確認し、{0} 件の更新を承認してください。元に戻せません。',
+    confirm_delete: '{0} 件の削除を明示的に承認してください。関連データに影響する可能性があり、復元は保証されません。',
+    failed: '一括操作の検証に失敗しました（{0}）。入力、権限、計画を確認してください。',
+    stopped: '一括操作を停止しました（{0}）。結果を確認し、書き込みを繰り返さないでください。',
+  },
   data_excel: {
     arguments: "Excel 操作、通常フォーム、引数、ヘルプを確認してください。",
     file: "対応形式とサイズ制限を満たすローカルファイルを指定してください。",
@@ -982,6 +996,7 @@ module.exports = {
     failed: '  ❌ Query failed: {0}',
     no_login: '  ❌ Unable to get valid login credentials'
   },
+  initial_value: require('../../lib/core/locales/en').initial_value,
   create_form: {
     create_readback_mismatch: 'The created form does not contain all requested fields. Recover this existing form ID; do not create another form.',
     divider_type_invalid: '未対応の区切り線スタイル: {0}。対応する値: {1}',
@@ -1935,7 +1950,7 @@ module.exports = {
     summary_ok: 'All Sequences are OK'
   },
   aggregate_table: {
-    usage: 'Usage: openyida aggregate-table <list|create-empty|inspect|preview|save|publish|status> <appType> ...',
+    usage: 'Usage: openyida aggregate-table <list|create-empty|inspect|preview|save|publish|status|query> <appType> ...',
     commands_title: 'Subcommands:',
     cmd_list: 'list <appType> [--keyword <text>] [--json]              List aggregate tables in an app',
     cmd_create_empty: 'create-empty <appType> "<name>" [--open|--no-open]  Create a blank aggregate table and return the designer URL',
@@ -1943,6 +1958,8 @@ module.exports = {
     cmd_preview: 'preview <appType> <formUuid> <design.json> [--json]   Preview config without saving',
     cmd_save: 'save <appType> <formUuid> <design.json> [--json]         Save an aggregate table draft',
     cmd_publish: 'publish <appType> <formUuid> <design.json> [--json]   Publish aggregate table config',
+    cmd_query: 'query <appType> <formUuid> [--page N] [--size 1..100] [--json]  公開済みの集計結果を取得',
+    runtime_error: '集計表の確認に失敗しました（{0}）。公開版、ビルド状態、項目の対応を確認してください。',
     cmd_status: 'status <appType> <formUuid> [--json]                   Query aggregate table build status',
     examples_title: 'Examples:',
     example_list: 'openyida aggregate-table list APP_XXX',
@@ -2561,10 +2578,16 @@ module.exports.batch = {
 
 module.exports.data_verify = {
   'binding_invalid': 'ページのデータ参照が実際の項目または選択肢と一致しません。details を確認してください。',
-  "invalid_usage": "--verify-write は通常フォームの create/update 専用フラグです。",
+  "invalid_usage": "--verify-write は通常フォームとプロセスの create/update 専用フラグです。",
+  "write_unverified": "プロセスの書き込み結果は未確認です。再送信せず、既存のインスタンスを確認してください。",
   "preflight_failed": "データ書き込みの事前検証に失敗しました（{0} 件）。",
   "readback_failed": "書き込みは受理されましたが、読み戻しを検証できません。既存レコードを確認し、書き込みを繰り返さないでください。",
   "mismatch": "書き込みは受理されましたが、読み戻したフィールドが送信データと一致しません。"
+};
+
+module.exports.data_subform = {
+  blocked: 'サブフォーム操作を停止しました（{0}）。対象、権限、取得データを確認してください。',
+  unverified: '保存結果が未確認です。再実行せず、元のレコードを確認してください。',
 };
 
 module.exports.data_clear = {
@@ -2616,10 +2639,13 @@ Object.assign(module.exports, {
 });
 
 Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_edit: "承認ノード、CC 送信先、分岐条件を編集",
   cmd_process_change_approver: "固定承認者の変更をプレビュー・保存・公開",
 });
 module.exports.process_change_approver = {
+  edit_invalid: "変更を検証できません。ノード、ルール、変更ファイルを確認してください。",
   invalid_arguments: "対象ノードと変更前後の承認者を指定し、--dry-run、--save、--publish のいずれかを選択してください。",
   version_unverified: "現在の公開バージョンを確認できません。",
   node_unverified: "対象ノードの固定承認者を確認できません。",
 };
+module.exports.cli.process_usage += '\n  edit <appType> <formUuid> [--patch-file <path>] [--dry-run | --save | --publish]  ' + module.exports.help.cmd_process_edit;

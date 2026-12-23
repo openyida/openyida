@@ -342,6 +342,31 @@ test.each([
   await expect(testUrl(api, appType, 'actual-version')).rejects.toMatchObject({ code: 'CODE_WORKSPACE_TEST_CONTEXT_UNAVAILABLE' });
 });
 
+test.each(['match', 'wrong-build', 'wrong-snapshot', 'missing'])('sync-test reconciles a lost build response: %s', async mode => {
+  saveFixtureProject();
+  const api = unboundWorkspaceApi([{ status: 'DRAFT', version: '2.0.0' }]);
+  const error = Object.assign(new Error('registerBuild'), { code: 'CODE_WORKSPACE_NON_JSON_RESPONSE' });
+  let current = null;
+  api.codeApp = jest.fn(async () => current);
+  api.multipart.mockImplementation(async (action, fields) => {
+    expect(action).toBe('registerBuild');
+    if (mode !== 'missing') {
+      current = { buildId: mode === 'wrong-build' ? '0'.repeat(32) : fields.uploadAttempt,
+        sourceSnapshotId: mode === 'wrong-snapshot' ? '0'.repeat(16) : localBase.sourceSnapshotId };
+    }
+    throw error;
+  });
+  const result = execute(syncOptions(), api);
+  if (mode === 'match') {
+    await expect(result).resolves.toMatchObject({ testBindingUpdated: true, testReadbackVerified: true });
+  } else {
+    await expect(result).rejects.toBe(error);
+    expect(api.version.mock.calls.some(([action]) => action === 'saveWorkspaceDraft')).toBe(false);
+  }
+  expect(api.multipart).toHaveBeenCalledTimes(1);
+  expect(api.codeApp).toHaveBeenCalledTimes(2);
+}, 30000);
+
 test('an empty CODE_APP saves, compiles, uploads and binds once, and every completed round returns one stable URL', async () => {
   saveFixtureProject();
   fs.rmSync(path.join(folder, '.openyida'), { recursive: true });

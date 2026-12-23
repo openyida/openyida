@@ -171,6 +171,11 @@ test('managed data paths contain only implemented actions and a reintroduced get
     OPENYIDA_AGENT_TASK_GRANT: 'task_' + 'g'.repeat(48) };
   expect(() => assertManagedInvocation('data', ['get', 'subform', 'APP_BOUND'], { env }))
     .toThrow(expect.objectContaining({ code: 'MANAGED_COMMAND_UNSUPPORTED' }));
+  expect(assertManagedInvocation('data', ['query', 'form-history', 'APP_BOUND', 'FORM_target',
+    '--inst-id', 'FINST_target'], { env })).toMatchObject({ appType: 'APP_BOUND' });
+  expect(() => assertManagedInvocation('data', ['query', 'form-history', 'APP_OTHER', 'FORM_target',
+    '--inst-id', 'FINST_target'], { env })).toThrow();
+  expect(() => assertManagedInvocation('data', ['query', 'modify-task', 'APP_BOUND', 'FORM_target'], { env })).toThrow();
   expect(assertManagedInvocation('data', ['query', 'subform', 'APP_BOUND', 'FORM_target',
     '--inst-id', 'FINST_target', '--table-field-id', 'tableField_1'], { env })).toMatchObject({ appType: 'APP_BOUND' });
 });

@@ -294,7 +294,14 @@ const MAX_TARBALL_BYTES = 3472 * 1024;
 // WORKSPACE connector/MCP guidance adds one reference: 10,540,459 bytes / 836 files.
 // Keep the compressed and single-file caps; round unpacked content to the next 16 KiB.
 // T3 adds twelve editable capability source files alongside the generated template.
-const MAX_UNPACKED_BYTES = 12368 * 1024;
+// Integrated v2026.12.22 and the retained prerelease features measure 12,749,091
+// unpacked bytes / 1,061 files on Node 26. The ten new packaged runtime and
+// reference files versus the previous public snapshot total 76,987 bytes;
+// node_modules contributes no entries. Keep the next 16 KiB boundary only.
+// v2026.12.23 adds six packaged runtime/reference files. The combined tree
+// measures 12,824,529 unpacked bytes / 1,067 entries on Node 26, with no
+// node_modules entries. Advance to the next 16 KiB boundary only.
+const MAX_UNPACKED_BYTES = 12528 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -351,10 +358,16 @@ const MAX_UNPACKED_BYTES = 12368 * 1024;
 // 830 shipped files; keep compressed, unpacked and per-file byte budgets unchanged.
 // WORKSPACE adds the compiler, template reader and a pinned starter JSON.
 // Node 22: 1,051 entries, 12,623,976 unpacked bytes.
-const MAX_ENTRY_COUNT = 1054;
+const MAX_ENTRY_COUNT = 1067;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
+  'lib/aggregate-table/linkage.js',
+  'lib/aggregate-table/runtime.js',
+  'lib/core/data-batch-form.js',
+  'lib/core/data-batch-native.js',
+  'lib/core/data-batch.js',
+  'yida-skills/skills/yida-data-management/references/business-batch.md',
   'lib/app/workspace-page-guard.js',
   ...['build.js', 'local.js', 'inspect.js', 'authoring.js', 'compare.js', 'selection.js', 'portable.js', 'page-bridge.js', 'cli-contract.js', 'runtime-contract.json', 'authoring-contract.json']
     .map(name => `lib/code-workspace/${name}`),

@@ -34,6 +34,20 @@ module.exports = {
     managed_unsupported: 'Ask requires an ordinary CLI user session; managed task grants cannot be used.',
   },
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_history: {
+    invalid_arguments: "Verifique o formulário, o registro, a paginação e os parâmetros do lote.",
+    request_failed: "Não foi possível ler o histórico. Verifique a sessão, as permissões e o formato da resposta.",
+    forbidden: "Você não tem permissão para ver este histórico.",
+    target_unverified: "Não foi possível verificar o formulário, o registro ou o lote na página indicada.",
+  },
+  data_batch: {
+    pending: 'A atualização em lote foi aceita. Verifique o resultado com --status mais tarde sem reenviar.',
+    confirm_upload: 'Confirme o envio de {0} linhas ao Yida para comparação. O arquivo é mantido sem alterar registros.',
+    confirm_update: 'Confira a lista e confirme a alteração de {0} registros. Esta ação é irreversível.',
+    confirm_delete: 'Confirme explicitamente a exclusão de {0} registros. Dados relacionados podem ser afetados e a recuperação não é garantida.',
+    failed: 'Falha ao validar o lote ({0}). Confira os dados, as permissões e o plano.',
+    stopped: 'Lote interrompido ({0}). Confira o recibo e não repita as gravações.',
+  },
   data_excel: {
     arguments: "Verifique a operação do Excel, o formulário padrão, os argumentos e a ajuda.",
     file: "Selecione um arquivo local compatível e dentro do limite de tamanho.",
@@ -1014,6 +1028,7 @@ module.exports = {
     failed: '  ❌ Query failed: {0}',
     no_login: '  ❌ Unable to get valid login credentials'
   },
+  initial_value: require('../../lib/core/locales/en').initial_value,
   create_form: {
     create_readback_mismatch: 'The created form does not contain all requested fields. Recover this existing form ID; do not create another form.',
     divider_type_invalid: 'Estilo de separador não suportado: {0}. Valores aceitos: {1}',
@@ -1984,7 +1999,7 @@ module.exports = {
     summary_ok: 'All Sequences are OK'
   },
   aggregate_table: {
-    usage: 'Usage: openyida aggregate-table <list|create-empty|inspect|preview|save|publish|status> <appType> ...',
+    usage: 'Usage: openyida aggregate-table <list|create-empty|inspect|preview|save|publish|status|query> <appType> ...',
     commands_title: 'Subcommands:',
     cmd_list: 'list <appType> [--keyword <text>] [--json]              List aggregate tables in an app',
     cmd_create_empty: 'create-empty <appType> "<name>" [--open|--no-open]  Create a blank aggregate table and return the designer URL',
@@ -1992,6 +2007,8 @@ module.exports = {
     cmd_preview: 'preview <appType> <formUuid> <design.json> [--json]   Preview config without saving',
     cmd_save: 'save <appType> <formUuid> <design.json> [--json]         Save an aggregate table draft',
     cmd_publish: 'publish <appType> <formUuid> <design.json> [--json]   Publish aggregate table config',
+    cmd_query: 'query <appType> <formUuid> [--page N] [--size 1..100] [--json]  Consultar resultados agregados publicados',
+    runtime_error: 'Falha de validação ({0}). Verifique a versão publicada, o cálculo e o mapeamento de campos.',
     cmd_status: 'status <appType> <formUuid> [--json]                   Query aggregate table build status',
     examples_title: 'Examples:',
     example_list: 'openyida aggregate-table list APP_XXX',
@@ -2634,10 +2651,16 @@ module.exports.batch = {
 
 module.exports.data_verify = {
   'binding_invalid': 'As vinculações de dados não correspondem aos campos ou opções reais. Consulte details.',
-  "invalid_usage": "--verify-write é uma opção exclusiva de create/update de formulários comuns.",
+  "invalid_usage": "--verify-write aplica-se apenas a create/update de formulários e processos.",
+  "write_unverified": "Gravação do processo não confirmada. Verifique as instâncias existentes sem reenviar.",
   "preflight_failed": "Falha na validação prévia dos dados ({0} problemas).",
   "readback_failed": "Gravação aceita, mas a leitura não foi verificada. Confira o registro existente; não repita a gravação.",
   "mismatch": "Gravação aceita, mas os campos lidos diferem dos dados enviados."
+};
+
+module.exports.data_subform = {
+  blocked: 'Operação de subformulário bloqueada ({0}). Verifique o destino, as permissões e os dados.',
+  unverified: 'Gravação não verificada. Consulte o registro original sem repetir a gravação.',
 };
 
 module.exports.data_clear = {
@@ -2689,10 +2712,13 @@ Object.assign(module.exports, {
 });
 
 Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_edit: "Editar etapas de aprovação, destinatários em cópia e condições",
   cmd_process_change_approver: "Pré-visualizar, salvar ou publicar a troca de aprovador fixo",
 });
 module.exports.process_change_approver = {
+  edit_invalid: "Não foi possível verificar a alteração. Confira o nó, a regra e o arquivo.",
   invalid_arguments: "Informe o nó de destino e os dois aprovadores e escolha --dry-run, --save ou --publish.",
   version_unverified: "Não foi possível verificar a versão publicada atual.",
   node_unverified: "Não foi possível verificar os aprovadores fixos do nó de destino.",
 };
+module.exports.cli.process_usage += '\n  edit <appType> <formUuid> [--patch-file <path>] [--dry-run | --save | --publish]  ' + module.exports.help.cmd_process_edit;

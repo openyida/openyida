@@ -3,6 +3,7 @@ import * as echarts from 'echarts';
 
 // The CLI enables this only in the native-report sample; standalone queries keep it off.
 const NATIVE_REPORT_LINKS = false;
+const CLICK_FILTER = false;
 
 // Lucide icons (ISC). Text labels remain available to keyboard and screen-reader users.
 function AnalysisIcon({ kind }) {
@@ -84,7 +85,10 @@ function AnalysisChart({ analysis }) {
         }) })),
     });
     chart.on('click', event => {
-      if (event.componentType === 'series') setSelectedRow(rows[event.dataIndex] || null);
+      if (event.componentType !== 'series') return;
+      const row = rows[event.dataIndex];
+      setSelectedRow(row || null);
+      if (CLICK_FILTER && row) select(row);
     });
     const resize = () => chart.resize();
     const observer = typeof view.ResizeObserver === 'function' ? new view.ResizeObserver(resize) : null;

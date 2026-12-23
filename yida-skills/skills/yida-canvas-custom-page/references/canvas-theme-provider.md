@@ -25,7 +25,7 @@ openyida sample openyida-page-template canvas-theme --output <项目目录>/canv
 
 先按 design.md 准备 app-theme.css。应用主题使用 `openyida update-app <appType> --theme-file <app-theme.css>` 上传保存；页面由平台加载该 CSS。
 
-在业务源文件的模块顶层保留一个标记：
+在业务源文件的模块顶层保留一个标记。脚本会在标记处注入 React、ConfigProvider、CanvasThemeProvider 和 useCanvasThemeContext。业务代码直接使用这些声明，避免重复导入 React 或 ConfigProvider。合并抽屉模板时，将 `import React, { useEffect, useMemo, useRef, useState } from 'react'` 改为 `import { useEffect, useMemo, useRef, useState } from 'react'`。
 
 ```jsx
 /* @canvas-theme-provider */
@@ -46,14 +46,15 @@ node <skill-dir>/scripts/build-canvas-theme.js \
   --theme-file <项目目录>/app-theme.css \
   --theme-url <已上传主题的HTTPS地址> \
   --page <项目目录>/pages/src/workbench.canvas.jsx \
-  --output <项目目录>/pages/src/workbench.themed.canvas.jsx
+  --output <项目目录>/pages/src/workbench.themed.canvas.jsx &&
+openyida compile <项目目录>/pages/src/workbench.themed.canvas.jsx --json
 ```
 
 - `<skill-dir>` 是当前安装的技能目录。
 - `--theme-file`、`--output` 必填。输出使用独立文件，保留业务源文件和主题 CSS。
 - `--theme-url` 可省略；填写时使用该 CSS 的真实上传地址或应用配置回读结果。
-- 标记只写一次。脚本会插入 React、ConfigProvider、CanvasThemeProvider 和 useCanvasThemeContext；业务代码共用这些声明，hooks 使用 `React.useState` 等。
-- 后续修改写入业务源文件或 app-theme.css，再运行脚本。编译和发布使用输出的 `.themed.canvas.jsx`。
+
+**编译失败后**，在 `--page` 指定的源文件中修复页面代码，主题变量问题修改 `--theme-file` 指定的 CSS。修复后重新运行上面的命令。脚本会直接覆盖 `--output` 指定的生成文件，生成成功后才会执行编译。编译通过后发布本次生成的 `.themed.canvas.jsx`。
 
 需要本地主题预览时，省略 `--page`，将 `--output` 指向 `theme-preview.canvas.jsx`。生成的测试页默认开启 `preview`，使用 CSS 顶层 `:root` 变量；完整选择器、媒体查询和字体资源在实际应用中验证。测试真实应用主题时移除 `preview`。
 

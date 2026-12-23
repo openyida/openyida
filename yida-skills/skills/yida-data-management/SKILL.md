@@ -1,6 +1,6 @@
 ---
 name: yida-data-management
-description: 查询和维护宜搭表单、流程、任务和子表数据；清空普通记录的主表日期并保留原版本；data seed form/process 批量写入示例、转换日期、核验并返回实例 ID；支持流程当前审批人统计、任务转交和普通记录删除。历史实例版本升级须用户显式选择，并回读核验版本与字段值。
+description: 查询和维护宜搭表单、流程、任务和子表数据，查看普通表单变更历史和批量修改记录；清空普通记录的主表日期并保留原版本；data seed form/process 批量写入示例、转换日期、核验并返回实例 ID；支持流程当前审批人统计、任务转交和普通记录删除。历史实例版本升级须用户显式选择，并回读核验版本与字段值。
 ---
 
 # 数据管理
@@ -39,6 +39,10 @@ openyida data update form <appType> --inst-id <原formInstId> --form-uuid <formU
 - 启用 CLI 隐藏字段过滤时，查询结果不返回表单配置或当前账号字段权限中隐藏的字段，字段 key 可能直接缺失；这属于正常行为，不代表原数据为空或写入失败。
 - 如果全部字段都隐藏，实例的字段数据可能为空；隐藏子表的查询也可能返回空数据。写后验收必须确认返回了目标实例 ID，并核对本次写入的可见字段；没有可见字段时，记录“实例已确认，隐藏字段无法通过 CLI 回读”。查询未命中目标实例或接口报错仍需排查，不能当作隐藏字段过滤后验收通过。
 - 后续更新只提交本次明确修改的字段；不要把查询中缺失的隐藏字段自动补成 `null` 或空字符串。
+
+## 普通表单业务批次
+
+对业务记录批量新增、逐 ID 差异修改、按条件统一修改、删除或中断恢复，先读[批量操作和恢复](references/business-batch.md)。使用 `data batch-create form`、`data batch-update form`、`data batch-delete form` 预览并冻结目标，展示完整清单和风险。即使原始指令要求直接执行，也必须等用户确认本次范围与实际数量。上传、批改和批删分别授权，禁止 AI 自行授权或失败后换通道重试。逐条核对回执，未知写入只读核实。示例数据仍按下方 seed 工作流处理。
 
 ## 创建/录入数据强制闭环
 
@@ -116,6 +120,20 @@ openyida data seed form <appType> <formUuid> --expect-form-name <真实名称> -
 openyida data query form <appType> <客户formUuid> --inst-id <回执中的formInstId> --json
 ```
 
+## 普通表单的变更历史与批量修改记录
+
+查询一条记录由谁在何时修改、字段原值和新值时，使用普通表单的实例 ID。查询数据管理页的批量修改记录时，先列出批次，选择原列表页返回的 `recordUuid` 再查明细。两类查询均只读。
+
+```bash
+openyida data query form-history <appType> <formUuid> --inst-id <formInstId> --page 1 --size 10 --json
+openyida data query modify-task <appType> <formUuid> --page 1 --size 10 --json
+openyida data query modify-task <appType> <formUuid> --page 1 --size 10 --record-uuid <recordUuid> --detail-status SUCCESS --detail-page 1 --json
+```
+
+- `events` 保留服务端顺序，按 `fieldId` 核对 `before` 和 `after`。值为 0、空字符串和字段缺失含义不同。权限限制可能使记录不可见或被遮蔽，不能从总数推断隐藏值。总数未知时为 null。
+- `--page` 定位批次列表页，`--detail-page` 定位明细页，`--size` 为 1 到 100。查失败明细时用 `--detail-status FAIL`。批次在指定页未找到时，先重新查列表。条件和影响条数见 `details.items`，逐条前后值通过实例历史核实。
+- 导入、导出记录分别用 `data query import-task` 和 `data query export-task`，流程审批操作用 `data query operation-records`。查询失败或无权时保留错误，不把结果解释为空。
+
 ## 已有普通表单的 Excel 导入与导出
 
 使用宜搭数据管理页的原生任务。先读取 `get-schema`，以表单字段 ID 准备 JSON 列映射，例如 `{"SKU":"textField_sku","数量":"numberField_count"}`。导入接受一个 `.xlsx` 工作表与主表基础字段，执行新增模式。
@@ -143,7 +161,7 @@ openyida data download export-task APP_XXX FORM_XXX --sequence BE-XXX --output �
 
 - 使用真实 Schema 字段、已核验实例 ID 和当前目标类型；类型或身份不匹配时核实原目标。
 - 配置和导入文件使用结构化写入工具创建到任务目录；shell heredoc、重定向及私有接口不作为替代路径。
-- 已有记录先按 ID 确认；单条普通新增/更新使用 `--verify-write --json`。示例数组使用对应 seed，按 readbackVerified 与 requestedFieldsVerified 记录范围。
+- 已有记录先按 ID 确认；单条普通表单和流程实例新增/更新使用 `--verify-write --json`。示例数组使用对应 seed，按 readbackVerified 与 requestedFieldsVerified 记录范围。
 - 普通更新仅提交当前账号可编辑字段；权限不足反馈“您无更改该数据的权限”。
 - 流程实例支持查询、发起、更新及任务操作；`DATA_PROCESS_DELETE_UNSUPPORTED` 表示流程删除能力缺口，保留原实例，不改用脚本或私有 API。
 
@@ -226,17 +244,47 @@ openyida data query subform <appType> <formUuid> --inst-id <formInstId> --table-
 
 不要把"创建自定义数据源"作为解决宜搭表单/子表 50 行截断的首选方案；只有在确实需要调用 HTTP 连接器、第三方接口或外部系统数据时，才切换到 `yida-data-source-connectors`。
 
+### 按行编辑普通表单子表
+
+单张普通表单、一个父实例、一张可编辑子表的追加、改列、删行或组合操作，使用以下命令。更新明细时不要将局部行数组传给 `data update form`，该操作可能覆盖整张子表。
+
+1. 用 `--complete` 读取完整快照。需要记录编辑权限，子表及全部列都必须可编辑。核对表单、父实例、子表、`total`、`rows` 里的 `index`（从 1 开始）、`rowId` 和 `values`。用户按行号指定时，在这份原始快照一次性定位所有行。执行只用原始 `rowId`，内容相同的行也不能互换。
+
+```bash
+openyida data query subform <appType> <formUuid> --inst-id <formInstId> --table-field-id <tableFieldId> --complete --json
+```
+
+2. 在当前任务的独立目录准备 patch.json，以下示例同时追加、改列和删除。只写需要的动作。子列用真实字段 ID，使用已配置别名时查询、预览、执行均加 `--resolve-aliases`。可选列按字段格式使用空字符串、null 或空数组清空，数量 0 有效。关联字段传完整对象数组并核对关联目标实例 ID。部门列传部门 ID 数组，CLI 会从通讯录核对名称，无法确认时停止写入。原有未提供的列保持原值。
+
+```json
+{
+  "append": [{"textField_product":"纸张","numberField_qty":1}],
+  "update": [{"rowId":"原第3行ID","values":{"numberField_qty":20}}],
+  "delete": ["原第5行ID"]
+}
+```
+
+3. 先预览再执行。核对 `diff`、`beforeCount`、`afterCount`、`target` 和待删除 ID。得到对应变更授权后，原命令原文件追加 `--confirm-plan <planHash>`。含删除时另加 `--confirm-delete <rowId1,rowId2>`，逗号分隔，必须与删除集合完全相同。受管任务禁止执行删行。
+
+```bash
+openyida data update subform <appType> <formUuid> --inst-id <formInstId> --table-field-id <tableFieldId> --expect-form-name <真实名称> --expect-form-type receipt --data-file .cache/openyida/patch.json --json
+```
+
+4. `mutationPerformed=false` 表示预览或无变化。保存后检查 `readbackVerified=true`、`rowIds` 和 `appended`。允许清空的子表删除最后一行时，服务端可能生成一个全空占位行。若回执包含 `emptyPlaceholder.rowId`，原行均已移除，报告实际 `afterCount=1`，不要宣称物理零行。历史版本无法映射、权限受限、隐藏列、行数或必填约束不满足时停止。过期冲突需重新查询预览并确认。写入未知或回读不符时只读核对原实例，不自动重放。
+
 ### 流程实例
+
+单条发起或更新流程时使用 `--verify-write --json` 核对提交字段。发起会产生真实审批。更新前核对原实例与当前表单绑定的流程编码。关联表单以目标实例 ID 为准，清空传 `[]`。写入结果未知或回读失败时，保留 `processInstanceId`，用 `data get process` 核对已有实例，避免重复发起。详见[字段级写入核验](references/data-format-guide.md#字段级写入核验)。
 
 示例使用 `openyida data seed process <appType> <formUuid> --process-code <processCode> --expect-form-name <name> --records-file <绝对路径>/records.json --json`；该命令真实发起审批，编排见[流程 seed 编排](references/process-seed-workflow.md)。
 
 ```bash
 openyida data query process <appType> <formUuid> [--instance-status RUNNING] [--search-file .cache/openyida/<项目名或任务名>/data-import/process-search.json] [--resolve-aliases]
 openyida data get process <appType> --process-inst-id <processInstanceId>
-openyida data create process <appType> <formUuid> --process-code <processCode> --expect-form-name <name> --expect-form-type process --data-json '<json>' [--resolve-aliases]
-openyida data create process <appType> <formUuid> --process-code <processCode> --expect-form-name <name> --expect-form-type process --data-file .cache/openyida/<项目名或任务名>/data-import/process-record.json [--resolve-aliases]
-openyida data update process <appType> --process-inst-id <processInstanceId> --form-uuid <formUuid> --expect-form-name <name> --expect-form-type process --data-json '<json>' [--resolve-aliases]
-openyida data update process <appType> --process-inst-id <processInstanceId> --form-uuid <formUuid> --expect-form-name <name> --expect-form-type process --data-file .cache/openyida/<项目名或任务名>/data-import/process-patch.json [--resolve-aliases]
+openyida data create process <appType> <formUuid> --process-code <processCode> --expect-form-name <name> --expect-form-type process --data-json '<json>' [--resolve-aliases] [--verify-write]
+openyida data create process <appType> <formUuid> --process-code <processCode> --expect-form-name <name> --expect-form-type process --data-file .cache/openyida/<项目名或任务名>/data-import/process-record.json [--resolve-aliases] [--verify-write]
+openyida data update process <appType> --process-inst-id <processInstanceId> --form-uuid <formUuid> --expect-form-name <name> --expect-form-type process --data-json '<json>' [--resolve-aliases] [--verify-write]
+openyida data update process <appType> --process-inst-id <processInstanceId> --form-uuid <formUuid> --expect-form-name <name> --expect-form-type process --data-file .cache/openyida/<项目名或任务名>/data-import/process-patch.json [--resolve-aliases] [--verify-write]
 openyida data query operation-records <appType> --process-inst-id <processInstanceId>
 openyida data execute task <appType> --task-id <taskId> --process-inst-id <processInstanceId> --form-uuid <formUuid> --expect-form-name <name> --expect-form-type process --out-result AGREE --remark '同意' [--data-file .cache/openyida/<项目名或任务名>/data-import/task-data.json] [--resolve-aliases]
 ```

@@ -28,6 +28,28 @@ describe('content-addressed complete local tool bundle', () => {
     expect(fs.readdirSync(path.join(fixture.config.stateDir, 'bundles'))).toEqual([result.config.bundle.id]);
     expect(fs.existsSync(path.join(fixture.config.stateDir, 'bundle-references'))).toBe(false); // Go owns references.
   });
+  test.each(['directory', 'symlink'])('excludes local scaffold dependencies represented by a %s', (kind) => {
+    const scaffold = path.join(root, 'package/lib/code-workspace/scaffold');
+    fs.mkdirSync(scaffold, { recursive: true });
+    fs.writeFileSync(path.join(scaffold, 'package.json'), JSON.stringify({ private: true, dependencies: {} }));
+    const baseline = freeze();
+    const external = path.join(root, 'local-project-dependencies');
+    fs.mkdirSync(external);
+    fs.writeFileSync(path.join(external, 'local-only.js'), 'never include local project dependencies');
+    const dependencies = path.join(scaffold, 'node_modules');
+    const linkType = process.platform === 'win32' ? 'junction' : 'dir';
+    if (kind === 'directory') {
+      fs.mkdirSync(dependencies);
+      fs.symlinkSync(external, path.join(dependencies, 'linked-package'), linkType);
+    } else {
+      fs.symlinkSync(external, dependencies, linkType);
+    }
+    const frozen = freeze();
+    expect(frozen.config.bundle.id).toBe(baseline.config.bundle.id);
+    const paths = verifyBundle(frozen.config.bundle.root, frozen.config.bundle.id).files.map(file => file.path);
+    expect(paths).toContain('openyida/lib/code-workspace/scaffold/package.json');
+    expect(paths.some(file => file.startsWith('openyida/lib/code-workspace/scaffold/node_modules/'))).toBe(false);
+  });
   test('shared and cyclic dependencies reuse their visible source package', () => {
     const file = path.join(root, 'package/package.json');
     const metadata = JSON.parse(fs.readFileSync(file, 'utf8'));

@@ -69,6 +69,26 @@ description: 新建或修改宜搭普通表单，添加业务字段、富文本�
 | 流程审批规则 | `yida-process-rule` |
 | 连接器动作创建 | `yida-connector` |
 
+## 可编辑的初始值
+
+新单或新增明细行需要预填内容时，普通表单、流程表单、批量建表和子表字段都使用 `initialValue`。运行时按实际填报人和业务日期求值。不要将搭建人 ID 或搭建日期写成固定值。以下是报销单的字段示例。
+
+```json
+[
+  {"type":"EmployeeField","label":"申请人","initialValue":{"variable":"currentUser"}},
+  {"type":"DepartmentSelectField","label":"申请部门","initialValue":{"variable":"currentDepartment"}},
+  {"type":"DateField","label":"申请日期","initialValue":{"variable":"today"}},
+  {"type":"NumberField","label":"报销金额","initialValue":{"value":0}},
+  {"type":"SelectField","label":"状态","options":["待提交","已提交"],"initialValue":{"value":"待提交"}}
+]
+```
+
+- `value` 支持单行及多行文本、数字、日期时间的毫秒时间戳、单选内部值、多选内部值数组。选项须来自该字段的静态可选项。固定成员、部门用已核实的 `[{"value":"真实ID","text":"显示名称"}]`，单选至多一个。默认所属部门交给宜搭的主部门规则，核对多部门、无部门用户及必填校验。
+- `value`、`variable`、`clear:true` 三选一。不要同时写旧默认值、选项默认勾选或公式。省略时保持组件原行为，成员默认当前人。要留空，显式配置 `{"clear":true}`。
+- 从已发布聚合表带出数值使用独立的 `aggregate-linkage` 补丁，按 `use_skill("yida-aggregate-table", "聚合结果联动")` 映射全部维度并核对填报页结果。
+- 更新使用 `[{"action":"update","label":"申请人","changes":{"initialValue":{"clear":true}}}]`。补丁用 `field-props` 的 `props.initialValue`。只有用户明确要求替换业务计算公式时，才在 `initialValue` 内另加 `"replaceFormula":true`。既有数据需确认后使用 `--force`。
+- 用 `create-form validate-fields` 预检，创建或更新成功后核对 `initialValuesVerified:true`。重复设置且无差异时返回 `mutationPerformed:false`。保存状态不明时只用 `get-schema <appType> <formUuid> --full --json` 复查，避免重放。验收请实际打开新单、修改并提交，检查旧单及历史空值。数据命令写入时需单独提供业务值。
+
 ## 多表单创建
 
 同一轮需要新建两个及以上普通表单时，必须按 [并行创建表单](references/batch-forms.md) 把全部表单写入同一个 `forms.json`，并且只调用一次 `openyida create-form batch <appType> <任务文件> --json`。独立表单和关联表单放在同一任务文件中，依赖通过 `dependsOn` / `$form` 表达，由 CLI 在一次 batch 内部完成分组、真实 `formUuid/fieldId` 回读和依赖调度；不要手工拆成多次 batch，也不要逐个调用 `create-form create`。调用前先确认 CLI 的实际项目根目录，并让 Write 创建的绝对路径与 Bash 使用的任务文件指向同一个物理文件：常见 `<workspace>/project` 布局中应写入 `<workspace>/project/.cache/openyida/<项目名>/forms.json`，再从该项目根传 `.cache/openyida/<项目名>/forms.json`。先用 Read 确认任务文件存在。batch 返回 background pending 时等待运行时投递完成结果，不得再次调用 batch。只有修改已有表单、恢复已有 `formUuid`，或当前 batch 契约无法表达依赖时，才走明确的非 batch 路径并说明原因。
@@ -219,6 +239,8 @@ openyida create-form rule <appType> <formUuid> <rulesJsonOrFile>
 `validation` / `rule` JSON 可优先写 label，例如 `{ "field": "备注", "type": "required" }`；若位于子表或存在重名，补 `{ "tableLabel": "明细", "field": "备注" }` 或直接使用已知 `fieldId`。成功 JSON 会返回每条规则或事件绑定的 compact `resolved` evidence；失败只返回 compact `diagnostics[].candidates`，不会打印完整字段列表。
 
 常见字段比较、条件必填优先用结构化规则。这里自定义 `expression/formula/source` 接收的是 JavaScript，例如 `Number(value) <= Number(getFieldValue('numberField_stock'))`，自定义校验返回 `true` 表示通过。原生公式校验则读取 [校验保存说明](../yida-formula/references/expression-formats.md#提交校验)，确认公式原文、预处理后的执行内容及阻断含义。
+
+字段校验引用其他字段时，先确认是否要求实时提示。需要时按[跨字段重校验](references/advanced-form-modes.md#跨字段重校验)配置依赖字段的触发动作，并验证错误出现与清除。
 
 ## 半成功 create 恢复
 
