@@ -12,6 +12,14 @@ module.exports = {
     forbidden: "Sie dürfen diesen Verlauf nicht anzeigen.",
     target_unverified: "Formular, Datensatz oder Stapel auf der angegebenen Seite konnte nicht bestätigt werden.",
   },
+  data_batch: {
+    pending: 'Die Stapeländerung wurde angenommen. Ergebnis später mit --status prüfen. Nicht erneut senden.',
+    confirm_upload: 'Upload von {0} Zeilen zum Abgleich in Yida bestätigen. Die Datei bleibt gespeichert. Keine Datenänderung.',
+    confirm_update: 'Liste prüfen und Änderung von {0} Datensätzen bestätigen. Nicht rückgängig zu machen.',
+    confirm_delete: 'Löschen von {0} Datensätzen ausdrücklich bestätigen. Verknüpfte Daten können betroffen sein. Wiederherstellung ohne Garantie.',
+    failed: 'Stapelprüfung fehlgeschlagen ({0}). Eingaben, Berechtigungen und Plan prüfen.',
+    stopped: 'Stapel angehalten ({0}). Beleg prüfen und Schreibvorgänge nicht wiederholen.',
+  },
   data_excel: {
     arguments: "Prüfen Sie Excel-Vorgang, Standardformular, Argumente und Hilfe.",
     file: "Wählen Sie eine lokale Datei in einem unterstützten Format und innerhalb der Größenbeschränkung.",
@@ -1957,7 +1965,7 @@ module.exports = {
     summary_ok: 'All Sequences are OK'
   },
   aggregate_table: {
-    usage: 'Usage: openyida aggregate-table <list|create-empty|inspect|preview|save|publish|status> <appType> ...',
+    usage: 'Usage: openyida aggregate-table <list|create-empty|inspect|preview|save|publish|status|query> <appType> ...',
     commands_title: 'Subcommands:',
     cmd_list: 'list <appType> [--keyword <text>] [--json]              List aggregate tables in an app',
     cmd_create_empty: 'create-empty <appType> "<name>" [--open|--no-open]  Create a blank aggregate table and return the designer URL',
@@ -1965,6 +1973,8 @@ module.exports = {
     cmd_preview: 'preview <appType> <formUuid> <design.json> [--json]   Preview config without saving',
     cmd_save: 'save <appType> <formUuid> <design.json> [--json]         Save an aggregate table draft',
     cmd_publish: 'publish <appType> <formUuid> <design.json> [--json]   Publish aggregate table config',
+    cmd_query: 'query <appType> <formUuid> [--page N] [--size 1..100] [--json]  Veröffentlichte Aggregationen abfragen',
+    runtime_error: 'Prüfung fehlgeschlagen ({0}). Bitte Version, Berechnungsstatus und Feldzuordnung prüfen.',
     cmd_status: 'status <appType> <formUuid> [--json]                   Query aggregate table build status',
     examples_title: 'Examples:',
     example_list: 'openyida aggregate-table list APP_XXX',

@@ -68,6 +68,7 @@ describe('managed task-grant preflight', () => {
     ['nav-group', ['list', 'APP_BOUND']], ['nav-group', ['move', 'APP_BOUND', 'FORM-a', '--to', 'NAV-a']],
     ['app-permission', ['get', 'APP_BOUND']], ['app-permission', ['add', 'APP_BOUND', 'dev']],
     ['ai-form-setting', ['get', 'APP_BOUND', 'FORM-a']], ['aggregate-table', ['list', 'APP_BOUND']],
+    ['aggregate-table', ['query', 'APP_BOUND', 'FORM-VIEW', '--page', '1', '--size', '20', '--json']],
     ['auth', ['status', '--json']], ['env', ['--json']], ['agent-capabilities', ['--json']],
     ['login', ['--check-only']], ['login', ['--check-only', '--json', '--quiet']],
   ])('accepts audited %s invocation', (command, args) => {

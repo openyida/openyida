@@ -546,10 +546,14 @@ async function run(options = {}) {
   let runtime;
   if (!operationFailure && config.runtimeQueryConfirmed) {
     try {
-      const args = ['data', 'query', 'form', config.appType, config.formUuid, '--size', '1', '--json'];
+      const args = ['aggregate-table', 'query', config.appType, config.formUuid, '--size', '1', '--json'];
       const payload = parseCliJson(execute(args), 'runtime');
-      const rows = Array.isArray(payload) ? payload : payload && payload.data;
-      runtime = { status: 'verified', rowCount: Array.isArray(rows) ? rows.length : null };
+      if (payload?.success !== true || payload.source !== 'published' || payload.appType !== config.appType ||
+          payload.formUuid !== config.formUuid || String(payload.revision) !== String(publishPayload.readbackRevision) ||
+          !Array.isArray(payload.rows)) {
+        throw new Error('Unverified aggregate runtime result');
+      }
+      runtime = { status: 'verified', rowCount: payload.rows.length };
     } catch (error) {
       operationFailure = { code: error.code || 'runtime_probe_failed' };
       runtime = { status: 'PLATFORM_PROBE_REQUIRED', reason: operationFailure.code };
@@ -557,7 +561,7 @@ async function run(options = {}) {
   } else {
     runtime = {
       status: 'PLATFORM_PROBE_REQUIRED',
-      reason: operationFailure ? operationFailure.code : 'Published virtualView runtime query contract is not fixed-front-end proven.',
+      reason: operationFailure ? operationFailure.code : 'Runtime query was not requested.',
     };
   }
 
