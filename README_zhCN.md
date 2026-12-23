@@ -575,9 +575,9 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida create-form create <appType> "<formTitle>" <fieldsJsonFile> [--layout single\|double] [--theme default\|compact\|comfortable] [--label-align top\|left\|right] [--icon auto\|<iconName>] [--locale zh_CN\|en_US\|ja_JP] [--open\|--no-open] [--json]` | 创建表单页面 |
 | `openyida create-form icons [--json]` | 列出可用的表单导航图标 |
 | `openyida create-form validate-fields <fieldsJsonOrFile> [--json]` | 本地校验表单字段 JSON |
-| `openyida create-form update <appType> <formUuid> (<changesJsonOrFile> \| --data-file <changesJsonOrFile>) [--locale zh_CN\|en_US\|ja_JP] [--open\|--no-open]` | 更新表单页面 |
+| `openyida create-form update <appType> <formUuid> (<changesJsonOrFile> \| --data-file <changesJsonOrFile>) [--force] [--locale zh_CN\|en_US\|ja_JP] [--open\|--no-open]` | 更新表单页面 |
 | `openyida create-form resume <appType> <formUuid> <fieldsJsonOrFile> [--require-saved-schema] [--json]` | 更新表单页面 |
-| `openyida create-form patch <appType> <formUuid> <patchJsonOrFile> [--open\|--no-open]` | 更新表单页面 |
+| `openyida create-form patch <appType> <formUuid> <patchJsonOrFile> [--force] [--open\|--no-open]` | 更新表单页面 |
 | `openyida create-form rule <appType> <formUuid> <rulesJsonOrFile> [--open\|--no-open]` | 更新表单页面 |
 | `openyida create-form validation <appType> <formUuid> <validationsJsonOrFile> [--open\|--no-open]` | 更新表单页面 |
 | `openyida add-validation <appType> <formUuid> --field <labelOrId> --type <phone\|regex\|idCard\|email\|...> [--message <text>]` | 更新表单页面 |
@@ -623,6 +623,8 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida data get form <appType> --inst-id <formInstId> [--form-uuid <formUuid>] [--no-hydrate-subforms]` |  |
 | `openyida data import form <appType> <formUuid> --file <file.xlsx> --mapping-file <mapping.json> --expect-form-name <name> [--check] [--remark <text>] [--execute-expressions] [--execute-page-expressions] [--json]` |  |
 | `openyida data export form <appType> <formUuid> --columns <fieldId,fieldId> [--search-json JSON\|--search-file <conditions.json>] [--resolve-aliases] [--json]` |  |
+| `openyida data query form-history <appType> <formUuid> --inst-id <formInstId> [--page N] [--size N] [--json]` |  |
+| `openyida data query modify-task <appType> <formUuid> [--page N] [--size N] [--record-uuid <uuid> --detail-status SUCCESS\|FAIL [--detail-page N]] [--json]` |  |
 | `openyida data query import-task <appType> <formUuid> [--sequence <sequence>\|--remark <text>] [--page N] [--size N] [--json]` |  |
 | `openyida data query export-task <appType> <formUuid> [--sequence <sequence>] [--page N] [--size N] [--json]` |  |
 | `openyida data download export-task <appType> <formUuid> --sequence <sequence> --output <file.xlsx> [--page N] [--size N] [--json]` |  |
@@ -632,11 +634,13 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida data update form <appType> --inst-id <formInstId> --form-uuid <formUuid> (--data-json <JSON>\|--data-file .cache/openyida/data.json) --expect-form-name <name> --expect-form-type receipt [--use-latest-version y] [--resolve-aliases] [--verify-write]` |  |
 | `openyida data delete form <appType> <formUuid> --inst-id <formInstId> --expect-form-name <name> --expect-form-type receipt --confirm [--json]` |  |
 | `openyida data query subform <appType> <formUuid> --inst-id <formInstId> --table-field-id <fieldId\|alias> [--page N] [--size N] [--resolve-aliases]` |  |
+| `openyida data query subform <appType> <formUuid> --inst-id <formInstId> --table-field-id <fieldId\|alias> --complete [--resolve-aliases]` |  |
+| `openyida data update subform <appType> <formUuid> --inst-id <formInstId> --table-field-id <fieldId\|alias> --expect-form-name <name> --expect-form-type receipt --data-file .cache/openyida/patch.json [--resolve-aliases] [--confirm-plan <hash>] [--confirm-delete <rowIds>]` |  |
 | `openyida data query process <appType> <formUuid> [--page N] [--size N] [--search-json JSON\|--search-file .cache/openyida/search.json] [--resolve-aliases] [--task-id ID] [--instance-status STATUS] [--approved-result RESULT]` |  |
 | `openyida data query process <appType> <formUuid> --current-approver <userId> [--count] [--size 100] [--max-pages 1000] [--search-json JSON\|--search-file PATH] [--resolve-aliases]` |  |
 | `openyida data get process <appType> --process-inst-id <processInstanceId>` |  |
-| `openyida data create process <appType> <formUuid> --process-code <processCode> (--data-json <JSON>\|--data-file .cache/openyida/data.json) --expect-form-name <name> --expect-form-type process [--dept-id ID] [--resolve-aliases]` |  |
-| `openyida data update process <appType> --process-inst-id <processInstanceId> --form-uuid <formUuid> (--data-json <JSON>\|--data-file .cache/openyida/data.json) --expect-form-name <name> --expect-form-type process [--resolve-aliases]` |  |
+| `openyida data create process <appType> <formUuid> --process-code <processCode> (--data-json <JSON>\|--data-file .cache/openyida/data.json) --expect-form-name <name> --expect-form-type process [--dept-id ID] [--resolve-aliases] [--verify-write]` |  |
+| `openyida data update process <appType> --process-inst-id <processInstanceId> --form-uuid <formUuid> (--data-json <JSON>\|--data-file .cache/openyida/data.json) --expect-form-name <name> --expect-form-type process [--resolve-aliases] [--verify-write]` |  |
 | `openyida data query operation-records <appType> --process-inst-id <processInstanceId>` |  |
 | `openyida data query process-tasks <appType> --process-inst-id <processInstanceId> [--json]` |  |
 | `openyida data transfer task <appType> --process-inst-id <processInstanceId> --form-uuid <formUuid> --to-user-id <userId> --expect-form-name <name> --expect-form-type process [--remark <text>] [--task-id <taskId>] [--json]` |  |
@@ -663,6 +667,7 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida ai-form-setting <get\|fields\|models\|enable\|disable\|save> <appType> ...` | 管理流程表单 AI 审批提示 |
 | `openyida process preview <appType> ...` | 预览流程实例（可视化流程图） |
 | `openyida process fields <appType> <formUuid> [--json]` | 检查流程设计器字段加载和子表字段路径 |
+| `openyida process edit <appType> <formUuid> [--patch-file <path>] [options]` | 局部编辑审批节点、抄送对象和分支条件 |
 | `openyida process change-approver <appType> <formUuid> <nodeId> --from <userId> --to <userId> [options]` | 预览、保存或发布固定审批人替换 |
 
 ### 页面配置 & 分享
@@ -681,6 +686,7 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida create-report <appType> "<name>" <configJsonOrFile> [--check] [--json] [--open\|--no-open]` | 创建宜搭报表 |
 | `openyida append-chart <appType> <reportId> <chartsJsonOrFile> [--json] [--open\|--no-open]` | 向已有报表追加图表 |
 | `openyida report inspect <appType> <reportId> [--json]` | 只读检查报表运行时绑定摘要 |
+| `openyida report edit <appType> <reportId> --file <changes.json> [--dry-run] [--confirm-remove <cid,cid>] [--json]` | 按 cid 预览、修改、重排或删除已有原生图表 |
 | `openyida report configure <appType> <reportId> <cid> --hide-zero-values <true\|false> [--hide-zero-categories <true\|false>] [--hide-zero-legends <true\|false>] [--dry-run] [--json]` | 配置原生柱状图动态隐藏零值（需显式开启） |
 
 ### 连接器
