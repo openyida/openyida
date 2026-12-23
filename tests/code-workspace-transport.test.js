@@ -3,6 +3,7 @@ const mockClient = { get: jest.fn(), postForm: jest.fn(), postFormOnce: jest.fn(
 jest.mock('../lib/core/utils', () => ({ ...jest.requireActual('../lib/core/utils'),
   requestWithAutoLogin: jest.fn(fn => fn({ baseUrl: 'https://example.test', userId: 'user' })),
   httpGetCodeBundleText: jest.fn(),
+  httpPostMultipart: jest.fn(),
 }));
 jest.mock('../lib/core/yida-client', () => ({
   createAuthRef: () => ({ baseUrl: 'https://example.test', userId: 'user' }), createYidaClient: () => mockClient,
@@ -12,6 +13,22 @@ const { createWorkspaceApi } = require('../lib/code-workspace/api');
 const { httpGetCodeBundleText } = require('../lib/core/utils');
 
 beforeEach(() => jest.resetAllMocks());
+test.each([
+  ['saveDraft', undefined, 'CODE_WORKSPACE_NON_JSON_RESPONSE'],
+  ['registerBuild', 'RGV587', 'CODE_WORKSPACE_SECURITY_BLOCKED'],
+])('identifies the failed upload at %s without returning raw response data', async (action, marker, code) => {
+  const { requestWithAutoLogin, httpPostMultipart } = require('../lib/core/utils');
+  requestWithAutoLogin.mockImplementation(fn => fn({ baseUrl: 'https://example.test', userId: 'user' }));
+  httpPostMultipart.mockResolvedValue({ success: false, __nonJsonResponse: true, __httpStatus: 200,
+    __securityMarker: marker, errorMsg: 'private response',
+    __responseMetadata: { requestId: 'request-1', context: 'private response' } });
+  const result = createWorkspaceApi('APP_TEST').multipart(action, {}, {});
+  await expect(result).rejects.toMatchObject({ code, message: expect.stringContaining(action),
+    details: { stage: action, retryable: false, response: { status: 200, requestId: 'request-1' } } });
+  await expect(result).rejects.not.toHaveProperty('details.response.context');
+  await expect(result).rejects.not.toThrow('private response');
+  expect(httpPostMultipart).toHaveBeenCalledTimes(1);
+});
 test('archive download uses the fixed snapshot endpoint and preserves structured stale-draft errors', async () => {
   require('../lib/core/utils').requestWithAutoLogin.mockImplementation(fn => fn({ baseUrl: 'https://example.test', userId: 'user' }));
   const api = createWorkspaceApi('APP_TEST');

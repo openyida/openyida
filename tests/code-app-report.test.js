@@ -1,10 +1,11 @@
 /* eslint-env browser */
 'use strict';
+const { projectRequire } = require('./helpers/code-app');
 
 const path = require('path');
-const React = require('react');
+const React = projectRequire('react');
 const { act } = React;
-const { createRoot } = require('react-dom/client');
+const { createRoot } = projectRequire('react-dom/client');
 const { JSDOM } = require('jsdom');
 let lib, dom, root, latest;
 const config = { version: 2, cubeCode: 'REAL_CUBE', dimensions: [{ field: 'channel', as: 'channel' }],
@@ -26,14 +27,14 @@ async function render(runtime, value, second) {
 }
 beforeAll(async () => {
   const scaffold = path.resolve(__dirname, '../lib/code-workspace/scaffold/src');
-  const code = await require('esbuild-wasm').build({ stdin: { resolveDir: scaffold, loader: 'tsx', contents: `
+  const code = await projectRequire('esbuild-wasm').build({ stdin: { resolveDir: scaffold, loader: 'tsx', contents: `
     export { CodeAppProvider } from './code-app/provider'; export * from './code-app/report';
     export * from './code-app/report/client'; export { createCodeApp } from './code-app/utils';
     export { createLifetime } from './code-app/lifecycle'; export { AnalysisCard, AnalysisChart, AnalysisMetric } from './components/analysis';
   ` }, alias: { '@': scaffold }, bundle: true, write: false, platform: 'node', format: 'cjs', jsx: 'automatic',
   loader: { '.css': 'empty' }, external: ['react', 'react/jsx-runtime', 'react-dom', 'react-dom/client'] });
   const module = { exports: {} };
-  new Function('module', 'exports', 'require', code.outputFiles[0].text)(module, module.exports, require);
+  new Function('module', 'exports', 'require', code.outputFiles[0].text)(module, module.exports, projectRequire);
   lib = module.exports;
 });
 beforeEach(() => {

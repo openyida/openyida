@@ -1,4 +1,5 @@
 'use strict';
+const { scaffoldRoot } = require('./helpers/code-app');
 
 const fs = require('fs');
 const path = require('path');
@@ -20,6 +21,6 @@ test('published CodeApp data, connector and report examples typecheck with the s
   // The real compiler checks unused example modules too; no credentials or live API are needed.
   const built = await compileCodeApp(files, readRecipe('', files), {
     workspaceId: '1'.repeat(32), sourceSnapshotId: 'a'.repeat(16),
-  });
+  }, scaffoldRoot);
   expect(JSON.parse(built['runtime.manifest.json']).runtimeAbi).toBe(ABI);
 }, 30000);

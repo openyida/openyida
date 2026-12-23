@@ -1,4 +1,5 @@
 'use strict';
+const { projectRequire } = require('./helpers/code-app');
 
 const path = require('path');
 const fs = require('fs');
@@ -8,7 +9,7 @@ const root = path.resolve(__dirname, '../lib/code-workspace/scaffold/src');
 
 let ui;
 beforeAll(async () => {
-  const result = await require('esbuild-wasm').build({
+  const result = await projectRequire('esbuild-wasm').build({
     stdin: { contents: `export * from './lib/theme'; export { cn } from './lib/utils';
       export { UiProvider } from './components/providers/ui-provider';
       export { DataTable } from './components/ui/data-table';`, resolveDir: root, loader: 'tsx' },
@@ -16,7 +17,7 @@ beforeAll(async () => {
     external: ['react', 'react/jsx-runtime', 'react-dom'], define: { 'process.env.NODE_ENV': '"production"' },
   });
   const module = { exports: {} };
-  vm.runInNewContext(result.outputFiles[0].text, { module, exports: module.exports, require, console });
+  vm.runInNewContext(result.outputFiles[0].text, { module, exports: module.exports, require: projectRequire, console });
   ui = module.exports;
 }, 20000);
 
@@ -34,8 +35,8 @@ test('design HEX/HSL values become real CSS channels; unsupported or malformed c
 });
 
 test('remote page 3 is rendered as supplied, with server total and accessible controlled pagination', () => {
-  const React = require('react');
-  const { renderToStaticMarkup } = require('react-dom/server');
+  const React = projectRequire('react');
+  const { renderToStaticMarkup } = projectRequire('react-dom/server');
   const rows = [{ id: '31', name: 'Source row 31' }, { id: '32', name: 'Source row 32' }];
   const html = renderToStaticMarkup(React.createElement(ui.UiProvider, { theme: 'dark', density: 'compact' },
     React.createElement(ui.DataTable, { data: rows, columns: [{ accessorKey: 'name', header: 'Name' }],
@@ -51,7 +52,7 @@ test('remote page 3 is rendered as supplied, with server total and accessible co
 test('maps the actual selected yida-design app-platinum color contract without loading its platform CSS', () => {
   const file = path.resolve(__dirname, '../yida-skills/skills/yida-design/templates/design-themes/app-platinum/app_theme.css');
   const variables = {};
-  require('postcss').parse(fs.readFileSync(file, 'utf8')).walkDecls(declaration => {
+  projectRequire('postcss').parse(fs.readFileSync(file, 'utf8')).walkDecls(declaration => {
     if (!Object.hasOwn(variables, declaration.prop)) {variables[declaration.prop] = declaration.value;}
   });
   const tokens = ui.fromYidaThemeVariables(variables);
@@ -63,8 +64,8 @@ test('maps the actual selected yida-design app-platinum color contract without l
 });
 
 test('failed queries stay errors and do not expose stale rows as a successful empty state', () => {
-  const React = require('react');
-  const { renderToStaticMarkup } = require('react-dom/server');
+  const React = projectRequire('react');
+  const { renderToStaticMarkup } = projectRequire('react-dom/server');
   const html = renderToStaticMarkup(React.createElement(ui.UiProvider, {},
     React.createElement(ui.DataTable, { data: [{ id: 'old', name: 'stale row' }],
       columns: [{ accessorKey: 'name' }], getRowId: row => row.id,
@@ -76,8 +77,8 @@ test('failed queries stay errors and do not expose stale rows as a successful em
 });
 
 test('a pending server page does not claim a zero total or a contradictory page count', () => {
-  const React = require('react');
-  const { renderToStaticMarkup } = require('react-dom/server');
+  const React = projectRequire('react');
+  const { renderToStaticMarkup } = projectRequire('react-dom/server');
   const html = renderToStaticMarkup(React.createElement(ui.UiProvider, {},
     React.createElement(ui.DataTable, { data: [], columns: [{ accessorKey: 'name' }], getRowId: row => row.id,
       currentPage: 2, pageSize: 50, totalCount: 0, onPageChange() {}, loading: true })));
@@ -89,7 +90,7 @@ test('a pending server page does not claim a zero total or a contradictory page 
 test('fixed CSS preset produces semantic opacity colors and animation classes without a global control reset', async () => {
   const css = await compileCss('@tailwind base; @tailwind utilities;', {
     'src/App.tsx': Buffer.from('<div className="bg-card text-success bg-primary/10 animate-in fade-in-0 animate-spin rounded-ui" />'),
-  });
+  }, projectRequire);
   const text = css.toString();
   expect(text).toContain('hsl(var(--card)');
   expect(text).toContain('hsl(var(--primary) / 0.1)');

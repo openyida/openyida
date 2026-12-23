@@ -1,5 +1,7 @@
 # CodeApp 页面基础
 
+首次构建、送测或本地预览前，在 CodeApp 工程目录执行 `npm ci --include=dev --ignore-scripts`。依赖已安装且锁文件未变时复用 `node_modules`。
+
 React 19.2.7 由宿主提供，页面默认导出组件，不能自行 createRoot。工程内源码可编辑；依赖及编译 preset 使用 OpenYida 固定版本，不能自行安装任意 npm 包。普通宜搭自定义页面仍使用自身载体与 this 上下文，不引用本工程入口。
 
 业务调用统一从 `@/code-app` 的 `useCodeApp()` 取得 utils、数据和连接器，不从 UI 组件导入另一套 toast，也不使用 this。运行时由宿主提供；本地合成数据应显式标注，不作为接口失败的回退。

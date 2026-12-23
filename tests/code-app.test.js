@@ -1,4 +1,5 @@
 'use strict';
+const { scaffoldRoot, projectRequire } = require('./helpers/code-app');
 
 const fs = require('fs');
 const os = require('os');
@@ -28,6 +29,7 @@ function saveFixtureProject() {
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, bytes);
   }
+  fs.symlinkSync(path.join(scaffoldRoot, 'node_modules'), path.join(folder, 'node_modules'), 'junction');
   writeState(folder, { ...localBase, appType, files: describe(files) });
 }
 
@@ -110,7 +112,7 @@ test('compiles the frozen scaffold into repeatable IIFE and stylesheet bytes and
     multipart: jest.fn(async (_action, fields, parts) => {
       const manifest = JSON.parse(parts.runtimeManifest.content);
       const sandbox = { window: { __YIDA_CODE_APP_RUNTIME__: { abi: 'yida-code-app/react19-iife-v1', reactVersion: '19.2.7',
-        React: require('react'), ReactDOM: require('react-dom'), jsxRuntime: require('react/jsx-runtime') } }, console, setTimeout, clearTimeout };
+        React: projectRequire('react'), ReactDOM: projectRequire('react-dom'), jsxRuntime: projectRequire('react/jsx-runtime') } }, console, setTimeout, clearTimeout };
       vm.runInNewContext(parts.files.find(file => file.fileName === 'main.js').content.toString(), sandbox);
       expect(typeof sandbox.YidaCodeApp.default).toBe('function');
       expect(manifest).toMatchObject({
@@ -131,12 +133,19 @@ test('compiles the frozen scaffold into repeatable IIFE and stylesheet bytes and
   expect(first).toMatchObject({ compilationVerified: true, runtimeVerified: false, published: false });
 }, 15000);
 
+test('a fresh project requires its own npm install before compilation', async () => {
+  const { files } = readCodeAppTemplate();
+  expect(JSON.parse(files['package-lock.json']).packages[''].devDependencies).toEqual(JSON.parse(files['package.json']).devDependencies);
+  await expect(compileCodeApp(files, readRecipe(folder, files), localBase, folder))
+    .rejects.toMatchObject({ code: 'CODE_APP_DEPENDENCIES_MISSING', message: expect.stringContaining('npm ci') });
+});
+
 test('compilation rejects unsupported dependencies and a missing default export', async () => {
   const { files } = readCodeAppTemplate();
   const recipe = readRecipe(folder, files);
   for (const source of ['export const App = () => null', 'import X from "antd"; export default X']) {
     files['src/main.tsx'] = Buffer.from(source);
-    await expect(compileCodeApp(files, recipe, localBase)).rejects.toThrow();
+    await expect(compileCodeApp(files, recipe, localBase, scaffoldRoot)).rejects.toThrow();
   }
 }, 15000);
 
@@ -332,6 +341,31 @@ test.each([
   const api = { baseUrl: 'https://example.test', version: jest.fn().mockResolvedValue(link) };
   await expect(testUrl(api, appType, 'actual-version')).rejects.toMatchObject({ code: 'CODE_WORKSPACE_TEST_CONTEXT_UNAVAILABLE' });
 });
+
+test.each(['match', 'wrong-build', 'wrong-snapshot', 'missing'])('sync-test reconciles a lost build response: %s', async mode => {
+  saveFixtureProject();
+  const api = unboundWorkspaceApi([{ status: 'DRAFT', version: '2.0.0' }]);
+  const error = Object.assign(new Error('registerBuild'), { code: 'CODE_WORKSPACE_NON_JSON_RESPONSE' });
+  let current = null;
+  api.codeApp = jest.fn(async () => current);
+  api.multipart.mockImplementation(async (action, fields) => {
+    expect(action).toBe('registerBuild');
+    if (mode !== 'missing') {
+      current = { buildId: mode === 'wrong-build' ? '0'.repeat(32) : fields.uploadAttempt,
+        sourceSnapshotId: mode === 'wrong-snapshot' ? '0'.repeat(16) : localBase.sourceSnapshotId };
+    }
+    throw error;
+  });
+  const result = execute(syncOptions(), api);
+  if (mode === 'match') {
+    await expect(result).resolves.toMatchObject({ testBindingUpdated: true, testReadbackVerified: true });
+  } else {
+    await expect(result).rejects.toBe(error);
+    expect(api.version.mock.calls.some(([action]) => action === 'saveWorkspaceDraft')).toBe(false);
+  }
+  expect(api.multipart).toHaveBeenCalledTimes(1);
+  expect(api.codeApp).toHaveBeenCalledTimes(2);
+}, 30000);
 
 test('an empty CODE_APP saves, compiles, uploads and binds once, and every completed round returns one stable URL', async () => {
   saveFixtureProject();

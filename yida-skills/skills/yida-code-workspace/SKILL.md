@@ -15,6 +15,7 @@ CodeWorkspace 是源码资源，不是应用类型。沿用总入口已确认的
 
 ```bash
 openyida code-workspace pull APP_ID ./code-app --init-if-empty --json
+npm ci --prefix ./code-app --include=dev --ignore-scripts
 openyida code-workspace sync-test APP_ID ./code-app --json
 ```
 

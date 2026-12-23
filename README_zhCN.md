@@ -733,6 +733,8 @@ QwenWork（千问办公）使用用户级全局 skill 目录：`~/.qwenworkcn/sk
 
 ## 开发与校验
 
+首次运行全量测试或 CodeApp 测试前，执行 `npm run setup:code-app` 安装脚手架的依赖。脚手架锁文件变化后重新执行。单独测试其他 CLI 功能时可以跳过这一步。
+
 ```bash
 npm test
 npm run check:skills

@@ -29,6 +29,8 @@ description: 搭建或修改宜搭全码应用（CODE_APP），包括工作台�
 
 ## 3. 创建或拉取，按需组合
 
+已有绑定应用时，优先检查已知目录的 `.openyida/workspace.json`，核对 appType。目录未知时用 Glob 一次查找工作区回执，避开 node_modules。新项目没有回执是正常情况，直接拉取到空目录，不反复检查不存在的路径。
+
 仅在目标缺失且用户允许新建时创建：
 
 ```bash
@@ -37,6 +39,8 @@ openyida code-workspace pull APP_ID ./code-app --init-if-empty --json
 ```
 
 核对创建回执 appTag=CODE_APP，保留 appType、codeAppUrl 和 adminUrl。已有应用直接 pull 到新目录；已有本轮目录继续修改，普通 pull 读取实际快照，不用新模板覆盖用户源码。
+
+首次构建、送测或本地预览前，在 CodeApp 工程目录执行 `npm ci --include=dev --ignore-scripts`。依赖已安装且锁文件未变时复用 `node_modules`。安装失败时先检查 npm 源和网络，保留锁文件。
 
 阅读初始化工程 SCAFFOLD.md，保留 main.tsx 的 CodeAppProvider 装配和真实 runtime。业务统一通过 `const codeApp = useCodeApp()` 调用 `codeApp.utils`、`codeApp.utils.yida` 和 `codeApp.connector`；不复制普通页面的 this、Canvas window 桥或另建 mock context。沿用工程固定的 React 版本、依赖和编译 preset；保持宿主挂载方式、锁文件及受控依赖，不另建 ReactDOM root。
 
@@ -60,7 +64,7 @@ resources 填真实应用 URL 和需要的 form 绑定。只要业务操作页�
 openyida code-workspace sync-test APP_ID ./code-app --json
 ```
 
-每轮修改完成后保存、构建、送测并核对源码/构建/测试绑定回读。通过回执 testUrl 打开实际页面，保留其环境、路径与参数；不从正式地址推测测试地址。失败按[交付与恢复](references/delivery.md)处理，在同一资源上修复，未知结果先回读。
+每轮修改完成后保存、构建、送测并核对源码/构建/测试绑定回读。通过回执 testUrl 打开实际页面，保留其环境、路径与参数；不从正式地址推测测试地址。失败按[交付与恢复](references/delivery.md)处理，在同一资源上修复，未知结果先回读。全码应用使用固定工具链，不传 `--build-location` 或 `--build-dir`，不切换到普通应用预览流程。
 
 验收当前任务的内容、主操作、真实数据与连接器、路由/返回/刷新，以及宽窄布局、长标题、状态、浮层和键盘操作。测量实际容器和图表像素比例，不把浏览器尺寸设置成功当作布局已验证；完成后恢复临时视口。设计效果依据页面实测判断，不能用编译或截图数量代替交互验收。
 
