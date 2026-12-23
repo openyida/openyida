@@ -849,7 +849,7 @@ describe('CLI offline smoke', () => {
     });
     expect(parsed.commands.find(entry => entry.id === 'integration.create').usage).toContain('--spec file.json');
     expect(parsed.commands.find(entry => entry.id === 'integration.update')).toMatchObject({
-      usage: 'openyida integration update <appType> <formUuid> <processCode> --patch <patch.json> [--dry-run] [--expect <fingerprint>] [--publish]',
+      usage: 'openyida integration update <appType> <formUuid> <processCode> [--remote] [--patch <patch.json>] [--dry-run] [--expect <fingerprint>] [--confirm] [--publish]',
       output: 'json',
       requires_login: true,
       side_effect: { kind: 'mixed', mutates_yida: true, mutates_local: true },

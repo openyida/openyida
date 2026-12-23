@@ -135,7 +135,7 @@ module.exports = {
   permission_manage: {"failed": "Permission group operation failed: {0}", "usage": "permission-manage <copy|rename|delete> <appType> <formUuid> <packageUuid> [--name name] [--dry-run] [--confirm]", "description": "Copy, rename or delete a permission group"},
   matrix_manage: {"failed": "Matrix operation failed: {0}", "usage": "matrix <list|detail|references|rows|create|update|delete|upsert-rows|delete-rows> [matrixId] [--file config.json] [--dry-run] [--confirm]", "description": "Manage permission matrix definitions, references and rows"},
   integration_baseline: {"failed": "Automation update stopped: {0}"},
-  integration_update_v2: {"usage": "integration update <appType> <formUuid> <processCode> --patch patch.json [--dry-run] [--expect fingerprint] [--publish]"},
+  integration_update_v2: {"usage": "integration update <appType> <formUuid> <processCode> [--remote] [--patch <patch.json>] [--dry-run] [--expect <fingerprint>] [--confirm] [--publish]"},
 
   conditional_actors: { unavailable: 'Conditional actors are unavailable or could not be verified.', invalid: 'Invalid conditional actors: {0}' },
   integration_triggers: {
@@ -303,7 +303,7 @@ module.exports = {
     cmd_connector_more: 'Ver mais subcomandos',
     group_integration: 'Integração & DingTalk',
     cmd_integration: 'Criar fluxo de automação',
-    cmd_integration_update: 'Patch automation using a verified local dual-definition baseline',
+    cmd_integration_update: 'Edit automation using the native designer or a verified local baseline',
     cmd_integration_list: 'Listar fluxos de automação',
     cmd_integration_enable: 'Ativar fluxo de automação',
     cmd_integration_disable: 'Desativar fluxo de automação',
