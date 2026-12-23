@@ -3673,6 +3673,137 @@ function loadIsolatedCreateFormCommand(overrides = {}) {
   };
 }
 
+describe('form-action patch', () => {
+  const mount = { action: 'form-action', event: 'didMount', name: 'loadHint', after: 'didMount',
+    source: 'export function loadHint() { this.trace.push("hint"); }' };
+  const before = { action: 'form-action', event: 'beforeSubmit', name: 'guard',
+    source: 'export function guard({formData}) { return formData.qty > 0; }' };
+  const after = { action: 'form-action', event: 'afterSubmit', name: 'refresh',
+    source: 'export function refresh(event) { this.trace.push(event.submitResult); }' };
+
+  function fixture(fault) {
+    const old = 'export function didMount() { this.trace.push("previous"); }\nexport function onChange() {}';
+    let schema = {
+      gmtModified: 100,
+      pages: [{ componentsTree: [{ lifeCycles: { componentDidMount: {
+        name: 'didMount', type: 'actionRef', params: {}, id: 'didMount',
+      } }, children: [{ componentName: 'FormContainer', props: { beforeSubmit: false, afterSubmit: false },
+        children: [{ props: { onChange: { type: 'actionRef', name: 'onChange' } } }] }] }] }],
+      actions: { type: 'FUNCTION', list: [{ id: 'x', name: 'didMount' }], module: { source: old } },
+    };
+    let reads = 0;
+    const { isolatedCreateForm, consoleSpy, mockUtils } = loadIsolatedCreateFormCommand({
+      httpGet: jest.fn(async (_, url) => {
+        if (url.includes('searchFormDatas')) { return { success: true, totalCount: fault === 'records' ? 1 : 0 }; }
+        reads++;
+        const content = JSON.parse(JSON.stringify(schema));
+        if (reads === 2 && fault === 'stale') { content.actions.module.source += ' // concurrent'; }
+        if (reads === 3 && fault === 'dropped') { delete content.pages[0].componentsTree[0].children[0].props.beforeSubmit; }
+        if (reads === 3 && fault === 'field') { delete content.pages[0].componentsTree[0].children[0].children[0].props.onChange; }
+        if (reads === 3 && fault === 'compiled') { delete content.actions.module.compiled; }
+        if (reads === 3 && fault === 'catalog') { content.actions.list.pop(); }
+        return { success: true, content };
+      }),
+      httpPost: jest.fn(async (_, url, data) => {
+        if (fault === 'timeout') { throw new Error('timeout'); }
+        schema = JSON.parse(new URLSearchParams(data).get('content'));
+        return { success: true };
+      }),
+    });
+    return { consoleSpy, mockUtils, old, isolatedCreateForm, read: () => schema, send: ops => isolatedCreateForm.run([
+      'patch', 'APP_TEST', 'FORM_TEST', JSON.stringify(ops),
+    ]) };
+  }
+
+  afterEach(() => { jest.restoreAllMocks(); });
+
+  test('compiles all events and retains old actions, fields, and the raw beforeSubmit result', async () => {
+    const { send, read, old, mockUtils, consoleSpy } = fixture();
+    await send([mount, before, after]);
+    const { pages, actions } = read();
+    const root = pages[0].componentsTree[0];
+    expect(root.children[0].children[0].props.onChange.name).toBe('onChange');
+    expect(actions.module.source.startsWith(old)).toBe(true);
+    expect(actions.list[0]).toEqual({ id: 'x', name: 'didMount' });
+    const context = { trace: [] };
+    require('node:vm').runInNewContext(actions.module.compiled, { exports: context });
+    context[root.lifeCycles.componentDidMount.name]({});
+    const props = root.children[0].props;
+    expect(context[props.beforeSubmit.name]({ formData: { qty: 0 } })).toBe(false);
+    expect(context[props.beforeSubmit.name]({ formData: { qty: 1 } })).toBe(true);
+    context[props.afterSubmit.name]({ submitResult: 'saved' });
+    expect(context.trace).toEqual(['previous', 'hint', 'saved']);
+    await send([mount, before, after]);
+    expect(mockUtils.httpPost).toHaveBeenCalledTimes(1);
+    expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('"mutationPerformed":false,"readbackVerified":true'));
+  });
+
+  test.each([
+    [{ ...mount, after: undefined }], [{ ...mount, after: 'other' }], [{ ...mount, event: 'constructor' }],
+    [{ ...before, name: 'utils', source: 'export function utils() {}' }],
+    [{ ...before, source: '// export function guard() {}' }], [{ ...before, name: 'onChange', source: 'export function onChange(){return false;}' }],
+    [{ ...before, source: 'export function guard(){document.body.innerHTML = "";}' }],
+    [before, before], [before, { action: 'actions-module' }], [{ ...before, replaceExisting: true }],
+  ])('rejects unsafe patch %j before writes', async (...ops) => {
+    const { send, mockUtils } = fixture();
+    await expect(send(ops)).rejects.toThrow();
+    expect(mockUtils.httpPost).not.toHaveBeenCalled();
+  });
+
+  test.each(['timeout', 'compiled', 'catalog', 'dropped', 'field', 'stale'])('detects %s without replay', async fault => {
+    const { send, mockUtils } = fixture(fault);
+    await expect(send([before])).rejects.toMatchObject({ code: fault === 'stale' ? 'FORM_ACTION_STALE' : 'FORM_ACTION_UNVERIFIED' });
+    expect(mockUtils.httpPost).toHaveBeenCalledTimes(fault === 'stale' ? 0 : 1);
+  });
+
+  test('runs the previous promise guard first and keeps its false result', async () => {
+    const { send, read } = fixture();
+    await send([{ ...before, name: 'firstGuard',
+      source: 'export function firstGuard(event) { this.trace.push(event.qty); return Promise.resolve(event.qty >= 0); }' }]);
+    await send([{ ...before, after: 'firstGuard',
+      source: 'export function guard(event) { this.trace.push("new"); return event.qty > 0; }' }]);
+    const context = { trace: [] };
+    require('node:vm').runInNewContext(read().actions.module.compiled, { exports: context });
+    const ref = read().pages[0].componentsTree[0].children[0].props.beforeSubmit;
+    expect(await context[ref.name]({ qty: -1 })).toBe(false);
+    expect(await context[ref.name]({ qty: 0 })).toBe(false);
+    expect(await context[ref.name]({ qty: 7 })).toBe(true);
+    expect(context.trace).toEqual([-1, 0, 'new', 7, 'new']);
+  });
+
+  test('rules refuse to discard an existing custom mount chain', async () => {
+    const { send, isolatedCreateForm, mockUtils } = fixture();
+    await send([mount]);
+    await expect(isolatedCreateForm.run([
+      'rule', 'APP_TEST', 'FORM_TEST', JSON.stringify([{ type: 'visibility' }]),
+    ])).rejects.toThrow('EVENT_CONFLICT');
+    expect(mockUtils.httpPost).toHaveBeenCalledTimes(1);
+  });
+
+  test('rejects a multi-function source and binding an unexported handler', async () => {
+    const { send, mockUtils } = fixture();
+    await expect(send([{ ...before, source: before.source + '\nexport function other() {}' }]))
+      .rejects.toMatchObject({ code: 'FORM_ACTION_INVALID_SOURCE' });
+    await expect(send([{ ...before, source: undefined }])).rejects.toMatchObject({ code: 'FORM_ACTION_FUNCTION_MISSING' });
+    expect(mockUtils.httpPost).not.toHaveBeenCalled();
+  });
+
+  test('can bind an existing exported action without editing its source', async () => {
+    const { send, read, old } = fixture();
+    await send([{ ...after, name: 'onChange', source: undefined }]);
+    expect(read().actions.module.source).toBe(old);
+    expect(read().pages[0].componentsTree[0].children[0].props.afterSubmit.name).toBe('onChange');
+  });
+
+  test('requires confirmation for a populated form', async () => {
+    const { send, mockUtils, consoleSpy } = fixture('records');
+    await send([before]);
+    expect(mockUtils.httpPost).not.toHaveBeenCalled();
+    expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('"requiresConfirmation":true'));
+    expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('create-form patch'));
+  });
+});
+
 describe('create-form definition readers', () => {
   function createTestReaders() {
     return createDefinitionReaders({
