@@ -295,3 +295,35 @@ test.each([
   await expect(processSeed()).rejects.toMatchObject({ code: 'DATA_SEED_INCOMPLETE' });
   expect(utils.httpPost).toHaveBeenCalledTimes(1);
 });
+
+test.each(['complete', 'missing-page'])('51-row seed verifies the same full subform snapshot (%s)', async scenario => {
+  const rows = Array.from({ length: 51 }, (_, i) => ({ textField_col: 'Item ' + i }));
+  const raw = rows.map((row, i) => [{ fieldId: 'textField_col', componentName: 'TextField',
+    rowId: 'r' + i, fieldData: { value: row.textField_col } }]);
+  const table = { fieldId: 'tableField_items', componentName: 'TableField', fieldData: { value: raw } };
+  schema.content.pages[0].componentsTree.push({ componentName: 'TableField', props: { fieldId: table.fieldId },
+    children: [{ componentName: 'TextField', props: { fieldId: 'textField_col' } }] });
+  fs.writeFileSync(source, JSON.stringify([{ tableField_items: rows }]));
+  utils.httpGet.mockImplementation(async (_base, url, params) => {
+    if (url.includes('getFormSchema')) {return schema;}
+    if (url.includes('getFormDataById')) {
+      return { success: true, content: { formInstId: params.formInstId, modelUuid: 'FORM-TEST', version: 1, gmtModified: 10,
+        instValue: JSON.stringify([table]), formData: { tableField_items: rows.slice(0, 50) } } };
+    }
+    const currentPage = Number(params.currentPage || params.page);
+    const page = { currentPage, totalCount: 51, limit: 50 };
+    if (url.includes('getInstSubTableDatas')) {
+      page.values = raw.slice((currentPage - 1) * 50, currentPage * 50).map(row => ({ instValue: JSON.stringify(row) }));
+    } else if (currentPage === 1 || scenario === 'complete') {
+      page.data = rows.slice((currentPage - 1) * 50, currentPage * 50);
+    }
+    return { success: true, content: page };
+  });
+  if (scenario === 'complete') {
+    await invoke();
+    expect(JSON.parse(log.mock.calls[0][0])).toMatchObject({ success: true, readbackVerified: true, completed: 1 });
+  } else {
+    await expect(invoke()).rejects.toMatchObject({ details: { mutationAccepted: true, readbackVerified: false } });
+  }
+  expect(utils.httpPost).toHaveBeenCalledTimes(1);
+});

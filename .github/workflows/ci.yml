@@ -121,9 +121,15 @@ jobs:
       if: (success() || failure()) && runner.os == 'macOS'
       run: node --expose-gc node_modules/jest/bin/jest.js --runInBand --logHeapUsage --testPathIgnorePatterns tests/analysis-theme-browser.test.js tests/provider-preflight.test.js tests/agent-background-startup.test.js tests/agent-parent-watch.test.js tests/agent-command.test.js tests/postinstall-codex.test.js tests/qwenwork-cloud-login.test.js tests/qwenwork-desktop-login.test.js
 
-    - name: Run tests
+    # The real Chrome probe must not compete with parallel Jest workers for
+    # startup/renderer resources. Keep its assertions and deadline unchanged.
+    - name: Run Linux browser probe
       if: runner.os == 'Linux'
-      run: npm run test:unit
+      run: npm run test:unit -- --runInBand --runTestsByPath tests/analysis-theme-browser.test.js
+
+    - name: Run tests
+      if: (success() || failure()) && runner.os == 'Linux'
+      run: npm run test:unit -- --testPathIgnorePatterns tests/analysis-theme-browser.test.js
 
     - name: Verify native Local Agent processes and runtime
       if: (success() || failure()) && (runner.os == 'Windows' || runner.os == 'macOS')
