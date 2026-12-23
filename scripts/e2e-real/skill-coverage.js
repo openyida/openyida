@@ -42,6 +42,12 @@ const SKILL_COVERAGE = {
   'yida-canvas-data-binding': { level: 'offline-unit', tests: ['skill metadata and packaging validation', 'routing eval scenarios', 'tests/page-linter.test.js', 'tests/task-center-contract-alignment.test.js', 'tests/task-center-workflow.test.js', 'tests/task-center-progress-runtime.test.js'], reason: 'Canvas DataBridge/source contracts and optional workflow components have offline checks; real form reads, visitor permissions and published-page verification require opt-in acceptance.' },
   'yida-canvas-table-form': { level: 'offline-unit', tests: ['skill metadata and packaging validation', 'tests/sample.test.js', 'tests/canvas-compile.test.js'], reason: 'Canvas table-form sample and writeBridge guardrails are validated by metadata/package checks plus sample/canvas compile tests; real write closure requires dedicated bridge verification and is excluded from shared real E2E' },
   'yida-canvas-upgrade': { level: 'offline-unit', tests: ['skill metadata and packaging validation'], reason: 'platform JSX component page migration emits source/report artifacts and may publish through .canvas.jsx after verification; shared real E2E validates metadata and routing to avoid overwriting existing pages' },
+  'yida-code-app': {
+    level: 'offline-unit',
+    commands: ['create-app --code-app', 'code-workspace pull'],
+    tests: ['tests/code-app.test.js', 'tests/code-app-compiler.test.js', 'tests/code-app-samples.test.js', 'tests/code-app-skill-examples.test.js', 'tests/code-workspace-transport.test.js'],
+    reason: 'Offline fixtures exercise the frozen React scaffold, project dependencies, real local bundle navigation and uncertain upload readback. Creating applications, registering builds and testing published visitor permissions require a dedicated authorized application.',
+  },
   'yida-code-workspace': { level: 'offline-unit', tests: ['tests/code-workspace.test.js', 'tests/code-bundle-http.test.js'], reason: 'Workspace source, build registration and application publication mutate real applications. Offline tests cover batch boundaries, conflicts, integrity and explicit publication; frozen compiler and online runtime acceptance require a dedicated opt-in application.' },
   'yida-chart': { level: 'real-e2e', stages: ['report', 'dashboard'], tests: ['report chart config generation'] },
   'yida-connector': { level: 'offline', stages: ['connector-local'], commands: ['connector gen-template', 'connector parse-api'] },

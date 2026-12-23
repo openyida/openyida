@@ -18,6 +18,14 @@ module.exports = {
     forbidden: "ليس لديك إذن لعرض هذا السجل.",
     target_unverified: "تعذر التحقق من النموذج أو السجل أو الدفعة في الصفحة المحددة.",
   },
+  data_batch: {
+    pending: 'تم قبول التعديل الجماعي. تحقّق من النتيجة لاحقًا باستخدام --status ولا تُعد الإرسال.',
+    confirm_upload: 'أكّد رفع {0} صفوف إلى Yida للمطابقة. سيُحفظ الملف دون تغيير السجلات.',
+    confirm_update: 'راجع القائمة وأكّد تعديل {0} من السجلات. لا يمكن التراجع عن التعديل.',
+    confirm_delete: 'أكّد صراحة حذف {0} من السجلات. قد تتأثر البيانات المرتبطة ولا يمكن ضمان الاستعادة.',
+    failed: 'فشل التحقق من الدفعة ({0}). تحقق من المدخلات والأذونات والخطة.',
+    stopped: 'توقفت الدفعة ({0}). تحقق من الإيصال ولا تكرر الكتابة.',
+  },
   data_excel: {
     arguments: "تحقق من إجراء Excel والنموذج العادي والوسائط والتعليمات.",
     file: "اختر ملفًا محليًا بنوع وحجم مدعومين.",
@@ -1962,7 +1970,7 @@ module.exports = {
     summary_ok: 'All Sequences are OK'
   },
   aggregate_table: {
-    usage: 'Usage: openyida aggregate-table <list|create-empty|inspect|preview|save|publish|status> <appType> ...',
+    usage: 'Usage: openyida aggregate-table <list|create-empty|inspect|preview|save|publish|status|query> <appType> ...',
     commands_title: 'Subcommands:',
     cmd_list: 'list <appType> [--keyword <text>] [--json]              List aggregate tables in an app',
     cmd_create_empty: 'create-empty <appType> "<name>" [--open|--no-open]  Create a blank aggregate table and return the designer URL',
@@ -1970,6 +1978,8 @@ module.exports = {
     cmd_preview: 'preview <appType> <formUuid> <design.json> [--json]   Preview config without saving',
     cmd_save: 'save <appType> <formUuid> <design.json> [--json]         Save an aggregate table draft',
     cmd_publish: 'publish <appType> <formUuid> <design.json> [--json]   Publish aggregate table config',
+    cmd_query: 'query <appType> <formUuid> [--page N] [--size 1..100] [--json]  عرض نتائج التجميع المنشورة',
+    runtime_error: 'فشل التحقق ({0}). تحقق من الإصدار المنشور وحالة الحساب وتعيين الحقول.',
     cmd_status: 'status <appType> <formUuid> [--json]                   Query aggregate table build status',
     examples_title: 'Examples:',
     example_list: 'openyida aggregate-table list APP_XXX',

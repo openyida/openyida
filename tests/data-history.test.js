@@ -138,3 +138,10 @@ test('the CLI never replays an unconfirmed detail read or exposes a raw exceptio
   expect(httpGet).toHaveBeenCalledTimes(2);
   expect(log).not.toHaveBeenCalled();
 });
+
+test('newly accepted batch with empty status stays visible without implying success', async () => {
+  httpGet.mockResolvedValueOnce(page([{ ...batch, status: '' }]));
+  const output = await result(batches);
+  expect(output.tasks[0]).toMatchObject({ recordUuid: 'batch-1', status: 'PENDING' });
+  expect(JSON.stringify(output)).not.toContain('private-url');
+});

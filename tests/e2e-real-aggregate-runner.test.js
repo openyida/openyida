@@ -308,6 +308,24 @@ describe('aggregate domain real E2E runner', () => {
     expect(statusCalls).toBe(2);
   });
 
+  test.each([[11, 'verified'], [12, 'PLATFORM_PROBE_REQUIRED']])(
+    'only verifies the exact published revision for runtime query %i', async (revision, status) => {
+      const harness = createCliHarness();
+      const result = await run({
+        env: buildEnv({ OPENYIDA_AGGREGATE_E2E_REGISTRY_DIR: artifactRoot, OPENYIDA_AGGREGATE_RUNTIME_QUERY_CONFIRMED: '1' }),
+        readDesignFixture: () => ({}),
+        delay: async () => {},
+        runCli: args => {
+          if (args[1] !== 'query') { return harness.runCli(args); }
+          expect(args).toEqual(['aggregate-table', 'query', 'APP-1', 'FORM-VIEW', '--size', '1', '--json']);
+          return { status: 0, json: { success: true, appType: 'APP-1', formUuid: 'FORM-VIEW',
+            revision, source: 'published', rows: [] } };
+        },
+      });
+      expect(result.runtime.status).toBe(status);
+      expect(result.restore.status).toBe('restored');
+    });
+
   test('blocks restore with zero restore writes when the live revision changed concurrently', async () => {
     const harness = createCliHarness({ concurrentRevision: 99 });
     const result = await run({

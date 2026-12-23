@@ -100,6 +100,7 @@
     "@babel/traverse": "^7.29.12",
     "@babel/types": "^7.29.11",
     "esprima": "4.0.1",
+    "excel-builder-vanilla": "3.1.0",
     "fflate": "^0.8.3",
     "globals": "^17.11.0",
     "js-yaml": "^4.3.2",

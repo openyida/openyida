@@ -294,7 +294,8 @@ const MAX_TARBALL_BYTES = 3344 * 1024;
 // WORKSPACE connector/MCP guidance adds one reference: 10,540,459 bytes / 836 files.
 // Keep the compressed and single-file caps; round unpacked content to the next 16 KiB.
 // T3 adds twelve editable capability source files alongside the generated template.
-const MAX_UNPACKED_BYTES = 11936 * 1024;
+// v2026.12.23 combined package: 12378186 unpacked bytes, no node_modules.
+const MAX_UNPACKED_BYTES = 12096 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -351,7 +352,8 @@ const MAX_UNPACKED_BYTES = 11936 * 1024;
 // 830 shipped files; keep compressed, unpacked and per-file byte budgets unchanged.
 // WORKSPACE adds the compiler, template reader and a pinned starter JSON.
 // Node 22: 997 entries, 12,184,714 unpacked bytes with project-local CodeApp dependencies excluded.
-const MAX_ENTRY_COUNT = 1000;
+// Six formal runtime/reference additions; measured entries: 1013.
+const MAX_ENTRY_COUNT = 1013;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [

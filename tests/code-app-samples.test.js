@@ -58,7 +58,7 @@ test('local preview requires explicit mock, stays on loopback, excludes its cach
     expect(Object.keys(collectFiles(directory)).some(name => name.startsWith('.cache/'))).toBe(false);
     const virtualConsole = new VirtualConsole();
     dom = await JSDOM.fromURL(preview.url + '#/records?page=2', { resources: 'usable', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole,
-      beforeParse(win) { win.Request = Request; win.Response = Response; win.Headers = Headers; win.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} }); } });
+      beforeParse(win) { win.Request = Request; win.Response = Response; win.Headers = Headers; win.AbortController = AbortController; win.AbortSignal = AbortSignal; win.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} }); } });
     await waitDom(dom, () => dom.window.document.body.textContent.includes('合成记录 51'));
     expect(dom.window.document.body.textContent).toContain('共 60 条');
     expect(dom.window.document.querySelectorAll('.code-app-root')).toHaveLength(1);

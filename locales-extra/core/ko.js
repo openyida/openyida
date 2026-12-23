@@ -18,6 +18,14 @@ module.exports = {
     forbidden: "이 기록을 볼 권한이 없습니다.",
     target_unverified: "양식, 레코드 또는 지정한 목록 페이지의 일괄 작업을 확인할 수 없습니다.",
   },
+  data_batch: {
+    pending: '일괄 수정이 접수되었습니다. 다시 제출하지 말고 나중에 --status 로 결과를 확인하세요.',
+    confirm_upload: '대조를 위해 {0}행을 Yida에 업로드할지 확인하세요. 파일은 보관되며 기록은 변경되지 않습니다.',
+    confirm_update: '목록을 검토하고 {0}건의 수정을 확인하세요. 되돌릴 수 없습니다.',
+    confirm_delete: '{0}건 삭제를 명시적으로 확인하세요. 관련 데이터에 영향을 줄 수 있으며 복구는 보장되지 않습니다.',
+    failed: '일괄 작업 검증 실패({0}). 입력, 권한 및 계획을 확인하세요.',
+    stopped: '일괄 작업 중지({0}). 기록을 확인하고 중복 저장하지 마세요.',
+  },
   data_excel: {
     arguments: "Excel 작업, 일반 양식, 인수 및 도움말을 확인하세요.",
     file: "지원되는 형식과 크기 제한을 충족하는 로컬 파일을 지정하세요.",
@@ -1963,7 +1971,7 @@ module.exports = {
     summary_ok: 'All Sequences are OK'
   },
   aggregate_table: {
-    usage: 'Usage: openyida aggregate-table <list|create-empty|inspect|preview|save|publish|status> <appType> ...',
+    usage: 'Usage: openyida aggregate-table <list|create-empty|inspect|preview|save|publish|status|query> <appType> ...',
     commands_title: 'Subcommands:',
     cmd_list: 'list <appType> [--keyword <text>] [--json]              List aggregate tables in an app',
     cmd_create_empty: 'create-empty <appType> "<name>" [--open|--no-open]  Create a blank aggregate table and return the designer URL',
@@ -1971,6 +1979,8 @@ module.exports = {
     cmd_preview: 'preview <appType> <formUuid> <design.json> [--json]   Preview config without saving',
     cmd_save: 'save <appType> <formUuid> <design.json> [--json]         Save an aggregate table draft',
     cmd_publish: 'publish <appType> <formUuid> <design.json> [--json]   Publish aggregate table config',
+    cmd_query: 'query <appType> <formUuid> [--page N] [--size 1..100] [--json]  게시된 집계 결과 조회',
+    runtime_error: '집계표 확인 실패({0}). 게시 버전, 빌드 상태 및 필드 매핑을 확인하세요.',
     cmd_status: 'status <appType> <formUuid> [--json]                   Query aggregate table build status',
     examples_title: 'Examples:',
     example_list: 'openyida aggregate-table list APP_XXX',
