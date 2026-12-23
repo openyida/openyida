@@ -360,7 +360,8 @@ const MAX_TARBALL_BYTES = 3200 * 1024;
 // The same two shipped files measure 11,294,936 unpacked bytes; next 16 KiB step.
 // The same combined build measures 11,374,078 unpacked bytes.
 // Multi-file workspace CLI, samples and guides: 946 entries, 11,662,446 unpacked bytes.
-const MAX_UNPACKED_BYTES = 11424 * 1024;
+// v2026.12.23 combined package: 11857047 unpacked bytes, no node_modules.
+const MAX_UNPACKED_BYTES = 11584 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -435,7 +436,8 @@ const MAX_UNPACKED_BYTES = 11424 * 1024;
 // QwenWork mascot catalog and generation/hosting guide add exactly two shipped
 // files. Raster originals stay outside npm; the catalog uses verified PC URLs.
 // The combined build ships 906 files, including the seed receipt lock.
-const MAX_ENTRY_COUNT = 946;
+// Six formal runtime/reference additions; measured entries: 962.
+const MAX_ENTRY_COUNT = 962;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [

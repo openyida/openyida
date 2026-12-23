@@ -866,7 +866,7 @@ describe('CLI offline smoke', () => {
       requires_login: true,
     });
     expect(parsed.commands.find(entry => entry.id === 'aggregate-table')).toMatchObject({
-      usage: 'openyida aggregate-table <list|create-empty|inspect|preview|save|publish|status> <appType> ...',
+      usage: 'openyida aggregate-table <list|create-empty|inspect|preview|save|publish|status|query> <appType> ...',
       output: 'json',
       requires_login: true,
     });
