@@ -12,6 +12,14 @@ module.exports = {
     forbidden: "Bạn không có quyền xem lịch sử này.",
     target_unverified: "Không thể xác minh biểu mẫu, bản ghi hoặc lô trên trang đã chọn.",
   },
+  data_batch: {
+    pending: 'Đã tiếp nhận cập nhật hàng loạt. Hãy kiểm tra kết quả bằng --status sau, không gửi lại.',
+    confirm_upload: 'Xác nhận tải {0} dòng lên Yida để đối chiếu. Tệp được lưu và chưa sửa bản ghi.',
+    confirm_update: 'Kiểm tra danh sách và xác nhận sửa {0} bản ghi. Không thể hoàn tác.',
+    confirm_delete: 'Xác nhận rõ việc xóa {0} bản ghi. Có thể ảnh hưởng dữ liệu liên quan và không đảm bảo khôi phục.',
+    failed: 'Xác thực lô thất bại ({0}). Kiểm tra dữ liệu, quyền và kế hoạch.',
+    stopped: 'Lô đã dừng ({0}). Kiểm tra biên nhận và không ghi lại dữ liệu.',
+  },
   data_excel: {
     arguments: "Kiểm tra thao tác Excel, biểu mẫu thường, đối số và trợ giúp.",
     file: "Chọn một tệp cục bộ có định dạng và dung lượng được hỗ trợ.",
@@ -1956,7 +1964,7 @@ module.exports = {
     summary_ok: 'All Sequences are OK'
   },
   aggregate_table: {
-    usage: 'Usage: openyida aggregate-table <list|create-empty|inspect|preview|save|publish|status> <appType> ...',
+    usage: 'Usage: openyida aggregate-table <list|create-empty|inspect|preview|save|publish|status|query> <appType> ...',
     commands_title: 'Subcommands:',
     cmd_list: 'list <appType> [--keyword <text>] [--json]              List aggregate tables in an app',
     cmd_create_empty: 'create-empty <appType> "<name>" [--open|--no-open]  Create a blank aggregate table and return the designer URL',
@@ -1964,6 +1972,8 @@ module.exports = {
     cmd_preview: 'preview <appType> <formUuid> <design.json> [--json]   Preview config without saving',
     cmd_save: 'save <appType> <formUuid> <design.json> [--json]         Save an aggregate table draft',
     cmd_publish: 'publish <appType> <formUuid> <design.json> [--json]   Publish aggregate table config',
+    cmd_query: 'query <appType> <formUuid> [--page N] [--size 1..100] [--json]  Truy vấn kết quả tổng hợp đã phát hành',
+    runtime_error: 'Xác minh thất bại ({0}). Kiểm tra phiên bản đã phát hành, trạng thái tính toán và ánh xạ trường.',
     cmd_status: 'status <appType> <formUuid> [--json]                   Query aggregate table build status',
     examples_title: 'Examples:',
     example_list: 'openyida aggregate-table list APP_XXX',

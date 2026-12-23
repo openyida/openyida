@@ -13,6 +13,14 @@ module.exports = {
     forbidden: "目前帳戶無權查看此記錄。",
     target_unverified: "無法確認表單、記錄歸屬或指定列表頁中的批次。",
   },
+  data_batch: {
+    pending: '平台已受理批量修改，結果尚未核實。請稍後用 --status 查詢，切勿重複提交。',
+    confirm_upload: '請確認向宜搭上傳 {0} 行作配對。檔案會保留，暫不修改記錄。',
+    confirm_update: '請核對清單並確認修改 {0} 條記錄。修改無法撤銷。',
+    confirm_delete: '請明確確認刪除這 {0} 條記錄。刪除可能影響關聯資料，無法保證復原。',
+    failed: '批量操作未通過驗證（{0}）。請檢查輸入、權限及計劃。',
+    stopped: '批量操作已停止（{0}）。請核對回執，勿重複寫入。',
+  },
   data_excel: {
     arguments: "請檢查 Excel 操作、普通表單、參數及說明。",
     file: "請提供支援且未超出大小限制的本機檔案。",
@@ -1905,7 +1913,7 @@ module.exports = {
     summary_ok: '所有 Sequence 状态正常'
   },
   aggregate_table: {
-    usage: '用法: openyida aggregate-table <list|create-empty|inspect|preview|save|publish|status> <appType> ...',
+    usage: '用法: openyida aggregate-table <list|create-empty|inspect|preview|save|publish|status|query> <appType> ...',
     commands_title: '子命令:',
     cmd_list: 'list <appType> [--keyword <text>] [--json]              列出應用中的聚合表',
     cmd_create_empty: 'create-empty <appType> "<名稱>" [--open|--no-open]  建立空白聚合表並返回設計器 URL',
@@ -1913,6 +1921,8 @@ module.exports = {
     cmd_preview: 'preview <appType> <formUuid> <design.json> [--json]   預覽配置結果，不保存',
     cmd_save: 'save <appType> <formUuid> <design.json> [--json]         保存聚合表草稿',
     cmd_publish: 'publish <appType> <formUuid> <design.json> [--json]   發佈聚合表配置',
+    cmd_query: 'query <appType> <formUuid> [--page N] [--size 1..100] [--json]  查詢已發佈的聚合結果',
+    runtime_error: '聚合表驗證失敗（{0}）。請核對發佈版本、構建狀態及欄位對應。',
     cmd_status: 'status <appType> <formUuid> [--json]                   查詢聚合表計算狀態',
     examples_title: '示例:',
     example_list: 'openyida aggregate-table list APP_XXX',

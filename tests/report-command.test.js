@@ -375,6 +375,109 @@ describe('report command helpers', () => {
     });
   });
 
+  const linkedSales = () => ({
+    charts: [
+      { ...chartConfig[0], type: 'pie', title: '地区', clickLinkTo: ['联动'] },
+      { ...chartConfig[0], title: '联动' },
+      { ...chartConfig[0], title: '全量' },
+    ],
+    filters: [
+      { type: 'dateRange', cubeCode: 'FORM_SALES', label: '日期', fieldCode: 'dateField_hireDate', linkTo: [0, 1] },
+      { type: 'select', cubeCode: 'FORM_SALES', fieldCode: 'selectField_status', linkTo: ['地区', '联动'] },
+    ],
+  });
+  const salesFields = [
+    { fieldCode: 'textField_name', dataType: 'STRING' }, { fieldCode: 'numberField_amount', dataType: 'DOUBLE' },
+    { fieldCode: 'dateField_hireDate', dataType: 'DATE' }, { fieldCode: 'selectField_status_value', dataType: 'STRING' },
+  ];
+
+  test('date and select filters compose with a chart click without touching the control chart', async () => {
+    executeAnalysis.mockResolvedValue({ fields: salesFields });
+    utils.httpPost.mockResolvedValueOnce({ success: true, content: { formUuid: 'REPORT_R' } })
+      .mockResolvedValueOnce({ success: true });
+    utils.httpGet.mockResolvedValueOnce({ success: true, content: { gmtModified: 100 } })
+      .mockImplementationOnce(async () => ({
+        success: true, content: { ...JSON.parse(querystring.parse(utils.httpPost.mock.calls[1][2]).content), gmtModified: 101 },
+      }));
+    const result = await createReport.run(['APP_XXX', '销售', JSON.stringify(linkedSales())]);
+    expect(result.readbackVerified).toBe(true);
+    const page = JSON.parse(querystring.parse(utils.httpPost.mock.calls[1][2]).content).pages[0];
+    expect(page.componentsMap.map(c => c.componentName)).toEqual(expect.arrayContaining(['YoushuTimeFilter', 'YoushuSelectFilter']));
+    const root = page.componentsTree[0];
+    const walk = node => [node, ...(node.children || []).flatMap(walk)];
+    const container = walk(root).find(c => c.componentName === 'YoushuTopFilterContainer');
+    expect(container.props).toMatchObject({ searchBtn: true, resetBtn: true });
+    const [date, select] = container.children;
+    expect(date.props).toMatchObject({ autoLink: false, settings: { dataConfig: { isRange: true }, styleConfig: { hasClear: true } },
+      dataSetModelMap: { filterData: { valueField: [{ dataType: 'DATE', timeGranularityType: 'DAY' }] } } });
+    const [source, target, control] = root.children.find(c => c.componentName === 'RootContent').children.map(n => n.props);
+    expect(source.enableFilterFunction).toBe(true);
+    const shared = [
+      { paramId: date.props.cid + '-filterData', conditionType: 'Between', fieldInfo: { dataType: 'DATE', timeGranularityType: 'DAY' } },
+      { paramId: select.props.cid + '-selectFilter', conditionType: 'EqualTo' },
+    ];
+    expect(source.dataSetModelMap.chartData.filterList).toMatchObject(shared);
+    const ds = target.dataSetModelMap.chartData;
+    expect(ds.filterList).toMatchObject([
+      { paramId: source.cid + '-chartData', conditionType: 'EqualTo', fieldInfo: { fieldCode: 'textField_name' } },
+      ...shared,
+    ]);
+    const model = ds.dataViewQueryModel;
+    for (const { paramId, conditionType, filterKey, fieldInfo } of ds.filterList) {
+      const link = model.filterList.find(f => f.filterKey === filterKey);
+      expect(link).toMatchObject({ paramId, conditionType, alias: fieldInfo.alias });
+      expect(link.value).toBeUndefined();
+      const ref = model.fieldDefinitionList.find(f => f.alias === link.alias);
+      expect(ref).toMatchObject({ fieldCode: fieldInfo.fieldCode, dataType: fieldInfo.dataType });
+      expect(ref.timeGranularityType).toBe(fieldInfo.timeGranularityType);
+    }
+    const summary = require('../lib/report/inspect').summarizeReportSchema({ gmtModified: 101, pages: [page] });
+    expect(summary.components.find(c => c.cid === date.props.cid)).toMatchObject({ isRange: true });
+    expect(summary.components.find(c => c.cid === source.cid)).toMatchObject({ enableFilterFunction: true });
+    expect(summary.components.find(c => c.cid === target.cid).linkedFilters.map(f => f.paramId))
+      .toEqual(ds.filterList.map(f => f.paramId));
+    expect(summary.components.find(c => c.cid === control.cid).linkedFilters).toEqual([]);
+    expect(control.dataSetModelMap.chartData.filterList).toEqual([]);
+    expect(control.dataSetModelMap.chartData.dataViewQueryModel.filterList).toEqual([]);
+  });
+
+  test.each([
+    ['unknown filter type', c => { c.filters[0].type = 'dateTypo'; }],
+    ['date type', c => { c.filters[0].dataType = 'STRING'; }],
+    ['invalid target cube', c => { c.charts[1].cubeCode = {}; }],
+    ['invalid date binding', c => { c.filters[0].filterFieldCode = {}; }],
+    ['unresolved date target', c => { c.filters[0].linkTo = [99]; }],
+    ['source without click events', c => { c.charts[0].type = 'bar'; }],
+    ['non-text dimension', c => { c.charts[0].xField = { fieldCode: 'n', dataType: 'DOUBLE' }; }],
+    ['cycle', c => { c.charts[0].clickLinkTo = [0]; }],
+    ['ambiguous title', c => { c.charts[2].title = '联动'; }],
+    ['empty scope', c => { c.charts[0].clickLinkTo = []; }],
+    ['cross-cube', c => { c.filters = []; c.charts[1].cubeCode = 'FORM_OTHER'; }],
+  ])('rejects invalid linkage before writing or querying: %s', async (_label, mutate) => {
+    const config = linkedSales();
+    mutate(config);
+    await expect(createReport.run(['APP_XXX', 'bad', JSON.stringify(config)])).rejects.toMatchObject({
+      code: 'CREATE_REPORT_CHART_CONFIG_INVALID',
+    });
+    expect(utils.httpPost).not.toHaveBeenCalled();
+    expect(executeAnalysis).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    [2, 'CREATE_REPORT_DATE_FIELD_INVALID'], [0, 'CREATE_REPORT_CLICK_FIELD_INVALID'],
+  ])('checks real cube type for binding %i before creating a report', async (index, code) => {
+    executeAnalysis.mockResolvedValue({ fields: salesFields.map((f, i) => i === index ? { ...f, dataType: 'DOUBLE' } : f) });
+    await expect(createReport.run(['APP_XXX', 'bad', JSON.stringify(linkedSales())]))
+      .rejects.toMatchObject({ code, details: { remoteWrites: 0 } });
+    expect(utils.httpPost).not.toHaveBeenCalled();
+  });
+
+  test('click targets resolve inside the appended chart group', () => {
+    const [source, target, control] = appendReport.createOwnedAppendMutation(linkedSales().charts, 'tenant').nodes;
+    expect(target.props.dataSetModelMap.chartData.filterList).toMatchObject([{ paramId: source.props.cid + '-chartData' }]);
+    expect(control.props.dataSetModelMap.chartData.filterList).toEqual([]);
+  });
+
   test('create-report fails closed when the single create write returns no report identity', async () => {
     utils.httpPost.mockResolvedValueOnce({ success: true, content: {} });
 
