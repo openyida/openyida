@@ -202,6 +202,8 @@ module.exports = {
     invalidStrategy: "Les besoins en images doivent être un objet indiquant les emplacements par page.",
   },
   help: {
+    cmd_form_detail: 'Gérer les détails du formulaire et les listes associées',
+    form_detail_error: 'Gérer les détails du formulaire et les listes associées · {0}',
     cmd_custom_button: "Boutons personnalisés : formulaires, automatisations et liens",
     cmd_form_message: "Native form notifications: triggers, recipients and templates",
     cmd_check_design: 'Valider les documents de design, les variables du thème et la transmission du PRD',

@@ -216,6 +216,7 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 | 只创建应用壳并拿 appType | `yida-create-app`；若随后继续完整搭建，已经确认的 `requirement-brief.json`、`prd.md` 与 `design.md` 保持不变，真实 `appType` 只写入 schema 或当前任务资源上下文 |
 | 导入迁移包、迁移或复刻应用、提取业务、应用拆分/合并、整体现代化升级 | `yida-app` 的基于已有应用流程；区分来源和目标，确认界面方案、数据与依赖；业务改进先出建议再确认实施。import 仅用于适合单目标重建的 Schema 包 |
 | 明确强制要求 AI 老应用升级成新版主题 | `yida-upgrade-app-theme`；必须先取得针对目标应用的 ask_human 肯定回复，普通美化/换色/建应用不得触发 |
+| 原生自定义详情页和反向关联列表 | `yida-create-form-page` 使用 `form-detail` 配置，分别核对正式版本和实际关联记录 |
 | 历史表单分组替换为分割线及权限迁移 | `yida-form-layout-upgrade`；先准备方案，确认替换及子字段权限变化后执行 |
 | 启用/上线或停用/下线已有应用 | `yida-app-lifecycle`；只有用户明确要求时执行，`app-offline` 执行前需再次确认目标应用 |
 | 创建自定义展示页、一般门户、首页或工作台，或明确用自定义页面实现门户 | `yida-create-page`，之后交给 `yida-canvas-custom-page` 编写页面源码，再交给 `yida-publish-page` 发布 |

@@ -202,6 +202,8 @@ module.exports = {
     invalidStrategy: "Die Bildanforderungen müssen ein Objekt mit Bildpositionen pro Seite sein.",
   },
   help: {
+    cmd_form_detail: 'Formulardetails und verknüpfte Listen verwalten',
+    form_detail_error: 'Formulardetails und verknüpfte Listen verwalten · {0}',
     cmd_custom_button: "Benutzerdefinierte Schaltflächen: Formulare, Automatisierung und Links",
     cmd_form_message: "Native form notifications: triggers, recipients and templates",
     cmd_check_design: 'Designdokumente, Theme-Variablen und PRD-Übergabe prüfen',

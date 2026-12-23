@@ -202,6 +202,8 @@ module.exports = {
     invalidStrategy: "Los requisitos de imágenes deben ser un objeto con las posiciones de imágenes por página.",
   },
   help: {
+    cmd_form_detail: 'Gestionar detalles del formulario y listas relacionadas',
+    form_detail_error: 'Gestionar detalles del formulario y listas relacionadas · {0}',
     cmd_custom_button: "Botones personalizados: formularios, automatizaciones y enlaces",
     cmd_form_message: "Native form notifications: triggers, recipients and templates",
     cmd_check_design: 'Validar documentos de diseño, variables del tema y entrega del PRD',

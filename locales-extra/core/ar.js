@@ -202,6 +202,8 @@ module.exports = {
     invalidStrategy: "يجب أن تكون متطلبات الصور كائنًا يحدد مواضع الصور حسب الصفحة.",
   },
   help: {
+    cmd_form_detail: 'إدارة تفاصيل النموذج والقوائم المرتبطة',
+    form_detail_error: 'إدارة تفاصيل النموذج والقوائم المرتبطة · {0}',
     cmd_custom_button: "أزرار مخصصة: تعديل النماذج والأتمتة وروابط الصفحات",
     cmd_form_message: "Native form notifications: triggers, recipients and templates",
     cmd_check_design: 'التحقق من مستندات التصميم ومتغيرات السمة وتسليم PRD',

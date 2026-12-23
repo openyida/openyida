@@ -202,6 +202,8 @@ module.exports = {
     invalidStrategy: "Yêu cầu về ảnh phải là một đối tượng liệt kê vị trí ảnh theo từng trang.",
   },
   help: {
+    cmd_form_detail: 'Quản lý chi tiết biểu mẫu và danh sách liên quan',
+    form_detail_error: 'Quản lý chi tiết biểu mẫu và danh sách liên quan · {0}',
     cmd_custom_button: "Nút tùy chỉnh: biểu mẫu, luồng tự động và liên kết trang",
     cmd_form_message: "Native form notifications: triggers, recipients and templates",
     cmd_check_design: 'Xác thực tài liệu thiết kế, biến giao diện và bàn giao PRD',
