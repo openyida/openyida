@@ -549,3 +549,87 @@ describe('aggregate-table run', () => {
     mockLog.mockRestore();
   });
 });
+
+describe('aggregate-table query', () => {
+  const args = ['query', 'APP_TEST', 'FORM-VIEW', '--page', '2', '--size', '1', '--json'];
+  const live = buildPublishableDesign({ appType: 'APP_TEST', isStashConfig: 'n', isDeleted: 'n',
+    status: 'ENABLE', gmtModified: 101, auxFields: [{ id: 'source', targetFieldId: 'product', name: 'Product' }] });
+  const record = { formUuid: 'FORM-VIEW', formInstId: 'FINST-1',
+    formData: { 'REL-1': 'SKU', metric_count: 0, product: 'Pen', private: 'not for display' } };
+  const sample = { success: true, data: [record], totalCount: 3, currentPage: 2 };
+  let output;
+  beforeEach(() => {
+    utils.httpGet.mockReset();
+    output = jest.spyOn(console, 'log').mockImplementation(() => {});
+  });
+  afterEach(() => {
+    output.mockRestore();
+    expect(utils.httpPost).not.toHaveBeenCalled();
+  });
+
+  function source(config = live, status = 'SUCCESS') {
+    utils.httpGet.mockResolvedValueOnce({ success: true, content: config })
+      .mockResolvedValueOnce({ success: true, content: { status } });
+  }
+
+  test('queries live rows using the real page, retains zero, limits output to published fields', async () => {
+    source();
+    utils.httpGet.mockResolvedValueOnce(sample);
+    source();
+    await run(args);
+    expect(utils.httpGet.mock.calls[2].slice(1)).toEqual(['/dingtalk/web/APP_TEST/v1/form/searchFormDatas.json',
+      { appType: 'APP_TEST', formUuid: 'FORM-VIEW', currentPage: '2', pageSize: '1' }]);
+    expect(JSON.parse(output.mock.calls[0][0])).toMatchObject({
+      currentPage: 2, pageSize: 1, totalCount: 3, hasMore: true, source: 'published', revision: 101,
+      rows: [{ formInstId: 'FINST-1', values: { 'REL-1': 'SKU', metric_count: 0, product: 'Pen' } }],
+    });
+    expect(output.mock.calls[0][0]).not.toContain('private');
+  });
+
+  test('verified empty data is different from missing data', async () => {
+    source();
+    utils.httpGet.mockResolvedValueOnce({ success: true, content: { dataList: [], totalCount: 0, currentPage: 1 } });
+    source();
+    await run(args.slice(0, 3));
+    expect(JSON.parse(output.mock.calls[0][0])).toMatchObject({ rows: [], totalCount: 0, hasMore: false });
+  });
+
+  test.each([{ isStashConfig: 'y' }, { isDeleted: 'y' }, { formUuid: 'FORM-B' }, { appType: 'APP_OTHER' },
+    { status: 'DISABLE' }, { gmtModified: null }])('blocks stale or unrelated metadata %j', async change => {
+    source({ ...live, ...change });
+    await expect(run(args)).rejects.toMatchObject({ code: 'AGGREGATE_LIVE_CONFIG_REQUIRED' });
+    expect(utils.httpGet).toHaveBeenCalledTimes(1);
+  });
+
+  test.each(['RUNNING', 'FAIL'])('blocks build %s', async status => {
+    source(live, status);
+    await expect(run(args)).rejects.toMatchObject({ code: 'AGGREGATE_BUILD_NOT_READY' });
+    expect(utils.httpGet).toHaveBeenCalledTimes(2);
+  });
+
+  test.each([{ gmtModified: 102 }, { formulaFields: [{ id: 'metric_count', formula: 'SUM(price)' }] }])(
+    'does not present rows across a revision change %j', async change => {
+      source();
+      utils.httpGet.mockResolvedValueOnce(sample);
+      source({ ...live, ...change });
+      await expect(run(args)).rejects.toMatchObject({ code: 'AGGREGATE_REVISION_CHANGED' });
+      expect(output).not.toHaveBeenCalled();
+    });
+
+  test.each([
+    [{ success: false, errorCode: 'DENIED' }, 'READ_FAILED'],
+    [{ currentPage: 1 }, 'INVALID_PAGE'], [{ data: [] }, 'INVALID_PAGE'],
+    [{ data: [{ ...record, formUuid: 'FORM-OTHER' }] }, 'INVALID_ROW'],
+    [{ data: [{ ...record, formData: {} }] }, 'INVALID_ROW'],
+  ])('rejects bad response %j', async (changes, reason) => {
+    source();
+    utils.httpGet.mockResolvedValueOnce({ ...sample, ...changes });
+    await expect(run(args)).rejects.toMatchObject({ code: 'AGGREGATE_' + reason });
+  });
+
+  test.each([['--size', '101'], ['--page', '0'], ['--size', '1.5'], ['--page', '1', '--page', '2'], ['--all']])(
+    'rejects %s before reading', async (...flags) => {
+      await expect(run([...args.slice(0, 3), ...flags])).rejects.toMatchObject({ code: 'AGGREGATE_INVALID_ARGUMENT' });
+      expect(utils.httpGet).not.toHaveBeenCalled();
+    });
+});

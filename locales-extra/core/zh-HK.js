@@ -1911,7 +1911,7 @@ module.exports = {
     summary_ok: '所有 Sequence 状态正常'
   },
   aggregate_table: {
-    usage: '用法: openyida aggregate-table <list|create-empty|inspect|preview|save|publish|status> <appType> ...',
+    usage: '用法: openyida aggregate-table <list|create-empty|inspect|preview|save|publish|status|query> <appType> ...',
     commands_title: '子命令:',
     cmd_list: 'list <appType> [--keyword <text>] [--json]              列出應用中的聚合表',
     cmd_create_empty: 'create-empty <appType> "<名稱>" [--open|--no-open]  建立空白聚合表並返回設計器 URL',
@@ -1919,6 +1919,8 @@ module.exports = {
     cmd_preview: 'preview <appType> <formUuid> <design.json> [--json]   預覽配置結果，不保存',
     cmd_save: 'save <appType> <formUuid> <design.json> [--json]         保存聚合表草稿',
     cmd_publish: 'publish <appType> <formUuid> <design.json> [--json]   發佈聚合表配置',
+    cmd_query: 'query <appType> <formUuid> [--page N] [--size 1..100] [--json]  查詢已發佈的聚合結果',
+    runtime_error: '聚合表驗證失敗（{0}）。請核對發佈版本、構建狀態及欄位對應。',
     cmd_status: 'status <appType> <formUuid> [--json]                   查詢聚合表計算狀態',
     examples_title: '示例:',
     example_list: 'openyida aggregate-table list APP_XXX',
