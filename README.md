@@ -460,6 +460,8 @@ A zero-dependency local dashboard (`npm run eval:dashboard`, then open `http://1
 
 ### Connectors, Integrations, and Reports
 
+For native reports, combine `filters` of type `dateRange` and `select`. Set `linkTo` to zero-based chart indexes or unique chart titles. To filter specific charts on a click, put `clickLinkTo` on a pie chart or interactive analysis card. The [report guide](yida-skills/skills/yida-report/SKILL.md) includes a linked bar sample and reset checks.
+
 Automation spec `sendMessage` nodes accept `toRoles: [{"roleCode":"REAL_ROLE_ID","roleName":"Finance"}]` for NORMAL messages, alongside users and member fields. Process approval, operator, and CC nodes can also select roles. Role selection differs from conditional actor selection, which does not yet have a complete CLI shorthand. See the `yida-flow-node-config` skill for shared node guidance.
 
 ```bash

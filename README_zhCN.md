@@ -373,6 +373,8 @@ openyida create-report APP_XXX "销售统计报表" .cache/openyida/reports/char
 openyida append-chart APP_XXX REPORT_XXX .cache/openyida/reports/chart.json
 ```
 
+原生报表可组合日期区间 `dateRange` 和下拉筛选 `select`。用 `linkTo` 指定目标图表的零基下标或唯一标题。在饼图或交互分析卡上配置 `clickLinkTo`，点击图形即可筛选指定图表。柱形联动示例和重置验收见[报表指南](yida-skills/skills/yida-report/SKILL.md)。
+
 自定义页面中的指标、趋势和分组统计通过可编程数据卡片查询 API 在服务端计算，图表默认使用 Recharts，明确需要 ECharts 时使用 `yida-chart`。用户选择宜搭原生报表页面时，由 `yida-report` 创建和配置该资源。
 
 ## 连接器与集成
