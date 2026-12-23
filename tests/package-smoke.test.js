@@ -65,6 +65,10 @@ describe('npm package smoke', () => {
     expect(getPackageBudgetErrors({ size: 2659151, unpackedSize: 9821065, entryCount: 775 })).toEqual([]);
   });
 
+  test('package budget covers permission checks, runtime actions and detail pages with automation and form actions', () => {
+    expect(getPackageBudgetErrors({ size: 3262434, unpackedSize: 11742991, entryCount: 934 })).toEqual([]);
+  });
+
   test('package budget covers templates merged with scoped task navigation on Node 20', () => {
     expect(getPackageBudgetErrors({ size: 2665928, unpackedSize: 9840407, entryCount: 777 })).toEqual([]);
   });

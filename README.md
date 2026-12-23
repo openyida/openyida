@@ -676,7 +676,7 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | `openyida data update process <appType> --process-inst-id <processInstanceId> --form-uuid <formUuid> (--data-json <JSON>\|--data-file .cache/openyida/data.json) --expect-form-name <name> --expect-form-type process [--resolve-aliases] [--verify-write]` |  |
 | `openyida data query operation-records <appType> --process-inst-id <processInstanceId>` |  |
 | `openyida data query process-tasks <appType> --process-inst-id <processInstanceId> [--json]` |  |
-| `openyida data transfer task <appType> --process-inst-id <processInstanceId> --form-uuid <formUuid> --to-user-id <userId> --expect-form-name <name> --expect-form-type process [--remark <text>] [--task-id <taskId>] [--json]` |  |
+| `openyida data transfer task <appType> --process-inst-id <processInstanceId> --form-uuid <formUuid> --to-user-id <userId> --expect-form-name <name> --expect-form-type process [--remark <text>] [--task-id <taskId>] [--dry-run \| --apply <fingerprint> --confirm] [--json]` |  |
 | `openyida data execute task <appType> --task-id <taskId> --process-inst-id <processInstanceId> --form-uuid <formUuid> --expect-form-name <name> --expect-form-type process --out-result <AGREE\|DISAGREE> --remark <text> [--data-json JSON\|--data-file .cache/openyida/data.json] [--resolve-aliases] [--no-execute-expressions y]` |  |
 | `openyida data query tasks <appType> --type <todo\|created\|done\|submitted\|cc> [--transport app-v1\|app-query] [--page N] [--size N] [--keyword TEXT] [--normalized] [--process-codes JSON] [--instance-status STATUS]` |  |
 | `openyida data query tasks <appType> --type todo --transport app-query [--originators JSON] [--instance-create-from MS] [--instance-create-to MS] [--task-create-from MS] [--task-create-to MS]` |  |
@@ -700,6 +700,7 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | `openyida ai-form-setting <get\|fields\|models\|enable\|disable\|save> <appType> ...` | Manage process form AI approval prompts |
 | `openyida process preview <appType> ...` | Preview process instance (visual flowchart) |
 | `openyida process fields <appType> <formUuid> [--json]` | Check process designer field loading and subtable field paths |
+| `openyida process action <appType> <formUuid> <processInstId> [options]` | Preview a withdrawal, transfer, return or additional approval. Confirm once and verify. |
 | `openyida process edit <appType> <formUuid> [--patch-file <path>] [options]` | Edit approval nodes, recipients and branch conditions |
 | `openyida process change-approver <appType> <formUuid> <nodeId> --from <userId> --to <userId> [options]` | Preview, save, or publish a fixed approver change |
 

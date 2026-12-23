@@ -2614,3 +2614,13 @@ module.exports.process_change_approver = {
   node_unverified: "対象ノードの固定承認者を確認できません。",
 };
 module.exports.cli.process_usage += '\n  edit <appType> <formUuid> [--patch-file <path>] [--dry-run | --save | --publish]  ' + module.exports.help.cmd_process_edit;
+
+Object.assign(module.exports.help, {
+  cmd_process_action: 'Preview a withdrawal, transfer, return or additional approval. Confirm once and verify.',
+  process_action_error: 'Process action blocked ({0})',
+  process_action_withdraw: 'Withdrawal ends this instance permanently and cancels active tasks.',
+  process_action_transfer: 'The recipient replaces the current approver and may be notified.',
+  process_action_add_sign: 'New approvers may receive tasks in the selected order.',
+  process_action_return: 'Returning may restart approvals or trigger automations.',
+});
+module.exports.cli.process_usage += '\n  action <appType> <formUuid> <processInstId> [options]  ' + module.exports.help.cmd_process_action;

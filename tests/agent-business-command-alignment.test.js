@@ -26,7 +26,6 @@ const writes = [
   ['data', ['create', 'process', 'APP_BOUND', 'FORM_target', '--process-code', 'PROC_target'], 'create_form_data'],
   ['data', ['update', 'process', 'APP_BOUND', '--form-uuid', 'FORM_target', '--process-inst-id', 'PINST_target'], 'update_form_data'],
   ['data', ['execute', 'task', 'APP_BOUND', '--form-uuid', 'FORM_target', '--task-id', 'TASK_target'], 'execute_task'],
-  ['data', ['transfer', 'task', 'APP_BOUND', '--form-uuid', 'FORM_target', '--process-inst-id', 'PINST_target', '--to-user-id', 'USER_target'], 'execute_task'],
   ['append-chart', ['APP_BOUND', 'REPORT_target', 'charts.json', '--json'], 'update_report'],
 ];
 
@@ -82,8 +81,15 @@ test('named form target metadata is strict and never guesses missing or duplicat
   }
 });
 
+test('managed runs cannot perform individual approval actions or classify them as host writes', () => {
+  const args = ['action', 'APP_BOUND', 'FORM_target', 'PINST_target', '--action', 'withdraw',
+    '--apply', 'f'.repeat(64), '--confirm'];
+  expect(() => invoke('process', args)).toThrow(expect.objectContaining({ code: 'MANAGED_COMMAND_UNSUPPORTED' }));
+  expect(classifyManagedMutation('process', args)).toBeNull();
+});
+
 test('undeclared workflow actions stay blocked and ordinary CLI remains unrestricted', () => {
-  for (const args of [['delete', 'process', 'APP_BOUND'], ['query', 'future', 'APP_BOUND'], ['execute', 'future', 'APP_BOUND'], ['transfer', 'future', 'APP_BOUND']]) {
+  for (const args of [['delete', 'process', 'APP_BOUND'], ['query', 'future', 'APP_BOUND'], ['execute', 'future', 'APP_BOUND'], ['transfer', 'future', 'APP_BOUND'], ['transfer', 'task', 'APP_BOUND', '--apply', 'digest', '--confirm']]) {
     expect(() => invoke('data', args)).toThrow(expect.objectContaining({ code: 'MANAGED_COMMAND_UNSUPPORTED' }));
     expect(assertManagedInvocation('data', args, { env: {} })).toBeNull();
   }

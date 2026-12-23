@@ -58,12 +58,10 @@ describe('administrator process tasks and transfer', () => {
 
   afterEach(() => { log.mockRestore(); });
 
-  function setupTransfer(after = [makeTask({ actualActionerId: '00042' })]) {
+  function setupTransfer() {
     utils.httpGet.mockResolvedValueOnce({ success: true,
-      content: { processInstanceId: 'PROC-1', formUuid: 'FORM-XXX' } })
-      .mockResolvedValueOnce({ success: true, content: [makeTask()] })
-      .mockResolvedValueOnce({ success: true, content: after });
-    utils.httpPost.mockResolvedValue({ success: true, content: null });
+      content: { processInstanceId: 'PROC-1', formUuid: 'FORM-XXX' } });
+    return jest.spyOn(require('../lib/process/runtime-action'), 'execute');
   }
 
   test('new task query uses the exact administrator endpoint and returns taskId', async () => {
@@ -88,6 +86,10 @@ describe('administrator process tasks and transfer', () => {
     ['query', 'process-tasks', 'APP_XXX', '--process-inst-id', 'PROC;other'],
     [...transferArgs, '--task-id', '201-invalid'],
     [...transferArgs, '--by-manager', 'false'],
+    [...transferArgs, '--apply', 'a'.repeat(64)],
+    [...transferArgs, '--confirm'],
+    [...transferArgs, '--apply', '../escape', '--confirm'],
+    [...transferArgs, '--apply', 'a'.repeat(64), '--confirm', '--dry-run'],
     [...transferArgs, '--task-id', '101', '--task-id', '102'],
     [...transferArgs, '--to-user-id', 'OTHER'],
     transferArgs.filter(value => value !== '00042'),
@@ -100,27 +102,28 @@ describe('administrator process tasks and transfer', () => {
     expect(utils.httpPost).not.toHaveBeenCalled();
   });
 
-  test('transfer validates resource and instance then posts once and verifies readback', async () => {
-    setupTransfer();
+  test('legacy calls now preview using the same manager confirmation gate', async () => {
+    const execute = setupTransfer().mockResolvedValue({ success: true, dryRun: true, remoteWrites: 0 });
     await run(transferArgs);
     expect(formNavigation.fetchFormPageList).toHaveBeenCalled();
     expect(utils.httpGet.mock.calls[0][1]).toBe('/dingtalk/web/APP_XXX/v1/process/getInstanceById.json');
-    expect(utils.httpPost).toHaveBeenCalledTimes(1);
-    expect(utils.httpPost.mock.calls[0][1]).toContain('/query/instance/redirectTask.json?_api=DataManage.redirectTask');
-    const body = new URLSearchParams(utils.httpPost.mock.calls[0][2]);
-    expect(body.get('taskId')).toBe('101');
-    expect(body.get('nowActionerId')).toBe('00042');
-    expect(body.get('byManager')).toBe('true');
-    // Only the instance query and the two task reads use auto-login, never the write.
-    expect(utils.requestWithAutoLogin).toHaveBeenCalledTimes(3);
-    expect(getLoggedJson(log)).toMatchObject({ transferred: true, readbackVerified: true });
+    expect(execute).toHaveBeenCalledWith(expect.anything(), {
+      appType: 'APP_XXX', formUuid: 'FORM-XXX', processInstanceId: 'PROC-1', apply: undefined,
+      input: { manager: true, action: 'transfer', users: ['00042'], remark: 'Transfer', taskId: undefined },
+    });
+    expect(utils.httpPost).not.toHaveBeenCalled();
+    expect(getLoggedJson(log)).toMatchObject({ dryRun: true, remoteWrites: 0 });
+    execute.mockRestore();
   });
 
-  test('transfer without --remark posts the default note and still verifies readback', async () => {
-    setupTransfer();
-    await run(transferArgs.filter(value => value !== '--remark' && value !== 'Transfer'));
-    expect(new URLSearchParams(utils.httpPost.mock.calls[0][2]).get('remark')).toBe('转交');
-    expect(getLoggedJson(log)).toMatchObject({ transferred: true, readbackVerified: true });
+  test('transfer preserves default note and explicit approval fingerprint', async () => {
+    const execute = setupTransfer().mockResolvedValue({ success: true, readbackVerified: true });
+    await run([...transferArgs.filter(value => value !== '--remark' && value !== 'Transfer'),
+      '--apply', 'a'.repeat(64), '--confirm']);
+    expect(execute).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+      apply: 'a'.repeat(64), input: expect.objectContaining({ manager: true, remark: '转交' }),
+    }));
+    execute.mockRestore();
   });
 
   test('resource name mismatch prevents task lookup and submission', async () => {
@@ -150,10 +153,10 @@ describe('administrator process tasks and transfer', () => {
   });
 
   test('unverified readback throws without printing success', async () => {
-    setupTransfer([]);
-    await expect(run(transferArgs)).rejects.toMatchObject({ code: 'DATA_PROCESS_TRANSFER_UNVERIFIED' });
+    const execute = setupTransfer().mockRejectedValue({ code: 'PROCESS_ACTION_UNVERIFIED' });
+    await expect(run(transferArgs)).rejects.toMatchObject({ code: 'PROCESS_ACTION_UNVERIFIED' });
     expect(log).not.toHaveBeenCalled();
-    expect(utils.httpPost).toHaveBeenCalledTimes(1);
+    execute.mockRestore();
   });
 });
 

@@ -1237,7 +1237,9 @@ async function dispatchCommand() {
       const subCommand = args[0];
       const subArgs = args.slice(1);
 
-      if (subCommand === 'fields') {
+      if (subCommand === 'action') {
+        await require('../lib/process/runtime-action').run(subArgs);
+      } else if (subCommand === 'fields') {
         await require('../lib/process/process-fields').run(subArgs);
       } else if (subCommand === 'edit') {
         await require('../lib/process/edit').run(subArgs);
