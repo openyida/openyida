@@ -3,7 +3,8 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const ts = require('typescript');
+const { verifyDependencies } = require('../lib/code-workspace/code-app-dependencies');
+const ts = verifyDependencies(path.resolve(__dirname, '../lib/code-workspace/scaffold')).load('typescript');
 const { initWorkspace, localAction } = require('../lib/code-workspace/local');
 
 let directory, workspace;

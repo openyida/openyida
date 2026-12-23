@@ -115,7 +115,10 @@ const path = require('path');
 // Process sample guards and sandbox refresh together measure 2,867,335 packed bytes on Node 23.
 // WORKSPACE compiler and starter measure about 2,889,000 compressed bytes on Node 20.
 // Integrated CLI with project-local CodeApp dependencies. Node 22: 3,523,059 packed bytes.
-const MAX_TARBALL_BYTES = 3472 * 1024;
+// The same 1,067-file snapshot measures 3,581,988 packed bytes on Node
+// 20.18.1 / npm 10.8.2, matching GitHub Node 20.20.2 exactly. No node_modules
+// entries are shipped. Retain the next 16 KiB compressed boundary only.
+const MAX_TARBALL_BYTES = 3504 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
