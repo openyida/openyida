@@ -6,6 +6,20 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_history: {
+    invalid_arguments: "Revisa el formulario, el registro, la paginación y los parámetros del lote.",
+    request_failed: "No se pudo leer el historial. Revisa la sesión, los permisos y el formato de respuesta.",
+    forbidden: "No tienes permiso para ver este historial.",
+    target_unverified: "No se pudo verificar el formulario, el registro o el lote en la página indicada.",
+  },
+  data_batch: {
+    pending: 'Se aceptó la actualización por lotes. Consulte el resultado con --status más tarde sin volver a enviarla.',
+    confirm_upload: 'Confirme la carga de {0} filas a Yida para cotejo. El archivo se conserva sin modificar registros.',
+    confirm_update: 'Revise la lista y confirme la modificación de {0} registros. Es irreversible.',
+    confirm_delete: 'Confirme expresamente la eliminación de {0} registros. Puede afectar datos relacionados y no se garantiza su recuperación.',
+    failed: 'Error al validar el lote ({0}). Revise la entrada, los permisos y el plan.',
+    stopped: 'Lote detenido ({0}). Revise el recibo y no repita las escrituras.',
+  },
   data_excel: {
     arguments: "Revise la operación de Excel, el formulario normal, los argumentos y la ayuda.",
     file: "Seleccione un archivo local compatible y dentro del límite de tamaño.",
@@ -980,6 +994,7 @@ module.exports = {
     failed: '  ❌ Query failed: {0}',
     no_login: '  ❌ Unable to get valid login credentials'
   },
+  initial_value: require('../../lib/core/locales/en').initial_value,
   create_form: {
     create_readback_mismatch: 'The created form does not contain all requested fields. Recover this existing form ID; do not create another form.',
     divider_type_invalid: 'Estilo de separador no compatible: {0}. Valores admitidos: {1}',
@@ -1949,7 +1964,7 @@ module.exports = {
     summary_ok: 'All Sequences are OK'
   },
   aggregate_table: {
-    usage: 'Usage: openyida aggregate-table <list|create-empty|inspect|preview|save|publish|status> <appType> ...',
+    usage: 'Usage: openyida aggregate-table <list|create-empty|inspect|preview|save|publish|status|query> <appType> ...',
     commands_title: 'Subcommands:',
     cmd_list: 'list <appType> [--keyword <text>] [--json]              List aggregate tables in an app',
     cmd_create_empty: 'create-empty <appType> "<name>" [--open|--no-open]  Create a blank aggregate table and return the designer URL',
@@ -1957,6 +1972,8 @@ module.exports = {
     cmd_preview: 'preview <appType> <formUuid> <design.json> [--json]   Preview config without saving',
     cmd_save: 'save <appType> <formUuid> <design.json> [--json]         Save an aggregate table draft',
     cmd_publish: 'publish <appType> <formUuid> <design.json> [--json]   Publish aggregate table config',
+    cmd_query: 'query <appType> <formUuid> [--page N] [--size 1..100] [--json]  Consultar resultados agregados publicados',
+    runtime_error: 'Error de validación ({0}). Revise la versión publicada, el cálculo y la asignación de campos.',
     cmd_status: 'status <appType> <formUuid> [--json]                   Query aggregate table build status',
     examples_title: 'Examples:',
     example_list: 'openyida aggregate-table list APP_XXX',
@@ -2599,10 +2616,16 @@ module.exports.batch = {
 
 module.exports.data_verify = {
   'binding_invalid': 'Los enlaces de datos no coinciden con los campos u opciones reales. Consulte details.',
-  "invalid_usage": "--verify-write es una opción exclusiva de create/update de formularios ordinarios.",
+  "invalid_usage": "--verify-write solo se aplica a create/update de formularios y procesos.",
+  "write_unverified": "Escritura del proceso sin confirmar. Compruebe las instancias existentes sin volver a enviar.",
   "preflight_failed": "Falló la validación previa de los datos ({0} problemas).",
   "readback_failed": "Escritura aceptada, pero no se verificó la lectura. Revise el registro existente; no repita la escritura.",
   "mismatch": "Escritura aceptada, pero los campos leídos difieren de los datos enviados."
+};
+
+module.exports.data_subform = {
+  blocked: 'Operación de subformulario bloqueada ({0}). Compruebe el destino, los permisos y los datos.',
+  unverified: 'Guardado sin verificar. Consulte el registro original sin repetir la escritura.',
 };
 
 module.exports.data_clear = {
@@ -2654,10 +2677,13 @@ Object.assign(module.exports, {
 });
 
 Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_edit: "Editar nodos de aprobación, destinatarios de copias y condiciones",
   cmd_process_change_approver: "Previsualizar, guardar o publicar un cambio de aprobador fijo",
 });
 module.exports.process_change_approver = {
+  edit_invalid: "No se pudo verificar el cambio. Revise el nodo, la regla y el archivo de cambios.",
   invalid_arguments: "Indique el nodo de destino y ambos aprobadores y elija --dry-run, --save o --publish.",
   version_unverified: "No se puede verificar la versión publicada actual.",
   node_unverified: "No se pueden verificar los aprobadores fijos del nodo de destino.",
 };
+module.exports.cli.process_usage += '\n  edit <appType> <formUuid> [--patch-file <path>] [--dry-run | --save | --publish]  ' + module.exports.help.cmd_process_edit;

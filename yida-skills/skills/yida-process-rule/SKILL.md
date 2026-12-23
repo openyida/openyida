@@ -7,7 +7,7 @@ description: 配置已有宜搭流程的节点、分支、人员、字段权限�
 
 按[平台能力契约与任务结束条件](../../references/platform-contracts.md)确定配置与运行证据。流程节点更新沿用真实来源、匹配与赋值配置；保存发布后仅报告配置结果，需要运行验收时按授权实例核对节点和目标记录。适用条件未变的结论可复用；版本冲突、未知写入及未完成实例仍需核实。
 
-本技能负责已有流程的读取、完整定义、保存发布和结果核对。目标不明时先只读确认或询问用户；使用前必须按以下门槛确定目标和操作入口。
+本技能负责已有流程的读取、局部修改、完整定义、保存发布和结果核对。对已发布流程，审批人规则、会签或签、审批节点增删、抄送对象和分支阈值优先使用 [process edit](references/edit.md)。目标不明时先只读确认或询问用户；使用前必须按以下门槛确定目标和操作入口。
 
 ## Resource-First 使用门槛
 
@@ -75,6 +75,10 @@ openyida configure-process <appType> <formUuid> <processDefinitionFile> [process
 ```
 
 文件路径按实际 project 根目录解析。已有流程不要通过更换 `processCode` 绕过归属或替换检查。
+
+## 局部修改
+
+先用 `openyida process edit <appType> <formUuid> --dry-run --json` 查询发布版节点 ID 和路径，再按[局部修改指南](references/edit.md)预览、确认、保存独立草稿和发布。不要把局部修改自动降级为整图替换。
 
 ## 命令参数与输出
 

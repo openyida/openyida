@@ -17,6 +17,15 @@ function context() {
 }
 
 describe('managed task-grant preflight', () => {
+  test('report edits respect app boundaries and dry-run is not a mutation', () => {
+    const args = ['edit', 'APP_BOUND', 'REPORT_1', '--file', 'edits.json'];
+    expect(assertManagedInvocation('report', args, { env: context() })).toMatchObject({ appType: 'APP_BOUND' });
+    expect(classifyManagedMutation('report', args)).toEqual({ operation: 'update_report', formUuid: 'REPORT_1' });
+    expect(classifyManagedMutation('report', [...args, '--dry-run'])).toBeNull();
+    expect(() => assertManagedInvocation('report', ['edit', 'APP_OTHER', ...args.slice(2)], { env: context() }))
+      .toThrow(expect.objectContaining({ code: 'MANAGED_APP_MISMATCH' }));
+  });
+
   test('report preflight retains the app boundary without recording a create mutation', () => {
     const args = ['APP_BOUND', '经营报表', 'report.json', '--check', '--json'];
     expect(assertManagedInvocation('create-report', args, { env: context() })).toMatchObject({ appType: 'APP_BOUND' });
@@ -59,6 +68,7 @@ describe('managed task-grant preflight', () => {
     ['nav-group', ['list', 'APP_BOUND']], ['nav-group', ['move', 'APP_BOUND', 'FORM-a', '--to', 'NAV-a']],
     ['app-permission', ['get', 'APP_BOUND']], ['app-permission', ['add', 'APP_BOUND', 'dev']],
     ['ai-form-setting', ['get', 'APP_BOUND', 'FORM-a']], ['aggregate-table', ['list', 'APP_BOUND']],
+    ['aggregate-table', ['query', 'APP_BOUND', 'FORM-VIEW', '--page', '1', '--size', '20', '--json']],
     ['auth', ['status', '--json']], ['env', ['--json']], ['agent-capabilities', ['--json']],
     ['login', ['--check-only']], ['login', ['--check-only', '--json', '--quiet']],
   ])('accepts audited %s invocation', (command, args) => {

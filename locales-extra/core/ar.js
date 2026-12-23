@@ -6,6 +6,20 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_history: {
+    invalid_arguments: "تحقق من النموذج والسجل والصفحة ومعلمات تفاصيل الدفعة.",
+    request_failed: "تعذرت قراءة السجل. تحقق من تسجيل الدخول والأذونات وتنسيق الاستجابة.",
+    forbidden: "ليس لديك إذن لعرض هذا السجل.",
+    target_unverified: "تعذر التحقق من النموذج أو السجل أو الدفعة في الصفحة المحددة.",
+  },
+  data_batch: {
+    pending: 'تم قبول التعديل الجماعي. تحقّق من النتيجة لاحقًا باستخدام --status ولا تُعد الإرسال.',
+    confirm_upload: 'أكّد رفع {0} صفوف إلى Yida للمطابقة. سيُحفظ الملف دون تغيير السجلات.',
+    confirm_update: 'راجع القائمة وأكّد تعديل {0} من السجلات. لا يمكن التراجع عن التعديل.',
+    confirm_delete: 'أكّد صراحة حذف {0} من السجلات. قد تتأثر البيانات المرتبطة ولا يمكن ضمان الاستعادة.',
+    failed: 'فشل التحقق من الدفعة ({0}). تحقق من المدخلات والأذونات والخطة.',
+    stopped: 'توقفت الدفعة ({0}). تحقق من الإيصال ولا تكرر الكتابة.',
+  },
   data_excel: {
     arguments: "تحقق من إجراء Excel والنموذج العادي والوسائط والتعليمات.",
     file: "اختر ملفًا محليًا بنوع وحجم مدعومين.",
@@ -980,6 +994,7 @@ module.exports = {
     failed: '  ❌ Query failed: {0}',
     no_login: '  ❌ Unable to get valid login credentials'
   },
+  initial_value: require('../../lib/core/locales/en').initial_value,
   create_form: {
     create_readback_mismatch: 'The created form does not contain all requested fields. Recover this existing form ID; do not create another form.',
     divider_type_invalid: 'نمط فاصل غير مدعوم: {0}. القيم المدعومة: {1}',
@@ -1947,7 +1962,7 @@ module.exports = {
     summary_ok: 'All Sequences are OK'
   },
   aggregate_table: {
-    usage: 'Usage: openyida aggregate-table <list|create-empty|inspect|preview|save|publish|status> <appType> ...',
+    usage: 'Usage: openyida aggregate-table <list|create-empty|inspect|preview|save|publish|status|query> <appType> ...',
     commands_title: 'Subcommands:',
     cmd_list: 'list <appType> [--keyword <text>] [--json]              List aggregate tables in an app',
     cmd_create_empty: 'create-empty <appType> "<name>" [--open|--no-open]  Create a blank aggregate table and return the designer URL',
@@ -1955,6 +1970,8 @@ module.exports = {
     cmd_preview: 'preview <appType> <formUuid> <design.json> [--json]   Preview config without saving',
     cmd_save: 'save <appType> <formUuid> <design.json> [--json]         Save an aggregate table draft',
     cmd_publish: 'publish <appType> <formUuid> <design.json> [--json]   Publish aggregate table config',
+    cmd_query: 'query <appType> <formUuid> [--page N] [--size 1..100] [--json]  عرض نتائج التجميع المنشورة',
+    runtime_error: 'فشل التحقق ({0}). تحقق من الإصدار المنشور وحالة الحساب وتعيين الحقول.',
     cmd_status: 'status <appType> <formUuid> [--json]                   Query aggregate table build status',
     examples_title: 'Examples:',
     example_list: 'openyida aggregate-table list APP_XXX',
@@ -2599,10 +2616,16 @@ module.exports.batch = {
 
 module.exports.data_verify = {
   'binding_invalid': 'روابط بيانات الصفحة لا تطابق الحقول أو الخيارات الفعلية. راجع details.',
-  "invalid_usage": "الخيار --verify-write مخصص فقط لعمليتي create/update للنماذج العادية.",
+  "invalid_usage": "يُستخدم الخيار --verify-write فقط مع create/update للنماذج والعمليات.",
+  "write_unverified": "لم يتم تأكيد كتابة العملية. تحقّق من المثيلات الحالية ولا تُعِد الإرسال.",
   "preflight_failed": "فشل فحص البيانات قبل الكتابة ({0} مشكلات).",
   "readback_failed": "تم قبول الكتابة لكن تعذر التحقق من القراءة. افحص السجل الموجود ولا تكرر الكتابة.",
   "mismatch": "تم قبول الكتابة لكن الحقول المقروءة تختلف عن البيانات المرسلة."
+};
+
+module.exports.data_subform = {
+  blocked: 'تم إيقاف عملية النموذج الفرعي ({0}). تحقق من الهدف والأذونات والبيانات.',
+  unverified: 'لم يتم التحقق من الحفظ. اقرأ السجل الأصلي دون تكرار الكتابة.',
 };
 
 module.exports.data_clear = {
@@ -2654,10 +2677,13 @@ Object.assign(module.exports, {
 });
 
 Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_edit: "تحرير خطوات الموافقة ومستلمي النسخ وشروط التفرع",
   cmd_process_change_approver: "معاينة تغيير معتمِد ثابت أو حفظه أو نشره",
 });
 module.exports.process_change_approver = {
+  edit_invalid: "تعذر التحقق من التغيير. راجع العقدة والقاعدة وملف التغييرات.",
   invalid_arguments: "حدد العقدة المستهدفة والمعتمِد الحالي والبديل واختر --dry-run أو --save أو --publish.",
   version_unverified: "تعذر التحقق من الإصدار المنشور الحالي.",
   node_unverified: "تعذر التحقق من المعتمِدين الثابتين في العقدة المستهدفة.",
 };
+module.exports.cli.process_usage += '\n  edit <appType> <formUuid> [--patch-file <path>] [--dry-run | --save | --publish]  ' + module.exports.help.cmd_process_edit;

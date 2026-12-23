@@ -1,6 +1,6 @@
 ---
 name: yida-report
-description: "创建或配置宜搭原生报表，支持图表、表格、指标、筛选器和可编程数据卡片。用于用户选择原生报表页面的任务；自定义页面的数据分析交给页面或看板技能。零值隐藏默认关闭，仅按用户明确要求隐藏数值、全零分类或图例。"
+description: "创建或配置宜搭原生报表，支持图表、表格、指标、日期区间与组合筛选、图表点击联动和可编程数据卡片。用于用户选择原生报表页面的任务；自定义页面的数据分析交给页面或看板技能。零值隐藏默认关闭，仅按用户明确要求隐藏数值、全零分类或图例。"
 ---
 
 # 宜搭原生报表技能
@@ -25,6 +25,33 @@ description: "创建或配置宜搭原生报表，支持图表、表格、指标
 - 不生成筛选器：传 `filters: []`。
 - 自己配置筛选器：传配置对象数组。`null`、字符串或其他类型会在创建前报错，按返回的 `filters` 或 `filters[i]` 路径修正；不会自动改成另一种配置。
 - 自动生成的同名筛选器会加上图表标题，仍重名时追加序号；各筛选器只联动原数据源。多数据集建议使用订单区域、回款区域等业务名称，并分别填写 `linkTo`。
+
+### 日期与图表联动
+
+用 `openyida analysis fields <appType> --cube-code <cubeCode> --json` 核实字段。下面用同一数据源的区域销售、品类销售和全量对照演示配置。替换真实字段和数据源后，先用 `create-report --check` 检查，再去掉 `--check` 创建。
+
+```json
+{
+  "filters": [
+    {"type":"dateRange","cubeCode":"FORM_SALES","fieldCode":"dateField_sold","label":"销售日期","linkTo":[0,1]},
+    {"type":"select","cubeCode":"FORM_SALES","fieldCode":"textField_dept","label":"部门","linkTo":["区域销售","品类销售"]}
+  ],
+  "charts": [
+    {"type":"pie","cubeCode":"FORM_SALES","title":"区域销售","clickLinkTo":[1],
+     "xField":{"fieldCode":"textField_region","aliasName":"区域","dataType":"STRING"},
+     "yField":[{"fieldCode":"numberField_amount","aliasName":"金额","dataType":"DOUBLE","aggregateType":"SUM"}]},
+    {"type":"table","cubeCode":"FORM_SALES","title":"品类销售",
+     "columnFields":[{"fieldCode":"textField_product","aliasName":"品类","dataType":"STRING"},{"fieldCode":"numberField_amount","aliasName":"金额","dataType":"DOUBLE","aggregateType":"SUM"}]},
+    {"type":"table","cubeCode":"FORM_SALES","title":"全量对照",
+     "columnFields":[{"fieldCode":"textField_dept","aliasName":"部门","dataType":"STRING"},{"fieldCode":"numberField_amount","aliasName":"金额","dataType":"DOUBLE","aggregateType":"SUM"}]}
+  ]
+}
+```
+
+- 日期区间绑定 `DATE` 字段，按天选择且初始为空。下拉和日期可同时作用于同一图表。省略 `linkTo` 时筛选同源图表，限定范围时填非空数组。
+- `clickLinkTo` 在饼图或交互分析卡上显式指定目标。使用单个未聚合的文本 `xField`，目标与来源同源，不能是自身或其他点击来源。两种目标数组都使用从 0 开始的图表序号或唯一标题。`append-chart` 中的点击目标只在本次追加的图表数组中解析。
+- 柱形点击联动使用原生 `analysis` 卡片。执行 `openyida sample openyida-page-template analysis-card-report-linked-bar --output sales.jsx`，将源码写入来源图的 `renderCard.source`，保留 `xField`、`yField` 和 `clickLinkTo`。自定义图形点击事件需调用 `analysis.select(analysis.rows[index])`，传原始行。普通 `bar` 可作为联动目标。
+- 保存后用 `report inspect` 核对时间控件的 `isRange`、来源图的 `enableFilterFunction` 和目标的 `linkedFilters`。运行页选择日期和部门后点搜索，再点击图形。核对目标数据同时满足三个条件，对照图不变，点重置后恢复初始数据。配置回读和查询探针不替代点击验收。
 
 ## 适用范围
 
@@ -55,23 +82,6 @@ description: "创建或配置宜搭原生报表，支持图表、表格、指标
 - 本技能不读写 memory，报表配置通过 `openyida create-report` 命令写入宜搭平台，不依赖跨会话的 memory 状态
 - **零值隐藏默认关闭**。仅当用户显式要求“隐藏为 0 的数据／不显示零值／去掉全零分类或全零指标图例”时，才设置 `hideZeroValues: true` 或 `--hide-zero-values true`。普通创建报表、美化、隐藏空值、截图中存在很多 0，均不构成开启授权；空值与数值 0 必须区分。
 
-## 适用场景
-
-| 用户意图 | 触发条件 |
-| --- | --- |
-| 原生报表页面 | 用户选择创建或修改宜搭原生报表 |
-| 读取报表聚合数据 | 调用 `getDataAsync.json` / `getCacheData.json` |
-| 自定义页面的数据分析 | 普通分析默认使用可编程卡片；明确复用指定原报表数据或接口时使用 `yida-report-to-custom-page` |
-
-## 触发条件
-
-**正向触发**：
-
-- “创建原生报表”“配置原生报表”“修改已有报表”
-- 在原生报表中添加图表、表格、筛选或可编程数据卡片
-
-统计口径由服务端计算。本技能配置原生报表资源；`yida-report-to-custom-page` 负责在自定义页面中复用指定报表的查询绑定。
-
 ## 磁贴布局
 
 当前原生 PC 报表正文使用 **6 列栅格**：`w` 为 1–6 的整数，`x+w` 不超过 6，整行用 `6`，两张同级图并排用 `3+3`，`h` 为正整数。该约束用于外层磁贴，卡片内部分栏按组件契约配置。图表按配置顺序自动排布，省略尺寸时使用图表类型的默认值。多卡报表先按[看板布局](../yida-dashboard/references/structure-and-layout.md#多卡页面排布)确定卡片顺序，再写配置。
@@ -81,6 +91,27 @@ description: "创建或配置宜搭原生报表，支持图表、表格、指标
 ## 使用公式
 
 涉及计算表达式时，通过 `use_skill` 加载统一的 `yida-formula`，按其中的公式规则和示例配置。本技能提供当前数据集的真实字段、分组与聚合设置，以及报表配置保存和查询入口；表达式保存细节见 [数据集表达式](../yida-formula/references/expression-formats.md#数据集表达式)。
+
+## 编辑已有原生报表
+
+1. 执行 `openyida report inspect <appType> <reportId> --json`，根据所属页、容器、标题、类型和位置确认唯一图表，记录其 `cid` 与报表 `revision`。遇到同名且不能确定目标时先澄清。
+2. 将变更单保存到项目 `.cache/openyida/<任务名>/edits.json`。下例修改第一张图的中文标题并与第二张图交换位置。替换所有标识、版本和坐标。可修改已有语言的标题、`showComponentTitle` 和六列网格的 `x/y/w/h`。每个 cid 只出现一次，保留未指定属性。
+
+```json
+{
+  "appType": "APP_XXX",
+  "reportId": "REPORT_XXX",
+  "expectedRevision": 1790000000000,
+  "changes": [
+    { "cid": "cid_a", "title": { "zh_CN": "区域成交金额" }, "layout": { "x": 3 } },
+    { "cid": "cid_b", "layout": { "x": 0 } }
+  ]
+}
+```
+
+3. 先执行 `openyida report edit <appType> <reportId> --file <edits.json> --dry-run --json`，核对变更范围，确认后去掉 `--dry-run` 保存。移动后按最终布局校验边界和重叠。
+4. 用户明确要求删除时，用 `{"cid":"cid_b","remove":true}` 替换该图的修改项。删除默认保留空位，需要填补时在同一单中调整留存图位置。预览后核对待删图表，保存时附加 `--confirm-remove cid_b`，多项用逗号分隔，必须与删除集合完全一致。受管任务仅支持预览删除。保留至少一张图，存在未解决的外部引用或孤立筛选器时先处理依赖。
+5. 保存后确认 `readbackVerified` 和 `runtimeQueryVerified`，并核对使用页的图表和筛选效果。无变化时 `mutationPerformed=false`。遇到过期版本、未确认的保存、回读或查询失败，重新 inspect 并对照原变更，不重复提交旧文件。
 
 ## 按用户明确要求动态隐藏零值
 
@@ -131,46 +162,9 @@ openyida report configure <appType> <reportId> <cid> --hide-zero-values false --
 ---
 
 
-## 概述
+## 运行时查询
 
-本技能负责创建、配置宜搭原生报表，包括数据源、图表、筛选、布局和发布回读。
-
----
-
-## 核心架构
-
-```
-宜搭表单（数据源）
-    ↓ 数据写入
-宜搭原生报表（服务端聚合并展示）
-```
-
-原生报表在自己的页面展示聚合结果。自定义页面默认由可编程卡片查询提供数据；明确沿用已有报表数据或接口时，使用 `yida-report-to-custom-page`。两种路径都由页面与图表技能编写展示和交互。
-
----
-
-## 报表 API 详解
-
-### 接口地址
-
-```
-POST /alibaba/web/{appType}/visual/visualizationDataRpc/getDataAsync.json
-```
-
-### 关键参数
-
-| 参数 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `pageName` | String | 是 | 固定值 `"report"` |
-| `prdId` | String | 是 | 报表的 prdId（从报表 URL 中获取） |
-| `cid` | String | 是 | 报表组件 ID（如 `YoushuTable_mmx9ha6ar`） |
-| `cname` | String | 是 | 组件名称（如 `"按状态统计"`） |
-| `className` | String | 是 | 组件类名（如 `"YoushuTable"`、`"YoushuSimpleIndicatorCard"`） |
-| `dataSetKey` | String | 是 | 数据集 key（表格用 `"table"`，指标卡用 `"youshuData"`） |
-
-> 📖 请求示例、返回数据结构、数据解析方法、常见风险（8条）、聚合函数、常见问题详见 [references/report-api-guide.md](references/report-api-guide.md)，按需读取。
-
----
+按[报表 API](references/report-api-guide.md)核对服务端结果。页面参数 pageName 为 report，prdId、cid、cname、className 和 dataSetKey 均从当前报表及其组件取得。先核对真实数据集，再检查日期、下拉和图表点击条件能否共同生效。
 
 ## 原生报表 Schema 构建（vc-yida-report）
 
@@ -189,32 +183,9 @@ POST /alibaba/web/{appType}/visual/visualizationDataRpc/getDataAsync.json
 
 `openyida sample openyida-page-template analysis-card-config --output <配置文件> --json` 返回文件路径和结构/源码校验结果；导出时的占位数据集与字段仍需绑定真实元数据，不代表运行查询已验证。
 
-### 组件总览
-
-| 组件名 | 中文名 | 构建函数 | 类型 |
-|--------|--------|---------|------|
-| `YoushuSimpleIndicatorCard` | 指标卡 | `buildSchema.simpleIndicatorCard()` | KPI 展示 |
-| `YoushuLineChart` | 折线图 | `buildSchema.lineChart()` | 图表 |
-| `YoushuPieChart` | 饼图 | `buildSchema.pieChart()` | 图表 |
-| `YoushuGroupedBarChart` | 分组条形图 | `buildSchema.groupedBarChart()` | 图表 |
-| `YoushuFunnelChart` | 漏斗图 | `buildSchema.funnelChart()` | 图表 |
-| `YoushuGauge` | 仪表盘 | `buildSchema.gauge()` | 图表 |
-| `YoushuComboChart` | 组合图 | `buildSchema.comboChart()` | 图表 |
-| `YoushuCalendarHeatmap` | 日历热力图 | `type: calendarHeatmap` | 图表 |
-| `YoushuMap` | 地图 | `type: map` | 图表 |
-| `YoushuCrossPivotTable` | 交叉透视表 | `buildSchema.crossPivotTable()` | 表格 |
-| `YoushuTable` | 基础表格 | `buildSchema.table()` | 表格 |
-| `YoushuPageHeader` | 页面标题栏 | `buildSchema.pageHeader()` | 布局 |
-| `YoushuTopFilterContainer` | 顶部筛选容器 | `buildSchema.topFilterContainer()` | 筛选 |
-| `YoushuSelectFilter` | 下拉筛选器 | `buildSchema.selectFilter()` | 筛选 |
-
-上表中的图表/表格类型与 runtime capability registry 一致；页面标题和 select 筛选器是 CLI 已接入的辅助组件。雷达、普通热力、词云、数字卡等未注册 widget 即使存在于设计器组件库，也不得传给 CLI。
-
 ### Schema 构建细节参考
 
-普通报表创建优先使用 `openyida create-report <appType> "<报表名称>" <配置JSON文件路径> --json`，由 CLI 内部构建并发布 Schema。机器调用必须保留 `--json`，以便在远端已经写入但回读不一致时读取安全的恢复信息。需要查看构建函数、组件示例、settings 字段或完整页面组合示例时，再读取 [references/schema-builder-details.md](references/schema-builder-details.md)。
-
----
+图表类型以上述运行时清单为准。筛选区使用 YoushuTopFilterContainer、YoushuSelectFilter 和 YoushuTimeFilter。核对图表绑定、筛选关系、userConfig 和外观时读取[构建细节](references/schema-builder-details.md)。机器调用保留 `--json` 以便核对写入失败时的恢复信息。
 
 ## 报表 Schema 构建关键规则（chart-builder.js）
 
@@ -323,45 +294,7 @@ cubeCode:  FORM_AB4ACB9DD12C470D82047E05CDC19166CJSU  ← 连字符替换为下�
 
 元数据预检后仍需运行时验证。`create-report` 保存后必须逐图表调用运行时数据接口验证。若平台仅对 Select/Radio/Checkbox/Employee 等字段的 raw 与 `_value` 表示存在差异，CLI 只允许在同一个 `reportId` 内做一次候选切换并重新查询；不得新建同名报表，也不得全局忽略 metadata mismatch。
 
-### dataSetModelMap 结构要点
-
-报表引擎要求 `dataSetModelMap` 中每个数据集包含**两层字段定义**：
-
-1. **`dataViewQueryModel.fieldDefinitionList`**：查询模型层，定义字段的 `alias`、`fieldCode`、`aggregateType` 等
-2. **外层字段数组**（`xField`/`yField`/`fieldList`/`columnFields` 等）：展示层，每个字段对象包含 20+ 属性（`visible`、`isDimension`、`fieldKey`、`cubeCode`、`title`、`format`、`link`、`drillList`、`orderBy`、`measureType` 等）
-
-两层都必须正确填充，否则报表图表会显示为空。
-
 地域分布、订单日历等需求不得退化成普通柱/饼图：先从真实表单 Schema 取得地址拆分字段或 DateField，再分别使用 `map` / `calendarHeatmap`。既有报表反向分析时，以 `report inspect` 的组件名、cubeCode、字段角色和时间粒度为准，不按图表标题猜配置。
-
-### userConfig 格式
-
-报表引擎期望 `userConfig` 为**数组格式**（带 `ColumnFieldSetter` 配置器定义），而非简单对象格式：
-
-```json
-[
-  {
-    "name": "chartData",
-    "title": "配置数据",
-    "items": [
-      {
-        "setterName": "ColumnFieldSetter",
-        "name": "xField",
-        "title": "横轴",
-        "setterProps": { "single": true, "showFormatTab": true }
-      },
-      {
-        "setterName": "ColumnFieldSetter",
-        "name": "yField",
-        "title": "纵轴",
-        "setterProps": { "showFormatTab": true, "showDataLink": true }
-      }
-    ]
-  }
-]
-```
-
-指标卡（`indicator`）的 `userConfig` 也是数组格式，`name` 为 `youshuData`。
 
 ### 可编程数据卡片
 

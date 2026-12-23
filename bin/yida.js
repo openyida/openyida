@@ -1239,6 +1239,8 @@ async function dispatchCommand() {
 
       if (subCommand === 'fields') {
         await require('../lib/process/process-fields').run(subArgs);
+      } else if (subCommand === 'edit') {
+        await require('../lib/process/edit').run(subArgs);
       } else if (subCommand === 'change-approver') {
         await require('../lib/process/change-approver').run(subArgs);
       } else if (subCommand === 'preview') {
@@ -1267,11 +1269,12 @@ async function dispatchCommand() {
 
     case 'report': {
       const subCommand = args[0];
-      if (!['inspect', 'configure'].includes(subCommand)) {
-        throwCliUsage('用法: openyida report <inspect|configure> ... --json');
+      if (!['inspect', 'configure', 'edit'].includes(subCommand)) {
+        throwCliUsage('用法: openyida report <inspect|configure|edit> ... --json');
       }
       const { run } = subCommand === 'inspect'
-        ? require('../lib/report/inspect') : require('../lib/report/configure');
+        ? require('../lib/report/inspect')
+        : subCommand === 'edit' ? require('../lib/report/edit') : require('../lib/report/configure');
       await run(args.slice(1));
       break;
     }
