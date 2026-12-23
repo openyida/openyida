@@ -12,6 +12,14 @@ module.exports = {
     forbidden: "आपको यह इतिहास देखने की अनुमति नहीं है।",
     target_unverified: "फ़ॉर्म, रिकॉर्ड या चुने गए पृष्ठ पर बैच की पुष्टि नहीं हो सकी।",
   },
+  data_batch: {
+    pending: 'सामूहिक बदलाव स्वीकार किया गया। दोबारा न भेजें। बाद में --status से परिणाम जाँचें।',
+    confirm_upload: 'मिलान के लिए Yida पर {0} पंक्तियाँ अपलोड करने की पुष्टि करें। फ़ाइल रहेगी, रिकॉर्ड नहीं बदलेंगे।',
+    confirm_update: 'सूची जाँचें और {0} रिकॉर्ड बदलने की पुष्टि करें। बदलाव वापस नहीं हो सकता।',
+    confirm_delete: '{0} रिकॉर्ड मिटाने की स्पष्ट पुष्टि करें। संबंधित डेटा प्रभावित हो सकता है और पुनर्प्राप्ति की गारंटी नहीं है।',
+    failed: 'बैच सत्यापन विफल ({0})। इनपुट, अनुमतियाँ और योजना जाँचें।',
+    stopped: 'बैच रुक गया ({0})। रसीद जाँचें और बदलाव दोबारा न लिखें।',
+  },
   data_excel: {
     arguments: "Excel कार्रवाई, सामान्य फ़ॉर्म, तर्क और सहायता देखें।",
     file: "समर्थित प्रकार और आकार की स्थानीय फ़ाइल दें।",
@@ -1957,7 +1965,7 @@ module.exports = {
     summary_ok: 'All Sequences are OK'
   },
   aggregate_table: {
-    usage: 'Usage: openyida aggregate-table <list|create-empty|inspect|preview|save|publish|status> <appType> ...',
+    usage: 'Usage: openyida aggregate-table <list|create-empty|inspect|preview|save|publish|status|query> <appType> ...',
     commands_title: 'Subcommands:',
     cmd_list: 'list <appType> [--keyword <text>] [--json]              List aggregate tables in an app',
     cmd_create_empty: 'create-empty <appType> "<name>" [--open|--no-open]  Create a blank aggregate table and return the designer URL',
@@ -1965,6 +1973,8 @@ module.exports = {
     cmd_preview: 'preview <appType> <formUuid> <design.json> [--json]   Preview config without saving',
     cmd_save: 'save <appType> <formUuid> <design.json> [--json]         Save an aggregate table draft',
     cmd_publish: 'publish <appType> <formUuid> <design.json> [--json]   Publish aggregate table config',
+    cmd_query: 'query <appType> <formUuid> [--page N] [--size 1..100] [--json]  प्रकाशित समेकित परिणाम देखें',
+    runtime_error: 'जाँच असफल ({0})। प्रकाशित संस्करण, गणना की स्थिति और फ़ील्ड मैपिंग जाँचें।',
     cmd_status: 'status <appType> <formUuid> [--json]                   Query aggregate table build status',
     examples_title: 'Examples:',
     example_list: 'openyida aggregate-table list APP_XXX',

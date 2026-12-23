@@ -262,6 +262,16 @@ describe('aggregate-table frontend contract', () => {
     }));
   });
 
+  test('an omitted filter can read back as null, but a real filter must survive', () => {
+    const { assertAggregateDesignReadback } = require('../lib/aggregate-table/contract');
+    const expected = buildValidConfig();
+    const actual = buildValidConfig();
+    actual.relationForms[0].filter = null;
+    expect(() => assertAggregateDesignReadback(expected, actual)).not.toThrow();
+    expected.relationForms[0].filter = { logicOperator: 'AND', rules: [{ fieldId: 'field_name', value: 'P101' }] };
+    expect(() => assertAggregateDesignReadback(expected, actual)).toThrow('AGGREGATE_DESIGN_READBACK_MISMATCH');
+  });
+
   test('readback rejects an explicit non-array even when the expected designer array is empty', () => {
     const expected = buildValidConfig({ auxFields: [] });
     const actual = buildValidConfig({ auxFields: { id: 'server-invalid' } });

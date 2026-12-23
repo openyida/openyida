@@ -12,6 +12,14 @@ module.exports = {
     forbidden: "この履歴を表示する権限がありません。",
     target_unverified: "フォーム、レコード、または指定ページのバッチを確認できません。",
   },
+  data_batch: {
+    pending: '一括更新は受け付けられました。再送信せず、後ほど --status で結果を確認してください。',
+    confirm_upload: '照合用に {0} 行を宜搭にアップロードします。ファイルは保存され、レコードは変更されません。確認してください。',
+    confirm_update: '一覧を確認し、{0} 件の更新を承認してください。元に戻せません。',
+    confirm_delete: '{0} 件の削除を明示的に承認してください。関連データに影響する可能性があり、復元は保証されません。',
+    failed: '一括操作の検証に失敗しました（{0}）。入力、権限、計画を確認してください。',
+    stopped: '一括操作を停止しました（{0}）。結果を確認し、書き込みを繰り返さないでください。',
+  },
   data_excel: {
     arguments: "Excel 操作、通常フォーム、引数、ヘルプを確認してください。",
     file: "対応形式とサイズ制限を満たすローカルファイルを指定してください。",
@@ -1910,7 +1918,7 @@ module.exports = {
     summary_ok: 'All Sequences are OK'
   },
   aggregate_table: {
-    usage: 'Usage: openyida aggregate-table <list|create-empty|inspect|preview|save|publish|status> <appType> ...',
+    usage: 'Usage: openyida aggregate-table <list|create-empty|inspect|preview|save|publish|status|query> <appType> ...',
     commands_title: 'Subcommands:',
     cmd_list: 'list <appType> [--keyword <text>] [--json]              List aggregate tables in an app',
     cmd_create_empty: 'create-empty <appType> "<name>" [--open|--no-open]  Create a blank aggregate table and return the designer URL',
@@ -1918,6 +1926,8 @@ module.exports = {
     cmd_preview: 'preview <appType> <formUuid> <design.json> [--json]   Preview config without saving',
     cmd_save: 'save <appType> <formUuid> <design.json> [--json]         Save an aggregate table draft',
     cmd_publish: 'publish <appType> <formUuid> <design.json> [--json]   Publish aggregate table config',
+    cmd_query: 'query <appType> <formUuid> [--page N] [--size 1..100] [--json]  公開済みの集計結果を取得',
+    runtime_error: '集計表の確認に失敗しました（{0}）。公開版、ビルド状態、項目の対応を確認してください。',
     cmd_status: 'status <appType> <formUuid> [--json]                   Query aggregate table build status',
     examples_title: 'Examples:',
     example_list: 'openyida aggregate-table list APP_XXX',

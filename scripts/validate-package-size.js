@@ -359,9 +359,11 @@ const MAX_TARBALL_BYTES = 3200 * 1024;
 // PR 与 main 的 Fast 主题修复合并测试时为 11,076,545 字节；再推进一档 16 KiB。
 // The same two shipped files measure 11,294,936 unpacked bytes; next 16 KiB step.
 // The same combined build measures 11,374,078 unpacked bytes.
-// Combined report, automation and form lifecycle changes measure 11.05 MiB
-// unpacked on Node 20. Keep the compressed and single-file limits unchanged.
-const MAX_UNPACKED_BYTES = 11 * 1024 * 1024 + 64 * 1024;
+// Batch operations, report filters and aggregate linkage measure 11,588,344
+// unpacked bytes on Node 20.20.2. Round up to the next 16 KiB boundary.
+// Automation editing, execution verification and form actions together measure
+// 11,640,763 unpacked bytes on Node 20. Round up to the next 16 KiB boundary.
+const MAX_UNPACKED_BYTES = 11376 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -436,8 +438,10 @@ const MAX_UNPACKED_BYTES = 11 * 1024 * 1024 + 64 * 1024;
 // QwenWork mascot catalog and generation/hosting guide add exactly two shipped
 // files. Raster originals stay outside npm; the catalog uses verified PC URLs.
 // The combined build ships 906 files, including the seed receipt lock.
-// The combined report, automation and form lifecycle runtime ships 922 files.
-const MAX_ENTRY_COUNT = 922;
+// Batch processing adds three runtime modules and a guide. Aggregate queries
+// and form linkage add two modules, bringing the 917-file package to 923.
+// One runtime module each for automation editing, verification and form actions.
+const MAX_ENTRY_COUNT = 926;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [

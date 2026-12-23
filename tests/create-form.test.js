@@ -4635,3 +4635,81 @@ describe('editable native initialValue', () => {
     } finally { consoleSpy.mockRestore(); }
   });
 });
+
+describe('published aggregate linkage patch', () => {
+  const op = { action: 'aggregate-linkage', sourceFormUuid: 'FORM-STOCK', metricId: 'numberField_qty',
+    fieldId: 'numberField_stock', match: { textField_key: 'textField_sku' } };
+  const live = { appType: 'APP_TEST', formUuid: 'FORM-STOCK', gmtModified: 10, isDeleted: 'n',
+    status: 'ENABLE', isStashConfig: 'n', auxFields: [],
+    formulaFields: [{ id: op.metricId }], aggregatedFields: [{ id: 'textField_key', componentName: 'TextField' }] };
+  function fixture(fault) {
+    const schema = { pages: [{ componentsTree: [{ componentName: 'FormContainer', children: [
+      { componentName: 'TextField', props: { fieldId: 'textField_sku' } },
+      { componentName: 'NumberField', props: { fieldId: op.fieldId, value: fault === 'occupied' ? 0 : '' } },
+    ] }] }] };
+    let current = schema;
+    let sourceReads = 0;
+    const { isolatedCreateForm, consoleSpy, mockUtils } = loadIsolatedCreateFormCommand({
+      httpGet: jest.fn(async (_, url) => {
+        if (url.includes('virtualview/get')) {
+          sourceReads++;
+          if (fault === 'changed' && sourceReads > 1) {
+            return { success: true, content: { ...live, formulaFields: [{ id: op.metricId, formula: 'SUM(other)' }] } };
+          }
+          return { success: true, content: { ...live, gmtModified: fault === 'moved' && sourceReads > 1 ? 11 : 10 } };
+        }
+        if (url.includes('queryBuildState')) { return { success: true, content: { status: 'SUCCESS' } }; }
+        if (url.includes('searchFormDatas')) { return { success: true, content: { totalCount: 0 } }; }
+        return { success: true, content: JSON.parse(JSON.stringify(current)), gmtModified: 123 };
+      }),
+      httpPost: jest.fn(async (_, url, body) => {
+        if (fault === 'timeout') { throw new Error('timeout'); }
+        if (fault !== 'dropped') { current = JSON.parse(querystring.parse(body).content); }
+        return { success: true };
+      }),
+    });
+    return {
+      send: (patch = [op]) => isolatedCreateForm.run(['patch', 'APP_TEST', 'FORM-REQUEST', JSON.stringify(patch)]),
+      consoleSpy, mockUtils, target: () => current.pages[0].componentsTree[0].children[1].props,
+    };
+  }
+
+  test('saves native field linkage once and verifies the readback before reporting success', async () => {
+    const { send, consoleSpy, mockUtils, target } = fixture();
+    try {
+      await send();
+      const { linkage, valueType, complexValue } = target();
+      expect(valueType).toBe('linkage');
+      expect(linkage.event.onChange[0].params.value).toBe(
+        'FETCHDISTINCTDATA("FORM-STOCK","numberField_qty",false,QUERYAND(QUERYEQ("textField_key",#{textField_sku})))');
+      expect(complexValue).toEqual({ complexType: 'linkage', formula: linkage });
+      expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('"aggregateLinkageVerified":true'));
+      await send();
+      expect(mockUtils.httpPost).toHaveBeenCalledTimes(1);
+      expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('"mutationPerformed":false'));
+    } finally { consoleSpy.mockRestore(); }
+  });
+
+  test.each([
+    ['moved', 'REVISION_CHANGED', 0], ['changed', 'REVISION_CHANGED', 0], ['occupied', 'FIELD_OCCUPIED', 0],
+    ['timeout', 'LINKAGE_UNVERIFIED', 1], ['dropped', 'LINKAGE_UNVERIFIED', 1],
+  ])('does not overwrite or replay on %s', async (fault, code, count) => {
+    const { send, consoleSpy, mockUtils } = fixture(fault);
+    try {
+      await expect(send()).rejects.toMatchObject({ code: 'AGGREGATE_' + code });
+      expect(mockUtils.httpPost).toHaveBeenCalledTimes(count);
+    } finally { consoleSpy.mockRestore(); }
+  });
+
+  test.each([
+    [{ ...op, match: {} }], [{ ...op, metricId: 'numberField_unknown' }],
+    [{ ...op, match: { textField_key: 'numberField_stock' } }], [{ ...op, fieldId: 'textField_sku' }],
+    [op, { action: 'remove', path: '/pages' }],
+  ])('rejects invalid binding %j before any write', async (...patch) => {
+    const { send, consoleSpy, mockUtils } = fixture();
+    try {
+      await expect(send(patch)).rejects.toMatchObject({ code: expect.stringMatching(/^AGGREGATE_/) });
+      expect(mockUtils.httpPost).not.toHaveBeenCalled();
+    } finally { consoleSpy.mockRestore(); }
+  });
+});
