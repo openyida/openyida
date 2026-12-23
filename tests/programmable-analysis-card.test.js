@@ -145,7 +145,8 @@ test.each([
     ['rgb(1, 2, 3)', 'color-mix(in oklab, rgb(4, 5, 6) 50%, #fff)']],
   [{ '--color-group': '#123456, rgba(8, 9, 10, 0.5)' }, ['#123456', 'rgba(8, 9, 10, 0.5)']],
   [{ '--color-brand1-6': '#123456' }, ['#123456', '#3471ea', '#a55bf5', '#da66c3', '#fc7d29', '#ffbc20']],
-])('CLI ECharts source follows theme palette %j, original-row actions and cleanup', async (tokens, palette) => {
+  [{ '--color-brand1-6': '#987654' }, ['#987654', '#3471ea', '#a55bf5', '#da66c3', '#fc7d29', '#ffbc20'], true],
+])('CLI ECharts source follows theme palette %j, original-row actions and cleanup', async (tokens, palette, linked = false) => {
   const button = (tree, label) => find(tree, 'button').find(node => node.props?.['aria-label'] === label || node.children.includes(label));
   const os = require('os');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'openyida-analysis-card-'));
@@ -154,6 +155,11 @@ test.each([
     await require('../lib/core/sample').run(['openyida-page-template', 'analysis-card-config', '--output', output]);
     const [chart] = JSON.parse(fs.readFileSync(output, 'utf8')).charts;
     expect(chart).toMatchObject({ type: 'analysis', cubeCode: 'FORM_REPLACE', w: 6 });
+    if (linked) {
+      const linkedOutput = path.join(dir, 'linked.jsx');
+      await require('../lib/core/sample').run(['openyida-page-template', 'analysis-card-report-linked-bar', '--output', linkedOutput]);
+      chart.renderCard.source = fs.readFileSync(linkedOutput, 'utf8');
+    }
     expect(chart.view).toBeUndefined();
     expect(chart.yField[0].aggregateType).toBe('SUM');
     expect(validateChartConfigDetailed(chart)).toEqual([]);
@@ -199,7 +205,13 @@ test.each([
       expect(instance.setOption.mock.calls[0][0]).toMatchObject({ color: palette,
         xAxis: { data: ['华东'] }, legend: { itemWidth: 22 },
         series: [{ name: '销售净额（元）', data: [30000] }, { name: '成本（元）', data: [10000] }] });
-      instance.on.mock.calls[0][1]({ componentType: 'series', dataIndex: 0 });
+      const handleClick = instance.on.mock.calls[0][1];
+      handleClick({ componentType: 'legend', dataIndex: 0 });
+      handleClick({ componentType: 'series', dataIndex: 12 });
+      expect(analysis.select).not.toHaveBeenCalled();
+      handleClick({ componentType: 'series', dataIndex: 0 });
+      expect(analysis.select).toHaveBeenCalledTimes(linked ? 1 : 0);
+      if (linked) {expect(analysis.select).toHaveBeenCalledWith(row);}
       cursor = 0;
       content = child.type(child.props);
       button(content, '下钻所选分组').props.onClick();
@@ -215,7 +227,7 @@ test.each([
     }
     const nativeOutput = path.join(dir, 'native-content.jsx');
     await require('../lib/core/sample').run(['openyida-page-template', 'analysis-card-report-content', '--output', nativeOutput]);
-    expect(chart.renderCard.source).toBe(fs.readFileSync(nativeOutput, 'utf8'));
+    if (!linked) {expect(chart.renderCard.source).toBe(fs.readFileSync(nativeOutput, 'utf8'));}
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 

@@ -79,6 +79,7 @@ description: 新建或修改宜搭普通表单，添加业务字段、富文本�
 
 - `value` 支持单行及多行文本、数字、日期时间的毫秒时间戳、单选内部值、多选内部值数组。选项须来自该字段的静态可选项。固定成员、部门用已核实的 `[{"value":"真实ID","text":"显示名称"}]`，单选至多一个。默认所属部门交给宜搭的主部门规则，核对多部门、无部门用户及必填校验。
 - `value`、`variable`、`clear:true` 三选一。不要同时写旧默认值、选项默认勾选或公式。省略时保持组件原行为，成员默认当前人。要留空，显式配置 `{"clear":true}`。
+- 从已发布聚合表带出数值使用独立的 `aggregate-linkage` 补丁，按 `use_skill("yida-aggregate-table", "聚合结果联动")` 映射全部维度并核对填报页结果。
 - 更新使用 `[{"action":"update","label":"申请人","changes":{"initialValue":{"clear":true}}}]`。补丁用 `field-props` 的 `props.initialValue`。只有用户明确要求替换业务计算公式时，才在 `initialValue` 内另加 `"replaceFormula":true`。既有数据需确认后使用 `--force`。
 - 用 `create-form validate-fields` 预检，创建或更新成功后核对 `initialValuesVerified:true`。重复设置且无差异时返回 `mutationPerformed:false`。保存状态不明时只用 `get-schema <appType> <formUuid> --full --json` 复查，避免重放。验收请实际打开新单、修改并提交，检查旧单及历史空值。数据命令写入时需单独提供业务值。
 

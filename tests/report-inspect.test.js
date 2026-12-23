@@ -94,6 +94,7 @@ describe('report inspect', () => {
         layout: { x: 0, y: 0, w: 3, h: 22 },
         dataSetKeys: ['chartData'],
         filterKeys: ['filter-1'],
+        linkedFilters: [],
         cubeCodes: ['FORM_1'],
         fields: [],
         hideZeroValues: false,

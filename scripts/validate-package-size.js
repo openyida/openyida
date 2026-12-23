@@ -359,7 +359,10 @@ const MAX_TARBALL_BYTES = 3200 * 1024;
 // PR 与 main 的 Fast 主题修复合并测试时为 11,076,545 字节；再推进一档 16 KiB。
 // The same two shipped files measure 11,294,936 unpacked bytes; next 16 KiB step.
 // The same combined build measures 11,374,078 unpacked bytes.
-const MAX_UNPACKED_BYTES = 11 * 1024 * 1024;
+// Batch operations, report filters and aggregate linkage measure 11,588,344
+// unpacked bytes on Node 20.20.2. Round up to the next 16 KiB boundary.
+// v2026.12.23 combined package: 11707354 unpacked bytes, no node_modules.
+const MAX_UNPACKED_BYTES = 11440 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -435,7 +438,8 @@ const MAX_UNPACKED_BYTES = 11 * 1024 * 1024;
 // files. Raster originals stay outside npm; the catalog uses verified PC URLs.
 // The combined build ships 906 files, including the seed receipt lock.
 // Ask and monitor runtime plus their Skill references ship 921 entries.
-const MAX_ENTRY_COUNT = 921;
+// Six formal runtime/reference additions; measured entries: 937.
+const MAX_ENTRY_COUNT = 937;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
