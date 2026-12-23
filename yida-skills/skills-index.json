@@ -1300,7 +1300,7 @@
       "name": "yida-data-management",
       "path": "skills/yida-data-management/SKILL.md",
       "display_name": "宜搭数据管理",
-      "description": "查询和维护表单、流程、子表和任务数据；data seed form/process 写入示例、转换日期、核验并返回 ID；支持审批人统计、任务转交和普通记录删除。",
+      "description": "查询和维护表单、流程、子表和任务数据，查看普通表单变更历史与批量修改记录；data seed form/process 写入示例、转换日期、核验并返回 ID；支持审批人统计、任务转交和普通记录删除。",
       "category": "yida-skills/form",
       "tags": [
         "数据查询",
@@ -1337,6 +1337,8 @@
         "按当前审批人查询流程",
         "指定审批人的待审批数据条数",
         "查询关联流程详情和审批历史",
+        "普通表单变更记录",
+        "批量修改记录",
         "查询个人任务数量"
       ],
       "negative_signals": [
@@ -1984,6 +1986,7 @@
         "原生报表指标卡",
         "原生报表表格",
         "原生报表筛选器",
+        "原生报表图表改名、重排或删除",
         "原生报表隐藏零值"
       ],
       "negative_signals": [
@@ -1996,6 +1999,7 @@
         "create-report",
         "append-chart",
         "report.inspect",
+        "report.edit",
         "report.configure"
       ],
       "done_when": "原生报表或图表创建成功并返回 reportId / 页面链接；已有图表配置保存须严格回读并验证查询，浏览器效果单独验收。"

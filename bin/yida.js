@@ -1246,6 +1246,8 @@ async function dispatchCommand() {
 
       if (subCommand === 'fields') {
         await require('../lib/process/process-fields').run(subArgs);
+      } else if (subCommand === 'edit') {
+        await require('../lib/process/edit').run(subArgs);
       } else if (subCommand === 'change-approver') {
         await require('../lib/process/change-approver').run(subArgs);
       } else if (subCommand === 'preview') {
@@ -1274,7 +1276,7 @@ async function dispatchCommand() {
 
     case 'report': {
       const subCommand = args[0];
-      if (!['inspect', 'configure', 'datasets', 'fields'].includes(subCommand)) {
+      if (!['inspect', 'configure', 'datasets', 'fields', 'edit'].includes(subCommand)) {
         throwCliUsage(t('report_runtime.command_usage'));
       }
       const { run } = require('../lib/report/' + subCommand);

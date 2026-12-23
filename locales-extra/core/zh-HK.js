@@ -13,6 +13,12 @@ module.exports = {
     local_receipt_changed: "本機工作區狀態已變更，已保留檔案，請核對後重試。",
   },
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_history: {
+    invalid_arguments: "請核對普通表單、資料記錄、分頁或批次明細參數。",
+    request_failed: "無法讀取原生記錄，請檢查登入狀態、權限及回應格式。",
+    forbidden: "目前帳戶無權查看此記錄。",
+    target_unverified: "無法確認表單、記錄歸屬或指定列表頁中的批次。",
+  },
   data_excel: {
     arguments: "請檢查 Excel 操作、普通表單、參數及說明。",
     file: "請提供支援且未超出大小限制的本機檔案。",
@@ -957,6 +963,7 @@ module.exports = {
     failed: '  ❌ 查询失败: {0}',
     no_login: '  ❌ 无法获取有效登录态'
   },
+  initial_value: require('../../lib/core/locales/en').initial_value,
   create_form: {
     create_readback_mismatch: 'The created form does not contain all requested fields. Recover this existing form ID; do not create another form.',
     divider_type_invalid: '不支援的分隔線樣式：{0}。可選值：{1}',
@@ -2568,10 +2575,16 @@ module.exports.batch = {
 
 module.exports.data_verify = {
   'binding_invalid': '頁面資料綁定與實際欄位或選項不符，請查看 details。',
-  "invalid_usage": "--verify-write 僅支援普通表單 create/update，且不接受參數值。",
+  "invalid_usage": "--verify-write 僅支援普通表單及流程實例 create/update，且不接受參數值。",
+  "write_unverified": "流程寫入結果尚未確認，請核實已有實例，勿重複提交。",
   "preflight_failed": "資料寫入預檢未通過（{0} 項問題）。",
   "readback_failed": "寫入已獲接受，但無法驗證回讀結果。請核實現有實例，勿重複寫入。",
   "mismatch": "寫入已獲接受，但回讀欄位與提交內容不一致。"
+};
+
+module.exports.data_subform = {
+  blocked: '子表操作已阻止（{0}）。請檢查目標、權限與快照。',
+  unverified: '子表儲存結果未核實，請回讀原記錄，切勿重複寫入。',
 };
 
 module.exports.data_clear = {
@@ -2623,10 +2636,13 @@ Object.assign(module.exports, {
 });
 
 Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_edit: "局部編輯審批節點、抄送對象及分支條件",
   cmd_process_change_approver: "預覽、儲存或發佈固定審批人替換",
 });
 module.exports.process_change_approver = {
+  edit_invalid: "無法核實流程修改，請檢查節點、規則及變更檔案。",
   invalid_arguments: "請提供目標節點、原審批人、新審批人，並選擇 --dry-run、--save 或 --publish。",
   version_unverified: "無法核實目前發佈版本。",
   node_unverified: "無法核實目標節點的固定審批人。",
 };
+module.exports.cli.process_usage += '\n  edit <appType> <formUuid> [--patch-file <path>] [--dry-run | --save | --publish]  ' + module.exports.help.cmd_process_edit;

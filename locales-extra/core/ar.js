@@ -12,6 +12,12 @@ module.exports = {
     local_receipt_changed: "تغيرت حالة مساحة العمل المحلية. تم الاحتفاظ بالملفات؛ راجع الحالة قبل إعادة المحاولة.",
   },
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_history: {
+    invalid_arguments: "تحقق من النموذج والسجل والصفحة ومعلمات تفاصيل الدفعة.",
+    request_failed: "تعذرت قراءة السجل. تحقق من تسجيل الدخول والأذونات وتنسيق الاستجابة.",
+    forbidden: "ليس لديك إذن لعرض هذا السجل.",
+    target_unverified: "تعذر التحقق من النموذج أو السجل أو الدفعة في الصفحة المحددة.",
+  },
   data_excel: {
     arguments: "تحقق من إجراء Excel والنموذج العادي والوسائط والتعليمات.",
     file: "اختر ملفًا محليًا بنوع وحجم مدعومين.",
@@ -988,6 +994,7 @@ module.exports = {
     failed: '  ❌ Query failed: {0}',
     no_login: '  ❌ Unable to get valid login credentials'
   },
+  initial_value: require('../../lib/core/locales/en').initial_value,
   create_form: {
     create_readback_mismatch: 'The created form does not contain all requested fields. Recover this existing form ID; do not create another form.',
     divider_type_invalid: 'نمط فاصل غير مدعوم: {0}. القيم المدعومة: {1}',
@@ -2607,10 +2614,16 @@ module.exports.batch = {
 
 module.exports.data_verify = {
   'binding_invalid': 'روابط بيانات الصفحة لا تطابق الحقول أو الخيارات الفعلية. راجع details.',
-  "invalid_usage": "الخيار --verify-write مخصص فقط لعمليتي create/update للنماذج العادية.",
+  "invalid_usage": "يُستخدم الخيار --verify-write فقط مع create/update للنماذج والعمليات.",
+  "write_unverified": "لم يتم تأكيد كتابة العملية. تحقّق من المثيلات الحالية ولا تُعِد الإرسال.",
   "preflight_failed": "فشل فحص البيانات قبل الكتابة ({0} مشكلات).",
   "readback_failed": "تم قبول الكتابة لكن تعذر التحقق من القراءة. افحص السجل الموجود ولا تكرر الكتابة.",
   "mismatch": "تم قبول الكتابة لكن الحقول المقروءة تختلف عن البيانات المرسلة."
+};
+
+module.exports.data_subform = {
+  blocked: 'تم إيقاف عملية النموذج الفرعي ({0}). تحقق من الهدف والأذونات والبيانات.',
+  unverified: 'لم يتم التحقق من الحفظ. اقرأ السجل الأصلي دون تكرار الكتابة.',
 };
 
 module.exports.data_clear = {
@@ -2662,10 +2675,13 @@ Object.assign(module.exports, {
 });
 
 Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_edit: "تحرير خطوات الموافقة ومستلمي النسخ وشروط التفرع",
   cmd_process_change_approver: "معاينة تغيير معتمِد ثابت أو حفظه أو نشره",
 });
 module.exports.process_change_approver = {
+  edit_invalid: "تعذر التحقق من التغيير. راجع العقدة والقاعدة وملف التغييرات.",
   invalid_arguments: "حدد العقدة المستهدفة والمعتمِد الحالي والبديل واختر --dry-run أو --save أو --publish.",
   version_unverified: "تعذر التحقق من الإصدار المنشور الحالي.",
   node_unverified: "تعذر التحقق من المعتمِدين الثابتين في العقدة المستهدفة.",
 };
+module.exports.cli.process_usage += '\n  edit <appType> <formUuid> [--patch-file <path>] [--dry-run | --save | --publish]  ' + module.exports.help.cmd_process_edit;
