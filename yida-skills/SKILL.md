@@ -230,6 +230,7 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 | 权限组成员、通用 AND／OR 条件、操作权限、字段权限、权限组及矩阵本体管理 | `yida-form-permission`，组合配置时按需读取成员、数据范围与字段权限说明 |
 | 流程设计器字段列表空白 | `yida-process-rule`，先用 `process fields` 检查字段来源 |
 | 查字段 ID / 保存 Schema 证据 | `yida-get-schema`；凡涉及 fieldId 的数据、流程、公式、页面代码先取证 |
+| 批量修改、批量删除普通表单数据或恢复批次 | `yida-data-management` 的 `references/business-batch.md`，先预览并展示清单，上传、修改和删除分别取得用户明确确认 |
 | 改表单/流程数据记录、写入示例数据 | `yida-data-management`；示例数据用 `data seed form/process` 一次提交数组、转换日期并核验；流程示例按临时本人审批、seed、编辑及最终发布顺序，完整消费回执，按 recordIndex 复用关联 ID，不为找已有 ID 查询列表或编写造数脚本；不是 `yida-create-form-page` |
 | 查普通表单变更历史、批量修改记录 | `yida-data-management`，按实例查 form-history，按表单查 modify-task |
 | 查询流程当前任务、管理员转交已有流程任务 | `yida-data-management`；先查询 process-tasks，再 transfer task 并回读实际处理人 |

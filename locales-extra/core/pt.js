@@ -12,6 +12,14 @@ module.exports = {
     forbidden: "Você não tem permissão para ver este histórico.",
     target_unverified: "Não foi possível verificar o formulário, o registro ou o lote na página indicada.",
   },
+  data_batch: {
+    pending: 'A atualização em lote foi aceita. Verifique o resultado com --status mais tarde sem reenviar.',
+    confirm_upload: 'Confirme o envio de {0} linhas ao Yida para comparação. O arquivo é mantido sem alterar registros.',
+    confirm_update: 'Confira a lista e confirme a alteração de {0} registros. Esta ação é irreversível.',
+    confirm_delete: 'Confirme explicitamente a exclusão de {0} registros. Dados relacionados podem ser afetados e a recuperação não é garantida.',
+    failed: 'Falha ao validar o lote ({0}). Confira os dados, as permissões e o plano.',
+    stopped: 'Lote interrompido ({0}). Confira o recibo e não repita as gravações.',
+  },
   data_excel: {
     arguments: "Verifique a operação do Excel, o formulário padrão, os argumentos e a ajuda.",
     file: "Selecione um arquivo local compatível e dentro do limite de tamanho.",

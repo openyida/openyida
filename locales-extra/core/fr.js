@@ -12,6 +12,14 @@ module.exports = {
     forbidden: "Vous ne pouvez pas consulter cet historique.",
     target_unverified: "Impossible de vérifier le formulaire, la fiche ou le lot sur la page demandée.",
   },
+  data_batch: {
+    pending: 'La modification groupée a été acceptée. Vérifiez le résultat avec --status plus tard sans la renvoyer.',
+    confirm_upload: 'Confirmez l’envoi de {0} lignes à Yida pour comparaison. Le fichier est conservé sans modifier les données.',
+    confirm_update: 'Vérifiez la liste et confirmez la modification irréversible de {0} enregistrements.',
+    confirm_delete: 'Confirmez explicitement la suppression de {0} enregistrements. Les données liées peuvent être affectées et la restauration n’est pas garantie.',
+    failed: 'Validation du lot impossible ({0}). Vérifiez les données, les droits et le plan.',
+    stopped: 'Lot arrêté ({0}). Vérifiez le reçu et ne répétez pas les écritures.',
+  },
   data_excel: {
     arguments: "Vérifiez l’opération Excel, le formulaire standard, les arguments et l’aide.",
     file: "Sélectionnez un fichier local dans un format et une taille pris en charge.",

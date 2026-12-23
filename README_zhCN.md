@@ -555,7 +555,10 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 
 | 命令 | 说明 |
 |------|------|
-| `openyida data query form <appType> <formUuid> [--page N] [--size N] [--all] [--max-pages N] [--search-json JSON\|--search-file .cache/openyida/search.json] [--dynamic-order '{"fieldId":"+"}'] [--resolve-aliases] [--inst-id ID] [--no-hydrate-subforms]` | 统一数据管理（表单/流程/任务/子表单） |
+| `openyida data batch-create form <appType> <formUuid> --expect-form-name <name> --expect-form-type receipt --batch-file <batch.json> [--resolve-aliases] [--plan <sha256> (--status\|--confirm-count N [--resume])] [--json]` | 统一数据管理（表单/流程/任务/子表单） |
+| `openyida data batch-update form <appType> <formUuid> --expect-form-name <name> --expect-form-type receipt --batch-file <batch.json> [--resolve-aliases] [--execution native\|per-record] [--plan <sha256> (--status\|--confirm-upload N\|--confirm-count N --confirm-batch-update N [--resume])] [--json]` |  |
+| `openyida data batch-delete form <appType> <formUuid> --expect-form-name <name> --expect-form-type receipt --batch-file <batch.json> [--resolve-aliases] [--plan <sha256> (--status\|--confirm-count N --confirm-batch-delete --confirm-delete-count N [--resume])] [--json]` |  |
+| `openyida data query form <appType> <formUuid> [--page N] [--size N] [--all] [--max-pages N] [--search-json JSON\|--search-file .cache/openyida/search.json] [--dynamic-order '{"fieldId":"+"}'] [--resolve-aliases] [--inst-id ID] [--no-hydrate-subforms]` |  |
 | `openyida data get form <appType> --inst-id <formInstId> [--form-uuid <formUuid>] [--no-hydrate-subforms]` |  |
 | `openyida data import form <appType> <formUuid> --file <file.xlsx> --mapping-file <mapping.json> --expect-form-name <name> [--check] [--remark <text>] [--execute-expressions] [--execute-page-expressions] [--json]` |  |
 | `openyida data export form <appType> <formUuid> --columns <fieldId,fieldId> [--search-json JSON\|--search-file <conditions.json>] [--resolve-aliases] [--json]` |  |

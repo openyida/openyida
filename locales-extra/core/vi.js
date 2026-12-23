@@ -12,6 +12,14 @@ module.exports = {
     forbidden: "Bạn không có quyền xem lịch sử này.",
     target_unverified: "Không thể xác minh biểu mẫu, bản ghi hoặc lô trên trang đã chọn.",
   },
+  data_batch: {
+    pending: 'Đã tiếp nhận cập nhật hàng loạt. Hãy kiểm tra kết quả bằng --status sau, không gửi lại.',
+    confirm_upload: 'Xác nhận tải {0} dòng lên Yida để đối chiếu. Tệp được lưu và chưa sửa bản ghi.',
+    confirm_update: 'Kiểm tra danh sách và xác nhận sửa {0} bản ghi. Không thể hoàn tác.',
+    confirm_delete: 'Xác nhận rõ việc xóa {0} bản ghi. Có thể ảnh hưởng dữ liệu liên quan và không đảm bảo khôi phục.',
+    failed: 'Xác thực lô thất bại ({0}). Kiểm tra dữ liệu, quyền và kế hoạch.',
+    stopped: 'Lô đã dừng ({0}). Kiểm tra biên nhận và không ghi lại dữ liệu.',
+  },
   data_excel: {
     arguments: "Kiểm tra thao tác Excel, biểu mẫu thường, đối số và trợ giúp.",
     file: "Chọn một tệp cục bộ có định dạng và dung lượng được hỗ trợ.",

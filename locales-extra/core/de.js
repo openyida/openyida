@@ -12,6 +12,14 @@ module.exports = {
     forbidden: "Sie dürfen diesen Verlauf nicht anzeigen.",
     target_unverified: "Formular, Datensatz oder Stapel auf der angegebenen Seite konnte nicht bestätigt werden.",
   },
+  data_batch: {
+    pending: 'Die Stapeländerung wurde angenommen. Ergebnis später mit --status prüfen. Nicht erneut senden.',
+    confirm_upload: 'Upload von {0} Zeilen zum Abgleich in Yida bestätigen. Die Datei bleibt gespeichert. Keine Datenänderung.',
+    confirm_update: 'Liste prüfen und Änderung von {0} Datensätzen bestätigen. Nicht rückgängig zu machen.',
+    confirm_delete: 'Löschen von {0} Datensätzen ausdrücklich bestätigen. Verknüpfte Daten können betroffen sein. Wiederherstellung ohne Garantie.',
+    failed: 'Stapelprüfung fehlgeschlagen ({0}). Eingaben, Berechtigungen und Plan prüfen.',
+    stopped: 'Stapel angehalten ({0}). Beleg prüfen und Schreibvorgänge nicht wiederholen.',
+  },
   data_excel: {
     arguments: "Prüfen Sie Excel-Vorgang, Standardformular, Argumente und Hilfe.",
     file: "Wählen Sie eine lokale Datei in einem unterstützten Format und innerhalb der Größenbeschränkung.",

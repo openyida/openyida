@@ -13,6 +13,14 @@ module.exports = {
     forbidden: "目前帳戶無權查看此記錄。",
     target_unverified: "無法確認表單、記錄歸屬或指定列表頁中的批次。",
   },
+  data_batch: {
+    pending: '平台已受理批量修改，結果尚未核實。請稍後用 --status 查詢，切勿重複提交。',
+    confirm_upload: '請確認向宜搭上傳 {0} 行作配對。檔案會保留，暫不修改記錄。',
+    confirm_update: '請核對清單並確認修改 {0} 條記錄。修改無法撤銷。',
+    confirm_delete: '請明確確認刪除這 {0} 條記錄。刪除可能影響關聯資料，無法保證復原。',
+    failed: '批量操作未通過驗證（{0}）。請檢查輸入、權限及計劃。',
+    stopped: '批量操作已停止（{0}）。請核對回執，勿重複寫入。',
+  },
   data_excel: {
     arguments: "請檢查 Excel 操作、普通表單、參數及說明。",
     file: "請提供支援且未超出大小限制的本機檔案。",
