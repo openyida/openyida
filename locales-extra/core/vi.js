@@ -6,6 +6,12 @@
  */
 module.exports = {
   i18n_management: require('../../lib/core/locales/en').i18n_management,
+  data_history: {
+    invalid_arguments: "Kiểm tra biểu mẫu, bản ghi, phân trang và tham số chi tiết của lô.",
+    request_failed: "Không thể đọc lịch sử. Hãy kiểm tra đăng nhập, quyền và định dạng phản hồi.",
+    forbidden: "Bạn không có quyền xem lịch sử này.",
+    target_unverified: "Không thể xác minh biểu mẫu, bản ghi hoặc lô trên trang đã chọn.",
+  },
   data_excel: {
     arguments: "Kiểm tra thao tác Excel, biểu mẫu thường, đối số và trợ giúp.",
     file: "Chọn một tệp cục bộ có định dạng và dung lượng được hỗ trợ.",
@@ -982,6 +988,7 @@ module.exports = {
     failed: '  ❌ Query failed: {0}',
     no_login: '  ❌ Unable to get valid login credentials'
   },
+  initial_value: require('../../lib/core/locales/en').initial_value,
   create_form: {
     create_readback_mismatch: 'The created form does not contain all requested fields. Recover this existing form ID; do not create another form.',
     divider_type_invalid: 'Kiểu đường phân cách không được hỗ trợ: {0}. Giá trị được hỗ trợ: {1}',
@@ -2599,10 +2606,16 @@ module.exports.batch = {
 
 module.exports.data_verify = {
   'binding_invalid': 'Liên kết dữ liệu không khớp trường hoặc tùy chọn thực tế. Xem details.',
-  "invalid_usage": "--verify-write chỉ là cờ dành cho create/update biểu mẫu thông thường.",
+  "invalid_usage": "--verify-write chỉ dùng cho create/update biểu mẫu và quy trình.",
+  "write_unverified": "Chưa xác nhận kết quả ghi quy trình. Hãy kiểm tra các phiên bản hiện có và không gửi lại.",
   "preflight_failed": "Kiểm tra dữ liệu trước khi ghi thất bại ({0} vấn đề).",
   "readback_failed": "Đã chấp nhận ghi nhưng chưa xác minh được dữ liệu đọc lại. Kiểm tra bản ghi hiện có; không ghi lại.",
   "mismatch": "Đã chấp nhận ghi nhưng các trường đọc lại khác với dữ liệu đã gửi."
+};
+
+module.exports.data_subform = {
+  blocked: 'Đã chặn thao tác biểu mẫu con ({0}). Kiểm tra đích, quyền và dữ liệu.',
+  unverified: 'Chưa xác minh việc lưu. Đọc lại bản ghi gốc, không ghi lại.',
 };
 
 module.exports.data_clear = {
@@ -2654,10 +2667,13 @@ Object.assign(module.exports, {
 });
 
 Object.assign(module.exports.help || (module.exports.help = {}), {
+  cmd_process_edit: "Sửa bước phê duyệt, người nhận bản sao và điều kiện rẽ nhánh",
   cmd_process_change_approver: "Xem trước, lưu hoặc phát hành thay đổi người phê duyệt cố định",
 });
 module.exports.process_change_approver = {
+  edit_invalid: "Không thể xác minh thay đổi. Hãy kiểm tra nút, quy tắc và tệp thay đổi.",
   invalid_arguments: "Cung cấp nút đích và hai người phê duyệt, rồi chọn --dry-run, --save hoặc --publish.",
   version_unverified: "Không thể xác minh phiên bản đang phát hành.",
   node_unverified: "Không thể xác minh người phê duyệt cố định ở nút đích.",
 };
+module.exports.cli.process_usage += '\n  edit <appType> <formUuid> [--patch-file <path>] [--dry-run | --save | --publish]  ' + module.exports.help.cmd_process_edit;
