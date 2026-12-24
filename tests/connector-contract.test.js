@@ -104,7 +104,7 @@ describe('connector shared contract', () => {
       message: 'No handler found, token=***',
       details: expect.objectContaining({
         platformErrorCode: '404', retrySafe: false, sideEffectState: 'unknown',
-      }),
+      },
     }));
   });
 
@@ -228,9 +228,15 @@ describe('connector shared contract', () => {
           componentName: 'ObjectField',
           children: [
             {
-              name: 'nestedField',
-              componentName: 'TextField',
-              required: true,
+              name: 'topCalculateApproveDurationParam',
+              componentName: 'ObjectField',
+              children: [
+                {
+                  name: 'bizType',
+                  componentName: 'NumberField',
+                  required: true,
+                },
+              ],
             },
           ],
         },
@@ -238,8 +244,10 @@ describe('connector shared contract', () => {
     }]);
     const input = operations[0].inputs[0];
     expect(input.childList).toHaveLength(1);
-    expect(input.childList[0].name).toBe('nestedField');
+    expect(input.childList[0].name).toBe('topCalculateApproveDurationParam');
+    expect(input.childList[0].childList).toHaveLength(1);
+    expect(input.childList[0].childList[0].name).toBe('bizType');
     expect(input.children).toHaveLength(1);
-    expect(input.children[0].name).toBe('nestedField');
+    expect(input.children[0].children).toHaveLength(1);
   });
 });
