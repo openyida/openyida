@@ -286,7 +286,7 @@ describe('incremental patch preserves unrelated definitions', () => {
     expect(updated).toEqual(original);
   });
   test('documented incremental patch preserves receivers and unrelated properties', () => {
-    const patches = documentedExamples('yida-integration/references/operations.md', '## 修改已有自动化');
+    const patches = documentedExamples('yida-integration/references/operations.md', '### 用本地基线修改文字');
     expect(patches).toHaveLength(1);
     const updated = applyPatch(record(), patches[0]);
     expect(updated.processJson.nodes[0].name.zh_CN).toBe('库存预警');

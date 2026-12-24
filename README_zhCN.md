@@ -387,9 +387,8 @@ openyida append-chart APP_XXX REPORT_XXX .cache/openyida/reports/chart.json
 openyida connector smart-create --curl "curl https://api.example.com/users"
 openyida connector list
 openyida integration create APP_XXX FORM_XXX "同步客户数据"
-# 仅检测 capability；当前在认证、读取 spec 和远端写入前 fail-closed
-openyida integration update APP_XXX FORM_XXX LPROC_XXX \
-  --spec .cache/openyida/integration/desired-spec.json
+openyida integration update APP_XXX FORM_XXX LPROC_XXX --remote --dry-run
+openyida integration update APP_XXX FORM_XXX LPROC_XXX --remote --patch edits.json --dry-run
 openyida integration enable APP_XXX FORM_XXX PROC_CODE
 ```
 
@@ -401,7 +400,7 @@ openyida integration enable APP_XXX FORM_XXX PROC_CODE
 
 真实回归入口为 `OPENYIDA_E2E=1 OPENYIDA_E2E_CONNECTOR_ACTION_UPDATE=1 node scripts/e2e-real/connector/action-update-runner.js`。它只创建一个 owned、NONE-auth 测试连接器（含目标动作和 preservation sentinel），逐项验证 `currentPage`、`pageSize`、`userLanguage`、`searchFieldJson`、动态 `_stamp` 并恢复 baseline；证据仅记录响应结构、数量和 SHA-256，不保存真实响应行值、Cookie/token/profile/corpId。由于没有已证明的删除 API，连接器保留为 `cleanup_blocked` residual。
 
-`integration create --process-code` 是整图替换，必须显式传 `--replace`，不能当作安全更新。`integration update` 当前只做 capability 检测：由于平台完整 `processJson` + `viewJson` readback 契约尚未证明，它只写入脱敏的本地 probe artifact，并在认证、读取 spec 或远端写入之前返回 `PLATFORM_PROBE_REQUIRED`。当前不会编辑逻辑流，禁止猜测接口或降级成整图替换。
+`integration create --process-code` 是整图替换，必须显式传 `--replace`，不能当作安全更新。通过 `integration update --remote` 预览触发条件、分支、补货数据映射、通知人和节点增删调序。应用前先停用，再预览并传 `--confirm --expect <preview>`。发布时两次都带 `--publish`。需要本地 Playwright 和 Chromium，详见[自动化维护](yida-skills/skills/yida-integration/references/operations.md)。
 
 ## CLI 命令参考
 
@@ -659,7 +658,7 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | 命令 | 说明 |
 |------|------|
 | `openyida integration create <appType> <formUuid> <flowName> [--spec file.json] [--publish] [--connector-system-token-app <appType>]` | 创建集成自动化逻辑流 |
-| `openyida integration update <appType> <formUuid> <processCode> --patch <patch.json> [--dry-run] [--expect <fingerprint>] [--publish]` | 基于已核对双定义基线增量修改自动化 |
+| `openyida integration update <appType> <formUuid> <processCode> [--remote] [--patch <patch.json>] [--dry-run] [--expect <fingerprint>] [--confirm] [--publish]` | 通过远端原生编译或本地基线局部修改自动化 |
 | `openyida integration copy <appType> <formUuid> <processCode> --name <name> [--dry-run]` | 复制自动化，默认停用 |
 | `openyida integration rename <appType> <formUuid> <processCode> --name <name> [--dry-run]` | 重命名自动化 |
 | `openyida integration delete <appType> <formUuid> <processCode> --confirm [--dry-run]` | 删除已停用的自动化 |

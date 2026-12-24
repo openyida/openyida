@@ -10,7 +10,42 @@
 
 ## 修改已有自动化
 
-修改前先确认目标应用、表单和自动化，再查看创建结果的 `updateSupport`。CLI 在创建成功后保存原配置记录，包含执行用的运行定义、编辑用的完整设计图、节点别名和远端版本指纹。这份记录称为双定义基线，保存在本地私有文件中。不能把只含设计图的 getProcess 返回值当运行定义。
+### 从远端修改节点
+
+先确认目标应用、表单和流程。用真实节点 ID，不需要创建时的本地记录。仅查询节点时不需要浏览器。编译时需要本地可加载 Playwright 与 Chromium。CLI 从远端读取设计图，通过原生设计器编译改前、改后两份运行定义，阻断设计器提交，核对图和运行配置。若设计图无法完整往返或包含删除数据动作则停止。
+
+```bash
+openyida integration update APP_XXX FORM_XXX LPROC_XXX --remote --dry-run
+```
+
+按返回的节点及规则 ID 编写增量文件。下面六项按数组顺序执行，各节点 ID 替换为本次查询的真实值。
+
+```json
+{"edits":[
+  {"id":"trigger","ruleId":"item-stock","value":20},
+  {"id":"urgent","ruleId":"item-urgent","operator":"Lesser","value":18},
+  {"id":"order","column":"numberField_count","fromField":"numberField_stock"},
+  {"id":"obsolete","remove":true},
+  {"id":"order","moveAfter":"review"},
+  {"id":"order","insertAfter":{"name":"补货","formUuid":"FORM-TARGET","assignments":[{"column":"numberField_count","value":10}]}}
+]}
+```
+
+- 按规则修改表单事件和非默认条件分支的单行文本、数字直接比较值，原操作符可保留。数字支持 `Lesser`、`Bigger`、`LesserOrEqual`、`BiggerOrEqual`，文本支持 `Contain`、`NotContain`，两者均支持 `Equal`、`NotEqual`。
+- 新增单条数据的现有字段可改为固定 `value` 或触发表同类型 `fromField`，二选一。插入节点向同应用另一张表写入固定值，核对目标表和字段。移动限同层，移动与移除针对没有被引用的新增数据或消息叶子节点。
+- 纯固定成员通知使用 `{"id":"notify","toUsers":["userId"]}` 按成员 ID 替换接收人。写入前核实接收人、停用影响、写入范围及是否发布。
+
+经授权停用后重新预览。用户确认变更后将 `preview` 字段填入 `--expect`。如需发布，预览和应用两次均加 `--publish`。默认保存停用草稿，后续单独发布时，用已生效的字段值补丁重新预览，避免重复插入。
+
+```bash
+openyida integration disable APP_XXX FORM_XXX LPROC_XXX
+openyida integration update APP_XXX FORM_XXX LPROC_XXX --remote --patch edits.json --dry-run
+openyida integration update APP_XXX FORM_XXX LPROC_XXX --remote --patch edits.json --confirm --expect <preview>
+```
+
+### 用本地基线修改文字
+
+先查看创建结果的 `updateSupport`。CLI 在创建成功后保存原配置记录，包含执行用的运行定义、编辑用的完整设计图、节点别名和远端版本指纹。这份记录称为双定义基线，保存在本地私有文件中。不能把只含设计图的 getProcess 返回值当运行定义。
 
 例如只把已有提醒改名并修改正文：先写下方 `patch.json`，保留创建时返回的 `notify` 节点别名；随后按顺序停用、预览、保存。
 
@@ -38,9 +73,9 @@ patch 是增量修改，不能传完整创建 spec。`--spec` 仅为 patch 文�
 }
 ```
 
-`id` 使用新建返回的别名或真实节点 ID。支持节点名称 `name`、描述 `description`、消息标题和正文 `message.title/content`，其余字段、节点 ID、图结构及全局配置原样保留；不支持修改的键会拒绝。消息接收人不会因修改正文被重建。新增／删除节点、修改触发或数据映射暂不在增量 patch 范围。
+`id` 使用新建返回的别名或真实节点 ID。支持节点名称 `name`、描述 `description`、消息标题和正文 `message.title/content`，其余字段、节点 ID、图结构及全局配置原样保留；不支持修改的键会拒绝。消息接收人不会因修改正文被重建。配置变化使用上面的远端编辑模式。
 
-实际写入前自动化必须已停用。CLI 读取两次远端设计图和版本，校验基线及 `--expect`；先写私有备份和恢复日志，再做单次草稿保存，精确回读整张设计图并更新基线。普通保存时，相同补丁已生效会返回 `changed:false,remoteWrites:0`。默认不发布；用户明确要求发布本次改动时追加 --publish，并核对启用状态。
+实际写入前自动化必须已停用。CLI 读取两次远端设计图和版本，校验基线及 `--expect`；先写私有备份和恢复日志，再做单次保存，精确回读整张设计图并更新基线。普通保存时，相同补丁已生效会返回 `changed:false,remoteWrites:0`。默认不发布；用户明确要求发布本次改动时追加 --publish，并核对启用状态。
 
 `<预览指纹>` 填上一步返回的 `fingerprint`，不是 `processCode`。只改名称或说明时，节点对象写成 `{"id":"notify","name":"库存预警","description":"库存不足时提醒负责人"}` 即可。
 
@@ -53,7 +88,7 @@ patch 是增量修改，不能传完整创建 spec。`--spec` 仅为 patch 文�
 
 `enable` 只切换开关；发布本次草稿使用 `update --publish`。远端有变化时重新读取、核对。
 
-- 历史自动化没有可靠运行基线，或网页已修改设计图／版本时，停止写入并报告 `INTEGRATION_BASELINE_UNSAFE`。不得通过手写基线、复制设计图冒充运行定义来解除保护。
+- 本地文字模式没有可靠运行基线，或网页已修改设计图／版本时，停止写入并报告 `INTEGRATION_BASELINE_UNSAFE`。不得通过手写基线、复制设计图冒充运行定义来解除保护。
 - 客户端两次读取不是服务端 CAS，存在最后一次读取至保存之间的并发窗口。协调其他编辑者停止修改后再操作。
 - 写入超时、返回不明或回读失败时保留 journal，报告未知／部分结果；先检查远端与日志，不重复提交，不自动回滚覆盖新版本。
 - 停用／启用是单独操作，修改后先检查草稿、测试实际业务，再按用户要求以 --publish 发布。配置回读不证明运行结果。
