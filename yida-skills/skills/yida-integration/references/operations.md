@@ -135,3 +135,39 @@ openyida integration rename APP_XXX FORM_XXX LPROC_COPY --name 副本新名称
 `LPROC_SOURCE` 是原自动化，`LPROC_COPY` 填复制结果 `content.processCode`。预期副本为新 ID 且保持停用，改名只改副本。需要删除这个副本时，先核对其 ID 和停用状态，再执行 `integration delete APP_XXX FORM_XXX LPROC_COPY --confirm`。
 
 仅可复制已发布过的流程，不能复制从未发布的草稿。复制限当前应用、同一表单，不做跨应用 ID 迁移，复制后验证保持停用。重命名和删除先校验绑定归属；删除仅接受已停用流，必须确有删除意图才传 --confirm。所有写入均单次提交，未知结果先查询，禁止盲目重试。真实测试只操作当前任务新建的测试资源。
+
+## 核实新增结果与恢复失败实例
+
+先确认应用、触发表单、自动化和唯一业务键。优先使用已有源记录的 `formInstId`。如需真实触发，先核对副作用并取得测试授权，仅在独立应用中用新的业务键提交一次，保留写入回执。核验失败时不要再次提交源记录。
+
+```bash
+openyida data create form APP_XXX FORM-SOURCE --expect-form-name 库存预警 --expect-form-type receipt --data-file .cache/openyida/task/trigger.json --verify-write --json
+```
+
+在 `.cache/openyida/task/expect.json` 写入目标表、唯一文本键和预期字段值。普通表新增省略 `tableFieldId`。子表新增按主表键定位，`values` 填明细字段，保留值类型。
+
+```json
+{"formUuid":"FORM-DEST","key":{"textField_plan":"PENDING001"},"tableFieldId":"tableField_rows","values":{"textField_code":"PENDING001","numberField_qty":19}}
+```
+
+```bash
+openyida integration verify APP_XXX FORM-SOURCE LPROC-XXX --source FINST-XXX --expect .cache/openyida/task/expect.json --json
+```
+
+`verify` 只读。源记录对应多个实例时先核对日志，再用 `--run <procInstId>` 指定其中一个。唯一原失败实例与其唯一重试实例会自动关联。核对触发记录、节点、目标记录 ID、字段值和子表行 ID。仅 `runtimeVerified=true` 证明此次新增的指定数据一致。运行中、日志不全、目标不唯一或 `BUSINESS_MISMATCH` 时查明原因，不能推断通知已送达。
+
+### 恢复缺失主记录的子表新增
+
+仅处理已启用的表单新增触发、按固定文本键单条取数、单次新增子表行、结束的流程。首次取数为空且唯一写入步骤明确因主记录不存在而失败时，先按业务授权补齐唯一主记录，确认子表为空、未发生其他写入，预期值覆盖全部源字段映射。
+
+```bash
+openyida integration recover APP_XXX FORM-SOURCE LPROC-XXX --source FINST-XXX --expect .cache/openyida/task/expect.json --dry-run --json
+```
+
+向用户展示应用、失败实例、主记录、拟新增的一行及字段值。说明平台会**从头重跑整个实例**并消耗一次重试额度。取得本次明确确认后，使用预览返回的原始指纹单次执行。
+
+```bash
+openyida integration recover APP_XXX FORM-SOURCE LPROC-XXX --source FINST-XXX --expect .cache/openyida/task/expect.json --apply <fingerprint> --json
+```
+
+版本、源记录、映射或目标状态变化时停止，重新核实。已有重试或本地恢复回执时不要删除回执、切换工作区或重复执行。`mutationAccepted=true` 只代表已受理，随后用原参数再执行只读 `verify`，检查 `recoveredFrom` 和唯一明细。响应丢失或状态未知时仅查询核对。

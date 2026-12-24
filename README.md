@@ -757,6 +757,8 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | `openyida integration disable <appType> <formUuid> <processCode>` | Disable integration automation flow |
 | `openyida integration check <appType...>` | Check abnormal integration automation run logs |
 | `openyida integration detail-log <appType> <procInstId> [--json] [--include-params]` | View integration automation run log details |
+| `openyida integration verify <appType> <formUuid> <processCode> --source <formInstId> --expect <file> [--run <procInstId>] [--json]` | Verify automation execution and business effects |
+| `openyida integration recover <appType> <formUuid> <processCode> --source <formInstId> --expect <file> (--dry-run \| --apply <fingerprint>) [--json]` | Preview or confirm recovery of a failed automation |
 | `openyida integration diagnose (--text <text>\|--file <path>\|--rules) [--json]` | Diagnose integration automation tickets and common pitfalls |
 | `openyida dingtalk-link <url> [--target fullScreen] [--legacy-scheme] [--json]` | Generate DingTalk AppLink / legacy dingtalk:// page links |
 
