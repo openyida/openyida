@@ -1,6 +1,6 @@
 ---
 name: yida-create-form-page
-description: 新建或修改宜搭普通表单，添加业务字段、富文本、联动规则和数据源绑定。新建分组使用分割线，横向布局使用分栏；更新时保留未修改的字段和配置。历史分组转换使用 yida-form-layout-upgrade。
+description: 新建或修改宜搭普通表单，添加业务字段、富文本、联动规则、数据源绑定、加载与提交动作。新建分组使用分割线，横向布局使用分栏；更新时保留未修改的字段和配置。历史分组转换使用 yida-form-layout-upgrade。
 ---
 
 # 表单页面创建与更新
@@ -59,6 +59,7 @@ description: 新建或修改宜搭普通表单，添加业务字段、富文本�
 |------|------|
 | 创建新表单 / 设计字段结构 | 本技能 `create` 模式 |
 | 增删改字段结构 | 本技能 `update` 模式 |
+| 表单级 JS 加载、提交前拦截、提交后动作 | 先读 [表单加载与提交动作](references/advanced-form-modes.md#表单加载与提交动作)，`patch` 模式使用 `form-action` |
 | 配置 OpenYida 尚未封装的平台字段属性/动作 | 本技能 `patch` 模式；字段事件动作使用原子 `field-action`，先读 [advanced-form-modes.md](references/advanced-form-modes.md) |
 | 字段显示隐藏、只读、自动赋值 | 本技能 `rule` 模式，先读 [advanced-form-modes.md](references/advanced-form-modes.md) |
 | 选项字段远程搜索数据源 | 本技能 `bind-datasource` 模式，先读 [advanced-form-modes.md](references/advanced-form-modes.md) |
