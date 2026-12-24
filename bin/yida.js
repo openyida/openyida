@@ -1421,6 +1421,8 @@ async function dispatchCommand() {
       } else if (subCommand === 'check') {
         const { run: runIntegrationCheck } = require('../lib/integration/integration-check');
         await runIntegrationCheck(subArgs);
+      } else if (subCommand === 'verify' || subCommand === 'recover') {
+        await require('../lib/integration/integration-execution').run(subCommand, subArgs);
       } else if (subCommand === 'detail-log') {
         const { run: runIntegrationDetailLog } = require('../lib/integration/integration-detail-log');
         await runIntegrationDetailLog(subArgs);
