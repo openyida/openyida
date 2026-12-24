@@ -675,6 +675,7 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida integration disable <appType> <formUuid> <processCode>` | 停用集成自动化逻辑流 |
 | `openyida integration check <appType...>` | 检查集成自动化异常运行日志 |
 | `openyida integration detail-log <appType> <procInstId> [--json] [--include-params]` | 查看集成自动化运行日志详情 |
+| `openyida integration ai-options <appType> [--scope all\|models\|agents] [--agent-ref <ref>] [--json]` | 查询集成自动化 AI 节点可用的模型与智能体目录 |
 | `openyida integration diagnose (--text <text>\|--file <path>\|--rules) [--json]` | 诊断集成自动化故障文本和常见配置坑 |
 | `openyida dingtalk-link <url> [--target fullScreen] [--legacy-scheme] [--json]` | 生成钉钉 AppLink / 兼容 dingtalk:// 跳转链接 |
 

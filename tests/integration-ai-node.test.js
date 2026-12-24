@@ -1,0 +1,590 @@
+'use strict';
+
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+const {
+  normalizeAutomationCatalog,
+  serviceOptions,
+  qoderModelOptions,
+  compilePromptWithAttachments,
+  compileOutputs,
+  normalizeAiNodeInput,
+  resolveAiNodeWithCatalog,
+  applyResolvedAiNodes,
+  projectAiExecutors,
+} = require('../lib/integration/integration-ai-node');
+const { run: runAiOptions } = require('../lib/integration/integration-ai-options');
+const { buildSpecProcessAndViewJson } = require('../lib/integration/integration-spec-builder');
+const { applyFlowDraft, summarizeFlowDraft } = require('../lib/process/flow-draft');
+const { applyPatch } = require('../lib/integration/integration-update');
+const { verifyLogicflowFinalState } = require('../lib/integration/integration-readback');
+
+const PLATFORM_MODEL_VALUE = JSON.stringify({ source: 'PLATFORM', modelCode: 'qwen-max' });
+const BYOK_MODEL_VALUE = JSON.stringify({
+  source: 'BYOK',
+  modelCode: 'gpt-4o',
+  serviceId: 'svc_openai',
+  connectionId: 'conn_1',
+});
+
+function makeCatalog() {
+  return normalizeAutomationCatalog({
+    agents: [
+      { id: 'official', name: '官方智能体', provider: 'YIDA_CLOUD', supportsMcp: true },
+      { id: 'qoder_agent', name: 'Qoder 智能体', provider: 'QODER_CLOUD', supportsMcp: true },
+    ],
+    models: [
+      {
+        source: 'PLATFORM',
+        displayName: '标准',
+        models: [
+          { modelCode: 'qwen-max', displayName: 'Qwen Max' },
+        ],
+      },
+      {
+        source: 'BYOK',
+        serviceId: 'svc_openai',
+        serviceName: 'OpenAI',
+        modelCode: 'gpt-4o',
+        displayName: 'GPT-4o',
+        connections: [
+          { id: 'conn_1', name: '生产账号', status: 'ENABLED' },
+          { id: 'conn_off', name: '停用账号', status: 'DISABLED' },
+        ],
+      },
+    ],
+  });
+}
+
+function makeLogicDraft(...nodes) {
+  return {
+    schema: {
+      componentName: 'CanvasEngine',
+      id: 'canvas',
+      props: {},
+      children: [
+        {
+          componentName: 'StartNode',
+          id: 'trigger',
+          props: { start: { type: 'form', formUuid: 'FORM-TRIGGER', formTitle: '工单表' } },
+        },
+        ...nodes,
+        { componentName: 'EndNode', id: 'end', props: {} },
+      ],
+    },
+    bindingForm: 'FORM-TRIGGER',
+    globalSetting: {},
+  };
+}
+
+describe('integration-ai-node core helpers', () => {
+  test('normalizes automation catalog, serviceOptions, and qoderModelOptions', () => {
+    const catalog = makeCatalog();
+    expect(catalog.agents).toEqual([
+      { id: 'official', name: '官方智能体', provider: 'YIDA_CLOUD', supportsMcp: true },
+      { id: 'qoder_agent', name: 'Qoder 智能体', provider: 'QODER_CLOUD', supportsMcp: true },
+    ]);
+    const options = serviceOptions(catalog.models);
+    expect(options.map((item) => item.value)).toEqual([PLATFORM_MODEL_VALUE, BYOK_MODEL_VALUE]);
+    expect(options[0].label).toBe('宜搭官方模型服务 · Qwen Max');
+    expect(options[1].connectionId).toBe('conn_1');
+
+    const qoder = qoderModelOptions([{ id: 'qwen3-coder', name: 'Qwen3 Coder' }]);
+    expect(qoder).toEqual([
+      expect.objectContaining({
+        label: 'Qwen3 Coder',
+        value: 'qwen3-coder',
+        source: 'QODER',
+      }),
+    ]);
+  });
+
+  test('compiles prompts with regular variables, system variables, and attachments', () => {
+    const compiled = compilePromptWithAttachments(
+      '分析工单 ${__masterdata_form_inst_id} 的客户 ${textField_customer} 及附件 ${attachmentField_file}',
+      [{ path: 'attachmentField_file', label: '合同附件', componentName: 'AttachmentField' }]
+    );
+    expect(compiled.instructions).toBe('分析工单 [输入字段 input1] 的客户 [输入字段 input2] 及附件 [附件: 合同附件]');
+    expect(compiled.inputs).toEqual({
+      input1: { mode: 'variable', value: '__masterdata_form_inst_id' },
+      input2: { mode: 'variable', value: 'textField_customer' },
+    });
+    expect(compiled.resourceMappings).toEqual([
+      { mode: 'variable', value: 'attachmentField_file', label: '合同附件' },
+    ]);
+
+    expect(() => compilePromptWithAttachments('包含 #{ai_bad} 字段')).toThrow('unresolved placeholder');
+  });
+
+  test('compiles outputs schema including DateField timestamp description', () => {
+    const schema = compileOutputs([
+      { fieldId: 'risk_level', name: 'risk_level', label: '风险等级', componentName: 'TextField', description: '高/中/低' },
+      { fieldId: 'due_at', name: 'due_at', label: '截止时间', componentName: 'DateField' },
+    ]);
+    expect(schema.required).toEqual(['risk_level', 'due_at']);
+    expect(schema.properties.risk_level).toEqual({
+      type: 'string',
+      title: '风险等级',
+      description: '风险等级，高/中/低',
+    });
+    expect(schema.properties.due_at).toEqual({
+      type: 'integer',
+      title: '截止时间',
+      description: '截止时间，Unix 时间戳，毫秒整数',
+    });
+  });
+
+  test('rejects agent-only options on aiSingleStep', () => {
+    expect(() => normalizeAiNodeInput({
+      type: 'aiSingleStep',
+      model: PLATFORM_MODEL_VALUE,
+      prompt: '总结 ${textField_a}',
+      outputs: [{ fieldId: 'summary', label: '摘要', componentName: 'TextField' }],
+      builtinTools: [{ formUuid: 'FORM-ORDER' }],
+    })).toThrow('builtinTools');
+
+    expect(() => normalizeAiNodeInput({
+      type: 'aiSingleStep',
+      agentRef: 'official',
+      model: PLATFORM_MODEL_VALUE,
+      prompt: '总结 ${textField_a}',
+      outputs: [{ fieldId: 'summary', label: '摘要', componentName: 'TextField' }],
+    })).toThrow('agentRef');
+  });
+
+  test('resolves aiPlusAgent node with builtinTools and executionMode TASK (no executor)', async () => {
+    const catalog = makeCatalog();
+    const viewProps = normalizeAiNodeInput({
+      type: 'aiPlusAgent',
+      agentRef: 'official',
+      model: { source: 'PLATFORM', modelCode: 'qwen-max' },
+      prompt: '核查客户 ${textField_customer}',
+      outputs: [{ fieldId: 'result', label: '核查结论', componentName: 'TextField' }],
+      builtinTools: [
+        {
+          toolId: 'bt_orders',
+          toolType: 'yida_query_data',
+          name: '查询订单',
+          config: { formUuid: 'FORM-ORDER', formName: '订单表', formType: 'FORM', maxRowsLimit: 100 },
+        },
+      ],
+      maxSteps: 8,
+      timeoutSeconds: 90,
+      errorStrategy: 'retry',
+    });
+
+    let capturedDefinition = null;
+    const resolved = await resolveAiNodeWithCatalog(viewProps, {
+      catalog,
+      fetchQoderModels: async () => ({ items: [] }),
+      resolveNode: async (definition) => {
+        capturedDefinition = definition;
+        return {
+          taskType: 'agent',
+          timeoutSeconds: 90,
+          config: { keyId: 'key_1', snapshot: 'signed_snapshot_abc' },
+        };
+      },
+    });
+
+    expect(capturedDefinition).toMatchObject({
+      taskType: 'agent',
+      agentRef: 'official',
+      model: { source: 'PLATFORM', modelCode: 'qwen-max' },
+      timeoutSeconds: 90,
+      agentConfig: {
+        maxSteps: 8,
+        builtinTools: [
+          {
+            toolId: 'bt_orders',
+            toolType: 'yida_query_data',
+            name: '查询订单',
+            config: {
+              formUuid: 'FORM-ORDER',
+              formName: '订单表',
+              formType: 'FORM',
+              maxRowsLimit: 100,
+              filterMode: 'AI_AUTO',
+              fieldMode: 'AI_AUTO',
+            },
+          },
+        ],
+      },
+    });
+    expect(resolved.aiPlusConfig).toEqual({
+      taskType: 'agent',
+      config: { keyId: 'key_1', snapshot: 'signed_snapshot_abc' },
+      timeoutSeconds: 90,
+      executionMode: 'TASK',
+      inputs: { input1: { mode: 'variable', value: 'textField_customer' } },
+      errorStrategy: 'retry',
+    });
+    expect(resolved.aiPlusConfig.executor).toBeUndefined();
+  });
+
+  test('resolves Qoder Cloud aiPlusAgent with providerModel', async () => {
+    const catalog = makeCatalog();
+    const viewProps = normalizeAiNodeInput({
+      type: 'aiPlusAgent',
+      agentRef: 'qoder_agent',
+      model: 'qwen3-coder',
+      prompt: '根据工单 ${textField_title} 查询历史记录',
+      outputs: [{ fieldId: 'answer', label: '结果', componentName: 'TextField' }],
+      builtinTools: [{ formUuid: 'FORM-HISTORY' }],
+    });
+
+    let capturedDefinition = null;
+    const resolved = await resolveAiNodeWithCatalog(viewProps, {
+      catalog,
+      fetchQoderModels: async () => ({ items: [{ id: 'qwen3-coder', name: 'Qwen3 Coder' }] }),
+      resolveNode: async (definition) => {
+        capturedDefinition = definition;
+        return {
+          taskType: 'agent',
+          timeoutSeconds: 120,
+          config: { keyId: 'key_q', snapshot: 'snap_q' },
+        };
+      },
+    });
+
+    expect(capturedDefinition.providerModel).toBe('qwen3-coder');
+    expect(capturedDefinition.model).toBeUndefined();
+    expect(resolved.aiPlusConfig.executionMode).toBe('TASK');
+  });
+});
+
+describe('integration ai-options command', () => {
+  test('returns normalized agents, models, and qoderModels in json mode', async () => {
+    const logs = [];
+    const spy = jest.spyOn(console, 'log').mockImplementation((line) => logs.push(line));
+    try {
+      const result = await runAiOptions(['APP_TEST', '--json'], {
+        authRef: { baseUrl: 'https://www.aliwork.com' },
+        getAutomationAgentOptions: async (_authRef, { scope }) => (
+          scope === 'agents'
+            ? { agents: [{ id: 'official', name: '官方', provider: 'YIDA_CLOUD' }, { id: 'q1', name: 'Qoder', provider: 'QODER_CLOUD' }] }
+            : { models: [{ source: 'PLATFORM', modelCode: 'qwen-max', displayName: 'Qwen Max' }] }
+        ),
+        getAutomationAgentModels: async () => ({ items: [{ id: 'qwen3-coder', name: 'Qwen3 Coder' }] }),
+      });
+
+      expect(result.success).toBe(true);
+      expect(result.agents).toHaveLength(2);
+      expect(result.models[0].value).toBe(PLATFORM_MODEL_VALUE);
+      expect(result.qoderModels.q1[0].value).toBe('qwen3-coder');
+      expect(JSON.parse(logs[0]).appType).toBe('APP_TEST');
+    } finally {
+      spy.mockRestore();
+    }
+  });
+});
+
+describe('logic_flow designer draft mode with AIExecutor', () => {
+  test('inserts, outlines, updates, and protects upstream graph references for AI nodes', () => {
+    const draft = makeLogicDraft();
+    const inserted = applyFlowDraft({
+      kind: 'logic_flow',
+      appType: 'APP_TEST',
+      draft,
+      changes: [
+        {
+          op: 'insert',
+          nodes: [
+            {
+              type: 'getSelf',
+              id: 'self_rec',
+              name: '获取当前工单',
+              formType: 'receipt',
+            },
+            {
+              type: 'aiPlusAgent',
+              id: 'ai_agent',
+              name: '智能分析',
+              agentRef: 'official',
+              model: PLATFORM_MODEL_VALUE,
+              prompt: '分析当前客户 ${self_rec.textField_customer} 并查订单',
+              outputs: [
+                { fieldId: 'risk', label: '风险等级', componentName: 'TextField' },
+              ],
+              builtinTools: [
+                { toolId: 'bt_1', formUuid: 'FORM-ORDER', formName: '订单表', formType: 'FORM' },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+
+    const queryNode = inserted.draft.schema.children[1];
+    const aiNode = inserted.draft.schema.children[2];
+    expect(aiNode.componentName).toBe('AIExecutor');
+    expect(aiNode.props.aiExecuteType).toBe('aiPlusAgent');
+    expect(aiNode.props.aiPlusConfig.promptConfig.userPrompt).toBe(
+      `分析当前客户 \${${queryNode.id}.textField_customer} 并查订单`
+    );
+    expect(aiNode.props.aiPlusConfig.builtinTools[0].config.formUuid).toBe('FORM-ORDER');
+
+    const outline = summarizeFlowDraft(inserted.draft, { kind: 'logic_flow' });
+    const aiOutline = outline.nodes.find((item) => item.id === aiNode.id);
+    expect(aiOutline).toMatchObject({
+      componentName: 'AIExecutor',
+      aiExecuteType: 'aiPlusAgent',
+      agentRef: 'official',
+      outputs: [{ fieldId: 'risk', label: '风险等级', componentName: 'TextField' }],
+      builtinTools: [{ toolId: 'bt_1', toolType: 'yida_query_data', name: '查询数据 · 订单表', formUuid: 'FORM-ORDER' }],
+    });
+
+    const updated = applyFlowDraft({
+      kind: 'logic_flow',
+      appType: 'APP_TEST',
+      draft: inserted.draft,
+      changes: [
+        {
+          op: 'update',
+          nodeId: aiNode.id,
+          changes: {
+            name: '智能风控分析',
+            prompt: `重新核查 \${${queryNode.id}.textField_customer}`,
+            errorStrategy: 'ignore',
+          },
+        },
+      ],
+    });
+    const updatedAi = updated.draft.schema.children[2];
+    expect(updatedAi.props.name).toBe('智能风控分析');
+    expect(updatedAi.props.aiPlusConfig.errorStrategy).toBe('ignore');
+    expect(updatedAi.props.aiPlusConfig.promptConfig.userPrompt).toBe(`重新核查 \${${queryNode.id}.textField_customer}`);
+
+    // Removing the upstream query node referenced by AIExecutor must be blocked by graph validation.
+    expect(() => applyFlowDraft({
+      kind: 'logic_flow',
+      appType: 'APP_TEST',
+      draft: updated.draft,
+      changes: [{ op: 'remove', nodeId: queryNode.id }],
+    })).toThrow(/requires an upstream node/);
+  });
+
+  test('keeps legacy AINode / AIExecutor with workFlowRules opaque and rejects raw aiPlusConfig in draft', () => {
+    const draft = makeLogicDraft({
+      componentName: 'AIExecutor',
+      id: 'legacy_ai',
+      props: { name: '旧 AI 节点', workFlowRules: { flowId: 'G-FLOW-1' } },
+    });
+    expect(() => applyFlowDraft({
+      kind: 'logic_flow',
+      appType: 'APP_TEST',
+      draft,
+      changes: [{ op: 'update', nodeId: 'legacy_ai', changes: { name: '新名字' } }],
+    })).toThrow(/does not support draft edits/);
+
+    expect(() => applyFlowDraft({
+      kind: 'logic_flow',
+      appType: 'APP_TEST',
+      draft: makeLogicDraft(),
+      changes: [{
+        op: 'insert',
+        nodes: [{
+          type: 'aiSingleStep',
+          prompt: 'hi',
+          outputs: [{ fieldId: 'out', label: '输出' }],
+          aiPlusConfig: {},
+        }],
+      }],
+    })).toThrow(/Unsupported raw native field "aiPlusConfig"/);
+  });
+});
+
+describe('integration spec builder, update patch, and readback for AIExecutor', () => {
+  test('builds viewJson (editable) and processJson (sealed snapshot) and verifies readback', async () => {
+    const spec = {
+      events: ['insert'],
+      nodes: [
+        {
+          type: 'aiSingleStep',
+          id: 'ai_classify',
+          name: '工单分类',
+          model: PLATFORM_MODEL_VALUE,
+          prompt: '请分类：${textField_title}',
+          outputs: [{ fieldId: 'category', label: '分类', componentName: 'TextField' }],
+        },
+      ],
+    };
+
+    const built = buildSpecProcessAndViewJson({
+      spec,
+      processCode: 'LPROC-TEST',
+      formUuid: 'FORM-TRIGGER',
+      appType: 'APP_TEST',
+      flowName: '工单分类流',
+      deferAiResolve: true,
+    });
+
+    const aiNodeId = built.nodeIdMap.ai_classify;
+    const viewAi = built.viewJson.schema.children.find((node) => node.id === aiNodeId);
+    expect(viewAi.componentName).toBe('AIExecutor');
+    expect(viewAi.props.aiPlusConfig.config).toBeUndefined();
+
+    const resolvedMap = new Map([
+      [aiNodeId, {
+        aiExecuteType: 'aiSingleStep',
+        aiPlusConfig: {
+          taskType: 'model_once',
+          config: { keyId: 'k1', snapshot: 'snap_1' },
+          timeoutSeconds: 120,
+          executionMode: 'TASK',
+          inputs: { input1: { mode: 'variable', value: 'textField_title' } },
+          errorStrategy: 'terminate',
+        },
+        outputs: [{ fieldId: 'category', name: 'category', label: '分类', componentName: 'TextField' }],
+      }],
+    ]);
+    applyResolvedAiNodes(built.processJson, resolvedMap);
+
+    const processAi = built.processJson.nodes.find((node) => node.nodeId === aiNodeId);
+    expect(processAi.type).toBe('AIExecutor');
+    expect(processAi.props.aiPlusConfig.executionMode).toBe('TASK');
+    expect(processAi.props.aiPlusConfig.config).toEqual({ keyId: 'k1', snapshot: 'snap_1' });
+
+    const expectedAiExecutors = projectAiExecutors(built.viewJson);
+    expect(expectedAiExecutors).toEqual([
+      {
+        nodeId: aiNodeId,
+        aiExecuteType: 'aiSingleStep',
+        agentRef: '',
+        outputIds: ['category'],
+        builtinToolFormUuids: [],
+        mcpToolCount: 0,
+      },
+    ]);
+
+    const verified = await verifyLogicflowFinalState(
+      { baseUrl: 'https://www.aliwork.com' },
+      {
+        appType: 'APP_TEST',
+        formUuid: 'FORM-TRIGGER',
+        processCode: 'LPROC-TEST',
+        expectedStatus: 'y',
+        expectedAiExecutors,
+      },
+      {
+        listAllLogicflows: async () => [{ processCode: 'LPROC-TEST', formUuid: 'FORM-TRIGGER', status: 'y' }],
+        getLogicflowDetail: async () => ({ success: true, content: built.viewJson }),
+      }
+    );
+    expect(verified.aiExecutorProjection).toBe('EXACT');
+
+    // Patching AI node marks it dirty for re-resolve
+    const patched = applyPatch(
+      { processJson: built.processJson, viewJson: built.viewJson, nodeIdMap: built.nodeIdMap },
+      { nodes: [{ id: 'ai_classify', ai: { prompt: '重新分类：${textField_title}', errorStrategy: 'ignore' } }] }
+    );
+    expect(patched._dirtyAiNodeIds).toEqual([aiNodeId]);
+    const patchedViewAi = patched.viewJson.schema.children.find((node) => node.id === aiNodeId);
+    expect(patchedViewAi.props.aiPlusConfig.errorStrategy).toBe('ignore');
+    expect(patchedViewAi.props.aiPlusConfig.promptConfig.userPrompt).toBe('重新分类：${textField_title}');
+  });
+
+  test('integration create resolves AI nodes in preflight before any remote write', async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openyida-ai-create-'));
+    const specFile = path.join(tmpDir, 'spec.json');
+    fs.writeFileSync(specFile, JSON.stringify({
+      events: ['insert'],
+      nodes: [
+        {
+          type: 'aiPlusAgent',
+          id: 'agent_1',
+          name: '订单智能核查',
+          agentRef: 'official',
+          model: PLATFORM_MODEL_VALUE,
+          prompt: '请核查客户 ${textField_customer}',
+          outputs: [{ fieldId: 'risk', label: '风险等级', componentName: 'TextField' }],
+          builtinTools: [{ formUuid: 'FORM-ORDER', maxRowsLimit: 50 }],
+        },
+      ],
+    }));
+
+    const callOrder = [];
+    jest.resetModules();
+    jest.doMock('../lib/core/utils', () => ({
+      loadAuthData: () => ({ cookies: [{ name: 'tianshu_csrf_token', value: 'csrf' }], corp_id: 'corp1', user_id: 'u1' }),
+      triggerLogin: jest.fn(),
+      resolveBaseUrl: () => 'https://www.aliwork.com',
+    }));
+    jest.doMock('../lib/app/form-navigation', () => ({
+      fetchFormPageList: async () => [
+        { formUuid: 'FORM-TRIGGER', formName: '工单表', formType: 'receipt' },
+        { formUuid: 'FORM-ORDER', formName: '历史订单表', formType: 'receipt' },
+      ],
+      resolveLocalizedText: (value, fallback) => value || fallback,
+    }));
+    jest.doMock('../lib/process/services/process-service', () => ({
+      assertAutomationCycle: async () => {},
+    }));
+    jest.doMock('../lib/integration/integration-baseline', () => ({
+      recordBaseline: async () => ({ available: true }),
+    }));
+    const saveProcessMock = jest.fn(async () => {
+      callOrder.push('saveProcess');
+      return { success: true };
+    });
+    const createLogicflowMock = jest.fn(async () => {
+      callOrder.push('createLogicflow');
+      return 'LPROC-AI-001';
+    });
+    jest.doMock('../lib/integration/integration-api', () => ({
+      getFormSchema: async () => [],
+      createLogicflow: createLogicflowMock,
+      saveProcess: saveProcessMock,
+      getAutomationAgentOptions: async (_authRef, { scope }) => {
+        callOrder.push(`options:${scope}`);
+        return scope === 'agents'
+          ? { agents: [{ id: 'official', name: '官方', provider: 'YIDA_CLOUD', supportsMcp: true }] }
+          : { models: [{ source: 'PLATFORM', modelCode: 'qwen-max', displayName: 'Qwen Max' }] };
+      },
+      getAutomationAgentModels: async () => ({ items: [] }),
+      resolveAutomationAgentNode: async (_authRef, { definition }) => {
+        callOrder.push('resolve');
+        expect(definition.agentConfig.builtinTools[0].config).toMatchObject({
+          formUuid: 'FORM-ORDER',
+          formName: '历史订单表',
+          formType: 'FORM',
+          maxRowsLimit: 50,
+          filterMode: 'AI_AUTO',
+          fieldMode: 'AI_AUTO',
+        });
+        return {
+          taskType: 'agent',
+          timeoutSeconds: 120,
+          config: { keyId: 'key_prod', snapshot: 'snap_prod' },
+        };
+      },
+    }));
+
+    const logs = [];
+    const logSpy = jest.spyOn(console, 'log').mockImplementation((line) => logs.push(line));
+    const errSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { run } = require('../lib/integration/integration-create');
+      await run(['APP_TEST', 'FORM-TRIGGER', 'AI订单核查', '--spec', specFile]);
+
+      expect(callOrder).toEqual(['options:agents', 'options:models', 'resolve', 'createLogicflow', 'saveProcess']);
+      const savedArgs = saveProcessMock.mock.calls[0][1];
+      const savedProcessAi = savedArgs.processJson.nodes.find((node) => node.type === 'AIExecutor');
+      const savedViewAi = savedArgs.viewJson.schema.children.find((node) => node.componentName === 'AIExecutor');
+      expect(savedProcessAi.props.aiPlusConfig.executionMode).toBe('TASK');
+      expect(savedProcessAi.props.aiPlusConfig.config).toEqual({ keyId: 'key_prod', snapshot: 'snap_prod' });
+      expect(savedViewAi.props.aiPlusConfig.builtinTools[0].config.formName).toBe('历史订单表');
+      expect(JSON.parse(logs[logs.length - 1])).toMatchObject({
+        success: true,
+        processCode: 'LPROC-AI-001',
+      });
+    } finally {
+      logSpy.mockRestore();
+      errSpy.mockRestore();
+      jest.resetModules();
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+});
