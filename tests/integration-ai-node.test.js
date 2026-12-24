@@ -279,6 +279,40 @@ describe('integration ai-options command', () => {
       spy.mockRestore();
     }
   });
+
+  test('integration-api rejects HTTP 200 responses with errorCode 404 or missing scope array', async () => {
+    jest.resetModules();
+    jest.doMock('../lib/core/yida-client', () => ({
+      createYidaClient: () => ({
+        get: async () => ({
+          success: true,
+          errorCode: 404,
+          content: {},
+          errorMsg: 'No handler found for GET /query/automationAgent/options.json',
+        }),
+        postForm: async () => ({
+          success: true,
+          errorCode: 404,
+          content: {},
+          errorMsg: 'No handler found for POST /query/automationAgent/resolve.json',
+        }),
+      }),
+    }));
+    try {
+      const {
+        getAutomationAgentOptions,
+        resolveAutomationAgentNode,
+      } = require('../lib/integration/integration-api');
+      await expect(
+        getAutomationAgentOptions({ baseUrl: 'https://ding.aliwork.com' }, { appType: 'APP_TEST', scope: 'models' })
+      ).rejects.toThrow('No handler found');
+      await expect(
+        resolveAutomationAgentNode({ baseUrl: 'https://ding.aliwork.com' }, { appType: 'APP_TEST', definition: { taskType: 'model_once' } })
+      ).rejects.toThrow('No handler found');
+    } finally {
+      jest.resetModules();
+    }
+  });
 });
 
 describe('logic_flow designer draft mode with AIExecutor', () => {
