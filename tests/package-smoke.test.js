@@ -82,6 +82,10 @@ describe('npm package smoke', () => {
     expect(getPackageBudgetErrors(artifact)).toEqual([]);
   });
 
+  test('package budget covers combined automation and form actions on Node 20', () => {
+    expect(getPackageBudgetErrors({ size: 3231220, unpackedSize: 11640763, entryCount: 926 })).toEqual([]);
+  });
+
   test.each(['size', 'unpackedSize', 'entryCount'])('package budgets reject %s above its boundary', field => {
     expect(getPackageBudgetErrors({ ...budgetLimit, [field]: budgetLimit[field] + 1 })).toHaveLength(1);
   });
