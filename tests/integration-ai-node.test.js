@@ -315,6 +315,95 @@ describe('integration ai-options command', () => {
   });
 });
 
+describe('AI prompt output bindings', () => {
+  function ai(id, fieldId, prompt, type = 'aiSingleStep') {
+    return { id, type, name: id, model: PLATFORM_MODEL_VALUE, prompt,
+      ...(type === 'aiPlusAgent' ? { agentRef: 'official' } : {}),
+      outputs: [{ fieldId, label: fieldId, componentName: 'TextField' }] };
+  }
+  const nodes = () => [
+    ai('ticket_class', 'category', '${textField_customer}'),
+    ai('risk_check', 'risk_summary', '${ticket_class_category}', 'aiPlusAgent'),
+    ai('reply', 'text', '${ticket_class_category} ${risk_check_risk_summary} ${ticket_class_category}'),
+  ];
+  const apply = (draft, ...changes) => applyFlowDraft({
+    kind: 'logic_flow', appType: 'APP_TEST', draft, changes,
+  }).draft;
+  const build = list => buildSpecProcessAndViewJson({
+    spec: { events: ['insert'], nodes: list }, formUuid: 'FORM-TRIGGER', appType: 'APP_TEST', deferAiResolve: true,
+  });
+  const prompt = node => node.props.aiPlusConfig.promptConfig.userPrompt;
+  const ref = (node, field) => '${' + node.id + '_' + field + '}';
+
+  test('binds declared fields by complete alias and ID, preserving repeated variables and existing draft sources', () => {
+    const draft = apply(makeLogicDraft(), { op: 'insert', nodes: nodes() });
+    const [, classify, risk, reply] = draft.schema.children;
+    const category = ref(classify, 'category');
+    const summary = ref(risk, 'risk_summary');
+    expect(prompt(risk)).toBe(category);
+    expect(prompt(reply)).toBe([category, summary, category].join(' '));
+    const edited = apply(draft, { op: 'update', nodeId: reply.id, changes: { prompt: '${risk_check_risk_summary}' } });
+    expect(prompt(edited.schema.children[3])).toBe(summary);
+    const appended = apply(edited, { op: 'insert', afterId: reply.id, nodes: [ai('final', 'text', category + summary)] });
+    expect(prompt(appended.schema.children[4])).toBe(category + summary);
+    for (const change of [
+      { op: 'remove', nodeId: risk.id },
+      { op: 'move', nodeId: risk.id, afterId: reply.id },
+      { op: 'update', nodeId: risk.id, changes: { outputs: [{ fieldId: 'other', label: '其他' }] } },
+    ]) {
+      expect(() => apply(edited, change)).toThrow(/requires an upstream|AI output/);
+    }
+  });
+
+  test('compiles the same flat inputs for create and update and protects downstream references', () => {
+    const record = build(nodes());
+    const [, classify, risk, reply] = record.viewJson.schema.children;
+    expect(compilePromptWithAttachments(prompt(reply)).inputs).toEqual({
+      input1: { mode: 'variable', value: classify.id + '_category' },
+      input2: { mode: 'variable', value: risk.id + '_risk_summary' },
+    });
+    const patch = (id, changes) => applyPatch(record, { nodes: [{ id, ai: changes }] });
+    const edited = patch('reply', { prompt: '${risk_check_risk_summary}' });
+    expect(prompt(edited.viewJson.schema.children[3])).toBe(ref(risk, 'risk_summary'));
+    expect(() => patch('risk_check', { outputs: [{ fieldId: 'gone', label: '其他' }] })).toThrow();
+    expect(() => patch('reply', { prompt: '${risk_check.risk_summary}' })).toThrow();
+    const renamed = applyPatch(record, { nodes: [
+      { id: 'reply', ai: { prompt: '${risk_check_new_summary}' } },
+      { id: 'risk_check', ai: { outputs: [{ fieldId: 'new_summary', label: '新结论' }] } },
+    ] });
+    expect(prompt(renamed.viewJson.schema.children[3])).toBe(ref(risk, 'new_summary'));
+  });
+
+  test.each(['${ticket_class.category}', '${ticket_class}.category', '${ticket_class_missing}'])(
+    'rejects invalid AI paths instead of emitting or repairing %s', invalid => {
+      const list = [nodes()[0], ai('reply', 'text', invalid)];
+      expect(() => apply(makeLogicDraft(), { op: 'insert', nodes: list })).toThrow(/AI output/);
+      expect(() => build(list)).toThrow(/AI output/);
+    });
+
+  test('rejects future sources and ambiguous aliases containing underscores', () => {
+    const [first, second] = nodes();
+    expect(() => build([second, first])).toThrow(/upstream/);
+    expect(() => build([first, ai('ticket', 'class_category', '分类'), second])).toThrow(/ambiguous/i);
+  });
+
+  test('only allows visible AI outputs, keeping form variables and query paths distinct', () => {
+    const [first, second] = nodes();
+    const parallel = [{ type: 'parallel', branches: [
+      { all: true, nodes: [first] }, { all: true, nodes: [second] },
+    ] }];
+    expect(() => build(parallel)).toThrow(/upstream/);
+    expect(() => apply(makeLogicDraft(), { op: 'insert', nodes: parallel })).toThrow(/upstream/);
+    const inputs = [first, { type: 'getSelf', id: 'lookup' },
+      ai('last', 'out', '${textField_customer} ${lookup.category} ${ticket_class_category}')];
+    const result = build(inputs);
+    const [, producer, query, consumer] = result.viewJson.schema.children;
+    expect(prompt(consumer)).toBe('${textField_customer} ${' + query.id + '.category} ' + ref(producer, 'category'));
+    expect(build(inputs).nodeIdMap).toEqual(result.nodeIdMap);
+    expect(prompt(build(inputs).viewJson.schema.children[3])).toBe(prompt(consumer));
+  });
+});
+
 describe('logic_flow designer draft mode with AIExecutor', () => {
   test('inserts, outlines, updates, and protects upstream graph references for AI nodes', () => {
     const draft = makeLogicDraft();

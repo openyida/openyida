@@ -75,6 +75,8 @@
 }
 ```
 
+下游 AI 节点的提示词用 `${ai_summary_summary}` 引用上例的摘要。AI 大模型和 AI Agent 的每个输出都是独立变量，变量名由上游节点 ID 或别名、下划线和输出 `fieldId` 拼成。查询结果的字段使用 `${查询节点ID或别名.字段ID}`。
+
 AI Agent 节点将 `type` 设为 `aiPlusAgent`，指定 `agentRef`，并可按需附加当前应用内表单的 `builtinTools`（`yida_query_data`）或已授权 `mcpTools`。详细字段见 [AI 节点结构](../../yida-integration/references/integration-node-schemas.md#ai-大模型与-ai-agent-节点aisinglestep--aiplusagent)。
 
 流程的扩展节点不接受以上 spec。最小输入应从真实组件配置中保留节点类型及其规则对象，按实际动作只修改已知参数；没有真实配置时不生成空 props 或占位代码冒充可用节点。

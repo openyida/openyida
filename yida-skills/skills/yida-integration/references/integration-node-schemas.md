@@ -303,8 +303,9 @@ trigger
 }
 ```
 
-- 提示词变量使用 `${fieldId}` 引用触发表单字段，使用 `${上游节点ID或别名.fieldId}` 引用上游节点输出；附件字段可同时在 `attachments` 中声明 `{ "path": "attachmentField_xxx", "componentName": "AttachmentField", "label": "附件" }`。
-- `outputs` 必填 1 至 20 个输出字段，`fieldId` 须匹配 `/^[a-zA-Z][a-zA-Z0-9_]{0,63}$/`，支持 `TextField`、`NumberField`、`BooleanField`、`DateField`；后续节点可通过 `${ai_analyze}.risk_level`（或公式 `#{ai_analyze//risk_level}`）引用输出。
+- 提示词变量使用 `${fieldId}` 引用触发表单字段，使用 `${查询节点ID或别名.fieldId}` 引用查询节点的字段。附件字段可同时在 `attachments` 中声明 `{ "path": "attachmentField_xxx", "componentName": "AttachmentField", "label": "附件" }`。
+- `outputs` 必填 1 至 20 个输出字段，`fieldId` 须匹配 `/^[a-zA-Z][a-zA-Z0-9_]{0,63}$/`，支持 `TextField`、`NumberField`、`BooleanField`、`DateField`。
+- 下游 AI 提示词用 `${ai_analyze_risk_level}` 引用上游 AI 节点 `ai_analyze` 声明的 `risk_level`。编译后为 `${节点ID_risk_level}`，也可直接使用已有节点的真实 ID。使用完整的 `fieldId`，并确保来源位于当前分支可见的上游。
 - `aiSingleStep` 仅支持单次大模型推理，不接受 `agentRef`、`builtinTools`、`mcpTools`、`openYida`。
 - `aiPlusAgent` 支持内置查询工具 `builtinTools`（`yida_query_data`，最多 10 个，仅限当前应用内的普通表单或流程表单）和已授权的 `mcpTools`（最多 10 个）。
 
