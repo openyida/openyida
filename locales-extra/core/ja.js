@@ -140,6 +140,7 @@ module.exports = {
     readback_mismatch: "保存設定と再取得結果が一致しません。バックアップを保持し、リモート設定を確認してください。",
   },
   integration_manage: {"failed": "Automation operation failed: {0}", "usage": "integration <monitor|copy|rename|delete> <appType> ...", "desc_monitor": "Read or save automation error monitors", "desc_copy": "Copy an automation as disabled", "desc_rename": "Rename an automation", "desc_delete": "Delete a disabled automation"},
+  permission_verify: {"description": "メンバーごとにページ、データ、操作の権限を検証", "failed": "権限の検証に失敗しました（{0}）", "usage": "openyida permission-verify <appType> --plan <file> [--subject <alias> | --compare <receipt1> <receipt2> ...] [--json]"},
   permission_manage: {"failed": "Permission group operation failed: {0}", "usage": "permission-manage <copy|rename|delete> <appType> <formUuid> <packageUuid> [--name name] [--dry-run] [--confirm]", "description": "Copy, rename or delete a permission group"},
   matrix_manage: {"failed": "Matrix operation failed: {0}", "usage": "matrix <list|detail|references|rows|create|update|delete|upsert-rows|delete-rows> [matrixId] [--file config.json] [--dry-run] [--confirm]", "description": "Manage permission matrix definitions, references and rows"},
   integration_baseline: {"failed": "Automation update stopped: {0}"},

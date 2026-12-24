@@ -1380,6 +1380,10 @@ async function dispatchCommand() {
       break;
     }
 
+    case 'permission-verify': {
+      await require('../lib/permission/permission-verify').run(args);
+      break;
+    }
     case 'permission-manage': {
       await require('../lib/permission/permission-manage').run(args);
       break;
