@@ -19,8 +19,25 @@ openyida create-form patch <appType> <formUuid> <patchJsonOrFile>
 | `merge` | 对指定 JSON Pointer 路径做对象深合并 |
 | `actions-module` | 写入表单业务动作模块 `source` / `compiled`，`source` 会自动编译 |
 | `bind-field-action` | 给字段事件（如 `onChange`）绑定动作引用 |
+| `form-action` | 绑定页面加载、提交前校验或提交成功后的动作 |
 | `field-action` | 原子写入动作函数、注册动作并绑定字段事件；字段自定义事件默认使用此操作 |
 | `bind-datasource` | 给选项类字段绑定远程搜索数据源（高阶入口优先用 bind-datasource 模式） |
+
+### 表单加载与提交动作
+
+普通表单使用 `openyida get-schema <appType> <formUuid> --full --json` 核对 `actions.module.source`、动作目录、根节点 `lifeCycles.componentDidMount` 及 `FormContainer.props`。通过 `create-form patch` 单独提交一组 `form-action`，每个事件最多一次。以下示例假设加载事件已绑定 `didMount`，两个提交事件均为空。将数量字段 ID 换成实际值。
+
+```json
+[
+  { "action": "form-action", "event": "didMount", "name": "showHint", "after": "didMount", "source": "export function showHint() { this.utils.toast({title:'请填写正数'}); }" },
+  { "action": "form-action", "event": "beforeSubmit", "name": "checkQty", "source": "export function checkQty() { return Number(this.$('numberField_qty').getValue()) > 0; }" },
+  { "action": "form-action", "event": "afterSubmit", "name": "saved", "source": "export function saved(event) { if (event.submitResult) this.utils.toast({title:'已提交'}); }" }
+]
+```
+
+- 每个 `source` 或 `sourceFile` 仅定义一个同名顶层导出函数。复用已有函数时省略源码。遇到不同实现的同名函数，另选唯一名称。
+- 事件为空时省略 `after`。已有单一无参配置的 `actionRef` 时，`after` 填实际绑定函数名。旧动作先执行，若返回或异步解析为 `false` 就停止，`beforeSubmit` 将阻止保存。`afterSubmit` 在提交成功后运行，此时数据已写入。需要联动规则时先配 `rule`，再按读回的加载动作名串联。
+- 已有数据时先确认影响，再按提示用 `--force`。核对 `readbackVerified` 和 `eventBindings`。相同配置重试应返回 `mutationPerformed: false`。若写入结果未确认，先重新读取完整配置。打开运行页分别验证加载、无效输入不入库、有效输入只提交一次并执行后续动作。
 
 ### 字段动作命名与复用
 
