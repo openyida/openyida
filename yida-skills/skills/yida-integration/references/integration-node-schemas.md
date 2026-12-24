@@ -15,6 +15,7 @@
 | 删除数据节点 | `dataDelete` | `DeleteDataNode` |
 | 调用连接器节点 | `innerConnector` / `httpConnector` | `ConnectorNode` |
 | 发起审批节点 | `initiateApproval` | `InitiateApprovalNode` |
+| AI 大模型 / AI Agent 节点 | `AIExecutor` | `AIExecutor` |
 | 条件分支容器 | `route` | `ConditionContainer` |
 | 条件分支子节点 | `condition` | `ConditionNode` |
 | 结束节点 | `finish` | `EndNode` |
@@ -264,6 +265,48 @@ trigger
   ]
 }
 ```
+
+### AI 大模型与 AI Agent 节点（aiSingleStep / aiPlusAgent）
+
+两个节点在 `json`（`type`）与 `viewJson`（`componentName`）中均为 `AIExecutor`，通过 `aiExecuteType` 区分：`aiSingleStep`（AI 大模型，运行态 `taskType: "model_once"`）和 `aiPlusAgent`（AI Agent，运行态 `taskType: "agent"`）。运行态均使用 `executionMode: "TASK"`，不需要配置任务执行人。
+
+配置前先调用 `openyida integration ai-options <appType> --json` 获取当前应用可用的 `models`、`agents`（以及 Qoder 智能体的 `qoderModels`）。`integration create` 与 `integration update` 会在写入前调用 `/alibaba/web/{appType}/query/automationAgent/resolve.json` 校验并签发运行态 `config: { keyId, snapshot }`，`viewJson` 保持可编辑草稿。
+
+```json
+{
+  "type": "aiPlusAgent",
+  "id": "ai_analyze",
+  "name": "智能核查订单",
+  "agentRef": "official",
+  "model": "{\"source\":\"PLATFORM\",\"modelCode\":\"qwen-max\"}",
+  "prompt": "请根据客户 ${textField_customer} 查询历史订单并给出风险评级",
+  "outputs": [
+    { "fieldId": "risk_level", "label": "风险等级", "componentName": "TextField", "description": "高/中/低" },
+    { "fieldId": "risk_score", "label": "风险分值", "componentName": "NumberField" }
+  ],
+  "builtinTools": [
+    {
+      "toolId": "bt_1",
+      "toolType": "yida_query_data",
+      "name": "查询历史订单",
+      "description": "按客户查询当前应用内的历史订单记录",
+      "config": {
+        "formUuid": "FORM-ORDER-XXX",
+        "formType": "FORM",
+        "maxRowsLimit": 100
+      }
+    }
+  ],
+  "maxSteps": 10,
+  "timeoutSeconds": 120,
+  "errorStrategy": "terminate"
+}
+```
+
+- 提示词变量使用 `${fieldId}` 引用触发表单字段，使用 `${上游节点ID或别名.fieldId}` 引用上游节点输出；附件字段可同时在 `attachments` 中声明 `{ "path": "attachmentField_xxx", "componentName": "AttachmentField", "label": "附件" }`。
+- `outputs` 必填 1 至 20 个输出字段，`fieldId` 须匹配 `/^[a-zA-Z][a-zA-Z0-9_]{0,63}$/`，支持 `TextField`、`NumberField`、`BooleanField`、`DateField`；后续节点可通过 `${ai_analyze}.risk_level`（或公式 `#{ai_analyze//risk_level}`）引用输出。
+- `aiSingleStep` 仅支持单次大模型推理，不接受 `agentRef`、`builtinTools`、`mcpTools`、`openYida`。
+- `aiPlusAgent` 支持内置查询工具 `builtinTools`（`yida_query_data`，最多 10 个，仅限当前应用内的普通表单或流程表单）和已授权的 `mcpTools`（最多 10 个）。
 
 ### 条件分支节点（route + condition）
 

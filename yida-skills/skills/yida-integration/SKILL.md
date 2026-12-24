@@ -79,6 +79,7 @@ openyida integration list <appType> [--flow-types 1,2,3,5,6] [--form-uuid <uuid>
 openyida integration enable <appType> <formUuid> <processCode>
 openyida integration disable <appType> <formUuid> <processCode>
 openyida integration check <appType...> [--json] [--output result.xlsx] [--no-progress]
+openyida integration ai-options <appType> [--scope all|models|agents] [--agent-ref <ref>] [--json]
 openyida integration diagnose --text "<异常信息>" [--json]
 openyida integration diagnose --file <异常文件> [--json]
 ```
@@ -101,7 +102,7 @@ openyida integration diagnose --file <异常文件> [--json]
 | 流转控制 | `route/parallel/cycle` | 循环为单层，格式见 [流转控制](../yida-flow-node-config/references/control.md) |
 | 数据操作 | `getSelf/dataRetrieve/dataCreate/dataUpdate/dataDelete`，支持批量取数、新增和按条件删除 | 删除引用同一路径的上游取数节点，适用于同一应用的普通表单主表。流程表单新增用发起审批。 |
 | 通知 | `sendMessage`，成员/角色/成员字段 | 当前 spec 不支持邮件或卡片 |
-| 扩展执行 | `connector/initiateApproval` | 连接器需发现真实 action schema；当前 spec 不支持代码或 AI |
+| 扩展执行 | `connector/initiateApproval/aiSingleStep/aiPlusAgent` | 连接器需发现真实 action schema；AI 节点先用 `integration ai-options` 获取真实模型与智能体，CLI 保存前自动校验签发快照；当前 spec 不支持代码节点 |
 
 平台设计器有该节点，不代表当前 CLI 的 spec 支持。不要把流程的原生 props 放入自动化 spec，也不要把尚未封装的节点当作可任意透传。
 

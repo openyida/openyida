@@ -180,6 +180,7 @@ module.exports = {
   matrix_manage: {"failed": "Matrix operation failed: {0}", "usage": "matrix <list|detail|references|rows|create|update|delete|upsert-rows|delete-rows> [matrixId] [--file config.json] [--dry-run] [--confirm]", "description": "Manage permission matrix definitions, references and rows"},
   integration_baseline: {"failed": "Automation update stopped: {0}"},
   integration_update_v2: {"usage": "integration update <appType> <formUuid> <processCode> --patch patch.json [--dry-run] [--expect fingerprint] [--publish]"},
+  integration_ai_options: { usage: '用法: openyida integration ai-options <appType> [--scope all|models|agents] [--agent-ref <ref>] [--json]' },
 
   conditional_actors: { unavailable: 'Conditional actors are unavailable or could not be verified.', invalid: 'Invalid conditional actors: {0}' },
   integration_triggers: {
@@ -356,6 +357,7 @@ module.exports = {
     cmd_integration_disable: '停用整合自動化邏輯流',
     cmd_integration_check: '檢查整合自動化異常執行日誌',
     cmd_integration_detail_log: 'View integration automation run log details',
+    cmd_integration_ai_options: '查詢整合自動化 AI 節點可用的模型與智能體目錄',
     cmd_integration_diagnose: '诊断集成自动化故障文本和常见配置坑',
     cmd_dingtalk_link: '生成釘釘 AppLink / 相容 dingtalk:// 跳轉連結',
     group_utility: '工具',

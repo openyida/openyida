@@ -1461,6 +1461,9 @@ async function dispatchCommand() {
       } else if (subCommand === 'detail-log') {
         const { run: runIntegrationDetailLog } = require('../lib/integration/integration-detail-log');
         await runIntegrationDetailLog(subArgs);
+      } else if (subCommand === 'ai-options') {
+        const { run: runIntegrationAiOptions } = require('../lib/integration/integration-ai-options');
+        await runIntegrationAiOptions(subArgs);
       } else if (subCommand === 'diagnose' || subCommand === 'doctor') {
         const { run: runIntegrationDiagnose } = require('../lib/integration/integration-diagnose');
         await runIntegrationDiagnose(subArgs);

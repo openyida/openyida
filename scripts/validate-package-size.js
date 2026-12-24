@@ -118,7 +118,9 @@ const path = require('path');
 // The same 1,067-file snapshot measures 3,581,988 packed bytes on Node
 // 20.18.1 / npm 10.8.2, matching GitHub Node 20.20.2 exactly. No node_modules
 // entries are shipped. Retain the next 16 KiB compressed boundary only.
-const MAX_TARBALL_BYTES = 3504 * 1024;
+// AI automation nodes add two runtime modules. Node 20.18.1 measures
+// 3,598,896 packed bytes; retain the next 16 KiB boundary.
+const MAX_TARBALL_BYTES = 3520 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -304,7 +306,9 @@ const MAX_TARBALL_BYTES = 3504 * 1024;
 // v2026.12.23 adds six packaged runtime/reference files. The combined tree
 // measures 12,824,529 unpacked bytes / 1,067 entries on Node 26, with no
 // node_modules entries. Advance to the next 16 KiB boundary only.
-const MAX_UNPACKED_BYTES = 12528 * 1024;
+// AI automation nodes and their guides measure 12,897,156 unpacked bytes;
+// retain the next 16 KiB boundary with no node_modules entries.
+const MAX_UNPACKED_BYTES = 12608 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -361,7 +365,7 @@ const MAX_UNPACKED_BYTES = 12528 * 1024;
 // 830 shipped files; keep compressed, unpacked and per-file byte budgets unchanged.
 // WORKSPACE adds the compiler, template reader and a pinned starter JSON.
 // Node 22: 1,051 entries, 12,623,976 unpacked bytes.
-const MAX_ENTRY_COUNT = 1067;
+const MAX_ENTRY_COUNT = 1069;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [

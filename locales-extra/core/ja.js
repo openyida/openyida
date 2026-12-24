@@ -172,6 +172,7 @@ module.exports = {
   matrix_manage: {"failed": "Matrix operation failed: {0}", "usage": "matrix <list|detail|references|rows|create|update|delete|upsert-rows|delete-rows> [matrixId] [--file config.json] [--dry-run] [--confirm]", "description": "Manage permission matrix definitions, references and rows"},
   integration_baseline: {"failed": "Automation update stopped: {0}"},
   integration_update_v2: {"usage": "integration update <appType> <formUuid> <processCode> --patch patch.json [--dry-run] [--expect fingerprint] [--publish]"},
+  integration_ai_options: { usage: 'Usage: openyida integration ai-options <appType> [--scope all|models|agents] [--agent-ref <ref>] [--json]' },
 
   conditional_actors: { unavailable: 'Conditional actors are unavailable or could not be verified.', invalid: 'Invalid conditional actors: {0}' },
   integration_triggers: {
@@ -347,6 +348,7 @@ module.exports = {
     cmd_integration_disable: '統合自動化フローを無効化',
     cmd_integration_check: 'Check abnormal integration automation run logs',
     cmd_integration_detail_log: 'View integration automation run log details',
+    cmd_integration_ai_options: 'List available AI models and agents for integration automation nodes',
     cmd_integration_diagnose: 'Diagnose integration automation tickets and common pitfalls',
     cmd_dingtalk_link: 'DingTalk AppLink / 旧 dingtalk:// ページリンクを生成',
     group_utility: 'ユーティリティ',

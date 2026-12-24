@@ -11,7 +11,7 @@
 | 连接器 | 需要真实 `ConnectorNode.connectorRules` 才能透传 | 可直接生成，但需先发现真实 action schema：`connectorId/actionId/assignments` |
 | 子流程/发起审批 | 需要真实 `InitiateApprovalNode.initiateApprovalRules` 才能透传 | 可直接生成：`initiateApproval`、目标流程表单、发起人、字段赋值 |
 | Groovy/JavaScript | 编译器支持对应组件适配，需要真实节点输入输出及执行配置 | 当前未封装 |
-| AI | 编译器支持 `AINode.workFlowRules` 适配，需要真实工作流配置 | 当前未封装 |
+| AI | 流程编译器支持旧版 `AINode.workFlowRules` 透传 | 可直接生成 `aiSingleStep`（AI 大模型）和 `aiPlusAgent`（AI Agent），均支持 `integration create/update` 与 `process draft --kind logic_flow` |
 
 自动化连接器动作的 inputs/outputs 必须来自 CLI 平台只读发现或固定已证 preset。先调用 `use_skill("yida-connector")` 查到真实动作；嵌套参数用完整路径，如 `Body.userid`、`Path.unionId`，只有唯一叶子字段才用短名。
 
@@ -61,6 +61,21 @@
   "assignments":[{"column":"<真实申请事项字段ID>","valueType":"literal","value":"自动发起申请"}]
 }
 ```
+
+自动化 AI 大模型（`aiSingleStep`）与 AI Agent（`aiPlusAgent`）先通过 `openyida integration ai-options <appType> --json` 读取真实 `model` 与 `agentRef`：
+
+```json
+{
+  "type":"aiSingleStep",
+  "id":"ai_summary",
+  "name":"生成申请摘要",
+  "model":"<ai-options 返回的 model value>",
+  "prompt":"请总结以下内容：${<真实触发表单字段ID>}",
+  "outputs":[{"fieldId":"summary","label":"摘要","componentName":"TextField"}]
+}
+```
+
+AI Agent 节点将 `type` 设为 `aiPlusAgent`，指定 `agentRef`，并可按需附加当前应用内表单的 `builtinTools`（`yida_query_data`）或已授权 `mcpTools`。详细字段见 [AI 节点结构](../../yida-integration/references/integration-node-schemas.md#ai-大模型与-ai-agent-节点aisinglestep--aiplusagent)。
 
 流程的扩展节点不接受以上 spec。最小输入应从真实组件配置中保留节点类型及其规则对象，按实际动作只修改已知参数；没有真实配置时不生成空 props 或占位代码冒充可用节点。
 
