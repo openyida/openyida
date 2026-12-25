@@ -1,6 +1,6 @@
 # 应用代码工程工具
 
-应用草稿预览使用 `app-preview APP_ID 目录 --json`，复用原应用草稿资源和工作台 VM，保存源码及构建并返回应用和页面链接；检查受影响页面后，按用户授权，用 `save-preview APP_ID 目录 --preview-id PREVIEW_ID --source-digest SOURCE_DIGEST --json` 应用同一份草稿构建引用。关闭测试环境时保存后立即生效；开启时保存到测试草稿，再按用户要求使用 `publish-application APP_ID --json` 发布，不重新编译。`preview` 仍是本地预览；`push` 仍只保存源码。
+只在本机看页面用 `preview`。需要真实应用链接时按[应用预览与保存](preview.md)操作。`app-preview` 会写远端源码，`save-preview` 在测试环境关闭时会直接生效。
 
 APP_ID 填真实应用编码。init、preview、guide 和 lint 在本地执行。build 优先复用已校验产物，再由当前 Agent 构建；环境不可用时，登录后交给匹配的服务端构建器。构建不会保存源码草稿或发布应用。
 

@@ -43,7 +43,7 @@
       "negative_signals": ["单文件Canvas发布"],
       "command_ids": ["code-workspace"],
       "requires_login": true,
-      "done_when": "预览复用应用草稿和页面资源，保存沿用相同源码与构建。测试环境关闭时回读在线版本并确认正式访问生效；开启时先 start-test，保存为 TEST_SAVED、effective=false，正式访问保持上一在线版，发布后再确认新版本生效。仅本地构建或测试草稿保存不能声明正式发布；检查受影响页面、跨页导航与实际业务结果。"
+      "done_when": "只要求预览时交付链接并停止。app-preview 保存源码并暂存页面改动，确认后用 save-preview 保存同一构建。测试环境关闭时回读在线版本并确认正式访问生效；开启时先 start-test，保存为 TEST_SAVED、effective=false，正式访问保持上一在线版，发布后再确认新版本生效。仅本地构建或测试草稿保存不能声明正式发布；检查受影响页面、跨页导航与实际业务结果。"
     },
     {
       "name": "yida-digital-employee-approval",
