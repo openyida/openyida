@@ -1465,6 +1465,19 @@
       ]
     },
     {
+      "name": "yida-app-inspect",
+      "path": "skills/yida-app-inspect/SKILL.md",
+      "display_name": "理解已有应用",
+      "description": "只读解释已有应用、定位业务对象、核实字段计算及页面数据来源。",
+      "category": "yida-skills/context",
+      "tags": ["已有应用", "资源定位", "数据来源"],
+      "aliases": ["解释应用结构"],
+      "positive_signals": ["这个应用是做什么的", "这个金额怎么算的", "页面数据从哪里来"],
+      "negative_signals": ["搭建新应用", "查字段 ID", "查订单记录", "修改字段"],
+      "command_ids": ["list-forms", "get-schema", "formula.inspect", "report.inspect"],
+      "requires_login": true
+    },
+    {
       "name": "yida-get-schema",
       "path": "skills/yida-get-schema/SKILL.md",
       "display_name": "获取表单 Schema",

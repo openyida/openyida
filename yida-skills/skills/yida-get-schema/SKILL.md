@@ -27,6 +27,7 @@ description: 确定性解析表单字段 ID、子表路径和表单行为语义�
 - 分析、复刻或迁移已有表单时，执行一次 `openyida get-schema <appType> <formUuid> --analysis-json`，同时消费字段与 `semantics.actions/fieldBehaviors/associationRuleCount`；不得只凭 field map 推断原表单没有生命周期、联动、公式、关联或数据源行为
 - 多表单场景同一阶段同一 `formUuid` 默认最多拉取一次字段映射；把 `appType`、`formUuid`、`fieldId`、`label`、`componentName`、`options` 等合并写入 `<projectRoot>/.cache/<项目名>-schema.json`，后续 `page-spec.json` 和源码复用该本地 ID 映射
 - 执行 compact 查询后，只消费唯一命中的 `fields[]`；`missingFields` 或 `ambiguousFields` 非空时停止，不得猜测或继续写操作
+- 查询同名主子表字段时按候选的 `labelPath` 用完整路径消歧，例如 `--resolve-fields "付款计划/金额"`。`duplicate_field_id` 表示标识冲突，禁止用路径强选。`resource.gmtModified` 缺失时为 null，`schemaHash` 只在同一输出口径下比较。
 - 只有用户明确需要完整组件 props、布局结构、字段数据源配置，或 compact/summary 无法排障时，才执行不带 `--compact`/`--summary-json` 的完整 Schema 输出；拿到完整 Schema 后只读取必要片段，不内联完整 Schema
 - 已有 `<projectRoot>/.cache/<项目名>-schema.json` 等本地 ID 映射文件可显式复用；目标字段缺失、重名、结构已变或无法确认新鲜度时，必须重新执行 compact 查询
 - 如需保存关键字段 ID 映射，使用结构化文件写入工具；这是 agent 管理的本地工件，不是 OpenYida CLI 自动缓存

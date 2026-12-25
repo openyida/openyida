@@ -1004,6 +1004,25 @@ describe('run compact compatibility', () => {
     mockLog.mockRestore();
   });
 
+  test('compact resolves a serialized schema and distinguishes revision from canonical content', async () => {
+    const content = { pages: [{ componentsTree: [{
+      componentName: 'TextField', props: { fieldId: 'textField_code', label: '编号' },
+    }] }] };
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      const lookup = async raw => {
+        utils.httpGet.mockResolvedValue({ success: true, content: raw });
+        await run(['APP_XXX', 'FORM-A', '--compact', '--resolve-fields', '编号']);
+        return JSON.parse(log.mock.calls.at(-1)[0]);
+      };
+      const first = await lookup(JSON.stringify({ ...content, gmtModified: 127 }));
+      expect(first.fields[0].fieldId).toBe('textField_code');
+      expect(first.resource.gmtModified).toBe(127);
+      const second = await lookup(content);
+      expect(second.resource).toMatchObject({ gmtModified: null, schemaHash: first.resource.schemaHash });
+    } finally { log.mockRestore(); }
+  });
+
   test('keeps the legacy --field output structure unchanged', async () => {
     const props = {
       fieldId: 'textField_name',

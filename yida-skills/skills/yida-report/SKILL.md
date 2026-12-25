@@ -92,6 +92,10 @@ description: "创建或配置宜搭原生报表，支持图表、表格、指标
 
 涉及计算表达式时，通过 `use_skill` 加载统一的 `yida-formula`，按其中的公式规则和示例配置。本技能提供当前数据集的真实字段、分组与聚合设置，以及报表配置保存和查询入口；表达式保存细节见 [数据集表达式](../yida-formula/references/expression-formats.md#数据集表达式)。
 
+## 只读查看来源
+
+用户只问图表配置、引用或数据来源时，执行 `openyida report inspect <appType> <reportId> --config-only --json`。核对图表 cid、fields 中的字段与聚合方式、数据集和联动。此模式跳过运行查询，不补查 prdId，`runtimeQueryVerified=false`。未映射的字段保留待核实。发布验收仍使用带查询探针的正常检查。
+
 ## 编辑已有原生报表
 
 1. 执行 `openyida report inspect <appType> <reportId> --json`，根据所属页、容器、标题、类型和位置确认唯一图表，记录其 `cid` 与报表 `revision`。遇到同名且不能确定目标时先澄清。
