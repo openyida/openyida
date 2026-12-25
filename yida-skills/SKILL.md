@@ -226,6 +226,7 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 | 修改已有流程节点/分支/字段权限，配置加签/转交操作权限 | `yida-process-rule` 局部修改优先用 `process edit`，完整定义用 `configure-process`；人员、字段权限及按钮按需加载 `yida-flow-node-config` |
 | 流程或自动化的节点、人员、字段权限、按钮、条件变量配置 | `yida-flow-node-config` 按六类节点与共用配置项读取；保存交回 `yida-process-rule` 或 `yida-integration` |
 | 设置发起节点能填写、只读或隐藏哪些字段 | `yida-process-rule` 入口，通用节点技能的字段权限说明；使用顶层 `startFormConfig` |
+| 按已授权身份核实页面、样本、字段、操作权限实际生效情况 | `yida-form-permission`，使用 `permission-verify` 分开核对页面展示、加载响应和数据接口 |
 | 设置谁能发起或提交 | `yida-form-permission`，查询和保存都指定 `FORM_PACKAGE_START` |
 | 权限组成员、通用 AND／OR 条件、操作权限、字段权限、权限组及矩阵本体管理 | `yida-form-permission`，组合配置时按需读取成员、数据范围与字段权限说明 |
 | 流程设计器字段列表空白 | `yida-process-rule`，先用 `process fields` 检查字段来源 |
