@@ -153,10 +153,11 @@ module.exports = {
     readback_mismatch: "저장 설정이 다시 읽은 결과와 다릅니다. 백업을 보관하고 원격 보기를 확인하세요.",
   },
   integration_manage: {"failed": "Automation operation failed: {0}", "usage": "integration <monitor|copy|rename|delete> <appType> ...", "desc_monitor": "Read or save automation error monitors", "desc_copy": "Copy an automation as disabled", "desc_rename": "Rename an automation", "desc_delete": "Delete a disabled automation"},
+  permission_verify: {"description": "멤버별 페이지, 데이터 및 작업 권한 확인", "failed": "권한 확인 실패 ({0})", "usage": "openyida permission-verify <appType> --plan <file> [--subject <alias> | --compare <receipt1> <receipt2> ...] [--json]"},
   permission_manage: {"failed": "Permission group operation failed: {0}", "usage": "permission-manage <copy|rename|delete> <appType> <formUuid> <packageUuid> [--name name] [--dry-run] [--confirm]", "description": "Copy, rename or delete a permission group"},
   matrix_manage: {"failed": "Matrix operation failed: {0}", "usage": "matrix <list|detail|references|rows|create|update|delete|upsert-rows|delete-rows> [matrixId] [--file config.json] [--dry-run] [--confirm]", "description": "Manage permission matrix definitions, references and rows"},
   integration_baseline: {"failed": "Automation update stopped: {0}"},
-  integration_update_v2: {"usage": "integration update <appType> <formUuid> <processCode> --patch patch.json [--dry-run] [--expect fingerprint] [--publish]"},
+  integration_update_v2: {"usage": "integration update <appType> <formUuid> <processCode> [--remote] [--patch <patch.json>] [--dry-run] [--expect <fingerprint>] [--confirm] [--publish]"},
 
   conditional_actors: { unavailable: 'Conditional actors are unavailable or could not be verified.', invalid: 'Invalid conditional actors: {0}' },
   integration_triggers: {
@@ -215,6 +216,8 @@ module.exports = {
     invalidStrategy: "이미지 요구사항은 페이지별 이미지 위치를 나열한 객체로 입력하세요.",
   },
   help: {
+    cmd_form_detail: '양식 세부 정보 및 관련 목록 관리',
+    form_detail_error: '양식 세부 정보 및 관련 목록 관리 · {0}',
     cmd_custom_button: "사용자 지정 버튼: 양식 편집, 자동화 흐름 및 페이지 링크 설정",
     cmd_form_message: "Native form notifications: triggers, recipients and templates",
     cmd_check_design: '디자인 문서, 테마 변수 및 PRD 인계 검증',
@@ -252,6 +255,7 @@ module.exports = {
     cmd_create_form: '양식 페이지 생성',
     cmd_list_form_icons: '사용 가능한 양식 탐색 아이콘 목록',
     cmd_validate_form: 'Validate form field JSON locally',
+    cmd_patch_form: '양식 설정과 로드 및 제출 동작 변경',
     cmd_update_form: '양식 페이지 업데이트',
     cmd_list_forms: 'List forms/pages in an app',
     cmd_form_view: "양식 보기의 표시 열, 너비, 고정 열 및 필터 관리",
@@ -324,11 +328,14 @@ module.exports = {
     cmd_connector_more: '더 많은 하위 명령 보기',
     group_integration: '통합 & DingTalk',
     cmd_integration: '통합 자동화 플로우 생성',
-    cmd_integration_update: 'Patch automation using a verified local dual-definition baseline',
+    cmd_integration_update: 'Edit automation using the native designer or a verified local baseline',
     cmd_integration_list: '통합 자동화 플로우 목록',
     cmd_integration_enable: '통합 자동화 플로우 활성화',
     cmd_integration_disable: '통합 자동화 플로우 비활성화',
     cmd_integration_check: 'Check abnormal integration automation run logs',
+    cmd_integration_verify: '자동화 실행 및 업무 결과 확인',
+    cmd_integration_recover: '실패한 자동화 복구 미리 보기 또는 확정',
+    integration_execution_error: '자동화 확인 실패 ({0})',
     cmd_integration_detail_log: 'View integration automation run log details',
     cmd_integration_diagnose: 'Diagnose integration automation tickets and common pitfalls',
     cmd_dingtalk_link: 'DingTalk AppLink / 기존 dingtalk:// 페이지 링크 생성',
@@ -506,7 +513,7 @@ module.exports = {
     forbidden_alias_get_schema_form_uuid_option: '`{0}` takes formUuid as the second positional argument, not `{1}`.',
     nearest_command_suggestion: 'Unknown OpenYida command root "{0}". Did you mean "{1}"?',
     run_help: 'Run openyida --help for usage',
-    integration_help: 'Usage: openyida integration <create|update|list|enable|disable|check|detail-log|diagnose|monitor|copy|rename|delete> ...',
+    integration_help: 'Usage: openyida integration <create|update|list|enable|disable|check|detail-log|diagnose|monitor|copy|rename|delete|verify|recover> ...',
     integration_unknown: '알 수 없는 integration 하위 명령: {0}',
     integration_help_hint: '사용 가능한 하위 명령은 openyida integration --help로 확인하세요',
     integration_list_usage: '사용법: openyida integration list <appType> [--form-uuid <uuid>] [--status y|n] [--key <kw>] [--size <n>] [--json]',
@@ -1094,6 +1101,8 @@ module.exports = {
     changes_parse_failed: '  ❌ Failed to parse changes definition: ',
     patch_file_not_found: 'Patch file not found: ',
     patch_must_not_be_empty: 'Patch array must not be empty',
+    form_action_invalid: '양식 이벤트 {0} 바인딩 실패 ({1})',
+    form_action_unverified: '저장 결과가 불확실합니다. 재시도 전에 다시 읽으세요.',
     patch_invalid_shape: 'Patch must be an array, {operations: []}, or a single operation object',
     patch_parse_failed: 'Failed to parse patch JSON: ',
     action_event_conflict: 'Field "{0}" event {1} is already bound to action "{2}"; silent replacement is blocked. Set replaceExisting=true only after confirming replacement.',
@@ -2700,3 +2709,13 @@ module.exports.process_change_approver = {
   node_unverified: "대상 노드의 지정 승인자를 확인할 수 없습니다.",
 };
 module.exports.cli.process_usage += '\n  edit <appType> <formUuid> [--patch-file <path>] [--dry-run | --save | --publish]  ' + module.exports.help.cmd_process_edit;
+
+Object.assign(module.exports.help, {
+  cmd_process_action: 'Preview a withdrawal, transfer, return or additional approval. Confirm once and verify.',
+  process_action_error: 'Process action blocked ({0})',
+  process_action_withdraw: 'Withdrawal ends this instance permanently and cancels active tasks.',
+  process_action_transfer: 'The recipient replaces the current approver and may be notified.',
+  process_action_add_sign: 'New approvers may receive tasks in the selected order.',
+  process_action_return: 'Returning may restart approvals or trigger automations.',
+});
+module.exports.cli.process_usage += '\n  action <appType> <formUuid> <processInstId> [options]  ' + module.exports.help.cmd_process_action;

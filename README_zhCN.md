@@ -387,9 +387,8 @@ openyida append-chart APP_XXX REPORT_XXX .cache/openyida/reports/chart.json
 openyida connector smart-create --curl "curl https://api.example.com/users"
 openyida connector list
 openyida integration create APP_XXX FORM_XXX "同步客户数据"
-# 仅检测 capability；当前在认证、读取 spec 和远端写入前 fail-closed
-openyida integration update APP_XXX FORM_XXX LPROC_XXX \
-  --spec .cache/openyida/integration/desired-spec.json
+openyida integration update APP_XXX FORM_XXX LPROC_XXX --remote --dry-run
+openyida integration update APP_XXX FORM_XXX LPROC_XXX --remote --patch edits.json --dry-run
 openyida integration enable APP_XXX FORM_XXX PROC_CODE
 ```
 
@@ -401,7 +400,9 @@ openyida integration enable APP_XXX FORM_XXX PROC_CODE
 
 真实回归入口为 `OPENYIDA_E2E=1 OPENYIDA_E2E_CONNECTOR_ACTION_UPDATE=1 node scripts/e2e-real/connector/action-update-runner.js`。它只创建一个 owned、NONE-auth 测试连接器（含目标动作和 preservation sentinel），逐项验证 `currentPage`、`pageSize`、`userLanguage`、`searchFieldJson`、动态 `_stamp` 并恢复 baseline；证据仅记录响应结构、数量和 SHA-256，不保存真实响应行值、Cookie/token/profile/corpId。由于没有已证明的删除 API，连接器保留为 `cleanup_blocked` residual。
 
-`integration create --process-code` 是整图替换，必须显式传 `--replace`，不能当作安全更新。`integration update` 支持基于可信本地基线，预览并修改已停用自动化的节点名称、描述和消息标题／正文；保存前检查远端版本并备份，保存后核对结果。缺少可信基线或补丁超出支持范围时，在写入前返回 `INTEGRATION_BASELINE_UNSAFE`。若已尝试写入后保存或回读失败，应核对 `remoteWrites`、`retrySafe` 和操作日志，不得自动重试。预览、指纹及发布示例见[维护指引](yida-skills/skills/yida-integration/references/operations.md)。
+`integration create --process-code` 是整图替换，必须显式传 `--replace`，不能当作安全更新。通过 `integration update --remote` 预览触发条件、分支、补货数据映射、通知人和节点增删调序。应用前先停用，再预览并传 `--confirm --expect <preview>`。发布时两次都带 `--publish`。需要本地 Playwright 和 Chromium，详见[自动化维护](yida-skills/skills/yida-integration/references/operations.md)。
+
+`integration update` 支持基于可信本地基线，预览并修改已停用自动化的节点名称、描述和消息标题／正文；保存前检查远端版本并备份，保存后核对结果。缺少可信基线或补丁超出支持范围时，在写入前返回 `INTEGRATION_BASELINE_UNSAFE`。若已尝试写入后保存或回读失败，应核对 `remoteWrites`、`retrySafe` 和操作日志，不得自动重试。预览、指纹及发布示例见[维护指引](yida-skills/skills/yida-integration/references/operations.md)。
 
 ## CLI 命令参考
 
@@ -552,7 +553,7 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida create-form validate-fields <fieldsJsonOrFile> [--json]` | 本地校验表单字段 JSON |
 | `openyida create-form update <appType> <formUuid> (<changesJsonOrFile> \| --data-file <changesJsonOrFile>) [--force] [--locale zh_CN\|en_US\|ja_JP] [--open\|--no-open]` | 更新表单页面 |
 | `openyida create-form resume <appType> <formUuid> <fieldsJsonOrFile> [--require-saved-schema] [--json]` | 更新表单页面 |
-| `openyida create-form patch <appType> <formUuid> <patchJsonOrFile> [--force] [--open\|--no-open]` | 更新表单页面 |
+| `openyida create-form patch <appType> <formUuid> <patchJsonOrFile> [--force] [--open\|--no-open]` | 修改表单配置，绑定加载和提交动作 |
 | `openyida create-form rule <appType> <formUuid> <rulesJsonOrFile> [--open\|--no-open]` | 更新表单页面 |
 | `openyida create-form validation <appType> <formUuid> <validationsJsonOrFile> [--open\|--no-open]` | 更新表单页面 |
 | `openyida add-validation <appType> <formUuid> --field <labelOrId> --type <phone\|regex\|idCard\|email\|...> [--message <text>]` | 更新表单页面 |
@@ -562,6 +563,7 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida aggregate-table <list\|create-empty\|inspect\|preview\|save\|publish\|status\|query> <appType> ...` | 管理聚合表（virtualView） |
 | `openyida print-template <list\|inspect\|fields\|build\|create\|copy\|save\|restore\|settings\|status\|order\|render\|files> <appType> <formUuid> [templateId] [--config <file>] [--scene <order\|quotation\|delivery\|receipt\|approval\|codes>] [--bindings <file>] [--name <title>] [--expected-hash <hash>] [--backup <file>] [--out <file>] [--status START\|STOP] [--instance <id>] [--page <n>] [--size <n>] [--allow-permission-change] [--json] \| print-template <list\|render> --detail-url <url> [--template-id <id>] [--json]` | 管理宜搭原生打印模板、按字段生成多种单据、备份恢复与生成PDF |
 | `openyida form-view <list\|inspect\|save\|create\|order\|rename\|add-button> <appType> <formUuid> [viewUuid] [--config <file>] [--name <title>] [--button <buttonUuid>] [--with-config] [--expected-hash <hash>] [--backup <file>] [--replace] [--json]` | 原生表单视图：查询、检查并配置显示列、列宽、冻结列和筛选 |
+| `openyida form-detail <inspect\|layout\|publish\|enable\|disable\|relations\|verify> <appType> <formUuid> [--config <file>] [--instance <id>] [--dry-run \| --apply <fingerprint>] [--json]` | 管理原生表单详情模板及关联列表 |
 | `openyida custom-button <list\|inspect\|options\|create\|update\|delete> <appType> <formUuid> [buttonUuid] [--config <file>] [--expected-hash <hash>] [--backup <file>] [--yes] [--json]` | 原生自定义按钮：查询、配置填写表单、自动化流及页面跳转 |
 | `openyida form-message <list\|inspect\|options\|create\|update\|delete> <appType> <formUuid> [messageId] [--config <file>] [--expected-hash <hash>] [--backup <file>] [--yes] [--json]` | 原生表单消息通知：查询触发、接收对象与模板并安全维护配置 |
 | `openyida get-schema <appType> (<formUuid>\|--all) [--compact] [--resolve-fields <labelsOrIds>] [--summary-json\|--field-map-json\|--analysis-json] [--canvas-source-dir <dir>] [--output-dir <dir>] [--keyword <text>] [--concurrency N] [--retries N] [--json]` | 获取单个或全部表单 Schema |
@@ -621,7 +623,7 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida data update process <appType> --process-inst-id <processInstanceId> --form-uuid <formUuid> (--data-json <JSON>\|--data-file .cache/openyida/data.json) --expect-form-name <name> --expect-form-type process [--resolve-aliases] [--verify-write]` |  |
 | `openyida data query operation-records <appType> --process-inst-id <processInstanceId>` |  |
 | `openyida data query process-tasks <appType> --process-inst-id <processInstanceId> [--json]` |  |
-| `openyida data transfer task <appType> --process-inst-id <processInstanceId> --form-uuid <formUuid> --to-user-id <userId> --expect-form-name <name> --expect-form-type process [--remark <text>] [--task-id <taskId>] [--json]` |  |
+| `openyida data transfer task <appType> --process-inst-id <processInstanceId> --form-uuid <formUuid> --to-user-id <userId> --expect-form-name <name> --expect-form-type process [--remark <text>] [--task-id <taskId>] [--dry-run \| --apply <fingerprint> --confirm] [--json]` |  |
 | `openyida data execute task <appType> --task-id <taskId> --process-inst-id <processInstanceId> --form-uuid <formUuid> --expect-form-name <name> --expect-form-type process --out-result <AGREE\|DISAGREE> --remark <text> [--data-json JSON\|--data-file .cache/openyida/data.json] [--resolve-aliases] [--no-execute-expressions y]` |  |
 | `openyida data query tasks <appType> --type <todo\|created\|done\|submitted\|cc> [--transport app-v1\|app-query] [--page N] [--size N] [--keyword TEXT] [--normalized] [--process-codes JSON] [--instance-status STATUS]` |  |
 | `openyida data query tasks <appType> --type todo --transport app-query [--originators JSON] [--instance-create-from MS] [--instance-create-to MS] [--task-create-from MS] [--task-create-to MS]` |  |
@@ -631,6 +633,7 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida read-dingtalk-tingji <taskUuid> [--json]` | 按任务 UUID 获取钉钉听记详情 |
 | `openyida get-permission <appType> <formUuid> [--package-uuid <packageUuid>] [--package-type <FORM_PACKAGE_VIEW\|FORM_PACKAGE_START>] [--check-matrix] [--json]` | 查询表单权限配置 |
 | `openyida save-permission <appType> <formUuid> [--package-type <FORM_PACKAGE_VIEW\|FORM_PACKAGE_START>] [--package-uuid <packageUuid>\|--create --name <name>] [--data-permission <json>] [--action-permission <json>] [--field-permission <json>] [--members <userIds>\|--roles <roleIds>\|--all-members\|--matrix <json>] [--confirm-member-replace] [--conditions-file <conditions.json>] [--owner-field <fieldId>] [--field-access <fieldId:view\|edit\|hidden\|encrypt>] [--field-default <access>] [--dry-run]` | 保存表单权限配置 |
+| `openyida permission-verify <appType> --plan <file> [--subject <alias> \| --compare <receipt1> <receipt2> ...] [--json]` | 按授权成员实测页面、数据和操作权限 |
 | `openyida permission-manage <copy\|rename\|delete> <appType> <formUuid> <packageUuid> [--name <name>] [--package-type <type>] [--dry-run] [--confirm]` | 复制、重命名或删除权限组 |
 | `openyida matrix <list\|detail\|references\|rows\|create\|update\|delete\|upsert-rows\|delete-rows> [matrixId] [--file config.json] [--page 1] [--limit 20] [--expect hash] [--dry-run] [--confirm]` | 管理权限矩阵定义、引用及数据行 |
 | `openyida corp-manager <search-user\|list\|add\|remove\|address-book> ...` | 管理平台管理员与通讯录权限 |
@@ -645,6 +648,7 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida ai-form-setting <get\|fields\|models\|enable\|disable\|save> <appType> ...` | 管理流程表单 AI 审批提示 |
 | `openyida process preview <appType> ...` | 预览流程实例（可视化流程图） |
 | `openyida process fields <appType> <formUuid> [--json]` | 检查流程设计器字段加载和子表字段路径 |
+| `openyida process action <appType> <formUuid> <processInstId> [options]` | 预览撤回、转交、退回或加签，确认后单次执行并回读 |
 | `openyida process edit <appType> <formUuid> [--patch-file <path>] [options]` | 局部编辑审批节点、抄送对象和分支条件 |
 | `openyida process change-approver <appType> <formUuid> <nodeId> --from <userId> --to <userId> [options]` | 预览、保存或发布固定审批人替换 |
 
@@ -692,7 +696,7 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | 命令 | 说明 |
 |------|------|
 | `openyida integration create <appType> <formUuid> <flowName> [--spec file.json] [--publish] [--connector-system-token-app <appType>]` | 创建集成自动化逻辑流 |
-| `openyida integration update <appType> <formUuid> <processCode> --patch <patch.json> [--dry-run] [--expect <fingerprint>] [--publish]` | 基于已核对双定义基线增量修改自动化 |
+| `openyida integration update <appType> <formUuid> <processCode> [--remote] [--patch <patch.json>] [--dry-run] [--expect <fingerprint>] [--confirm] [--publish]` | 通过远端原生编译或本地基线局部修改自动化 |
 | `openyida integration copy <appType> <formUuid> <processCode> --name <name> [--dry-run]` | 复制自动化，默认停用 |
 | `openyida integration rename <appType> <formUuid> <processCode> --name <name> [--dry-run]` | 重命名自动化 |
 | `openyida integration delete <appType> <formUuid> <processCode> --confirm [--dry-run]` | 删除已停用的自动化 |
@@ -702,6 +706,8 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida integration disable <appType> <formUuid> <processCode>` | 停用集成自动化逻辑流 |
 | `openyida integration check <appType...>` | 检查集成自动化异常运行日志 |
 | `openyida integration detail-log <appType> <procInstId> [--json] [--include-params]` | 查看集成自动化运行日志详情 |
+| `openyida integration verify <appType> <formUuid> <processCode> --source <formInstId> --expect <file> [--run <procInstId>] [--json]` | 核验自动化运行与业务结果 |
+| `openyida integration recover <appType> <formUuid> <processCode> --source <formInstId> --expect <file> (--dry-run \| --apply <fingerprint>) [--json]` | 预览或确认恢复失败的自动化 |
 | `openyida integration diagnose (--text <text>\|--file <path>\|--rules) [--json]` | 诊断集成自动化故障文本和常见配置坑 |
 | `openyida dingtalk-link <url> [--target fullScreen] [--legacy-scheme] [--json]` | 生成钉钉 AppLink / 兼容 dingtalk:// 跳转链接 |
 
@@ -744,6 +750,10 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida cdn-refresh [options]` | 刷新 CDN 缓存 |
 
 <!-- OPENYIDA_COMMANDS_END -->
+
+### 核验表单权限
+
+`openyida permission-verify` 中的 `hidden` 核对详情页和列表中的字段是否隐藏。要检查加载响应和数据接口是否返回字段值，请在[核验计划](yida-skills/skills/yida-form-permission/references/verify.md)中分别指定预期。
 
 ### 个人任务与流程进度
 

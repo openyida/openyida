@@ -65,6 +65,10 @@ describe('npm package smoke', () => {
     expect(getPackageBudgetErrors({ size: 2659151, unpackedSize: 9821065, entryCount: 775 })).toEqual([]);
   });
 
+  test('package budget covers permission checks, runtime actions and detail pages with automation and form actions', () => {
+    expect(getPackageBudgetErrors({ size: 3262434, unpackedSize: 11742991, entryCount: 934 })).toEqual([]);
+  });
+
   test('package budget covers templates merged with scoped task navigation on Node 20', () => {
     expect(getPackageBudgetErrors({ size: 2665928, unpackedSize: 9840407, entryCount: 777 })).toEqual([]);
   });
@@ -76,6 +80,10 @@ describe('npm package smoke', () => {
     ['data and cool cards combined with personal workflow', { size: 2552878, unpackedSize: 9493590, entryCount: 738 }],
   ])('package budget covers the native data-card Node 20 artifact: %s', (_name, artifact) => {
     expect(getPackageBudgetErrors(artifact)).toEqual([]);
+  });
+
+  test('package budget covers combined automation and form actions on Node 20', () => {
+    expect(getPackageBudgetErrors({ size: 3231220, unpackedSize: 11640763, entryCount: 926 })).toEqual([]);
   });
 
   test.each(['size', 'unpackedSize', 'entryCount'])('package budgets reject %s above its boundary', field => {

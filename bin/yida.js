@@ -940,6 +940,11 @@ async function dispatchCommand() {
       break;
     }
 
+    case 'form-detail': {
+      const { run } = require('../lib/app/form-detail');
+      await run(args);
+      break;
+    }
     case 'custom-button': {
       const { run } = require('../lib/app/custom-button');
       await run(args);
@@ -1246,7 +1251,9 @@ async function dispatchCommand() {
       const subCommand = args[0];
       const subArgs = args.slice(1);
 
-      if (subCommand === 'fields') {
+      if (subCommand === 'action') {
+        await require('../lib/process/runtime-action').run(subArgs);
+      } else if (subCommand === 'fields') {
         await require('../lib/process/process-fields').run(subArgs);
       } else if (subCommand === 'edit') {
         await require('../lib/process/edit').run(subArgs);
@@ -1389,6 +1396,10 @@ async function dispatchCommand() {
       break;
     }
 
+    case 'permission-verify': {
+      await require('../lib/permission/permission-verify').run(args);
+      break;
+    }
     case 'permission-manage': {
       await require('../lib/permission/permission-manage').run(args);
       break;
@@ -1426,6 +1437,8 @@ async function dispatchCommand() {
       } else if (subCommand === 'check') {
         const { run: runIntegrationCheck } = require('../lib/integration/integration-check');
         await runIntegrationCheck(subArgs);
+      } else if (subCommand === 'verify' || subCommand === 'recover') {
+        await require('../lib/integration/integration-execution').run(subCommand, subArgs);
       } else if (subCommand === 'detail-log') {
         const { run: runIntegrationDetailLog } = require('../lib/integration/integration-detail-log');
         await runIntegrationDetailLog(subArgs);

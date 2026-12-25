@@ -142,7 +142,8 @@ const path = require('path');
 // 3,131,114 packed bytes on Node 20.18.1; advance one 16 KiB boundary.
 // Batch recovery, native Excel and approver changes together measure 3,152,677
 // packed bytes on Node 20. Allow room for small additions across releases.
-const MAX_TARBALL_BYTES = 3200 * 1024;
+// Node 20.18.1: workspace and 2026.12.25 combined tarball measures 3,344,272 bytes.
+const MAX_TARBALL_BYTES = 3280 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -361,7 +362,8 @@ const MAX_TARBALL_BYTES = 3200 * 1024;
 // The same combined build measures 11,374,078 unpacked bytes.
 // Multi-file workspace CLI, samples and guides: 946 entries, 11,662,446 unpacked bytes.
 // v2026.12.23 combined package: 11857047 unpacked bytes, no node_modules.
-const MAX_UNPACKED_BYTES = 11584 * 1024;
+// Combined package measures 12,018,229 bytes. Round up to 16 KiB.
+const MAX_UNPACKED_BYTES = 11744 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -437,7 +439,8 @@ const MAX_UNPACKED_BYTES = 11584 * 1024;
 // files. Raster originals stay outside npm; the catalog uses verified PC URLs.
 // The combined build ships 906 files, including the seed receipt lock.
 // Six formal runtime/reference additions; measured entries: 962.
-const MAX_ENTRY_COUNT = 962;
+// Includes 11 additional files from the automation, approval and form updates.
+const MAX_ENTRY_COUNT = 973;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [

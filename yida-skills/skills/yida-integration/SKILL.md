@@ -1,6 +1,6 @@
 ---
 name: yida-integration
-description: 配置宜搭自动化的执行时机和处理步骤，修改已有自动化，查看运行日志和设置异常提醒，也可复制、重命名或删除。节点参数按需读取通用节点说明。
+description: 配置宜搭自动化的执行时机和处理步骤，修改已有自动化，核验运行结果、恢复失败实例和设置异常提醒，也可复制、重命名或删除。节点参数按需读取通用节点说明。
 ---
 
 # 集成自动化
@@ -62,10 +62,11 @@ description: 配置宜搭自动化的执行时机和处理步骤，修改已有�
 | 获取数据时，用公式算出的结果来筛选，例如“库存小于申请数量的两倍”；或用公式决定进入哪个条件分支 | 通过 `use_skill` 加载 `yida-formula`，再读 [完整节点示例](../yida-formula/references/node-examples.md)，保留执行文本和编辑器内容 |
 | 开始节点触发过滤或分支的字段与字段比较 | 与取数筛选分别验收；尚未通过平台运行验收，不能由取数字段引用推断已可用，见 [条件与变量](../yida-flow-node-config/references/conditions-variables.md) |
 | 批量取数、新增或复制子表多行 | 使用 `integration create --spec`，读取通用技能的数据操作说明 |
-| 整图替换已有自动化 | 校验 `appType/formUuid/processCode`，明确告知“CLI 无法读取原有节点定义；本次将整体覆盖，原节点不保留”，获得确认后使用 `integration create ... --process-code <code> --replace` |
-| 更新已有自动化 | 读取 [修改已有自动化](references/operations.md#修改已有自动化)，先预览，核对创建时的完整记录后，只修改指定内容 |
+| 整图替换已有自动化 | 校验 `appType/formUuid/processCode`，明确告知“本次将整体覆盖，原节点不保留”，获得确认后使用 `integration create ... --process-code <code> --replace` |
+| 更新已有自动化 | 读取 [修改已有自动化](references/operations.md#修改已有自动化)，用 `--remote --dry-run` 读取节点，按真实 ID 预览变更，确认后局部保存 |
 | 查询、启停、查日志或设置异常提醒 | 读 [维护与运行排查](references/operations.md) |
 | 复制、重命名或删除 | 读 [日常管理](references/operations.md#日常管理)，先核对目标和影响 |
+| 核实自动化新增记录、排查失败或恢复 | 先用 `integration verify` 对照运行日志与业务结果。恢复须预览并经用户确认，见 [运行验收与恢复](references/operations.md#核实新增结果与恢复失败实例) |
 | 目标或归属不明确 | 先只读确认，不写入 |
 
 更新返回 `INTEGRATION_BASELINE_UNSAFE` 时，按原因核对可信基线和远端状态。写入前被阻断时 `remoteWrites=0`；已尝试写入后失败时，以回执中的 `remoteWrites`、`retrySafe` 和操作日志为准，不得自动重试。
@@ -74,7 +75,7 @@ description: 配置宜搭自动化的执行时机和处理步骤，修改已有�
 
 ```bash
 openyida integration create <appType> <formUuid> <flowName> [选项]
-openyida integration update <appType> <formUuid> <processCode> --patch <patch.json> [--dry-run] [--expect <fingerprint>] [--publish]
+openyida integration update <appType> <formUuid> <processCode> [--remote] [--patch <patch.json>] [--dry-run] [--expect <fingerprint>] [--confirm] [--publish]
 openyida integration list <appType> [--flow-types 1,2,3,5,6] [--form-uuid <uuid>] [--status y|n] [--json]
 openyida integration enable <appType> <formUuid> <processCode>
 openyida integration disable <appType> <formUuid> <processCode>
@@ -90,7 +91,7 @@ openyida integration diagnose --file <异常文件> [--json]
 | `flowName` | 新建自动化名称 |
 | `processCode` | 已有逻辑流 ID，从查询结果取得 |
 
-`update` 用创建时保存的完整记录核对原配置，再修改指定内容；原记录缺失或远端已变更时停止写入，详见 [修改已有自动化](references/operations.md#修改已有自动化)。创建选项、参数默认值及完整示例见 [CLI 选项与示例](references/cli-options.md)；多节点 JSON 见 [spec 编排示例](references/spec-authoring.md)；批量节点见 [批量数据示例](references/batch-data.md)。
+`update --remote` 通过原生设计器编译现有自动化，适用于触发与分支条件、字段映射、人员和节点编辑。使用创建时的双定义基线修改文字时省略 `--remote`，详见 [修改已有自动化](references/operations.md#修改已有自动化)。创建选项、参数默认值及完整示例见 [CLI 选项与示例](references/cli-options.md)；多节点 JSON 见 [spec 编排示例](references/spec-authoring.md)；批量节点见 [批量数据示例](references/batch-data.md)。
 
 ## 节点选择
 

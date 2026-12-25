@@ -1,6 +1,6 @@
 ---
 name: yida-create-form-page
-description: 新建或修改宜搭普通表单，添加业务字段、富文本、联动规则和数据源绑定。新建分组使用分割线，横向布局使用分栏；更新时保留未修改的字段和配置。历史分组转换使用 yida-form-layout-upgrade。
+description: 新建或修改宜搭普通表单，添加业务字段、富文本、联动规则、数据源绑定、加载与提交动作。新建分组使用分割线，横向布局使用分栏；更新时保留未修改的字段和配置。历史分组转换使用 yida-form-layout-upgrade。
 ---
 
 # 表单页面创建与更新
@@ -12,6 +12,10 @@ description: 新建或修改宜搭普通表单，添加业务字段、富文本�
 > 资源边界：本技能处理普通表单创建与更新。目标不明时先只读确认或询问用户。
 
 已有表单仅美化时，先进入 [ui-improve](../yida-design/sub_skill/ui-improve/SKILL.md)，确认视觉方案并完成可恢复备份后才改视觉属性；保留字段、校验、规则、数据源和动作，不用重新创建或重建组件树实现美化。自定义页 UI 优化也先走该流程，再按原运行时交接页面开发与发布。
+
+## 原生表单详情及关联列表
+
+普通表或流程表已有记录的详情布局先用 `openyida form-detail inspect <appType> <formUuid> --json` 核对模板、草稿、正式版本及来源表。按节点 ID 修改用 `layout --config`，发布用 `publish`，停用与恢复用 `disable` 和 `enable`。表级反向关联用 `relations --config`，同表多列按 OR 匹配，保存立即影响默认与自定义详情。每项命令均在操作名后传应用和表单 ID，先 `--dry-run` 展示差异并向用户确认，再用该次 `--apply <fingerprint>`，失败先重新 inspect。用 `verify --instance` 配合已知实例与预期 ID 核验正式详情。配置示例见 docs/guides/form-detail.md。
 
 ## Resource-First create/update 判定
 
@@ -55,6 +59,7 @@ description: 新建或修改宜搭普通表单，添加业务字段、富文本�
 |------|------|
 | 创建新表单 / 设计字段结构 | 本技能 `create` 模式 |
 | 增删改字段结构 | 本技能 `update` 模式 |
+| 表单级 JS 加载、提交前拦截、提交后动作 | 先读 [表单加载与提交动作](references/advanced-form-modes.md#表单加载与提交动作)，`patch` 模式使用 `form-action` |
 | 配置 OpenYida 尚未封装的平台字段属性/动作 | 本技能 `patch` 模式；字段事件动作使用原子 `field-action`，先读 [advanced-form-modes.md](references/advanced-form-modes.md) |
 | 字段显示隐藏、只读、自动赋值 | 本技能 `rule` 模式，先读 [advanced-form-modes.md](references/advanced-form-modes.md) |
 | 选项字段远程搜索数据源 | 本技能 `bind-datasource` 模式，先读 [advanced-form-modes.md](references/advanced-form-modes.md) |

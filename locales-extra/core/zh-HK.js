@@ -161,10 +161,11 @@ module.exports = {
     readback_mismatch: "儲存設定與回讀結果不一致，請保留備份並核對遠端檢視。",
   },
   integration_manage: {"failed": "Automation operation failed: {0}", "usage": "integration <monitor|copy|rename|delete> <appType> ...", "desc_monitor": "Read or save automation error monitors", "desc_copy": "Copy an automation as disabled", "desc_rename": "Rename an automation", "desc_delete": "Delete a disabled automation"},
+  permission_verify: {"description": "按授權成員實測頁面、資料和操作權限", "failed": "權限核驗未通過（{0}）", "usage": "openyida permission-verify <appType> --plan <file> [--subject <alias> | --compare <receipt1> <receipt2> ...] [--json]"},
   permission_manage: {"failed": "Permission group operation failed: {0}", "usage": "permission-manage <copy|rename|delete> <appType> <formUuid> <packageUuid> [--name name] [--dry-run] [--confirm]", "description": "Copy, rename or delete a permission group"},
   matrix_manage: {"failed": "Matrix operation failed: {0}", "usage": "matrix <list|detail|references|rows|create|update|delete|upsert-rows|delete-rows> [matrixId] [--file config.json] [--dry-run] [--confirm]", "description": "Manage permission matrix definitions, references and rows"},
   integration_baseline: {"failed": "Automation update stopped: {0}"},
-  integration_update_v2: {"usage": "integration update <appType> <formUuid> <processCode> --patch patch.json [--dry-run] [--expect fingerprint] [--publish]"},
+  integration_update_v2: {"usage": "integration update <appType> <formUuid> <processCode> [--remote] [--patch <patch.json>] [--dry-run] [--expect <fingerprint>] [--confirm] [--publish]"},
 
   conditional_actors: { unavailable: 'Conditional actors are unavailable or could not be verified.', invalid: 'Invalid conditional actors: {0}' },
   integration_triggers: {
@@ -223,6 +224,8 @@ module.exports = {
     invalidStrategy: "圖片要求應填寫為物件，按頁面列出圖片位置。",
   },
   help: {
+    cmd_form_detail: '管理原生表單詳情範本及關聯清單',
+    form_detail_error: '管理原生表單詳情範本及關聯清單 · {0}',
     cmd_custom_button: "原生自訂按鈕：查詢與配置表單、流程和頁面跳轉",
     cmd_form_message: "原生表單消息通知：觸發、接收對象與模板",
     cmd_check_design: '檢查設計文件、主題變數與 PRD 交接',
@@ -260,6 +263,7 @@ module.exports = {
     cmd_create_form: '建立表單頁面',
     cmd_list_form_icons: '列出可用的表單導覽圖示',
     cmd_validate_form: '本機校驗表單欄位 JSON',
+    cmd_patch_form: '修改表單配置，綁定載入和提交動作',
     cmd_update_form: '更新表單頁面',
     cmd_list_forms: '列出應用程式下的表單/頁面',
     cmd_form_view: "原生表單檢視：顯示欄、欄寬、凍結欄與篩選設定",
@@ -333,11 +337,14 @@ module.exports = {
     cmd_connector_more: '查看更多子命令',
     group_integration: '整合 & 釘釘',
     cmd_integration: '建立整合自動化邏輯流',
-    cmd_integration_update: 'Patch automation using a verified local dual-definition baseline',
+    cmd_integration_update: 'Edit automation using the native designer or a verified local baseline',
     cmd_integration_list: '列出整合自動化邏輯流',
     cmd_integration_enable: '啟用整合自動化邏輯流',
     cmd_integration_disable: '停用整合自動化邏輯流',
     cmd_integration_check: '檢查整合自動化異常執行日誌',
+    cmd_integration_verify: '核對自動化執行及業務結果',
+    cmd_integration_recover: '預覽或確認恢復失敗的自動化實例',
+    integration_execution_error: '自動化執行核驗未通過（{0}）',
     cmd_integration_detail_log: 'View integration automation run log details',
     cmd_integration_diagnose: '诊断集成自动化故障文本和常见配置坑',
     cmd_dingtalk_link: '生成釘釘 AppLink / 相容 dingtalk:// 跳轉連結',
@@ -502,7 +509,7 @@ module.exports = {
     forbidden_alias_get_schema_form_uuid_option: '`{0}` 使用第二個位置參數傳入 formUuid，不使用 `{1}`。',
     nearest_command_suggestion: '未知 OpenYida 指令根「{0}」。你是不是想用「{1}」？',
     run_help: '執行 openyida --help 查看說明',
-    integration_help: 'Usage: openyida integration <create|update|list|enable|disable|check|detail-log|diagnose|monitor|copy|rename|delete> ...',
+    integration_help: 'Usage: openyida integration <create|update|list|enable|disable|check|detail-log|diagnose|monitor|copy|rename|delete|verify|recover> ...',
     integration_unknown: '未知的 integration 子指令：{0}',
     integration_help_hint: '執行 openyida integration --help 查看可用子指令',
     integration_list_usage: '用法：openyida integration list <appType> [--form-uuid <uuid>] [--status y|n] [--key <kw>] [--size <n>] [--json]',
@@ -1063,6 +1070,8 @@ module.exports = {
     changes_parse_failed: '  ❌ 解析修改定義失敗：',
     patch_file_not_found: '补丁文件不存在: ',
     patch_must_not_be_empty: '补丁数组不能为空',
+    form_action_invalid: '無法綁定表單事件 {0}（{1}）',
+    form_action_unverified: '未能確認儲存結果，請先重新讀取。',
     patch_invalid_shape: '补丁必须是数组、{operations: []} 或单个操作对象',
     patch_parse_failed: '补丁 JSON 解析失败: ',
     action_event_conflict: '欄位「{0}」的 {1} 已綁定動作「{2}」；預設禁止靜默覆蓋。確認替換時明確設定 replaceExisting=true。',
@@ -2662,3 +2671,13 @@ module.exports.process_change_approver = {
   node_unverified: "無法核實目標節點的固定審批人。",
 };
 module.exports.cli.process_usage += '\n  edit <appType> <formUuid> [--patch-file <path>] [--dry-run | --save | --publish]  ' + module.exports.help.cmd_process_edit;
+
+Object.assign(module.exports.help, {
+  cmd_process_action: 'Preview a withdrawal, transfer, return or additional approval. Confirm once and verify.',
+  process_action_error: 'Process action blocked ({0})',
+  process_action_withdraw: 'Withdrawal ends this instance permanently and cancels active tasks.',
+  process_action_transfer: 'The recipient replaces the current approver and may be notified.',
+  process_action_add_sign: 'New approvers may receive tasks in the selected order.',
+  process_action_return: 'Returning may restart approvals or trigger automations.',
+});
+module.exports.cli.process_usage += '\n  action <appType> <formUuid> <processInstId> [options]  ' + module.exports.help.cmd_process_action;

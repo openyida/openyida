@@ -1575,10 +1575,12 @@ describe('OpenYida skill contracts', () => {
     expect(integration).toContain('## 命令选择');
     expect(integration).toContain('| 创建新自动化 | 使用 `integration create`，由 CLI 生成 `processCode` |');
     expect(integration).toContain('`integration create ... --process-code <code> --replace`');
-    expect(integration).toContain('CLI 无法读取原有节点定义；本次将整体覆盖，原节点不保留');
+    expect(integration).toContain('本次将整体覆盖，原节点不保留');
     expect(integration).toContain('[修改已有自动化](references/operations.md#修改已有自动化)');
     const update = readSkill('yida-skills/skills/yida-integration/references/operations.md');
     expect(update).toContain('没有可靠运行基线');
+    expect(update).toContain('--remote --dry-run');
+    expect(update).toContain('--confirm --expect');
     expect(update).toContain('不能把只含设计图');
     expect(integration).toContain('不得把 `integration update` 的 fail-closed 结果降级为 `integration create --process-code --replace`');
     expect(integration).toContain('`INTEGRATION_FULL_REPLACEMENT_REQUIRES_REPLACE`');

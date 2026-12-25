@@ -125,7 +125,7 @@ function runAnyWithEnv(args, extraEnv, cwd = ROOT, options = {}) {
 test('integration help includes detail-log in an extra locale', () => {
   const result = runAnyWithEnv(['integration', '--help'], { OPENYIDA_LANG: 'ja' });
   expect(result.status).toBe(0);
-  expect(result.output).toContain('integration <create|update|list|enable|disable|check|detail-log|diagnose|monitor|copy|rename|delete>');
+  expect(result.output).toContain('integration <create|update|list|enable|disable|check|detail-log|diagnose|monitor|copy|rename|delete|verify|recover>');
 });
 
 function createCodexWorkspace() {
@@ -854,7 +854,7 @@ describe('CLI offline smoke', () => {
     });
     expect(parsed.commands.find(entry => entry.id === 'integration.create').usage).toContain('--spec file.json');
     expect(parsed.commands.find(entry => entry.id === 'integration.update')).toMatchObject({
-      usage: 'openyida integration update <appType> <formUuid> <processCode> --patch <patch.json> [--dry-run] [--expect <fingerprint>] [--publish]',
+      usage: 'openyida integration update <appType> <formUuid> <processCode> [--remote] [--patch <patch.json>] [--dry-run] [--expect <fingerprint>] [--confirm] [--publish]',
       output: 'json',
       requires_login: true,
       side_effect: { kind: 'mixed', mutates_yida: true, mutates_local: true },

@@ -153,10 +153,11 @@ module.exports = {
     readback_mismatch: "A configuração salva difere da releitura. Mantenha o backup e confira a vista remota.",
   },
   integration_manage: {"failed": "Automation operation failed: {0}", "usage": "integration <monitor|copy|rename|delete> <appType> ...", "desc_monitor": "Read or save automation error monitors", "desc_copy": "Copy an automation as disabled", "desc_rename": "Rename an automation", "desc_delete": "Delete a disabled automation"},
+  permission_verify: {"description": "Verificar acesso a páginas, dados e ações por membro", "failed": "Falha na verificação de permissões ({0})", "usage": "openyida permission-verify <appType> --plan <file> [--subject <alias> | --compare <receipt1> <receipt2> ...] [--json]"},
   permission_manage: {"failed": "Permission group operation failed: {0}", "usage": "permission-manage <copy|rename|delete> <appType> <formUuid> <packageUuid> [--name name] [--dry-run] [--confirm]", "description": "Copy, rename or delete a permission group"},
   matrix_manage: {"failed": "Matrix operation failed: {0}", "usage": "matrix <list|detail|references|rows|create|update|delete|upsert-rows|delete-rows> [matrixId] [--file config.json] [--dry-run] [--confirm]", "description": "Manage permission matrix definitions, references and rows"},
   integration_baseline: {"failed": "Automation update stopped: {0}"},
-  integration_update_v2: {"usage": "integration update <appType> <formUuid> <processCode> --patch patch.json [--dry-run] [--expect fingerprint] [--publish]"},
+  integration_update_v2: {"usage": "integration update <appType> <formUuid> <processCode> [--remote] [--patch <patch.json>] [--dry-run] [--expect <fingerprint>] [--confirm] [--publish]"},
 
   conditional_actors: { unavailable: 'Conditional actors are unavailable or could not be verified.', invalid: 'Invalid conditional actors: {0}' },
   integration_triggers: {
@@ -215,6 +216,8 @@ module.exports = {
     invalidStrategy: "Os requisitos de imagens devem ser um objeto com as posições das imagens por página.",
   },
   help: {
+    cmd_form_detail: 'Gerir detalhes do formulário e listas relacionadas',
+    form_detail_error: 'Gerir detalhes do formulário e listas relacionadas · {0}',
     cmd_custom_button: "Botões personalizados: formulários, automações e links",
     cmd_form_message: "Native form notifications: triggers, recipients and templates",
     cmd_check_design: 'Validar documentos de design, variáveis do tema e entrega do PRD',
@@ -252,6 +255,7 @@ module.exports = {
     cmd_create_form: 'Criar página de formulário',
     cmd_list_form_icons: 'Listar ícones de navegação de formulário disponíveis',
     cmd_validate_form: 'Validate form field JSON locally',
+    cmd_patch_form: 'Editar formulário e vincular ações de carga e envio',
     cmd_update_form: 'Atualizar página de formulário',
     cmd_list_forms: 'Listar formulários/páginas de um app',
     cmd_form_view: "Vistas nativas: colunas, larguras, colunas fixas e filtros",
@@ -324,11 +328,14 @@ module.exports = {
     cmd_connector_more: 'Ver mais subcomandos',
     group_integration: 'Integração & DingTalk',
     cmd_integration: 'Criar fluxo de automação',
-    cmd_integration_update: 'Patch automation using a verified local dual-definition baseline',
+    cmd_integration_update: 'Edit automation using the native designer or a verified local baseline',
     cmd_integration_list: 'Listar fluxos de automação',
     cmd_integration_enable: 'Ativar fluxo de automação',
     cmd_integration_disable: 'Desativar fluxo de automação',
     cmd_integration_check: 'Check abnormal integration automation run logs',
+    cmd_integration_verify: 'Verificar a execução e os resultados da automação',
+    cmd_integration_recover: 'Visualizar ou confirmar a recuperação de uma automação com falha',
+    integration_execution_error: 'Falha ao verificar a automação ({0})',
     cmd_integration_detail_log: 'View integration automation run log details',
     cmd_integration_diagnose: 'Diagnose integration automation tickets and common pitfalls',
     cmd_dingtalk_link: 'Gerar links DingTalk AppLink / dingtalk:// legados',
@@ -506,7 +513,7 @@ module.exports = {
     forbidden_alias_get_schema_form_uuid_option: '`{0}` takes formUuid as the second positional argument, not `{1}`.',
     nearest_command_suggestion: 'Unknown OpenYida command root "{0}". Did you mean "{1}"?',
     run_help: 'Run openyida --help for usage',
-    integration_help: 'Usage: openyida integration <create|update|list|enable|disable|check|detail-log|diagnose|monitor|copy|rename|delete> ...',
+    integration_help: 'Usage: openyida integration <create|update|list|enable|disable|check|detail-log|diagnose|monitor|copy|rename|delete|verify|recover> ...',
     integration_unknown: 'Subcomando integration desconhecido: {0}',
     integration_help_hint: 'Use openyida integration --help para ver os subcomandos disponíveis',
     integration_list_usage: 'Uso: openyida integration list <appType> [--form-uuid <uuid>] [--status y|n] [--key <kw>] [--size <n>] [--json]',
@@ -1094,6 +1101,8 @@ module.exports = {
     changes_parse_failed: '  ❌ Failed to parse changes definition: ',
     patch_file_not_found: 'Patch file not found: ',
     patch_must_not_be_empty: 'Patch array must not be empty',
+    form_action_invalid: 'Falha ao vincular o evento {0} ({1})',
+    form_action_unverified: 'Gravação não confirmada. Releia antes de tentar novamente.',
     patch_invalid_shape: 'Patch must be an array, {operations: []}, or a single operation object',
     patch_parse_failed: 'Failed to parse patch JSON: ',
     action_event_conflict: 'Field "{0}" event {1} is already bound to action "{2}"; silent replacement is blocked. Set replaceExisting=true only after confirming replacement.',
@@ -2701,3 +2710,13 @@ module.exports.process_change_approver = {
   node_unverified: "Não foi possível verificar os aprovadores fixos do nó de destino.",
 };
 module.exports.cli.process_usage += '\n  edit <appType> <formUuid> [--patch-file <path>] [--dry-run | --save | --publish]  ' + module.exports.help.cmd_process_edit;
+
+Object.assign(module.exports.help, {
+  cmd_process_action: 'Preview a withdrawal, transfer, return or additional approval. Confirm once and verify.',
+  process_action_error: 'Process action blocked ({0})',
+  process_action_withdraw: 'Withdrawal ends this instance permanently and cancels active tasks.',
+  process_action_transfer: 'The recipient replaces the current approver and may be notified.',
+  process_action_add_sign: 'New approvers may receive tasks in the selected order.',
+  process_action_return: 'Returning may restart approvals or trigger automations.',
+});
+module.exports.cli.process_usage += '\n  action <appType> <formUuid> <processInstId> [options]  ' + module.exports.help.cmd_process_action;
