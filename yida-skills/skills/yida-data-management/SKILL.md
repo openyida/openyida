@@ -1,6 +1,6 @@
 ---
 name: yida-data-management
-description: 查询和维护宜搭表单、流程、任务和子表数据，查看普通表单变更历史和批量修改记录；清空普通记录的主表日期并保留原版本；data seed form/process 批量写入示例、转换日期、核验并返回实例 ID；支持流程当前审批人统计、任务转交和普通记录删除。历史实例版本升级须用户显式选择，并回读核验版本与字段值。
+description: 查询和维护宜搭表单、流程、任务和子表数据，查看普通表单变更历史和批量修改记录；清空普通记录的主表日期并保留原版本；data seed form/process 批量写入示例、转换日期、核验并返回实例 ID；支持流程当前审批人统计、发起人撤回、任务转交、退回、前后加签和普通记录删除。历史实例版本升级须用户显式选择，并回读核验版本与字段值。
 ---
 
 # 数据管理
@@ -322,14 +322,20 @@ openyida data query tasks <appType> --type todo|created|done|cc --normalized [--
 
 只读数量、流程详情和审批历史可独立使用 `task-center count / inspect`，无需选择自定义页面；返回含义与按需装配见[流程任务能力](../yida-canvas-data-binding/references/workflow-capabilities.md)。
 
+### 撤回申请、转交、退回与加签
+
+本人使用 `openyida process action <appType> <formUuid> <processInstId> --json` 查看当前操作、任务和候选。按[流程操作说明](references/process-task-transfer.md)带参数预览。确认前请用户先保存或放弃浏览器中未提交的修改，检查页面校验和公式已结束。存在未完成校验、代理或附件要求时停止。
+
+每次列明具体单号、办理人、目标、理由和通知影响。撤回会永久结束申请，退回可能重启审批和自动化，转交与加签可产生新待办。明确获得对这一单、这一动作的确认后，用相同参数和 `--apply <fingerprint> --confirm` 仅提交一次。指纹不代表授权。结果不明仅用 `--verify <receipt>` 只读核实，不重发，不代审批。
+
 ### 流程当前任务与管理员转交
 
 ```bash
 openyida data query process-tasks <appType> --process-inst-id <processInstanceId> --json
-openyida data transfer task <appType> --process-inst-id <processInstanceId> --form-uuid <formUuid> --to-user-id <userId> --expect-form-name <真实表单名称> --expect-form-type process [--remark '用户说明的理由'] [--task-id <taskId>] --json
+openyida data transfer task <appType> --process-inst-id <processInstanceId> --form-uuid <formUuid> --to-user-id <userId> --expect-form-name <真实表单名称> --expect-form-type process [--remark '用户说明的理由'] [--task-id <taskId>] --dry-run --json
 ```
 
-- 这是管理员对已有流程任务的转交；审批同意/拒绝仍使用 `execute task`，配置转交操作权限使用 `yida-process-rule`，流程代理使用 `yida-agent-center`。
+- 管理员转交默认只预览，旧脚本须增加上面的明确确认步骤。审批同意/拒绝仍使用 `execute task`，配置转交操作权限使用 `yida-process-rule`，流程代理使用 `yida-agent-center`。
 - 先查询流程确认实例及表单，再查询 `process-tasks` 展示任务、节点和实际处理人；明确接收人的真实 userId，名称有歧义时不能猜选。不要用“我的待办”代替指定流程的管理员任务查询。
 - 用户未说明转交理由时，省略 `--remark`，CLI 固定写“转交”；用户说明了理由时，使用其原话传入 `--remark`。不要自行添加“按用户要求”等理由，也不要为缺少理由追问用户。
 - `taskId` 来自任务接口 `content[].id`，CLI 同时输出字符串 `taskId`；禁止使用 `currentActivityInstances[].id`、`taskSequenceId`、`taskGroupId` 或从 URL 猜测任务 ID。

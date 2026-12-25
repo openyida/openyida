@@ -19,9 +19,17 @@ openyida code-workspace capabilities APP_ID --json
 
 切换应用、组织或环境后重新检查。此命令只读，不下载源码或创建测试版本；CLI 写入前再次检查，服务端独立鉴权。
 
-## 使用工作区
+## 按用户目标选择操作
 
-已有应用修改时，先确认是否生成应用草稿预览链接。按 [应用预览与源码保存](references/preview.md) 构建、保存草稿并生成预览链接、检查受影响页面，再按用户授权应用同一份草稿构建。测试环境关闭时，预览查看草稿，确认保存后应用立即生效；开启时先保存到测试草稿，再按用户要求发布。用户不选择技术版本。
+| 用户想做什么 | 执行顺序 | 完成标志 |
+|---|---|---|
+| 只在本机看效果 | `preview` | 本地链接，不写远端 |
+| 只保存源码 | `push` | 回读源码版本，应用页面没有更新 |
+| 看应用实际效果 | `build` → `app-preview` | 返回预览链接，已存源码，应用尚未保存 |
+| 确认使用预览结果 | `save-preview` | 测试关闭时核对在线版本，开启时核对测试草稿 |
+| 将已保存的测试草稿正式发布 | 按用户要求执行 `publish-application` | 核对在线版本和正式页面 |
+
+只要求预览就停在预览链接。测试关闭时，确认保存会立即生效。先读[应用预览与保存](references/preview.md)，按同一次预览的结果操作。只有明确指定测试版本或迁移时才用下方分步流程。
 
 代码工作区集中管理应用页面、组件和样式，操作需应用开发权限。单文件 Canvas 沿用原流程。
 
@@ -65,7 +73,7 @@ openyida code-workspace prepare-status APP_ID ./workspace-APP_ID --json
 1. 复用匹配目标应用的预置或已有编辑目录，保留本地修改；缺少可用工程时沿用上面的异步准备流程。准备期间继续独立工作，实际读写源码前再确认就绪。
 2. 将单条代码引用原样保存到工程外的 `reference.json`，运行 `openyida code-workspace resolve-selection APP_ID ./workspace-APP_ID --reference-file ./reference.json --json`。命令校验当前服务端版本、本地版本记录和选中原文，返回文件路径、准确选区和校验摘要，不修改源码。每次处理意见都要校验，不能沿用上次的 READY 结果。
 3. 读取完整文件及必要依赖，再按意见修改。旧选区的原文在当前文件中唯一时可重新定位。原文缺失、出现多次或本地版本过期时，先比较同步或请用户重新选择。意见来自未保存内容时，先取得完整草稿；只有选中片段时，不用它覆盖整份服务端文件。
-4. 汇总本轮修改后运行 lint；已有页面入口时，用 build 检查。构建自动选择执行位置；仅在本地检查时加 --build-location local。用户选择应用草稿预览时，先按 [应用预览与源码保存](references/preview.md) 检查受影响页面，再用 save-preview 保存；未选择实际预览时，按授权统一 push 并回读。更新测试版或正式版时，继续下文的构建和发布流程。
+4. 汇总意见后执行 `lint`。有页面入口时运行 `build`，只允许本地检查时加 `--build-location local`。按上表选择交付方式。
 
 ## 公共组件：编辑读草稿，新页读正式目录
 
@@ -98,7 +106,7 @@ CREATE 成功后，从 createdModuleIds[clientRef] 获取 moduleId，后续 UPDA
 
 只改组件名称、位置等信息时，也通过 push 发送一次 savePatch，无需上传未变化的文件。命令会重新读取同一 revision 下的文件和组件信息确认保存结果。结果不明时先查 current，避免重复 CREATE；成功后用返回 ID 更新后续操作文件。入口或组件信息无效时，修正后再提交整批变更。
 
-组件变更会产生新的源码快照 ID（sourceSnapshotId）。使用新快照重新构建、送测并正式发布后，新目录才会生效。移除组件后，新页签不再自动添加它，已有页面和源码继续保留。
+组件变更会产生新的源码快照 ID（sourceSnapshotId）。用新快照构建并确认保存。测试环境开启时，正式目录在应用发布后更新；关闭时，核对保存后的在线版本。移除组件后，新页签不再自动添加它，已有页面和源码继续保留。
 
 ## 选择多页面或单页面
 
@@ -135,9 +143,9 @@ pull 下载一个固定版本的完整源码包，核对 workspace.json、文件
 
 project.json 记录构建器 toolchainRef、依赖锁文件 lockfilePath 及其摘要 lockfileHash、运行协议 runtimeAbi 和页面入口 entries。entries 将入口 ID 对应到源码路径。没有 project.json 时，使用源码包中已保存的 buildRecipe 和 entries，记录在 .openyida/workspace.json。锁文件摘要必须匹配实际文件；配置缺失时先说明缺少哪一项，再补充可核实的配置。check 只检查文件和配置。
 
-## 完成本轮修改后统一保存
+## 只保存源码草稿
 
-选择应用草稿预览时，app-preview 已通过原资源服务保存源码、构建和页面绑定；用 save-preview 应用同一份草稿引用，并回读应用保存结果。测试环境关闭时保存后直接生效，开启时进入已授权的测试草稿，再按用户要求执行 publish-application APP_ID --json。以下 push 只保存源码，不能替代应用保存。
+以下命令仅保存源码。已有源码且只修改文件时，`app-preview` 会自动执行这一步，无需另行 `push`。新工程或组件目录变更见[预览前的准备](references/preview.md)。
 
 ```bash
 openyida code-workspace push APP_ID ./new-workspace --json
@@ -147,9 +155,9 @@ openyida code-workspace push APP_ID ./new-workspace --json
 
 上传后没有收到响应时，push 会读取一次 current。只有 revision 恰好增加 1，且文件大小、摘要和组件目录都与本轮修改一致，才恢复本地版本记录并返回 `responseRecovered:true`。无法确认时保留原错误，先查 current 再决定下一步，避免重复上传。
 
-先在本地完成编辑和预览，再统一 push。源码草稿可以在编译失败时保存；仅有公共组件、尚无页面 entries 的工程也可保存。需要构建、绑定页面或发布时，再声明真实可运行的页面入口。
+源码草稿可以在编译失败时保存；仅有公共组件、尚无页面 entries 的工程也可保存。需要构建、绑定页面或发布时，再声明真实可运行的页面入口。
 
-## 上传构建产物、送测与发布
+## 分步送测与发布（仅用于明确的测试版本操作）
 
 ### 1. 构建并上传产物
 
@@ -189,7 +197,7 @@ openyida code-workspace save-test-draft APP_ID ./new-workspace --draft-version A
 
 ACTUAL_DRAFT 填应用当前 DRAFT 测试版本号，STABLE_PUBLISH_ID 填本次操作的固定标识。后续发布同一构建或重试时复用这个标识。save-test-draft 通过 saveWorkspaceDraft 绑定构建，再用 getWorkspaceDraft 确认保存结果，不正式发布。
 
-新测试版本的资源清单最初为空。送测和发布会调用 startTest，将尚未修改的线上资源引用加入 DRAFT，同时保留本轮测试修改。随后在测试环境验证页面、数据、导航和交互。
+测试草稿可能已继承上一版资源。先核对当前草稿、构建和页面引用，保留本轮测试修改。随后在测试环境验证页面、数据、导航和交互。
 
 ### 4. 按用户要求正式发布
 

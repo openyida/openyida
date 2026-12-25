@@ -470,9 +470,8 @@ openyida connector list
 openyida integration create APP_XXX FORM_XXX "Sync customer data"
 openyida integration create APP_XXX FORM_XXX "Approval result notify" \
   --events processFinish --approval-actions agree,disagree --receivers 123456
-# Capability probe only; currently fails closed before auth/spec reads/remote writes
-openyida integration update APP_XXX FORM_XXX LPROC_XXX \
-  --spec .cache/openyida/integration/desired-spec.json
+openyida integration update APP_XXX FORM_XXX LPROC_XXX --remote --dry-run
+openyida integration update APP_XXX FORM_XXX LPROC_XXX --remote --patch edits.json --dry-run
 openyida create-report APP_XXX "Sales Dashboard" .cache/openyida/reports/charts.json
 openyida append-chart APP_XXX REPORT_XXX .cache/openyida/reports/chart.json
 
@@ -709,7 +708,7 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | `openyida create-form validate-fields <fieldsJsonOrFile> [--json]` | Validate form field JSON locally |
 | `openyida create-form update <appType> <formUuid> (<changesJsonOrFile> \| --data-file <changesJsonOrFile>) [--force] [--locale zh_CN\|en_US\|ja_JP] [--open\|--no-open]` | Update a form page |
 | `openyida create-form resume <appType> <formUuid> <fieldsJsonOrFile> [--require-saved-schema] [--json]` | Update a form page |
-| `openyida create-form patch <appType> <formUuid> <patchJsonOrFile> [--force] [--open\|--no-open]` | Update a form page |
+| `openyida create-form patch <appType> <formUuid> <patchJsonOrFile> [--force] [--open\|--no-open]` | Patch form settings and bind load and submit actions |
 | `openyida create-form rule <appType> <formUuid> <rulesJsonOrFile> [--open\|--no-open]` | Update a form page |
 | `openyida create-form validation <appType> <formUuid> <validationsJsonOrFile> [--open\|--no-open]` | Update a form page |
 | `openyida add-validation <appType> <formUuid> --field <labelOrId> --type <phone\|regex\|idCard\|email\|...> [--message <text>]` | Update a form page |
@@ -719,6 +718,7 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | `openyida aggregate-table <list\|create-empty\|inspect\|preview\|save\|publish\|status\|query> <appType> ...` | Manage aggregate tables (virtualView) |
 | `openyida print-template <list\|inspect\|fields\|build\|create\|copy\|save\|restore\|settings\|status\|order\|render\|files> <appType> <formUuid> [templateId] [--config <file>] [--scene <order\|quotation\|delivery\|receipt\|approval\|codes>] [--bindings <file>] [--name <title>] [--expected-hash <hash>] [--backup <file>] [--out <file>] [--status START\|STOP] [--instance <id>] [--page <n>] [--size <n>] [--allow-permission-change] [--json] \| print-template <list\|render> --detail-url <url> [--template-id <id>] [--json]` | Manage native YiDA print templates, generate document layouts, back up, restore and request PDFs |
 | `openyida form-view <list\|inspect\|save\|create\|order\|rename\|add-button> <appType> <formUuid> [viewUuid] [--config <file>] [--name <title>] [--button <buttonUuid>] [--with-config] [--expected-hash <hash>] [--backup <file>] [--replace] [--json]` | Native form views: list, inspect and configure columns, widths, frozen columns and filters |
+| `openyida form-detail <inspect\|layout\|publish\|enable\|disable\|relations\|verify> <appType> <formUuid> [--config <file>] [--instance <id>] [--dry-run \| --apply <fingerprint>] [--json]` | Manage native form detail layouts and related lists |
 | `openyida custom-button <list\|inspect\|options\|create\|update\|delete> <appType> <formUuid> [buttonUuid] [--config <file>] [--expected-hash <hash>] [--backup <file>] [--yes] [--json]` | Native custom buttons: inspect and configure form edits, automation flows and page links |
 | `openyida form-message <list\|inspect\|options\|create\|update\|delete> <appType> <formUuid> [messageId] [--config <file>] [--expected-hash <hash>] [--backup <file>] [--yes] [--json]` | Native form notifications: inspect triggers, recipients and templates, then safely maintain bindings |
 | `openyida get-schema <appType> (<formUuid>\|--all) [--compact] [--resolve-fields <labelsOrIds>] [--summary-json\|--field-map-json\|--analysis-json] [--canvas-source-dir <dir>] [--output-dir <dir>] [--keyword <text>] [--concurrency N] [--retries N] [--json]` | Get one form Schema or all form Schemas |
@@ -779,7 +779,7 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | `openyida data update process <appType> --process-inst-id <processInstanceId> --form-uuid <formUuid> (--data-json <JSON>\|--data-file .cache/openyida/data.json) --expect-form-name <name> --expect-form-type process [--resolve-aliases] [--verify-write]` |  |
 | `openyida data query operation-records <appType> --process-inst-id <processInstanceId>` |  |
 | `openyida data query process-tasks <appType> --process-inst-id <processInstanceId> [--json]` |  |
-| `openyida data transfer task <appType> --process-inst-id <processInstanceId> --form-uuid <formUuid> --to-user-id <userId> --expect-form-name <name> --expect-form-type process [--remark <text>] [--task-id <taskId>] [--json]` |  |
+| `openyida data transfer task <appType> --process-inst-id <processInstanceId> --form-uuid <formUuid> --to-user-id <userId> --expect-form-name <name> --expect-form-type process [--remark <text>] [--task-id <taskId>] [--dry-run \| --apply <fingerprint> --confirm] [--json]` |  |
 | `openyida data execute task <appType> --task-id <taskId> --process-inst-id <processInstanceId> --form-uuid <formUuid> --expect-form-name <name> --expect-form-type process --out-result <AGREE\|DISAGREE> --remark <text> [--data-json JSON\|--data-file .cache/openyida/data.json] [--resolve-aliases] [--no-execute-expressions y]` |  |
 | `openyida data query tasks <appType> --type <todo\|created\|done\|submitted\|cc> [--transport app-v1\|app-query] [--page N] [--size N] [--keyword TEXT] [--normalized] [--process-codes JSON] [--instance-status STATUS]` |  |
 | `openyida data query tasks <appType> --type todo --transport app-query [--originators JSON] [--instance-create-from MS] [--instance-create-to MS] [--task-create-from MS] [--task-create-to MS]` |  |
@@ -789,6 +789,7 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | `openyida read-dingtalk-tingji <taskUuid> [--json]` | Fetch DingTalk Tingji details by task UUID |
 | `openyida get-permission <appType> <formUuid> [--package-uuid <packageUuid>] [--package-type <FORM_PACKAGE_VIEW\|FORM_PACKAGE_START>] [--check-matrix] [--json]` | Query form permission config |
 | `openyida save-permission <appType> <formUuid> [--package-type <FORM_PACKAGE_VIEW\|FORM_PACKAGE_START>] [--package-uuid <packageUuid>\|--create --name <name>] [--data-permission <json>] [--action-permission <json>] [--field-permission <json>] [--members <userIds>\|--roles <roleIds>\|--all-members\|--matrix <json>] [--confirm-member-replace] [--conditions-file <conditions.json>] [--owner-field <fieldId>] [--field-access <fieldId:view\|edit\|hidden\|encrypt>] [--field-default <access>] [--dry-run]` | Save form permission config |
+| `openyida permission-verify <appType> --plan <file> [--subject <alias> \| --compare <receipt1> <receipt2> ...] [--json]` | Verify actual page, data and operation permissions per member |
 | `openyida permission-manage <copy\|rename\|delete> <appType> <formUuid> <packageUuid> [--name <name>] [--package-type <type>] [--dry-run] [--confirm]` | Copy, rename or delete a permission group |
 | `openyida matrix <list\|detail\|references\|rows\|create\|update\|delete\|upsert-rows\|delete-rows> [matrixId] [--file config.json] [--page 1] [--limit 20] [--expect hash] [--dry-run] [--confirm]` | Manage permission matrix definitions, references and rows |
 | `openyida corp-manager <search-user\|list\|add\|remove\|address-book> ...` | Manage platform admins and address book permissions |
@@ -806,6 +807,7 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | `openyida ai-form-setting <get\|fields\|models\|enable\|disable\|save> <appType> ...` | Manage process form AI approval prompts |
 | `openyida process preview <appType> ...` | Preview process instance (visual flowchart) |
 | `openyida process fields <appType> <formUuid> [--json]` | Check process designer field loading and subtable field paths |
+| `openyida process action <appType> <formUuid> <processInstId> [options]` | Preview a withdrawal, transfer, return or additional approval. Confirm once and verify. |
 | `openyida process edit <appType> <formUuid> [--patch-file <path>] [options]` | Edit approval nodes, recipients and branch conditions |
 | `openyida process change-approver <appType> <formUuid> <nodeId> --from <userId> --to <userId> [options]` | Preview, save, or publish a fixed approver change |
 
@@ -855,7 +857,7 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | Command | Description |
 |---------|-------------|
 | `openyida integration create <appType> <formUuid> <flowName> [--spec file.json] [--publish] [--connector-system-token-app <appType>]` | Create integration automation flow |
-| `openyida integration update <appType> <formUuid> <processCode> --patch <patch.json> [--dry-run] [--expect <fingerprint>] [--publish]` | Patch automation using a verified local dual-definition baseline |
+| `openyida integration update <appType> <formUuid> <processCode> [--remote] [--patch <patch.json>] [--dry-run] [--expect <fingerprint>] [--confirm] [--publish]` | Edit automation using the native designer or a verified local baseline |
 | `openyida integration copy <appType> <formUuid> <processCode> --name <name> [--dry-run]` | Copy an automation as disabled |
 | `openyida integration rename <appType> <formUuid> <processCode> --name <name> [--dry-run]` | Rename an automation |
 | `openyida integration delete <appType> <formUuid> <processCode> --confirm [--dry-run]` | Delete a disabled automation |
@@ -866,6 +868,8 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | `openyida integration check <appType...>` | Check abnormal integration automation run logs |
 | `openyida integration detail-log <appType> <procInstId> [--json] [--include-params]` | View integration automation run log details |
 | `openyida integration ai-options <appType> [--scope all\|models\|agents] [--agent-ref <ref>] [--json]` | List available AI models and agents for integration automation nodes |
+| `openyida integration verify <appType> <formUuid> <processCode> --source <formInstId> --expect <file> [--run <procInstId>] [--json]` | Verify automation execution and business effects |
+| `openyida integration recover <appType> <formUuid> <processCode> --source <formInstId> --expect <file> (--dry-run \| --apply <fingerprint>) [--json]` | Preview or confirm recovery of a failed automation |
 | `openyida integration diagnose (--text <text>\|--file <path>\|--rules) [--json]` | Diagnose integration automation tickets and common pitfalls |
 | `openyida dingtalk-link <url> [--target fullScreen] [--legacy-scheme] [--json]` | Generate DingTalk AppLink / legacy dingtalk:// page links |
 
@@ -910,6 +914,10 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 <!-- OPENYIDA_COMMANDS_END -->
 
 `update-form-config` changes only the resolved content locale (`--locale` overrides the usual environment/domain selection), preserving other translations and title metadata. Use `keep` to retain navigation. Unchanged title and navigation skip saving; title-only changes use the dedicated title endpoint. Navigation changes require a complete supported configuration snapshot: null/missing fields or empty defaulted fields cause `CONFIG_PRESERVATION_UNSUPPORTED` before saving. In that case, change navigation in the platform. An unreadable localized title causes `CONFIG_READ_FAILED` without saving.
+
+### Verify form permissions
+
+With `openyida permission-verify`, `hidden` checks visibility on the detail page and list. Set separate expectations for page responses and data APIs to check whether they return the value. See the [verification plan](yida-skills/skills/yida-form-permission/references/verify.md).
 
 ### Personal tasks and process progress
 
@@ -973,7 +981,7 @@ Form field definitions can include `alias` or `componentAlias` to populate Yida 
 
 Custom pages use the programmable data card query API to compute metrics, trends, and grouped statistics on the server. Recharts is the default chart library; use `yida-chart` for explicit ECharts requirements. Use `yida-report` when the user chooses a native Yida report page.
 
-`openyida integration create` supports form events (`insert`, `update`, `delete`, `comment`) and approval events (`processFinish`, `activityTask`; aliases: `approval`, `approvalNode`). For native record buttons on ordinary forms, use `--spec` with `trigger: {"type":"customButton"}` and `nodes`. Publish the flow before binding its `processCode` through `custom-button` with action `invokeFlow`. Approval events require `--approval-actions agree,disagree,terminated`; `activityTask` also requires `--approval-node-ids <nodeId,...>`. Passing `--process-code` selects a full graph replacement and now requires explicit `--replace`; it is not a safe update. `integration update` supports previewing and applying limited node patches to disabled automations with a trusted local baseline, including node names, descriptions and message titles/bodies. It checks the remote version, saves a backup and verifies the saved result. Without a trusted baseline or when the patch exceeds the supported fields, it returns `PLATFORM_PROBE_REQUIRED` without writing. See the [maintenance guide](yida-skills/skills/yida-integration/references/operations.md) for preview, fingerprint and publication examples.
+`openyida integration create` supports form events (`insert`, `update`, `delete`, `comment`) and approval events (`processFinish`, `activityTask`; aliases: `approval`, `approvalNode`). For native record buttons on ordinary forms, use `--spec` with `trigger: {"type":"customButton"}` and `nodes`. Publish the flow before binding its `processCode` through `custom-button` with action `invokeFlow`. Approval events require `--approval-actions agree,disagree,terminated`; `activityTask` also requires `--approval-node-ids <nodeId,...>`. Full graph replacement requires `--process-code` and `--replace`. For targeted edits, use `integration update --remote` with local Playwright and Chromium. Disable the flow before previewing the final patch. Apply with `--confirm --expect <preview>` and include `--publish` during both steps to publish. See the [maintenance guide](yida-skills/skills/yida-integration/references/operations.md) for preview, fingerprint and publication examples.
 
 ### Connect a Local Agent
 

@@ -140,6 +140,49 @@ test.each(['APP_DRAFT', 'TEST'])('preview/save/publish uses the confirmed bytes 
   expect(f.api.version.mock.calls.filter(([action]) => action === 'publishDraft')).toHaveLength(mode === 'TEST' ? 1 : 0);
   expect(f.api.version.mock.calls.some(([action]) => action === 'createTestVersion')).toBe(false);
 });
+test('preview guide commands match the CLI and stop before applying the preview', () => {
+  const guide = fs.readFileSync(path.join(__dirname, '../yida-skills/skills/yida-code-workspace/references/preview.md'), 'utf8');
+  const actions = guide.split('\n').filter(line => line.startsWith('openyida code-workspace '))
+    .map(line => parseArgs(line.split(' ').slice(2)).action);
+  expect(actions).toEqual(['build', 'app-preview', 'save-preview']);
+  expect(guide.split('openyida code-workspace save-preview')[0]).toContain('applicationSaved=false');
+  expect(guide).toContain('TEST_SAVED');
+  expect(guide).toContain('effective=false');
+});
+
+test('new local projects explain how to establish a revision before preview', async () => {
+  await expect(execute({ ...options, action: 'app-preview' }, {})).rejects.toThrow('--expected-revision 0');
+});
+
+test.each([
+  ['bindings', '{'],
+  ['bindings', 'null'],
+  ['bindings', '{"FORM-A":{"canvas":"unknown"}}'],
+  ['schema-patches', '[]'],
+  ['schema-patches', '{"FORM-A":{"pages":[]}}'],
+  ['schema-patches', '{"FORM-PREVIEW-new":{"pages":{}}}'],
+])('invalid --%s fails before any draft or upload (%s)', async (key, json) => {
+  const f = await applicationFixture('APP_DRAFT', false);
+  const file = path.join(options.directory, '.openyida', 'input.json');
+  fs.writeFileSync(file, json);
+  await expect(execute({ ...options, action: 'app-preview', [key]: file }, f.api))
+    .rejects.toThrow('--' + key);
+  for (const method of ['version', 'multipart', 'post']) { expect(f.api[method]).not.toHaveBeenCalled(); }
+});
+
+test('preview forwards validated page mappings without applying them', async () => {
+  const f = await applicationFixture('TEST', false);
+  const bindings = { 'FORM-HOME': { canvas: 'home' } };
+  const temporaryPages = { 'FORM-PREVIEW-new': { pages: [{ componentsTree: [] }] } };
+  const input = { ...options, action: 'app-preview' };
+  for (const [key, value] of Object.entries({ bindings, 'schema-patches': temporaryPages })) {
+    input[key] = path.join(options.directory, '.openyida', key + '.json');
+    fs.writeFileSync(input[key], JSON.stringify(value));
+  }
+  await expect(execute(input, f.api)).resolves.toMatchObject({ applicationSaved: false, published: false });
+  expect(JSON.parse(f.api.post.mock.calls[0][1].metadata)).toMatchObject({ bindings, temporaryPages });
+});
+
 test('failed preview registration can resume the staged source without recompiling', async () => {
   const f = await applicationFixture('APP_DRAFT', false);
   f.failures.registration = true;

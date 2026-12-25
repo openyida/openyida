@@ -120,7 +120,8 @@ const path = require('path');
 // entries are shipped. Retain the next 16 KiB compressed boundary only.
 // AI automation nodes add two runtime modules. Node 20.18.1 measures
 // 3,598,896 packed bytes; retain the next 16 KiB boundary.
-const MAX_TARBALL_BYTES = 3520 * 1024;
+// Integrated workspace, forms and automation: Node 20 packs 3,650,114 bytes, 13,064,293 unpacked, 1,080 entries.
+const MAX_TARBALL_BYTES = 3568 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -308,7 +309,7 @@ const MAX_TARBALL_BYTES = 3520 * 1024;
 // node_modules entries. Advance to the next 16 KiB boundary only.
 // AI automation nodes and their guides measure 12,897,156 unpacked bytes;
 // retain the next 16 KiB boundary with no node_modules entries.
-const MAX_UNPACKED_BYTES = 12608 * 1024;
+const MAX_UNPACKED_BYTES = 12768 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -365,7 +366,7 @@ const MAX_UNPACKED_BYTES = 12608 * 1024;
 // 830 shipped files; keep compressed, unpacked and per-file byte budgets unchanged.
 // WORKSPACE adds the compiler, template reader and a pinned starter JSON.
 // Node 22: 1,051 entries, 12,623,976 unpacked bytes.
-const MAX_ENTRY_COUNT = 1069;
+const MAX_ENTRY_COUNT = 1080;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [

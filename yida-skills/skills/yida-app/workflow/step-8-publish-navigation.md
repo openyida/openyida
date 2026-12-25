@@ -19,7 +19,7 @@ Fast 按 [阶段输入映射](../references/fast-context.md) 直接使用已确�
 
 ## 多文件工作区页面
 
-页面已有 V2 绑定，或本轮使用多文件应用代码时，加载 `yida-code-workspace`，按[应用预览与源码保存](../../yida-code-workspace/references/preview.md)统一 build、app-preview 和 save-preview。新建页面或更换入口时使用该流程的 schema-patches/bindings；沿用预览返回的草稿版本、源码摘要和同一份构建，不再执行单页 publish。
+页面已有 V2 绑定，或本轮使用多文件应用代码时，加载 `yida-code-workspace`，按[应用预览与保存](../../yida-code-workspace/references/preview.md)先 build，再 app-preview。只要预览就交付链接，确认保存后才执行 save-preview。新建页面用 `--schema-patches`，更换入口用 `--bindings`；沿用预览返回的草稿版本、源码摘要和同一份构建，不再执行单页 publish。
 
 测试环境关闭时，save-preview 成功后直接生效；开启时先 start-test，保存结果为 TEST_SAVED，正式访问仍为上一版，再按用户要求执行 publish-application。分别核对保存未发布、发布后的正式访问结果。已有 push/build/register/bind 流程仍可用于明确的测试版本操作，其 save-test-draft/publish 使用实际 DRAFT 版本号和固定 publish-id。
 

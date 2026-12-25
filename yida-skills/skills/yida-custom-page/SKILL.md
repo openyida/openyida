@@ -5,9 +5,9 @@ description: JSX 自定义页面开发规范（React 16 平台 Jsx 组件、expo
 
 # JSX 自定义页面开发
 
-修改已有应用的页面或代码时，先通过 use_skill 加载 `yida-code-workspace`，用 prepare 在后台准备源码。云端复用属于目标应用的已有目录，其他 Agent 下载到新目录。下载期间继续独立工作，编辑前检查 prepare-status。确认没有工作区或功能未启用时，继续 JSX 单页流程；读取失败时先处理错误。
+修改已有页面先读 Schema。发现 `YidaCodeCanvas.props.codeBundle.version` 为字符串 `"2"`，直接交给 `yida-code-workspace`。先查 `capabilities`，开放后用 `prepare` 准备源码，`prepare-status` 返回 `READY` 后再编辑。未开放、无源码或读取失败时保留 V2 绑定，停止并说明原因。只有确认是传统 JSX 单页时才走下文流程。
 
-页面已有 V2 绑定时，使用 `yida-code-workspace` 编辑和发布。下文 React 16、renderJsx 和单页 publish 用于已有平台 JSX 页面；迁移到应用代码时按 `yida-canvas-upgrade` 与工作区迁移指引转换源码。
+下文 React 16、renderJsx 和单页 publish 用于已有平台 JSX 页面；迁移到应用代码时按 `yida-canvas-upgrade` 与工作区迁移指引转换源码。
 
 新增附件/图片上传时，按 [OpenAPI 文件上传](../yida-canvas-custom-page/references/file-upload.md) 提取 `file-upload-client`，合并共享函数后使用 `createYidaFileClient(window)`；选择文件后上传并确认，保存后用真实实例 ID 绑定。接口仅支持登录用户；旧 `/ossSign` 指引仅用于维护已有旧链路。
 

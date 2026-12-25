@@ -168,10 +168,11 @@ module.exports = {
     readback_mismatch: "保存設定と再取得結果が一致しません。バックアップを保持し、リモート設定を確認してください。",
   },
   integration_manage: {"failed": "Automation operation failed: {0}", "usage": "integration <monitor|copy|rename|delete> <appType> ...", "desc_monitor": "Read or save automation error monitors", "desc_copy": "Copy an automation as disabled", "desc_rename": "Rename an automation", "desc_delete": "Delete a disabled automation"},
+  permission_verify: {"description": "メンバーごとにページ、データ、操作の権限を検証", "failed": "権限の検証に失敗しました（{0}）", "usage": "openyida permission-verify <appType> --plan <file> [--subject <alias> | --compare <receipt1> <receipt2> ...] [--json]"},
   permission_manage: {"failed": "Permission group operation failed: {0}", "usage": "permission-manage <copy|rename|delete> <appType> <formUuid> <packageUuid> [--name name] [--dry-run] [--confirm]", "description": "Copy, rename or delete a permission group"},
   matrix_manage: {"failed": "Matrix operation failed: {0}", "usage": "matrix <list|detail|references|rows|create|update|delete|upsert-rows|delete-rows> [matrixId] [--file config.json] [--dry-run] [--confirm]", "description": "Manage permission matrix definitions, references and rows"},
   integration_baseline: {"failed": "Automation update stopped: {0}"},
-  integration_update_v2: {"usage": "integration update <appType> <formUuid> <processCode> --patch patch.json [--dry-run] [--expect fingerprint] [--publish]"},
+  integration_update_v2: {"usage": "integration update <appType> <formUuid> <processCode> [--remote] [--patch <patch.json>] [--dry-run] [--expect <fingerprint>] [--confirm] [--publish]"},
   integration_ai_options: { usage: 'Usage: openyida integration ai-options <appType> [--scope all|models|agents] [--agent-ref <ref>] [--json]' },
 
   conditional_actors: { unavailable: 'Conditional actors are unavailable or could not be verified.', invalid: 'Invalid conditional actors: {0}' },
@@ -231,6 +232,8 @@ module.exports = {
     invalidStrategy: "画像の要件は、ページごとの画像の配置を記述したオブジェクトで指定してください。",
   },
   help: {
+    cmd_form_detail: 'フォーム詳細と関連リストを管理',
+    form_detail_error: 'フォーム詳細と関連リストを管理 · {0}',
     cmd_custom_button: "カスタムボタン：フォーム編集、自動化フロー、ページリンクの設定",
     cmd_form_message: "Native form notifications: triggers, recipients and templates",
     cmd_check_design: 'デザイン文書、テーマ変数、PRD の引き継ぎを検証',
@@ -269,6 +272,7 @@ module.exports = {
     cmd_list_form_icons: '利用可能なフォームナビゲーションアイコンを一覧表示',
     cmd_draft_form: '標準入力のフォーム下書きに変更を適用し、結果を JSON で出力',
     cmd_validate_form: 'フォームフィールド JSON をローカル検証',
+    cmd_patch_form: 'フォーム設定と読み込み・送信アクションを変更',
     cmd_update_form: 'フォームページを更新',
     cmd_list_forms: 'アプリ内のフォーム/ページを一覧表示',
     cmd_form_view: "フォームビューの列表示・幅・固定列・フィルターを管理",
@@ -342,11 +346,14 @@ module.exports = {
     cmd_connector_more: 'その他のサブコマンドを表示',
     group_integration: '統合 & DingTalk',
     cmd_integration: '統合自動化フローを作成',
-    cmd_integration_update: 'Patch automation using a verified local dual-definition baseline',
+    cmd_integration_update: 'Edit automation using the native designer or a verified local baseline',
     cmd_integration_list: '統合自動化フローを一覧表示',
     cmd_integration_enable: '統合自動化フローを有効化',
     cmd_integration_disable: '統合自動化フローを無効化',
     cmd_integration_check: 'Check abnormal integration automation run logs',
+    cmd_integration_verify: '自動化の実行と業務結果を検証',
+    cmd_integration_recover: '失敗した自動化の復旧をプレビューまたは確定',
+    integration_execution_error: '自動化の検証に失敗しました（{0}）',
     cmd_integration_detail_log: 'View integration automation run log details',
     cmd_integration_ai_options: 'List available AI models and agents for integration automation nodes',
     cmd_integration_diagnose: 'Diagnose integration automation tickets and common pitfalls',
@@ -515,7 +522,7 @@ module.exports = {
     forbidden_alias_get_schema_form_uuid_option: '`{0}` は formUuid を 2 番目の位置引数として受け取ります。`{1}` は使用しません。',
     nearest_command_suggestion: '不明な OpenYida コマンドルート「{0}」。もしかして「{1}」ですか？',
     run_help: 'openyida --help を実行してヘルプを確認してください',
-    integration_help: 'Usage: openyida integration <create|update|list|enable|disable|check|detail-log|diagnose|monitor|copy|rename|delete> ...',
+    integration_help: 'Usage: openyida integration <create|update|list|enable|disable|check|detail-log|diagnose|monitor|copy|rename|delete|verify|recover> ...',
     integration_unknown: '不明な integration サブコマンド: {0}',
     integration_help_hint: '利用可能なサブコマンドは openyida integration --help で確認してください',
     integration_list_usage: '使用方法: openyida integration list <appType> [--form-uuid <uuid>] [--status y|n] [--key <kw>] [--size <n>] [--json]',
@@ -1085,6 +1092,8 @@ module.exports = {
     changes_parse_failed: '  ❌ 変更定義の解析に失敗しました: ',
     patch_file_not_found: 'Patch file not found: ',
     patch_must_not_be_empty: 'Patch array must not be empty',
+    form_action_invalid: 'フォームイベント {0} を設定できません（{1}）',
+    form_action_unverified: '保存結果が不明です。再試行前に再取得してください。',
     patch_invalid_shape: 'Patch must be an array, {operations: []}, or a single operation object',
     patch_parse_failed: 'Failed to parse patch JSON: ',
     action_event_conflict: 'Field "{0}" event {1} is already bound to action "{2}"; silent replacement is blocked. Set replaceExisting=true only after confirming replacement.',
@@ -2651,3 +2660,13 @@ module.exports.process_change_approver = {
   node_unverified: "対象ノードの固定承認者を確認できません。",
 };
 module.exports.cli.process_usage += '\n  edit <appType> <formUuid> [--patch-file <path>] [--dry-run | --save | --publish]  ' + module.exports.help.cmd_process_edit;
+
+Object.assign(module.exports.help, {
+  cmd_process_action: 'Preview a withdrawal, transfer, return or additional approval. Confirm once and verify.',
+  process_action_error: 'Process action blocked ({0})',
+  process_action_withdraw: 'Withdrawal ends this instance permanently and cancels active tasks.',
+  process_action_transfer: 'The recipient replaces the current approver and may be notified.',
+  process_action_add_sign: 'New approvers may receive tasks in the selected order.',
+  process_action_return: 'Returning may restart approvals or trigger automations.',
+});
+module.exports.cli.process_usage += '\n  action <appType> <formUuid> <processInstId> [options]  ' + module.exports.help.cmd_process_action;
