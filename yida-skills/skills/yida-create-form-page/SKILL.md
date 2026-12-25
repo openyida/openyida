@@ -13,6 +13,10 @@ description: 新建或修改宜搭普通表单，添加业务字段、富文本�
 
 已有表单仅美化时，先进入 [ui-improve](../yida-design/sub_skill/ui-improve/SKILL.md)，确认视觉方案并完成可恢复备份后才改视觉属性；保留字段、校验、规则、数据源和动作，不用重新创建或重建组件树实现美化。自定义页 UI 优化也先走该流程，再按原运行时交接页面开发与发布。
 
+## 原生表单详情及关联列表
+
+普通表或流程表已有记录的详情布局先用 `openyida form-detail inspect <appType> <formUuid> --json` 核对模板、草稿、正式版本及来源表。按节点 ID 修改用 `layout --config`，发布用 `publish`，停用与恢复用 `disable` 和 `enable`。表级反向关联用 `relations --config`，同表多列按 OR 匹配，保存立即影响默认与自定义详情。每项命令均在操作名后传应用和表单 ID，先 `--dry-run` 展示差异并向用户确认，再用该次 `--apply <fingerprint>`，失败先重新 inspect。用 `verify --instance` 配合已知实例与预期 ID 核验正式详情。配置示例见 docs/guides/form-detail.md。
+
 ## Resource-First create/update 判定
 
 执行本技能前必须先解析 app/form resource context：

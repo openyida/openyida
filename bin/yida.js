@@ -937,6 +937,11 @@ async function dispatchCommand() {
       break;
     }
 
+    case 'form-detail': {
+      const { run } = require('../lib/app/form-detail');
+      await run(args);
+      break;
+    }
     case 'custom-button': {
       const { run } = require('../lib/app/custom-button');
       await run(args);

@@ -1,0 +1,161 @@
+'use strict';
+
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { patch, describe, mergeRelations } = require('../lib/app/form-detail-layout');
+const { assertRows, allowRead } = require('../lib/app/form-detail-verify');
+const { execute, matches } = require('../lib/app/form-detail');
+const { createYidaClient } = require('../lib/core/yida-client');
+
+jest.mock('../lib/core/yida-client', () => ({ createYidaClient: jest.fn() }));
+jest.mock('../lib/integration/integration-baseline', () => ({
+  ...jest.requireActual('../lib/integration/integration-baseline'), writePrivate: jest.fn(),
+}));
+
+const auth = { baseUrl: 'https://example.test', corpId: 'corp', userId: 'test' };
+const appType = 'APP_TEST', formUuid = 'FORM-PRIMARY', child = 'FORM-CHILD';
+const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'detail-'));
+const file = path.join(temp, 'config.json');
+afterAll(() => fs.rmSync(temp, { recursive: true, force: true }));
+const base = { appType, formUuid, relationCode: 'DETAIL', designId: 'DETAIL-ONE', type: 'custom' };
+const args = (action, ...options) => [action, appType, formUuid, ...options];
+const preview = (action, ...options) => execute(args(action, ...options, '--dry-run'), auth);
+const layout = { separateRecords: true, edits: [{ id: 'DetailTopBanner', width: 4 }, { id: 'DetailLabelCode', width: 2 }] };
+const make = () => patch(null, false, layout, formUuid);
+const root = schema => schema.pages[0].componentsTree[0].children[0];
+
+test('native six-column grid, action module, sticky buttons and idempotence', () => {
+  const draft = make();
+  expect(draft.pages[0].id).toBe(formUuid);
+  expect(draft.actions.module.source).toBe('');
+  expect(root(draft).props.layout[1]).toMatchObject({ w: 2, x: 4, y: 0 });
+  expect(root(draft).children.at(-1).props.buttons.map(button => button.code)).toContain('edit');
+  expect(patch(draft, false, layout, formUuid)).toEqual(draft);
+});
+
+test('a targeted visibility edit preserves custom scripts, nested controls, other fields and button IDs', () => {
+  const before = make();
+  before.actions.module.source = 'existing script';
+  root(before).children.at(-1).props.buttons.push({ uuid: 'accounting' });
+  root(before).children[0].children = [{ componentName: 'Unknown', id: 'custom', props: { json: 'x' } }];
+  const result = patch(before, false, { edits: [{ id: 'DetailFormComment', visible: false }] }, formUuid);
+  const expected = structuredClone(before);
+  root(expected).children.find(item => item.id === 'DetailFormComment').condition = false;
+  expect(result).toEqual(expected);
+  expect(describe(before).find(item => item.id === 'DetailFormComment').visible).toBe(true);
+  expect(() => patch(before, false, { initializeButtons: true }, formUuid)).toThrow();
+});
+
+test.each(['DetailFormContent', 'DetailFlowButtonGroup', 'DetailTabs', 'unknown'])('process blocks protect %s', id => {
+  expect(() => patch(null, true, { edits: [{ id, visible: false }] }, formUuid)).toThrow();
+});
+
+test('reverse links preserve hidden entries and disallow column selectors and ambiguous targets', () => {
+  const list = [{ formUuid: child, showTerm: 'n' }, { formUuid: 'OTHER', showTerm: 'y' }];
+  const result = mergeRelations(list, { changes: [{ formUuid: 'OTHER', after: null, visible: false }] });
+  expect(result.map(row => row.formUuid)).toEqual(['OTHER', child]);
+  expect(result.every(row => row.showTerm === 'n')).toBe(true);
+  for (const change of [{ formUuid: child, fieldId: 'purchase', visible: true }, { formUuid, visible: true }]) {
+    expect(() => mergeRelations(list, { changes: [change] })).toThrow();
+  }
+});
+
+function fixture() {
+  const field = fieldId => ({ fieldId, componentName: 'AssociationFormField', props: { associationForm: { appType, formUuid } } });
+  const state = { designs: [], links: [{ appType, formUuid: child, formType: 'receipt', showTerm: 'n' }],
+    fields: [field('one'), field('two')] };
+  const client = {
+    get: jest.fn(async (url, params) => {
+      const form = { formUuid: params.formUuid, fields: state.fields, formType: 'receipt' };
+      const content = {
+        'getFormAndAppInfo.json': { appType, supportMeta3: 'y', formDatas: { values: [form] } },
+        'listConfigDesignInfo.json': state.designs,
+        'getConfigDesign.json': { ...base, content: state.draft, version: 0, status: 'UNPUBLISH' },
+        'list.json': [],
+        'getAssociatedForm.json': state.links,
+      }[url.split('/').pop()];
+      return { success: true, content };
+    }),
+    postFormOnce: jest.fn(), getOnce: jest.fn(),
+  };
+  createYidaClient.mockReturnValue(client);
+  return { state, client };
+}
+
+test('draft preview is read-only, checks identity, then creates exactly once with matching readback', async () => {
+  const { state, client } = fixture();
+  fs.writeFileSync(file, JSON.stringify(layout));
+  const flags = ['--config', file];
+  const plan = await preview('layout', ...flags);
+  expect(client.postFormOnce).not.toHaveBeenCalled();
+  const apply = args('layout', ...flags, '--apply', plan.fingerprint);
+  await expect(execute(apply, { ...auth, userId: 'other' })).rejects.toThrow('stale_preview');
+  client.postFormOnce.mockImplementation(async (_, payload) => {
+    state.designs = [{ ...base, version: 0, status: 'UNPUBLISH' }];
+    state.draft = JSON.parse(payload.content);
+    return { success: true, content: base.designId };
+  });
+  expect((await execute(apply, auth)).readbackVerified).toBe(true);
+  await expect(execute(apply, auth)).rejects.toThrow('stale_preview');
+  expect((await preview('layout', ...flags)).changed).toBe(false);
+  expect(client.postFormOnce).toHaveBeenCalledTimes(1);
+});
+
+test('uncertain creation and two templates both require inspection, no retries', async () => {
+  const { state, client } = fixture();
+  fs.writeFileSync(file, JSON.stringify(layout));
+  const flags = ['--config', file];
+  const plan = await preview('layout', ...flags);
+  client.postFormOnce.mockRejectedValue(new Error('timeout'));
+  await expect(execute(args('layout', ...flags, '--apply', plan.fingerprint), auth)).rejects.toThrow('inspect_before_retry');
+  state.designs = [base, base];
+  await expect(preview('layout', ...flags)).rejects.toThrow('ambiguous_detail');
+  expect(client.postFormOnce).toHaveBeenCalledTimes(1);
+});
+
+test('relation changes bind both OR fields, require fresh proof, recover a lost save receipt once', async () => {
+  const { state, client } = fixture();
+  fs.writeFileSync(file, JSON.stringify({ changes: [{ formUuid: child, visible: true }] }));
+  const flags = ['--config', file];
+  const plan = await preview('relations', ...flags);
+  expect(plan.before[0].fields).toHaveLength(2);
+  const apply = args('relations', ...flags, '--apply', plan.fingerprint);
+  state.fields[0].parentFieldId = 'child';
+  await expect(execute(apply, auth)).rejects.toThrow('stale_preview');
+  state.fields[1].parentFieldId = 'child';
+  await expect(execute(apply, auth)).rejects.toThrow('unverified_relation');
+  for (const field of state.fields) { delete field.parentFieldId; }
+  client.getOnce.mockImplementation(async (url, { config }) => {
+    expect(url).toContain('saveAssociatedForm');
+    expect(JSON.parse(config)).toEqual([{ formUuid: child, showTerm: 'y' }]);
+    state.links[0].showTerm = 'y';
+    throw new Error('timeout');
+  });
+  expect((await execute(apply, auth)).recoveredByReadback).toBe(true);
+  expect(client.getOnce).toHaveBeenCalledTimes(1);
+});
+
+test('draft cannot masquerade as a new published version', () => {
+  const before = { ...base, version: 0, draft: make(), buttons: [] };
+  const after = { ...before, enabled: true, published: before.draft };
+  expect(matches('publish', before, after, before.draft)).toBe(false);
+  expect(matches('publish', before, { ...after, version: 1 }, before.draft)).toBe(true);
+});
+
+test('zero requires native empty marker, unauthorized or duplicate results are rejected without printing rows', () => {
+  expect(assertRows({ currentPage: 0, totalCount: 0, values: null }, child, [], 1, 1)).toEqual([]);
+  const row = { formUuid: child, formInstanceId: 'O1' };
+  const page = { currentPage: 1, totalCount: 1, values: [row] };
+  expect(assertRows(page, child, ['O1'], 1, 1)).toEqual(['O1']);
+  expect(() => assertRows(page, child, [], 1, 1)).toThrow('unexpected_page');
+  expect(() => assertRows({ ...page, totalCount: 2, values: [row, row] }, child, ['O1', 'O2'], 2, 1)).toThrow('duplicate_record');
+  expect(() => assertRows(page, child, ['O2'], 1, 1)).toThrow('unexpected_record');
+  expect(() => assertRows(null, child, [], 1, 1)).toThrow();
+});
+
+test('runtime authorization is limited to the selected app and read endpoints', () => {
+  expect(allowRead('/APP_TEST/query/formProcInstData/getInstanceDatas.json', appType)).toBe(true);
+  expect(allowRead('/APP_OTHER/query/formProcInstData/getInstanceDatas.json', appType)).toBe(false);
+  expect(allowRead('/APP_TEST/query/formdata/saveAssociatedForm.json', appType)).toBe(false);
+});

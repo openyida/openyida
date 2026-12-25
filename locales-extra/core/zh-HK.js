@@ -211,6 +211,8 @@ module.exports = {
     invalidStrategy: "圖片要求應填寫為物件，按頁面列出圖片位置。",
   },
   help: {
+    cmd_form_detail: '管理原生表單詳情範本及關聯清單',
+    form_detail_error: '管理原生表單詳情範本及關聯清單 · {0}',
     cmd_custom_button: "原生自訂按鈕：查詢與配置表單、流程和頁面跳轉",
     cmd_form_message: "原生表單消息通知：觸發、接收對象與模板",
     cmd_check_design: '檢查設計文件、主題變數與 PRD 交接',
