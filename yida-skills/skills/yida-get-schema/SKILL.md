@@ -5,6 +5,8 @@ description: 确定性解析表单字段 ID、子表路径和表单行为语义�
 
 # 获取表单 Schema
 
+查询已有字段的使用位置或分析变更时，按[修改影响检查](../../references/change-impact.md)解读 `semantics.fieldReferences.evidence` 与 `gaps`。保留未解析项，不能用空结果证明可删除。
+
 ## 严格禁止 (NEVER DO)
 
 - **绝对禁止猜测或编造 fieldId**，宜搭字段 ID 由平台随机生成（格式如 `textField_eftt1aa5m`、`selectField_fix024y92`），无法从字段名称推断，必须通过此命令获取

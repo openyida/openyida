@@ -5,6 +5,8 @@ description: 宜搭原生数据管理视图配置。读取视图，配置列、�
 
 # 原生表单视图
 
+调整已有视图前，按[修改影响检查](../../references/change-impact.md)区分隐藏列、删除字段和限制读取。
+
 用于原生数据管理页的配置；仅换颜色、边框和密度用 `yida-data-manage-ui`，修改表单字段用 `yida-create-form-page`，查询记录用 `yida-data-management`。
 
 ## 步骤

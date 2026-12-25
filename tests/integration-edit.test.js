@@ -255,3 +255,111 @@ test('does not apply a different member resolution, even with a previously valid
   await expect(execute([edits[6]], ['--confirm', '--expect', preview])).rejects.toThrow(/preview changed/);
   expect(api.saveProcess).not.toHaveBeenCalled();
 });
+
+test('remote inspection traces form and nested branch references without exposing assignment literals or recipients in impact', async () => {
+  const [trigger, route, notice] = state.viewJson.schema.children;
+  trigger.props.start.formEventField = 'marker,qty';
+  const add = route.children[0].children[0].props.addDataRules;
+  for (const rule of [add.rules.rules[0], add.assignments[0]]) {
+    Object.assign(rule, { valueType: 'processVar', value: 'stock' });
+  }
+  notice.props.sendMessageRules.userFields = ['manager'];
+  notice.props.sendMessageRules.messageInfo.content = 'PRIVATE MESSAGE #{textField_ref-TextField}# #{unknown}';
+  const { impact } = await run([...inspect, '--dry-run']);
+  expect(impact).toMatchObject({ appType: 'APP_T', formUuid: 'FORM-STOCK', versionStatus: 'SAVED',
+    fingerprint: expect.any(String) });
+  expect(impact.references).toEqual(expect.arrayContaining([
+    expect.objectContaining({ nodeId: 'start', formUuid: 'FORM-STOCK', fieldId: 'marker', direction: 'read' }),
+    expect.objectContaining({ nodeId: 'low', formUuid: 'FORM-STOCK', fieldId: 'qty', direction: 'read' }),
+    expect.objectContaining({ nodeId: 'add_41', formUuid: 'FORM-STOCK', fieldId: 'stock', direction: 'read' }),
+    expect.objectContaining({ nodeId: 'add_41', formUuid: 'FORM-ORDERS', fieldId: 'qty', direction: 'write' }),
+    expect.objectContaining({ nodeId: 'notice', fieldId: 'manager', direction: 'read' }),
+    expect.objectContaining({ nodeId: 'notice', fieldId: 'textField_ref', direction: 'read' }),
+  ]));
+  expect(impact.references.filter(r => r.nodeId === 'add_41')).toHaveLength(2);
+  expect(impact.references.filter(r => r.nodeId === 'add_55').map(r => r.direction)).toEqual(['write']);
+  expect(impact.gaps).toContainEqual(expect.objectContaining({ nodeId: 'notice', reason: 'message_template' }));
+  expect(JSON.stringify(impact)).not.toMatch(/PRIVATE MESSAGE|"u1"|规则|"value":|通知/);
+  expect(api.getFormSchema).not.toHaveBeenCalled();
+  expect(api.saveProcess).not.toHaveBeenCalled();
+  expect(compileLogicflow).not.toHaveBeenCalled();
+  expect(searchUsers).not.toHaveBeenCalled();
+});
+
+test('resolves upstream query and write targets by node identity without consulting the form data API', async () => {
+  const spec = { events: ['insert'], nodes: [
+    { type: 'dataRetrieve', id: 'source', formUuid: 'FORM-LOOKUP',
+      conditions: [{ bFieldId: 'sku', aFieldId: 'sku', valueType: 'processVar', opCode: 'Equal' }] },
+    { type: 'dataUpdate', source: 'source', id: 'write',
+      assignments: [{ column: 'qty', valueType: 'processVar', value: 'balance' }] },
+    { type: 'dataCreate', formUuid: 'FORM-ORDERS', id: 'copy',
+      assignments: [{ column: 'qty', valueType: 'processVar', value: '${source}.qty' }] },
+  ] };
+  const { viewJson, nodeIdMap: id } = buildSpecProcessAndViewJson({ ...target, spec,
+    formSchemasByUuid: new Map([['FORM-ORDERS', columns]]) });
+  state.viewJson = copy(viewJson);
+  const { impact } = await run([...inspect, '--dry-run']);
+  expect(impact.gaps).toEqual([]);
+  expect(impact.references).toEqual(expect.arrayContaining([
+    expect.objectContaining({ nodeId: id.source, formUuid: 'FORM-LOOKUP', fieldId: 'sku', direction: 'read' }),
+    expect.objectContaining({ nodeId: id.source, formUuid: 'FORM-STOCK', fieldId: 'sku', direction: 'read' }),
+    expect.objectContaining({ nodeId: id.write, formUuid: 'FORM-LOOKUP', fieldId: 'qty', direction: 'write',
+      viaNodeId: id.source }),
+    expect.objectContaining({ nodeId: id.write, formUuid: 'FORM-STOCK', fieldId: 'balance', direction: 'read' }),
+    expect.objectContaining({ nodeId: id.copy, formUuid: 'FORM-LOOKUP', fieldId: 'qty', direction: 'read',
+      viaNodeId: id.source }),
+    expect.objectContaining({ nodeId: id.copy, formUuid: 'FORM-ORDERS', fieldId: 'qty', direction: 'write' }),
+  ]));
+  expect(api.saveProcess).not.toHaveBeenCalled();
+});
+
+test('reports incomplete mapping, external and dynamic references as gaps without outputting source values', async () => {
+  const [, route] = state.viewJson.schema.children;
+  const [one, two, three] = route.children[0].children.map(node => node.props.addDataRules);
+  one.appType = 'APP_OTHER';
+  two.assignments[0].name = 'ambiguous';
+  for (const a of [three.assignments[0], three.rules.rules[0]]) {
+    Object.assign(a, { valueType: 'column', value: 'PRIVATE_EXPRESSION' });
+  }
+  route.children[1].children[0].props.addDataRules.rules.rules = [];
+  const { impact } = await run([...inspect, '--dry-run']);
+  expect(impact.gaps.map(item => item.reason)).toEqual([
+    'unresolved_target', 'inconsistent_assignments', 'unresolved_expression', 'missing_assignments',
+  ]);
+  expect(impact.references.filter(r => r.direction === 'write')).toEqual([
+    expect.objectContaining({ nodeId: 'add_33', fieldId: 'qty', formUuid: 'FORM-ORDERS' }),
+  ]);
+  expect(JSON.stringify(impact)).not.toMatch(/PRIVATE_EXPRESSION|ambiguous|APP_OTHER/);
+  expect(api.saveProcess).not.toHaveBeenCalled();
+});
+
+test('does not resolve a same-named source from a sibling branch or a mismatched delete target', async () => {
+  const [, route] = state.viewJson.schema.children;
+  const [left, right] = route.children;
+  left.children.unshift({ id: 'lookup', componentName: 'GetSingleDataNode',
+    props: { getData: { appType: target.appType, sourceId: 'FORM-LOOKUP', filterType: 'all' } } });
+  left.children.push({ id: 'cleanup', componentName: 'DeleteDataNode',
+    props: { deleteData: { type: 'node', sourceId: 'lookup', targetItem: { value: 'lookup' } } } });
+  left.children.push({ id: 'mismatch', componentName: 'DeleteDataNode',
+    props: { deleteData: { type: 'node', sourceId: 'lookup', targetItem: { value: 'elsewhere' } } } });
+  right.children.push({ id: 'invalid', componentName: 'UpdateDataNode', props: { updateDataRules: {
+    type: 'node', sourceId: 'lookup', assignments: [{ column: 'qty', valueType: 'literal', value: 1 }],
+  } } });
+  const { impact } = await run([...inspect, '--dry-run']);
+  expect(impact.references.filter(r => r.viaNodeId === 'lookup')).toEqual([
+    expect.objectContaining({ nodeId: 'cleanup', formUuid: 'FORM-LOOKUP', direction: 'delete' }),
+  ]);
+  expect(impact.gaps).toEqual([
+    expect.objectContaining({ nodeId: 'mismatch', reason: 'unresolved_target' }),
+    expect.objectContaining({ nodeId: 'invalid', reason: 'unresolved_target' }),
+  ]);
+  expect(api.saveProcess).not.toHaveBeenCalled();
+});
+
+test('a partial designer graph cannot appear to have a fully verified empty impact', async () => {
+  state.viewJson.schema.children = [state.viewJson.schema.children.at(-1)];
+  const { impact } = await run([...inspect, '--dry-run']);
+  expect(impact.references).toEqual([]);
+  expect(impact.gaps).toContainEqual(expect.objectContaining({ reason: 'incomplete_definition' }));
+  expect(api.saveProcess).not.toHaveBeenCalled();
+});
