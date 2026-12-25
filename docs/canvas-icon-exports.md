@@ -12,9 +12,8 @@
 
 ```sh
 node scripts/update-canvas-icon-exports.js /absolute/path/to/reviewed-bundles
-npm test -- --runInBand tests/canvas-icon-guard.test.js tests/canvas-compile.test.js tests/compile.test.js
 ```
 
-生成器仅供仓库维护使用，不随 npm 包发布。它会在 Node VM 中执行指定目录里的包；VM 不是安全沙箱，禁止传入用户页面或未经核对的第三方代码。检查 diff 中 URL、哈希、导出名变化，再走完整 CI。移除旧图标或改变默认导入语义时，补兼容性说明和测试。
+生成器仅供仓库维护使用，不随 npm 包发布。它会在 Node VM 中执行指定目录里的包；VM 不是安全沙箱，禁止传入用户页面或未经核对的第三方代码。核对 URL、哈希和导出名变化；移除旧图标或改变默认导入方式时，说明兼容要求。
 
 静态检查覆盖 named import、静态 namespace 成员 / 解构及不可变别名，不证明动态属性、远程数据、私有化环境的不同资源或浏览器加载结果正确。运行时图标名使用显式组件映射与有效兜底；平台资源变化需同步更新清单，不能通过跳过检查发布。线上渲染仍需单独验收。

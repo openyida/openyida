@@ -81,59 +81,20 @@ openyida integration create APP_XXX FORM_SOURCE "按字段筛选库存" \
 
 用字段来筛选时，比较的是一条记录中的字段值。上游批量查询返回的一整列有多个值；需要逐行匹配时，在循环体中引用当前行的字段，不把未执行节点或整个结果数组作为单个值。现有过滤字段、操作符和变量支持以目标组织平台返回为准；分页查询的条数上限不代表全量数据。
 
-取数字段引用的文本相等、数字小于以及零值／相等边界已经过真实运行验证。图中的“公式”是另一种结构（`column`），不能将以下触发／分支公式的未验收结论套用于取数的 processVar 字段引用，也不能由字段测试推断所有公式均可运行。
+取数节点使用 processVar 引用上游记录字段；公式使用 column 结构，按目标节点支持的格式填写。完整分支结构见 [流转控制](control.md)。
 
-### 触发过滤：同一触发记录的两个字段
+### 触发条件的固定值比较
 
-以下触发字段比较格式当前仅通过本地编译检查，尚未通过平台保存及运行验收，不能作为已可用能力直接交付。固定值比较不受此说明影响；它与上面的取数节点筛选是不同消费场域。
-
-先从真实 schema 取得两个数字字段 ID。下面的 `numberField_stock`、`numberField_minStock` 和接收人 ID 都须替换。
-
-直接设置自动化触发条件，默认保存草稿：
+触发条件引用触发表单字段，固定值使用 literal。例如比较“当前库存 < 10”：
 
 ```bash
 openyida integration create APP_XXX FORM_XXX "库存不足通知" \
   --events insert,update \
-  --trigger-condition "numberField_stock:当前库存:LessThan:numberField_minStock:NumberField:processVar" \
+  --trigger-condition "numberField_stock:当前库存:LessThan:10:NumberField:literal" \
   --receivers USER_ID
 ```
 
-关键是最后的 `processVar`：右侧取“库存下限”字段的值。省略时默认 `literal`，会把字段 ID 当作固定文本。若比较“当前库存 < 10”，则写 `numberField_stock:当前库存:LessThan:10:NumberField:literal`。
-
-使用 `--spec` 时，将同一条件放到顶层 `triggerConditions`，不要同时传 `--trigger-condition`：
-
-```json
-{
-  "events": ["insert", "update"],
-  "triggerConditions": [{
-    "fieldId": "numberField_stock",
-    "fieldName": "当前库存",
-    "componentType": "NumberField",
-    "opCode": "LessThan",
-    "value": "numberField_minStock",
-    "valueType": "processVar"
-  }],
-  "nodes": [{"type":"sendMessage","content":"库存不足，请补货","receivers":["<真实用户ID>"]}]
-}
-```
-
-触发条件只引用触发表单字段，不能引用尚未执行的下游节点。多条 spec 触发条件默认 `AND`，需要任选其一时设置顶层 `triggerConditionLogic: OR`。
-
-### 分支中的字段比较（待验收）
-
-自动化分支的以下字段比较格式仅作待验收输入示例，不能将取数节点的运行结论直接套用。例如先配置 `getSelf` 节点 `id: self`，再在 `route` 分支的 `conditions` 中写：
-
-```json
-{"fieldId":"${self}.numberField_stock","fieldName":"当前库存","componentType":"NumberField","opCode":"LessThan","value":"${self}.numberField_minStock","valueType":"processVar"}
-```
-
-取数节点比较“目标表库存”和“上游记录库存下限”时，应放到 `dataRetrieve.conditions`，参见本页首个完整示例；不能放到 `route.conditions` 或顶层 `triggerConditions`。同一筛选条件的简写：
-
-```json
-{"bFieldId":"numberField_stock","bFieldName":"当前库存","componentType":"NumberField","opCode":"LessThan","aFieldId":"${self}.numberField_minStock","valueType":"processVar"}
-```
-
-`self` 必须是当前节点的上游别名，字段 ID 也须与各自表单一致。取数条件默认 `processVar`，触发和分支条件默认 `literal`；建议显式写出。完整分支结构见 [流转控制](control.md)。
+将示例中的应用、表单、字段和接收人替换为真实 ID。使用 --spec 时，在顶层 triggerConditions 配置条件，不同时传 --trigger-condition。多条触发条件默认 AND，任选其一时设置 triggerConditionLogic: OR。
 
 ### 流程分支中的固定值比较
 
@@ -143,7 +104,7 @@ openyida integration create APP_XXX FORM_XXX "库存不足通知" \
 {"fieldId":"<真实金额字段ID>","fieldName":"金额","componentType":"NumberField","op":"GreaterThan","value":10000}
 ```
 
-当前流程 DSL 的 `route.conditions[].rules` 按固定值编译；上述 `processVar` 字段比较写法适用于自动化，不能直接套入流程 DSL。
+当前流程 DSL 的 `route.conditions[].rules` 按固定值编译；本页取数节点的 `processVar` 写法不能直接套入流程 DSL。
 
 流程条件由 CLI 按 `componentType/op/value` 生成原生规则；数字保留数值类型，包括 `0`。条件分支、并行条件和跳转条件使用同一比较协议，业务定义只填写上述 DSL 字段。
 

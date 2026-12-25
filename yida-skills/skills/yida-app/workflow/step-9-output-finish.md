@@ -59,7 +59,7 @@ Fast 将主题命令回执的 `applicationTheme` 写入 `build-manifest.json`。
 
 第 6 条按资源独立核验：每个被 final 声称“已写入”“已验证”或给出记录数的表单/流程，都必须有该资源自己的成功 create 返回值和只读 query/readback 证据。不得把一张表单的 3 条记录复制成其他表单也有 3 条；没有证据的资源只能写“未写入”“未抽查”或“跳过”，不能用应用发布成功替代数据核验。
 
-若本轮修改过页面源码但没有成功执行 `openyida publish <source> <appType> <displayPageFormUuid>`，只能交付“已完成修改，待发布”的说明。
+单文件页面修改后，若没有成功执行 `openyida publish <source> <appType> <displayPageFormUuid>`，只能交付“已完成修改，待发布”的说明。V2 绑定或多文件页面按 `yida-code-workspace` 核对同一源码与构建的保存结果：测试环境关闭时确认正式访问已生效；开启时区分已保存测试草稿与已正式发布，只有发布并核对在线版本后才能说明正式生效。
 
 需求含 `userTasks` 和 `entryRecommendation` 时，按最终 PRD 核对服务与管理任务的实际访问路径，沿用用户已确认的调整；入口建议不作为完成证据。只有相关页面及访问配置回读通过后才交付对应入口，不为双入口补造后台功能，不用 `/admin` 开发后台代替业务管理工作区。
 
@@ -81,7 +81,7 @@ Fast 将主题命令回执的 `applicationTheme` 写入 `build-manifest.json`。
 - 已有配置与本轮已验证目标一致时直接复用回读，不重复保存；不同且在本轮完整搭建范围内时局部更新。登记后以 `urls` 为最终入口事实源，保持完整域名、页面 ID、有效 query/hash 和公开地址。`verification.configurationReadback=true` 只证明配置保存，`runtimeVerified=false` 不能当访问成功。页面验收遵循本机 Agent 边界。
 - 原生门户前台或明确保留平台导航的前台，用已验证的 `workbenchUrl` 通过 `--frontend` 登记。`--frontend-page` 只接受隐藏平台导航的 display 页面。
 - 前台地址必须来自已发布页面的成功返回及回读；独立前台核验持久化 `renderNav=false`，仅字段缺失时兼容 `isRenderNav`，不通过 URL 参数配置。
-- **登记 URL 必须是发布返回并回读确认的那条完整访问地址，原样传入 `app-entry set`**：自定义页面使用 `publish` 返回的完整 URL，结合 `get-form-config` 核对配置；原生门户使用创建后回读并实测的 `workbenchUrl`，保留其域名、路径段（如 `/workbench/{formUuid}` 或 `/custom/{formUuid}`）和有效参数。不得手工改写、截断或凭 `appType`/`formUuid` 拼接一条未经发布回读的路径来登记；保存后回读核对同一条完整 URL。完整 URL 参数不会截断工作台页面 ID。
+- **登记 URL 必须是发布返回并回读确认的那条完整访问地址，原样传入 `app-entry set`**：单文件自定义页面使用 `publish` 返回的完整 URL，结合 `get-form-config` 核对配置；多文件页面使用应用保存或发布后实际访问验证通过的正式页面 URL，不用草稿预览链接登记正式入口；原生门户使用创建后回读并实测的 `workbenchUrl`，保留其域名、路径段（如 `/workbench/{formUuid}` 或 `/custom/{formUuid}`）和有效参数。不得手工改写、截断或凭 `appType`/`formUuid` 拼接一条未经发布回读的路径来登记；保存后回读核对同一条完整 URL。完整 URL 参数不会截断工作台页面 ID。
 - 只有已有明确页面 ID 且无需保留公开地址或参数时，才用 `--frontend-page <formUuid>` / `--management-page <formUuid>`。前者检查 display 类型、非空 pathName，并实际读取页面配置确认 `renderNav=false`（仅缺字段时兼容 `isRenderNav`），复用发布流程的 `standaloneUrl` 解析器；配置缺失、开启导航或资源不匹配时拒绝保存，不自动隐藏导航；后者检查页面归属，生成 `/workbench/<formUuid>`。生成路径与配置回读不代替实际访问验收；公开入口始终传已验证的完整 URL。
 - 已验证的公开地址按完整 URL 原样登记，保留所选入口的域名、路径和有效参数；不能替换成需要登录的长链接，也不能为了登记而自动开启公开访问。
 - 业务工作台使用已验证的访问态 URL，不能登记 `/admin` 或设计器地址。

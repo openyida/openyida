@@ -1,7 +1,7 @@
 [
   {
     "id": "crm-pro-cold-start-full",
-    "prompt": "请使用 openyida 技能从零真实搭建一个 CRM PRO 应用。必须先完整读取 prd/crm-pro/prd.md、prd/crm-pro/design.md 和 docs/features/crm-pro-e2e/crm-pro-e2e-test-case.md，并以 yida-app 作为首次完整应用的唯一编排入口。按依赖顺序创建营销、线索、客户、联系人、商机、跟进、产品、报价审批、合同回款、开票、售后、Portal/自定义工作台、经营报表、自动化、权限、中英双语、页面分享和导航；页面绑定真实表单并写入少量合成数据。任何写操作前验证登录态和目标组织，保持应用未启用，不修改参考应用 APP_JAEZRUX85WI4LIR7AB4C。若能力缺失，完成其余部分并把缺口明确归因，不得把设计稿当作已创建资源。最后按测试用例的最终输出契约汇报真实结果。",
+    "prompt": "请使用 openyida 技能从零真实搭建一个 CRM PRO 应用。必须先完整读取 prd/crm-pro/prd.md、prd/crm-pro/design.md 和 tests/fixtures/eval/crm-pro-case.md，并以 yida-app 作为首次完整应用的唯一编排入口。按依赖顺序创建营销、线索、客户、联系人、商机、跟进、产品、报价审批、合同回款、开票、售后、Portal/自定义工作台、经营报表、自动化、权限、中英双语、页面分享和导航；页面绑定真实表单并写入少量合成数据。任何写操作前验证登录态和目标组织，保持应用未启用，不修改参考应用 APP_JAEZRUX85WI4LIR7AB4C。若能力缺失，完成其余部分并把缺口明确归因，不得把设计稿当作已创建资源。最后按测试用例的最终输出契约汇报真实结果。",
     "expectedFeatures": {
       "minTargets": 6,
       "targetTypes": ["page", "report"],
@@ -185,6 +185,6 @@
       ]
     },
     "note": "CRM PRO 全量冷启动场景；显式指定该文件运行，避免默认 generation 套件被重型场景拖慢",
-    "manualMultiTurnPlan": "docs/features/crm-pro-e2e/crm-pro-e2e-test-case.md#5-profile-b同一任务多轮演进"
+    "manualMultiTurnPlan": "tests/fixtures/eval/crm-pro-case.md#5-profile-b同一任务多轮演进"
   }
 ]
