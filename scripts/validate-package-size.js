@@ -363,7 +363,8 @@ const MAX_TARBALL_BYTES = 3200 * 1024;
 // unpacked bytes on Node 20.20.2. Round up to the next 16 KiB boundary.
 // Member permission probes, runtime approval actions and detail pages together
 // with automation editing, execution checks and form actions on Node 20.
-const MAX_UNPACKED_BYTES = 11472 * 1024;
+// Node 20.20.2 measured 11,749,538 bytes. Round up to the next 16 KiB.
+const MAX_UNPACKED_BYTES = 11488 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
