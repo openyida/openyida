@@ -235,7 +235,7 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 | 批量修改、批量删除普通表单数据或恢复批次 | `yida-data-management` 的 `references/business-batch.md`，先预览并展示清单，上传、修改和删除分别取得用户明确确认 |
 | 改表单/流程数据记录、写入示例数据 | `yida-data-management`；示例数据用 `data seed form/process` 一次提交数组、转换日期并核验；流程示例按临时本人审批、seed、编辑及最终发布顺序，完整消费回执，按 recordIndex 复用关联 ID，不为找已有 ID 查询列表或编写造数脚本；不是 `yida-create-form-page` |
 | 查普通表单变更历史、批量修改记录 | `yida-data-management`，按实例查 form-history，按表单查 modify-task |
-| 查询流程当前任务、管理员转交已有流程任务 | `yida-data-management`；先查询 process-tasks，再 transfer task 并回读实际处理人 |
+| 撤回本人申请、转交、退回、前后加签、查询流程当前任务 | `yida-data-management` 用 process action，管理员转交用 data transfer task。先预览、按单确认、提交一次、核对待办与新增历史 |
 | 查询指定应用/流程表单中当前审批人为某人的实例或条数 | `yida-data-management`；`data query process --current-approver <userId> [--count]`，仅统计当前登录人经服务端授权可见的实例 |
 | 配置或修改公式、字段计算、提交校验、节点筛选、报表计算 | 共用 `yida-formula`，按实际保存内容读取说明；查看字段公式、查参数和检查用 `yida-formula-evaluate` |
 | 自动化运行验收与失败恢复 | `yida-integration` 核实源记录、运行实例与新增结果，恢复前先预览并确认 |

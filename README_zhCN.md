@@ -588,7 +588,7 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida data update process <appType> --process-inst-id <processInstanceId> --form-uuid <formUuid> (--data-json <JSON>\|--data-file .cache/openyida/data.json) --expect-form-name <name> --expect-form-type process [--resolve-aliases] [--verify-write]` |  |
 | `openyida data query operation-records <appType> --process-inst-id <processInstanceId>` |  |
 | `openyida data query process-tasks <appType> --process-inst-id <processInstanceId> [--json]` |  |
-| `openyida data transfer task <appType> --process-inst-id <processInstanceId> --form-uuid <formUuid> --to-user-id <userId> --expect-form-name <name> --expect-form-type process [--remark <text>] [--task-id <taskId>] [--json]` |  |
+| `openyida data transfer task <appType> --process-inst-id <processInstanceId> --form-uuid <formUuid> --to-user-id <userId> --expect-form-name <name> --expect-form-type process [--remark <text>] [--task-id <taskId>] [--dry-run \| --apply <fingerprint> --confirm] [--json]` |  |
 | `openyida data execute task <appType> --task-id <taskId> --process-inst-id <processInstanceId> --form-uuid <formUuid> --expect-form-name <name> --expect-form-type process --out-result <AGREE\|DISAGREE> --remark <text> [--data-json JSON\|--data-file .cache/openyida/data.json] [--resolve-aliases] [--no-execute-expressions y]` |  |
 | `openyida data query tasks <appType> --type <todo\|created\|done\|submitted\|cc> [--transport app-v1\|app-query] [--page N] [--size N] [--keyword TEXT] [--normalized] [--process-codes JSON] [--instance-status STATUS]` |  |
 | `openyida data query tasks <appType> --type todo --transport app-query [--originators JSON] [--instance-create-from MS] [--instance-create-to MS] [--task-create-from MS] [--task-create-to MS]` |  |
@@ -613,6 +613,7 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida ai-form-setting <get\|fields\|models\|enable\|disable\|save> <appType> ...` | 管理流程表单 AI 审批提示 |
 | `openyida process preview <appType> ...` | 预览流程实例（可视化流程图） |
 | `openyida process fields <appType> <formUuid> [--json]` | 检查流程设计器字段加载和子表字段路径 |
+| `openyida process action <appType> <formUuid> <processInstId> [options]` | 预览撤回、转交、退回或加签，确认后单次执行并回读 |
 | `openyida process edit <appType> <formUuid> [--patch-file <path>] [options]` | 局部编辑审批节点、抄送对象和分支条件 |
 | `openyida process change-approver <appType> <formUuid> <nodeId> --from <userId> --to <userId> [options]` | 预览、保存或发布固定审批人替换 |
 

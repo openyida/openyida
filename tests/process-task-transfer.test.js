@@ -1,6 +1,18 @@
 'use strict';
 
-const { queryProcessTasks, transferTask } = require('../lib/process/process-tasks');
+const { queryProcessTasks } = require('../lib/process/process-tasks');
+const { execute } = require('../lib/process/runtime-action');
+const { createYidaClient } = require('../lib/core/yida-client');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+jest.mock('../lib/core/yida-client', () => ({ createYidaClient: jest.fn() }));
+jest.mock('../lib/app-permission/app-permission', () => ({
+  getAppPermission: async appType => ({ appType, roles: { main: { userIds: ['manager'] } } }),
+}));
+jest.mock('../lib/corp-manager/api', () => ({
+  searchUsers: async ({ keyword }) => ({ users: [{ userId: keyword, userName: 'Recipient' }] }),
+}));
 
 const input = { appType: 'APP_X', formUuid: 'FORM-X', processInstanceId: 'PROC-1',
   toUserId: '00042', remark: 'Reassign approval' };
@@ -8,15 +20,44 @@ const task = (overrides = {}) => ({ id: 101, processInstanceId: 'PROC-1', status
   actualActionerId: '00001', originalActionerId: '00001', activityCode: 'node-A',
   taskGroupId: 201, taskSequenceId: 301, groupName: 'Approver', ...overrides });
 const list = content => ({ success: true, content });
-let client;
+let client, dir;
+const cwd = process.cwd();
+const auth = { userId: 'manager', corpId: 'corp', baseUrl: 'https://private.example.test' };
 
-beforeEach(() => {
-  client = { get: jest.fn(), postFormOnce: jest.fn().mockResolvedValue({ success: true, content: null }),
-    getAuthRef: () => ({ baseUrl: 'https://private.example.test' }) };
+afterEach(() => {
+  process.chdir(cwd);
+  fs.rmSync(dir, { recursive: true, force: true });
 });
 
+beforeEach(() => {
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oy-transfer-'));
+  process.chdir(dir);
+  client = { get: jest.fn(), postFormOnce: jest.fn().mockResolvedValue({ success: true, content: null }),
+    getAuthRef: () => auth };
+});
+
+async function transferTask(transport, { appType, formUuid, processInstanceId, toUserId, taskId, remark = '转交' }) {
+  const target = { appType, formUuid, processInstanceId };
+  const request = { ...target, input: { action: 'transfer', manager: true, users: [toUserId], taskId, remark } };
+  const sent = () => transport.postFormOnce.mock.calls.length;
+  createYidaClient.mockReturnValue({ ...transport, get: async (url, params) => {
+    if (url.endsWith('getInstanceById.json')) {
+      return list({ ...target, processCode: 'code', gmtModified: 1, instanceStatus: 'RUNNING', originator: { userId: 'A' } });
+    }
+    if (url.endsWith('getOperationRecords.json')) {
+      return list(sent() ? [{ type: 'HISTORY', processInstanceId, id: '7', operateTime: 2, operator: auth.userId,
+        activityId: 'node-A', taskId: taskId || '101', operateType: 'REDIRECT_TASK' }] : []);
+    }
+    return transport.get(url, params);
+  } });
+  const preview = await execute(auth, request);
+  if (preview.status === 'ALREADY_ASSIGNED') {return preview;}
+  expect(transport.postFormOnce).not.toHaveBeenCalled();
+  return execute(auth, { ...request, apply: preview.fingerprint });
+}
+
 async function runTransfer(before = [task()], after = [task({ actualActionerId: '00042' })], options = {}) {
-  client.get.mockResolvedValueOnce(list(before)).mockResolvedValueOnce(list(after));
+  client.get.mockResolvedValueOnce(list(before)).mockResolvedValueOnce(list(before)).mockResolvedValueOnce(list(after));
   return transferTask(client, { ...input, ...options });
 }
 
@@ -67,7 +108,7 @@ test('accepts null content only after readback proves the actual recipient', asy
     remark: 'Reassign approval', byManager: 'true' });
   expect(body).not.toHaveProperty('_csrf_token');
   expect(options.referer).toBe('https://private.example.test/APP_X/admin/FORM-X/dataManage');
-  expect(client.get).toHaveBeenCalledTimes(2);
+  expect(client.get).toHaveBeenCalledTimes(3);
 });
 
 test.each([
@@ -107,7 +148,7 @@ test.each(['201', '301', '999'])('rejects a non-task or stale ID %s', async id =
 
 test('missing actual actioner blocks writing', async () => {
   await expect(runTransfer([task({ actualActionerId: undefined })])).rejects.toMatchObject({
-    code: 'DATA_PROCESS_TASK_RESPONSE_INVALID',
+    code: 'PROCESS_ACTION_TASKS_UNVERIFIED',
   });
   expect(client.postFormOnce).not.toHaveBeenCalled();
 });
@@ -135,9 +176,9 @@ test.each([
   [task({ id: 102, actualActionerId: '00042' }), task({ id: 103 })],
 ].map(after => [after]))('does not infer successful transfer from ambiguous readback %j', async after => {
   await expect(runTransfer([task()], after)).rejects.toMatchObject({
-    code: 'DATA_PROCESS_TRANSFER_UNVERIFIED', details: { status: 'UNVERIFIED',
+    code: 'PROCESS_ACTION_UNVERIFIED', details: {
       mutationAccepted: true, readbackVerified: false, retrySafe: false, sideEffectState: 'unknown',
-      nextStep: expect.stringContaining('data query process-tasks') },
+      nextStep: expect.stringContaining('--verify ') },
   });
   expect(client.postFormOnce).toHaveBeenCalledTimes(1);
 });
@@ -145,18 +186,18 @@ test.each([
 test('an existing parallel recipient task cannot prove successful transfer', async () => {
   const recipientTask = task({ id: 102, actualActionerId: '00042' });
   await expect(runTransfer([task(), recipientTask], [recipientTask], { taskId: '101' }))
-    .rejects.toMatchObject({ code: 'DATA_PROCESS_TRANSFER_UNVERIFIED' });
+    .rejects.toMatchObject({ code: 'PROCESS_ACTION_UNVERIFIED' });
 });
 
 test('new ID without a verified node/group stays unverified', async () => {
   await expect(runTransfer([task({ taskGroupId: undefined })], [task({ id: 102, actualActionerId: '00042' })]))
-    .rejects.toMatchObject({ code: 'DATA_PROCESS_TRANSFER_UNVERIFIED' });
+    .rejects.toMatchObject({ code: 'PROCESS_ACTION_UNVERIFIED' });
 });
 
 test('readback failure preserves accepted state without resubmission', async () => {
-  client.get.mockResolvedValueOnce(list([task()])).mockRejectedValueOnce(new Error('timeout'));
+  client.get.mockResolvedValueOnce(list([task()])).mockResolvedValueOnce(list([task()])).mockRejectedValueOnce(new Error('timeout'));
   await expect(transferTask(client, input)).rejects.toMatchObject({
-    code: 'DATA_PROCESS_TRANSFER_UNVERIFIED', details: { mutationAccepted: true, readbackVerified: false },
+    code: 'PROCESS_ACTION_UNVERIFIED', details: { mutationAccepted: true, readbackVerified: false },
   });
   expect(client.postFormOnce).toHaveBeenCalledTimes(1);
 });
@@ -165,11 +206,11 @@ test('submission timeout reports unknown outcome and never replays', async () =>
   client.get.mockResolvedValue(list([task()]));
   client.postFormOnce.mockRejectedValue(new Error('timeout'));
   await expect(transferTask(client, input)).rejects.toMatchObject({
-    code: 'DATA_PROCESS_TRANSFER_RESULT_UNKNOWN', details: { status: 'RESULT_UNKNOWN',
-      mutationAccepted: null, retrySafe: false, readbackAllowed: true },
+    code: 'PROCESS_ACTION_RESULT_UNKNOWN', details: {
+      mutationAccepted: null, retrySafe: false, nextStep: expect.stringContaining('--verify ') },
   });
   expect(client.postFormOnce).toHaveBeenCalledTimes(1);
-  expect(client.get).toHaveBeenCalledTimes(1);
+  expect(client.get).toHaveBeenCalledTimes(2);
 });
 
 test.each([null, { __needLogin: true }, { __csrfExpired: true },
@@ -178,7 +219,7 @@ test.each([null, { __needLogin: true }, { __csrfExpired: true },
   client.get.mockResolvedValue(list([task()]));
   client.postFormOnce.mockResolvedValue(response);
   await expect(transferTask(client, input)).rejects.toMatchObject({
-    code: 'DATA_PROCESS_TRANSFER_RESULT_UNKNOWN', details: { mutationAccepted: null },
+    code: 'PROCESS_ACTION_RESULT_UNKNOWN', details: { mutationAccepted: null },
   });
   expect(client.postFormOnce).toHaveBeenCalledTimes(1);
 });
@@ -186,7 +227,7 @@ test.each([null, { __needLogin: true }, { __csrfExpired: true },
 test('explicit business refusal is reported as rejected', async () => {
   client.get.mockResolvedValue(list([task()]));
   client.postFormOnce.mockResolvedValue({ success: false, errorCode: 'NO_PERMISSION' });
-  await expect(transferTask(client, input)).rejects.toMatchObject({ code: 'DATA_PROCESS_TRANSFER_REJECTED',
-    details: { mutationAccepted: false, sideEffectState: 'none', causeCode: 'NO_PERMISSION' } });
+  await expect(transferTask(client, input)).rejects.toMatchObject({ code: 'PROCESS_ACTION_REJECTED',
+    details: { mutationAccepted: false, causeCode: 'NO_PERMISSION' } });
   expect(client.postFormOnce).toHaveBeenCalledTimes(1);
 });
