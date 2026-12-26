@@ -104,7 +104,7 @@ describe('connector shared contract', () => {
       message: 'No handler found, token=***',
       details: expect.objectContaining({
         platformErrorCode: '404', retrySafe: false, sideEffectState: 'unknown',
-      },
+      }),
     }));
   });
 
