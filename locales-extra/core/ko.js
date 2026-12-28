@@ -7,6 +7,7 @@
 module.exports = {
   code_workspace: {
     not_enabled: '이 앱에서는 애플리케이션 코드가 활성화되지 않았습니다.',
+    test_environment_required: '앱 설정에서 테스트 환경을 활성화한 후 start-test를 실행하세요.',
     capability_invalid: '기능 응답이 유효하지 않습니다. 서비스 버전을 확인하세요.',
     sync_conflict: '충돌이 있습니다. 차이를 검토하고 충돌 파일을 해결한 후 새 디렉터리로 동기화하세요.',
     selection_conflict: '선택한 코드가 현재 파일과 다르거나 여러 위치와 일치합니다. 로컬 초안을 확인하거나 다시 선택하세요.',

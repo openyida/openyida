@@ -149,11 +149,18 @@ test('compilation rejects unsupported dependencies and a missing default export'
   }
 }, 60000);
 
+test('start-test --code-app rejects a disabled switch before touching versions', async () => {
+  const api = { currentUserId: 'user', requireTestEnvironment: jest.fn().mockRejectedValue(new Error('disabled')),
+    app: jest.fn(getAppTag), version: jest.fn() };
+  await expect(execute(parseArgs(['start-test', appType, '--code-app']), api)).rejects.toThrow('disabled');
+  expect(api.version).not.toHaveBeenCalled();
+});
+
 test('start-test identifies the draft independently of the preview URL and save-test verifies its binding', async () => {
   saveFixtureProject();
   writeState(folder, { ...localBase, appType, files: describe(collectFiles(folder)),
     build: { ...localBase, buildId: testSelection.codeWorkspaceBuildId } });
-  const api = { app: jest.fn(getAppTag), currentUserId: 'user',
+  const api = { app: jest.fn(getAppTag), currentUserId: 'user', requireTestEnvironment: jest.fn(),
     baseUrl: 'https://example.test', enterTest: jest.fn(), get: jest.fn().mockResolvedValue({ ...localBase, files: describe(collectFiles(folder)) }),
     version: jest.fn(async action => {
       if (action === 'getPreviewUrl') { return '/APP_CODE_APP/preview'; }

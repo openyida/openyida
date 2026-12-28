@@ -36,8 +36,22 @@ function project() {
 }
 const identity = { workspaceId: 'W1', sourceSnapshotId: '1234567890abcdef', revision: 2,
   sourceManifestSha256: 'a'.repeat(64), buildRecipeSha256: 'b'.repeat(64) };
+test('start-test checks the application switch before creating or joining any version', async () => {
+  const api = { currentUserId: 'current-user', requireTestEnvironment: jest.fn(), enterTest: jest.fn(), version: jest.fn() };
+  api.requireTestEnvironment.mockRejectedValueOnce(new Error('disabled'));
+  await expect(execute({ action: 'start-test', appType: 'APP_A' }, api)).rejects.toThrow('disabled');
+  expect(api.version).not.toHaveBeenCalled();
+  api.version.mockResolvedValueOnce(false).mockResolvedValueOnce('preview').mockResolvedValueOnce([]).mockResolvedValueOnce(0)
+    .mockResolvedValueOnce({ inTestEnvironment: true });
+  await expect(execute({ action: 'start-test', appType: 'APP_A' }, api)).resolves.toMatchObject({ previewUrl: 'preview' });
+  expect(api.requireTestEnvironment).toHaveBeenCalledTimes(2);
+  expect(api.version.mock.calls.map(([action]) => action)).toEqual([
+    'hasActiveTestVersion', 'createTestVersion', 'addTestParticipants', 'startTest', 'getTestEnvironmentStatus',
+  ]);
+});
+
 test('start-test reuses the active test version and adds only the authenticated current user', async () => {
-  const api = { currentUserId: 'current-user', enterTest: jest.fn(), version: jest.fn(async action => {
+  const api = { currentUserId: 'current-user', requireTestEnvironment: jest.fn(), enterTest: jest.fn(), version: jest.fn(async action => {
     if (action === 'hasActiveTestVersion') { return true; }
     if (action === 'startTest') { return 6; }
     if (action === 'getPreviewUrl') { return 'https://example.test/APP_A/workbench?previewVersion=fixture'; }
@@ -51,7 +65,7 @@ test('start-test reuses the active test version and adds only the authenticated 
 });
 test('ordinary app start-test preserves its token preview URL and never uses WORKSPACE draft selection', async () => {
   const previewUrl = 'https://example.test/APP_A/workbench?previewVersion=fixture';
-  const api = { currentUserId: 'current-user', app: jest.fn(), enterTest: jest.fn(), version: jest.fn(async action => {
+  const api = { currentUserId: 'current-user', requireTestEnvironment: jest.fn(), app: jest.fn(), enterTest: jest.fn(), version: jest.fn(async action => {
     if (action === 'hasActiveTestVersion') { return false; }
     if (action === 'startTest') { return 6; }
     if (action === 'createTestVersion') { return previewUrl; }
@@ -298,7 +312,7 @@ test('publish stops before ONLINE promotion when the test build readback differs
 
 test('ordinary test preparation never reports ready after resource collection fails', async () => {
   const failure = Object.assign(new Error('collection failed'), { code: 'FIXTURE_COLLECTION_FAILED' });
-  const api = { currentUserId: 'current-user', enterTest: jest.fn(), version: jest.fn(async action => {
+  const api = { currentUserId: 'current-user', requireTestEnvironment: jest.fn(), enterTest: jest.fn(), version: jest.fn(async action => {
     if (action === 'hasActiveTestVersion') { return true; }
     if (action === 'addTestParticipants') { return ['current-user']; }
     if (action === 'startTest') { throw failure; }

@@ -8,6 +8,7 @@
 module.exports = {
   code_workspace: {
     not_enabled: '目前應用程式未開放應用程式碼。',
+    test_environment_required: '請先在應用程式設定中啟用測試環境，再執行 start-test。',
     capability_invalid: '應用程式碼能力回應無效，請核實服務版本。',
     sync_conflict: '存在衝突，請先檢查差異並處理衝突檔案，再同步至新目錄。',
     selection_conflict: '程式碼選取與目前檔案不符或位置不唯一，請檢查本機草稿或重新選取。',

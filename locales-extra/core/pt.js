@@ -7,6 +7,7 @@
 module.exports = {
   code_workspace: {
     not_enabled: 'O código de aplicação não está habilitado para este aplicativo.',
+    test_environment_required: 'Ative o ambiente de teste nas configurações do aplicativo antes de executar start-test.',
     capability_invalid: 'Resposta de recurso inválida. Verifique a versão do serviço.',
     sync_conflict: 'Existem conflitos. Revise as diferenças e resolva os arquivos em conflito antes de sincronizar para um novo diretório.',
     selection_conflict: 'A seleção difere do arquivo atual ou corresponde a vários locais. Revise o rascunho local ou selecione o código novamente.',
