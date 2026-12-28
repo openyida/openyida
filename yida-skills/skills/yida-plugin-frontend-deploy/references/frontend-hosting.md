@@ -63,8 +63,8 @@
 
 若用户授权验收，再逐层检查资源与依赖、运行时候选、官方发布状态及真实消费者；否则记录“已准备/已保存，尚未验证加载”，不自动测试或发布到组织。
 
-## GitHub 备选方案
+## 使用 GitHub Pages 托管
 
-用户已有 GitHub 工作流、主要面向海外，或明确选择该方案时再建议 Actions 构建 + Pages 托管；仍不把 GitHub 设为国内默认。步骤是：确认仓库可见性和可外发内容 → 按真实项目准备构建工作流 → 将完整产物交给 Pages → 使用实际部署返回的 HTTPS 入口。具体可用性、权限与设置以 [GitHub Pages 官方文档](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)为准。
+用户已有 GitHub 工作流、主要面向海外或明确选择 GitHub 时，可使用 Actions 构建并交给 Pages 托管。先确认仓库可见性和允许公开的内容，再准备构建工作流、上传完整产物，最后使用实际部署返回的 HTTPS 入口。权限与设置见 [GitHub Pages 官方文档](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)。
 
-用户只选方案时可以准备本地工作流草案，不能擅自创建仓库、push 或触发 Actions。GitHub 仓库首页、blob/raw 链接不作为默认生产资源渠道；部署方案本身不等于宜搭加载验收通过。
+准备本地工作流、创建仓库和实际部署分别按用户授权范围执行。交付实际部署的资源 URL，保留旧版本；使用前在宜搭加载入口确认资源可用。

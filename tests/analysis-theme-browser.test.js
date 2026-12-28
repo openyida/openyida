@@ -166,9 +166,11 @@ browserTest('analysis templates resolve application themes and explicit override
     const file = path.join(directory, 'index.html');
     const data = JSON.stringify(fixtures).replace(/</g, '\\u003c');
     fs.writeFileSync(file, `<main></main><output></output><script>(${inspectThemes})(${data})</script>`);
-    const checks = await readThemeChecks(browser, ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-background-networking',
-      '--no-first-run', `--user-data-dir=${path.join(directory, 'profile')}`, '--dump-dom', pathToFileURL(file).href],
-    { timeoutMs: 30000 });
+    const args = ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-background-networking',
+      '--disable-component-update', '--no-default-browser-check', '--no-first-run'];
+    if (process.platform === 'darwin') { args.push('--use-mock-keychain'); }
+    args.push(`--user-data-dir=${path.join(directory, 'profile')}`, '--dump-dom', pathToFileURL(file).href);
+    const checks = await readThemeChecks(browser, args, { timeoutMs: 30000 });
     expect(checks).toHaveLength(27);
     expect(checks.filter(check => check.error)).toEqual([]);
   } catch (error) {

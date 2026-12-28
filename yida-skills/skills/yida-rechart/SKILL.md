@@ -41,7 +41,7 @@ description: 在宜搭自定义页面中用 Recharts 绘制趋势、对比和组
 3. **YidaCodeCanvas 组件契约正确**：源码使用 `.canvas.jsx` / `.canvas.tsx`，主入口是 `YidaComp` 函数组件，使用 hooks，不使用 `renderJsx`、`didMount` 或 `this.utils.yida.*`。
 4. **依赖只用可用资源清单**：从 `recharts`、`react`、`antd` 等 `YidaCodeCanvas` 可用资源清单内的包导入；不通过脚本标签加载 Recharts。
 5. **错误与空态真实**：接口失败、无权限、字段不匹配和无数据分别展示明确状态，不用 seed 数据伪装真实成功。
-6. **源码修改后才可声明发布**：真实交付中创建或修改页面源码后，只有成功执行 `openyida publish <source> <appType> <displayPageFormUuid>` 才能说“页面已发布”；本地编译只能说明“源码可发布”。
+6. **按页面类型核验正式生效**：单文件页面修改后执行 `openyida publish <source> <appType> <displayPageFormUuid>` 并回读；V2 绑定或多文件页面使用 `yida-code-workspace` 保存同一源码与构建，测试环境开启时还须发布并核对在线版本。本地编译或测试草稿保存只说明对应阶段已完成。
 
 ## 数据边界
 

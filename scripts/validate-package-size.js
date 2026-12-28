@@ -142,7 +142,8 @@ const path = require('path');
 // 3,131,114 packed bytes on Node 20.18.1; advance one 16 KiB boundary.
 // Batch recovery, native Excel and approver changes together measure 3,152,677
 // packed bytes on Node 20. Allow room for small additions across releases.
-const MAX_TARBALL_BYTES = 3200 * 1024;
+// Node 20.18.1: workspace and 2026.12.25 combined tarball measures 3,344,272 bytes.
+const MAX_TARBALL_BYTES = 3280 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -359,12 +360,10 @@ const MAX_TARBALL_BYTES = 3200 * 1024;
 // PR 与 main 的 Fast 主题修复合并测试时为 11,076,545 字节；再推进一档 16 KiB。
 // The same two shipped files measure 11,294,936 unpacked bytes; next 16 KiB step.
 // The same combined build measures 11,374,078 unpacked bytes.
-// Batch operations, report filters and aggregate linkage measure 11,588,344
-// unpacked bytes on Node 20.20.2. Round up to the next 16 KiB boundary.
-// Member permission probes, runtime approval actions and detail pages together
-// with automation editing, execution checks and form actions on Node 20.
-// Node 20.20.2 measured 11,749,538 bytes. Round up to the next 16 KiB.
-const MAX_UNPACKED_BYTES = 11488 * 1024;
+// Multi-file workspace CLI, samples and guides: 946 entries, 11,662,446 unpacked bytes.
+// v2026.12.23 combined package: 11857047 unpacked bytes, no node_modules.
+// Combined package measures 12,018,229 bytes. Round up to 16 KiB.
+const MAX_UNPACKED_BYTES = 11744 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -439,13 +438,16 @@ const MAX_UNPACKED_BYTES = 11488 * 1024;
 // QwenWork mascot catalog and generation/hosting guide add exactly two shipped
 // files. Raster originals stay outside npm; the catalog uses verified PC URLs.
 // The combined build ships 906 files, including the seed receipt lock.
-// Batch processing adds three runtime modules and a guide. Aggregate queries
-// and form linkage add two modules, bringing the 917-file package to 923.
-// Include the runtime modules and skill references measured together above.
-const MAX_ENTRY_COUNT = 934;
+// Six formal runtime/reference additions; measured entries: 962.
+// Includes 11 additional files from the automation, approval and form updates.
+const MAX_ENTRY_COUNT = 973;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
+  'lib/app/workspace-page-guard.js',
+  ...['build.js', 'local.js', 'inspect.js', 'authoring.js', 'compare.js', 'selection.js', 'portable.js', 'page-bridge.js', 'cli-contract.js', 'runtime-contract.json', 'authoring-contract.json']
+    .map(name => `lib/code-workspace/${name}`),
+  'yida-skills/skills/yida-code-workspace/references/tools.md',
   'lib/auth/codex-windows.js',
   'lib/auth/diagnose.js',
   'yida-skills/skills/yida-login/references/codex-windows.md',
@@ -548,6 +550,10 @@ const REQUIRED_PACKAGE_FILES = [
   'lib/app/mobile-brand-tokens.js',
   'lib/app/report-theme-tokens.js',
   'lib/report/analysis-presentation.js',
+  'lib/samples/yida-code-workspace/analysis-card.jsx',
+  'lib/samples/yida-code-workspace/analysis-content.jsx',
+  'lib/samples/yida-code-workspace/analysis-card.css',
+  'yida-skills/skills/yida-code-workspace/references/analysis-cards.md',
   ...['analysis-card-content', 'analysis-card-explorer', 'canvas-analysis-card']
     .map(name => `lib/samples/openyida-scaffold/${name}.canvas.jsx`),
   ...['analysis-metric', 'analysis-chart', 'analysis-echarts']
