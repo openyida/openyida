@@ -47,8 +47,6 @@ function resolveParameters(entry, argv) {
 
 // Checks argument shape only. It never authenticates, reads inputs or executes a command.
 function validateCommandArguments(entry, argv) {
-  // Legacy commands expose usage strings without a structured argument contract.
-  if (!(entry.args || []).length && !entry.invocations) {return [];}
   if (argv.includes('--help') || argv.includes('-h')) {return [];}
   try {argv = parseTraceCliArgs(argv).args;} catch (error) {return [`${entry.id}: ${error.message}`];}
   const contract = resolveParameters(entry, argv);

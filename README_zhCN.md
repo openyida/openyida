@@ -461,18 +461,15 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida code-workspace module-source <appType> <directory> --module-id <module-id> [--json]` |  |
 | `openyida code-workspace prepare <appType> <directory> [--json]` |  |
 | `openyida code-workspace prepare-status <appType> <directory> [--json]` |  |
-| `openyida code-workspace pull <appType> <directory> [--snapshot <snapshot>] [--init-if-empty] [--json]` |  |
+| `openyida code-workspace pull <appType> <directory> [--snapshot <snapshot>] [--json]` |  |
 | `openyida code-workspace check <appType> <directory> [--json]` |  |
 | `openyida code-workspace push <appType> <directory> [--expected-revision <expected-revision>] [--module-changes <module-changes>] [--json]` |  |
 | `openyida code-workspace register <appType> <directory> --build-dir <build-dir> [--json]` |  |
-| `openyida code-workspace save-test <appType> <directory> --draft-version <draft-version> --publish-id <publish-id> [--json]` |  |
-| `openyida code-workspace publish-tested <appType> [<directory>] --draft-version <draft-version> --publish-id <publish-id> --build-id <build-id> --confirmation-token-file <confirmation-token-file> [--json]` |  |
 | `openyida code-workspace save-test-draft <appType> <directory> --draft-version <draft-version> --publish-id <publish-id> [--json]` |  |
 | `openyida code-workspace publish <appType> <directory> --draft-version <draft-version> --publish-id <publish-id> [--json]` |  |
 | `openyida code-workspace restore <appType> <directory> [--expected-revision <expected-revision>] --snapshot <snapshot> [--json]` |  |
 | `openyida code-workspace bind <appType> <directory> --form-uuid <form-uuid> [--canvas-node-id <canvas-node-id>] --entry <entry> [--create-canvas] [--json]` |  |
-| `openyida code-workspace start-test <appType> [<directory>] [--code-app] [--json]` |  |
-| `openyida code-workspace sync-test <appType> <directory> [--expected-revision <expected-revision>] [--module-changes <module-changes>] [--json]` |  |
+| `openyida code-workspace start-test <appType> [<directory>] [--json]` |  |
 | `openyida code-workspace migrate <appType> <directory> --template <template> [--json]` |  |
 | `openyida code-workspace migrate-bind <appType> <directory> [--jsx-review <jsx-review>] [--json]` |  |
 | `openyida code-workspace init <appType> <directory> [--json]` |  |
@@ -498,75 +495,11 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida plugin <dev-list\|get\|version-list\|version-get\|extensions\|installed-list\|installed-get\|runtime-list\|probe\|create\|create-version\|save-dev\|configure\|enable\|disable\|upgrade\|uninstall> [pluginId] [version] [options]` | 管理宜搭平台插件开发版本、安装状态与运行时注册 |
 | `openyida app-entry get <appType> [--json]` | 读取应用前台和业务工作台入口 |
 | `openyida app-entry set <appType> [--frontend <url>\|--frontend-page <formUuid>] [--management <url>\|--management-page <formUuid>] [--clear-frontend] [--clear-management] [--json]` | 登记应用访问入口（局部更新并回读） |
-| `openyida app-list [--type managed\|created] [--page N] [--size N] [--keyword <text>] [--json]` | 分页查询我管理的或我创建的应用 |
+| `openyida app-list [--type managed\|created] [--page N] [--size N]` | 分页查询我管理的或我创建的应用 |
 | `openyida solution-template <search\|detail\|prepare\|ai-build\|enable\|status> [templateId\|requestId] [options] [--json]` | 独立本地 Agent 的方案模板查询、云端 AI 搭建入口与直接启用 |
-| `openyida ask capabilities [operation] [--json]` | 宜搭问办：查询、分析、流程解释与经预览确认的业务动作 |
-| `openyida ask question "<question>" --app <appType> [--session <id>] [--progress] [--json]` |  |
-| `openyida ask reply --session <id> --interrupt <id> (--answer <text>\|--approve\|--reject) [--progress] [--json]` |  |
-| `openyida ask status --session <id> --run <id> [--json]` |  |
-| `openyida ask result --session <id> --run <id> [--json]` |  |
-| `openyida ask cancel --session <id> --run <id> [--json]` |  |
-| `openyida ask upload --file <path> [--session <id>] [--json]` |  |
-| `openyida ask report-link --resource <id> [--json]` |  |
-| `openyida ask question "<question>" --session <id> [--progress] [--json]` |  |
-| `openyida ask get-yida-monitor-capabilities [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask prepare-yida-monitor [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask get-yida-monitor-draft [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask register-yida-monitor [--input <file.json>\|--data <json>] --confirm [--json]` |  |
-| `openyida ask list-yida-monitors [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask get-yida-monitor [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask pause-yida-monitor [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask resume-yida-monitor [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask stop-yida-monitor [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask delete-yida-monitor [--input <file.json>\|--data <json>] --confirm [--json]` |  |
-| `openyida ask prepare-yida-monitor-edit [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask confirm-yida-monitor-edit [--input <file.json>\|--data <json>] --confirm [--json]` |  |
-| `openyida ask list-yida-monitor-runs [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask get-yida-monitor-report [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask get-yida-ask-initialization-status [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask initialize-yida-app [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask notify-yida-ask-initialization-admin [--input <file.json>\|--data <json>] --confirm [--json]` |  |
-| `openyida ask search-yida-platform-objects [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask describe-yida-platform-object [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask query-form-data [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask query-aibi-data [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask query-subtable-data [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask query-organization-directory [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask query-yida-person-instances [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask query-yida-department-instances [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask query-graph-context [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask query-business-relationships [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask trace-business-lineage [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask describe-process-definition [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask describe-automation-definition [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask describe-process-instance-approval-track [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask explain-approver-reason [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask query-app-managers [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask my-tasks [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask search-contacts [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask calc-form-permission-tool [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask analyze-process-performance [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask search-actions [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask get-action [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask prepare-action [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask execute-action [--input <file.json>\|--data <json>] --confirm [--json]` |  |
-| `openyida ask check-yida-use-and-app-create [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida ask request-yida-use-or-app-create [--input <file.json>\|--data <json>] --confirm [--json]` |  |
-| `openyida ask check-yida-request-status [--input <file.json>\|--data <json>] [--json]` |  |
-| `openyida monitor capabilities [--data <json>\|--input <file.json>] [--json]` | 宜搭主动监控：准备规则、注册任务、查询及控制监控 |
-| `openyida monitor prepare [--data <json>\|--input <file.json>] [--json]` |  |
-| `openyida monitor draft [--data <json>\|--input <file.json>] [--json]` |  |
-| `openyida monitor register [--data <json>\|--input <file.json>] --confirm [--json]` |  |
-| `openyida monitor list [--data <json>\|--input <file.json>] [--json]` |  |
-| `openyida monitor get [--data <json>\|--input <file.json>] [--json]` |  |
-| `openyida monitor pause [--data <json>\|--input <file.json>] [--json]` |  |
-| `openyida monitor resume [--data <json>\|--input <file.json>] [--json]` |  |
-| `openyida monitor stop [--data <json>\|--input <file.json>] [--json]` |  |
-| `openyida monitor runs [--data <json>\|--input <file.json>] [--json]` |  |
-| `openyida monitor report [--data <json>\|--input <file.json>] [--json]` |  |
 | `openyida corp-efficiency [overview\|details\|detail\|groups\|notify] [options] [--open\|--no-open]` | 查询企业效能概览和明细报表 |
-| `openyida create-app "<name>" [--code-app] [--i18n-file <translations.json>] [--locale zh_CN\|en_US\|ja_JP] [--open\|--no-open] [--json]` | 创建宜搭应用 |
-| `openyida create-app --name <name> [--code-app] [--i18n-file <translations.json>] [--locale zh_CN\|en_US\|ja_JP] [--open\|--no-open] [--json]` |  |
+| `openyida create-app "<name>" [--i18n-file <translations.json>] [--locale zh_CN\|en_US\|ja_JP] [--open\|--no-open] [--json]` | 创建宜搭应用 |
+| `openyida create-app --name <name> [--i18n-file <translations.json>] [--locale zh_CN\|en_US\|ja_JP] [--open\|--no-open] [--json]` |  |
 | `openyida design-plan catalog [--compact] [--json]` | 查询规划可用的主题与页面模式 |
 | `openyida design-plan init <requirement-brief.json> [--theme-id <id>] [--output-dir <dir>] [--json]` | 从已确认需求初始化计划草稿 |
 | `openyida design-plan preview <build-plan.json> --part-file <module.json> [--json]` | 按模块更新方案草稿 |
@@ -741,8 +674,6 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida create-report <appType> "<name>" <configJsonOrFile> [--check] [--json] [--open\|--no-open]` | 创建宜搭报表 |
 | `openyida append-chart <appType> <reportId> <chartsJsonOrFile> [--json] [--open\|--no-open]` | 向已有报表追加图表 |
 | `openyida report inspect <appType> <reportId> [--json]` | 只读检查报表运行时绑定摘要 |
-| `openyida report datasets <appType> [--keyword <text>] [--page <n>] [--page-size <n>] [--json]` | 分页读取源应用可用的表单数据集 |
-| `openyida report fields <appType> <cubeCode> [--json]` | 读取已核实数据集的报表物理字段与日期粒度 |
 | `openyida report edit <appType> <reportId> --file <changes.json> [--dry-run] [--confirm-remove <cid,cid>] [--json]` | 按 cid 预览、修改、重排或删除已有原生图表 |
 | `openyida report configure <appType> <reportId> <cid> --hide-zero-values <true\|false> [--hide-zero-categories <true\|false>] [--hide-zero-legends <true\|false>] [--dry-run] [--json]` | 配置原生柱状图动态隐藏零值（需显式开启） |
 
@@ -781,9 +712,9 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida integration disable <appType> <formUuid> <processCode>` | 停用集成自动化逻辑流 |
 | `openyida integration check <appType...>` | 检查集成自动化异常运行日志 |
 | `openyida integration detail-log <appType> <procInstId> [--json] [--include-params]` | 查看集成自动化运行日志详情 |
-| `openyida integration ai-options <appType> [--scope all\|models\|agents] [--agent-ref <ref>] [--json]` | 查询集成自动化 AI 节点可用的模型与智能体目录 |
 | `openyida integration verify <appType> <formUuid> <processCode> --source <formInstId> --expect <file> [--run <procInstId>] [--json]` | 核验自动化运行与业务结果 |
 | `openyida integration recover <appType> <formUuid> <processCode> --source <formInstId> --expect <file> (--dry-run \| --apply <fingerprint>) [--json]` | 预览或确认恢复失败的自动化 |
+| `openyida integration ai-options <appType> [--scope all\|models\|agents] [--agent-ref <ref>] [--json]` | 查询集成自动化 AI 节点可用的模型与智能体目录 |
 | `openyida integration diagnose (--text <text>\|--file <path>\|--rules) [--json]` | 诊断集成自动化故障文本和常见配置坑 |
 | `openyida dingtalk-link <url> [--target fullScreen] [--legacy-scheme] [--json]` | 生成钉钉 AppLink / 兼容 dingtalk:// 跳转链接 |
 
@@ -873,8 +804,6 @@ QwenWork（千问办公）使用用户级全局 skill 目录：`~/.qwenworkcn/sk
 
 ## 开发与校验
 
-首次运行全量测试或 CodeApp 测试前，执行 `npm run setup:code-app` 安装脚手架的依赖。脚手架锁文件变化后重新执行。单独测试其他 CLI 功能时可以跳过这一步。
-
 ```bash
 npm test
 npm run check:skills
@@ -897,12 +826,6 @@ OPENYIDA_E2E=1 npm run eval:generate -- --screenshot
 npm run eval:replay -- --report <generation-report.json> --scenario <scenario.json> --app-type APP_XXX
 npm run eval:dashboard
 ```
-
-## 完整问办会话
-
-先复用已确认的应用 ID；只有名称时使用 `openyida app-list --keyword "<名称>" --size 100 --json` 定位应用，多候选先请用户选择。执行 `openyida ask initialize-yida-app --data '{"app_type":"APP_EXAMPLE"}' --json` 并确认就绪后，使用 `openyida ask question "<原始问题>" --app APP_EXAMPLE --progress --json`。连续追问携带 `--session`。
-
-`ask status/result/cancel` 管理已有运行；`ask reply` 回复澄清或明确同意、拒绝业务提案；`ask upload --file` 上传附件（最大 12 MiB）；`ask report-link --resource` 获取 HTML 报告授权链接。公开回复进度输出到 stderr，最终 JSON 输出到 stdout。已返回可用完成结果时直接交付；超时或断线时恢复原会话，不重复提交问题或办理动作。原子操作与参数使用 `ask capabilities` 查询。
 
 ## 贡献
 

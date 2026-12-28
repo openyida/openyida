@@ -25,7 +25,7 @@ openyida code-workspace app-preview APP_ID ./workspace --json
 - 已有页面加 `--bindings ./bindings.json`。示例 `{"FORM_ID":{"NODE_ID":"home"}}`。替换成实际页面 ID、Canvas 或 Jsx 节点 ID 和构建入口。
 - 新页面加 `--schema-patches ./pages.json`。键为 `FORM-PREVIEW-` 加 1 至 64 位字母、数字、下划线或短横线。值为包含 `pages` 数组的页面 Schema，Canvas 引用当前工作区的实际入口。保存沿用预览页面 ID。
 
-向用户展示 `url` 和受影响页面的 `pageUrls`。检查主题、数据、交互和跨页导航。共享组件变更要检查所有引用页。预览沿用工作台，应用内跳转保留预览上下文，外部链接沿用原地址。
+在宜搭工作台优先通过平台预览入口展示效果，未核实右侧内容时，不得宣称右侧已更新。独立使用或用户需要链接时，向用户展示 `url` 和受影响页面的 `pageUrls`。检查主题、数据、交互和跨页导航。共享组件变更要检查所有引用页。预览沿用工作台，应用内跳转保留预览上下文，外部链接沿用原地址。
 
 **用户只要预览时到此停止。** 此时 `sourceDraftSaved=true`、`applicationSaved=false`、`published=false`。取消预览不会撤销已保存的源码。保留这次返回的 `previewId`、`sourceDigest` 和 `buildId`。`previewId` 对应草稿版本，不能单独用它判断是哪次构建。
 

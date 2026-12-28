@@ -90,13 +90,6 @@ describe('npm package smoke', () => {
     expect(getPackageBudgetErrors({ ...budgetLimit, [field]: budgetLimit[field] + 1 })).toHaveLength(1);
   });
 
-  test('CodeApp dependencies are declared only by the scaffold', () => {
-    const scaffold = require('../lib/code-workspace/scaffold/package.json');
-    const cli = { ...packageJson.dependencies, ...packageJson.devDependencies, ...packageJson.optionalDependencies };
-    const names = Object.keys({ ...scaffold.dependencies, ...scaffold.devDependencies });
-    expect(names.filter(name => Object.hasOwn(cli, name))).toEqual([]);
-  });
-
   test('runtime dependencies stay lightweight for agent installs', () => {
     expect(packageJson.dependencies).not.toHaveProperty('@babel/standalone');
     expect(packageJson.dependencies).not.toHaveProperty('playwright');
@@ -140,7 +133,6 @@ describe('npm package smoke', () => {
       const result = spawnSync(NPM_BIN, ['pack', '--dry-run', '--json'], {
         cwd: ROOT,
         encoding: 'utf8',
-        maxBuffer: 16 * 1024 * 1024,
         env: { ...process.env, npm_config_cache: npmCache },
         shell: process.platform === 'win32',
         timeout: 120000,
@@ -176,9 +168,6 @@ describe('npm package smoke', () => {
       expect(files).toContain('yida-skills/skills/yida-login/SKILL.md');
       expect(files).toContain('yida-skills/skills-index.json');
       expect(files).toContain('scripts/postinstall.js');
-      expect(files).toContain('lib/code-workspace/scaffold/src/code-app/index.ts');
-      expect(files).toContain('lib/code-workspace/scaffold/src/code-app/provider.tsx');
-      expect(files).toContain('lib/code-workspace/scaffold/src/code-app/feedback.css');
       expect(files.some((file) => file.startsWith('lib/templates/'))).toBe(false);
       expect(files).toContain('lib/samples/yida-rechart/trend-combo.canvas.jsx');
       expect(files).toContain('lib/samples/yida-canvas-table-form/table-form-batch-submit.canvas.jsx');
@@ -194,7 +183,7 @@ describe('npm package smoke', () => {
       ]);
       expect(files).not.toContain('.env.local');
       expect(files.some((file) => file.startsWith('tests/'))).toBe(false);
-      expect(files.filter(file => file.split('/').includes('node_modules'))).toEqual([]);
+      expect(files.some((file) => file.startsWith('node_modules/'))).toBe(false);
     } finally {
       fs.rmSync(npmCache, { recursive: true, force: true });
     }

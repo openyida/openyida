@@ -19,21 +19,6 @@ module.exports = {
     prepare_failed: "تعذر إعداد شيفرة التطبيق. تم الاحتفاظ بالملفات المحلية؛ تحقق من حالة المهمة وصلاحيات الوصول.",
     local_receipt_changed: 'تغيّر سجل إصدار المشروع المحلي. تم الاحتفاظ بملفات المصدر. تحقق من مجلد المشروع وإصداره قبل المحاولة مجددًا.',
   },
-  monitor: { description: "المراقبة الاستباقية في YiDA: إعداد القواعد وتسجيل مهام المراقبة وعرضها والتحكم فيها" },
-  ask: {
-    app_selection_help: 'استخدم معرّف التطبيق المحدد. عند selection.status=needs_selection اسأل المستخدم وانتظر. هيّئ التطبيق المختار ثم أرسل السؤال الأصلي. أعد استخدام مخططات القدرات المعروفة.',
-    capability_unavailable: "لا يدعم الخادم العملية أو المعلمات المطلوبة. حدّث الخادم أو استخدم الإمكانات التي يعلن عنها.",
-    description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',
-    invalid_arguments: 'Invalid ask arguments. Run openyida ask --help and use capabilities for the operation input schema.',
-    confirmation_required: 'Show the original proposal or notification and obtain explicit user confirmation before using --confirm.',
-    invalid_session: 'The current session identity or business origin changed. Check the active OpenYida session.',
-    invalid_response: 'The ask service returned an incompatible response. Check the service contract version.',
-    forbidden: 'The current identity cannot perform this operation. Do not bypass permissions by logging in or switching identities.',
-    auth_required: 'Ask authentication is unavailable. Restore the OpenYida session without replaying business actions.',
-    request_failed: 'The ask request did not complete. Check service availability and the returned error information.',
-    result_unknown: 'The operation outcome is unknown. Inspect actual business state before retrying.',
-    managed_unsupported: 'Ask requires an ordinary CLI user session; managed task grants cannot be used.',
-  },
   i18n_management: require('../../lib/core/locales/en').i18n_management,
   data_history: {
     invalid_arguments: "تحقق من النموذج والسجل والصفحة ومعلمات تفاصيل الدفعة.",
@@ -384,13 +369,11 @@ module.exports = {
     docs: '📚 الوثائق:'
   },
   app_list: {
-    usage: 'الاستخدام: openyida app-list [--type managed|created] [--page N] [--size N] [--keyword <text>] [--json]',
+    usage: 'الاستخدام: openyida app-list [--type managed|created] [--page N] [--size N]',
     options: 'الخيارات:',
     option_type: '  --type TYPE  النطاق: managed (افتراضي) أو created',
     option_page: '  --page N     رقم الصفحة، الافتراضي: 1',
     option_size: '  --size N     حجم الصفحة، الافتراضي: 16',
-    option_keyword: '  --keyword TEXT  تصفية أسماء الصفحة الحالية دون تنقل تلقائي',
-    option_json: '  --json      إرجاع items والصفحات وحالة اختيار التطبيق',
     option_help: '  --help, -h   عرض هذه المساعدة',
     invalid_type: 'قيمة --type غير صالحة «{0}»؛ القيم الصالحة: {1}',
     invalid_positive_integer: 'يجب أن تكون {0} عددًا صحيحًا موجبًا؛ القيمة المستلمة: «{1}»',
@@ -942,12 +925,10 @@ module.exports = {
     unknown: 'unknown'
   },
   create_app: {
-    invalid_response: 'استجابة الإنشاء غير مكتملة ولا يمكن تأكيد معرّف التطبيق. تحقّق من قائمة التطبيقات قبل المحاولة مجددًا لتجنّب الإنشاء المكرر.',
-    code_app_unverified: 'تم إنشاء التطبيق، لكن تعذّر التحقق من نوع CODE_APP. تحقّق من معرّف التطبيق المعاد قبل إعادة الإنشاء.',
     modern_theme_unverified: "تم إنشاء التطبيق، لكن تعذر التحقق من إعدادات السمة الحديثة. افحص معرّف التطبيق الذي تم إرجاعه، ولا تعِد إنشاء التطبيق أو ترجع إلى السمة القديمة.",
     update_only_option: 'الخيار {0} مخصص لتحديث التطبيق. أنشئ التطبيق أولاً ثم استخدم openyida update-app <appType>.',
     title: '  create-app - أداة إنشاء تطبيق Yida',
-    usage: 'الاستخدام: openyida create-app "<اسم التطبيق>" [--code-app] [--i18n-file <translations.json>] [--json] أو openyida create-app --name "<اسم التطبيق>" [--desc "..."] [--code-app] [--i18n-file <translations.json>] [--json]',
+    usage: 'الاستخدام: openyida create-app "<اسم التطبيق>" [--json] أو openyida create-app --name "<اسم التطبيق>" [--desc "..."] [--json]',
     example: 'مثال: openyida create-app --name "تطبيقي" --desc "وصف التطبيق"',
     available_icons: '\nAvailable icons:',
     icons_list: '  xian-xinwen, xian-zhengfu, xian-yingyong, xian-xueshimao, xian-qiye,\n' +

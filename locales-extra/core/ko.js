@@ -19,21 +19,6 @@ module.exports = {
     prepare_failed: "앱 코드를 준비하지 못했습니다. 로컬 파일은 보존되었습니다. 작업 상태와 접근 권한을 확인하세요.",
     local_receipt_changed: '로컬 프로젝트의 버전 기록이 변경되었습니다. 소스 파일은 보존되었습니다. 프로젝트 디렉터리와 버전을 확인한 후 다시 시도하세요.',
   },
-  monitor: { description: "YiDA 사전 모니터링: 규칙 준비, 작업 등록, 조회 및 관리" },
-  ask: {
-    app_selection_help: '명시된 앱 ID를 재사용합니다. selection.status=needs_selection이면 사용자에게 묻고 기다립니다. 선택한 앱을 초기화한 후 원래 질문을 전달합니다. 알려진 기능 스키마를 재사용합니다.',
-    capability_unavailable: "서버가 필요한 작업 또는 매개변수를 지원하지 않습니다. 서버를 업데이트하거나 제공되는 기능을 사용하세요.",
-    description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',
-    invalid_arguments: 'Invalid ask arguments. Run openyida ask --help and use capabilities for the operation input schema.',
-    confirmation_required: 'Show the original proposal or notification and obtain explicit user confirmation before using --confirm.',
-    invalid_session: 'The current session identity or business origin changed. Check the active OpenYida session.',
-    invalid_response: 'The ask service returned an incompatible response. Check the service contract version.',
-    forbidden: 'The current identity cannot perform this operation. Do not bypass permissions by logging in or switching identities.',
-    auth_required: 'Ask authentication is unavailable. Restore the OpenYida session without replaying business actions.',
-    request_failed: 'The ask request did not complete. Check service availability and the returned error information.',
-    result_unknown: 'The operation outcome is unknown. Inspect actual business state before retrying.',
-    managed_unsupported: 'Ask requires an ordinary CLI user session; managed task grants cannot be used.',
-  },
   i18n_management: require('../../lib/core/locales/en').i18n_management,
   data_history: {
     invalid_arguments: "일반 양식, 레코드, 페이지 및 일괄 작업 상세 매개변수를 확인하세요.",
@@ -384,13 +369,11 @@ module.exports = {
     docs: '📚 문서:'
   },
   app_list: {
-    usage: '사용법: openyida app-list [--type managed|created] [--page N] [--size N] [--keyword <text>] [--json]',
+    usage: '사용법: openyida app-list [--type managed|created] [--page N] [--size N]',
     options: '옵션:',
     option_type: '  --type TYPE  범위: managed(관리 중, 기본값) 또는 created(내가 생성)',
     option_page: '  --page N     페이지 번호, 기본값: 1',
     option_size: '  --size N     페이지 크기, 기본값: 16',
-    option_keyword: '  --keyword TEXT  현재 페이지의 이름 필터링, 자동 페이지 이동 없음',
-    option_json: '  --json      items, 페이지 정보 및 앱 선택 상태 출력',
     option_help: '  --help, -h   도움말 표시',
     invalid_type: '잘못된 --type 값 "{0}"; 유효한 값: {1}',
     invalid_positive_integer: '{0}은(는) 양의 정수여야 합니다. 현재 값: "{1}"',
@@ -942,12 +925,10 @@ module.exports = {
     unknown: 'unknown'
   },
   create_app: {
-    invalid_response: '생성 응답에서 앱 ID를 확인할 수 없습니다. 중복 생성을 피하려면 다시 만들기 전에 앱 목록을 확인하세요.',
-    code_app_unverified: '앱이 생성되었으나 CODE_APP 유형을 확인할 수 없습니다. 다시 만들기 전에 반환된 앱 ID를 확인하세요.',
     modern_theme_unverified: "앱이 생성되었지만 새 테마 설정을 확인하지 못했습니다. 반환된 앱 ID를 확인하세요. 앱을 다시 만들거나 이전 테마로 전환하지 마세요.",
     update_only_option: '{0}은 업데이트 전용 옵션입니다. 앱을 만든 후 openyida update-app <appType>을 사용하세요.',
     title: '  create-app - Yida 앱 생성 도구',
-    usage: '사용법: openyida create-app "<앱 이름>" [--code-app] [--i18n-file <translations.json>] [--json] 또는 openyida create-app --name "<앱 이름>" [--desc "..."] [--code-app] [--i18n-file <translations.json>] [--json]',
+    usage: '사용법: openyida create-app "<앱 이름>" [--json] 또는 openyida create-app --name "<앱 이름>" [--desc "..."] [--json]',
     example: '예시: openyida create-app --name "내 앱" --desc "앱 설명"',
     available_icons: '\nAvailable icons:',
     icons_list: '  xian-xinwen, xian-zhengfu, xian-yingyong, xian-xueshimao, xian-qiye,\n' +

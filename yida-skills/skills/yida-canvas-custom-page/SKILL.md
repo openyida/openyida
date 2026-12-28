@@ -5,9 +5,11 @@ description: 编写或修改宜搭自定义页面，使用 React 实现工作台
 
 # 自定义页面开发
 
-修改已有应用的页面或代码时，先通过 use_skill 加载 `yida-code-workspace`，执行 `openyida code-workspace capabilities APP_ID --json`，开放后再 prepare。云端复用目标应用目录，其他 Agent 下载到新目录；准备期间继续独立工作，编辑前再查 prepare-status。未开放且当前页没有 V2 绑定时沿用单页流程；已有 V2 页面停止源码操作，不降级覆盖。读取失败先处理原错误并保留文件。新建页签读取已发布的组件目录，编辑组件使用当前草稿。
+普通应用新建或修改自定义展示页时，取得 appType 后先加载 `yida-code-workspace`，执行 `openyida code-workspace capabilities APP_ID --json`，再决定源码结构。即使只做一个页面也要检查。返回 `enabled: true` 时，新页面默认使用多文件工作区，已有 V2 绑定继续使用工作区。仅明确返回 `CODE_WORKSPACE_DISABLED` 且无 V2 绑定时，新页面才走单文件。检查失败先处理原错误，已有 V2 页面禁止降级。已核实的历史单文件页面按原格式维护，迁移需用户明确要求；空白页、没有源码或本地只有一个文件都不能证明是历史单文件页面。
 
-已有 V2 绑定，或本轮使用多文件应用代码时，按本技能实现页面内容、主题和数据接入，源码文件及依赖按 `yida-code-workspace` 的规则组织。保存、构建、页面绑定和发布使用工作区流程；下文单文件 compile/publish 命令仅用于传统单文件 Canvas。
+已有工作区开放后再 prepare。云端复用目标应用目录，其他 Agent 下载到新目录；准备期间继续独立工作，编辑前再查 prepare-status。未开放且当前页没有 V2 绑定时沿用单页流程；已有 V2 页面停止源码操作，不降级覆盖。读取失败先处理原错误并保留文件。新建页签读取已发布的组件目录，编辑组件使用当前草稿。
+
+已有 V2 绑定，或本轮使用多文件应用代码时，按本技能实现页面内容、主题和数据接入，源码文件及依赖按 `yida-code-workspace` 的规则组织。保存、构建、页面绑定和发布使用工作区流程；下文单文件 compile/publish 命令仅用于传统单文件 Canvas。仅预览时不得保存应用或发布；工作区用 `app-preview`，确认后才用 `save-preview`。单文件本地编译不能证明右侧预览已更新，不得用发布代替预览。
 
 先按业务目标确定内容区、页内 Tab、表格、图表和交互；按需使用可编程数据卡片。组件数量与布局由实际内容决定。
 
@@ -261,9 +263,3 @@ openyida get-schema <appType> <formUuid> --field-map-json
 | [waf-safe-authoring.md](references/waf-safe-authoring.md) | 按原始回执诊断发布异常，保留正常 JSX 事件写法 | 发布失败或需要解释原因时阅读，不预设 WAF |
 | [component-library-guide.md](references/component-library-guide.md) | 组件库推荐组合和页面选型建议 | 选择 UI/图表依赖时阅读 |
 | [canvas-authoring-examples.md](references/canvas-authoring-examples.md) | 最小组件、hooks、副作用、图表示例 | 手写 `.canvas.jsx` 代码时阅读 |
-
-传入 `nativeCardCode` 可消费已发布卡片，保留原生公式、时间粒度、筛选和下钻。独立查询传入 `query`（version、cubeCode、dimensions、metrics、filters、orderBy、limit）、`drillDimensions`。模板通过 `YidaAnalysisCard.renderContent(analysis)` 提供完整自定义 UI；源码负责标题、布局、加载、错误和空态。组件缺失时显示错误，先确认目标资源已集成。
-
-普通自定义页面也可直接拖入“可编程数据卡片”，不需要 AI 画布。在源码编辑器使用 `openyida sample openyida-page-template analysis-card-content --output pages/src/card-content.jsx` 生成的内容源码。此入口要求设计器支持 YidaAnalysisCard 的组件列表、编辑、应用及保存。画布内通过 `window.__VcDeepYidaUtils__.YidaAnalysisCard` 使用同一组件；平台同时导出 `analysisApi`。
-
-源码通过 `analysis.api.query(config)` 查询聚合结果，`analysis.api.useQuery(config, drillDimensions)` 管理独立加载、错误、下钻及刷新状态。每个图表可在函数组件顶层调用一次 useQuery；不要在条件或循环中调用。筛选通过 state 更新 config，排序及聚合交给服务器。用真实字段与数据源 ID，不在源码写登录凭据或伪造应用身份。设计时保留主题 token、窄屏堆叠、数值格式、原始行回调和完整状态；占比与最高值标明“当前结果”，不要把 Top N 结果当作全量。

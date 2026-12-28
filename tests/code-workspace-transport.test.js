@@ -1,12 +1,12 @@
 'use strict';
-const mockClient = { get: jest.fn(), postForm: jest.fn(), postFormOnce: jest.fn() };
+const mockClient = { get: jest.fn(), postForm: jest.fn() };
 jest.mock('../lib/core/utils', () => ({ ...jest.requireActual('../lib/core/utils'),
-  requestWithAutoLogin: jest.fn(fn => fn({ baseUrl: 'https://example.test', userId: 'user' })),
+  requestWithAutoLogin: jest.fn(fn => fn({ baseUrl: 'https://example.test' })),
   httpGetCodeBundleText: jest.fn(),
   httpPostMultipart: jest.fn(),
 }));
 jest.mock('../lib/core/yida-client', () => ({
-  createAuthRef: () => ({ baseUrl: 'https://example.test', userId: 'user' }), createYidaClient: () => mockClient,
+  createAuthRef: () => ({ userId: 'user' }), createYidaClient: () => mockClient,
   buildCommonParams: (ref, params = {}) => params,
 }));
 const { createWorkspaceApi } = require('../lib/code-workspace/api');
@@ -14,25 +14,8 @@ const { httpGetCodeBundleText, httpPostMultipart } = require('../lib/core/utils'
 const limits = { success: true, content: { maxSourceFileCount: 100, maxSourceSnapshotBytes: 1024 } };
 
 beforeEach(() => jest.resetAllMocks());
-test.each([
-  ['saveDraft', undefined, 'CODE_WORKSPACE_NON_JSON_RESPONSE'],
-  ['registerBuild', 'RGV587', 'CODE_WORKSPACE_SECURITY_BLOCKED'],
-])('identifies the failed upload at %s without returning raw response data', async (action, marker, code) => {
-  const { requestWithAutoLogin } = require('../lib/core/utils');
-  mockClient.get.mockResolvedValue(limits);
-  requestWithAutoLogin.mockImplementation(fn => fn({ baseUrl: 'https://example.test', userId: 'user' }));
-  httpPostMultipart.mockResolvedValue({ success: false, __nonJsonResponse: true, __httpStatus: 200,
-    __securityMarker: marker, errorMsg: 'private response',
-    __responseMetadata: { requestId: 'request-1', context: 'private response' } });
-  const result = createWorkspaceApi('APP_TEST').multipart(action, {}, {});
-  await expect(result).rejects.toMatchObject({ code, message: expect.stringContaining(action),
-    details: { stage: action, retryable: false, response: { status: 200, requestId: 'request-1' } } });
-  await expect(result).rejects.not.toHaveProperty('details.response.context');
-  await expect(result).rejects.not.toThrow('private response');
-  expect(httpPostMultipart).toHaveBeenCalledTimes(1);
-});
 test('archive download uses the fixed snapshot endpoint and preserves structured stale-draft errors', async () => {
-  require('../lib/core/utils').requestWithAutoLogin.mockImplementation(fn => fn({ baseUrl: 'https://example.test', userId: 'user' }));
+  require('../lib/core/utils').requestWithAutoLogin.mockImplementation(fn => fn({ baseUrl: 'https://example.test' }));
   const api = createWorkspaceApi('APP_TEST');
   httpGetCodeBundleText.mockResolvedValue(Buffer.from('zip'));
   await api.downloadArchive('snapshot-1');
@@ -72,7 +55,7 @@ test('missing test identity does not silently switch to an ONLINE write', async 
 });
 
 test('runtime downloads validate origin context and expiry before downloading approved bytes', async () => {
-  require('../lib/core/utils').requestWithAutoLogin.mockImplementation(fn => fn({ baseUrl: 'https://example.test', userId: 'user' }));
+  require('../lib/core/utils').requestWithAutoLogin.mockImplementation(fn => fn({ baseUrl: 'https://example.test' }));
   const api = createWorkspaceApi('APP_TEST');
   const id = 'a'.repeat(32);
   const runtime = { runtimeContextId: id, runtimeBasePath: `/alibaba/web/APP_TEST/query/codeWorkspace/downloadRuntime/${id}/`, expiresAt: Date.now() + 60000 };
@@ -124,46 +107,6 @@ test('a server rejection after successful preflight is preserved', async () => {
   expect(mockClient.postForm).toHaveBeenCalledTimes(1);
 });
 
-test('published module download pins appVersion and refuses an account change during refresh', async () => {
-  const { requestWithAutoLogin } = require('../lib/core/utils');
-  requestWithAutoLogin.mockImplementation(fn => fn({ baseUrl: 'https://example.test', userId: 'user' }));
-  httpGetCodeBundleText.mockResolvedValue(Buffer.from('source'));
-  const api = createWorkspaceApi('APP_TEST');
-  await api.download('frozen-snapshot', 'src/Header.tsx', 6, 'published-version');
-  expect(httpGetCodeBundleText).toHaveBeenCalledWith('https://example.test',
-    expect.stringContaining('downloadSource.json'), { targetSnapshotId: 'frozen-snapshot', path: 'src/Header.tsx', appVersion: 'published-version' },
-    expect.objectContaining({ rawBytes: true, maxBytes: 6 }));
-  requestWithAutoLogin.mockImplementation(fn => fn({ baseUrl: 'https://example.test', userId: 'different-user' }));
-  await expect(api.downloadArchive('frozen-snapshot')).rejects.toMatchObject({ code: 'CODE_WORKSPACE_AUTH_CHANGED' });
-  expect(httpGetCodeBundleText).toHaveBeenCalledTimes(1);
-});
-test('CodeApp current build uses its runtime RPC while source reads keep the CodeWorkspace RPC', async () => {
-  const api = createWorkspaceApi('APP_TEST');
-  mockClient.get.mockResolvedValue({ success: true, content: null });
-  await api.codeApp('currentBuild');
-  expect(mockClient.get.mock.calls.at(-1)[0]).toBe('/dingtalk/web/APP_TEST/query/codeApp/currentBuild.json');
-  await api.get('current');
-  expect(mockClient.get.mock.calls.at(-1)[0]).toBe('/dingtalk/web/APP_TEST/query/codeWorkspace/current.json');
-});
-
-test('CodeApp readback uses the populated wrapper field and keeps the confirmation write one-shot', async () => {
-  const api = createWorkspaceApi('APP_WORKSPACE');
-  mockClient.get.mockResolvedValueOnce(limits).mockResolvedValue({ success: true, result: null, content: { success: true, result: 'readback' } });
-  expect(await api.version('getWorkspaceDraft')).toBe('readback');
-  mockClient.get.mockResolvedValue({ success: true, result: null, content: null });
-  expect(await api.get('current')).toBeNull();
-  mockClient.get.mockResolvedValue({ success: true });
-  expect(await api.get('current')).toBeUndefined();
-  mockClient.get.mockResolvedValue({ success: true, content: null, errorCode: 404 });
-  await expect(api.get('current')).rejects.toMatchObject({ code: 404 });
-  mockClient.postFormOnce.mockResolvedValue({ success: true, result: '1.0' });
-  mockClient.get.mockResolvedValue(limits);
-  const fields = { codeAppConfirmationToken: 'fixture' };
-  expect(await api.version('publishDraft', fields)).toBe('1.0');
-  expect(mockClient.postFormOnce).toHaveBeenCalledWith(expect.stringContaining('/publishDraft.json'),
-    expect.any(Function), { previewVersion: undefined });
-  expect(mockClient.postForm).not.toHaveBeenCalled();
-});
 test.each([
   [{ appType: 'APP_TEST', testEnvironmentEnabled: 'n', config: {} }, 'CODE_WORKSPACE_TEST_ENVIRONMENT_REQUIRED'],
   [{ appType: 'APP_TEST', testEnvironmentEnabled: 'n', config: { TEST_ENVIRONMENT_ENABLED: 'n' } }, 'CODE_WORKSPACE_TEST_ENVIRONMENT_REQUIRED'],

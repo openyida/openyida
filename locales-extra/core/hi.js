@@ -19,21 +19,6 @@ module.exports = {
     prepare_failed: "ऐप कोड तैयार नहीं हो सका। स्थानीय फ़ाइलें सुरक्षित हैं; कार्य की स्थिति और पहुँच अनुमति जाँचें।",
     local_receipt_changed: 'स्थानीय प्रोजेक्ट का संस्करण रिकॉर्ड बदल गया है। सोर्स फ़ाइलें सुरक्षित हैं। प्रोजेक्ट डायरेक्टरी और उसका संस्करण जाँचकर दोबारा प्रयास करें।',
   },
-  monitor: { description: "YiDA सक्रिय निगरानी: नियम तैयार करें, कार्य पंजीकृत करें और निगरानी प्रबंधित करें" },
-  ask: {
-    app_selection_help: 'स्पष्ट ऐप ID का पुनः उपयोग करें। selection.status=needs_selection होने पर उपयोगकर्ता से पूछें और प्रतीक्षा करें। चुना गया ऐप प्रारंभ करें और मूल प्रश्न भेजें। ज्ञात क्षमता स्कीमा का पुनः उपयोग करें।',
-    capability_unavailable: "सर्वर आवश्यक कार्रवाई या पैरामीटर का समर्थन नहीं करता। सर्वर अपडेट करें या उसकी उपलब्ध क्षमताओं का उपयोग करें।",
-    description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',
-    invalid_arguments: 'Invalid ask arguments. Run openyida ask --help and use capabilities for the operation input schema.',
-    confirmation_required: 'Show the original proposal or notification and obtain explicit user confirmation before using --confirm.',
-    invalid_session: 'The current session identity or business origin changed. Check the active OpenYida session.',
-    invalid_response: 'The ask service returned an incompatible response. Check the service contract version.',
-    forbidden: 'The current identity cannot perform this operation. Do not bypass permissions by logging in or switching identities.',
-    auth_required: 'Ask authentication is unavailable. Restore the OpenYida session without replaying business actions.',
-    request_failed: 'The ask request did not complete. Check service availability and the returned error information.',
-    result_unknown: 'The operation outcome is unknown. Inspect actual business state before retrying.',
-    managed_unsupported: 'Ask requires an ordinary CLI user session; managed task grants cannot be used.',
-  },
   i18n_management: require('../../lib/core/locales/en').i18n_management,
   data_history: {
     invalid_arguments: "फ़ॉर्म, रिकॉर्ड, पृष्ठ और बैच विवरण के पैरामीटर जाँचें।",
@@ -384,13 +369,11 @@ module.exports = {
     docs: '📚 दस्तावेज़:'
   },
   app_list: {
-    usage: 'उपयोग: openyida app-list [--type managed|created] [--page N] [--size N] [--keyword <text>] [--json]',
+    usage: 'उपयोग: openyida app-list [--type managed|created] [--page N] [--size N]',
     options: 'विकल्प:',
     option_type: '  --type TYPE  दायरा: managed (डिफ़ॉल्ट) या created',
     option_page: '  --page N     पृष्ठ संख्या, डिफ़ॉल्ट: 1',
     option_size: '  --size N     प्रति पृष्ठ संख्या, डिफ़ॉल्ट: 16',
-    option_keyword: '  --keyword TEXT  वर्तमान पृष्ठ पर नाम फ़िल्टर करें; स्वचालित पृष्ठांकन नहीं',
-    option_json: '  --json      items, पृष्ठांकन और ऐप चयन की स्थिति लौटाएँ',
     option_help: '  --help, -h   यह सहायता दिखाएँ',
     invalid_type: 'अमान्य --type मान “{0}”; मान्य मान: {1}',
     invalid_positive_integer: '{0} एक धनात्मक पूर्णांक होना चाहिए; प्राप्त मान: “{1}”',
@@ -942,12 +925,10 @@ module.exports = {
     unknown: 'unknown'
   },
   create_app: {
-    invalid_response: 'निर्माण के उत्तर से ऐप की आईडी की पुष्टि नहीं हो सकी। दोबारा बनाने से पहले ऐप सूची जाँचें, ताकि डुप्लिकेट न बनें।',
-    code_app_unverified: 'ऐप बन गया है, लेकिन उसके CODE_APP प्रकार की पुष्टि नहीं हो सकी। दोबारा बनाने से पहले मिली हुई ऐप आईडी की जाँच करें।',
     modern_theme_unverified: "ऐप बन गया है, लेकिन आधुनिक थीम की सेटिंग सत्यापित नहीं हो सकी। लौटाई गई ऐप आईडी जाँचें; ऐप दोबारा न बनाएँ और पुरानी थीम पर न जाएँ।",
     update_only_option: '{0} केवल अपडेट के लिए है। पहले ऐप बनाएँ, फिर openyida update-app <appType> का उपयोग करें।',
     title: '  create-app - Yida ऐप निर्माण टूल',
-    usage: 'उपयोग: openyida create-app "<ऐप नाम>" [--code-app] [--i18n-file <translations.json>] [--json] या openyida create-app --name "<ऐप नाम>" [--desc "..."] [--code-app] [--i18n-file <translations.json>] [--json]',
+    usage: 'उपयोग: openyida create-app "<ऐप नाम>" [--json] या openyida create-app --name "<ऐप नाम>" [--desc "..."] [--json]',
     example: 'उदाहरण: openyida create-app --name "मेरा ऐप" --desc "ऐप विवरण"',
     available_icons: '\nAvailable icons:',
     icons_list: '  xian-xinwen, xian-zhengfu, xian-yingyong, xian-xueshimao, xian-qiye,\n' +

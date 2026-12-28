@@ -447,7 +447,6 @@ function run() {
   validateGroupReferences();
   validateRouterCoverage(commands);
   validateReadmeCoverage(commands);
-  validateDocumentationExamples(commands);
   validateSideEffects(commands);
   validatePermissions(commands);
   validateInvocationCoverage(commands);

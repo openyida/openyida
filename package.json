@@ -1,6 +1,6 @@
 {
   "name": "openyida",
-  "version": "2026.12.28-beta.0",
+  "version": "2026.12.28-beta.2",
   "description": "OpenYida CLI - AI 宜搭应用开发工具（安装即用，零配置）",
   "bin": {
     "openyida": "bin/yida.js",
@@ -9,7 +9,6 @@
   "files": [
     "bin/",
     "lib/",
-    "!lib/code-workspace/scaffold/node_modules/**",
     "project/config.json",
     "project/prd/demo-*.md",
     "yida-skills/",
@@ -64,9 +63,7 @@
     "check:package": "npm pack --dry-run",
     "check:release": "npm run check:ci",
     "check:ci": "bash scripts/validate-ci.sh",
-    "postinstall": "node scripts/postinstall.js",
-    "setup:code-app": "npm ci --prefix lib/code-workspace/scaffold --include=dev --ignore-scripts",
-    "build:code-app-toolchain": "npm run setup:code-app && node scripts/build-code-app-toolchain.js && node scripts/build-code-app-template.js"
+    "postinstall": "node scripts/postinstall.js"
   },
   "keywords": [
     "yida",
@@ -99,9 +96,9 @@
     "@babel/preset-typescript": "^7.29.7",
     "@babel/traverse": "^7.29.12",
     "@babel/types": "^7.29.11",
-    "esbuild": "0.25.12",
     "esprima": "4.0.1",
     "excel-builder-vanilla": "3.1.0",
+    "esbuild": "0.25.12",
     "fflate": "^0.8.3",
     "globals": "^17.11.0",
     "js-yaml": "^4.3.2",
@@ -111,7 +108,7 @@
     "eslint": "^8.50.0",
     "eslint-plugin-import": "^2.32.0",
     "jest": "^29.7.0",
-    "jsdom": "26.1.0",
+    "typescript": "5.8.3",
     "ws": "8.22.0"
   },
   "jest": {
@@ -132,7 +129,7 @@
   "optionalDependencies": {
     "@openyida/local-agent-runtime-darwin-arm64": "0.1.9",
     "@openyida/local-agent-runtime-darwin-x64": "0.1.9",
-    "@openyida/local-agent-runtime-win32-arm64": "0.1.9",
-    "@openyida/local-agent-runtime-win32-x64": "0.1.9"
+    "@openyida/local-agent-runtime-win32-x64": "0.1.9",
+    "@openyida/local-agent-runtime-win32-arm64": "0.1.9"
   }
 }

@@ -7,13 +7,13 @@ description: 准备和修改应用多文件源码，管理公共组件，生成�
 
 ## 先检查应用代码能力
 
-选择多文件实现或准备源码前检查目标应用；新应用取得 appType 后再检查和生成源码：
+普通应用新建或修改自定义展示页时，先检查能力，再决定源码结构。新应用取得 appType 后立即检查，单页、Fast 和 Plan 均适用。全码应用沿用 `yida-code-app`。
 
 ```bash
 openyida code-workspace capabilities APP_ID --json
 ```
 
-- `enabled: true`：准备已有源码或新建工程；无源码也可使用。
+- `enabled: true`：新页面默认使用多文件工作区；准备已有源码或新建工程，无源码也可使用。已核实的历史单文件页面按原格式维护，迁移需用户明确要求；空白页、没有源码或本地只有一个文件都不能证明是历史单文件页面。
 - `enabled: false`、`reasonCode: CODE_WORKSPACE_DISABLED`：未开放。新应用或无 V2 绑定的页面沿用单文件流程；已有 V2 页面停止源码操作并保留工程，等待恢复能力，不降级覆盖。
 - 命令失败：处理原登录、权限、网络或版本错误，不当作无源码或未开放，不自动切换实现方式。
 
@@ -44,8 +44,6 @@ openyida code-workspace capabilities APP_ID --json
 已有目标应用，且本轮要增删改表单字段、流程、页面或应用代码时，能力检查开放后尽早准备源码。仅查询、维护数据记录或调整不涉及功能结构的设置时，无需下载源码；新建空应用也无需提前下载。
 
 云端 Agent 可能已在 `project/workspace-APP_ID` 或 `project/workspace` 下载源码。先检查 `.openyida/workspace.json` 中的 appType，确认目录属于目标应用，再用 prepare 检查和补全。其他 Agent 选择当前项目下的新目录：
-
-明确开发全码应用（CODE_APP）时，转到 yida-code-app，使用 sync-test 送测，不使用普通应用发布流程。
 
 ```bash
 openyida code-workspace prepare APP_ID ./workspace-APP_ID --json
@@ -181,7 +179,7 @@ openyida code-workspace start-test APP_ID --json
 openyida code-workspace bind APP_ID ./new-workspace --form-uuid FORM_ID --entry home --canvas-node-id NODE_ID --json
 ```
 
-start-test 复用已有测试版本，缺失时创建，并将当前登录用户加入测试参与者，普通应用进入测试环境收集资源并核对预览地址及环境状态，全码应用传入 `--code-app` 后核对草稿版本。它不修改测试环境开关，也不新增其他参与者。
+start-test 复用已有测试版本，缺失时创建，并将当前登录用户加入测试参与者，最后读取状态确认。它不修改测试环境开关，也不新增其他参与者。
 
 应用通过自定义页面访问代码。每个页面的 `YidaCodeCanvas.props.codeBundle` 指定一个入口，例如 `{"version":"2","workspaceId":"...","entryId":"home"}`。entryId 必须同时存在于构建配置和已登记的构建清单中；页面根据清单加载 JS/CSS，无需在 Schema 中复制代码。
 

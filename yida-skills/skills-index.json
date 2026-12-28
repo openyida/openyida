@@ -12,88 +12,6 @@
   },
   "skills": [
     {
-      "name": "yida-code-app",
-      "path": "skills/yida-code-app/SKILL.md",
-      "display_name": "全码应用生成与验收",
-      "description": "搭建和修改CODE_APP全码应用，按业务设计页面、接入数据与连接器、组织路由并送测验收。",
-      "category": "yida-skills/app",
-      "tags": [
-        "全码应用",
-        "CODE_APP",
-        "React19"
-      ],
-      "aliases": [
-        "code-app"
-      ],
-      "positive_signals": [
-        "全码应用",
-        "全码工作台",
-        "创建CODE_APP应用",
-        "yida-code-app",
-        "使用yida-code-workspace搭建全码应用"
-      ],
-      "negative_signals": [
-        "普通宜搭应用完整搭建",
-        "单文件Canvas发布",
-        "仅准备源码目录"
-      ],
-      "command_ids": [
-        "create-app",
-        "code-workspace",
-        "sample"
-      ],
-      "requires_login": true
-    },
-    {
-      "name": "yida-monitor",
-      "path": "skills/yida-monitor/SKILL.md",
-      "display_name": "宜搭主动监控",
-      "description": "直接创建和管理宜搭主动监控，由已有创建回调在问办建立任务并回写关联；兼容关联调用方已有任务。",
-      "category": "yida-skills/monitor",
-      "tags": ["主动监控", "持续关注", "千问主动服务"],
-      "aliases": ["监控任务", "宜搭主动监控"],
-      "positive_signals": ["持续监控业务数据", "直接创建宜搭监控", "创建回调同步问办任务", "注册监控任务", "暂停或停止监控"],
-      "negative_signals": ["一次性查询数据", "创建宜搭应用"],
-      "command_ids": ["monitor", "ask"],
-      "requires_login": true
-    },
-{
-  "name": "yida-ask",
-  "path": "skills/yida-ask/SKILL.md",
-  "display_name": "宜搭问办",
-  "description": "查询分析已有宜搭业务，解释流程、追踪关系血缘，以及预览确认后办理已发布业务动作。",
-  "category": "yida-skills/ask",
-  "tags": [
-    "宜搭问办",
-    "统计分析",
-    "审批解释",
-    "业务关系",
-    "业务动作"
-  ],
-  "aliases": [
-    "app-ask",
-    "问办"
-  ],
-  "positive_signals": [
-    "查宜搭业务数据",
-    "分析销售趋势",
-    "为什么由他审批",
-    "追踪合同回款",
-    "办理已发布动作"
-  ],
-  "negative_signals": [
-    "创建完整应用",
-    "设计表单",
-    "配置流程节点",
-    "搭建时定位资源"
-  ],
-  "command_ids": [
-    "ask",
-    "app-list"
-  ],
-  "requires_login": true
-},
-    {
       "name": "yida-form-layout-upgrade",
       "path": "skills/yida-form-layout-upgrade/SKILL.md",
       "display_name": "历史表单分组迁移",
@@ -125,11 +43,11 @@
       "name": "yida-code-workspace",
       "path": "skills/yida-code-workspace/SKILL.md",
       "display_name": "多文件代码工作区",
-      "description": "准备和修改应用多文件源码，管理公共组件，生成应用草稿预览并保存同一份源码与构建；按测试环境开关确认立即生效或正式发布，也可迁移旧单文件页面。",
+      "description": "自定义展示页先检查能力，开放时新页默认多文件。准备和修改应用多文件源码，管理公共组件，生成应用草稿预览并保存同一份源码与构建；按测试环境开关确认立即生效或正式发布，也可迁移旧单文件页面。",
       "category": "yida-skills/page",
       "tags": ["多文件", "代码目录", "工作区"],
       "aliases": ["code-workspace"],
-      "positive_signals": ["多文件代码工作区", "批量保存代码目录", "代码Tab标记修改意见", "按选中代码修改", "历史agentApp转应用代码", "单文件Canvas迁移多文件", "JSX应用迁移应用代码"],
+      "positive_signals": ["普通应用新建或修改自定义展示页", "单页应用代码能力检查", "多文件代码工作区", "批量保存代码目录", "代码Tab标记修改意见", "按选中代码修改", "历史agentApp转应用代码", "单文件Canvas迁移多文件", "JSX应用迁移应用代码"],
       "negative_signals": ["单文件Canvas发布"],
       "command_ids": ["code-workspace"],
       "requires_login": true,
@@ -483,7 +401,6 @@
     {
       "name": "yida-app",
       "path": "skills/yida-app/SKILL.md",
-      "negative_signals": ["全码应用", "CODE_APP 应用", "明确指定 yida-code-app 搭建全码", "明确指定 yida-code-workspace 搭建全码"],
       "display_name": "宜搭完整应用开发",
       "description": "创建或补齐完整宜搭应用，以及基于已有应用迁移、复刻、提取、拆分、合并和整体现代化升级时使用。首次完整搭建先确认核心功能和实际用法，再确定 Fast/Plan；仅系统名称先用 ask_human 确认范围，模式未定再问，已有回答或明确委托复用。区分来源与目标，确认归属、界面、数据与切换范围；业务改进先提出具体建议，用户选择后实施。Fast 明确范围后立即创建或复用应用，独立生成 app_theme.css，按实际依赖推进资源和页面；Plan 先确认方案。页面 UI 按已确认设计实现，代码示例按需参考；前后台都规划菜单顺序与默认页面，发布后分别验收实际入口。",
       "done_when": "需求范围及执行方式有本次依据。Fast 根据已确认需求、主题 CSS 和真实回执完成业务与视觉交付。Plan 已确认方案，PRD 已写入 prd/<项目名>/prd.md，design.md 已写入 prd/<项目名>/design.md。仅修改单页时，发布成功后返回当前页面 URL；单文件页面核对 publish 成功回执；多文件页面核对工作区应用保存结果，测试环境开启时还须正式发布。无正式生效证据时只说明已完成的本地修改或测试草稿状态。完整应用按实际范围交付一组入口：管理端按默认任务返回 {base_url}/{appType}/workbench 或已验证的 /workbench/{formUuid}（需要时带真实 viewUuid）；独立前台仅在页面配置回读 renderNav=false（仅缺少 renderNav 时兼容 isRenderNav）且访问验证通过后交付 /custom/{formUuid}；完整应用默认提供 create-app 或 app-list 返回的 adminUrl（开发者管理后台），不受宿主或登录方式影响；仅业务后台时交付业务后台与开发者管理后台，不追加前台；仅前台时不追加业务后台，交付前台与开发者管理后台；有前后台时交付三个地址，不分前后台时交付系统入口与开发者管理后台。用户明确排除的入口除外，地址生成不等于已验证访问权限。final 仅总结本轮业务变化和真实结果，简单修改一句即可，再给主入口链接；不默认输出表格、长列表或资源 ID。缺少真实权限或多身份验证时明确说明未完成。 总结遵循 references/user-facing-summary.md，命令、文件路径和验证字段保留在内部记录。",
@@ -2083,7 +2000,7 @@
       "name": "yida-report",
       "path": "skills/yida-report/SKILL.md",
       "display_name": "原生报表创建与配置",
-      "description": "只读查询报表数据集和物理字段，创建或配置宜搭原生报表，支持图表、表格、指标、筛选器和可编程数据卡片。用于用户选择原生报表页面的任务；自定义页面的数据分析交给页面或看板技能。零值隐藏默认关闭，仅按用户明确要求隐藏数值、全零分类或图例。",
+      "description": "创建或配置宜搭原生报表，支持图表、表格、指标、筛选器和可编程数据卡片。用于用户选择原生报表页面的任务；自定义页面的数据分析交给页面或看板技能。零值隐藏默认关闭，仅按用户明确要求隐藏数值、全零分类或图例。",
       "category": "yida-skills/analytics",
       "tags": [
         "报表",
@@ -2305,26 +2222,6 @@
   ],
   "route_groups": [
     {
-      "name": "yida-skills/monitor",
-      "display_name": "宜搭主动监控",
-      "description": "直接创建、查询和控制宜搭主动监控，通过创建回调同步问办任务；兼容关联已有任务。",
-      "signals": ["主动监控", "持续关注", "千问主动服务", "监控任务"]
-    },
-{
-  "name": "yida-skills/ask",
-  "display_name": "宜搭问办",
-  "description": "已有业务查询、统计分析、流程解释、关系血缘与经预览确认的已发布动作办理。",
-  "signals": [
-    "问办",
-    "业务数据查询",
-    "业务分析",
-    "审批解释",
-    "业务关系",
-    "血缘",
-    "已发布动作"
-  ]
-},
-    {
       "name": "yida-skills/context",
       "display_name": "环境与结构取证",
       "description": "登录态、组织/环境、平台基础信息、Schema/fieldId 取证。用于真实资源操作前确认上下文，或任何需要 appType/formUuid/fieldId 证据的任务。",
@@ -2365,9 +2262,7 @@
         "检查点",
         "回滚版本",
         "导航分组",
-        "多语言",
-        "全码应用",
-        "CODE_APP"
+        "多语言"
       ]
     },
     {

@@ -893,17 +893,6 @@ async function dispatchCommand() {
       break;
     }
 
-    case 'monitor': {
-      const { run } = require('../lib/monitor/monitor');
-      if (await run(args)) {process.exitCode = 1;}
-      break;
-    }
-    case 'ask': {
-      const { run } = require('../lib/ask/ask');
-      if (await run(args)) { process.exitCode = 1; }
-      break;
-    }
-
     case 'corp-efficiency': {
       const { run } = require('../lib/corp-efficiency/corp-efficiency');
       await run(args);
@@ -1279,14 +1268,14 @@ async function dispatchCommand() {
       const subCommand = args[0];
       const subArgs = args.slice(1);
 
-      if (subCommand === 'draft') {
+      if (subCommand === 'action') {
+        await require('../lib/process/runtime-action').run(subArgs);
+      } else if (subCommand === 'draft') {
         if (hasHelpFlag(subArgs)) {
           printManifestCommandHelp('process draft');
         } else {
           await require('../lib/process/flow-draft').run(subArgs);
         }
-      } else if (subCommand === 'action') {
-        await require('../lib/process/runtime-action').run(subArgs);
       } else if (subCommand === 'fields') {
         await require('../lib/process/process-fields').run(subArgs);
       } else if (subCommand === 'edit') {
@@ -1319,10 +1308,12 @@ async function dispatchCommand() {
 
     case 'report': {
       const subCommand = args[0];
-      if (!['inspect', 'configure', 'datasets', 'fields', 'edit'].includes(subCommand)) {
-        throwCliUsage(t('report_runtime.command_usage'));
+      if (!['inspect', 'configure', 'edit'].includes(subCommand)) {
+        throwCliUsage('用法: openyida report <inspect|configure|edit> ... --json');
       }
-      const { run } = require('../lib/report/' + subCommand);
+      const { run } = subCommand === 'inspect'
+        ? require('../lib/report/inspect')
+        : subCommand === 'edit' ? require('../lib/report/edit') : require('../lib/report/configure');
       await run(args.slice(1));
       break;
     }

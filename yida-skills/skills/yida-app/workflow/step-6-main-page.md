@@ -18,8 +18,12 @@ Fast 按 [阶段输入映射](../references/fast-context.md) 直接使用已确�
 
 数字大屏、数据大屏、驾驶舱和投屏监控同样默认创建或复用 display 自定义页面，加载 `yida-dashboard` 组织分析内容。仅在用户明确要求宜搭原生大屏时加载 `yida-datav`，选择原生承载，并先核实平台能力与操作入口。
 
+普通应用新建或修改自定义展示页时，取得 appType 后先加载 `yida-code-workspace`，执行 `openyida code-workspace capabilities APP_ID --json`，再决定源码结构。即使只做一个页面也要检查。返回 `enabled: true` 时，新页面默认使用多文件工作区，已有 V2 绑定继续使用工作区。仅明确返回 `CODE_WORKSPACE_DISABLED` 且无 V2 绑定时，新页面才走单文件。检查失败先处理原错误，已有 V2 页面禁止降级。
+
+能力开放的新页面先用 `--schema-patches` 预览，确认保存取得真实页面后再配置导航，不提前执行创建或写入导航。已有页面复用真实 ID。
+
 1. 已有页面 URL、`formUuid` 或已绑定 display 页面 → 直接作为主页面，不执行 `use_skill("yida-create-page")`。
-2. PRD 明确需要自定义业务页面、该页缺失，且 Step 1 允许创建 → 执行 `use_skill("yida-create-page", "创建主入口自定义页面")`。
+2. PRD 明确需要自定义业务页面、该页缺失，能力明确未开放且 Step 1 允许创建 → 执行 `use_skill("yida-create-page", "创建主入口自定义页面")`。
 3. 创建页面前核对 PRD/resource context 与 auth snapshot 的 `corpId`。
 4. `corpId` 不一致 → 先确认重新登录到目标组织，或确认在当前组织继续。
 5. 创建 display 页面后记录真实主页面 `formUuid`。

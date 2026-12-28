@@ -35,10 +35,6 @@ test.each([
   ['publish', 'APP', './workspace', '--draft-version', 'DRAFT', '--publish-id', 'stable-id'],
   ['restore', 'APP', './workspace', '--snapshot', 'snapshot'],
   ['bind', 'APP', './workspace', '--form-uuid', 'FORM-page', '--entry', 'home', '--create-canvas'],
-  ['start-test', 'APP', '--code-app'], ['pull', 'APP', './workspace', '--init-if-empty'],
-  ['sync-test', 'APP', './workspace', '--module-changes', './modules.json'],
-  ['save-test', 'APP', './workspace', '--draft-version', '1', '--publish-id', 'test'],
-  ['publish-tested', 'APP', '--draft-version', '1', '--publish-id', 'test', '--build-id', 'a'.repeat(32), '--confirmation-token-file', './token'],
   ['start-test', 'APP'], ['migrate', 'APP', './workspace', '--template', './template'],
   ['migrate-bind', 'APP', './workspace', '--jsx-review', './review.json'],
   ['init', 'APP', './workspace'], ['build', 'APP', './workspace', '--build-dir', './build'],
@@ -307,4 +303,10 @@ test('the dashboard share/navigation examples pass the actual parsers without ne
   }
   expect(args('save-share-config', ['APP', 'FORM', '--hide-nav', '--internal']))
     .toEqual(expect.arrayContaining([expect.stringContaining('unknown option --hide-nav')]));
+});
+
+test('process draft accepts redirected input without treating the redirect as an argument', () => {
+  const example = '```bash\nopenyida process draft < request.json\n```';
+  expect(validateSkillCommandExamples(example, entries)).toEqual([]);
+  expect(validateSkillCommandExamples(example.replace(' < ', ' --unknown-option < '), entries).length).toBeGreaterThan(0);
 });

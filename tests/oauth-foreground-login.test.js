@@ -6,7 +6,7 @@ const http = require('node:http');
 const https = require('node:https');
 const { spawn } = require('node:child_process');
 const { loadTokenSession, listUserAuthProfiles } = require('../lib/auth/token-store');
-const FIXTURE = path.join(__dirname, 'fixtures/qwenwork-desktop-tls');
+const { createLoopbackTls } = require('./helpers/loopback-tls');
 const CLI = path.join(__dirname, '../bin/yida.js');
 const ACCESS = 'fixture-private-access';
 const REFRESH = 'fixture-private-refresh';
@@ -46,7 +46,8 @@ describe('千问办公公开登录复用前台 OAuth 生命周期', () => {
   beforeEach(async () => {
     directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openyida-oauth-link-'));
     authUrl = null; calls = [];
-    server = https.createServer({ key: fs.readFileSync(path.join(FIXTURE, 'key.pem')), cert: fs.readFileSync(path.join(FIXTURE, 'cert.pem')) }, (req, res) => {
+    const tls = createLoopbackTls(directory);
+    server = https.createServer(tls.options, (req, res) => {
       calls.push(req.url); res.setHeader('Content-Type', 'application/json');
       if (req.url === '/openapi/cli/v1/auth/dingtalk/token') {
         let body = ''; req.on('data', data => { body += data; });
@@ -70,7 +71,7 @@ describe('千问办公公开登录复用前台 OAuth 生命周期', () => {
     env = { ...process.env, OPENYIDA_AUTH_DIR: path.join(directory, 'auth'), OPENYIDA_ENDPOINT: baseUrl,
       OPENYIDA_ENV: 'public', OPENYIDA_AUTH_MODE: '', OPENYIDA_ACCESS_TOKEN: '', OPENYIDA_REFRESH_TOKEN: '',
       OPENYIDA_AUTH_PROFILE: '', OPENYIDA_AUTH_CORP_ID: '', OPENYIDA_AUTH_USER_ID: '', OPENYIDA_SKIP_UPDATE_CHECK: '1',
-      OPENYIDA_NO_BROWSER: '', OPENYIDA_OAUTH_TIMEOUT_MS: '15000', NODE_EXTRA_CA_CERTS: path.join(FIXTURE, 'cert.pem'), CI: '1' };
+      OPENYIDA_NO_BROWSER: '', OPENYIDA_OAUTH_TIMEOUT_MS: '15000', NODE_EXTRA_CA_CERTS: tls.certPath, CI: '1' };
   });
   afterEach(async () => {
     if (activeInvocation) {

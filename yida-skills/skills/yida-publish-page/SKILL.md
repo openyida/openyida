@@ -5,6 +5,10 @@ description: 发布或更新单文件自定义页面，执行编译、保存并�
 
 # 发布自定义页面
 
+普通应用新建或修改自定义展示页时，取得 appType 后先加载 `yida-code-workspace`，执行 `openyida code-workspace capabilities APP_ID --json`，再决定源码结构。即使只做一个页面也要检查。返回 `enabled: true` 时，新页面默认使用多文件工作区，已有 V2 绑定继续使用工作区。仅明确返回 `CODE_WORKSPACE_DISABLED` 且无 V2 绑定时，新页面才走单文件。检查失败先处理原错误，已有 V2 页面禁止降级。已核实的历史单文件页面按原格式维护，迁移需用户明确要求；空白页、没有源码或本地只有一个文件都不能证明是历史单文件页面。
+
+仅预览时不得保存应用或发布；工作区用 `app-preview`，确认后才用 `save-preview`。单文件本地编译不能证明右侧预览已更新，不得用发布代替预览。
+
 先读取目标页面的代码绑定。`YidaCodeCanvas.props.codeBundle.version="2"` 的页面交给 `yida-code-workspace`，按工作区统一保存、构建和发布；本技能的 `openyida publish` 命令用于单文件 Canvas 或平台 JSX 页面。
 
 **Fast 完整应用输入**：由 yida-app 从已确认需求和真实执行回执直接交接，按 [Fast 阶段映射](../yida-app/references/fast-context.md) 使用业务、页面、app_theme.css 与按页素材；不要求 build-context 或完整业务 JSON，不阻塞应用创建。下方要求 PRD/design.md 的文档生成、关联检查与 page-spec 派生步骤仅适用于 Plan/已有文档任务；Fast 不补写长文件。共用业务、数据、权限、样式和发布验收规则照常执行。

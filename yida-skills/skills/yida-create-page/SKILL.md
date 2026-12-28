@@ -8,9 +8,9 @@ description: 创建自定义展示页，返回 pageId（formUuid）。一般门�
 
 ## Resource-First 使用门槛
 
-执行前先确认目标应用和页面资源。
+执行前先确认目标应用和页面资源。普通应用新建或修改自定义展示页时，取得 appType 后先加载 `yida-code-workspace`，执行 `openyida code-workspace capabilities APP_ID --json`，再决定源码结构。即使只做一个页面也要检查。返回 `enabled: true` 时，新页面默认使用多文件工作区，已有 V2 绑定继续使用工作区。仅明确返回 `CODE_WORKSPACE_DISABLED` 且无 V2 绑定时，新页面才走单文件。检查失败先处理原错误，已有 V2 页面禁止降级。工作区新页按 `yida-code-workspace` 的 schema-patches 先预览，不为预览提前创建正式页面。以下创建命令仅适用于确需创建页面资源的场景。
 
-- 如果本轮用户给了页面 URL、`formUuid`、bound page，或 workspace cache/config 中已有目标 display page，禁止调用 `openyida create-page`；改由 `yida-canvas-custom-page` 编写页面源码，再由 `yida-publish-page` 发布。已确认是历史平台 JSX 组件页面维护时，不由本技能创建或派发，改走根路由的“JSX 自定义页面开发”入口。
+- 如果本轮用户给了页面 URL、`formUuid`、bound page，或 workspace cache/config 中已有目标 display page，禁止调用 `openyida create-page`；按工作区能力和已有绑定分流，仅传统单文件改由 `yida-canvas-custom-page` 编写页面源码，再由 `yida-publish-page` 发布。已确认是历史平台 JSX 组件页面维护时，不由本技能创建或派发，改走根路由的“JSX 自定义页面开发”入口。
 - 如果用户给的是普通表单 `formUuid` 且诉求是改字段结构，改用 `yida-create-form-page`；不要把表单 ID 当作自定义页面创建目标。
 - 目标 app 已明确、目标页面缺失且用户意图允许新增时，才执行创建。
 - 多个已有页面候选按根技能来源优先级选择；同级冲突或无法判断主页面时才问用户。
@@ -27,7 +27,7 @@ description: 创建自定义展示页，返回 pageId（formUuid）。一般门�
 - 创建成功后，将 formUuid 记录到 `.cache/<项目名>-schema.json`
 - 由 `yida-app` 完整应用统一编排的首页/工作台/智能助手/门户门面页，可以先于业务表单创建；先占位记录 `formUuid`，待表单 ID 明确后再写源码并发布。
 - 单独新增自定义页面时，在编写源码前进入 [单页设计](../yida-design/sub_skill/page-design/SKILL.md)，核对主题和页面风格。
-- 自定义页面创建成功后，用真实 `formUuid` 交给 `yida-canvas-custom-page` 编写源码，再由 `yida-publish-page` 发布。本技能不使用 `yida-custom-page` 处理新建页面。
+- 传统单文件自定义页面创建成功后，用真实 `formUuid` 交给 `yida-canvas-custom-page` 编写源码，再由 `yida-publish-page` 发布。本技能不使用 `yida-custom-page` 处理新建页面。
 - **本技能不读写 memory**：formUuid 等信息输出到 stdout，通过 `.cache/<项目名>-schema.json` 持久化，不依赖跨会话的 memory 状态
 
 ## 适用场景

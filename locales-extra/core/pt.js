@@ -19,21 +19,6 @@ module.exports = {
     prepare_failed: "Não foi possível preparar o código. Os arquivos locais foram preservados; confira a tarefa e as permissões de acesso.",
     local_receipt_changed: 'O registro de versão do projeto local mudou. Os arquivos de código foram preservados. Confira o diretório e a versão do projeto antes de tentar novamente.',
   },
-  monitor: { description: "Monitoramento proativo YiDA: preparar regras, registrar, consultar e controlar tarefas" },
-  ask: {
-    app_selection_help: 'Reutilize um ID de aplicação explícito. Se selection.status=needs_selection, pergunte ao utilizador e aguarde. Inicialize a aplicação escolhida e envie a pergunta original. Reutilize os esquemas de capacidades conhecidos.',
-    capability_unavailable: "O servidor não suporta a operação ou os parâmetros necessários. Atualize o servidor ou utilize as capacidades anunciadas.",
-    description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',
-    invalid_arguments: 'Invalid ask arguments. Run openyida ask --help and use capabilities for the operation input schema.',
-    confirmation_required: 'Show the original proposal or notification and obtain explicit user confirmation before using --confirm.',
-    invalid_session: 'The current session identity or business origin changed. Check the active OpenYida session.',
-    invalid_response: 'The ask service returned an incompatible response. Check the service contract version.',
-    forbidden: 'The current identity cannot perform this operation. Do not bypass permissions by logging in or switching identities.',
-    auth_required: 'Ask authentication is unavailable. Restore the OpenYida session without replaying business actions.',
-    request_failed: 'The ask request did not complete. Check service availability and the returned error information.',
-    result_unknown: 'The operation outcome is unknown. Inspect actual business state before retrying.',
-    managed_unsupported: 'Ask requires an ordinary CLI user session; managed task grants cannot be used.',
-  },
   i18n_management: require('../../lib/core/locales/en').i18n_management,
   data_history: {
     invalid_arguments: "Verifique o formulário, o registro, a paginação e os parâmetros do lote.",
@@ -384,13 +369,11 @@ module.exports = {
     docs: '📚 Documentação:'
   },
   app_list: {
-    usage: 'Uso: openyida app-list [--type managed|created] [--page N] [--size N] [--keyword <text>] [--json]',
+    usage: 'Uso: openyida app-list [--type managed|created] [--page N] [--size N]',
     options: 'Opções:',
     option_type: '  --type TYPE  Escopo: managed (padrão) ou created',
     option_page: '  --page N     Número da página, padrão: 1',
     option_size: '  --size N     Tamanho da página, padrão: 16',
-    option_keyword: '  --keyword TEXT  Filtrar nomes na página atual, sem paginação automática',
-    option_json: '  --json      Devolver items, paginação e estado de seleção',
     option_help: '  --help, -h   Mostrar esta ajuda',
     invalid_type: 'Valor de --type inválido “{0}”; valores válidos: {1}',
     invalid_positive_integer: '{0} deve ser um inteiro positivo; valor recebido: “{1}”',
@@ -942,12 +925,10 @@ module.exports = {
     unknown: 'unknown'
   },
   create_app: {
-    invalid_response: 'A resposta de criação não permite confirmar o ID do aplicativo. Verifique a lista de aplicativos antes de tentar novamente para evitar duplicatas.',
-    code_app_unverified: 'O aplicativo foi criado, mas não foi possível verificar o tipo CODE_APP. Confira o ID retornado antes de criar outro aplicativo.',
     modern_theme_unverified: "O aplicativo foi criado, mas não foi possível verificar seu tema moderno. Verifique o ID retornado; não recrie o aplicativo nem mude para o tema antigo.",
     update_only_option: '{0} só está disponível para atualizar. Crie o aplicativo primeiro e use openyida update-app <appType>.',
     title: '  create-app - Ferramenta de criação de aplicativos Yida',
-    usage: 'Uso: openyida create-app "<nome do app>" [--code-app] [--i18n-file <translations.json>] [--json] ou openyida create-app --name "<nome do app>" [--desc "..."] [--code-app] [--i18n-file <translations.json>] [--json]',
+    usage: 'Uso: openyida create-app "<nome do app>" [--json] ou openyida create-app --name "<nome do app>" [--desc "..."] [--json]',
     example: 'Exemplo: openyida create-app --name "Meu App" --desc "Descricao do app"',
     available_icons: '\nAvailable icons:',
     icons_list: '  xian-xinwen, xian-zhengfu, xian-yingyong, xian-xueshimao, xian-qiye,\n' +

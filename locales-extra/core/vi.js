@@ -19,21 +19,6 @@ module.exports = {
     prepare_failed: "Không thể chuẩn bị mã ứng dụng. Các tệp cục bộ được giữ nguyên; hãy kiểm tra trạng thái tác vụ và quyền truy cập.",
     local_receipt_changed: 'Bản ghi phiên bản của dự án cục bộ đã thay đổi. Các tệp mã nguồn được giữ nguyên. Hãy kiểm tra thư mục và phiên bản dự án rồi thử lại.',
   },
-  monitor: { description: "Giám sát chủ động YiDA: chuẩn bị quy tắc, đăng ký, xem và quản lý tác vụ" },
-  ask: {
-    app_selection_help: 'Dùng lại ID ứng dụng đã chỉ định. Khi selection.status=needs_selection, hãy hỏi người dùng và chờ. Khởi tạo ứng dụng đã chọn rồi chuyển nguyên câu hỏi. Dùng lại lược đồ khả năng đã biết.',
-    capability_unavailable: "Máy chủ không hỗ trợ thao tác hoặc tham số cần thiết. Hãy cập nhật máy chủ hoặc sử dụng các khả năng được công bố.",
-    description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',
-    invalid_arguments: 'Invalid ask arguments. Run openyida ask --help and use capabilities for the operation input schema.',
-    confirmation_required: 'Show the original proposal or notification and obtain explicit user confirmation before using --confirm.',
-    invalid_session: 'The current session identity or business origin changed. Check the active OpenYida session.',
-    invalid_response: 'The ask service returned an incompatible response. Check the service contract version.',
-    forbidden: 'The current identity cannot perform this operation. Do not bypass permissions by logging in or switching identities.',
-    auth_required: 'Ask authentication is unavailable. Restore the OpenYida session without replaying business actions.',
-    request_failed: 'The ask request did not complete. Check service availability and the returned error information.',
-    result_unknown: 'The operation outcome is unknown. Inspect actual business state before retrying.',
-    managed_unsupported: 'Ask requires an ordinary CLI user session; managed task grants cannot be used.',
-  },
   i18n_management: require('../../lib/core/locales/en').i18n_management,
   data_history: {
     invalid_arguments: "Kiểm tra biểu mẫu, bản ghi, phân trang và tham số chi tiết của lô.",
@@ -384,13 +369,11 @@ module.exports = {
     docs: '📚 Tài liệu:'
   },
   app_list: {
-    usage: 'Cách dùng: openyida app-list [--type managed|created] [--page N] [--size N] [--keyword <text>] [--json]',
+    usage: 'Cách dùng: openyida app-list [--type managed|created] [--page N] [--size N]',
     options: 'Tùy chọn:',
     option_type: '  --type TYPE  Phạm vi: managed (mặc định) hoặc created',
     option_page: '  --page N     Số trang, mặc định: 1',
     option_size: '  --size N     Kích thước trang, mặc định: 16',
-    option_keyword: '  --keyword TEXT  Lọc tên trên trang hiện tại, không tự động chuyển trang',
-    option_json: '  --json      Trả về items, phân trang và trạng thái chọn ứng dụng',
     option_help: '  --help, -h   Hiển thị trợ giúp',
     invalid_type: 'Giá trị --type không hợp lệ “{0}”; giá trị hợp lệ: {1}',
     invalid_positive_integer: '{0} phải là số nguyên dương; giá trị nhận được: “{1}”',
@@ -942,12 +925,10 @@ module.exports = {
     unknown: 'unknown'
   },
   create_app: {
-    invalid_response: 'Phản hồi tạo chưa xác nhận được ID ứng dụng. Hãy kiểm tra danh sách ứng dụng trước khi tạo lại để tránh trùng lặp.',
-    code_app_unverified: 'Ứng dụng đã được tạo nhưng chưa xác minh được loại CODE_APP. Hãy kiểm tra mã ứng dụng được trả về trước khi tạo lại.',
     modern_theme_unverified: "Ứng dụng đã được tạo nhưng chưa xác minh được cấu hình giao diện mới. Hãy kiểm tra ID ứng dụng được trả về; không tạo lại ứng dụng hoặc chuyển về giao diện cũ.",
     update_only_option: '{0} chỉ dùng để cập nhật. Hãy tạo ứng dụng trước rồi dùng openyida update-app <appType>.',
     title: '  create-app - Công cụ tạo ứng dụng Yida',
-    usage: 'Cách dùng: openyida create-app "<tên ứng dụng>" [--code-app] [--i18n-file <translations.json>] [--json] hoặc openyida create-app --name "<tên ứng dụng>" [--desc "..."] [--code-app] [--i18n-file <translations.json>] [--json]',
+    usage: 'Cách dùng: openyida create-app "<tên ứng dụng>" [--json] hoặc openyida create-app --name "<tên ứng dụng>" [--desc "..."] [--json]',
     example: 'Ví dụ: openyida create-app --name "Ứng dụng của tôi" --desc "Mô tả ứng dụng"',
     available_icons: '\nAvailable icons:',
     icons_list: '  xian-xinwen, xian-zhengfu, xian-yingyong, xian-xueshimao, xian-qiye,\n' +

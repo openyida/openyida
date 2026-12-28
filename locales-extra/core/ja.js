@@ -19,21 +19,6 @@ module.exports = {
     prepare_failed: "アプリのコードを準備できませんでした。ローカルファイルは保持されています。タスクの状態と権限を確認してください。",
     local_receipt_changed: 'ローカルプロジェクトのバージョン記録が変更されました。ソースファイルは保持されています。プロジェクトのディレクトリとバージョンを確認してから再試行してください。',
   },
-  monitor: { description: "YiDA のプロアクティブ監視：ルールの準備、タスクの登録、確認と管理" },
-  ask: {
-    app_selection_help: '明示されたアプリ ID を再利用します。selection.status=needs_selection の場合はユーザーに確認して待機します。選択したアプリを初期化し、元の質問を渡します。既知の機能スキーマを再利用します。',
-    capability_unavailable: "サーバーは必要な操作またはパラメーターに対応していません。サーバーを更新するか、公開されている機能を使用してください。",
-    description: 'YiDA ask: queries, analysis, workflow explanations and confirmed business actions',
-    invalid_arguments: 'Invalid ask arguments. Run openyida ask --help and use capabilities for the operation input schema.',
-    confirmation_required: 'Show the original proposal or notification and obtain explicit user confirmation before using --confirm.',
-    invalid_session: 'The current session identity or business origin changed. Check the active OpenYida session.',
-    invalid_response: 'The ask service returned an incompatible response. Check the service contract version.',
-    forbidden: 'The current identity cannot perform this operation. Do not bypass permissions by logging in or switching identities.',
-    auth_required: 'Ask authentication is unavailable. Restore the OpenYida session without replaying business actions.',
-    request_failed: 'The ask request did not complete. Check service availability and the returned error information.',
-    result_unknown: 'The operation outcome is unknown. Inspect actual business state before retrying.',
-    managed_unsupported: 'Ask requires an ordinary CLI user session; managed task grants cannot be used.',
-  },
   i18n_management: require('../../lib/core/locales/en').i18n_management,
   data_history: {
     invalid_arguments: "通常フォーム、レコード、ページ、バッチ詳細の指定を確認してください。",
@@ -384,13 +369,11 @@ module.exports = {
     docs: '📚 ドキュメント:'
   },
   app_list: {
-    usage: '使用方法：openyida app-list [--type managed|created] [--page N] [--size N] [--keyword <text>] [--json]',
+    usage: '使用方法：openyida app-list [--type managed|created] [--page N] [--size N]',
     options: 'オプション：',
     option_type: '  --type TYPE  範囲：managed（管理中、既定）または created（作成済み）',
     option_page: '  --page N     ページ番号、既定：1',
     option_size: '  --size N     1 ページの件数、既定：16',
-    option_keyword: '  --keyword TEXT  現在のページの名前を絞り込む（自動ページ送りなし）',
-    option_json: '  --json      items、ページ情報、アプリ選択状態を出力',
     option_help: '  --help, -h   ヘルプを表示',
     invalid_type: '無効な --type 値「{0}」。有効値：{1}',
     invalid_positive_integer: '{0} は正の整数である必要があります。現在値：「{1}」',
@@ -916,12 +899,10 @@ module.exports = {
     unknown: '不明'
   },
   create_app: {
-    invalid_response: '作成結果に有効なアプリ ID がありません。重複作成を避けるため、再試行前にアプリ一覧を確認してください。',
-    code_app_unverified: 'アプリは作成されましたが、CODE_APP タイプを確認できませんでした。再作成する前に、返されたアプリ ID を確認してください。',
     modern_theme_unverified: "アプリは作成されましたが、新テーマの設定を確認できませんでした。返されたアプリ ID を調査してください。再作成や旧テーマへの切り替えはしないでください。",
     update_only_option: '{0} は更新用のオプションです。アプリ作成後に openyida update-app <appType> を使用してください。',
     title: '  openyida create-app - Yida アプリ作成ツール',
-    usage: 'Usage: openyida create-app "<appName>" [description] [icon] [iconColor] [--code-app] [--i18n-file <translations.json>] [--json] または openyida create-app --name "<appName>" [--desc "..."] [--code-app] [--i18n-file <translations.json>] [--json]',
+    usage: 'Usage: openyida create-app "<appName>" [description] [icon] [iconColor] [--json] または openyida create-app --name "<appName>" [--desc "..."] [--json]',
     example: '例: openyida create-app --name "勤怠管理" --desc "従業員勤怠システム"',
     available_icons: '\n利用可能なアイコン:',
     icons_list: '  xian-xinwen, xian-zhengfu, xian-yingyong, xian-xueshimao, xian-qiye,\n' +
