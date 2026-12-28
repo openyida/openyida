@@ -40,6 +40,23 @@ function isSampleRoutingGuidanceFile(file) {
 }
 
 describe('OpenYida skill contracts', () => {
+  test('edit regression is reachable from domain skills and matches managed verification limits', () => {
+    const { resolveManagedPolicy } = require('../lib/core/managed-policy');
+    const guide = readSkill('yida-skills/references/edit-regression.md');
+    for (const domain of ['create-form-page', 'form-view', 'formula', 'form-permission', 'process-rule',
+      'integration', 'aggregate-table', 'publish-page', 'report']) {
+      expect(readSkill(`yida-skills/skills/yida-${domain}/SKILL.md`)).toContain('../../references/edit-regression.md');
+    }
+    for (const action of ['form-detail verify', 'process edit', 'permission-verify']) {
+      const [command, ...args] = action.split(' ');
+      expect(resolveManagedPolicy(command, [...args, 'APP', 'FORM']).policy.scope).toBe('denied');
+      expect(guide).toContain(`\`${action}\``);
+    }
+    const sample = guide.split('`openyida formula test ')[1].split('`')[0].split(' ');
+    expect(resolveManagedPolicy('formula', ['test', ...sample]).policy.scope).toBe('app');
+    expect(sample.slice(2)).toEqual(['--field', '<fieldId>', '--cases', 'cases.json', '--json']);
+  });
+
   test('seed optional-field guidance keeps omitted values, no-data skips and safe fallback distinct', () => {
     const data = readSkill('yida-skills/skills/yida-data-management/SKILL.md');
     const section = data.split('### 组件支持与未适配配置\n')[1].split('### 直接消费回执')[0];

@@ -8,6 +8,7 @@ const { spawnSync } = require('child_process');
 
 const {
   REPORT_E2E_CASES,
+  assertRuntimeEvidence,
   probeReportE2EPackages,
   run,
 } = require('../scripts/e2e-real/report/runner');
@@ -210,9 +211,16 @@ describe('report domain E2E runner', () => {
     }
   });
 
-  test('missing runtime markerPath fails closed before remote writes', async () => {
+  test.each([
+    ['missing markerPath', expected => { delete expected.markerPath; }],
+    ['missing aggregate', expected => { delete expected.aggregate; }],
+    ['missing filter target', expected => { delete expected.filter.after; }],
+    ['unchanged filter values', expected => { expected.filter = { before: ['A'], after: ['A'] }; }],
+    ['missing filter groups', expected => { expected.groups = { before: { A: 1000 } }; }],
+    ['empty groups', expected => { expected.groups = { before: {}, filtered: {} }; }],
+  ])('runtime fixture with %s fails before remote writes', async (_label, mutate) => {
     const harness = createHarness();
-    delete harness.config.expected.runtime.markerPath;
+    mutate(harness.config.expected.runtime);
     try {
       await expect(run(harness.options)).rejects.toMatchObject({
         code: 'REPORT_E2E_CONFIG_INVALID',
@@ -576,6 +584,59 @@ describe('report domain E2E runner', () => {
     } finally {
       harness.cleanup();
     }
+  });
+
+  describe('grouped runtime regression', () => {
+    const expected = {
+      markerPath: ['marker'], markerValue: 'fixture',
+      aggregate: { sum: 1500 }, filter: { before: 'all', after: 'A' },
+      groups: { before: { A: 1000, B: 500 }, filtered: { A: 1000 } },
+    };
+    function evidence() {
+      const page = (...rows) => ({ rows, offset: 0, totalCount: rows.length });
+      return {
+        expected: structuredClone(expected),
+        observed: {
+          rows: [{ marker: 'fixture' }], aggregate: { sum: 1500 }, filter: { before: 'all', after: 'A' },
+          groups: {
+            before: page({ name: 'B', amount: 500 }, { name: 'A', amount: 1000 }),
+            filtered: page({ name: 'A', amount: 1000 }),
+            restored: page({ name: 'A', amount: 1000 }, { name: 'B', amount: 500 }),
+          },
+        },
+      };
+    }
+
+    test('compares by name without persisting business values and preserves numeric zero', () => {
+      const result = evidence();
+      expect(assertRuntimeEvidence(result, expected)).toMatchObject({ groupsMatched: true, groupsRestored: true });
+      result.expected.groups.before.B = 0;
+      result.observed.groups.before.rows[0].amount = 0;
+      result.observed.groups.restored.rows[1].amount = 0;
+      result.expected.aggregate.sum = result.observed.aggregate.sum = 1000;
+      const summary = assertRuntimeEvidence(result, result.expected);
+      expect(summary.status).toBe('passed');
+      expect(summary).not.toHaveProperty('groups');
+    });
+
+    test.each([
+      ['swapped amounts', groups => { groups.before.rows = [{ name: 'A', amount: 500 }, { name: 'B', amount: 1000 }]; }],
+      ['subtable amounts', groups => { groups.before.rows = [{ name: 'A', amount: 200 }, { name: 'B', amount: 90 }]; }],
+      ['duplicated group', groups => { groups.before.rows[0] = groups.before.rows[1]; }],
+      ['numeric string', groups => { groups.filtered.rows[0].amount = '1000'; }],
+      ['no sample', groups => { groups.filtered = { rows: [], offset: 0, totalCount: 0 }; }],
+      ['unchanged filter', groups => { groups.filtered = groups.before; }],
+      ['unknown total', groups => { groups.filtered.totalCount = null; }],
+      ['incomplete page', groups => { groups.before.totalCount = 3; }],
+      ['skipped first page', groups => { groups.before.offset = 1; }],
+      ['pending query', groups => { groups.before.continuePolling = true; }],
+      ['missing restore', groups => { delete groups.restored; }],
+      ['stale restore', groups => { groups.restored = groups.filtered; }],
+    ])('cannot pass on matching total with %s', (_label, mutate) => {
+      const result = evidence();
+      mutate(result.observed.groups);
+      expect(() => assertRuntimeEvidence(result, expected)).toThrow(expect.objectContaining({ code: 'REPORT_E2E_RUNTIME_INVALID' }));
+    });
   });
 
   test.each([

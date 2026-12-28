@@ -93,6 +93,8 @@ openyida create-form patch APP_XXX FORM_REQUEST linkage.json --no-open --json
 
 ## 完成契约
 
+修改已被使用的指标时，按[修改后业务回归](../../references/edit-regression.md)核对发布版本、下游表单取值和报表统计口径。
+
 - 只读任务：返回精确 `appType/formUuid`、当前六数组摘要与 revision 状态。
 - 草稿任务：`revisionAxis=stashGmtModified`、stash readback revision 已前进且六数组 canonical readback 一致；响应 revision 存在时须与 stash readback 一致。
 - 发布任务：`revisionAxis=gmtModified`、live readback revision 已前进且六数组 canonical readback 一致；响应 revision 存在时须与 live readback 一致，并读取构建终态。

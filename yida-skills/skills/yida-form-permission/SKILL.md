@@ -20,6 +20,8 @@ CLI 优先读取原始 `roleData`；平台只返回 `roleMembers` 时，将可�
 
 ## 核对成员实际能看到什么
 
+修改权限时按[修改后业务回归](../../references/edit-regression.md)分别核对允许和拒绝。受管本地任务禁止执行 `permission-verify`，缺少身份或访问证据时保留待核实项。
+
 先确认受测组织、独立测试应用、已授权档案、非敏感合成数据和预期。用 [实际权限核验](references/verify.md) 准备计划，运行 `openyida permission-verify <appType> --plan <file> --json`。字段 `hidden` 核对前端展示。若要求响应或接口也不返回明文，在计划中逐渠道指定预期，单独核对 `observed` 记录。单人采样和外部文件汇总不算多身份通过。
 
 ## 按任务选择

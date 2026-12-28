@@ -156,6 +156,8 @@ openyida integration create APP_XXX FORM_XXX "替换已有自动化" --process-c
 
 ## 已有自动化的维护
 
+按[修改后业务回归](../../references/edit-regression.md)核对受影响的节点、运行记录和目标结果。缺少运行证据时禁止自动重触发。
+
 更新先预览；启停、查日志、异常监听和复制等操作见 [维护与运行排查](references/operations.md)。先查询唯一目标，再按任务操作并回读。
 
 [CLI 选项](references/cli-options.md) 用于查参数；[spec 编排](references/spec-authoring.md) 说明文件外层、保存顺序和验证结果；[批量数据示例](references/batch-data.md) 说明多行数据的组合用法。[节点结构参考](references/integration-node-schemas.md) 仅在排查底层参数时读取，完整场景可参考 [创建示例](references/examples.md)。

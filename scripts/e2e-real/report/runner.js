@@ -226,6 +226,9 @@ function validateConfig(config) {
     || runtimeExpected.markerValue !== config.marker)) {
     throw reportE2EError('REPORT_E2E_CONFIG_INVALID', 'e2e_runtime_marker_contract_invalid');
   }
+  if (packages.includes('runtime') && !hasRuntimeExpectations(runtimeExpected)) {
+    throw reportE2EError('REPORT_E2E_CONFIG_INVALID', 'e2e_runtime_expected_required');
+  }
   if (packages.includes('ui') && (!config.expected || !config.expected.ui)) {
     throw reportE2EError('REPORT_E2E_CONFIG_INVALID', 'e2e_ui_expected_required');
   }
@@ -499,6 +502,29 @@ function readMarkerAtPath(row, markerPath) {
   return { found: true, value: current };
 }
 
+function hasRuntimeExpectations({ aggregate, filter, groups }) {
+  if ([aggregate, filter?.before, filter?.after].some(value => value === null || value === undefined)
+    || canonicalJson(filter.before) === canonicalJson(filter.after)) {return false;}
+  if (groups === undefined) {return true;}
+  // The optional single-page fixture maps each distinct group name to a numeric amount.
+  return [groups?.before, groups?.filtered].every(values => values && typeof values === 'object'
+    && !Array.isArray(values) && Object.keys(values).length > 0
+    && Object.entries(values).every(([name, amount]) => name.trim() && Number.isFinite(amount)))
+    && canonicalJson(groups.before) !== canonicalJson(groups.filtered);
+}
+
+// Use the name/amount aliases from analysis query. Null totalCount cannot prove completeness.
+function matchesGroups(page, expected) {
+  if (page?.offset !== 0 || !Array.isArray(page.rows) || page.totalCount !== page.rows.length
+    || page.rows.length !== Object.keys(expected).length || page.continuePolling) {return false;}
+  const remaining = new Map(Object.entries(expected));
+  for (const row of page.rows) {
+    if (!row || !remaining.has(row.name) || remaining.get(row.name) !== row.amount) {return false;}
+    remaining.delete(row.name);
+  }
+  return remaining.size === 0;
+}
+
 function assertRuntimeEvidence(result, expected) {
   const observed = result && result.observed;
   const markerPathValid = expected && Array.isArray(expected.markerPath)
@@ -511,10 +537,12 @@ function assertRuntimeEvidence(result, expected) {
     });
   if (!result || canonicalJson(result.expected) !== canonicalJson(expected)
     || !observed || !Array.isArray(observed.rows) || observed.rows.length === 0
-    || !markerMatched
+    || !markerMatched || !hasRuntimeExpectations(expected)
     || canonicalJson(observed.aggregate) !== canonicalJson(expected.aggregate)
-    || !expected.filter || expected.filter.before === expected.filter.after
-    || canonicalJson(observed.filter) !== canonicalJson(expected.filter)) {
+    || canonicalJson(observed.filter) !== canonicalJson(expected.filter)
+    || (expected.groups && (!matchesGroups(observed.groups?.before, expected.groups.before)
+      || !matchesGroups(observed.groups?.filtered, expected.groups.filtered)
+      || !matchesGroups(observed.groups?.restored, expected.groups.before)))) {
     throw reportE2EError('REPORT_E2E_RUNTIME_INVALID', 'e2e_runtime_invalid');
   }
   return {
@@ -524,6 +552,7 @@ function assertRuntimeEvidence(result, expected) {
     markerPath: [...expected.markerPath],
     aggregateMatched: true,
     filterChanged: true,
+    ...(expected.groups && { groupsMatched: true, groupsRestored: true }),
   };
 }
 
