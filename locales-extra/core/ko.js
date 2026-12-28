@@ -37,6 +37,11 @@ module.exports = {
     choice_required: '재생성 전에 최신 YiDA 테마(더 나은 사용 경험으로 권장, 모양이 달라질 수 있음)로 변경할지 기존 테마를 유지할지 물어보세요. 명확한 답변 후 --theme-mode modern 또는 확인된 기존 모드 modern/legacy를 지정하세요. 기존 모드를 모르면 먼저 확인하세요. 앱은 생성되지 않았습니다.',
     unverified: '앱은 생성되었지만 테마가 선택과 다르거나 확인되지 않았습니다. 반환된 앱 ID를 확인하고 다시 생성하지 마세요.',
   },
+  auth_provider: {
+    mismatch: '실행 환경의 ID가 지정한 사용자 또는 조직과 일치하지 않습니다.',
+    unavailable: '외부 인증을 사용할 수 없습니다. 실행 환경의 인증 설정을 확인하세요.',
+    owned: '현재 실행 환경에서 인증을 관리합니다. 해당 환경의 인증 설정을 사용하세요.',
+  },
   analysis_cli: require('../../lib/core/locales/en').analysis_cli,
   form_layout_upgrade: {'description':'기존 양식의 구분선 및 필드 권한 이전 준비 또는 실행','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'양식 이전이 완료되지 않았습니다({0}). 계획과 현재 설정을 확인하세요.'},
   chart_colors: require('../../lib/core/locales/en').chart_colors,

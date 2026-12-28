@@ -37,6 +37,11 @@ module.exports = {
     choice_required: 'Vor dem Neuerstellen nach dem aktuellen YiDA-Theme (empfohlen für bessere Bedienung; Aussehen kann sich ändern) oder dem ursprünglichen Modus fragen. Erst nach ausdrücklicher Antwort --theme-mode modern oder den bestätigten ursprünglichen Modus modern/legacy übergeben. Einen unbekannten Modus zuerst prüfen. Keine App erstellt.',
     unverified: 'Die App wurde erstellt, ihr Theme weicht jedoch von der Auswahl ab oder ist ungeprüft. Die zurückgegebene App-ID prüfen; nicht erneut erstellen.',
   },
+  auth_provider: {
+    mismatch: 'Die Laufzeitidentität stimmt nicht mit dem angegebenen Benutzer oder der Organisation überein.',
+    unavailable: 'Die externe Authentifizierung ist nicht verfügbar. Prüfen Sie die Authentifizierungseinstellungen der Laufzeitumgebung.',
+    owned: 'Die aktuelle Laufzeitumgebung verwaltet die Authentifizierung. Verwenden Sie deren Authentifizierungseinstellungen.',
+  },
   analysis_cli: require('../../lib/core/locales/en').analysis_cli,
   form_layout_upgrade: {'description':'Migration von Formulartrennlinien und Feldrechten vorbereiten oder ausführen','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'Formularmigration unvollständig ({0}). Prüfen Sie den Plan und die aktuelle Konfiguration.'},
   chart_colors: require('../../lib/core/locales/en').chart_colors,

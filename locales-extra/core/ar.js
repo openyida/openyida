@@ -37,6 +37,11 @@ module.exports = {
     choice_required: 'قبل إعادة الإنشاء، اسأل عن استخدام أحدث سمة YiDA (موصى بها لتجربة أفضل؛ قد يتغير المظهر) أو الاحتفاظ بالنمط الأصلي. بعد إجابة صريحة، مرر --theme-mode modern أو النمط الأصلي المتحقق منه modern/legacy. تحقق من النمط الأصلي أولاً إن كان غير معروف. لم يتم إنشاء تطبيق.',
     unverified: 'تم إنشاء التطبيق، لكن السمة تختلف عن الاختيار أو لم يتم التحقق منها. افحص معرّف التطبيق المُعاد ولا تنشئه مرة أخرى.',
   },
+  auth_provider: {
+    mismatch: 'هوية بيئة التشغيل لا تتطابق مع المستخدم أو المؤسسة المطلوبة.',
+    unavailable: 'المصادقة الخارجية غير متاحة. تحقق من إعدادات المصادقة في بيئة التشغيل.',
+    owned: 'تدير بيئة التشغيل الحالية المصادقة. استخدم إعدادات المصادقة الخاصة بها.',
+  },
   analysis_cli: require('../../lib/core/locales/en').analysis_cli,
   form_layout_upgrade: {'description':'إعداد أو تنفيذ ترحيل فواصل النماذج وأذونات الحقول','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'لم يكتمل ترحيل النموذج ({0}). راجع الخطة والإعدادات الحالية.'},
   chart_colors: require('../../lib/core/locales/en').chart_colors,

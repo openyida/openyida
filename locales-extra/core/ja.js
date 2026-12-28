@@ -37,6 +37,11 @@ module.exports = {
     choice_required: '再作成の前に、最新の YiDA テーマ（推奨、使いやすさが向上しますが外観が変わる場合があります）か元のテーマを維持するかを確認してください。明示的な回答後に --theme-mode modern、または確認済みの元のモード modern/legacy を指定します。元のモードが不明な場合は先に確認してください。アプリは作成されていません。',
     unverified: 'アプリは作成済みですが、テーマが選択と異なるか未確認です。返されたアプリ ID を確認し、再作成しないでください。',
   },
+  auth_provider: {
+    mismatch: '実行環境の ID が指定されたユーザーまたは組織と一致しません。',
+    unavailable: '外部認証を利用できません。実行環境の認証設定を確認してください。',
+    owned: '認証は現在の実行環境で管理されています。その環境の認証設定を使用してください。',
+  },
   analysis_cli: require('../../lib/core/locales/en').analysis_cli,
   form_layout_upgrade: {'description':'既存フォームの区切り線とフィールド権限の移行を準備・実行','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'フォームの移行が完了していません（{0}）。計画と現在の設定を確認してください。'},
   chart_colors: require('../../lib/core/locales/en').chart_colors,

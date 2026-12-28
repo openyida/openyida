@@ -37,6 +37,11 @@ module.exports = {
     choice_required: 'Trước khi tạo lại, hãy hỏi có dùng giao diện YiDA mới nhất (khuyến nghị để có trải nghiệm tốt hơn; hình thức có thể thay đổi) hay giữ chế độ gốc. Sau câu trả lời rõ ràng, truyền --theme-mode modern hoặc chế độ gốc đã xác minh modern/legacy. Xác minh chế độ gốc nếu chưa rõ. Chưa tạo ứng dụng.',
     unverified: 'Ứng dụng đã được tạo nhưng giao diện khác lựa chọn hoặc chưa được xác minh. Kiểm tra ID ứng dụng trả về; không tạo lại.',
   },
+  auth_provider: {
+    mismatch: 'Danh tính trong môi trường không khớp với người dùng hoặc tổ chức được yêu cầu.',
+    unavailable: 'Không thể sử dụng xác thực bên ngoài. Hãy kiểm tra cấu hình xác thực của môi trường chạy.',
+    owned: 'Xác thực do môi trường chạy hiện tại quản lý. Hãy dùng các tùy chọn xác thực của môi trường đó.',
+  },
   analysis_cli: require('../../lib/core/locales/en').analysis_cli,
   form_layout_upgrade: {'description':'Chuẩn bị hoặc áp dụng chuyển đổi đường phân cách và quyền trường','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'Chuyển đổi biểu mẫu chưa hoàn tất ({0}). Hãy kiểm tra kế hoạch và cấu hình hiện tại.'},
   chart_colors: require('../../lib/core/locales/en').chart_colors,
