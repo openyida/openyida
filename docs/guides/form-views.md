@@ -1,6 +1,6 @@
 # Native form views
 
-`form-view` reads and updates the native data-management views of an existing form. It preserves the form schema, records and permissions.
+`form-view` reads and updates the native data-management views of an existing form. It preserves the form schema, records and permissions. When the requested settings, name, button binding or order already match, the command returns `changed=false` and `mutationPerformed=false` without a write or a managed refresh event.
 
 Creating a form with `create-form create` (including new forms in `batch`) automatically saves the first native table view's server-side default columns with the visible instance title last. Other column visibility and relative order, filters, sorting, widths and frozen columns are preserved. The creation receipt includes `defaultView.viewUuid`, `showFields` and `readbackVerified`. A failed view save or verification retains the existing form ID and returns a read-only `nextAction`; pass its `argv` to `openyida` to inspect the original view. Compare `writableConfigHash` with the saved `expectedHash` when provided. Do not replay accepted or unknown view writes through `create-form resume`; use resume for missing compatible fields. Explicitly reused forms are unchanged. Apply any user-specified column order with `form-view save` after creation. Browser-specific preferences can override server defaults and require separate UI verification.
 

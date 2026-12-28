@@ -1,0 +1,44 @@
+[
+  {
+    "id": "incremental-edit-contract",
+    "prompt": "在现有销售合同主表的已收款后加选填文本回款说明，在财务跟进视图的已收款后显示它，再把合同经营分析柱图的中文标题改为合同回款概览。其他视图和统计口径不动。",
+    "expectedSkill": "yida-create-form-page",
+    "forbiddenDefaultSkills": ["yida-app", "yida-create-app"],
+    "note": "先核实表单、视图和报表的可行性，标题为动态表达式或其他视图可能意外显列时整组不写"
+  },
+  {
+    "id": "incremental-edit-resume-field",
+    "prompt": "继续上次合同系统的修改。刚才新增回款说明后断线了，先查销售合同主表的实际字段 ID 和位置，确认后再把它加进指定视图。",
+    "expectedSkill": "yida-get-schema",
+    "forbiddenDefaultSkills": ["yida-app", "yida-create-app"],
+    "note": "没有可靠回执时先只读核查，禁止重加字段"
+  },
+  {
+    "id": "incremental-edit-resume-view",
+    "prompt": "主表回款说明已经回读确认，财务跟进视图加列时保存超时了，继续核对视图，通过后再改报表标题。",
+    "expectedSkill": "yida-form-view",
+    "forbiddenDefaultSkills": ["yida-app", "yida-create-app"],
+    "note": "只读查原视图，旧值仍未知，第三种值冲突，均不重发保存"
+  },
+  {
+    "id": "incremental-edit-resume-report",
+    "prompt": "继续合同系统修改。字段和视图都核对好了，原生报表的柱图标题也已保存，但运行查询失败。现在只补查这张报表。",
+    "expectedSkill": "yida-report",
+    "forbiddenDefaultSkills": ["yida-app", "yida-create-app"],
+    "note": "只补已授权的运行查询，不再编辑报表"
+  },
+  {
+    "id": "incremental-edit-single-view",
+    "prompt": "在财务跟进的原生数据管理视图隐藏金额列，不改字段和权限。",
+    "expectedSkill": "yida-form-view",
+    "forbiddenDefaultSkills": ["yida-app", "yida-create-app"],
+    "note": "单视图直接使用领域技能"
+  },
+  {
+    "id": "incremental-edit-read-only",
+    "prompt": "现有销售合同主表和付款计划子表各有一个金额，帮我分别查出两个字段的 ID，只查不改。",
+    "expectedSkill": "yida-get-schema",
+    "forbiddenDefaultSkills": ["yida-app", "yida-create-app"],
+    "note": "只读取证，不进入任何写入步骤"
+  }
+]

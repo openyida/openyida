@@ -73,6 +73,8 @@ hash 来自目标视图的 inspect。已有同一引用时返回 `changed=false`
 
 ## 输出
 
+配置、名称、按钮绑定或视图顺序已满足时返回 `changed=false` 和 `mutationPerformed=false`，不写入、不触发受管刷新。
+
 重命名回读 `view.name`。添加按钮回读 `config.staticConfig.buttonList`。新增写入时保留 `backupPath`，用 `changed` 区分本次实际写入和已经生效的配置。
 
 ## 失败与恢复

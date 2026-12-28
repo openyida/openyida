@@ -21,7 +21,7 @@
 
 ## 本轮显式目标覆盖注入上下文
 
-外部工具注入的已绑定 app/page/form 只是默认候选，不是锁定目标。若当前会话绑定页面 A，但用户本轮明确给出页面 B 的 URL、`formUuid`、页面名称或其他可识别线索，必须重新解析 B；B 能唯一解析时切换到 B，B 不能唯一解析时 `ask_human`，禁止静默回落到 A。
+在已授权的应用内，外部工具注入的页面或表单是默认候选。若当前会话绑定页面 A，但用户本轮明确给出页面 B 的 URL、`formUuid`、页面名称或其他可识别线索，必须重新解析 B；B 能唯一解析时切换到 B，B 不能唯一解析时 `ask_human`，禁止静默回落到 A。
 
 ## 可选资源上下文协议
 
@@ -49,7 +49,7 @@
 | 已解析到 | 正确动作 |
 | --- | --- |
 | 目标 app | 在该 app 内修改、补齐或发布，不执行 `yida-create-app` |
-| 目标 app 但没有任何页面 | 加载 `yida-app`，复用 app，按 PRD 补齐表单、流程、页面/发布/导航（如需要）；PRD 不需要页面时不强制创建自定义页面 |
+| 目标 app 但没有任何页面 | 定位已有对象时先查明缺口，不自动创建。明确要求搭建完整应用才加载 `yida-app`，复用 app，按 PRD 补齐表单、流程、页面/发布/导航（如需要）；PRD 不需要页面时不强制创建自定义页面 |
 | 目标自定义页面 URL / `formUuid` / bound page | 写源码并发布到该页面，不执行 `yida-create-page` |
 | 目标表单 `formUuid` | 使用 `yida-create-form-page` 的 update/patch/rule/bind-datasource 模式，不创建同名或同类表单 |
 | 目标流程表单 / `processCode` | 使用 `yida-process-rule` 配置或更新流程，不从零执行 `yida-create-process` |
