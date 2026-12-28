@@ -1003,6 +1003,8 @@ module.exports = {
   },
   initial_value: require('../../lib/core/locales/en').initial_value,
   create_form: {
+    edit_blocked: 'फ़ॉर्म बदलाव की जाँच विफल हुई ({0})। लक्ष्य और दायरा जाँचें।',
+    edit_unverified: 'फ़ॉर्म सहेजने की पुष्टि नहीं हुई ({0})। दोबारा भेजे बिना सेटिंग जाँचें।',
     create_readback_mismatch: 'The created form does not contain all requested fields. Recover this existing form ID; do not create another form.',
     divider_type_invalid: 'असमर्थित विभाजक शैली: {0}। समर्थित मान: {1}',
     batch_invalid: 'अमान्य फ़ॉर्म बैच; त्रुटि विवरण देखें',

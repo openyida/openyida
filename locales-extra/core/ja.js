@@ -971,6 +971,8 @@ module.exports = {
   },
   initial_value: require('../../lib/core/locales/en').initial_value,
   create_form: {
+    edit_blocked: 'フォーム変更の確認に失敗しました（{0}）。対象と範囲を確認してください。',
+    edit_unverified: 'フォームの保存結果は未確認です（{0}）。再送信せずに設定を読み直してください。',
     create_readback_mismatch: 'The created form does not contain all requested fields. Recover this existing form ID; do not create another form.',
     divider_type_invalid: '未対応の区切り線スタイル: {0}。対応する値: {1}',
     batch_invalid: 'フォームのバッチ設定が無効です。エラー詳細を確認してください',

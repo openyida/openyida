@@ -1003,6 +1003,8 @@ module.exports = {
   },
   initial_value: require('../../lib/core/locales/en').initial_value,
   create_form: {
+    edit_blocked: 'Falló la comprobación del formulario ({0}). Revisa el destino y el alcance.',
+    edit_unverified: 'Guardado sin verificar ({0}). Consulta la configuración sin volver a enviarla.',
     create_readback_mismatch: 'The created form does not contain all requested fields. Recover this existing form ID; do not create another form.',
     divider_type_invalid: 'Estilo de separador no compatible: {0}. Valores admitidos: {1}',
     batch_invalid: 'Lote de formularios no válido; revise los detalles',

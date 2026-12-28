@@ -972,6 +972,8 @@ module.exports = {
   },
   initial_value: require('../../lib/core/locales/en').initial_value,
   create_form: {
+    edit_blocked: '表單變更未通過檢查（{0}），請重新核實目標和變更範圍。',
+    edit_unverified: '表單儲存結果待核實（{0}）。請唯讀核對實際配置，不要重複提交。',
     create_readback_mismatch: 'The created form does not contain all requested fields. Recover this existing form ID; do not create another form.',
     divider_type_invalid: '不支援的分隔線樣式：{0}。可選值：{1}',
     batch_invalid: '表單批量任務設定無效，請檢查錯誤詳情',

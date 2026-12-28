@@ -1003,6 +1003,8 @@ module.exports = {
   },
   initial_value: require('../../lib/core/locales/en').initial_value,
   create_form: {
+    edit_blocked: 'Formularprüfung fehlgeschlagen ({0}). Ziel und Umfang prüfen.',
+    edit_unverified: 'Speicherung unbestätigt ({0}). Konfiguration erneut lesen, nicht erneut senden.',
     create_readback_mismatch: 'The created form does not contain all requested fields. Recover this existing form ID; do not create another form.',
     divider_type_invalid: 'Nicht unterstützter Trennlinienstil: {0}. Unterstützte Werte: {1}',
     batch_invalid: 'Ungültiger Formularstapel; Fehlerdetails prüfen',

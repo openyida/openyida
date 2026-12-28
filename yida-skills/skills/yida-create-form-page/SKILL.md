@@ -241,15 +241,23 @@ create、update 和 resume 按[交付契约](../yida-design/references/ask-human
 
 ## update 模式
 
-已有 `formUuid` / 表单 URL / bound form 时优先使用本模式。简单字段属性更新直接写 compact changes，不需要模型先 `get-schema --field-map-json`；CLI 会读取当前表单，按 `label`、`fieldId` 或 `tableLabel + label` 定位字段，成功 JSON 会返回 `changes[].resolved` 和 `changes[].updatedProps`。
+修改已有表单的字段时，先核对组织、应用、表单、父路径和字段。主子表重名时用真实 fieldId 消歧，新增位置也要唯一。表单更新用 compact changes，字段属性补丁用 `patch` 的 `field-props`。先核对当前 CLI 命令清单支持以下选项，旧版不得靠追加参数试探预览。
 
 ```bash
-openyida create-form update <appType> <formUuid> <changesJsonOrFile>
-openyida create-form update <appType> <formUuid> --data-file <changesJsonOrFile>
-# 文件路径示例：.cache/openyida/<项目名或任务名>/<表单名>-changes.json
+openyida create-form update <appType> <formUuid> --data-file <changesJsonOrFile> --dry-run --json
+openyida create-form patch <appType> <formUuid> <patchJsonOrFile> --dry-run --json
 ```
 
-位置参数和 `--data-file` 是同一输入的两种写法，不能同时使用。
+1. 预览只看配置。核对实际差异、影响范围和必须保留的内容。用业务名称说明改前改后，列明对已有数据、默认视图和其他使用方的影响。预览内容超出要求、目标不唯一或关键影响不明时停下。无差异不提交。
+2. 只执行用户授权的修改。涉及字段结构、公式、历史记录或可见范围的变更先展示风险并确认。指纹用于校对输入和线上版本，不能代替用户确认。应用时可能查询存量记录，需事先获得相应权限。
+3. 沿用同一输入，将 `--dry-run` 换成 `--apply <fingerprint>`。若提示已有数据，先核实具体风险并取得对应确认，再保留原指纹追加 `--force`。指纹失效时重新预览。禁止去掉保护参数、切换到直接写入或全量覆盖来绕过拒绝。
+4. 保存后核对实际 ID、目标和非目标配置及 `readbackVerified`。写入结果未知时只读复查，不重发。修改公式还需核对业务样本。
+
+预览与按指纹提交适用于以下变更。其他专项操作按各自的输入和校验要求处理。
+- `update` 的 `add` 在主表添加普通业务字段，可用 `before` 或 `after` 指定位置。预览检查类型、名称、必填和插入位置，保存后从 `addedFields` 取真实 ID。子表、关联表单和流水号使用专属配置。
+- `update` 的 `update` 可改 `label`、`placeholder`、`required`、`formula`。`patch` 的 `field-props` 可改 `label`、`placeholder`、`tips`、`formula`。公式摘要仅用于比对，还需检查实际表达式与字段引用。
+
+位置参数和 `--data-file` 是 update 的两种输入方式，不能同时使用。以下为普通更新的回执示意。
 
 
 输出：

@@ -1003,6 +1003,8 @@ module.exports = {
   },
   initial_value: require('../../lib/core/locales/en').initial_value,
   create_form: {
+    edit_blocked: 'Échec du contrôle du formulaire ({0}). Vérifiez la cible et la portée.',
+    edit_unverified: 'Enregistrement non vérifié ({0}). Relisez la configuration sans la renvoyer.',
     create_readback_mismatch: 'The created form does not contain all requested fields. Recover this existing form ID; do not create another form.',
     divider_type_invalid: 'Style de séparateur non pris en charge : {0}. Valeurs acceptées : {1}',
     batch_invalid: 'Lot de formulaires invalide ; consultez les détails',
