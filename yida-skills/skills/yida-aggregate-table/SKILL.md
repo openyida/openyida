@@ -5,6 +5,8 @@ description: 宜搭聚合表（virtualView）管理。用于列出、创建空�
 
 # 宜搭聚合表技能
 
+调整已有聚合表前，按[修改影响检查](../../references/change-impact.md)核实来源、发布版本和使用结果的表单与报表。
+
 ## 触发条件
 
 用户明确提到“聚合表”“虚拟视图”“virtualView”，或要检查、预览、保存、发布已有聚合表时使用本技能。普通统计报表使用 `yida-report`；自定义看板使用 `yida-dashboard` / `yida-rechart`，不要混用。

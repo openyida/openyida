@@ -5,6 +5,8 @@ description: "创建或配置宜搭原生报表，支持图表、表格、指标
 
 # 宜搭原生报表技能
 
+调整已有报表前，按[修改影响检查](../../references/change-impact.md)核对指标、数据集和联动范围。仅分析影响时不要执行运行查询。
+
 本技能操作原生报表页面及其中的图表和筛选。需要可编程数据卡片时加载 `yida-programmable-card`，按原生报表或 CodeCanvas 的接入方式处理卡片数据和源码。
 
 配置图表时填写真实查询元数据中的 `cubeCode` 和字段编码；`formUuid` 不替代图表的 `cubeCode`。`sample openyida-page-template analysis-card-config` 输出原生报表配置，替换数据集和字段后使用 `create-report`。

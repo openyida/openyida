@@ -136,6 +136,8 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 
 ### Step 2：解析资源上下文
 
+修改已有配置或查询引用时，先按[修改影响检查](references/change-impact.md)选择读取范围。明确的单项改动沿用对应领域技能。仅分析时保持只读，关键依赖未核实不执行破坏性操作。
+
 任何写操作前先解析目标 app/page/form/process。按本轮显式资源、外部绑定资源、workspace cache/config、会话历史的顺序选择目标；同级冲突或目标不明才询问用户。
 
 执行 Step 2 时必须读取 [资源上下文与补齐判定](references/resource-context.md)，并按其中规则解析目标资源。已有 app 默认复用，不执行 `yida-create-app`；已有 app 但没有任何页面时，进入完整应用补齐；PRD 不需要页面时，不强制创建自定义页面。
