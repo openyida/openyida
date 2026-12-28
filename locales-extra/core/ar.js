@@ -391,8 +391,8 @@ module.exports = {
       '  create-page <appType> "<pageName>" [--mode dashboard] [--hide-nav]        Create a custom page, output pageId\n' +
       '  create-form create <appType> "<formName>" <fieldsJSON> [--layout <layout>] [--theme <theme>] [--label-align <align>]  Create a form page\n' +
       '  create-form update <appType> <formUuid> <changesJSON>        Update a form page\n' +
-      '  list-forms <appType> [--keyword <text>]                      List forms/pages in an app\n' +
-      '  get-schema <appType> <formUuid|--all>                        Get one form Schema or all form Schemas\n' +
+      '  list-forms <appType> [--keyword <text>] [--require-complete]  List forms/pages in an app\n' +
+      '  get-schema <appType> <formUuid|--all [--require-complete]>   Get one form Schema or all form Schemas\n' +
       '  formula evaluate <formula|file> [--schema <schema.json>]      Static-check Yida formulas\n' +
       '  publish <sourceFile> <appType> <formUuid> [--health-check]   Compile and publish a custom page\n' +
       '  verify-short-url <appType> <formUuid> <url>                  Verify if a short URL is available\n' +
@@ -965,7 +965,7 @@ module.exports = {
   get_schema: {
     canvas_source_unavailable: 'يتطلب التصدير صفحة تحتوي على مكوّن YidaCodeCanvas واحد وشفرة مصدر قابلة للتحرير. تحقّق من نوع الصفحة والشفرة في المصمم.',
     title: '  get-schema - أداة استرداد مخطط النموذج في Yida',
-    usage: 'الاستخدام: openyida get-schema <appType> <formUuid>',
+    usage: 'الاستخدام: openyida get-schema <appType> <formUuid|--all [--require-complete]>',
     example: 'Example: openyida get-schema "APP_XXX" "FORM-XXX"; openyida get-schema "APP_XXX" --all --output-dir .cache/schemas',
     app_id: '\n  معرّف التطبيق: {0}',
     form_uuid: '  UUID النموذج: {0}',
@@ -988,7 +988,7 @@ module.exports = {
   },
   list_forms: {
     title: '  yidacli list-forms - App form/page list tool',
-    usage: 'Usage: openyida list-forms <appType> [--keyword <text>]',
+    usage: 'Usage: openyida list-forms <appType> [--keyword <text>] [--require-complete]',
     example1: 'Example: openyida list-forms APP_XXX',
     example2: '         openyida list-forms APP_XXX --keyword customer',
     app_id: '  App ID:      {0}',

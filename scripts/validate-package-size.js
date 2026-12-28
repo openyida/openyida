@@ -142,7 +142,8 @@ const path = require('path');
 // 3,131,114 packed bytes on Node 20.18.1; advance one 16 KiB boundary.
 // Batch recovery, native Excel and approver changes together measure 3,152,677
 // packed bytes on Node 20. Allow room for small additions across releases.
-const MAX_TARBALL_BYTES = 3200 * 1024;
+// Existing-app inspection and impact checks add a skill, a guide and two runtime modules.
+const MAX_TARBALL_BYTES = 3216 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -364,7 +365,7 @@ const MAX_TARBALL_BYTES = 3200 * 1024;
 // Member permission probes, runtime approval actions and detail pages together
 // with automation editing, execution checks and form actions on Node 20.
 // Node 20.20.2 measured 11,749,538 bytes. Round up to the next 16 KiB.
-const MAX_UNPACKED_BYTES = 11488 * 1024;
+const MAX_UNPACKED_BYTES = 11520 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -442,7 +443,7 @@ const MAX_UNPACKED_BYTES = 11488 * 1024;
 // Batch processing adds three runtime modules and a guide. Aggregate queries
 // and form linkage add two modules, bringing the 917-file package to 923.
 // Include the runtime modules and skill references measured together above.
-const MAX_ENTRY_COUNT = 934;
+const MAX_ENTRY_COUNT = 938;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [

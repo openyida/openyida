@@ -391,7 +391,7 @@ module.exports = {
       '  create-page <appType> "<ページ名>" [--mode dashboard] [--hide-nav]        カスタムページを作成し pageId を出力\n' +
       '  create-form create <appType> "<フォーム名>" <フィールドJSON> [--layout <レイアウト>] [--theme <テーマ>] [--label-align <配置>]  フォームページを作成\n' +
       '  create-form update <appType> <formUuid> <変更JSON>           フォームページを更新\n' +
-      '  get-schema <appType> <formUuid>                              フォーム Schema を取得\n' +
+      '  get-schema <appType> <formUuid|--all [--require-complete]>   フォーム Schema を取得\n' +
       '  publish <ソースファイル> <appType> <formUuid> [--health-check] カスタムページをコンパイルして公開\n' +
       '  verify-short-url <appType> <formUuid> <url>                  短縮 URL が使用可能か確認\n' +
       '  save-share-config <appType> <formUuid> <url> <isOpen> [auth] 公開アクセス / 共有設定を保存\n' +
@@ -934,7 +934,7 @@ module.exports = {
   get_schema: {
     canvas_source_unavailable: 'エクスポートには、YidaCodeCanvas コンポーネントが 1 つあり、編集可能なソースが必要です。デザイナーでページの種類とソースを確認してください。',
     title: '  openyida get-schema - Yida フォーム Schema 取得ツール',
-    usage: 'Usage: openyida get-schema <appType> <formUuid>',
+    usage: 'Usage: openyida get-schema <appType> <formUuid|--all [--require-complete]>',
     example: '例: openyida get-schema "APP_XXX" "FORM-XXX"',
     app_id: '  アプリ ID:    {0}',
     form_uuid: '  フォーム UUID: {0}',
@@ -956,7 +956,7 @@ module.exports = {
   },
   list_forms: {
     title: '  yidacli list-forms - App form/page list tool',
-    usage: 'Usage: openyida list-forms <appType> [--keyword <text>]',
+    usage: 'Usage: openyida list-forms <appType> [--keyword <text>] [--require-complete]',
     example1: 'Example: openyida list-forms APP_XXX',
     example2: '         openyida list-forms APP_XXX --keyword customer',
     app_id: '  App ID:      {0}',

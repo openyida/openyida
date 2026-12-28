@@ -27,6 +27,7 @@ description: 确定性解析表单字段 ID、子表路径和表单行为语义�
 - 分析、复刻或迁移已有表单时，执行一次 `openyida get-schema <appType> <formUuid> --analysis-json`，同时消费字段与 `semantics.actions/fieldBehaviors/associationRuleCount`；不得只凭 field map 推断原表单没有生命周期、联动、公式、关联或数据源行为
 - 多表单场景同一阶段同一 `formUuid` 默认最多拉取一次字段映射；把 `appType`、`formUuid`、`fieldId`、`label`、`componentName`、`options` 等合并写入 `<projectRoot>/.cache/<项目名>-schema.json`，后续 `page-spec.json` 和源码复用该本地 ID 映射
 - 执行 compact 查询后，只消费唯一命中的 `fields[]`；`missingFields` 或 `ambiguousFields` 非空时停止，不得猜测或继续写操作
+- 查询同名主子表字段时按候选的 `labelPath` 用完整路径消歧，例如 `--resolve-fields "付款计划/金额"`。`duplicate_field_id` 表示标识冲突，禁止用路径强选。`resource.gmtModified` 缺失时为 null，`schemaHash` 只在同一输出口径下比较。
 - 只有用户明确需要完整组件 props、布局结构、字段数据源配置，或 compact/summary 无法排障时，才执行不带 `--compact`/`--summary-json` 的完整 Schema 输出；拿到完整 Schema 后只读取必要片段，不内联完整 Schema
 - 已有 `<projectRoot>/.cache/<项目名>-schema.json` 等本地 ID 映射文件可显式复用；目标字段缺失、重名、结构已变或无法确认新鲜度时，必须重新执行 compact 查询
 - 如需保存关键字段 ID 映射，使用结构化文件写入工具；这是 agent 管理的本地工件，不是 OpenYida CLI 自动缓存
@@ -62,7 +63,7 @@ openyida get-schema <appType> <formUuid> --compact [--resolve-fields <labelOrFie
 openyida get-schema <appType> <formUuid> [--summary-json|--field-map-json]
 openyida get-schema <appType> <formUuid> --analysis-json
 openyida get-schema <appType> <formUuid> --canvas-source-dir <dir> --json
-openyida get-schema <appType> --all [--summary-json|--analysis-json] [--output-dir <dir>] [--keyword <text>] [--concurrency N] [--retries N]
+openyida get-schema <appType> --all [--require-complete] [--summary-json|--analysis-json] [--output-dir <dir>] [--keyword <text>] [--concurrency N] [--retries N]
 ```
 
 两个位置参数顺序固定：先传 `appType`，再传 `formUuid`，不得调换。
@@ -74,6 +75,7 @@ openyida get-schema <appType> --all [--summary-json|--analysis-json] [--output-d
 | `--compact` | 否 | 输出 `yida_schema_field_resolution` contract v1，不输出完整 Schema |
 | `--resolve-fields <query,...>` | 否 | 按精确 label、fieldId、alias、稳定 ID 路径或 `子表/字段` 可读路径筛选；可重复，自动启用 compact |
 | `--all` | 批量模式必填 | 获取应用下所有表单/页面的 Schema |
+| `--require-complete` | 仅与 `--all` 一起使用 | 存量分析要求完整导航时启用。导航格式异常或分页不完整则先报错，不继续读取各表。仍须检查逐表结果，隐藏页按已知 ID 单查。 |
 | `--output-dir <dir>` | 否 | 将每个 Schema 写入独立 JSON 文件，并生成 `index.json` |
 | `--keyword <text>` | 否 | 仅批量导出名称、UUID、类型或路径匹配关键词的表单 |
 | `--concurrency N` | 否 | 批量并发数，默认 3，范围 1-10 |
