@@ -30,7 +30,7 @@ description: 宜搭登录态管理。按能力摘要复用会话、在千问办�
 
 先以当前快照的 `runtime.tool=qwenwork`、`runtime.subtype=qwenwork_desktop` 和 `builder_path.interactive_login.mode=desktop_ticket` 确认桌面换票能力。满足条件后，按[后台准备规则](../../references/qwenwork-desktop-login.md)静默补齐登录态，随后继续业务操作。
 
-普通 `login` 不触发桌面换票；其他宿主继续遵循下方认证规则。票据协议和研发验证见仓库的 `docs/guides/qwenwork-desktop-login.md`。
+普通 `login` 不触发桌面换票；其他宿主继续遵循下方认证规则。
 
 ## 前置检查
 
@@ -128,7 +128,7 @@ OPENYIDA_NO_BROWSER=1 openyida login
 用户主动授权时，给出的宜搭入口 URL 原样传入并核对最终组织。千问办公同时核对主动授权能力：
 
 ```bash
-openyida login https://yida-group.alibaba-inc.com/
+openyida login "<用户提供的宜搭入口 URL>"
 openyida login --alibaba
 openyida login --intl
 ```

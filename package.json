@@ -60,6 +60,7 @@
     "check:release-risks": "node scripts/check-release-risks.js",
     "check:changelog": "node scripts/release-notes.js",
     "check:package-size": "node scripts/validate-package-size.js",
+    "check:package-security": "python3 -B scripts/check_package_security.py",
     "check:package": "npm pack --dry-run",
     "check:release": "npm run check:ci",
     "check:ci": "bash scripts/validate-ci.sh",

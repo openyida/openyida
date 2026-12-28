@@ -348,7 +348,7 @@ module.exports = {
     cmd_export_conversation: '匯出 AI 對話記錄',
     cmd_feedback: '提交體驗回饋、整理本機問題報告及管理提醒',
     cmd_batch: '批量執行 OpenYida 命令',
-    cmd_ai: '調用宜搭 AI 文生文和識圖能力',
+    cmd_ai: '使用宜搭 AI 識別圖片',
     cmd_asset: '偵測素材能力 / 校驗圖片 URL / 解析回填素材',
     cmd_cdn: 'CDN 圖片管理（設定/上傳/刷新）',
     cmd_cdn_config: '設定 CDN / OSS 上傳',

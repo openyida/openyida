@@ -271,7 +271,6 @@ openyida/
 ├── lib/                 # 应用、表单、登录、连接器、流程、报表等实现
 ├── project/             # 默认宜搭项目工作目录模板
 ├── yida-skills/         # Agent 技能源码和宜搭 API 参考
-├── docs/                # 能力说明和补充文档
 └── scripts/             # CI、技能打包、E2E 和 eval 工具
 ```
 
@@ -368,7 +367,7 @@ openyida data query subform APP_XXX FORM_XXX --inst-id FORM_INST_XXX --table-fie
 
 录入或更新数据前先用 `openyida get-schema` 获取真实 fieldId。`DateField` / `CascadeDateField` 使用 13 位毫秒时间戳，例如 `1719705600000`。
 
-历史普通表单记录默认不请求升级。需要写入后来新增的字段时，显式传入 `--use-latest-version y`；该选择会强制回读提交字段及实例版本，升级未生效会返回非零且不自动重写。详见[历史记录版本更新](docs/guides/form-version-update.md)。
+历史普通表单记录默认不请求升级。需要写入后来新增的字段时，显式传入 `--use-latest-version y`；该选择会强制回读提交字段及实例版本，升级未生效会返回非零且不自动重写。详见[历史记录版本更新](yida-skills/skills/yida-data-management/SKILL.md)。
 
 ### 报表和 ECharts
 
@@ -699,7 +698,7 @@ openyida feedback report --input summary.json --output-dir feedback-draft-001
 | `openyida export-conversation [options]` | 导出 AI 对话记录 |
 | `openyida feedback <report\|github\|url\|logs\|submit\|dismiss\|status> [options]` | 提交体验反馈、整理本地问题报告及管理提醒 |
 | `openyida batch <file>\|--commands "cmd1 ; cmd2" [--concurrency 1..4] [--stop-on-error] [--quiet] [--json]` | 批量执行 OpenYida 命令 |
-| `openyida ai <text\|image> [options]` | 调用 AI 文生文和识图能力 |
+| `openyida ai image [options]` | 调用宜搭 AI 识别图片 |
 | `openyida asset <status\|resolve\|sources> [options]` | 检测素材能力 / 解析回填素材 |
 | `openyida cdn-config [options]` | 配置 CDN / OSS 上传 |
 | `openyida cdn-upload <image-path>` | 上传图片到 CDN |

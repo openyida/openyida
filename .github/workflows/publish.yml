@@ -45,6 +45,8 @@ jobs:
     needs: validate
     permissions:
       contents: write
+    env:
+      RELEASE_TAG: ${{ github.ref_name }}
 
     steps:
     - name: Checkout code
@@ -62,13 +64,13 @@ jobs:
 
     - name: Sync version from tag to package manifests
       run: |
-        TAG="${{ github.ref_name }}"
+        TAG="$RELEASE_TAG"
         # 去掉前缀 'v'，支持 v2026.04.01 和 2026.04.01 两种格式
         VERSION="${TAG#v}"
         CURRENT=$(node -p "require('./package.json').version")
         echo "Tag: $TAG → Version: $VERSION (current: $CURRENT)"
         if [ "$CURRENT" != "$VERSION" ]; then
-          npm version "$VERSION" --no-git-tag-version
+          npm version "$VERSION" --no-git-tag-version --ignore-scripts
         else
           echo "Version already matches, skipping npm version"
         fi
@@ -76,7 +78,7 @@ jobs:
     - name: Determine npm tag
       id: npm-tag
       run: |
-        VERSION="${{ github.ref_name }}"
+        VERSION="$RELEASE_TAG"
         if [[ "$VERSION" == *"-snapshot"* ]]; then
           echo "tag=snapshot" >> $GITHUB_OUTPUT
         elif [[ "$VERSION" == *"-beta"* ]] || [[ "$VERSION" == *"-alpha"* ]] || [[ "$VERSION" == *"-rc"* ]]; then
@@ -88,7 +90,7 @@ jobs:
     - name: Check npm version
       id: npm-version
       run: |
-        TAG="${{ github.ref_name }}"
+        TAG="$RELEASE_TAG"
         VERSION="${TAG#v}"
         if npm view "openyida@$VERSION" version >/dev/null 2>&1; then
           echo "exists=true" >> $GITHUB_OUTPUT
@@ -99,8 +101,13 @@ jobs:
 
     - name: Prepare user-facing release notes
       run: node scripts/release-notes.js "$RELEASE_TAG" "$RUNNER_TEMP/openyida-release-notes.md"
-      env:
-        RELEASE_TAG: ${{ github.ref_name }}
+
+    - name: Pack the tagged npm release
+      run: |
+        # npm publish <tarball> does not infer gitHead from the checkout.
+        npm pkg set gitHead="$(git rev-parse HEAD)"
+        npm pack --ignore-scripts --silent --pack-destination "$RUNNER_TEMP"
+        mv "$RUNNER_TEMP/openyida-${RELEASE_TAG#v}.tgz" "$RUNNER_TEMP/openyida.tgz"
 
     - name: Build standalone skills ZIP
       run: |
@@ -113,9 +120,21 @@ jobs:
           exit 1
         fi
 
+    - name: Check both release archives before publishing
+      run: |
+        scanner="$(mktemp -d)"
+        curl --fail --silent --show-error --location --retry 2 --max-time 120 \
+          https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+          -o "$scanner/gitleaks.tgz"
+        echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $scanner/gitleaks.tgz" | sha256sum --check
+        tar -xzf "$scanner/gitleaks.tgz" -C "$scanner" gitleaks
+        export RELEASE_GITLEAKS_BIN="$scanner/gitleaks"
+        python3 -B -m unittest discover -s tests -p 'test_package_security.py'
+        npm run check:package-security -- "$RUNNER_TEMP/openyida.tgz" "$RUNNER_TEMP/yida-skills.zip"
+
     - name: Publish to npm
       if: steps.npm-version.outputs.exists != 'true'
-      run: npm publish --access public --tag ${{ steps.npm-tag.outputs.tag }}
+      run: npm publish "$RUNNER_TEMP/openyida.tgz" --ignore-scripts --access public --tag ${{ steps.npm-tag.outputs.tag }}
       env:
         NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 

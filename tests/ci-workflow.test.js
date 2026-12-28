@@ -6,6 +6,22 @@ const yaml = require('js-yaml');
 
 const workflow = yaml.load(fs.readFileSync(path.join(__dirname, '../.github/workflows/ci.yml'), 'utf8'));
 
+test('release checks both final archives before either upload, including npm retries', () => {
+  const publish = yaml.load(fs.readFileSync(path.join(__dirname, '../.github/workflows/publish.yml'), 'utf8'));
+  const steps = publish.jobs.publish.steps;
+  const check = steps.find(step => step.run?.includes('npm run check:package-security'));
+  const npm = steps.find(step => step.run?.startsWith('npm publish '));
+  const release = steps.find(step => step.uses?.startsWith('softprops/action-gh-release@'));
+  expect(check.run).toContain('npm run check:package-security -- "$RUNNER_TEMP/openyida.tgz" "$RUNNER_TEMP/yida-skills.zip"');
+  expect(check).not.toHaveProperty('if');
+  expect(check).not.toHaveProperty('continue-on-error');
+  expect(check).not.toHaveProperty('env.NODE_AUTH_TOKEN');
+  expect(steps.indexOf(check)).toBeLessThan(steps.indexOf(npm));
+  expect(steps.indexOf(check)).toBeLessThan(steps.indexOf(release));
+  expect(npm.run).toContain('npm publish "$RUNNER_TEMP/openyida.tgz" --ignore-scripts');
+  expect(release.with.files).toBe('${{ runner.temp }}/yida-skills.zip');
+});
+
 describe('CI workflow triggers', () => {
   test('validates PRs targeting main and stacked release branches', () => {
     expect(workflow.on).toHaveProperty('pull_request');

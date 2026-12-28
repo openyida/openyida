@@ -339,7 +339,7 @@ module.exports = {
     cmd_export_conversation: 'AI 会話記録をエクスポート',
     cmd_feedback: 'フィードバックの送信、ローカル報告の作成、通知の管理',
     cmd_batch: 'OpenYida コマンドを一括実行',
-    cmd_ai: 'Yida AI text and image recognition APIs',
+    cmd_ai: 'Yida AI で画像を認識',
     cmd_asset: '素材能力の検出 / 画像URLの検証 / 素材の解決',
     cmd_cdn: 'CDN 画像管理（設定/アップロード/リフレッシュ）',
     cmd_cdn_config: 'CDN / OSS アップロードを設定',

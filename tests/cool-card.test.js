@@ -1,6 +1,7 @@
 'use strict';
 
 const fs = require('fs');
+const { ALIBABA_INTERNAL_BASE_URL } = require('../lib/core/env-manager');
 const os = require('os');
 const path = require('path');
 const { execute, parseArgs, decodeCard } = require('../lib/app/cool-card');
@@ -68,7 +69,7 @@ test.each(['im', 'onebox'])('creates a %s resource with only name and type, once
   expect(result.nextAction).toMatchObject({ actor: 'user', action: 'configure-and-save', target: 'official-editor',
     url: result.urls.editorUrl });
 });
-test.each(['https://yida-group.alibaba-inc.com', 'https://YIDA-GROUP.alibaba-inc.com/'])(
+test.each([ALIBABA_INTERNAL_BASE_URL, `${ALIBABA_INTERNAL_BASE_URL.toUpperCase()}/`])(
   'rejects creation on the authenticated group endpoint %s before any card API or file write', async baseUrl => {
     client.getAuthRef = () => ({ baseUrl });
     for (const type of ['im', 'onebox']) {

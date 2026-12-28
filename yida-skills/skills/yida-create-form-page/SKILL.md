@@ -15,7 +15,7 @@ description: 新建或修改宜搭普通表单，添加业务字段、富文本�
 
 ## 原生表单详情及关联列表
 
-普通表或流程表已有记录的详情布局先用 `openyida form-detail inspect <appType> <formUuid> --json` 核对模板、草稿、正式版本及来源表。按节点 ID 修改用 `layout --config`，发布用 `publish`，停用与恢复用 `disable` 和 `enable`。表级反向关联用 `relations --config`，同表多列按 OR 匹配，保存立即影响默认与自定义详情。每项命令均在操作名后传应用和表单 ID，先 `--dry-run` 展示差异并向用户确认，再用该次 `--apply <fingerprint>`，失败先重新 inspect。用 `verify --instance` 配合已知实例与预期 ID 核验正式详情。配置示例见 docs/guides/form-detail.md。
+普通表或流程表已有记录的详情布局先用 `openyida form-detail inspect <appType> <formUuid> --json` 核对模板、草稿、正式版本及来源表。按节点 ID 修改用 `layout --config`，发布用 `publish`，停用与恢复用 `disable` 和 `enable`。表级反向关联用 `relations --config`，同表多列按 OR 匹配，保存立即影响默认与自定义详情。每项命令均在操作名后传应用和表单 ID，先 `--dry-run` 展示差异并向用户确认，再用该次 `--apply <fingerprint>`，失败先重新 inspect。用 `verify --instance` 配合已知实例与预期 ID 核验正式详情。
 
 ## Resource-First create/update 判定
 

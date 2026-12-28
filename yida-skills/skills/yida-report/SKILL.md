@@ -232,8 +232,8 @@ openyida create-report <appType> "<报表名称>" <配置JSON文件路径> --jso
 报表引擎的 `cubeCode` 使用**下划线**分隔，而 `formUuid` 使用**连字符**分隔。代码中 `normalizeCubeCode()` 会自动转换，但配置文件中建议直接使用下划线格式：
 
 ```
-formUuid:  FORM-AB4ACB9DD12C470D82047E05CDC19166CJSU
-cubeCode:  FORM_AB4ACB9DD12C470D82047E05CDC19166CJSU  ← 连字符替换为下划线
+formUuid:  FORM-XXX
+cubeCode:  FORM_XXX  ← 连字符替换为下划线
 ```
 
 ### 配置文件字段格式

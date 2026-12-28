@@ -290,7 +290,7 @@ For the current custom page native-component support matrix, see [Yida native co
 
 `create-process` creates a workflow form directly, then saves its fields and publishes the workflow. To convert an existing ordinary form, pass its `--formUuid` explicitly.
 
-Historical ordinary-form updates do not request an upgrade by default. Explicitly pass `--use-latest-version y` to request an upgrade; submitted fields and the instance version are then always verified. An ineffective upgrade fails without replaying the write. See [historical record updates](docs/guides/form-version-update.md).
+Historical ordinary-form updates do not request an upgrade by default. Explicitly pass `--use-latest-version y` to request an upgrade; submitted fields and the instance version are then always verified. An ineffective upgrade fails without replaying the write. See [historical record updates](yida-skills/skills/yida-data-management/SKILL.md).
 
 ```bash
 openyida create-process APP_XXX "Purchase Request" .cache/openyida/process/fields.json .cache/openyida/process/process.json
@@ -787,7 +787,7 @@ When preparing a PR that needs a personal Fork, or when you ask how to support t
 | `openyida export-conversation [options]` | Export AI conversation records |
 | `openyida feedback <report\|github\|url\|logs\|submit\|dismiss\|status> [options]` | Submit feedback, prepare local issue reports and manage reminders |
 | `openyida batch <file>\|--commands "cmd1 ; cmd2" [--concurrency 1..4] [--stop-on-error] [--quiet] [--json]` | Run OpenYida commands in batch |
-| `openyida ai <text\|image> [options]` | Call Yida AI text and image recognition APIs |
+| `openyida ai image [options]` | Recognize images with Yida AI |
 | `openyida asset <status\|resolve\|sources> [options]` | Detect asset capability / resolve materials |
 | `openyida cdn-config [options]` | Configure CDN / OSS upload |
 | `openyida cdn-upload <image-path>` | Upload image to CDN |

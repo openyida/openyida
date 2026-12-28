@@ -24,7 +24,7 @@ openyida agent-center list --status EFF --page 1 --size 20
 搜索人员，确认 userId：
 
 ```bash
-openyida agent-center search-user "余浩" --dept "宜搭,钉钉官方同学"
+openyida agent-center search-user "张三" --dept "示例公司,销售部"
 ```
 
 新增在职代理（默认代处理流程）：

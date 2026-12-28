@@ -339,7 +339,7 @@ module.exports = {
     cmd_export_conversation: 'Xuất bản ghi hội thoại AI',
     cmd_feedback: 'Gửi phản hồi, chuẩn bị báo cáo cục bộ và quản lý lời nhắc',
     cmd_batch: 'Run OpenYida commands in batch',
-    cmd_ai: 'Call Yida AI text and image recognition APIs',
+    cmd_ai: 'Nhận dạng hình ảnh bằng Yida AI',
     cmd_asset: 'Detect asset capability / verify image URLs / resolve materials',
     cmd_cdn: 'Quản lý hình ảnh CDN (cấu hình/tải lên/làm mới)',
     cmd_cdn_config: 'Configure CDN / OSS upload',
