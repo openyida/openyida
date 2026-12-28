@@ -4,6 +4,7 @@ const os = require('os');
 const path = require('path');
 const https = require('https');
 const { spawn } = require('child_process');
+const { createLoopbackTls } = require('./helpers/loopback-tls');
 jest.mock('../lib/auth/token-auth', () => ({
   ...jest.requireActual('../lib/auth/token-auth'),
   tokenLogin: jest.fn(),
@@ -17,6 +18,7 @@ const AGENT = 'fixture-cloud-agent-secret';
 const YIDA = 'fixture-yida-secret';
 const USER = 'fixture-qwen-user';
 const CORP = 'ding0123456789abcdef0123456789abcdef';
+const LEGACY_CORP_ID = 'ding0123456789abcdef';
 const ODS = 'yida0123456789abcdef0123456789abcdef';
 const PERSONAL = 'ps0123456789abcdef0123456789abcdef';
 const REFRESH = 'fixture-yida-private-refresh';
@@ -125,7 +127,12 @@ describe('千问办公网页态云端免登', () => {
     });
     expect(loadTokenSession(options).corp_id).toBe(corpId);
   });
-  test.each(['yida', 'yida123', 'yida' + 'g'.repeat(32), 'yida' + '0'.repeat(33), ODS + ' ', 'ps', 'ps123', 'ps' + 'g'.repeat(32), 'ps' + '0'.repeat(31), 'ps' + '0'.repeat(33), PERSONAL + ' '])('malformed ODS tenant is still rejected: %s', async corpId => {
+  test.each([
+    'ding' + '0'.repeat(15), 'ding' + '0'.repeat(17), 'ding' + 'g'.repeat(16), LEGACY_CORP_ID + ' ',
+    'yida' + '0'.repeat(16), 'ps' + '0'.repeat(16),
+    'yida', 'yida123', 'yida' + 'g'.repeat(32), 'yida' + '0'.repeat(33), ODS + ' ',
+    'ps', 'ps123', 'ps' + 'g'.repeat(32), 'ps' + '0'.repeat(31), 'ps' + '0'.repeat(33), PERSONAL + ' ',
+  ])('malformed corp_id is still rejected: %s', async corpId => {
     state.response.corp_id = corpId;
     await expect(ensureQwenWorkLogin(options)).rejects.toMatchObject({ details: { reason: 'corp_id', status_code: 200 } });
     expect(loadTokenSession(options)).toBeNull();
@@ -221,13 +228,13 @@ describe('千问办公网页态云端免登', () => {
     expect(loadTokenSession(options)).toMatchObject({ access_token: YIDA, refresh_token: 'fixture-yida-refresh', credential_source: 'qwenwork_cloud' });
   });
   test.each(['https://pre-yida.mulerun.cn', 'https://group.example.test'])('信任宜搭签发的业务域名并在该域名校验与保存会话：%s', async base => {
-    Object.assign(state.response, { base_url: base, corp_id: 'dingd8e1123006514592' });
-    state.identity = { corp_id: 'dingd8e1123006514592' };
+    Object.assign(state.response, { base_url: base, corp_id: LEGACY_CORP_ID });
+    state.identity = { corp_id: LEGACY_CORP_ID };
     await expect(ensureQwenWorkLogin(options)).resolves.toMatchObject({ ok: true });
     expect(fetch.mock.calls.map(([url]) => url)).toEqual([
       `${EXCHANGE_ORIGIN}/openapi/cli/v1/auth/qwenwork/token`, `${base}/openapi/cli/v1/auth/status`,
     ]);
-    expect(loadTokenSession(options)).toMatchObject({ base_url: base, corp_id: 'dingd8e1123006514592' });
+    expect(loadTokenSession(options)).toMatchObject({ base_url: base, corp_id: LEGACY_CORP_ID });
   });
   test.each(['http://untrusted.test', 'https://name:secret@host.test', 'https://host.test/path', 'https://host.test?token=secret', '', null])('拒绝非纯 HTTPS 的业务域名：%s', async base => {
     state.response.base_url = base;
@@ -330,10 +337,11 @@ describe('千问办公网页态云端免登', () => {
 
 describe('真实 CLI 子进程消费网页沙箱凭据', () => {
   let root; let server; let base; let env; let loginEnv; let calls; let issuedSession; let expireAccess;
+  let tls;
   beforeEach(async () => {
     root = fs.mkdtempSync(path.join(os.tmpdir(), 'qwenwork-cloud-cli-')); calls = []; issuedSession = session(); expireAccess = false;
-    const fixture = path.join(__dirname, 'fixtures/qwenwork-desktop-tls');
-    server = https.createServer({ key: fs.readFileSync(path.join(fixture, 'key.pem')), cert: fs.readFileSync(path.join(fixture, 'cert.pem')) }, (req, res) => {
+    tls = createLoopbackTls(root);
+    server = https.createServer(tls.options, (req, res) => {
       calls.push(req.url); res.setHeader('Content-Type', 'application/json');
       if (req.url === '/openapi/cli/v1/auth/qwenwork/token') {
         let body = ''; req.on('data', chunk => { body += chunk; }); req.on('end', () => {
@@ -373,7 +381,7 @@ describe('真实 CLI 子进程消费网页沙箱凭据', () => {
     const port = await new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(server.address().port)));
     base = `https://127.0.0.1:${port}`;
     env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('OPENYIDA_') && !k.startsWith('QWENWORK_') && !k.startsWith('MULE_') && k !== 'AGENT_TOKEN'));
-    Object.assign(env, environment(root, base), { CI: '1', OPENYIDA_SKIP_UPDATE_CHECK: '1', OPENYIDA_NO_BROWSER: '1', OPENYIDA_OAUTH_TIMEOUT_MS: '50', NODE_EXTRA_CA_CERTS: path.join(fixture, 'cert.pem') });
+    Object.assign(env, environment(root, base), { CI: '1', OPENYIDA_SKIP_UPDATE_CHECK: '1', OPENYIDA_NO_BROWSER: '1', OPENYIDA_OAUTH_TIMEOUT_MS: '50', NODE_EXTRA_CA_CERTS: tls.certPath });
     const preload = path.join(__dirname, 'fixtures/qwenwork-web-login-preload.js');
     loginEnv = {
       ...env,
@@ -394,24 +402,23 @@ describe('真实 CLI 子进程消费网页沙箱凭据', () => {
     expect(next.code).toBe(0); expect(JSON.parse(next.stdout)).toMatchObject({ can_auto_use: true });
   });
   test('真实 CLI 按返回域名校验，持久化后新进程继续访问同一业务域名', async () => {
-    const targetCalls = []; const fixture = path.join(__dirname, 'fixtures/qwenwork-desktop-tls');
-    const group = 'dingd8e1123006514592';
-    const target = https.createServer({ key: fs.readFileSync(path.join(fixture, 'key.pem')), cert: fs.readFileSync(path.join(fixture, 'cert.pem')) }, (req, res) => {
+    const targetCalls = [];
+    const target = https.createServer(tls.options, (req, res) => {
       targetCalls.push(req.url); res.setHeader('Content-Type', 'application/json');
       if (req.url === '/openapi/cli/v1/auth/status' && req.headers.authorization === `Bearer ${YIDA}`) {
-        res.end(JSON.stringify({ ...status(), corp_id: group }));
+        res.end(JSON.stringify({ ...status(), corp_id: LEGACY_CORP_ID }));
       } else { res.writeHead(401).end('{}'); }
     });
     await new Promise(resolve => target.listen(0, '127.0.0.1', resolve));
     const targetBase = `https://127.0.0.1:${target.address().port}`;
-    issuedSession = { ...session(), base_url: targetBase, corp_id: group };
+    issuedSession = { ...session(), base_url: targetBase, corp_id: LEGACY_CORP_ID };
     try {
       const login = await run(['login', '--qwenwork', '--json'], root, loginEnv); expect(login.code).toBe(0);
       const next = await run(['login', '--check-only', '--json'], root, env); expect(next.code).toBe(0);
       expect(JSON.parse(next.stdout)).toMatchObject({ ok: true, can_auto_use: true });
       expect(calls).toEqual(['/openapi/cli/v1/auth/qwenwork/token']);
       expect(targetCalls).toEqual(['/openapi/cli/v1/auth/status']);
-      expect(loadTokenSession({ projectRoot: root, env })).toMatchObject({ base_url: targetBase, corp_id: group });
+      expect(loadTokenSession({ projectRoot: root, env })).toMatchObject({ base_url: targetBase, corp_id: LEGACY_CORP_ID });
       for (const secret of [AGENT, QWEN, YIDA]) { expect(login.stdout + login.stderr + next.stdout + next.stderr).not.toContain(secret); }
     } finally { await new Promise(resolve => { target.close(resolve); target.closeAllConnections(); }); }
   });

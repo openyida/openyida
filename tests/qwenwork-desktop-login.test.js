@@ -13,7 +13,7 @@ const REFRESH = 'test-yida-private-refresh';
 const ROTATED_TOKEN = 'test-yida-rotated-credential';
 const ROTATED_REFRESH = 'test-yida-rotated-refresh';
 const TICKET = 'test-one-time-exchange-ticket';
-const FIXTURE = path.join(__dirname, 'fixtures/qwenwork-desktop-tls');
+const { createLoopbackTls } = require('./helpers/loopback-tls');
 function listen(server) { return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(server.address().port))); }
 function close(server) { return new Promise(resolve => { server.close(resolve); server.closeAllConnections(); }); }
 function run(args, cwd, env) {
@@ -27,10 +27,12 @@ function run(args, cwd, env) {
 
 describe('千问办公专用命令消费一次性票据', () => {
   let directory; let baseUrl; let server; let env; let credential; let context; let requests; let consumed; let expireAccess;
+  let tls;
   beforeEach(async () => {
     directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openyida-ticket-login-'));
     requests = []; consumed = false; expireAccess = false;
-    server = https.createServer({ key: fs.readFileSync(path.join(FIXTURE, 'key.pem')), cert: fs.readFileSync(path.join(FIXTURE, 'cert.pem')) }, (req, res) => {
+    tls = createLoopbackTls(directory);
+    server = https.createServer(tls.options, (req, res) => {
       requests.push({ path: req.url, method: req.method, authorization: req.headers.authorization });
       res.setHeader('Content-Type', 'application/json');
       if (req.url === '/openapi/cli/v1/auth/qwenwork/desktop/consume') {
@@ -69,7 +71,7 @@ describe('千问办公专用命令消费一次性票据', () => {
       OPENYIDA_ENDPOINT: '', OPENYIDA_AUTH_MODE: '', OPENYIDA_ACCESS_TOKEN: '', OPENYIDA_REFRESH_TOKEN: '',
       OPENYIDA_AUTH_PROFILE: '', OPENYIDA_AUTH_CORP_ID: '', OPENYIDA_AUTH_USER_ID: '',
       OPENYIDA_SKIP_UPDATE_CHECK: '1', OPENYIDA_LANG: 'en', CI: '1',
-      NODE_EXTRA_CA_CERTS: path.join(FIXTURE, 'cert.pem'), [TICKET_ENV]: TICKET, [TICKET_CONTEXT_ENV]: JSON.stringify(context),
+      NODE_EXTRA_CA_CERTS: tls.certPath, [TICKET_ENV]: TICKET, [TICKET_CONTEXT_ENV]: JSON.stringify(context),
     };
   });
   afterEach(async () => { await close(server); fs.rmSync(directory, { recursive: true, force: true }); });
@@ -144,7 +146,7 @@ describe('千问办公专用命令消费一次性票据', () => {
   });
   test('真实桌面 CLI 在原 origin 消费票据，后续校验、新进程和刷新使用返回业务域名', async () => {
     const targetCalls = [];
-    const target = https.createServer({ key: fs.readFileSync(path.join(FIXTURE, 'key.pem')), cert: fs.readFileSync(path.join(FIXTURE, 'cert.pem')) }, (req, res) => {
+    const target = https.createServer(tls.options, (req, res) => {
       targetCalls.push({ path: req.url, authorization: req.headers.authorization });
       res.setHeader('Content-Type', 'application/json');
       if (req.url === '/openapi/cli/v1/auth/refresh') {
