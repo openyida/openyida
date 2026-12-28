@@ -825,6 +825,16 @@ describe('run --all', () => {
     stderrSpy.mockRestore();
   });
 
+  test('strict navigation applies only to an explicit batch request and stops before reading schemas', async () => {
+    await expect(run(['APP_XXX', 'FORM-X', '--require-complete'])).rejects.toMatchObject({ code: 'CLI_INVALID_ARGUMENTS' });
+    expect(fetchFormPageList).not.toHaveBeenCalled();
+    const incomplete = Object.assign(new Error('partial'), { code: 'FORM_NAVIGATION_INCOMPLETE' });
+    fetchFormPageList.mockRejectedValueOnce(incomplete);
+    await expect(run(['APP_XXX', '--all', '--require-complete', '--analysis-json'])).rejects.toBe(incomplete);
+    expect(fetchFormPageList).toHaveBeenCalledWith('APP_XXX', expect.anything(), { requireComplete: true });
+    expect(utils.httpGet).not.toHaveBeenCalled();
+  });
+
   test('writes individual schema files and an index when output-dir is provided', async () => {
     const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openyida-schemas-'));
     fetchFormPageList.mockResolvedValue([
@@ -837,6 +847,7 @@ describe('run --all', () => {
 
     const mockLog = jest.spyOn(console, 'log').mockImplementation(() => {});
     await run(['APP_XXX', '--all', '--output-dir', outputDir]);
+    expect(fetchFormPageList.mock.calls[0][2]?.requireComplete).toBeFalsy();
 
     const indexPath = path.join(outputDir, 'index.json');
     expect(fs.existsSync(indexPath)).toBe(true);

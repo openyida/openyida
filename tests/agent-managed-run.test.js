@@ -76,6 +76,17 @@ describe('managed task-grant preflight', () => {
     expect(assertManagedInvocation(command, args, { env: context() })).toMatchObject({ appType: 'APP_BOUND', runId: 'run-a' });
   });
 
+  test.each([
+    ['list-forms', ['--require-complete', '--json']],
+    ['get-schema', ['--all', '--require-complete', '--analysis-json']],
+  ])('%s strict navigation is read-only and app scoped', (command, flags) => {
+    const args = ['APP_BOUND', ...flags];
+    expect(assertManagedInvocation(command, args, { env: context() })).toMatchObject({ appType: 'APP_BOUND' });
+    expect(classifyManagedMutation(command, args, context())).toBeNull();
+    expect(() => assertManagedInvocation(command, ['APP_OTHER', ...flags], { env: context() }))
+      .toThrow(expect.objectContaining({ code: 'MANAGED_APP_MISMATCH' }));
+  });
+
   test('report config inspection remains read-only within the bound application', () => {
     const args = ['inspect', 'APP_BOUND', 'FORM-a', '--config-only', '--json'];
     expect(classifyManagedMutation('report', args, context())).toBeNull();

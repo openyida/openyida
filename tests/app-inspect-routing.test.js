@@ -30,6 +30,7 @@ test('app inspection routes to an installed skill and separates lookup, creation
 test('inspection examples never enable runtime probes or submit changes', () => {
   const skill = read('skills/yida-app-inspect/SKILL.md');
   const commands = [...skill.matchAll(/\x60openyida ([^\x60]+)\x60/g)].map(match => match[1]);
+  expect(commands.find(command => command.startsWith('list-forms '))).toContain('--require-complete');
   expect(commands.find(command => command.startsWith('report inspect '))).toContain('--config-only');
   expect(commands.find(command => command.startsWith('integration update '))).toContain('--remote --dry-run');
   for (const command of commands) {

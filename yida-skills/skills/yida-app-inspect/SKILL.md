@@ -11,7 +11,7 @@ description: 只读理解已有宜搭应用、定位字段或页面、解释计�
 
 | 用户想了解 | 如何检查 |
 |---|---|
-| 这个系统做什么 | `openyida list-forms <appType> --json` 取得导航，再分批核对相关表单和业务配置。已知隐藏页单独按 ID 核实。导航与 `get-schema --all` 都不代表全部资源 |
+| 这个系统做什么 | `openyida list-forms <appType> --require-complete --json` 取得导航，再分批核对相关表单和业务配置。已知隐藏页单独按 ID 核实。导航与 `get-schema --all --require-complete` 都不代表全部资源 |
 | 这个字段在哪 | 已知表单直接用 `openyida get-schema <appType> <formUuid> --compact --resolve-fields "金额"`。核对父路径、类型及选中的字段 ID。多选、缺失、重复 ID 分别说明，不猜目标 |
 | 金额怎么算 | `openyida formula inspect <appType> <formUuid> --field <fieldId> --json` 读已保存的字段公式。必要时用 `get-schema --analysis-json` 核对事件和联动，再查对应配置。公式为空不能排除脚本赋值 |
 | 列表与详情为何不同 | 对照 `form-view list/inspect` 和 `form-detail inspect` 的字段、关联列表、启用状态及草稿与发布差异。页面隐藏不证明接口不返回该字段 |
@@ -20,6 +20,8 @@ description: 只读理解已有宜搭应用、定位字段或页面、解释计�
 | 谁负责审批 | 区分审批规则和某一单的待办。只核实可读的流程版本与节点路径。字段列表不能证明审批人。受管任务禁用的 `process edit` 包括预览，不绕过 |
 
 只看一个字段时不遍历全应用。完整配置只取所需片段，无法取得可维护源码时只解释已识别的结构。分批查询遇到权限不足、非预期空结果或缺页时，保留已核实范围和失败项。当前会话失效后不得沿用其他身份的读取结果。
+
+存量分析依赖完整导航时先核对本地命令清单支持 `--require-complete`。导航响应损坏、分页未结束或条数不足时停止全量判断，不去掉参数重试。已知 ID 仍可单独核对。
 
 ## 给用户的结果
 

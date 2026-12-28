@@ -63,7 +63,7 @@ openyida get-schema <appType> <formUuid> --compact [--resolve-fields <labelOrFie
 openyida get-schema <appType> <formUuid> [--summary-json|--field-map-json]
 openyida get-schema <appType> <formUuid> --analysis-json
 openyida get-schema <appType> <formUuid> --canvas-source-dir <dir> --json
-openyida get-schema <appType> --all [--summary-json|--analysis-json] [--output-dir <dir>] [--keyword <text>] [--concurrency N] [--retries N]
+openyida get-schema <appType> --all [--require-complete] [--summary-json|--analysis-json] [--output-dir <dir>] [--keyword <text>] [--concurrency N] [--retries N]
 ```
 
 两个位置参数顺序固定：先传 `appType`，再传 `formUuid`，不得调换。
@@ -75,6 +75,7 @@ openyida get-schema <appType> --all [--summary-json|--analysis-json] [--output-d
 | `--compact` | 否 | 输出 `yida_schema_field_resolution` contract v1，不输出完整 Schema |
 | `--resolve-fields <query,...>` | 否 | 按精确 label、fieldId、alias、稳定 ID 路径或 `子表/字段` 可读路径筛选；可重复，自动启用 compact |
 | `--all` | 批量模式必填 | 获取应用下所有表单/页面的 Schema |
+| `--require-complete` | 仅与 `--all` 一起使用 | 存量分析要求完整导航时启用。导航格式异常或分页不完整则先报错，不继续读取各表。仍须检查逐表结果，隐藏页按已知 ID 单查。 |
 | `--output-dir <dir>` | 否 | 将每个 Schema 写入独立 JSON 文件，并生成 `index.json` |
 | `--keyword <text>` | 否 | 仅批量导出名称、UUID、类型或路径匹配关键词的表单 |
 | `--concurrency N` | 否 | 批量并发数，默认 3，范围 1-10 |
