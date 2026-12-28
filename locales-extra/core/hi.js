@@ -339,7 +339,7 @@ module.exports = {
     cmd_export_conversation: 'AI वार्तालाप रिकॉर्ड निर्यात करें',
     cmd_feedback: 'फ़ीडबैक भेजें, स्थानीय रिपोर्ट तैयार करें और रिमाइंडर प्रबंधित करें',
     cmd_batch: 'Run OpenYida commands in batch',
-    cmd_ai: 'Call Yida AI text and image recognition APIs',
+    cmd_ai: 'Yida AI से चित्रों की पहचान करें',
     cmd_asset: 'Detect asset capability / verify image URLs / resolve materials',
     cmd_cdn: 'CDN छवि प्रबंधन (कॉन्फ़िग/अपलोड/रिफ्रेश)',
     cmd_cdn_config: 'Configure CDN / OSS upload',

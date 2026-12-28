@@ -14,11 +14,14 @@ const path = require('path');
 
 const {
   loadGenerationScenarios,
+  resolveReferenceApp,
   parseGenerationResult,
   mergeGenerationTargets,
   checkExpectedFeatures,
 } = require('./generate');
 const {
+  PROTECTED_MARKER,
+  redactProtectedResources,
   buildGenerationEvidence,
   evaluateGenerationEvidence,
   mergeEvidence,
@@ -106,11 +109,11 @@ function recoverGenerationResult(archived = {}) {
 
 function replayGeneration(options = {}) {
   const archived = options.archivedResult || {};
-  const sourceScenario = options.scenario || {};
+  const sourceScenario = resolveReferenceApp(options.scenario || {});
   const appType = options.appType || archived.appType
     || archived.result && archived.result.appType
     || sourceScenario.readback && sourceScenario.readback.appType;
-  if (!appType) {throw new Error('缺少 appType；请传 --app-type');}
+  if (!appType || String(appType).includes(PROTECTED_MARKER)) {throw new Error('缺少 appType；请传 --app-type');}
 
   const scenario = {
     ...sourceScenario,
@@ -161,7 +164,7 @@ function replayGeneration(options = {}) {
   outcome.optimizationFindings = deriveOptimizationFindings({
     scenario, evidence, evidenceChecks, features, status,
   });
-  return outcome;
+  return redactProtectedResources(outcome, scenario.protectedResourceIds);
 }
 
 function runCli(argv = process.argv.slice(2)) {
@@ -179,7 +182,8 @@ function runCli(argv = process.argv.slice(2)) {
   const scenarioPath = path.resolve(ROOT, args.scenarioPath);
   const report = readJson(reportPath);
   const archivedResult = chooseArchivedResult(report, args.resultIndex);
-  const scenario = chooseScenario(loadGenerationScenarios(scenarioPath), args.scenarioId);
+  const scenario = resolveReferenceApp(chooseScenario(loadGenerationScenarios(scenarioPath), args.scenarioId));
+  const reportLabel = value => redactProtectedResources(value, scenario.protectedResourceIds);
   const outcome = replayGeneration({
     archivedResult,
     scenario,
@@ -193,7 +197,7 @@ function runCli(argv = process.argv.slice(2)) {
   const backlogPath = writeJson(path.join(outputDir, 'optimization-backlog.json'), backlog);
   const reportHtml = reportUtil.renderEvalReportHtml({
     config: { mode: 'replay', screenshot: false, autoScore: false },
-    registry: { runId: path.basename(outputDir) },
+    registry: { runId: reportLabel(path.basename(outputDir)) },
     guardrails: [],
     screenshots: [],
     scores: [],
@@ -203,20 +207,20 @@ function runCli(argv = process.argv.slice(2)) {
   const htmlPath = reportUtil.writeReport(outputDir, reportHtml);
   const replayPath = writeJson(path.join(outputDir, 'replay-report.json'), {
     status: outcome.status,
-    sourceReport: reportPath,
-    scenario: scenarioPath,
+    sourceReport: reportLabel(reportPath),
+    scenario: reportLabel(scenarioPath),
     result: outcome,
-    optimizationBacklog: backlogPath,
-    reportHtml: htmlPath,
+    optimizationBacklog: reportLabel(backlogPath),
+    reportHtml: reportLabel(htmlPath),
   });
   // eslint-disable-next-line no-console
   console.log(`[replay] status=${outcome.status} commands=${outcome.replay.commandCount} findings=${backlog.summary.total}`);
   // eslint-disable-next-line no-console
-  console.log(`[replay] 优化清单：${backlogPath}`);
+  console.log(`[replay] 优化清单：${reportLabel(backlogPath)}`);
   // eslint-disable-next-line no-console
-  console.log(`[replay] HTML 报告：${htmlPath}`);
+  console.log(`[replay] HTML 报告：${reportLabel(htmlPath)}`);
   // eslint-disable-next-line no-console
-  console.log(`[replay] 重放报告：${replayPath}`);
+  console.log(`[replay] 重放报告：${reportLabel(replayPath)}`);
   return { outcome, backlog, replayPath, backlogPath, htmlPath };
 }
 

@@ -339,7 +339,7 @@ module.exports = {
     cmd_export_conversation: 'Exportar registros de conversación IA',
     cmd_feedback: 'Enviar comentarios, preparar informes locales y gestionar recordatorios',
     cmd_batch: 'Ejecutar comandos OpenYida en lote',
-    cmd_ai: 'Call Yida AI text and image recognition APIs',
+    cmd_ai: 'Reconocer imágenes con Yida AI',
     cmd_asset: 'Detectar capacidad de materiales / verificar URLs de imágenes / resolver assets',
     cmd_cdn: 'Gestión de imágenes CDN (config/subir/refrescar)',
     cmd_cdn_config: 'Configurar carga CDN / OSS',

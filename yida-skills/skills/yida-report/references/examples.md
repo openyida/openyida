@@ -123,8 +123,8 @@ openyida report inspect APP_XXX REPORT_XXX --json
 ## 示例 3：cubeCode 格式转换
 
 ```
-formUuid:  FORM-AB4ACB9DD12C470D82047E05CDC19166CJSU
-cubeCode:  FORM_AB4ACB9DD12C470D82047E05CDC19166CJSU
+formUuid:  FORM-XXX
+cubeCode:  FORM_XXX
 ```
 
 规则：将 `formUuid` 中的连字符 `-` 替换为下划线 `_`，即为 `cubeCode`。

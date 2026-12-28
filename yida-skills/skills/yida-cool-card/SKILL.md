@@ -21,7 +21,7 @@ description: 仅在用户明确要求宜搭原生酷卡片（交互卡片、置�
 
 先用 `openyida login --check-only --json` 核对目标组织、用户和环境，再复用用户指定的应用。用户要求读取已有卡片时不新建；已有标识不明时先列出核对。
 
-**集团版不支持酷卡片搭建。** 用户要求创建或搭建酷卡片时，先依据认证连接的实际 `baseUrl` 判断环境；复用 CLI 的环境识别语义，`alibaba` 为集团版（包括 `yida-group.alibaba-inc.com` 及已识别的内网宜搭环境）。已确认集团版时，直接告知“集团版不支持酷卡片搭建”，结束搭建流程，不创建应用或卡片、不查询模板或提供编辑器链接，也不引导安装 dws 绕过限制。环境不明时先查登录状态，不凭应用名称、组织名称或公有云付费版本猜测。CLI 的 `COOL_CARD_UNSUPPORTED_ENVIRONMENT` 同样按此处理。
+**集团版不支持酷卡片搭建。** 用户要求创建或搭建酷卡片时，先依据认证连接的实际 `baseUrl` 判断环境；复用 CLI 的环境识别语义，`alibaba` 为集团版。已确认集团版时，直接告知“集团版不支持酷卡片搭建”，结束搭建流程，不创建应用或卡片、不查询模板或提供编辑器链接，也不引导安装 dws 绕过限制。环境不明时先查登录状态，不凭应用名称、组织名称或公有云付费版本猜测。CLI 的 `COOL_CARD_UNSUPPORTED_ENVIRONMENT` 同样按此处理。
 
 ```bash
 openyida app-settings APP_XXX --section cool-card --json

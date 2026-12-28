@@ -7,7 +7,7 @@ Canvas 的 `dataBinding.mode=connector` 使用稳定资源身份：
 ```json
 {
   "mode": "connector",
-  "connectorName": "Http_b589606ce50f42988ff64db17b370472",
+  "connectorName": "Http_XXX",
   "operationId": "calendarCreateEvent",
   "connectionId": "account-7",
   "inputs": { "path": {}, "query": {}, "header": {}, "body": {} }

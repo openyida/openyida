@@ -23,8 +23,6 @@ const utils = require('../lib/core/utils');
 const {
   run,
   getAuthRef,
-  callTextFromAI,
-  uploadImageForAI,
   invokeImageRecognition,
   normalizeImageResult,
   parseArgs,
@@ -61,15 +59,7 @@ describe('openyida ai command helpers', () => {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
-  test('parseArgs parses text and image options', () => {
-    const textArgs = parseArgs(['text', '--prompt', 'hello', '--max-tokens', '1200', '--json']);
-    expect(textArgs).toMatchObject({
-      subCommand: 'text',
-      prompt: 'hello',
-      maxTokens: 1200,
-      json: true,
-    });
-
+  test('parseArgs preserves image options', () => {
     const imageArgs = parseArgs([
       'image',
       '--file',
@@ -95,37 +85,37 @@ describe('openyida ai command helpers', () => {
     });
   });
 
-  test('callTextFromAI posts prompt to txtFromAI endpoint', async () => {
-    utils.httpPost.mockResolvedValueOnce({
-      success: true,
-      content: { content: 'true', damo_requestId: 'req-1' },
-    });
-
-    const result = await callTextFromAI('检查文本', { maxTokens: 3000 }, authRef);
-
-    expect(result).toMatchObject({ success: true, content: 'true' });
-    expect(utils.httpPost).toHaveBeenCalledTimes(1);
-    const [baseUrl, requestPath, postData] = utils.httpPost.mock.calls[0];
-    expect(baseUrl).toBe('https://demo.aliwork.com');
-    expect(requestPath).toBe('/query/intelligent/txtFromAI.json');
-    expect(querystring.parse(postData)).toMatchObject({
-      prompt: '检查文本',
-      maxTokens: '3000',
-      skill: 'ToText',
-    });
+  test.each(['text', 'txt'])('rejects %s before reading credentials or files', async (action) => {
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      await expect(run([action, '--file', 'missing.txt', '--json'])).rejects.toMatchObject({
+        code: 'AI_UNKNOWN_SUBCOMMAND',
+      });
+      expect(log).not.toHaveBeenCalled();
+      expect(utils.loadAuthData).not.toHaveBeenCalled();
+      expect(utils.httpGet).not.toHaveBeenCalled();
+      expect(utils.httpPost).not.toHaveBeenCalled();
+    } finally {
+      log.mockRestore();
+    }
   });
 
-  test('callTextFromAI reports API failures as CliError', async () => {
+  test.each(['image', 'vision', 'image-recognize'])('%s recognizes a URL without uploading', async (action) => {
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    const imageUrl = 'https://example.com/plant.png';
     utils.httpPost.mockResolvedValueOnce({
-      success: false,
-      errorMsg: 'AI quota exceeded',
+      success: true, content: { serviceReturnValue: { result: [{ name: '兰花', score: 0.9 }] } },
     });
-
-    await expect(callTextFromAI('检查文本', { maxTokens: 3000 }, authRef)).rejects.toMatchObject({
-      isCliError: true,
-      code: 'AI_TEXT_REQUEST_FAILED',
-      message: 'AI quota exceeded',
-    });
+    try {
+      const result = await run([action, '--image-url', imageUrl, '--json']);
+      expect(result).toMatchObject({ imageUrl, upload: null, recognition: [{ name: '兰花', confidence: 90 }] });
+      expect(JSON.parse(log.mock.calls[0][0])).toEqual(result);
+      expect(utils.httpGet).not.toHaveBeenCalled();
+      expect(utils.httpPost).toHaveBeenCalledTimes(1);
+      expect(utils.httpPost.mock.calls[0][1]).toBe('/query/publicService/invokeService.json');
+    } finally {
+      log.mockRestore();
+    }
   });
 
   test('invokeImageRecognition mirrors HAR invokeService payload', async () => {
@@ -166,7 +156,7 @@ describe('openyida ai command helpers', () => {
     });
   });
 
-  test('uploadImageForAI follows ossSign, OSS post, upload2Oss, optional callback', async () => {
+  test('image --file uploads, completes the attachment callback and recognizes the public URL', async () => {
     const imagePath = path.join(tmpDir, 'plant.png');
     fs.writeFileSync(imagePath, Buffer.from([0x89, 0x50, 0x4e, 0x47]));
 
@@ -196,12 +186,19 @@ describe('openyida ai command helpers', () => {
       headers: { get: (name) => name === 'x-oss-request-id' ? 'OSS_REQ_1' : '' },
     });
 
-    const result = await uploadImageForAI(imagePath, {
-      appType: 'APP_X',
-      formUuid: 'FORM_X',
-    }, authRef);
-
-    expect(result).toMatchObject({
+    utils.httpPost.mockResolvedValueOnce({ success: true, content: { result: [] } });
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    let result;
+    try {
+      result = await run(['image', '--file', imagePath, '--app-type', 'APP_X', '--form-uuid', 'FORM_X', '--json']);
+    } finally {
+      log.mockRestore();
+    }
+    expect(utils.httpPost).toHaveBeenCalledTimes(2);
+    const [, requestPath, postData] = utils.httpPost.mock.calls[1];
+    expect(requestPath).toBe('/query/publicService/invokeService.json');
+    expect(JSON.parse(querystring.parse(postData).inputs).body.image).toBe('https://public.example.com/plant.png');
+    expect(result.upload).toMatchObject({
       appType: 'APP_X',
       fileName: 'plant.png',
       contentType: 'image/png',
@@ -259,6 +256,9 @@ describe('openyida ai command helpers', () => {
 
     try {
       await expect(run(['--help'])).resolves.toEqual({ help: true });
+      expect(logSpy).toHaveBeenCalledWith(expect.stringContaining('openyida ai image --file'));
+      expect(logSpy).not.toHaveBeenCalledWith(expect.stringMatching(/--prompt|--max-tokens|ai txt|ai text/));
+      expect(logSpy).not.toHaveBeenCalledWith(expect.stringContaining('/query/'));
       expect(utils.loadAuthData).not.toHaveBeenCalled();
 
       await expect(run(['missing'])).rejects.toMatchObject({

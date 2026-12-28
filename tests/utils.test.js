@@ -85,8 +85,8 @@ describe('resolveBaseUrl', () => {
     delete process.env.OPENYIDA_ENDPOINT;
 
     try {
-      const authData = { base_url: 'https://yida-aliyun.alibaba-inc.com/home' };
-      expect(resolveBaseUrl(authData)).toBe('https://yida-aliyun.alibaba-inc.com');
+      const authData = { base_url: 'https://tenant.example.test/home' };
+      expect(resolveBaseUrl(authData)).toBe('https://tenant.example.test');
     } finally {
       if (originalEnv === undefined) {
         delete process.env.OPENYIDA_ENV;
@@ -133,15 +133,15 @@ describe('resolveBaseUrl', () => {
   test('受管运行态下 OPENYIDA_ENDPOINT 覆盖登录缓存中的 base_url', () => {
     const originalEndpoint = process.env.OPENYIDA_ENDPOINT;
     const managedSnapshot = snapshotManagedEnv();
-    process.env.OPENYIDA_ENDPOINT = 'https://pre-yida-performance3.alibaba-inc.com';
+    process.env.OPENYIDA_ENDPOINT = 'https://staging.example.test';
     process.env.QWENWORK = '1';
 
     try {
       expect(resolveBaseUrl({
         base_url: 'https://customer.example.com/path',
-      })).toBe('https://pre-yida-performance3.alibaba-inc.com');
+      })).toBe('https://staging.example.test');
       expect(require('../lib/core/env-manager').resolveEndpoint({ base_url: 'https://customer.example.com/path' }))
-        .toBe('https://pre-yida-performance3.alibaba-inc.com');
+        .toBe('https://staging.example.test');
     } finally {
       if (originalEndpoint === undefined) {
         delete process.env.OPENYIDA_ENDPOINT;
@@ -156,7 +156,7 @@ describe('resolveBaseUrl', () => {
     const originalEndpoint = process.env.OPENYIDA_ENDPOINT;
     const managedSnapshot = snapshotManagedEnv();
     // 只设端点变量、清空全部受管态标记，模拟普通用户终端
-    process.env.OPENYIDA_ENDPOINT = 'https://pre-yida-performance3.alibaba-inc.com';
+    process.env.OPENYIDA_ENDPOINT = 'https://staging.example.test';
 
     try {
       expect(resolveBaseUrl({

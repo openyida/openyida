@@ -114,7 +114,7 @@ openyida configure-process APP_XXX FORM_XXX .cache/openyida/order/process-defini
 {
   "success": true,
   "processCode": "TPROC--XXX",
-  "processId": "83145794990",
+  "processId": "123456",
   "processVersion": 2,
   "appType": "APP_XXX",
   "formUuid": "FORM_XXX",

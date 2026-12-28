@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 海外版宜搭暂不适用当前 OAuth token 登录与创建应用链路；如需在海外版宜搭创建应用，请使用 `2026.7.14-2` 以前的版本，例如 `npm install -g openyida@2026.7.13`。
 
+## [Unreleased]
+
+- **不兼容变更**。移除 `openyida ai text` 及别名 `openyida ai txt`。使用这两个命令的脚本请改由宿主模型或已授权的文本生成服务处理。图片识别和素材上传仍可使用 `openyida ai image` 和 `openyida asset resolve`。
+
 ## [2026.12.25] - 2026-12-25
 
 - **按成员核验表单权限**。可用已授权的测试账号分别检查页面展示和接口返回，确认隐藏字段的值是否仍会随数据返回。
@@ -829,7 +833,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### 改进
 
-- **按需求配置原生列表**：新增 `yida-form-view` 技能及[使用指南](docs/guides/form-views.md)，应用搭建时可配置所需视图；数据管理页样式技能补充原生功能配置入口，同步中英文命令文档及 12 种语言的新增文案。
+- **按需求配置原生列表**：新增 `yida-form-view` 技能及[使用指南](yida-skills/skills/yida-form-view/SKILL.md)，应用搭建时可配置所需视图；数据管理页样式技能补充原生功能配置入口，同步中英文命令文档及 12 种语言的新增文案。
 
 ### 修复
 

@@ -11,7 +11,88 @@ const {
   evaluateGenerationScenario,
   summarizeGeneration,
   runGenerationEval,
+  runGenerationEvalAsync,
 } = require('../scripts/eval/generate');
+
+describe('CRM PRO 本地参考应用保护', () => {
+  const [scenario] = require('../scripts/eval/scenarios/crm-pro/generation-crm-pro.json');
+  const { replayGeneration } = require('../scripts/eval/replay-generation');
+  const key = 'OPENYIDA_EVAL_CRM_REFERENCE_APP_TYPE';
+  const original = process.env[key];
+  const reference = 'APP_' + 'ABC12'.repeat(4);
+
+  afterEach(() => {
+    if (original === undefined) {delete process.env[key];}
+    else {process.env[key] = original;}
+  });
+
+  test.each(['', 'APP_XXX', 'APP_' + 'X'.repeat(20), reference + '\nwrite'])('无效配置阻止生成及回放 %s', async (value) => {
+    process.env[key] = value;
+    const collectEvidence = jest.fn();
+    const runGenerationAgent = jest.fn();
+    const options = { scenarios: [scenario], skillContext: '', collectEvidence, runGenerationAgent };
+    expect(() => runGenerationEval(options)).toThrow(key);
+    await expect(runGenerationEvalAsync({ ...options, agentCommand: 'missing-test-agent' })).rejects.toThrow(key);
+    expect(() => replayGeneration({ scenario, appType: 'APP_TEST', collectEvidence })).toThrow(key);
+    expect(collectEvidence).not.toHaveBeenCalled();
+    expect(runGenerationAgent).not.toHaveBeenCalled();
+  });
+
+  test('保护要求仅注入执行提示词，生成和回放仍能从轨迹发现引用', () => {
+    process.env[key] = reference;
+    const commands = [{ args: ['list-forms', reference], ok: true }];
+    const collectEvidence = () => ({});
+    const runGenerationAgent = jest.fn(() => ({
+      available: true, ok: true, commandTrace: commands,
+      text: JSON.stringify({ appType: 'APP_TEST', summary: `检查 ${reference}`,
+        targets: [{ type: 'page', url: `https://example.com/${reference}/page` }] }),
+    }));
+    const result = evaluateGenerationScenario({ scenario, runGenerationAgent, collectEvidence });
+    expect(runGenerationAgent.mock.calls[0][0].prompt).toContain(reference);
+    const replay = replayGeneration({
+      scenario, appType: 'APP_TEST', collectEvidence, archivedResult: { evidence: { commands } },
+    });
+    const fromReport = replayGeneration({
+      scenario, collectEvidence, archivedResult: JSON.parse(JSON.stringify(result)),
+    });
+    for (const outcome of [result, replay, fromReport]) {
+      expect(JSON.stringify(outcome)).not.toContain(reference);
+      expect(outcome.appType).toBe('APP_TEST');
+      expect(outcome.evidence.commands[0].args[1]).toBe('[PROTECTED_RESOURCE_1]');
+      expect(outcome.evidence.findings).toContainEqual(expect.objectContaining({ code: 'protected-resource-referenced' }));
+    }
+    expect(commands[0].args[1]).toBe(reference);
+    expect(scenario.protectedResourceIds).toBeUndefined();
+  });
+
+  test('错误和并行结果脱敏，包含对象键、命令参数与回读异常', async () => {
+    process.env[key] = reference;
+    const collectEvidence = () => {throw new Error(`readback: ${reference}`);};
+    const failure = evaluateGenerationScenario({
+      scenario, collectEvidence,
+      runGenerationAgent: () => ({ ok: false, error: `error: ${reference}`,
+        commandTrace: [{ args: ['list-forms', reference], ok: false, extra: { [reference]: true } }] }),
+    });
+    expect(failure.status).toBe('agent-error');
+    expect(JSON.stringify(failure)).not.toContain(reference);
+    expect(failure.evidence.commands[0].extra).toEqual({ '[PROTECTED_RESOURCE_1]': true });
+    const parallel = await runGenerationEvalAsync({
+      scenarios: [{ ...scenario, prompt: `protected ${reference}` }],
+      skillContext: '', agentCommand: 'missing-test-agent', collectEvidence,
+    });
+    expect(parallel.results[0].prompt).toBe('protected [PROTECTED_RESOURCE_1]');
+    expect(JSON.stringify(parallel)).not.toContain(reference);
+  });
+
+  test('不将已遮盖的应用标识用于回读', () => {
+    process.env[key] = reference;
+    const collectEvidence = jest.fn();
+    expect(() => replayGeneration({
+      scenario, collectEvidence, archivedResult: { appType: '[PROTECTED_RESOURCE_1]' },
+    })).toThrow('--app-type');
+    expect(collectEvidence).not.toHaveBeenCalled();
+  });
+});
 
 describe('eval generate · prompt', () => {
   test('buildGenerationPrompt 含需求、技能上下文与结果哨兵', () => {
@@ -29,6 +110,10 @@ describe('eval generate · prompt', () => {
     const p = buildGenerationPrompt({ request: 'x' });
     expect(p).toContain('x');
     expect(p).not.toContain('技能说明（节选）');
+  });
+
+  test('已有场景仍可传单个受保护资源标识', () => {
+    expect(buildGenerationPrompt({ request: 'x', protectedResourceIds: 'APP_DEMO' })).toContain('APP_DEMO');
   });
 });
 

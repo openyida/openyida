@@ -661,7 +661,8 @@ function runParallelGeneration(options) {
     endTime: 0,
   };
 
-  const tasks = scenarios.map(function (scenario) {
+  const resolved = scenarios.map(generate.resolveReferenceApp);
+  const tasks = resolved.map(function (scenario) {
     return function () {
       if (scenario.auditOnly === true) {
         completed++;
@@ -686,6 +687,7 @@ function runParallelGeneration(options) {
       const prompt = generate.buildGenerationPrompt({
         request: scenario.prompt,
         skillContext: skillContext,
+        protectedResourceIds: scenario.protectedResourceIds,
       });
       const evidenceMod = require('./evidence');
       const optimizationMod = require('./optimization-findings');
@@ -789,7 +791,11 @@ function runParallelGeneration(options) {
 
   return runWithConcurrency(tasks, concurrency).then(function (results) {
     stats.endTime = Date.now();
-    return { results: results, stats: stats };
+    const { redactProtectedResources } = require('./evidence');
+    return {
+      results: results.map((result, i) => redactProtectedResources(result, resolved[i].protectedResourceIds)),
+      stats: stats,
+    };
   });
 }
 

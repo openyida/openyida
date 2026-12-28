@@ -373,7 +373,7 @@ OpenYida 使用问题、体验建议和修复贡献由 `yida-feedback` 处理。
 | [查询条件构造](references/query-condition-guide.md) | 日期空值、区间端点、业务计数、子表条件与服务端分页；CLI 和页面共享 | 数据查询/筛选时 |
 | [报表字段配置](references/report-field-config-guide.md) | 报表字段配置规范 | 配置报表时 |
 | [版本功能差异](references/edition-features-guide.md) | 各版本能力差异 | 版本能力查询时 |
-| [模型 API](references/model-api.md) | 宜搭模型接口 | 调用宜搭模型能力时 |
+| [图片识别与页面模型接入](references/model-api.md) | 识图命令、授权服务与页面绑定 | 识别图片或为页面接入模型服务时 |
 
 本地设计与 Canvas 编译校验失败时读取[本地校验修复](references/source-repair.md)，按字段修复并限制无进展重试。
 
