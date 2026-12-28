@@ -106,3 +106,24 @@ test('a server rejection after successful preflight is preserved', async () => {
   await expect(createWorkspaceApi('APP_TEST').post('restoreDraft', {})).rejects.toMatchObject({ code: 'CODE_WORKSPACE_DISABLED' });
   expect(mockClient.postForm).toHaveBeenCalledTimes(1);
 });
+
+test.each([
+  [{ appType: 'APP_TEST', testEnvironmentEnabled: 'n', config: {} }, 'CODE_WORKSPACE_TEST_ENVIRONMENT_REQUIRED'],
+  [{ appType: 'APP_TEST', testEnvironmentEnabled: 'n', config: { TEST_ENVIRONMENT_ENABLED: 'n' } }, 'CODE_WORKSPACE_TEST_ENVIRONMENT_REQUIRED'],
+  [{ appType: 'APP_TEST', inTestEnvironment: true }, 'APP_SETTINGS_READ_FAILED'],
+  [{ appType: 'APP_TEST', testEnvironmentEnabled: 'unknown' }, 'APP_SETTINGS_READ_FAILED'],
+  [{ appType: 'APP_OTHER', testEnvironmentEnabled: 'y' }, 'APP_SETTINGS_READ_FAILED'],
+])('start-test fails closed for settings %j', async (content, code) => {
+  mockClient.get.mockResolvedValue({ success: true, content });
+  await expect(createWorkspaceApi('APP_TEST').requireTestEnvironment()).rejects.toMatchObject({ code });
+  expect(mockClient.postForm).not.toHaveBeenCalled();
+});
+
+test('start-test reads fresh settings for the target app on each attempt', async () => {
+  const api = createWorkspaceApi('APP_TEST');
+  mockClient.get.mockResolvedValueOnce({ success: true, content: { appType: 'APP_TEST', testEnvironmentEnabled: 'y' } })
+    .mockResolvedValueOnce({ success: false });
+  await expect(api.requireTestEnvironment()).resolves.toBeUndefined();
+  expect(mockClient.get).toHaveBeenCalledWith('/APP_TEST/query/app/getAppIncludingAecpInfo.json', { appKey: 'APP_TEST' });
+  await expect(api.requireTestEnvironment()).rejects.toMatchObject({ code: 'APP_SETTINGS_READ_FAILED' });
+});

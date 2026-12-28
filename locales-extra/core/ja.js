@@ -7,6 +7,7 @@
 module.exports = {
   code_workspace: {
     not_enabled: 'このアプリではアプリケーションコードが有効になっていません。',
+    test_environment_required: 'アプリ設定でテスト環境を有効にしてから start-test を実行してください。',
     capability_invalid: '機能の応答が無効です。サービスのバージョンを確認してください。',
     sync_conflict: '競合があります。差分を確認し、競合ファイルを解決してから新しいディレクトリに同期してください。',
     selection_conflict: 'コードの選択が現在のファイルと異なるか、複数箇所に一致します。ローカルの下書きを確認するか再選択してください。',

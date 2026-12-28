@@ -36,8 +36,22 @@ function project() {
 }
 const identity = { workspaceId: 'W1', sourceSnapshotId: '1234567890abcdef', revision: 2,
   sourceManifestSha256: 'a'.repeat(64), buildRecipeSha256: 'b'.repeat(64) };
+test('start-test checks the application switch before creating or joining any version', async () => {
+  const api = { currentUserId: 'current-user', requireTestEnvironment: jest.fn(), version: jest.fn() };
+  api.requireTestEnvironment.mockRejectedValueOnce(new Error('disabled'));
+  await expect(execute({ action: 'start-test', appType: 'APP_A' }, api)).rejects.toThrow('disabled');
+  expect(api.version).not.toHaveBeenCalled();
+  api.version.mockResolvedValueOnce(false).mockResolvedValueOnce('preview').mockResolvedValueOnce([])
+    .mockResolvedValueOnce({ inTestEnvironment: true });
+  await expect(execute({ action: 'start-test', appType: 'APP_A' }, api)).resolves.toMatchObject({ previewUrl: 'preview' });
+  expect(api.requireTestEnvironment).toHaveBeenCalledTimes(2);
+  expect(api.version.mock.calls.map(([action]) => action)).toEqual([
+    'hasActiveTestVersion', 'createTestVersion', 'addTestParticipants', 'getTestEnvironmentStatus',
+  ]);
+});
+
 test('start-test reuses the active test version and adds only the authenticated current user', async () => {
-  const api = { currentUserId: 'current-user', version: jest.fn(async action => {
+  const api = { currentUserId: 'current-user', requireTestEnvironment: jest.fn(), version: jest.fn(async action => {
     if (action === 'hasActiveTestVersion') { return true; }
     if (action === 'getTestEnvironmentStatus') { return { inTestEnvironment: true }; }
     return ['current-user'];
