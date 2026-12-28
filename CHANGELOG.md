@@ -12,7 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
-## [2026.12.28-beta.2] - 2026-12-28
+## [2026.12.28-beta.3] - 2026-12-28
 
 - 测试版在应用代码能力开启时默认使用多文件工作区新建自定义页，预览与确认保存分开执行。
 - 支持在流程设计器中编辑草稿、配置 AI 节点并引用上游输出。

@@ -144,8 +144,8 @@ const path = require('path');
 // packed bytes on Node 20. Allow room for small additions across releases.
 // Node 20.18.1: workspace and 2026.12.25 combined tarball measures 3,344,272 bytes.
 // Combined workspace and designer drafts add eight runtime files and five skill files.
-// Node 26: 3,372,970 compressed bytes, 12,234,827 unpacked bytes, 986 entries.
-const MAX_TARBALL_BYTES = 3296 * 1024;
+// Node 20 CI: 3,404,750 compressed bytes, 12,234,834 unpacked bytes, 986 entries.
+const MAX_TARBALL_BYTES = 3328 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
