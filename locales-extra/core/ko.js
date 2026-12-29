@@ -109,6 +109,8 @@ module.exports = {
     accepted: "The platform accepted the request. Checking for the application entry.",
     waiting: "Waiting for the application to appear. Only checking status; no new copy request is sent.",
     no_longer_visible: "This application was verified previously but is not visible in the current query. Creation history is preserved; current access is not confirmed.",
+    confirm_app_id: '사용자에게 앱 ID를 확인하세요. 이름으로 선택하거나 요청을 다시 보내지 마세요.',
+    incomplete_list: '생성한 앱 목록이 불완전하여 확인을 중지했습니다.',
     readback_failed: "The application query failed. The request and platform reason are preserved; check status again without resubmitting.",
   },
   print_template: {

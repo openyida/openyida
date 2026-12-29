@@ -109,6 +109,8 @@ module.exports = {
     accepted: "The platform accepted the request. Checking for the application entry.",
     waiting: "Waiting for the application to appear. Only checking status; no new copy request is sent.",
     no_longer_visible: "This application was verified previously but is not visible in the current query. Creation history is preserved; current access is not confirmed.",
+    confirm_app_id: 'Confirme o ID do aplicativo com o usuário. Não selecione pelo nome nem reenvie a solicitação.',
+    incomplete_list: 'A verificação parou porque a lista de aplicativos que você criou está incompleta.',
     readback_failed: "The application query failed. The request and platform reason are preserved; check status again without resubmitting.",
   },
   print_template: {
