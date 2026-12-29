@@ -12,6 +12,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+- 修复 `app-list --type created` 漏掉未展示在应用中心的本人应用的问题，保留默认管理范围与分页。
+- 修复 `app-permission get` 在平台未返回角色时将名单中的本人角色显示为空的问题。
+
 - **不兼容变更**。移除 `openyida ai text` 及别名 `openyida ai txt`。使用这两个命令的脚本请改由宿主模型或已授权的文本生成服务处理。图片识别和素材上传仍可使用 `openyida ai image` 和 `openyida asset resolve`。
 
 ## [2026.12.28] - 2026-12-28
