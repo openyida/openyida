@@ -652,7 +652,7 @@ export default function Page() {
         authSource: 'token',
         authData: { auth_mode: 'token', auth_source: 'token' },
       })),
-      isTokenAuthRef: jest.fn(() => true),
+      isAuthRefReady: jest.fn(() => true),
     }));
     jest.doMock('../lib/core/chalk', () => ({
       banner: jest.fn(),

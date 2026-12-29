@@ -8,7 +8,7 @@ const qs = require('querystring');
 jest.mock('../lib/core/utils', () => ({ httpGet: jest.fn(), httpPost: jest.fn(), requestWithAutoLogin: jest.fn((fn, auth) => fn(auth)) }));
 jest.mock('../lib/core/yida-client', () => ({ createAuthRef: jest.fn(() => ({
   baseUrl: 'https://example.test', authMode: 'token', corpId: 'dingTEST', userId: 'user1',
-})), isTokenAuthRef: () => true }));
+})), isAuthRefReady: () => true }));
 jest.mock('../lib/core/chalk', () => Object.fromEntries(['banner', 'step', 'label', 'success', 'fail', 'warn', 'info', 'result', 'usage', 'hint'].map(key => [key, jest.fn()])));
 
 const { httpGet, httpPost, requestWithAutoLogin } = require('../lib/core/utils');

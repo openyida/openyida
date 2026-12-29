@@ -193,7 +193,7 @@ function maskSensitiveAuthOutput(value) {
 }
 
 function printLoginResult(result) {
-  noteLoginCommandResult(result);
+  if (result?.auth_mode !== 'external') { noteLoginCommandResult(result); }
 
   if (!result) {
     console.log(JSON.stringify({
@@ -213,7 +213,7 @@ function printLoginResult(result) {
     type: 'login_result',
     ok: tokenUsable,
     status: result.status || (tokenUsable ? 'ok' : 'token_not_issued'),
-    auth_mode: 'token',
+    auth_mode: result.auth_mode || 'token',
     auth_source: result.auth_source || result.authSource,
     auth_store: result.auth_store || result.authStore,
     auth_profile: result.auth_profile || result.authProfile,
@@ -222,7 +222,7 @@ function printLoginResult(result) {
       ? result.user_auth_store_writable
       : result.userAuthStoreWritable,
     can_auto_use: result.can_auto_use !== undefined ? !!result.can_auto_use : tokenUsable,
-    token_type: result.token_type || 'Bearer',
+    token_type: result.auth_mode === 'external' ? undefined : (result.token_type || 'Bearer'),
     access_token: maskSensitiveAuthOutput({ access_token: result.access_token }).access_token,
     expires_at: result.expires_at ? new Date(result.expires_at).toISOString() : undefined,
     base_url: result.base_url,
@@ -645,6 +645,8 @@ async function main() {
     }
     return;
   }
+  const external = require('../lib/auth/auth-provider');
+  external.assertRequiredAuthProvider();
   // Template-only preflight; managed runs retain their existing guard contract.
   if (command === 'solution-template' && !hasHelpFlag(rawArgs) && !readManagedContext()) {
     require('../lib/solution-template/solution-template').assertIndependentLocalAgent();
@@ -659,12 +661,28 @@ async function main() {
   // 一次性票据只在当前进程消费，不能先自更新并重启命令。
   switch (command) {
     case 'login-qwenwork':
+      if (external.hasAuthProvider()) {
+        external.rejectAuthProviderOperation();
+      }
       await require('../lib/auth/qwenwork-desktop').run(args);
       return;
   }
+  const runtimeEndpoint = process.env.OPENYIDA_ENDPOINT;
   applyGlobalEnvironmentFlags();
+  if (external.hasAuthProvider() && (command === 'login' || command === 'auth')) {
+    applyLoginEnvironmentFlags(command === 'auth' ? args.slice(1) : args, { inferTargetUrl: true });
+  }
+  if (external.hasAuthProvider() && command && command !== '--version' && command !== '-v' &&
+      command !== '--help' && command !== '-h' && command !== 'commands' && !hasHelpFlag(args)) {
+    // The runtime owns both the target and credentials. Never switch to a local profile.
+    if (runtimeEndpoint !== process.env.OPENYIDA_ENDPOINT ||
+        args.some(arg => ['--profile', '--auth-profile'].includes(arg.split('=', 1)[0]))) {
+      external.rejectAuthProviderOperation();
+    }
+    await external.prepareAuthProvider({ command, args });
+  }
   // 显式免登使用宿主身份；普通 login / auth login 保留用户主动 OAuth。
-  if ((command === 'login' || (command === 'auth' && args[0] === 'login')) && args.includes('--qwenwork')) {
+  if (!external.hasAuthProvider() && (command === 'login' || (command === 'auth' && args[0] === 'login')) && args.includes('--qwenwork')) {
     const loginArgs = applyLoginEnvironmentFlags(command === 'auth' ? args.slice(1) : args, { inferTargetUrl: true });
     if (hasHelpFlag(loginArgs)) { printLoginHelp(); return; }
     assertNoUnsupportedLegacyLoginFlags(rawArgs, loginArgs);
@@ -673,7 +691,7 @@ async function main() {
   }
 
   const { maybeAutoUpdate } = require('../lib/core/update');
-  const updateResult = await maybeAutoUpdate({
+  const updateResult = external.hasAuthProvider() ? {} : await maybeAutoUpdate({
     currentVersion,
     command,
     args,
@@ -685,7 +703,7 @@ async function main() {
   }
 
   if (!command || command === '--help' || command === '-h') {
-    handleFirstRunGuide();
+    if (!external.hasAuthProvider()) { handleFirstRunGuide(); }
     printHelp();
     return;
   }
@@ -704,6 +722,7 @@ async function main() {
 }
 
 async function dispatchCommand() {
+  const external = require('../lib/auth/auth-provider');
   switch (command) {
     case 'commands': {
       if (args[0] === 'validate' || args[0] === 'build') {
@@ -777,6 +796,9 @@ async function dispatchCommand() {
 
     case 'auth': {
       const subCommand = args[0];
+      if (external.hasAuthProvider() && ['qwenwork', 'profiles', 'profile'].includes(subCommand)) {
+        external.rejectAuthProviderOperation();
+      }
       if (subCommand === 'qwenwork') {
         await require('../lib/auth/qwenwork').run(args.slice(1));
         break;
@@ -822,6 +844,9 @@ async function dispatchCommand() {
     }
 
     case 'org': {
+      if (external.hasAuthProvider()) {
+        external.rejectAuthProviderOperation();
+      }
       const orgArgs = applyLoginEnvironmentFlags(args, { inferTargetUrl: true });
       const { run } = require('../lib/auth/org');
       await run(orgArgs);
@@ -1497,6 +1522,9 @@ async function dispatchCommand() {
     }
 
     case 'update': {
+      if (external.hasAuthProvider()) {
+        external.rejectAuthProviderOperation();
+      }
       const { runUpdate } = require('../lib/core/update');
       await runUpdate(currentVersion);
       break;
@@ -1515,7 +1543,7 @@ const authDiagnostics = command === 'doctor' && (rawArgs.includes('--auth') || r
   .then(() => { commandReceipt.finish(process.exitCode || 0); })
   .catch((err) => {
     try {commandReceipt?.finish(err && err.exitCode ? err.exitCode : 1);} catch { /* Intent remains recoverable. */ }
-    if (shouldUseStructuredErrorOutput(err, args)) {
+    if (shouldUseStructuredErrorOutput(err, args) || String(err?.code || '').startsWith('EXTERNAL_AUTH_')) {
       console.error(JSON.stringify(toErrorPayload(err), null, 2));
     } else if (isCliError(err)) {
       warn(t('cli.exec_failed', err.message));

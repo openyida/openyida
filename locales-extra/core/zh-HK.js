@@ -38,6 +38,11 @@ module.exports = {
     choice_required: '重建前請先詢問使用者是否升級至宜搭最新主題（建議，體驗更佳，外觀可能改變），或保留原主題。取得明確選擇後傳入 --theme-mode modern，或已核實的原主題模式 modern/legacy。原主題不明時先核實。本次未建立應用程式。',
     unverified: '應用程式已建立，但主題與選擇不符或尚未核實。請檢查傳回的應用程式 ID，勿重複建立。',
   },
+  auth_provider: {
+    mismatch: '執行環境身分與指定的使用者或組織不符，請核對後重試。',
+    unavailable: '外部認證不可用，請檢查執行環境的認證設定。',
+    owned: '認證由目前執行環境管理，請使用該環境的認證設定。',
+  },
   analysis_cli: require('../../lib/core/locales/en').analysis_cli,
   form_layout_upgrade: {'description':'準備或執行歷史表單分割線與欄位權限遷移','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'表單結構遷移未完成（{0}）。請檢查方案與目前設定後再處理。'},
   chart_colors: require('../../lib/core/locales/en').chart_colors,

@@ -37,6 +37,11 @@ module.exports = {
     choice_required: 'दोबारा बनाने से पहले पूछें कि नवीनतम YiDA थीम (बेहतर अनुभव के लिए अनुशंसित; रूप बदल सकता है) चाहिए या मूल मोड रखना है। स्पष्ट उत्तर के बाद --theme-mode modern या सत्यापित मूल मोड modern/legacy दें। अज्ञात मूल मोड पहले जाँचें। कोई ऐप नहीं बनाया गया।',
     unverified: 'ऐप बन गया, लेकिन थीम चयन से अलग है या सत्यापित नहीं है। लौटाए गए ऐप ID की जाँच करें; ऐप दोबारा न बनाएँ।',
   },
+  auth_provider: {
+    mismatch: 'रनटाइम की पहचान अनुरोधित उपयोगकर्ता या संगठन से मेल नहीं खाती।',
+    unavailable: 'बाहरी प्रमाणीकरण उपलब्ध नहीं है। रनटाइम की प्रमाणीकरण सेटिंग जाँचें।',
+    owned: 'प्रमाणीकरण वर्तमान रनटाइम द्वारा प्रबंधित है। उसी के प्रमाणीकरण नियंत्रण का उपयोग करें।',
+  },
   analysis_cli: require('../../lib/core/locales/en').analysis_cli,
   form_layout_upgrade: {'description':'मौजूदा फ़ॉर्म के विभाजक और फ़ील्ड अनुमतियों का माइग्रेशन तैयार या लागू करें','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'फ़ॉर्म माइग्रेशन अधूरा है ({0})। योजना और वर्तमान कॉन्फ़िगरेशन जाँचें।'},
   chart_colors: require('../../lib/core/locales/en').chart_colors,

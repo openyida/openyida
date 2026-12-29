@@ -365,7 +365,8 @@ const MAX_TARBALL_BYTES = 3216 * 1024;
 // Member permission probes, runtime approval actions and detail pages together
 // with automation editing, execution checks and form actions on Node 20.
 // Node 20.20.2 measured 11,749,538 bytes. Round up to the next 16 KiB.
-const MAX_UNPACKED_BYTES = 11520 * 1024;
+// With the authentication provider, Node 20.20.2 measures 11,803,577 unpacked bytes.
+const MAX_UNPACKED_BYTES = 11536 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -443,7 +444,8 @@ const MAX_UNPACKED_BYTES = 11520 * 1024;
 // Batch processing adds three runtime modules and a guide. Aggregate queries
 // and form linkage add two modules, bringing the 917-file package to 923.
 // Include the runtime modules and skill references measured together above.
-const MAX_ENTRY_COUNT = 938;
+// The external authentication provider adds one runtime module.
+const MAX_ENTRY_COUNT = 939;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [

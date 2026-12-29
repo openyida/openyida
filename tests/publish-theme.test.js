@@ -11,7 +11,7 @@ jest.mock('../lib/core/utils', () => ({
 jest.mock('../lib/core/yida-client', () => ({
   ...jest.requireActual('../lib/core/yida-client'),
   createAuthRef: jest.fn(() => ({ baseUrl: 'https://example.test', authMode: 'token' })),
-  isTokenAuthRef: () => true,
+  isAuthRefReady: () => true,
 }));
 jest.mock('../lib/app/form-navigation', () => ({
   fetchFormPageList: jest.fn(async () => [{ formUuid: 'FORM-PAGE', formType: 'display' }]),

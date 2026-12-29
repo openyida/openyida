@@ -37,6 +37,11 @@ module.exports = {
     choice_required: 'Avant de recréer, demandez de choisir le dernier thème YiDA (recommandé pour une meilleure expérience ; apparence susceptible de changer) ou le mode original. Après une réponse explicite, passez --theme-mode modern ou le mode original vérifié, modern/legacy. Vérifiez d’abord tout mode original inconnu. Aucune application créée.',
     unverified: 'L’application a été créée, mais son thème diffère du choix ou reste non vérifié. Inspectez l’identifiant retourné ; ne la recréez pas.',
   },
+  auth_provider: {
+    mismatch: 'L’identité fournie par l’environnement ne correspond pas à l’utilisateur ou à l’organisation demandés.',
+    unavailable: 'L’authentification externe est indisponible. Vérifiez la configuration de l’environnement.',
+    owned: 'L’authentification est gérée par l’environnement actuel. Utilisez ses paramètres d’authentification.',
+  },
   analysis_cli: require('../../lib/core/locales/en').analysis_cli,
   form_layout_upgrade: {'description':'Préparer ou appliquer la migration des séparateurs et droits des champs','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'Migration du formulaire incomplète ({0}). Vérifiez le plan et la configuration actuelle.'},
   chart_colors: require('../../lib/core/locales/en').chart_colors,
