@@ -28,6 +28,10 @@ require('openyida/bin/yida');
 
 `prepare` receives only the command name after environment arguments have been resolved. The name may be undefined on a programmatic refresh. OpenYida keeps command arguments and checks user and organization constraints internally. Help, version and command discovery do not call the provider. A wrapper should keep local commands such as copying templates offline by returning null. OpenYida keeps only the documented user, organization and identity fields in memory and discards access and refresh tokens from the context.
 
+For `batch` and `create-form batch`, set `cliEntry` to the wrapper that registers the provider. Each child must register a provider before running. For authenticated commands the child must independently verify the same user, organization and normalized service URL, including the base path. A missing provider or a mismatch stops the child before it can use local credentials or send a business request.
+
+`create-form batch --check` and its `create-form validate-fields` children run offline without calling `prepare`. The wrapper must still register the provider. Running the batch without `--check` requires authentication.
+
 `getHeaders` receives the final request URL and HTTP method for each request. OpenYida restricts authentication to the prepared service origin and rejects URLs containing credentials. HTTPS is required except for HTTP loopback used in local tests. Headers cannot override transport framing, Cookie, Origin or Referer. Redirects are not followed with credentials.
 
 `login` returns the prepared external context. `auth refresh` explicitly prepares it again. Runtime-owned logout, profile selection, organization switching and public-package updates are rejected instead of modifying a local OAuth session. Authentication rejection does not refresh another profile or replay a request with another identity. Managed task grants cannot be replaced by this adapter.

@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+- 使用外部认证时，批量子命令会核对父进程已验证的用户、组织和服务地址。子进程未注册认证适配器时停止执行，避免回退到其他凭据。`create-form batch --check` 及其字段校验可离线运行。
 - 修复方案模板启用前后的应用列表范围。缺少可靠目标 ID 的旧回执会提示核对应用身份，避免误认同名应用或重复创建。
 - 修复 `app-list --type created` 漏掉未展示在应用中心的本人应用的问题，保留默认管理范围与分页。
 - 修复 `app-permission get` 在平台未返回角色时将名单中的本人角色显示为空的问题。

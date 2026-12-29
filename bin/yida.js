@@ -645,6 +645,8 @@ async function main() {
     }
     return;
   }
+  const external = require('../lib/auth/auth-provider');
+  external.assertRequiredAuthProvider();
   // Template-only preflight; managed runs retain their existing guard contract.
   if (command === 'solution-template' && !hasHelpFlag(rawArgs) && !readManagedContext()) {
     require('../lib/solution-template/solution-template').assertIndependentLocalAgent();
@@ -656,7 +658,6 @@ async function main() {
   assertManagedInvocation(command, rawArgs);
   applyQuietFlag();
   applyTraceContextFlags();
-  const external = require('../lib/auth/auth-provider');
   // 一次性票据只在当前进程消费，不能先自更新并重启命令。
   switch (command) {
     case 'login-qwenwork':

@@ -203,6 +203,13 @@ test('child CLI commands preserve the embedding entry rather than switching auth
     const execute = jest.fn((_node, args, _options, callback) => callback(null, '{"success":true}', ''));
     await require('../lib/app/create-form/batch').execute(['get-schema', 'APP_TEST', 'FORM_TEST'], { execFile: execute });
     expect(execute.mock.calls[0][1][0]).toBe(path.join(__dirname, 'fixtures/external-auth-provider-cli.js'));
+    expect(execute.mock.calls[0][2].env.OPENYIDA_EXTERNAL_AUTH_REQUIRED).toBe('1');
+    await provider.prepareAuthProvider();
+    await require('../lib/app/create-form/batch').execute(['get-schema', 'APP_TEST', 'FORM_TEST'], { execFile: execute });
+    expect(execute.mock.calls[1][2].env).toMatchObject({
+      OPENYIDA_EXTERNAL_AUTH_REQUIRED: '1', OPENYIDA_AUTH_BASE_URL: origin,
+      OPENYIDA_AUTH_USER_ID: 'user-1', OPENYIDA_AUTH_CORP_ID: 'corp-1',
+    });
   } finally {
     if (previousEndpoint === undefined) { delete process.env.OPENYIDA_ENDPOINT; }
     else { process.env.OPENYIDA_ENDPOINT = previousEndpoint; }
@@ -289,6 +296,42 @@ test('metadata exposes runtime authentication without interactive login or accou
   } finally { fs.rmSync(home, { recursive: true, force: true }); }
 });
 
+test.each([
+  ['different service', () => ({ TEST_EXTERNAL_AUTH_CHILD_URL: origin.replace('127.0.0.1', 'localhost') }), 'EXTERNAL_AUTH_BASE_URL_MISMATCH'],
+  ['different service path', () => ({ TEST_EXTERNAL_AUTH_CHILD_URL: origin + '/other' }), 'EXTERNAL_AUTH_BASE_URL_MISMATCH'],
+  ['missing adapter', () => ({ TEST_EXTERNAL_AUTH_MISSING_CHILD: '1' }), 'EXTERNAL_AUTH_REQUIRED'],
+])('batch rejects a child with %s before any business request', async (_scenario, override, code) => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'provider-child-'));
+  try {
+    const entry = path.join(__dirname, 'fixtures/external-auth-provider-cli.js');
+    await expect(runChild(process.execPath, [entry, 'batch', '--commands', 'app-list', '--json'], {
+      cwd: home, timeout: 15000,
+      env: { ...process.env, HOME: home, USERPROFILE: home, OPENYIDA_ENDPOINT: origin,
+        OPENYIDA_AUTH_MODE: 'token', OPENYIDA_ACCESS_TOKEN: 'legacy-env-token',
+        OPENYIDA_TOKEN_USER_ID: 'user-1', OPENYIDA_TOKEN_CORP_ID: 'corp-1', OPENYIDA_NO_AUTO_UPDATE: '1',
+        ...override() },
+    })).rejects.toMatchObject({ code: 1, stdout: expect.stringContaining(code) });
+    expect(requests).toHaveLength(0);
+  } finally { fs.rmSync(home, { recursive: true, force: true }); }
+});
+
+test('form batch preflight and its field checks stay offline while writes require authentication', async () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'provider-check-'));
+  const entry = path.join(__dirname, 'fixtures/external-auth-provider-cli.js');
+  const run = flags => runChild(process.execPath, [entry, 'create-form', 'batch', 'APP_X', 'plan.json', ...flags, '--json'], {
+    cwd: home, timeout: 15000, env: { ...process.env, HOME: home, USERPROFILE: home, TEST_EXTERNAL_AUTH_FAIL: '1' },
+  });
+  try {
+    fs.writeFileSync(path.join(home, 'plan.json'), JSON.stringify({
+      forms: [{ key: 'a', title: 'Test', fields: [{ type: 'TextField', label: 'Name' }] }],
+    }));
+    const result = await run(['--check']);
+    expect(JSON.parse(result.stdout)).toMatchObject({ success: true, checked: true, groups: [['a']] });
+    await expect(run([])).rejects.toMatchObject({ code: 1, stderr: expect.stringContaining('EXTERNAL_AUTH_PREPARE_FAILED') });
+    expect(fs.existsSync(path.join(home, 'plan.json.state.json'))).toBe(false);
+  } finally { fs.rmSync(home, { recursive: true, force: true }); }
+});
+
 test('direct and batch app-list authenticate with the verified principal and never use legacy sessions', async () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'provider-app-list-'));
   const entry = path.join(__dirname, 'fixtures/external-auth-provider-cli.js');
@@ -304,7 +347,8 @@ test('direct and batch app-list authenticate with the verified principal and nev
   try {
     const direct = await run(['app-list', '--type', 'created']);
     expect(JSON.parse(direct.stdout)).toEqual([]);
-    const batch = await run(['batch', '--commands', 'app-list --type created', '--json']);
+    const batch = await run(['batch', '--commands', 'app-list --type created', '--json'],
+      { TEST_EXTERNAL_AUTH_CHILD_URL: origin + '/' });
     expect(JSON.parse(batch.stdout)).toMatchObject({ success: true, results: [{ success: true, output: [] }] });
     await expect(run(['app-list'], { TEST_EXTERNAL_AUTH_FAIL: '1' })).rejects.toMatchObject({ code: 1 });
     await expect(run(['app-list'], { OPENYIDA_AUTH_CORP_ID: 'other' })).rejects.toMatchObject({ code: 1 });
