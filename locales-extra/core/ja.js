@@ -114,6 +114,8 @@ module.exports = {
     accepted: "The platform accepted the request. Checking for the application entry.",
     waiting: "Waiting for the application to appear. Only checking status; no new copy request is sent.",
     no_longer_visible: "This application was verified previously but is not visible in the current query. Creation history is preserved; current access is not confirmed.",
+    confirm_app_id: 'ユーザーにアプリ ID を確認してください。名前で選択したり再送信したりしないでください。',
+    incomplete_list: '作成したアプリの一覧が不完全なため、確認を停止しました。',
     readback_failed: "The application query failed. The request and platform reason are preserved; check status again without resubmitting.",
   },
   print_template: {
@@ -344,7 +346,7 @@ module.exports = {
     cmd_export_conversation: 'AI 会話記録をエクスポート',
     cmd_feedback: 'フィードバックの送信、ローカル報告の作成、通知の管理',
     cmd_batch: 'OpenYida コマンドを一括実行',
-    cmd_ai: 'Yida AI text and image recognition APIs',
+    cmd_ai: 'Yida AI で画像を認識',
     cmd_asset: '素材能力の検出 / 画像URLの検証 / 素材の解決',
     cmd_cdn: 'CDN 画像管理（設定/アップロード/リフレッシュ）',
     cmd_cdn_config: 'CDN / OSS アップロードを設定',
@@ -396,7 +398,7 @@ module.exports = {
       '  create-page <appType> "<ページ名>" [--mode dashboard] [--hide-nav]        カスタムページを作成し pageId を出力\n' +
       '  create-form create <appType> "<フォーム名>" <フィールドJSON> [--layout <レイアウト>] [--theme <テーマ>] [--label-align <配置>]  フォームページを作成\n' +
       '  create-form update <appType> <formUuid> <変更JSON>           フォームページを更新\n' +
-      '  get-schema <appType> <formUuid>                              フォーム Schema を取得\n' +
+      '  get-schema <appType> <formUuid|--all [--require-complete]>   フォーム Schema を取得\n' +
       '  publish <ソースファイル> <appType> <formUuid> [--health-check] カスタムページをコンパイルして公開\n' +
       '  verify-short-url <appType> <formUuid> <url>                  短縮 URL が使用可能か確認\n' +
       '  save-share-config <appType> <formUuid> <url> <isOpen> [auth] 公開アクセス / 共有設定を保存\n' +
@@ -939,7 +941,7 @@ module.exports = {
   get_schema: {
     canvas_source_unavailable: 'エクスポートには、YidaCodeCanvas コンポーネントが 1 つあり、編集可能なソースが必要です。デザイナーでページの種類とソースを確認してください。',
     title: '  openyida get-schema - Yida フォーム Schema 取得ツール',
-    usage: 'Usage: openyida get-schema <appType> <formUuid>',
+    usage: 'Usage: openyida get-schema <appType> <formUuid|--all [--require-complete]>',
     example: '例: openyida get-schema "APP_XXX" "FORM-XXX"',
     app_id: '  アプリ ID:    {0}',
     form_uuid: '  フォーム UUID: {0}',
@@ -961,7 +963,7 @@ module.exports = {
   },
   list_forms: {
     title: '  yidacli list-forms - App form/page list tool',
-    usage: 'Usage: openyida list-forms <appType> [--keyword <text>]',
+    usage: 'Usage: openyida list-forms <appType> [--keyword <text>] [--require-complete]',
     example1: 'Example: openyida list-forms APP_XXX',
     example2: '         openyida list-forms APP_XXX --keyword customer',
     app_id: '  App ID:      {0}',

@@ -114,6 +114,8 @@ module.exports = {
     accepted: "The platform accepted the request. Checking for the application entry.",
     waiting: "Waiting for the application to appear. Only checking status; no new copy request is sent.",
     no_longer_visible: "This application was verified previously but is not visible in the current query. Creation history is preserved; current access is not confirmed.",
+    confirm_app_id: 'Xác nhận ID ứng dụng với người dùng. Không chọn theo tên hoặc gửi lại yêu cầu.',
+    incomplete_list: 'Đã dừng xác minh vì danh sách ứng dụng bạn tạo chưa đầy đủ.',
     readback_failed: "The application query failed. The request and platform reason are preserved; check status again without resubmitting.",
   },
   print_template: {
@@ -344,7 +346,7 @@ module.exports = {
     cmd_export_conversation: 'Xuất bản ghi hội thoại AI',
     cmd_feedback: 'Gửi phản hồi, chuẩn bị báo cáo cục bộ và quản lý lời nhắc',
     cmd_batch: 'Run OpenYida commands in batch',
-    cmd_ai: 'Call Yida AI text and image recognition APIs',
+    cmd_ai: 'Nhận dạng hình ảnh bằng Yida AI',
     cmd_asset: 'Detect asset capability / verify image URLs / resolve materials',
     cmd_cdn: 'Quản lý hình ảnh CDN (cấu hình/tải lên/làm mới)',
     cmd_cdn_config: 'Configure CDN / OSS upload',
@@ -396,8 +398,8 @@ module.exports = {
       '  create-page <appType> "<pageName>" [--mode dashboard] [--hide-nav]        Create a custom page, output pageId\n' +
       '  create-form create <appType> "<formName>" <fieldsJSON> [--layout <layout>] [--theme <theme>] [--label-align <align>]  Create a form page\n' +
       '  create-form update <appType> <formUuid> <changesJSON>        Update a form page\n' +
-      '  list-forms <appType> [--keyword <text>]                      List forms/pages in an app\n' +
-      '  get-schema <appType> <formUuid|--all>                        Get one form Schema or all form Schemas\n' +
+      '  list-forms <appType> [--keyword <text>] [--require-complete]  List forms/pages in an app\n' +
+      '  get-schema <appType> <formUuid|--all [--require-complete]>   Get one form Schema or all form Schemas\n' +
       '  formula evaluate <formula|file> [--schema <schema.json>]      Static-check Yida formulas\n' +
       '  publish <sourceFile> <appType> <formUuid> [--health-check]   Compile and publish a custom page\n' +
       '  verify-short-url <appType> <formUuid> <url>                  Verify if a short URL is available\n' +
@@ -970,7 +972,7 @@ module.exports = {
   get_schema: {
     canvas_source_unavailable: 'Để xuất, trang phải có một thành phần YidaCodeCanvas và mã nguồn có thể chỉnh sửa. Hãy kiểm tra loại trang và mã nguồn trong trình thiết kế.',
     title: '  get-schema - Công cụ lấy schema biểu mẫu Yida',
-    usage: 'Cách dùng: openyida get-schema <appType> <formUuid>',
+    usage: 'Cách dùng: openyida get-schema <appType> <formUuid|--all [--require-complete]>',
     example: 'Example: openyida get-schema "APP_XXX" "FORM-XXX"; openyida get-schema "APP_XXX" --all --output-dir .cache/schemas',
     app_id: '\n  ID ứng dụng:  {0}',
     form_uuid: '  UUID biểu mẫu: {0}',
@@ -993,7 +995,7 @@ module.exports = {
   },
   list_forms: {
     title: '  yidacli list-forms - App form/page list tool',
-    usage: 'Usage: openyida list-forms <appType> [--keyword <text>]',
+    usage: 'Usage: openyida list-forms <appType> [--keyword <text>] [--require-complete]',
     example1: 'Example: openyida list-forms APP_XXX',
     example2: '         openyida list-forms APP_XXX --keyword customer',
     app_id: '  App ID:      {0}',

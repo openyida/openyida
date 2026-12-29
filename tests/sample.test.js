@@ -857,14 +857,22 @@ describe('sample templates', () => {
       'scatter-bindform.js',
       'stacked-area.js',
     ];
-    const oldBindingPattern = /REPORT-0R8665A1ED54RG45IJWIX55W9Q8U2U6AH9XMM1|13085982|APP_KNILKT41DC5XXR5D4QEC|Youshu(?:Table|SimpleIndicatorCard)_mmx9ha/i;
+    const { createHash } = require('crypto');
+    const baseline = require('../scripts/package-security-baseline.json').npm;
 
     chartFiles.forEach((filename) => {
       const source = fs.readFileSync(path.join(chartDir, filename), 'utf8');
-      expect(source).toContain('REPORT-6R866V91NDC7GXWJJB5L0AZPYDRL3UQ7PDORMA');
+      const reports = source.match(/REPORT-[A-Z0-9]{28,}/gi) || [];
+      expect(reports.length).toBeGreaterThan(0);
+      for (const report of reports) {
+        const digest = createHash('sha256').update(report.toLowerCase()).digest('hex');
+        expect(baseline[`lib/samples/yida-chart/${filename}`][digest]).toBeGreaterThan(0);
+      }
       expect(source).toContain('_resolveReportPrdId');
       expect(source).toContain("dataSetKey: 'table'");
-      expect(source).not.toMatch(oldBindingPattern);
+      expect(source).not.toMatch(/APP_[A-Z0-9]{16,}/i);
+      expect(source).not.toMatch(/(?:prdId|topicId)\s*[:=]\s*['"]?\d+/i);
+      expect(source).not.toMatch(/Youshu(?:Table|SimpleIndicatorCard)_/i);
     });
 
     const dashboardSource = fs.readFileSync(path.join(chartDir, 'dashboard-bindform.js'), 'utf8');

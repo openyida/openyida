@@ -62,6 +62,7 @@ describe('managed task-grant preflight', () => {
 
   test.each([
     ['get-schema', ['APP_BOUND', 'FORM-a']], ['list-forms', ['APP_BOUND']],
+    ['report', ['inspect', 'APP_BOUND', 'FORM-a', '--config-only', '--json']],
     ['create-form', ['create', 'APP_BOUND', 'Title', 'fields.json']], ['create-form', ['batch', 'APP_BOUND', 'plan.json']],
     ['create-page', ['APP_BOUND', 'Title']], ['publish', ['src.js', 'APP_BOUND', 'FORM-a']],
     ['create-process', ['APP_BOUND', '采购审批']], ['create-report', ['APP_BOUND', '经营看板']],
@@ -73,6 +74,25 @@ describe('managed task-grant preflight', () => {
     ['login', ['--check-only']], ['login', ['--check-only', '--json', '--quiet']],
   ])('accepts audited %s invocation', (command, args) => {
     expect(assertManagedInvocation(command, args, { env: context() })).toMatchObject({ appType: 'APP_BOUND', runId: 'run-a' });
+  });
+
+  test.each([
+    ['list-forms', ['--require-complete', '--json']],
+    ['get-schema', ['--all', '--require-complete', '--analysis-json']],
+  ])('%s strict navigation is read-only and app scoped', (command, flags) => {
+    const args = ['APP_BOUND', ...flags];
+    expect(assertManagedInvocation(command, args, { env: context() })).toMatchObject({ appType: 'APP_BOUND' });
+    expect(classifyManagedMutation(command, args, context())).toBeNull();
+    expect(() => assertManagedInvocation(command, ['APP_OTHER', ...flags], { env: context() }))
+      .toThrow(expect.objectContaining({ code: 'MANAGED_APP_MISMATCH' }));
+  });
+
+  test('report config inspection remains read-only within the bound application', () => {
+    const args = ['inspect', 'APP_BOUND', 'FORM-a', '--config-only', '--json'];
+    expect(classifyManagedMutation('report', args, context())).toBeNull();
+    args[1] = 'APP_OTHER';
+    expect(() => assertManagedInvocation('report', args, { env: context() }))
+      .toThrow(expect.objectContaining({ code: 'MANAGED_APP_MISMATCH' }));
   });
 
   test.each(['create-app', 'logout', 'org', 'agent', 'batch', 'import', 'connector', 'unknown-future-command', 'design-plan'])('rejects unsupported command %s', command => {

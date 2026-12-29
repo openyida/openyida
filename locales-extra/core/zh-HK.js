@@ -122,6 +122,8 @@ module.exports = {
     accepted: "The platform accepted the request. Checking for the application entry.",
     waiting: "Waiting for the application to appear. Only checking status; no new copy request is sent.",
     no_longer_visible: "This application was verified previously but is not visible in the current query. Creation history is preserved; current access is not confirmed.",
+    confirm_app_id: '請與用戶核對應用程式 ID，切勿按名稱選擇或重複提交。',
+    incomplete_list: '你建立的應用程式清單不完整，已停止核對。',
     readback_failed: "The application query failed. The request and platform reason are preserved; check status again without resubmitting.",
   },
   print_template: {
@@ -353,7 +355,7 @@ module.exports = {
     cmd_export_conversation: '匯出 AI 對話記錄',
     cmd_feedback: '提交體驗回饋、整理本機問題報告及管理提醒',
     cmd_batch: '批量執行 OpenYida 命令',
-    cmd_ai: '調用宜搭 AI 文生文和識圖能力',
+    cmd_ai: '使用宜搭 AI 識別圖片',
     cmd_asset: '偵測素材能力 / 校驗圖片 URL / 解析回填素材',
     cmd_cdn: 'CDN 圖片管理（設定/上傳/刷新）',
     cmd_cdn_config: '設定 CDN / OSS 上傳',
@@ -405,7 +407,7 @@ module.exports = {
       '  create-page <appType> "<頁面名>" [--mode dashboard] [--hide-nav]          建立自訂頁面，輸出 pageId\n' +
       '  create-form create <appType> "<表單名>" <欄位JSON> [--layout <佈局>] [--theme <主題>] [--label-align <對齊>]  建立表單頁面\n' +
       '  create-form update <appType> <formUuid> <修改JSON>           更新表單頁面\n' +
-      '  get-schema <appType> <formUuid>                              取得表單 Schema\n' +
+      '  get-schema <appType> <formUuid|--all [--require-complete]>   取得表單 Schema\n' +
       '  publish <原始檔路徑> <appType> <formUuid> [--health-check]   編譯並發布自訂頁面\n' +
       '  verify-short-url <appType> <formUuid> <url>                  驗證短連結 URL 是否可用\n' +
       '  save-share-config <appType> <formUuid> <url> <isOpen> [auth] 儲存公開訪問/分享設定\n' +
@@ -940,7 +942,7 @@ module.exports = {
   get_schema: {
     canvas_source_unavailable: '匯出需要頁面包含一個 YidaCodeCanvas 元件，且平台傳回可編輯的原始碼。請確認頁面類型和設計器中的原始碼。',
     title: '  openyida get-schema - 宜搭表單 Schema 取得工具',
-    usage: '用法：openyida get-schema <appType> <formUuid>',
+    usage: '用法：openyida get-schema <appType> <formUuid|--all [--require-complete]>',
     example: '範例：openyida get-schema "APP_XXX" "FORM-XXX"',
     app_id: '  應用程式 ID：    {0}',
     form_uuid: '  表單 UUID：  {0}',
@@ -962,7 +964,7 @@ module.exports = {
   },
   list_forms: {
     title: '  yidacli list-forms - 应用表单/页面列表查询工具',
-    usage: '用法: openyida list-forms <appType> [--keyword <关键词>]',
+    usage: '用法: openyida list-forms <appType> [--keyword <关键词>] [--require-complete]',
     example1: '示例: openyida list-forms APP_XXX',
     example2: '      openyida list-forms APP_XXX --keyword 客户',
     app_id: '  应用 ID:  {0}',

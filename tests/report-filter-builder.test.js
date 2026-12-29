@@ -26,14 +26,14 @@ describe('buildFilterFieldDef', () => {
 
   test('cubeCode 中的连字符自动转换为下划线', () => {
     const result = buildFilterFieldDef(
-      'FORM-E4CA4FA5DC44463D85C0CAC3799DC27EEUS7',
+      'FORM-TEST00000000000000000000000000000001',
       'f_status',
       '项目状态',
       'selectField_status',
       'STRING'
     );
-    expect(result.cubeCode).toBe('FORM_E4CA4FA5DC44463D85C0CAC3799DC27EEUS7');
-    expect(result.classifiedCode).toBe('FORM_E4CA4FA5DC44463D85C0CAC3799DC27EEUS7');
+    expect(result.cubeCode).toBe('FORM_TEST00000000000000000000000000000001');
+    expect(result.classifiedCode).toBe('FORM_TEST00000000000000000000000000000001');
   });
 
   test('selectField_ 的 fieldCode 自动添加 _value 后缀', () => {

@@ -13,7 +13,7 @@ description: 从已有钉钉闪记、会议记录或需求文档内容中提取�
 - 用户只提供 taskUuid 时，先加载 `yida-tingji` 读取听记内容，再处理读取结果。读取听记所需的权限与登录遵循该技能。
 - 用户提供钉钉文档链接时，用 `yida-document-markdown` 获取正文。听记链接中的 taskUuid 交给 `yida-tingji`。
 - 材料无法读取或内容不足以确定任何需求时，说明缺少的内容并请用户补充。
-- Agent 生成 PRD 时，不调用 `openyida flash-to-prd`、`openyida ai` 或 `/query/intelligent/txtFromAI.json`。
+- Agent 生成 PRD 时，不调用 `openyida flash-to-prd`，也不直接请求模型接口生成 PRD。
 
 
 

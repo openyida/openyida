@@ -1,6 +1,7 @@
 'use strict';
 
 const fs = require('fs');
+const { ALIBABA_INTERNAL_BASE_URL } = require('../lib/core/env-manager');
 const os = require('os');
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
@@ -826,7 +827,8 @@ describe('CLI offline smoke', () => {
       requires_login: false,
     });
     expect(parsed.commands.find(entry => entry.id === 'ai')).toMatchObject({
-      usage: 'openyida ai <text|image> [options]',
+      usage: 'openyida ai image [options]',
+      side_effect: { read_actions: ['image --image-url'], mutating_actions: ['image --file'] },
       output: 'text|json',
       requires_login: true,
     });
@@ -2219,7 +2221,7 @@ describe('CLI offline smoke', () => {
     try {
       const output = runOkWithEnv([
         'login',
-        'https://yida-group.alibaba-inc.com/',
+        `${ALIBABA_INTERNAL_BASE_URL}/`,
         '--check-only',
         '--json',
       ], {
@@ -2260,7 +2262,7 @@ describe('CLI offline smoke', () => {
     expect(output).toContain('https://www.aliwork.com');
     expect(output).toContain('https://www.yidaapps.com');
     expect(output).toContain('alibaba');
-    expect(output).toContain('https://yida-group.alibaba-inc.com');
+    expect(output).toContain(ALIBABA_INTERNAL_BASE_URL);
   });
 
   test('env unknown subcommand fails instead of rendering detection output', () => {

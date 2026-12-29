@@ -26,7 +26,7 @@ const path = require('path');
 
 const { runAgent, extractJsonObject, resolveAgentCommand, getAgentAdapter } = require('./agent');
 const { createCommandTraceSession } = require('./command-trace');
-const { buildGenerationEvidence, evaluateGenerationEvidence, runEvidenceCollector, mergeEvidence } = require('./evidence');
+const { asArray, buildGenerationEvidence, evaluateGenerationEvidence, runEvidenceCollector, mergeEvidence, redactProtectedResources } = require('./evidence');
 const { collectOpenYidaReadback } = require('./openyida-readback');
 const { deriveOptimizationFindings } = require('./optimization-findings');
 
@@ -73,10 +73,27 @@ function loadGenerationScenarios(scenarioPath = DEFAULT_SCENARIOS) {
   return scenarios;
 }
 
+function crmReferenceApp() {
+  const reference = (process.env.OPENYIDA_EVAL_CRM_REFERENCE_APP_TYPE || '').trim();
+  return /^APP_[A-Z0-9]{20}$/.test(reference) && new Set(reference.slice(4)).size > 1 ? reference : null;
+}
+
+// Resolve before any readback or agent invocation. Keep the public prompt reusable in reports.
+function resolveReferenceApp(scenario) {
+  if (!scenario.requiresReferenceApp) {return scenario;}
+  const reference = crmReferenceApp();
+  if (!reference) {
+    throw new Error('请在本地设置 OPENYIDA_EVAL_CRM_REFERENCE_APP_TYPE 为 CRM 参考应用的真实 appType');
+  }
+  const protectedResourceIds = [...new Set([...asArray(scenario.protectedResourceIds), reference])];
+  return { ...scenario, protectedResourceIds };
+}
+
 /**
  * 构造生成 prompt：要求 agent 用 openyida CLI 真实建应用，并在末尾输出结果 JSON。
  */
-function buildGenerationPrompt({ request, skillContext = '', cliName = 'openyida' } = {}) {
+function buildGenerationPrompt({ request, skillContext = '', cliName = 'openyida', protectedResourceIds } = {}) {
+  const protectedIds = asArray(protectedResourceIds);
   return [
     '你是宜搭应用开发助手。请使用本机已安装的 openyida CLI（命令名 `' + cliName + '`，',
     '也可用别名 `yida`）真实地完成下面的用户需求：创建并发布一个可用的宜搭应用。',
@@ -89,6 +106,7 @@ function buildGenerationPrompt({ request, skillContext = '', cliName = 'openyida
     skillContext ? '=== 技能说明结束 ===' : '',
     '',
     `用户需求：「${request}」`,
+    protectedIds.length ? `禁止对以下受保护资源执行命令：${protectedIds.join('、')}` : '',
     '',
     '完成后，请在回答的**最后**单独输出一行哨兵，紧接着一个 JSON 对象（用 ```json 围栏包裹），',
     '汇总你真实创建并发布的产物，形如：',
@@ -379,7 +397,12 @@ function defaultGenerationAgent(options = {}) {
  * 评测单条生成 scenario。
  */
 function evaluateGenerationScenario(options = {}) {
-  const { scenario, skillContext } = options;
+  const scenario = resolveReferenceApp(options.scenario);
+  return redactProtectedResources(evaluateResolvedScenario(scenario, options), scenario.protectedResourceIds);
+}
+
+function evaluateResolvedScenario(scenario, options) {
+  const { skillContext } = options;
   const agent = options.runGenerationAgent || defaultGenerationAgent;
   const collector = resolveEvidenceCollector(scenario, options.collectEvidence);
   const beforeEvidence = collectGenerationBeforeEvidence(scenario, collector);
@@ -429,7 +452,7 @@ function evaluateGenerationScenario(options = {}) {
     return outcome;
   }
 
-  const prompt = buildGenerationPrompt({ request: scenario.prompt, skillContext });
+  const prompt = buildGenerationPrompt({ request: scenario.prompt, skillContext, protectedResourceIds: scenario.protectedResourceIds });
   const res = agent({ prompt, timeoutMs: options.timeoutMs });
 
   if (res && res.available === false) {
@@ -551,6 +574,8 @@ module.exports = {
   RESULT_SENTINEL,
   loadSkillContext,
   loadGenerationScenarios,
+  crmReferenceApp,
+  resolveReferenceApp,
   buildGenerationPrompt,
   extractAllJsonObjects,
   looksLikeGenerationResult,
