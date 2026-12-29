@@ -63,6 +63,17 @@ test('prepares a safe context once and uses it for client identity and status', 
   await expect(createYidaClient({ authRef: ref }).getOnce('/identity')).resolves.toMatchObject({ success: true });
 });
 
+test('only the command reaches prepare, while the CLI still checks identity on refresh', async () => {
+  const adapter = register();
+  await provider.prepareAuthProvider({
+    command: 'data', args: ['create', '--data', '{"field":"private"}', '--corp-id', 'corp-1'],
+  });
+  await expect(provider.prepareAuthProvider({
+    command: 'auth', args: ['refresh'], force: true, userId: 'another-user',
+  })).rejects.toMatchObject({ code: 'EXTERNAL_AUTH_IDENTITY_MISMATCH' });
+  expect(adapter.prepare.mock.calls).toStrictEqual([[{ command: 'data' }], [{ command: 'auth' }]]);
+});
+
 test('generates authentication for each exact transport URL including legacy query encoding', async () => {
   const adapter = register();
   await provider.prepareAuthProvider();

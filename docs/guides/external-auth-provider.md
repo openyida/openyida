@@ -8,7 +8,7 @@ const { registerAuthProvider } = require('openyida/lib/auth/auth-provider');
 registerAuthProvider({
   id: 'example-runtime',
   cliEntry: __filename,
-  async prepare({ command, args }) {
+  async prepare({ command }) {
     // Return null for local-only commands that do not need an identity.
     // Verify the user with your service before returning this context.
     return {
@@ -26,7 +26,7 @@ registerAuthProvider({
 require('openyida/bin/yida');
 ```
 
-`prepare` runs after environment arguments have been resolved. Help, version and command discovery do not call it. A wrapper should keep local commands such as copying templates offline by returning null. The context is held in memory and only the documented user, organization and identity fields are retained; access and refresh tokens in the context are discarded.
+`prepare` receives only the command name after environment arguments have been resolved. The name may be undefined on a programmatic refresh. OpenYida keeps command arguments and checks user and organization constraints internally. Help, version and command discovery do not call the provider. A wrapper should keep local commands such as copying templates offline by returning null. OpenYida keeps only the documented user, organization and identity fields in memory and discards access and refresh tokens from the context.
 
 `getHeaders` receives the final request URL and HTTP method for each request. OpenYida restricts authentication to the prepared service origin and rejects URLs containing credentials. HTTPS is required except for HTTP loopback used in local tests. Headers cannot override transport framing, Cookie, Origin or Referer. Redirects are not followed with credentials.
 
