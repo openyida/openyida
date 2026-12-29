@@ -17,6 +17,9 @@ test('only an explicit form batch preflight can skip login', () => {
   expect(describeTask(batch).requiresLogin).toBe(true);
   expect(describeTask([...batch, '--check-only']).requiresLogin).toBe(true);
   expect(describeTask(['create-form', 'create', 'APP_X', '--check']).requiresLogin).toBe(true);
+  expect(() => describeTask([...batch, '--concurrency', '--check', '--concurrency', '2']))
+    .toThrow(expect.objectContaining({ code: 'FORM_BATCH_INVALID' }));
+  expect(describeTask([...batch, '--concurrency', '2', '--check']).requiresLogin).toBe(false);
 });
 
 test('invalid scheduler limits fail instead of leaving a queued wave stuck', async () => {

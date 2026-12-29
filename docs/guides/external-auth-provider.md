@@ -30,7 +30,7 @@ require('openyida/bin/yida');
 
 For `batch` and `create-form batch`, set `cliEntry` to the wrapper that registers the provider. Each child must register a provider before running. For authenticated commands the child must independently verify the same user, organization and normalized service URL, including the base path. A missing provider or a mismatch stops the child before it can use local credentials or send a business request.
 
-`create-form batch --check` and its `create-form validate-fields` children run offline without calling `prepare`. The wrapper must still register the provider. Running the batch without `--check` requires authentication.
+`create-form batch --check` and its `create-form validate-fields` children run offline without calling `prepare`. The wrapper must still register the provider. For writes, the parent verifies its identity before starting any child. Each `--concurrency` option requires an integer from 1 to 4. A later value cannot override an invalid one.
 
 `getHeaders` receives the final request URL and HTTP method for each request. OpenYida restricts authentication to the prepared service origin and rejects URLs containing credentials. HTTPS is required except for HTTP loopback used in local tests. Headers cannot override transport framing, Cookie, Origin or Referer. Redirects are not followed with credentials.
 

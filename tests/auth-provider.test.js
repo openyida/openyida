@@ -315,6 +315,15 @@ test.each([
   } finally { fs.rmSync(home, { recursive: true, force: true }); }
 });
 
+test('form batch cannot launch work without a verified external parent', async () => {
+  register({ cliEntry: path.join(__dirname, 'fixtures/external-auth-provider-cli.js') });
+  const execute = jest.fn();
+  const batch = require('../lib/app/create-form/batch');
+  await expect(batch.run(['APP_X', 'unused.json'], { execute }))
+    .rejects.toMatchObject({ code: 'EXTERNAL_AUTH_REQUIRED' });
+  expect(execute).not.toHaveBeenCalled();
+});
+
 test('form batch preflight and its field checks stay offline while writes require authentication', async () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'provider-check-'));
   const entry = path.join(__dirname, 'fixtures/external-auth-provider-cli.js');
@@ -327,6 +336,8 @@ test('form batch preflight and its field checks stay offline while writes requir
     }));
     const result = await run(['--check']);
     expect(JSON.parse(result.stdout)).toMatchObject({ success: true, checked: true, groups: [['a']] });
+    await expect(run(['--concurrency', '--check', '--concurrency', '2']))
+      .rejects.toMatchObject({ code: 1, stderr: expect.stringContaining('FORM_BATCH_INVALID') });
     await expect(run([])).rejects.toMatchObject({ code: 1, stderr: expect.stringContaining('EXTERNAL_AUTH_PREPARE_FAILED') });
     expect(fs.existsSync(path.join(home, 'plan.json.state.json'))).toBe(false);
   } finally { fs.rmSync(home, { recursive: true, force: true }); }
