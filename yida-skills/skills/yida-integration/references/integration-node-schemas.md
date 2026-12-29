@@ -266,15 +266,15 @@ trigger
 }
 ```
 
-### AI 大模型与 AI Agent 节点（aiSingleStep / aiPlusAgent）
+### AI 大模型与 AI Agent 节点（AI_LLM / AI_AGENT）
 
-两个节点在 `json`（`type`）与 `viewJson`（`componentName`）中均为 `AIExecutor`，通过 `aiExecuteType` 区分：`aiSingleStep`（AI 大模型，运行态 `taskType: "model_once"`）和 `aiPlusAgent`（AI Agent，运行态 `taskType: "agent"`）。运行态均使用 `executionMode: "TASK"`，不需要配置任务执行人。
+两个节点在 `json`（`type`）与 `viewJson`（`componentName`）中均为 `AIExecutor`，通过 `aiExecuteType` 区分：`AI_LLM`（AI 大模型，运行态 `taskType: "model_once"`）和 `AI_AGENT`（AI Agent，运行态 `taskType: "agent"`）。运行态均使用 `executionMode: "TASK"`，不需要配置任务执行人。
 
 配置前先调用 `openyida integration ai-options <appType> --json` 获取当前应用可用的 `models`、`agents`（以及 Qoder 智能体的 `qoderModels`）。`integration create` 与 `integration update` 会在写入前调用 `/alibaba/web/{appType}/query/automationAgent/resolve.json` 校验并签发运行态 `config: { keyId, snapshot }`，`viewJson` 保持可编辑草稿。
 
 ```json
 {
-  "type": "aiPlusAgent",
+  "type": "AI_AGENT",
   "id": "ai_analyze",
   "name": "智能核查订单",
   "agentRef": "official",
@@ -306,8 +306,8 @@ trigger
 - 提示词变量使用 `${fieldId}` 引用触发表单字段，使用 `${查询节点ID或别名.fieldId}` 引用查询节点的字段。附件字段可同时在 `attachments` 中声明 `{ "path": "attachmentField_xxx", "componentName": "AttachmentField", "label": "附件" }`。
 - `outputs` 必填 1 至 20 个输出字段，`fieldId` 须匹配 `/^[a-zA-Z][a-zA-Z0-9_]{0,63}$/`，支持 `TextField`、`NumberField`、`BooleanField`、`DateField`。
 - 下游 AI 提示词用 `${ai_analyze_risk_level}` 引用上游 AI 节点 `ai_analyze` 声明的 `risk_level`。编译后为 `${节点ID_risk_level}`，也可直接使用已有节点的真实 ID。使用完整的 `fieldId`，并确保来源位于当前分支可见的上游。
-- `aiSingleStep` 仅支持单次大模型推理，不接受 `agentRef`、`builtinTools`、`mcpTools`、`openYida`。
-- `aiPlusAgent` 支持内置查询工具 `builtinTools`（`yida_query_data`，最多 10 个，仅限当前应用内的普通表单或流程表单）和已授权的 `mcpTools`（最多 10 个）。
+- `AI_LLM` 仅支持单次大模型推理，不接受 `agentRef`、`builtinTools`、`mcpTools`、`openYida`。
+- `AI_AGENT` 支持内置查询工具 `builtinTools`（`yida_query_data`，最多 10 个，仅限当前应用内的普通表单或流程表单）和已授权的 `mcpTools`（最多 10 个）。
 
 ### 条件分支节点（route + condition）
 

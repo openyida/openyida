@@ -10,6 +10,7 @@ const {
   qoderModelOptions,
   compilePromptWithAttachments,
   compileOutputs,
+  normalizeAiExecuteType,
   normalizeAiNodeInput,
   resolveAiNodeWithCatalog,
   applyResolvedAiNodes,
@@ -136,9 +137,15 @@ describe('integration-ai-node core helpers', () => {
     });
   });
 
-  test('rejects agent-only options on aiSingleStep', () => {
+  test.each(['AI_LLM', 'AI_AGENT'])('keeps %s consistent across spec and designer nodes', type => {
+    expect(normalizeAiExecuteType({ type })).toBe(type);
+    expect(normalizeAiExecuteType({ componentName: 'AIExecutor', aiExecuteType: type })).toBe(type);
+    expect(normalizeAiExecuteType({ type: type.toLowerCase() })).toBeNull();
+  });
+
+  test('rejects agent-only options on AI_LLM', () => {
     expect(() => normalizeAiNodeInput({
-      type: 'aiSingleStep',
+      type: 'AI_LLM',
       model: PLATFORM_MODEL_VALUE,
       prompt: '总结 ${textField_a}',
       outputs: [{ fieldId: 'summary', label: '摘要', componentName: 'TextField' }],
@@ -146,7 +153,7 @@ describe('integration-ai-node core helpers', () => {
     })).toThrow('builtinTools');
 
     expect(() => normalizeAiNodeInput({
-      type: 'aiSingleStep',
+      type: 'AI_LLM',
       agentRef: 'official',
       model: PLATFORM_MODEL_VALUE,
       prompt: '总结 ${textField_a}',
@@ -154,10 +161,10 @@ describe('integration-ai-node core helpers', () => {
     })).toThrow('agentRef');
   });
 
-  test('resolves aiPlusAgent node with builtinTools and executionMode TASK (no executor)', async () => {
+  test('resolves AI_AGENT node with builtinTools and executionMode TASK (no executor)', async () => {
     const catalog = makeCatalog();
     const viewProps = normalizeAiNodeInput({
-      type: 'aiPlusAgent',
+      type: 'AI_AGENT',
       agentRef: 'official',
       model: { source: 'PLATFORM', modelCode: 'qwen-max' },
       prompt: '核查客户 ${textField_customer}',
@@ -224,10 +231,10 @@ describe('integration-ai-node core helpers', () => {
     expect(resolved.aiPlusConfig.executor).toBeUndefined();
   });
 
-  test('resolves Qoder Cloud aiPlusAgent with providerModel', async () => {
+  test('resolves Qoder Cloud AI_AGENT with providerModel', async () => {
     const catalog = makeCatalog();
     const viewProps = normalizeAiNodeInput({
-      type: 'aiPlusAgent',
+      type: 'AI_AGENT',
       agentRef: 'qoder_agent',
       model: 'qwen3-coder',
       prompt: '根据工单 ${textField_title} 查询历史记录',
@@ -316,14 +323,14 @@ describe('integration ai-options command', () => {
 });
 
 describe('AI prompt output bindings', () => {
-  function ai(id, fieldId, prompt, type = 'aiSingleStep') {
+  function ai(id, fieldId, prompt, type = 'AI_LLM') {
     return { id, type, name: id, model: PLATFORM_MODEL_VALUE, prompt,
-      ...(type === 'aiPlusAgent' ? { agentRef: 'official' } : {}),
+      ...(type === 'AI_AGENT' ? { agentRef: 'official' } : {}),
       outputs: [{ fieldId, label: fieldId, componentName: 'TextField' }] };
   }
   const nodes = () => [
     ai('ticket_class', 'category', '${textField_customer}'),
-    ai('risk_check', 'risk_summary', '${ticket_class_category}', 'aiPlusAgent'),
+    ai('risk_check', 'risk_summary', '${ticket_class_category}', 'AI_AGENT'),
     ai('reply', 'text', '${ticket_class_category} ${risk_check_risk_summary} ${ticket_class_category}'),
   ];
   const apply = (draft, ...changes) => applyFlowDraft({
@@ -422,7 +429,7 @@ describe('logic_flow designer draft mode with AIExecutor', () => {
               formType: 'receipt',
             },
             {
-              type: 'aiPlusAgent',
+              type: 'AI_AGENT',
               id: 'ai_agent',
               name: '智能分析',
               agentRef: 'official',
@@ -443,7 +450,7 @@ describe('logic_flow designer draft mode with AIExecutor', () => {
     const queryNode = inserted.draft.schema.children[1];
     const aiNode = inserted.draft.schema.children[2];
     expect(aiNode.componentName).toBe('AIExecutor');
-    expect(aiNode.props.aiExecuteType).toBe('aiPlusAgent');
+    expect(aiNode.props.aiExecuteType).toBe('AI_AGENT');
     expect(aiNode.props.aiPlusConfig.promptConfig.userPrompt).toBe(
       `分析当前客户 \${${queryNode.id}.textField_customer} 并查订单`
     );
@@ -453,7 +460,7 @@ describe('logic_flow designer draft mode with AIExecutor', () => {
     const aiOutline = outline.nodes.find((item) => item.id === aiNode.id);
     expect(aiOutline).toMatchObject({
       componentName: 'AIExecutor',
-      aiExecuteType: 'aiPlusAgent',
+      aiExecuteType: 'AI_AGENT',
       agentRef: 'official',
       outputs: [{ fieldId: 'risk', label: '风险等级', componentName: 'TextField' }],
       builtinTools: [{ toolId: 'bt_1', toolType: 'yida_query_data', name: '查询数据 · 订单表', formUuid: 'FORM-ORDER' }],
@@ -509,7 +516,7 @@ describe('logic_flow designer draft mode with AIExecutor', () => {
       changes: [{
         op: 'insert',
         nodes: [{
-          type: 'aiSingleStep',
+          type: 'AI_LLM',
           prompt: 'hi',
           outputs: [{ fieldId: 'out', label: '输出' }],
           aiPlusConfig: {},
@@ -525,7 +532,7 @@ describe('integration spec builder, update patch, and readback for AIExecutor', 
       events: ['insert'],
       nodes: [
         {
-          type: 'aiSingleStep',
+          type: 'AI_LLM',
           id: 'ai_classify',
           name: '工单分类',
           model: PLATFORM_MODEL_VALUE,
@@ -551,7 +558,7 @@ describe('integration spec builder, update patch, and readback for AIExecutor', 
 
     const resolvedMap = new Map([
       [aiNodeId, {
-        aiExecuteType: 'aiSingleStep',
+        aiExecuteType: 'AI_LLM',
         aiPlusConfig: {
           taskType: 'model_once',
           config: { keyId: 'k1', snapshot: 'snap_1' },
@@ -574,7 +581,7 @@ describe('integration spec builder, update patch, and readback for AIExecutor', 
     expect(expectedAiExecutors).toEqual([
       {
         nodeId: aiNodeId,
-        aiExecuteType: 'aiSingleStep',
+        aiExecuteType: 'AI_LLM',
         agentRef: '',
         outputIds: ['category'],
         builtinToolFormUuids: [],
@@ -616,7 +623,7 @@ describe('integration spec builder, update patch, and readback for AIExecutor', 
       events: ['insert'],
       nodes: [
         {
-          type: 'aiPlusAgent',
+          type: 'AI_AGENT',
           id: 'agent_1',
           name: '订单智能核查',
           agentRef: 'official',
