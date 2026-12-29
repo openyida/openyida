@@ -303,6 +303,7 @@ trigger
 }
 ```
 
+- `errorStrategy` 仅支持 `terminate`（终止流程，默认）和 `ignore`（忽略当前节点，继续执行）。
 - 提示词变量使用 `${fieldId}` 引用触发表单字段，使用 `${查询节点ID或别名.fieldId}` 引用查询节点的字段。大模型读取表单附件时，在 `attachments` 中声明 `{ "path": "attachmentField_xxx", "componentName": "AttachmentField", "label": "附件" }`。
 - 自定义事件传递附件时，在开始节点将参数（如 `contract`）声明为附件类型，触发时将已上传的附件对象数组放入 `payload.contract`。大模型提示词引用 `${hook_input_contract}`，并在 `attachments` 中声明 `{ "path": "hook_input_contract", "componentName": "AttachmentField", "label": "合同" }`。
 - `outputs` 必填 1 至 20 个输出字段，`fieldId` 须匹配 `/^[a-zA-Z][a-zA-Z0-9_]{0,63}$/`，支持 `TextField`、`NumberField`、`BooleanField`、`DateField`。

@@ -178,6 +178,24 @@ describe('integration-ai-node core helpers', () => {
     })).toThrow('agentRef');
   });
 
+  test.each(['AI_LLM', 'AI_AGENT'])('%s defaults to terminate and rejects retry on input and resolve', async (type) => {
+    const node = {
+      type,
+      model: PLATFORM_MODEL_VALUE,
+      prompt: '总结工单',
+      outputs: [{ fieldId: 'summary', label: '摘要', componentName: 'TextField' }],
+    };
+    expect(() => normalizeAiNodeInput({ ...node, errorStrategy: 'retry' })).toThrow(/errorStrategy/);
+
+    const viewProps = normalizeAiNodeInput(node);
+    expect(viewProps.aiPlusConfig.errorStrategy).toBe('terminate');
+    viewProps.aiPlusConfig.errorStrategy = 'retry';
+    const resolveNode = jest.fn();
+    await expect(resolveAiNodeWithCatalog(viewProps, { catalog: makeCatalog(), resolveNode }))
+      .rejects.toThrow(/errorStrategy/);
+    expect(resolveNode).not.toHaveBeenCalled();
+  });
+
   test('resolves AI_AGENT node with builtinTools and executionMode TASK (no executor)', async () => {
     const catalog = makeCatalog();
     const viewProps = normalizeAiNodeInput({
@@ -196,7 +214,7 @@ describe('integration-ai-node core helpers', () => {
       ],
       maxSteps: 8,
       timeoutSeconds: 90,
-      errorStrategy: 'retry',
+      errorStrategy: 'ignore',
     });
 
     let capturedDefinition = null;
@@ -243,7 +261,7 @@ describe('integration-ai-node core helpers', () => {
       timeoutSeconds: 90,
       executionMode: 'TASK',
       inputs: { input1: { mode: 'variable', value: 'textField_customer' } },
-      errorStrategy: 'retry',
+      errorStrategy: 'ignore',
     });
     expect(resolved.aiPlusConfig.executor).toBeUndefined();
   });
