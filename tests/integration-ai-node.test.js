@@ -119,6 +119,23 @@ describe('integration-ai-node core helpers', () => {
     expect(() => compilePromptWithAttachments('包含 #{ai_bad} 字段')).toThrow('unresolved placeholder');
   });
 
+  test('maps only explicitly declared event file inputs to resources', () => {
+    const compiled = compilePromptWithAttachments(
+      '核对 ${hook_input_orderNo} 的 ${hook_input_contract} 和 ${hook_input_photo}',
+      [
+        { path: 'hook_input_contract', label: '合同', componentName: 'AttachmentField' },
+        { path: 'hook_input_photo', componentName: 'ImageField' },
+      ]
+    );
+    expect(compiled.inputs).toEqual({ input1: { mode: 'variable', value: 'hook_input_orderNo' } });
+    expect(compiled.resourceMappings).toEqual([
+      { mode: 'variable', value: 'hook_input_contract', label: '合同' },
+      { mode: 'variable', value: 'hook_input_photo' },
+    ]);
+    expect(compiled.instructions).toBe('核对 [输入字段 input1] 的 [附件: 合同] 和 [附件: hook_input_photo]');
+    expect(compilePromptWithAttachments('${hook_files} ${hook_input_contract}').resourceMappings).toEqual([]);
+  });
+
   test('compiles outputs schema including DateField timestamp description', () => {
     const schema = compileOutputs([
       { fieldId: 'risk_level', name: 'risk_level', label: '风险等级', componentName: 'TextField', description: '高/中/低' },
