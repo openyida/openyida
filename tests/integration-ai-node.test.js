@@ -139,7 +139,7 @@ describe('integration-ai-node core helpers', () => {
 
   test.each(['AI_LLM', 'AI_AGENT'])('keeps %s consistent across spec and designer nodes', type => {
     expect(normalizeAiExecuteType({ type })).toBe(type);
-    expect(normalizeAiExecuteType({ componentName: 'AIExecutor', aiExecuteType: type })).toBe(type);
+    expect(normalizeAiExecuteType({ componentName: 'AIPlusExecutor', aiExecuteType: type })).toBe(type);
     expect(normalizeAiExecuteType({ type: type.toLowerCase() })).toBeNull();
   });
 
@@ -411,7 +411,7 @@ describe('AI prompt output bindings', () => {
   });
 });
 
-describe('logic_flow designer draft mode with AIExecutor', () => {
+describe('logic_flow designer draft mode with AIPlusExecutor', () => {
   test('inserts, outlines, updates, and protects upstream graph references for AI nodes', () => {
     const draft = makeLogicDraft();
     const inserted = applyFlowDraft({
@@ -449,7 +449,7 @@ describe('logic_flow designer draft mode with AIExecutor', () => {
 
     const queryNode = inserted.draft.schema.children[1];
     const aiNode = inserted.draft.schema.children[2];
-    expect(aiNode.componentName).toBe('AIExecutor');
+    expect(aiNode.componentName).toBe('AIPlusExecutor');
     expect(aiNode.props.aiExecuteType).toBe('AI_AGENT');
     expect(aiNode.props.aiPlusConfig.promptConfig.userPrompt).toBe(
       `分析当前客户 \${${queryNode.id}.textField_customer} 并查订单`
@@ -459,7 +459,7 @@ describe('logic_flow designer draft mode with AIExecutor', () => {
     const outline = summarizeFlowDraft(inserted.draft, { kind: 'logic_flow' });
     const aiOutline = outline.nodes.find((item) => item.id === aiNode.id);
     expect(aiOutline).toMatchObject({
-      componentName: 'AIExecutor',
+      componentName: 'AIPlusExecutor',
       aiExecuteType: 'AI_AGENT',
       agentRef: 'official',
       outputs: [{ fieldId: 'risk', label: '风险等级', componentName: 'TextField' }],
@@ -487,7 +487,7 @@ describe('logic_flow designer draft mode with AIExecutor', () => {
     expect(updatedAi.props.aiPlusConfig.errorStrategy).toBe('ignore');
     expect(updatedAi.props.aiPlusConfig.promptConfig.userPrompt).toBe(`重新核查 \${${queryNode.id}.textField_customer}`);
 
-    // Removing the upstream query node referenced by AIExecutor must be blocked by graph validation.
+    // Removing the upstream query node referenced by AIPlusExecutor must be blocked by graph validation.
     expect(() => applyFlowDraft({
       kind: 'logic_flow',
       appType: 'APP_TEST',
@@ -526,7 +526,7 @@ describe('logic_flow designer draft mode with AIExecutor', () => {
   });
 });
 
-describe('integration spec builder, update patch, and readback for AIExecutor', () => {
+describe('integration spec builder, update patch, and readback for AIPlusExecutor', () => {
   test('builds viewJson (editable) and processJson (sealed snapshot) and verifies readback', async () => {
     const spec = {
       events: ['insert'],
@@ -553,7 +553,7 @@ describe('integration spec builder, update patch, and readback for AIExecutor', 
 
     const aiNodeId = built.nodeIdMap.ai_classify;
     const viewAi = built.viewJson.schema.children.find((node) => node.id === aiNodeId);
-    expect(viewAi.componentName).toBe('AIExecutor');
+    expect(viewAi.componentName).toBe('AIPlusExecutor');
     expect(viewAi.props.aiPlusConfig.config).toBeUndefined();
 
     const resolvedMap = new Map([
@@ -573,7 +573,7 @@ describe('integration spec builder, update patch, and readback for AIExecutor', 
     applyResolvedAiNodes(built.processJson, resolvedMap);
 
     const processAi = built.processJson.nodes.find((node) => node.nodeId === aiNodeId);
-    expect(processAi.type).toBe('AIExecutor');
+    expect(processAi.type).toBe('AIPlusExecutor');
     expect(processAi.props.aiPlusConfig.executionMode).toBe('TASK');
     expect(processAi.props.aiPlusConfig.config).toEqual({ keyId: 'k1', snapshot: 'snap_1' });
 
@@ -614,6 +614,43 @@ describe('integration spec builder, update patch, and readback for AIExecutor', 
     const patchedViewAi = patched.viewJson.schema.children.find((node) => node.id === aiNodeId);
     expect(patchedViewAi.props.aiPlusConfig.errorStrategy).toBe('ignore');
     expect(patchedViewAi.props.aiPlusConfig.promptConfig.userPrompt).toBe('重新分类：${textField_title}');
+  });
+
+  test.each(['AI_LLM', 'AI_AGENT'])('updates a designer %s node and replaces only its signed snapshot', (aiExecuteType) => {
+    const outputs = [{ fieldId: 'summary', label: '结果', componentName: 'TextField' }];
+    const legacy = { nodeId: 'legacy', type: 'AIExecutor', props: { action: { flowId: 'old' } } };
+    const record = {
+      nodeIdMap: {},
+      processJson: { nodes: [
+        { nodeId: 'ai1', type: 'AIPlusExecutor', props: {
+          aiExecuteType, outputs, aiPlusConfig: { config: { keyId: 'key', snapshot: 'before' } },
+        } },
+        legacy,
+      ] },
+      viewJson: { schema: { children: [
+        { id: 'ai1', componentName: 'AIPlusExecutor', props: {
+          aiExecuteType, outputs, aiPlusConfig: {
+            model: PLATFORM_MODEL_VALUE,
+            ...(aiExecuteType === 'AI_AGENT' ? { agentRef: 'official' } : {}),
+            promptConfig: { userPrompt: '原提示词' },
+          },
+        } },
+        { id: 'legacy', componentName: 'AINode', props: { workFlowRules: { flowId: 'old' } } },
+      ] } },
+    };
+    const patch = { nodes: [{ id: 'ai1', ai: { prompt: '新提示词' } }] };
+    const patched = applyPatch(record, patch);
+    expect(patched._dirtyAiNodeIds).toEqual(['ai1']);
+    const edited = patched.viewJson.schema.children[0].props;
+    expect(edited.aiPlusConfig.promptConfig.userPrompt).toBe('新提示词');
+    expect(edited.outputs.map(o => o.fieldId)).toEqual(['summary']);
+    const resolved = { aiExecuteType, outputs, aiPlusConfig: { config: { keyId: 'key', snapshot: 'after' } } };
+    applyResolvedAiNodes(patched.processJson, new Map([['ai1', resolved], ['legacy', resolved]]));
+    expect(patched.processJson.nodes[0].props).toEqual(resolved);
+    expect(patched.processJson.nodes[1]).toEqual(legacy);
+
+    record.processJson.nodes[0].type = 'AIExecutor';
+    expect(() => applyPatch(record, patch)).toThrow(/ai patch/);
   });
 
   test('integration create resolves AI nodes in preflight before any remote write', async () => {
@@ -701,8 +738,8 @@ describe('integration spec builder, update patch, and readback for AIExecutor', 
 
       expect(callOrder).toEqual(['options:agents', 'options:models', 'resolve', 'createLogicflow', 'saveProcess']);
       const savedArgs = saveProcessMock.mock.calls[0][1];
-      const savedProcessAi = savedArgs.processJson.nodes.find((node) => node.type === 'AIExecutor');
-      const savedViewAi = savedArgs.viewJson.schema.children.find((node) => node.componentName === 'AIExecutor');
+      const savedProcessAi = savedArgs.processJson.nodes.find((node) => node.type === 'AIPlusExecutor');
+      const savedViewAi = savedArgs.viewJson.schema.children.find((node) => node.componentName === 'AIPlusExecutor');
       expect(savedProcessAi.props.aiPlusConfig.executionMode).toBe('TASK');
       expect(savedProcessAi.props.aiPlusConfig.config).toEqual({ keyId: 'key_prod', snapshot: 'snap_prod' });
       expect(savedViewAi.props.aiPlusConfig.builtinTools[0].config.formName).toBe('历史订单表');

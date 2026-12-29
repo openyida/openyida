@@ -15,7 +15,7 @@
 | 删除数据节点 | `dataDelete` | `DeleteDataNode` |
 | 调用连接器节点 | `innerConnector` / `httpConnector` | `ConnectorNode` |
 | 发起审批节点 | `initiateApproval` | `InitiateApprovalNode` |
-| AI 大模型 / AI Agent 节点 | `AIExecutor` | `AIExecutor` |
+| AI 大模型 / AI Agent 节点 | `AIPlusExecutor` | `AIPlusExecutor` |
 | 条件分支容器 | `route` | `ConditionContainer` |
 | 条件分支子节点 | `condition` | `ConditionNode` |
 | 结束节点 | `finish` | `EndNode` |
@@ -268,7 +268,7 @@ trigger
 
 ### AI 大模型与 AI Agent 节点（AI_LLM / AI_AGENT）
 
-两个节点在 `json`（`type`）与 `viewJson`（`componentName`）中均为 `AIExecutor`，通过 `aiExecuteType` 区分：`AI_LLM`（AI 大模型，运行态 `taskType: "model_once"`）和 `AI_AGENT`（AI Agent，运行态 `taskType: "agent"`）。运行态均使用 `executionMode: "TASK"`，不需要配置任务执行人。
+两个节点在 `json`（`type`）与 `viewJson`（`componentName`）中均为 `AIPlusExecutor`，通过 `aiExecuteType` 区分：`AI_LLM`（AI 大模型，运行态 `taskType: "model_once"`）和 `AI_AGENT`（AI Agent，运行态 `taskType: "agent"`）。运行态均使用 `executionMode: "TASK"`，不需要配置任务执行人。
 
 配置前先调用 `openyida integration ai-options <appType> --json` 获取当前应用可用的 `models`、`agents`（以及 Qoder 智能体的 `qoderModels`）。`integration create` 与 `integration update` 会在写入前调用 `/alibaba/web/{appType}/query/automationAgent/resolve.json` 校验并签发运行态 `config: { keyId, snapshot }`，`viewJson` 保持可编辑草稿。
 
