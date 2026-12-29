@@ -109,6 +109,8 @@ module.exports = {
     accepted: "The platform accepted the request. Checking for the application entry.",
     waiting: "Waiting for the application to appear. Only checking status; no new copy request is sent.",
     no_longer_visible: "This application was verified previously but is not visible in the current query. Creation history is preserved; current access is not confirmed.",
+    confirm_app_id: 'उपयोगकर्ता से ऐप आईडी की पुष्टि करें। नाम से न चुनें और अनुरोध दोबारा न भेजें।',
+    incomplete_list: 'आपके बनाए ऐप की सूची अधूरी है, इसलिए सत्यापन रोक दिया गया है।',
     readback_failed: "The application query failed. The request and platform reason are preserved; check status again without resubmitting.",
   },
   print_template: {

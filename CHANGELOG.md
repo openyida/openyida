@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+- 修复方案模板启用前后的应用列表范围。缺少可靠目标 ID 的旧回执会提示核对应用身份，避免误认同名应用或重复创建。
 - 修复 `app-list --type created` 漏掉未展示在应用中心的本人应用的问题，保留默认管理范围与分页。
 - 修复 `app-permission get` 在平台未返回角色时将名单中的本人角色显示为空的问题。
 
