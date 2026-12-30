@@ -14,6 +14,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - **不兼容变更**。移除 `openyida ai text` 及别名 `openyida ai txt`。使用这两个命令的脚本请改由宿主模型或已授权的文本生成服务处理。图片识别和素材上传仍可使用 `openyida ai image` 和 `openyida asset resolve`。
 
+## [2026.12.30] - 2026-12-30
+
+- **查看和回复表单评论**。用 `openyida comment list` 读取普通表单的评论及子回复，审批工单加 `--process`。用 `add` 独立评论、`reply` 回复指定评论、`delete` 删除本人评论。回复提交人时可用 `--to-originator` 核对原评论作者。写入前需预览并确认，操作受详情页权限和评论开关限制，不改变审批状态。
+
 ## [2026.12.29] - 2026-12-29
 
 - **使用宿主提供的登录身份**。集成 OpenYida 的工具可通过认证适配器提供身份。批量操作会核对用户、组织和服务地址，校验失败时停止执行，避免误用本机账号。
