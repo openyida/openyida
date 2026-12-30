@@ -213,6 +213,7 @@ module.exports = {
     cmd_form_detail: 'Gerir detalhes do formulário e listas relacionadas',
     form_detail_error: 'Gerir detalhes do formulário e listas relacionadas · {0}',
     cmd_custom_button: "Botões personalizados: formulários, automações e links",
+    cmd_comment: "Listar, publicar, responder e excluir comentários de formulários e fluxos",
     cmd_form_message: "Native form notifications: triggers, recipients and templates",
     cmd_check_design: 'Validar documentos de design, variáveis do tema e entrega do PRD',
     subtitle: 'Ferramenta de desenvolvimento de aplicações para AI Yida',

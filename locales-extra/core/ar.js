@@ -213,6 +213,7 @@ module.exports = {
     cmd_form_detail: 'إدارة تفاصيل النموذج والقوائم المرتبطة',
     form_detail_error: 'إدارة تفاصيل النموذج والقوائم المرتبطة · {0}',
     cmd_custom_button: "أزرار مخصصة: تعديل النماذج والأتمتة وروابط الصفحات",
+    cmd_comment: "عرض تعليقات النماذج وسير العمل ونشرها والرد عليها وحذفها",
     cmd_form_message: "Native form notifications: triggers, recipients and templates",
     cmd_check_design: 'التحقق من مستندات التصميم ومتغيرات السمة وتسليم PRD',
     subtitle: 'أداة تطوير التطبيقات لـ AI Yida',

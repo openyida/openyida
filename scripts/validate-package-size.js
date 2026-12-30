@@ -366,7 +366,8 @@ const MAX_TARBALL_BYTES = 3216 * 1024;
 // with automation editing, execution checks and form actions on Node 20.
 // Node 20.20.2 measured 11,749,538 bytes. Round up to the next 16 KiB.
 // With the authentication provider, Node 20.20.2 measures 11,803,577 unpacked bytes.
-const MAX_UNPACKED_BYTES = 11536 * 1024;
+// Instance comments measure 11,816,334 unpacked bytes on Node 22.
+const MAX_UNPACKED_BYTES = 11540 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -445,7 +446,8 @@ const MAX_UNPACKED_BYTES = 11536 * 1024;
 // and form linkage add two modules, bringing the 917-file package to 923.
 // Include the runtime modules and skill references measured together above.
 // The external authentication provider adds one runtime module.
-const MAX_ENTRY_COUNT = 939;
+// Instance comments add one runtime module, lib/app/comment.js.
+const MAX_ENTRY_COUNT = 940;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
@@ -491,6 +493,7 @@ const REQUIRED_PACKAGE_FILES = [
   'yida-skills/skills/yida-print-template/references/scenarios.md',
   'lib/app/custom-button.js',
   'yida-skills/skills/yida-custom-button/SKILL.md',
+  'lib/app/comment.js',
   'lib/app/form-message.js',
   'yida-skills/skills/yida-form-message/SKILL.md',
   'yida-skills/skills/yida-form-message/references/guide.md',
