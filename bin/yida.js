@@ -972,6 +972,10 @@ async function dispatchCommand() {
       await run(args);
       break;
     }
+    case 'comment': {
+      await require('../lib/app/comment').run(args);
+      break;
+    }
     case 'form-message': {
       const { run } = require('../lib/app/form-message');
       await run(args);

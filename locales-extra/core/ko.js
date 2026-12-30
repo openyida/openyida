@@ -213,6 +213,7 @@ module.exports = {
     cmd_form_detail: '양식 세부 정보 및 관련 목록 관리',
     form_detail_error: '양식 세부 정보 및 관련 목록 관리 · {0}',
     cmd_custom_button: "사용자 지정 버튼: 양식 편집, 자동화 흐름 및 페이지 링크 설정",
+    cmd_comment: "양식 및 워크플로 댓글 조회, 작성, 답글 및 삭제",
     cmd_form_message: "Native form notifications: triggers, recipients and templates",
     cmd_check_design: '디자인 문서, 테마 변수 및 PRD 인계 검증',
     subtitle: 'AI Yida 앱 개발 도구',

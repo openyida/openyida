@@ -213,6 +213,7 @@ module.exports = {
     cmd_form_detail: 'फ़ॉर्म विवरण और संबंधित सूचियाँ प्रबंधित करें',
     form_detail_error: 'फ़ॉर्म विवरण और संबंधित सूचियाँ प्रबंधित करें · {0}',
     cmd_custom_button: "कस्टम बटन: फ़ॉर्म संपादन, स्वचालन और पेज लिंक",
+    cmd_comment: "फ़ॉर्म और वर्कफ़्लो की टिप्पणियाँ देखें, पोस्ट करें, जवाब दें और हटाएँ",
     cmd_form_message: "Native form notifications: triggers, recipients and templates",
     cmd_check_design: 'डिज़ाइन दस्तावेज़, थीम चर और PRD हस्तांतरण सत्यापित करें',
     subtitle: 'AI Yida के लिए एप्लिकेशन विकास उपकरण',

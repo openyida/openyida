@@ -213,6 +213,7 @@ module.exports = {
     cmd_form_detail: 'フォーム詳細と関連リストを管理',
     form_detail_error: 'フォーム詳細と関連リストを管理 · {0}',
     cmd_custom_button: "カスタムボタン：フォーム編集、自動化フロー、ページリンクの設定",
+    cmd_comment: "フォームとワークフローのコメントを表示、投稿、返信、削除",
     cmd_form_message: "Native form notifications: triggers, recipients and templates",
     cmd_check_design: 'デザイン文書、テーマ変数、PRD の引き継ぎを検証',
     subtitle: 'AI Yida アプリ開発ツール',
