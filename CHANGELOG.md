@@ -14,6 +14,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - **不兼容变更**。移除 `openyida ai text` 及别名 `openyida ai txt`。使用这两个命令的脚本请改由宿主模型或已授权的文本生成服务处理。图片识别和素材上传仍可使用 `openyida ai image` 和 `openyida asset resolve`。
 
+## [2026.12.30-1] - 2026-12-30
+
+- **查询评论附件与图片信息**。`openyida comment list` 保留普通表单和流程表单评论及子回复的附件、图片元数据，包括文件名、类型和图片尺寸；空值或异常元数据兼容为空数组。
+- **下载评论附件与图片**。先查询评论树，再用 `openyida comment download` 选择当前评论的 `file-N` 或 `image-N`，指定新的本地文件路径下载。下载前核对应用、表单、实例、评论权限和附件归属，仅接受原生文件入口与可信存储重定向；拒绝覆盖文件，最多下载 100 MiB，并返回文件字节数与 SHA-256。
+
 ## [2026.12.30] - 2026-12-30
 
 - **查看和回复表单评论**。用 `openyida comment list` 读取普通表单的评论及子回复，审批工单加 `--process`。用 `add` 独立评论、`reply` 回复指定评论、`delete` 删除本人评论。回复提交人时可用 `--to-originator` 核对原评论作者。写入前需预览并确认，操作受详情页权限和评论开关限制，不改变审批状态。

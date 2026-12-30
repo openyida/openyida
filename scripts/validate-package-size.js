@@ -367,7 +367,9 @@ const MAX_TARBALL_BYTES = 3216 * 1024;
 // Node 20.20.2 measured 11,749,538 bytes. Round up to the next 16 KiB.
 // With the authentication provider, Node 20.20.2 measures 11,803,577 unpacked bytes.
 // Instance comments measure 11,816,334 unpacked bytes on Node 22.
-const MAX_UNPACKED_BYTES = 11540 * 1024;
+// Comment attachment metadata and bounded downloads add 6,848 unpacked bytes.
+// Keep the tarball and per-file limits unchanged; allow 8 KiB for this capability.
+const MAX_UNPACKED_BYTES = 11548 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -447,7 +449,8 @@ const MAX_UNPACKED_BYTES = 11540 * 1024;
 // Include the runtime modules and skill references measured together above.
 // The external authentication provider adds one runtime module.
 // Instance comments add one runtime module, lib/app/comment.js.
-const MAX_ENTRY_COUNT = 940;
+// One runtime module: lib/app/comment-attachments.js.
+const MAX_ENTRY_COUNT = 941;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
