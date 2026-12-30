@@ -56,6 +56,23 @@ test('reads nested replies and empty lists without writing', async () => {
   expect(client.postFormOnce).not.toHaveBeenCalled();
 });
 
+test('preserves attachment metadata on both root and nested process comments', async () => {
+  rows[0].files = JSON.stringify([{ fileName: 'synthetic.txt', downloadUrl: '/fileHandle?appType=APP_X' }]);
+  rows[0].formRemarkVOList[0].images = [{ fileName: 'synthetic.png', width: 16, height: 8, imageUrl: '/fileHandle?appType=APP_X' }];
+  const result = await call('list', '--process');
+  expect(result.items[0].files[0]).toMatchObject({ attachment: 'file-1', fileName: 'synthetic.txt' });
+  expect(result.items[0].replies[0].images[0]).toMatchObject({ attachment: 'image-1', width: 16, height: 8 });
+  expect(JSON.stringify(result)).not.toContain('fileHandle');
+});
+
+test('download rejects absent comments and attachments after permission checks', async () => {
+  await expect(call('download', '--id', '55', '--attachment', 'file-1', '--output', 'synthetic.txt')).rejects.toThrow('NOT_FOUND');
+  await expect(call('download', '--id', '1', '--attachment', 'file-1', '--output', 'synthetic.txt')).rejects.toThrow('ATTACHMENT_NOT_FOUND');
+  grants.OPERATE_VIEW = 'n';
+  await expect(call('download', '--id', '1', '--attachment', 'file-1', '--output', 'synthetic.txt')).rejects.toThrow('PERMISSION_REQUIRED');
+  expect(client.postFormOnce).not.toHaveBeenCalled();
+});
+
 test.each([
   ['add', '--text', '你好'],
   ['reply', '--process', '--id', '2', '--text', 'ok'],
