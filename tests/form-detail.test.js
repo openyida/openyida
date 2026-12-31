@@ -24,6 +24,7 @@ const preview = (action, ...options) => execute(args(action, ...options, '--dry-
 const layout = { separateRecords: true, edits: [{ id: 'DetailTopBanner', width: 4 }, { id: 'DetailLabelCode', width: 2 }] };
 const make = () => patch(null, false, layout, formUuid);
 const root = schema => schema.pages[0].componentsTree[0].children[0];
+const flowProps = schema => root(schema).children.find(node => node.componentName === 'DetailFlowButtonGroup').props;
 
 test('native six-column grid, action module, sticky buttons and idempotence', () => {
   const draft = make();
@@ -51,6 +52,15 @@ test.each(['DetailFormContent', 'DetailFlowButtonGroup', 'DetailTabs', 'unknown'
   expect(() => patch(null, true, { edits: [{ id, visible: false }] }, formUuid)).toThrow();
 });
 
+test('split process details default to no custom buttons and keep existing button configuration', () => {
+  const draft = patch(null, true, { separateRecords: true }, formUuid);
+  expect(flowProps(draft).buttons).toEqual([]);
+  const buttons = [{ code: 'approve', category: 'system' }, { code: 'notify', category: 'custom', name: { zh_CN: '通知' } }];
+  flowProps(draft).buttons = structuredClone(buttons);
+  const edited = patch(draft, true, { edits: [{ id: 'DetailTopBanner', visible: false }] }, formUuid);
+  expect(flowProps(patch(edited, true, {}, formUuid)).buttons).toEqual(buttons);
+});
+
 test('reverse links preserve hidden entries and disallow column selectors and ambiguous targets', () => {
   const list = [{ formUuid: child, showTerm: 'n' }, { formUuid: 'OTHER', showTerm: 'y' }];
   const result = mergeRelations(list, { changes: [{ formUuid: 'OTHER', after: null, visible: false }] });
@@ -61,17 +71,19 @@ test('reverse links preserve hidden entries and disallow column selectors and am
   }
 });
 
-function fixture() {
+function fixture(formType = 'receipt') {
   const field = fieldId => ({ fieldId, componentName: 'AssociationFormField', props: { associationForm: { appType, formUuid } } });
   const state = { designs: [], links: [{ appType, formUuid: child, formType: 'receipt', showTerm: 'n' }],
     fields: [field('one'), field('two')] };
   const client = {
     get: jest.fn(async (url, params) => {
-      const form = { formUuid: params.formUuid, fields: state.fields, formType: 'receipt' };
+      const form = { formUuid: params.formUuid, fields: state.fields, formType };
       const content = {
         'getFormAndAppInfo.json': { appType, supportMeta3: 'y', formDatas: { values: [form] } },
         'listConfigDesignInfo.json': state.designs,
-        'getConfigDesign.json': { ...base, content: state.draft, version: 0, status: 'UNPUBLISH' },
+        'getConfigDesign.json': params.draft
+          ? { ...base, content: state.draft, version: 0, status: 'UNPUBLISH' }
+          : { ...state.designs[0], content: state.published },
         'list.json': [],
         'getAssociatedForm.json': state.links,
       }[url.split('/').pop()];
@@ -82,6 +94,84 @@ function fixture() {
   createYidaClient.mockReturnValue(client);
   return { state, client };
 }
+
+test('create and publish tabbed process details with explicit buttons, including a legacy republish', async () => {
+  const { state, client } = fixture('process');
+  client.postFormOnce.mockImplementation(async (url, payload) => {
+    if (url.endsWith('/getConfigSchema.json')) { return { success: true, content: state.published }; }
+    state.draft = JSON.parse(payload.content);
+    if (url.endsWith('/createConfigDesign.json')) {
+      state.designs = [{ ...base, version: 0, status: 'UNPUBLISH' }];
+      return { success: true, content: base.designId };
+    }
+    expect(url).toContain('/publishAndSaveConfigDesign.json');
+    state.published = JSON.parse(payload.content);
+    state.designs[0].status = 'PUBLISH';
+    state.designs[0].version++;
+    return { success: true };
+  });
+  const apply = async (action, ...flags) => {
+    const plan = await preview(action, ...flags);
+    expect(plan.changed).toBe(true);
+    const result = await execute(args(action, ...flags, '--apply', plan.fingerprint), auth);
+    expect(result.readbackVerified).toBe(true);
+  };
+  fs.writeFileSync(file, '{}');
+  await apply('layout', '--config', file);
+  expect(flowProps(state.draft).buttons).toEqual([]);
+  await apply('publish');
+  expect(root(state.published).children.map(node => node.componentName)).toContain('DetailTabs');
+  expect(flowProps(state.published).buttons).toEqual([]);
+
+  // A legacy draft may match the enabled version byte for byte and still need repair.
+  delete flowProps(state.draft).buttons;
+  delete flowProps(state.published).buttons;
+  await apply('publish');
+  expect(flowProps(state.published).buttons).toEqual([]);
+  const repeat = await preview('publish');
+  expect(repeat.changed).toBe(false);
+  client.postFormOnce.mockClear();
+  const unchanged = await execute(args('publish', '--apply', repeat.fingerprint), auth);
+  expect(unchanged.remoteWrites).toBe(0);
+  expect(client.postFormOnce).not.toHaveBeenCalled();
+});
+
+const configuredButtons = [{ code: 'approve', category: 'system' }, { code: 'notify', category: 'custom' }];
+test.each([
+  ['missing default', 'process', [], undefined, false],
+  ['cleared configuration', 'process', configuredButtons, [], false],
+  ['changed button', 'process', configuredButtons, [{ code: 'reject' }, configuredButtons[1]], false],
+  ['preserved configuration', 'process', configuredButtons, configuredButtons, true],
+  ['ordinary form', 'receipt', undefined, undefined, true],
+])('publish verifies runtime flow buttons only: %s', async (_, formType, buttons, runtimeButtons, verified) => {
+  const { state, client } = fixture(formType);
+  state.designs = [{ ...base, version: 0, status: 'UNPUBLISH' }];
+  state.draft = patch(null, formType === 'process', {}, formUuid);
+  if (formType === 'process') { flowProps(state.draft).buttons = buttons; }
+  client.postFormOnce.mockImplementation(async (url, payload) => {
+    if (url.endsWith('/publishAndSaveConfigDesign.json')) {
+      state.published = JSON.parse(payload.content);
+      state.designs[0] = { ...base, version: 1, status: 'PUBLISH' };
+      return { success: true };
+    }
+    expect(url).toContain('/getConfigSchema.json');
+    const runtime = structuredClone(state.published);
+    const props = root(runtime).children.at(-1).props;
+    props.runtimeOnly = true;
+    if (runtimeButtons === undefined) { delete props.buttons; }
+    else { props.buttons = runtimeButtons; }
+    return { success: true, content: runtime };
+  });
+  const plan = await preview('publish');
+  const result = execute(args('publish', '--apply', plan.fingerprint), auth);
+  if (verified) {
+    await expect(result).resolves.toMatchObject({ readbackVerified: true });
+  } else {
+    await expect(result).rejects.toMatchObject({ details: { reason: 'inspect_before_retry',
+      problem: 'runtime_buttons_mismatch', mutationAttempted: true, retrySafe: false } });
+  }
+  expect(client.postFormOnce).toHaveBeenCalledTimes(2);
+});
 
 test('draft preview is read-only, checks identity, then creates exactly once with matching readback', async () => {
   const { state, client } = fixture();

@@ -19,6 +19,8 @@ description: 新建或修改宜搭普通表单，添加业务字段、富文本�
 
 普通表或流程表已有记录的详情布局先用 `openyida form-detail inspect <appType> <formUuid> --json` 核对模板、草稿、正式版本及来源表。按节点 ID 修改用 `layout --config`，发布用 `publish`，停用与恢复用 `disable` 和 `enable`。表级反向关联用 `relations --config`，同表多列按 OR 匹配，保存立即影响默认与自定义详情。每项命令均在操作名后传应用和表单 ID，先 `--dry-run` 展示差异并向用户确认，再用该次 `--apply <fingerprint>`，失败先重新 inspect。用 `verify --instance` 配合已知实例与预期 ID 核验正式详情。
 
+流程详情的 `layout` 和 `publish` 会为缺少 `buttons` 的流程操作区补上空数组并保留已有配置。旧草稿与正式版相同时也要看发布预览的 `changed`。新建默认页签布局后，在已发布的实例详情上依次切换「评论」「变更记录」「审批进度」两轮，确认每次都能显示对应内容。
+
 ## Resource-First create/update 判定
 
 执行本技能前必须先解析 app/form resource context：
