@@ -136,6 +136,43 @@ test('create and publish tabbed process details with explicit buttons, including
   expect(client.postFormOnce).not.toHaveBeenCalled();
 });
 
+const configuredButtons = [{ code: 'approve', category: 'system' }, { code: 'notify', category: 'custom' }];
+test.each([
+  ['missing default', 'process', [], undefined, false],
+  ['cleared configuration', 'process', configuredButtons, [], false],
+  ['changed button', 'process', configuredButtons, [{ code: 'reject' }, configuredButtons[1]], false],
+  ['preserved configuration', 'process', configuredButtons, configuredButtons, true],
+  ['ordinary form', 'receipt', undefined, undefined, true],
+])('publish verifies runtime flow buttons only: %s', async (_, formType, buttons, runtimeButtons, verified) => {
+  const { state, client } = fixture(formType);
+  state.designs = [{ ...base, version: 0, status: 'UNPUBLISH' }];
+  state.draft = patch(null, formType === 'process', {}, formUuid);
+  if (formType === 'process') { flowProps(state.draft).buttons = buttons; }
+  client.postFormOnce.mockImplementation(async (url, payload) => {
+    if (url.endsWith('/publishAndSaveConfigDesign.json')) {
+      state.published = JSON.parse(payload.content);
+      state.designs[0] = { ...base, version: 1, status: 'PUBLISH' };
+      return { success: true };
+    }
+    expect(url).toContain('/getConfigSchema.json');
+    const runtime = structuredClone(state.published);
+    const props = root(runtime).children.at(-1).props;
+    props.runtimeOnly = true;
+    if (runtimeButtons === undefined) { delete props.buttons; }
+    else { props.buttons = runtimeButtons; }
+    return { success: true, content: runtime };
+  });
+  const plan = await preview('publish');
+  const result = execute(args('publish', '--apply', plan.fingerprint), auth);
+  if (verified) {
+    await expect(result).resolves.toMatchObject({ readbackVerified: true });
+  } else {
+    await expect(result).rejects.toMatchObject({ details: { reason: 'inspect_before_retry',
+      problem: 'runtime_buttons_mismatch', mutationAttempted: true, retrySafe: false } });
+  }
+  expect(client.postFormOnce).toHaveBeenCalledTimes(2);
+});
+
 test('draft preview is read-only, checks identity, then creates exactly once with matching readback', async () => {
   const { state, client } = fixture();
   fs.writeFileSync(file, JSON.stringify(layout));
