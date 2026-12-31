@@ -988,7 +988,7 @@ async function dispatchCommand() {
     }
     case 'form-view': {
       const { run } = require('../lib/app/form-view');
-      await run(args);
+      await run(args, { onResult: commandReceipt.recordResult });
       break;
     }
     case 'aggregate-table': {

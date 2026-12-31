@@ -60,7 +60,7 @@
 | 已解析到 | 正确动作 |
 | --- | --- |
 | 目标 app | 在该 app 内修改、补齐或发布，不执行 `yida-create-app` |
-| 目标 app 但没有任何页面 | 加载 `yida-app`，复用 app，按 PRD 补齐表单、流程、页面/发布/导航（如需要）；PRD 不需要页面时不强制创建自定义页面 |
+| 目标 app 但没有任何页面 | 定位已有对象时先查明缺口，不自动创建。明确要求搭建完整应用才加载 `yida-app`，复用 app，按 PRD 补齐表单、流程、页面/发布/导航（如需要）；PRD 不需要页面时不强制创建自定义页面 |
 | 目标自定义页面 URL / `formUuid` / bound page | 写源码并发布到该页面，不执行 `yida-create-page` |
 | 目标表单 `formUuid` | 使用 `yida-create-form-page` 的 update/patch/rule/bind-datasource 模式，不创建同名或同类表单 |
 | 目标流程表单 / `processCode` | 使用 `yida-process-rule` 配置或更新流程，不从零执行 `yida-create-process` |

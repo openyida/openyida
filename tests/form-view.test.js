@@ -1,6 +1,7 @@
 'use strict';
 
 const fs = require('fs');
+const { beginManagedMutationCapture } = require('../lib/agent/mutation-receipt');
 const os = require('os');
 const path = require('path');
 const { run, execute, parseArgs, configHash, writableConfigHash, viewReadbackAction, validatePatch } = require('../lib/app/form-view');
@@ -74,6 +75,35 @@ beforeEach(() => {
 });
 afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 
+test.each([0, 70000])('managed save emits one receipt without truncating JSON (extra chars: %i)', async size => {
+  config.defaultConfig.unknownPlatformSetting = 'x'.repeat(size);
+  const args = ['save', 'APP_TEST', 'FORM_TEST', 'VIEW_A', '--json', '--backup', backupPath,
+    '--config', file({ defaultConfig: { widths: { name: 250 } } })];
+  const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+  async function managedSave(eventId) {
+    const capture = beginManagedMutationCapture({
+      command: 'form-view', args, eventId,
+      env: { OPENYIDA_MANAGED_RUN: '1', OPENYIDA_AGENT_APP_TYPE: 'APP_TEST' },
+    });
+    try {
+      const result = await run(args, { client, onResult: capture.recordResult });
+      expect(result.readbackVerified).toBe(true);
+      expect(log).toHaveBeenCalledTimes(1);
+      expect(log).toHaveBeenCalledWith(JSON.stringify(result, null, 2));
+      if (size) { expect(log.mock.calls[0][0].length).toBeGreaterThan(65536); }
+      log.mockClear();
+      return capture.commit();
+    } finally { capture.discard(); }
+  }
+  try {
+    const receipt = await managedSave('first');
+    expect(receipt).toMatchObject({ formUuid: 'FORM_TEST', operation: 'update_form' });
+    expect(JSON.stringify(receipt)).not.toContain('unknownPlatformSetting');
+    expect(await managedSave('repeat')).toBeNull();
+    expect(client.postFormOnce).toHaveBeenCalledTimes(1);
+  } finally { log.mockRestore(); }
+});
+
 test('renames an existing view in place and preserves its status and description', async () => {
   views[0].description = '{"zh_CN":"业务视图"}';
   const result = await execute(read('rename', ['VIEW_A', '--name', '待跟进', '--backup', backupPath]), client);
@@ -83,7 +113,7 @@ test('renames an existing view in place and preserves its status and description
   });
   expect(JSON.parse(fs.readFileSync(backupPath)).config.name).toEqual({ zh_CN: 'VIEW_A' });
   expect(client.postFormOnce).toHaveBeenCalledTimes(1);
-  expect((await execute(read('rename', ['VIEW_A', '--name', '待跟进']), client)).changed).toBe(false);
+  expect(await execute(read('rename', ['VIEW_A', '--name', '待跟进']), client)).toMatchObject({ changed: false, mutationPerformed: false });
 });
 
 test('refuses a view rename when native readback still has the old name', async () => {
@@ -110,7 +140,7 @@ test('appends a data-form button once, keeping existing operation order and view
     { code: 'BUTTON_A', category: 'custom', name: { type: 'i18n', zh_CN: '跟进', en_US: '跟进', pureEn_US: null, key: null, value: null } }]);
   expect(result.config.defaultConfig).toEqual(previousDefaults);
   expect(client.postFormOnce.mock.calls[0][1]).not.toHaveProperty('defaultConfig');
-  expect((await execute(args, client)).changed).toBe(false);
+  expect(await execute(args, client)).toMatchObject({ changed: false, mutationPerformed: false });
   expect(client.postFormOnce).toHaveBeenCalledTimes(1);
 });
 
@@ -183,7 +213,7 @@ test('clears frozen columns with [] and does not mutate no-op patches', async ()
   config.defaultConfig.lockFieldIds = ['name'];
   expect((await execute(save({ defaultConfig: { lockFieldIds: [] } }), client)).config.defaultConfig.lockFieldIds).toEqual([]);
   client.postFormOnce.mockClear();
-  expect((await execute(save({ defaultConfig: { lockFieldIds: [] } }), client)).changed).toBe(false);
+  expect(await execute(save({ defaultConfig: { lockFieldIds: [] } }), client)).toMatchObject({ changed: false, mutationPerformed: false });
   expect(client.postFormOnce).not.toHaveBeenCalled();
 });
 
@@ -350,6 +380,9 @@ test('orders every view and rejects missing or duplicate UUIDs', async () => {
   for (const ids of [['VIEW_A'], ['VIEW_A', 'VIEW_A'], ['VIEW_A', 'OTHER']]) {
     await expect(execute(read('order', ['--config', file(ids), '--backup', backupPath]), client)).rejects.toMatchObject({ code: 'FORM_VIEW_INVALID_CONFIG' });
   }
+  await expect(execute(read('order', ['--config', file(['VIEW_A', 'VIEW_B'])]), client))
+    .resolves.toMatchObject({ changed: false, mutationPerformed: false });
+  expect(client.postFormOnce).not.toHaveBeenCalled();
   const result = await execute(read('order', ['--config', file(['VIEW_B', 'VIEW_A']), '--backup', backupPath]), client);
   expect(result.views.map(v => v.viewUuid)).toEqual(['VIEW_B', 'VIEW_A']);
   expect(result.readbackVerified).toBe(true);
