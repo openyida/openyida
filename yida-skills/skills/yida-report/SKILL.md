@@ -5,6 +5,8 @@ description: "创建或配置宜搭原生报表，支持图表、表格、指标
 
 # 宜搭原生报表技能
 
+调整已有报表前，按[修改影响检查](../../references/change-impact.md)核对指标、数据集和联动范围。仅分析影响时不要执行运行查询。
+
 本技能操作原生报表页面及其中的图表和筛选。需要可编程数据卡片时加载 `yida-programmable-card`，按原生报表或 CodeCanvas 的接入方式处理卡片数据和源码。
 
 配置图表时填写真实查询元数据中的 `cubeCode` 和字段编码；`formUuid` 不替代图表的 `cubeCode`。`sample openyida-page-template analysis-card-config` 输出原生报表配置，替换数据集和字段后使用 `create-report`。
@@ -91,6 +93,10 @@ description: "创建或配置宜搭原生报表，支持图表、表格、指标
 ## 使用公式
 
 涉及计算表达式时，通过 `use_skill` 加载统一的 `yida-formula`，按其中的公式规则和示例配置。本技能提供当前数据集的真实字段、分组与聚合设置，以及报表配置保存和查询入口；表达式保存细节见 [数据集表达式](../yida-formula/references/expression-formats.md#数据集表达式)。
+
+## 只读查看来源
+
+用户只问图表配置、引用或数据来源时，执行 `openyida report inspect <appType> <reportId> --config-only --json`。核对图表 cid、fields 中的字段与聚合方式、数据集和联动。此模式跳过运行查询，不补查 prdId，`runtimeQueryVerified=false`。未映射的字段保留待核实。发布验收仍使用带查询探针的正常检查。
 
 ## 编辑已有原生报表
 
@@ -232,8 +238,8 @@ openyida create-report <appType> "<报表名称>" <配置JSON文件路径> --jso
 报表引擎的 `cubeCode` 使用**下划线**分隔，而 `formUuid` 使用**连字符**分隔。代码中 `normalizeCubeCode()` 会自动转换，但配置文件中建议直接使用下划线格式：
 
 ```
-formUuid:  FORM-AB4ACB9DD12C470D82047E05CDC19166CJSU
-cubeCode:  FORM_AB4ACB9DD12C470D82047E05CDC19166CJSU  ← 连字符替换为下划线
+formUuid:  FORM-XXX
+cubeCode:  FORM_XXX  ← 连字符替换为下划线
 ```
 
 ### 配置文件字段格式

@@ -182,6 +182,17 @@ describe('report domain E2E runner', () => {
     ]);
   });
 
+  test('CLI distinguishes a capability probe from an explicitly requested grouped run', () => {
+    const script = path.resolve(__dirname, '../scripts/e2e-real/report/runner.js');
+    const options = { encoding: 'utf8', env: { ...process.env, OPENYIDA_E2E: '0' } };
+    const probe = spawnSync(process.execPath, [script], options);
+    expect(probe.status).toBe(0);
+    expect(JSON.parse(probe.stdout)).toHaveProperty('probe');
+    const grouped = spawnSync(process.execPath, [script, '--groups', path.resolve(__dirname, '../package.json')], options);
+    expect(grouped.status).toBe(1);
+    expect(JSON.parse(grouped.stderr)).toEqual({ status: 'failed', code: 'REPORT_E2E_CONFIG_INVALID' });
+  });
+
   test('probe reports exact missing gates per package', () => {
     expect(probeReportE2EPackages({ env: {}, hasPlaywright: false })).toEqual({
       enabled: false,

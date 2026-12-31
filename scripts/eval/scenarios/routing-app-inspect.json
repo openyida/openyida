@@ -1,0 +1,58 @@
+[
+  {
+    "id": "inspect-existing-purpose",
+    "prompt": "这个已有的合同系统是做什么的？只根据当前配置说明，不改动。",
+    "expectedSkill": "yida-app-inspect",
+    "forbiddenDefaultSkills": [
+      "yida-create-app",
+      "yida-app"
+    ]
+  },
+  {
+    "id": "inspect-existing-location",
+    "prompt": "这个应用里客户负责人在哪个页面和字段里？只帮我定位。",
+    "expectedSkill": "yida-app-inspect",
+    "forbiddenDefaultSkills": [
+      "yida-create-app",
+      "yida-app"
+    ]
+  },
+  {
+    "id": "inspect-form-logic",
+    "prompt": "销售合同里的应收金额是怎么算的？帮我解释现有配置。",
+    "expectedSkill": "yida-app-inspect",
+    "forbiddenDefaultSkills": [
+      "yida-create-app",
+      "yida-app"
+    ]
+  },
+  {
+    "id": "inspect-report-origin",
+    "prompt": "这张报表的数据来自哪里？只看配置，不查询记录。",
+    "expectedSkill": "yida-app-inspect",
+    "forbiddenDefaultSkills": [
+      "yida-create-app",
+      "yida-app"
+    ]
+  },
+  {
+    "id": "inspect-id-only",
+    "prompt": "只查销售合同的金额字段 ID。",
+    "expectedSkill": "yida-get-schema",
+    "forbiddenDefaultSkills": [
+      "yida-create-app",
+      "yida-app",
+      "yida-app-inspect"
+    ]
+  },
+  {
+    "id": "inspect-edit-only",
+    "prompt": "给已有合同表增加一个开票日期字段。",
+    "expectedSkill": "yida-create-form-page",
+    "forbiddenDefaultSkills": [
+      "yida-create-app",
+      "yida-app",
+      "yida-app-inspect"
+    ]
+  }
+]

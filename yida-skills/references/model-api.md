@@ -1,73 +1,20 @@
-# 大模型 AI 接口
+# 图片识别与页面模型接入
 
-## txtFromAI
+## 命令行识图
 
-**描述**：输入提示词，调用大模型接口返回文本
+先执行 `openyida login --check-only --json` 确认当前会话和组织。需要登录时按 [登录技能](../skills/yida-login/SKILL.md) 操作。
 
-**接口地址**：`/query/intelligent/txtFromAI.json`
-
-**请求方式**：POST
-
-**Content-Type**：`application/x-www-form-urlencoded`
-
-### 请求参数
-
-| 参数名 | 类型 | 是否必填 | 描述 | 示例 |
-| --- | --- | --- | --- | --- |
-| _csrf_token | String | 是 | CSRF 令牌，从 `window.g_config._csrf_token` 获取 | `06109173-62b8-461a-89b8-a9baca5d9c86` |
-| prompt | String | 是 | 提示词内容 | `请生成一段描述` |
-| maxTokens | String | 否 | 最大返回 token 数 | `3000` |
-| skill | String | 是 | 技能类型 | `ToText` |
-
-### 返回值
-
-| 字段 | 类型 | 描述 |
-| --- | --- | --- |
-| success | Boolean | 请求是否成功 |
-| errorCode | String | 错误码 |
-| errorMsg | String | 错误信息 |
-| content | Object | 返回内容对象 |
-| content.content | String | 大模型生成的文本内容 |
-| content.damo_requestId | String | 请求唯一标识 |
-| content.usage | Object | token 用量统计 |
-| content.usage.input_tokens | Number | 输入 token 数 |
-| content.usage.onput_tokens | Number | 输出 token 数 |
-
-### 请求示例
-
-```javascript
-fetch('/query/intelligent/txtFromAI.json', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-  body: new URLSearchParams({
-    _csrf_token: window.g_config._csrf_token,
-    prompt: '提示词内容',
-    maxTokens: '3000',
-    skill: 'ToText',
-  }).toString(),
-}).then((res) => res.json())
-  .then((data) => {
-    console.log('AI返回内容', data.content.content);
-  });
+```bash
+openyida ai image --image-url "https://example.com/plant.png" --json
+openyida ai image --file ./plant.png --app-type APP_XXX --json
 ```
 
-### 返回值示例
+- 选择一种图片来源。已有可访问的图片链接时用 `--image-url`，直接调用识图连接器。使用 `--file` 会先上传本地图片，请确认目标应用和上传授权，并将 `APP_XXX` 换成真实应用标识。
+- 默认连接器用于植物识别。用 `openyida ai image --help` 核对连接器、动作和连接账号选项。只需上传素材时按 [图片准备](../skills/yida-image-assets/SKILL.md) 操作。
+- 使用 `--json` 时先检查退出状态和 `success`，再读取 `recognition` 中的名称和置信度。空结果不能作为识别成功的证据。
 
-```json
-{
-  "content": {
-    "usage": {
-      "onput_tokens": 11,
-      "input_tokens": 91
-    },
-    "damo_requestId": "chatcmpl-26a868b5-e3e1-9ddb-a310-d1336299f9b9",
-    "content": "大模型生成的文本内容"
-  },
-  "errorCode": "",
-  "errorExtInfo": null,
-  "errorLevel": "",
-  "errorMsg": "",
-  "success": true,
-  "throwable": ""
-}
-```
+## 自定义页面运行时
+
+浏览器页面不能执行 CLI。需要在用户操作时生成内容，先确认目标环境已有授权的服务或连接器动作，并核对输入、响应字段和权限。按 [连接器数据源技能](../skills/yida-data-source-connectors/SKILL.md) 创建或复用绑定，确认页面运行时可用后再调用。保留已有页面的调用契约。
+
+仅传递业务所需字段，凭证由服务端管理。页面应展示加载、空结果和失败状态。没有可用服务时说明缺少的配置，不从浏览器全局变量读取凭证，也不把开发时生成的静态文本当作实时结果。

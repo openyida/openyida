@@ -26,5 +26,5 @@
 | 意图 | 直接执行 |
 | --- | --- |
 | 流程表单 AI 审批提示 | `openyida ai-form-setting` |
-| 文生文 / 识图通用 AI 能力 | `openyida ai` |
+| 识别本地图片或图片链接 | `openyida ai image` |
 | 批量顺序执行 OpenYida 命令 | `openyida batch` |

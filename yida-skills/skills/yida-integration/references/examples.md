@@ -4,7 +4,7 @@
 
 ### 场景
 
-当"请假申请"表单有新记录提交时，自动发送钉钉消息通知给 HR（userId: `0162193625672514`）。
+当"请假申请"表单有新记录提交时，自动发送钉钉消息通知给 HR（userId: `USER_ID`）。
 
 ### 前置步骤：获取字段 ID
 
@@ -21,7 +21,7 @@ openyida get-schema APP_XXX FORM-LEAVE
 
 ```bash
 openyida integration create APP_XXX FORM-LEAVE "请假申请通知" \
-  --receivers 0162193625672514 \
+  --receivers USER_ID \
   --title "新请假申请：#{employeeField_applicant-EmployeeField}# 提交了#{selectField_leaveType-SelectField}#申请" \
   --content "请假时间：#{dateField_startDate-DateField}# 至 #{dateField_endDate-DateField}#，请及时处理。" \
   --events insert \
@@ -34,7 +34,7 @@ openyida integration create APP_XXX FORM-LEAVE "请假申请通知" \
 {
   "success": true,
   "published": true,
-  "processCode": "LPROC-A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P6Q7R8S9T0",
+  "processCode": "LPROC-XXX",
   "flowName": "请假申请通知",
   "appType": "APP_XXX",
   "formUuid": "FORM-LEAVE",
@@ -72,7 +72,7 @@ openyida integration create APP_XXX FORM-ORDER "订单新增同步通知" \
 {
   "success": true,
   "published": true,
-  "processCode": "LPROC-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+  "processCode": "LPROC-XXX",
   "flowName": "订单新增同步通知"
 }
 ```

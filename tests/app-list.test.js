@@ -274,7 +274,7 @@ describe('run() 查询范围与分页参数', () => {
     mockError.mockRestore();
   });
 
-  test('--type created 以 isAdmin=false 查询我创建的', async () => {
+  test('--type created 在我的应用中按创建人查询并保留分页', async () => {
     utils.httpGet.mockResolvedValueOnce({
       success: true,
       content: { data: [makeApp()], totalCount: 1 },
@@ -283,12 +283,20 @@ describe('run() 查询范围与分页参数', () => {
     const mockLog = jest.spyOn(console, 'log').mockImplementation(() => {});
     const mockError = jest.spyOn(console, 'error').mockImplementation(() => {});
 
-    await run(['--type', 'created']);
+    await run(['--type', 'created', '--page', '2', '--size', '10']);
 
-    expect(utils.httpGet.mock.calls[0][2]).toMatchObject({ isAdmin: false, creator: 'user001' });
+    expect(utils.httpGet.mock.calls[0][2]).toMatchObject({
+      isAdmin: true, creator: 'user001', pageIndex: 2, pageSize: 10,
+    });
 
     mockLog.mockRestore();
     mockError.mockRestore();
+  });
+
+  test.each([undefined, '', '  '])('创建人 ID 缺失时不扩大查询范围 (%p)', async (userId) => {
+    utils.requestWithAutoLogin.mockImplementationOnce(fn => fn({ ...mockAuth, userId }));
+    await expect(run(['--type', 'created'])).rejects.toMatchObject({ code: 'CLI_AUTH_REQUIRED' });
+    expect(utils.httpGet).not.toHaveBeenCalled();
   });
 
   test('管理四个应用、只创建一个时，默认返回全部四个，created 只返回本人创建的', async () => {
@@ -296,7 +304,9 @@ describe('run() 查询范围与分页参数', () => {
       ...makeApp({ appType: `APP_${index}` }), creator,
     }));
     const query = async (_baseUrl, _path, params) => {
-      const data = params.creator ? apps.filter(app => app.creator === params.creator) : apps;
+      // 应用中心仅展示他人发布的应用。本人创建的 APP_0 未发布到应用中心。
+      const visible = params.isAdmin ? apps : [apps[1]];
+      const data = params.creator ? visible.filter(app => app.creator === params.creator) : visible;
       return { success: true, content: { data, totalCount: data.length } };
     };
     utils.httpGet.mockImplementationOnce(query).mockImplementationOnce(query);

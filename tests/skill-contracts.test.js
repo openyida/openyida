@@ -973,7 +973,6 @@ describe('OpenYida skill contracts', () => {
     const outputPrd = readSkill('yida-skills/skills/yida-prd/workflow/output-prd.md');
     const blueprint = readSkill('yida-skills/skills/yida-prd/references/app/blueprint.md');
     const pageConfig = readSkill('yida-skills/skills/yida-page-config/SKILL.md');
-    const feature = readSkill('docs/features/agent-application-entry-links.md');
 
     expect(root).toContain('不得把需求信息文件、PRD、视觉设计、build manifest、资源清单');
     expect(app).toContain('按用途提供最多三类真实入口');
@@ -985,9 +984,7 @@ describe('OpenYida skill contracts', () => {
     expect(step2).toContain('需求文件与实施文档供内部执行，Plan 的 HTML 用于用户查看和确认方案');
     expect(step9).toContain('同一应用的后续交付复用已有资源和已验证 URL');
     expect(step9).toContain('资源变更只按用户本轮明确要求执行');
-    expect(feature).toContain('builder_path.auth.auth_runtime=env_token_bootstrap');
-    expect(feature).toContain('can_auto_use=true');
-    expect(feature).toContain('应复用已有资源和已验证 URL');
+    expect(step9).toContain('`application_entry_policy.entries.admin=include` 不受云端/本地宿主或登录态注入方式影响');
     expect(step9).toContain('业务资源在总结中按能力或数量概述');
     expect(outputPrd).toContain('入口模式：<`platform-shell` / `standalone`');
     expect(outputPrd).toContain('entryMode：<platform-shell / standalone>');
@@ -999,8 +996,8 @@ describe('OpenYida skill contracts', () => {
     expect(step8).toContain('不能因 PRD 漏写字段而跳过');
     expect(step9).toContain('不得静默省略，不能只返回工作台或开发后台');
     expect(pageConfig).toContain('不要求用户额外传开关');
-    expect(feature).toContain('| 仅前台 | 已验证的独立业务入口、开发者后台两类入口 |');
-    expect(feature).toContain('| 前后台双入口 | 独立业务入口和业务管理入口、开发者后台三类入口 |');
+    expect(app).toContain('仅前台、仅业务后台或不分前后台时共两个地址');
+    expect(app).toContain('有前后台时共三个地址');
     expect(root).toContain('交付内容包含简短业务总结');
     expect(step9).toContain('通过当前可用的展示方式提供简短业务总结和真实入口');
   });
@@ -1412,6 +1409,9 @@ describe('OpenYida skill contracts', () => {
     const connectorV2Operation = JSON.parse(connectorV2)[0];
     expect(connectorV2Operation.inputs[1].defaultValue).toContain('"pageSize" : 50');
     expect(connectorV2Operation.parameters.body.default).toContain('"pageSize" : 50');
+    const example = JSON.parse(connectorV2Operation.inputs[1].defaultValue);
+    expect(example).toEqual(JSON.parse(connectorV2Operation.parameters.body.default));
+    expect(example).toMatchObject({ appType: 'APP_XXX', formUuid: 'FORM-XXX', userId: 'USER_ID', pageSize: 50 });
   });
 
   test('yida-custom-page unified full-app build uses compact native defaults and reads references on demand', () => {

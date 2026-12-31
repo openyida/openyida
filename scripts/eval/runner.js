@@ -28,6 +28,7 @@ const scoreUtil = require('./score');
 const reportUtil = require('./report');
 const routing = require('./routing');
 const generate = require('./generate');
+const { PROTECTED_MARKER, redactProtectedResources } = require('./evidence');
 const { buildOptimizationBacklog, findingFromEvidenceFinding } = require('./optimization-findings');
 const docQuality = require('./doc-quality');
 const coverage = require('./coverage');
@@ -273,9 +274,11 @@ async function runGenerate(config) {
   if (summary.evidenceMiss) {log(`[generate] ⚠ ${summary.evidenceMiss} 条执行证据未满足场景契约`);}
 
   // 汇总所有 scenario 的产物 URL 为统一截图/打分目标（stage 用 scenario id 区分）。
+  const reference = generate.crmReferenceApp();
   const targets = [];
   for (const r of outcome.results) {
     for (const t of (r.targets || [])) {
+      if (String(t.url).includes(PROTECTED_MARKER)) {continue;}
       targets.push({ ...t, scenarioId: r.id, stage: `${r.id}:${t.type}` });
     }
   }
@@ -290,7 +293,7 @@ async function runGenerate(config) {
       targets,
       outputDir: path.join(workDir, 'eval-screenshots'),
     });
-    screenshots = shotResult.screenshots;
+    screenshots = redactProtectedResources(shotResult.screenshots, reference);
     if (!shotResult.available) {
       log(`[generate] ⚠ 截图不可用（${shotResult.reason}），已跳过。`);
     } else {
@@ -330,6 +333,7 @@ async function runGenerate(config) {
     log('[generate] 人工打分模式：生成 scoring.md 模板。');
   }
 
+  scores = redactProtectedResources(scores, reference);
   const scoringMd = scoreUtil.renderScoringMarkdown({ config, scores, workDir });
   const scoringDocPath = scoreUtil.writeScoringDoc(workDir, scoringMd);
   const optimizationBacklog = buildOptimizationBacklog(outcome.results);

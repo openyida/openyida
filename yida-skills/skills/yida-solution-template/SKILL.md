@@ -54,6 +54,8 @@ openyida solution-template enable TPL_XXX --name '合同管理' --with-data n --
 
 `--with-data n` 跳过示例数据，`y` 保留示例数据；按用户需求选择，同一次操作保持名称和数据选择一致。`prepare` 只读信息；`enable` 先保存本地请求记录，再提交一次复制请求。
 
+回执记录启用前本人创建的应用 ID、查询范围和当前用户 ID。若列表不完整，停止启用。查询或重试时请沿用原账号、组织和环境。
+
 摘要中的 `directEnableSupported` 表示模板有复制源；`enableEligibility=platform-decides-on-submit` 表示启用资格由平台在提交时判断。
 
 `enable` 默认等待 10 秒，`status` 默认查询一次。用 `--wait 0-60` 设置只读等待预算，`--wait 0` 查询一次；等待期间按递增间隔查应用列表，超时或响应不完整也先尝试查询恢复。进度只描述已受理、待确认和已查到应用等事实；命令结束后停止查询。
@@ -66,6 +68,7 @@ openyida solution-template enable TPL_XXX --name '合同管理' --with-data n --
 | --- | --- |
 | `applicationVerified=true` | 返回原应用入口，按用户要求打开并验收 |
 | `accepted`，应用尚未出现 | 保留已受理状态，使用原请求号继续查询 |
+| `nextAction.action=confirm-application-id` | 旧回执缺少平台目标 ID 或可比较的创建前记录。请用户确认具体应用 ID，独立核对应用归属。确认前不按同名认领、不继续修改、不重新提交 |
 | `uncertain`，提交结果未知 | 保留原请求，使用 `status` 查询；`--retry` 对此状态也只查询 |
 | `ambiguous`，出现多个候选应用 | 保留原请求，列出候选并核对应用身份 |
 | `failed-before-submit`，平台明确拒绝 | 展示平台原因并结束本次尝试；`status` 和普通重复 `enable` 仅返回原拒绝原因，不认领后来出现的同名应用 |
@@ -84,7 +87,7 @@ openyida solution-template status st-xxxxxxxx --wait 10 --json
 openyida solution-template enable TPL_XXX --name '合同管理' --with-data n --request-id st-xxxxxxxx --retry --json
 ```
 
-已完成请求重复执行会返回原应用。用户明确要求另建一份时，使用新的 `--request-id`。
+有平台目标 ID 时始终按 ID 核对。只有同一账号、同一查询范围的完整记录才能用于比对新增的同名应用。首次确认后按已确认的应用 ID 继续核对。用户明确要求另建一份时，使用新的 `--request-id`。
 
 ## 执行边界与完成标准
 

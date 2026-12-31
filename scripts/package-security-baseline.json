@@ -1,0 +1,43 @@
+{
+  "npm": {
+    "lib/ai/ai.js": {
+      "ba0741c469c104c65bd67fe54cf4b2be94b3bdfa2810a279b1604b8295f76a1f": 1
+    },
+    "lib/core/env-cmd.js": {
+      "ebf788202b065d37dcdb8a579cf971c8c4dbfcdd1831f353bf84beb522e93d4a": 1
+    },
+    "lib/core/env-manager.js": {
+      "db72bb94cbfa9e4c26c09ea8463825026f5c516e88968965bd6fed091e514d21": 1,
+      "ebf788202b065d37dcdb8a579cf971c8c4dbfcdd1831f353bf84beb522e93d4a": 3
+    },
+    "lib/corp-efficiency/corp-efficiency.js": {
+      "7fd52c16a9e67f28f44f58aca88e55636736cf78c93bdbda299ec26fa0317659": 1,
+      "d8c3423c71b004b225d61f33e0e620bee87283f00936813a3d3aeba3ca41b70b": 1
+    },
+    "lib/feedback/intake.js": {
+      "659d0f955ad840796cf5ba9a72bee0afe7aee23e22ec77db4e041eaf3e3eab1d": 1
+    },
+    "lib/samples/yida-chart/china-map.js": {
+      "5a218faf3f9593481c1b246fce38b0db7bd5db6b93cfc17416cce4fa36c064c6": 1
+    },
+    "lib/samples/yida-chart/dashboard-bindform.js": {
+      "5a218faf3f9593481c1b246fce38b0db7bd5db6b93cfc17416cce4fa36c064c6": 2
+    },
+    "lib/samples/yida-chart/line-trend.js": {
+      "5a218faf3f9593481c1b246fce38b0db7bd5db6b93cfc17416cce4fa36c064c6": 2
+    },
+    "lib/samples/yida-chart/multi-bar-compare.js": {
+      "5a218faf3f9593481c1b246fce38b0db7bd5db6b93cfc17416cce4fa36c064c6": 1
+    },
+    "lib/samples/yida-chart/radar-chart.js": {
+      "5a218faf3f9593481c1b246fce38b0db7bd5db6b93cfc17416cce4fa36c064c6": 1
+    },
+    "lib/samples/yida-chart/scatter-bindform.js": {
+      "5a218faf3f9593481c1b246fce38b0db7bd5db6b93cfc17416cce4fa36c064c6": 1
+    },
+    "lib/samples/yida-chart/stacked-area.js": {
+      "5a218faf3f9593481c1b246fce38b0db7bd5db6b93cfc17416cce4fa36c064c6": 1
+    }
+  },
+  "skills": {}
+}

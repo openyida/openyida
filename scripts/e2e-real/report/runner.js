@@ -505,7 +505,10 @@ function readMarkerAtPath(row, markerPath) {
 function hasRuntimeExpectations({ aggregate, filter, groups }) {
   if ([aggregate, filter?.before, filter?.after].some(value => value === null || value === undefined)
     || canonicalJson(filter.before) === canonicalJson(filter.after)) {return false;}
-  if (groups === undefined) {return true;}
+  return groups === undefined || hasGroupExpectations(groups);
+}
+
+function hasGroupExpectations(groups) {
   // The optional single-page fixture maps each distinct group name to a numeric amount.
   return [groups?.before, groups?.filtered].every(values => values && typeof values === 'object'
     && !Array.isArray(values) && Object.keys(values).length > 0
@@ -513,7 +516,7 @@ function hasRuntimeExpectations({ aggregate, filter, groups }) {
     && canonicalJson(groups.before) !== canonicalJson(groups.filtered);
 }
 
-// Use the name/amount aliases from analysis query. Null totalCount cannot prove completeness.
+// A null totalCount cannot prove completeness.
 function matchesGroups(page, expected) {
   if (page?.offset !== 0 || !Array.isArray(page.rows) || page.totalCount !== page.rows.length
     || page.rows.length !== Object.keys(expected).length || page.continuePolling) {return false;}
@@ -523,6 +526,56 @@ function matchesGroups(page, expected) {
     remaining.delete(row.name);
   }
   return remaining.size === 0;
+}
+
+function matchesGroupStages(actual, groups) {
+  return matchesGroups(actual?.before, groups.before)
+    && matchesGroups(actual?.filtered, groups.filtered)
+    && matchesGroups(actual?.restored, groups.before);
+}
+
+// Read-only fixture: a two-column SUM table with a select filter on its grouping column.
+async function runGroupedReport(config, { env = process.env, authRef } = {}) {
+  const { appType, reportId, cid, groups } = config;
+  const { runtime } = probeReportE2EPackages({ env }).packages;
+  if (!runtime.ready || !/^APP_[A-Za-z0-9_-]+$/.test(appType) || !/^REPORT[-_][A-Za-z0-9_-]+$/.test(reportId)
+    || !cid || !hasGroupExpectations(groups)) {
+    throw reportE2EError('REPORT_E2E_CONFIG_INVALID', 'e2e_runtime_expected_required');
+  }
+  const { getReportSchema } = require('../../../lib/report/http');
+  const { summarizeReportSchema } = require('../../../lib/report/inspect');
+  const { buildReportProbeTargets, resolveReportPrdId, queryReportComponentData } = require('../../../lib/report/runtime-probe');
+  const auth = authRef || require('../../../lib/core/yida-client').createAuthRef();
+  const schema = await getReportSchema(auth, appType, reportId);
+  const target = buildReportProbeTargets(schema, { reportId }).find(item => item.cid === cid);
+  if (!target) {throw reportE2EError('REPORT_E2E_BINDING_MISSING', 'e2e_binding_missing');}
+  const tables = summarizeReportSchema(schema, { appType, reportId }).components.filter(item => item.cid === cid);
+  const [table] = tables;
+  const columns = table?.fields.filter(field => field.role.startsWith('columnFields['));
+  const link = table?.linkedFilters[0];
+  if (tables.length !== 1 || table.componentName !== 'YoushuTable' || columns.length !== 2
+    || columns[0].aggregateType !== 'NONE' || columns[1].aggregateType !== 'SUM'
+    || table.linkedFilters.length !== 1 || !link.filterKey || link.fieldCode !== columns[0].fieldCode) {
+    throw reportE2EError('REPORT_E2E_FILTER_LINK_INVALID', 'e2e_filter_link_invalid');
+  }
+  target.prdId ||= await resolveReportPrdId(auth, appType, reportId, schema);
+  if (!target.prdId) {throw reportE2EError('REPORT_E2E_BINDING_MISSING', 'e2e_binding_missing');}
+  async function read(filterValueMap) {
+    const response = await queryReportComponentData(auth, appType, target, { filterValueMap, limit: 100 });
+    const { data, meta, totalCount } = response?.content || {};
+    if (!response?.success || !Array.isArray(data) || !Array.isArray(meta) || meta.length !== 2 || !meta[0]?.alias || !meta[1]?.alias) {
+      throw reportE2EError('REPORT_E2E_RUNTIME_INVALID', 'e2e_runtime_invalid');
+    }
+    const rows = data.map(row => ({ name: row[meta[0].alias], amount: row[meta[1].alias] }));
+    return { rows, offset: 0, totalCount, continuePolling: response.content.continuePolling || response.continuePolling };
+  }
+  const before = await read({});
+  const filtered = await read({ [link.filterKey]: Object.keys(groups.filtered) });
+  const restored = await read({});
+  if (!matchesGroupStages({ before, filtered, restored }, groups)) {
+    throw reportE2EError('REPORT_E2E_RUNTIME_INVALID', 'e2e_runtime_invalid');
+  }
+  return { status: 'passed', groupsMatched: true, groupsRestored: true };
 }
 
 function assertRuntimeEvidence(result, expected) {
@@ -540,9 +593,7 @@ function assertRuntimeEvidence(result, expected) {
     || !markerMatched || !hasRuntimeExpectations(expected)
     || canonicalJson(observed.aggregate) !== canonicalJson(expected.aggregate)
     || canonicalJson(observed.filter) !== canonicalJson(expected.filter)
-    || (expected.groups && (!matchesGroups(observed.groups?.before, expected.groups.before)
-      || !matchesGroups(observed.groups?.filtered, expected.groups.filtered)
-      || !matchesGroups(observed.groups?.restored, expected.groups.before)))) {
+    || (expected.groups && !matchesGroupStages(observed.groups, expected.groups))) {
     throw reportE2EError('REPORT_E2E_RUNTIME_INVALID', 'e2e_runtime_invalid');
   }
   return {
@@ -893,14 +944,25 @@ function detectPlaywright() {
   }
 }
 
+async function main(args) {
+  if (!args.length) {
+    return {
+      runner: 'report-domain-e2e', cases: REPORT_E2E_CASES,
+      probe: probeReportE2EPackages({ env: process.env, hasPlaywright: detectPlaywright() }),
+      sharedFullRunnerWired: false,
+    };
+  }
+  if (args.length !== 2 || args[0] !== '--groups') {
+    throw reportE2EError('REPORT_E2E_CONFIG_INVALID', 'e2e_runtime_expected_required');
+  }
+  return runGroupedReport(JSON.parse(fs.readFileSync(args[1], 'utf8')));
+}
+
 if (require.main === module) {
-  const probe = probeReportE2EPackages({ env: process.env, hasPlaywright: detectPlaywright() });
-  console.log(JSON.stringify({
-    runner: 'report-domain-e2e',
-    cases: REPORT_E2E_CASES,
-    probe,
-    sharedFullRunnerWired: false,
-  }, null, 2));
+  main(process.argv.slice(2)).then(result => console.log(JSON.stringify(result, null, 2))).catch(error => {
+    console.error(JSON.stringify({ status: 'failed', code: error.code || 'REPORT_E2E_CONFIG_INVALID' }));
+    process.exitCode = 1;
+  });
 }
 
 module.exports = Object.freeze({
@@ -910,5 +972,6 @@ module.exports = Object.freeze({
   assertUiEvidence,
   probeReportE2EPackages,
   run,
+  runGroupedReport,
   runtimeBinding,
 });

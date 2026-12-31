@@ -47,6 +47,66 @@ describe('filterForms', () => {
 });
 
 describe('run', () => {
+  test.each([
+    [{ content: null }, 'FORM_NAVIGATION_INVALID_RESPONSE'],
+    [{ content: {} }, 'FORM_NAVIGATION_INVALID_RESPONSE'],
+    [{ content: [{ navType: 'FORM' }] }, 'FORM_NAVIGATION_INVALID_RESPONSE'],
+    [{ content: [null] }, 'FORM_NAVIGATION_INVALID_RESPONSE'],
+    [{ content: [{ formUuid: 'FORM-A' }, { navType: 'FORM', formUuid: ' ' }] }, 'FORM_NAVIGATION_INVALID_RESPONSE'],
+    [{ content: [], hasMore: true }, 'FORM_NAVIGATION_INCOMPLETE'],
+    [{ content: [{ formUuid: 'FORM-A' }], totalCount: 2 }, 'FORM_NAVIGATION_INCOMPLETE'],
+  ])('does not report an invalid or partial list as complete: %p', async (response, code) => {
+    utils.requestWithAutoLogin.mockResolvedValue({ success: true, ...response });
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    const err = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      await expect(run(['APP_XXX', '--require-complete'])).rejects.toMatchObject({ code });
+      expect(log).not.toHaveBeenCalled();
+    } finally { log.mockRestore(); err.mockRestore(); }
+  });
+
+  test('keeps a genuinely empty menu distinct from a failed fetch', async () => {
+    utils.requestWithAutoLogin.mockResolvedValue({ success: true, content: [] });
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    const err = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      await run(['APP_XXX', '--require-complete']);
+      expect(log).toHaveBeenCalledWith('[]');
+    } finally { log.mockRestore(); err.mockRestore(); }
+  });
+
+  test.each([
+    { hasMore: true }, { totalCount: 3 }, { extra: { navType: 'FORM' } }, { extra: null },
+  ])('ordinary lookup and publish still find a known page with incomplete navigation %p', async meta => {
+    const { verifyPublishTarget } = require('../lib/app/publish');
+    const page = { navType: 'FORM', formUuid: 'FORM-PAGE', title: '首页', formType: 'display', hidden: 'y' };
+    const { extra, ...pagination } = meta;
+    const content = extra === undefined ? [page] : [page, extra];
+    utils.requestWithAutoLogin.mockResolvedValue({ success: true, content, ...pagination });
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    const err = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      await run(['APP_XXX', '--keyword', '首页']);
+      expect(JSON.parse(log.mock.calls[0][0])).toEqual([expect.objectContaining({ formUuid: 'FORM-PAGE' })]);
+      await expect(verifyPublishTarget('APP_XXX', 'FORM-PAGE', {})).resolves.toMatchObject({ ok: true });
+      await expect(verifyPublishTarget('APP_XXX', 'FORM-OTHER', {})).resolves.toMatchObject({ ok: false });
+      await expect(run(['APP_XXX', '--keyword', '首页', '--require-complete'])).rejects.toMatchObject({
+        code: extra === undefined ? 'FORM_NAVIGATION_INCOMPLETE' : 'FORM_NAVIGATION_INVALID_RESPONSE',
+      });
+      expect(log).toHaveBeenCalledTimes(1);
+    } finally { log.mockRestore(); err.mockRestore(); }
+  });
+
+  test.each([false, true])('authentication failures are never an empty menu (%p)', async flag => {
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    const err = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      utils.requestWithAutoLogin.mockResolvedValue({ __needLogin: true });
+      await expect(run(['APP_XXX', ...(flag ? ['--require-complete'] : [])])).rejects.toThrow();
+      expect(log).not.toHaveBeenCalled();
+    } finally { log.mockRestore(); err.mockRestore(); }
+  });
+
   test('查询成功时输出稳定 JSON 列表，并过滤系统导航项', async () => {
     utils.requestWithAutoLogin.mockResolvedValue({
       success: true,
