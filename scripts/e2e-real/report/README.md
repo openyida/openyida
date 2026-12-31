@@ -20,4 +20,4 @@ OPENYIDA_E2E=1 OPENYIDA_E2E_REPORT=1 OPENYIDA_E2E_REPORT_RUNTIME=1 \
   npm run test:e2e:real:report -- --groups groups.json
 ```
 
-运行器从已保存的报表读取筛选绑定，按初始、选中 `filtered` 中的分组、清空三个阶段分别调用原生图表数据接口，关闭缓存。仅在总数可核实、每组名称和数值都符合预期时输出 `groupsMatched` 与 `groupsRestored`。调用失败或数据不符时以非零状态退出。页面控件交互另行验收。
+运行器先核对已保存的表格是否关联到同页唯一匹配的下拉组件，确认下拉取值字段和分组列使用同一数据源的同一字段。绑定失效时在查询前退出。校验通过后按初始、选中 `filtered` 中的分组、清空三个阶段分别调用原生图表数据接口，关闭缓存。仅在总数可核实、每组名称和数值都符合预期时输出 `groupsMatched` 与 `groupsRestored`。调用失败或数据不符时以非零状态退出。页面控件交互另行验收。

@@ -544,6 +544,8 @@ async function runGroupedReport(config, { env = process.env, authRef } = {}) {
   }
   const { getReportSchema } = require('../../../lib/report/http');
   const { summarizeReportSchema } = require('../../../lib/report/inspect');
+  const { normalizeReportSchemaContent } = require('../../../lib/report/contract');
+  const { reportComponents } = require('../../../lib/report/components');
   const { buildReportProbeTargets, resolveReportPrdId, queryReportComponentData } = require('../../../lib/report/runtime-probe');
   const auth = authRef || require('../../../lib/core/yida-client').createAuthRef();
   const schema = await getReportSchema(auth, appType, reportId);
@@ -553,9 +555,17 @@ async function runGroupedReport(config, { env = process.env, authRef } = {}) {
   const [table] = tables;
   const columns = table?.fields.filter(field => field.role.startsWith('columnFields['));
   const link = table?.linkedFilters[0];
+  // injectFilterLinkage uses the source CID and dataset for paramId. filterKey alone can survive a removed control.
+  const components = reportComponents(normalizeReportSchemaContent(schema));
+  const sources = components.filter(item => item.cid && link?.paramId === `${item.cid}-selectFilter`);
+  const [source] = sources;
+  const value = source?.node.props?.dataSetModelMap?.selectFilter?.valueField?.[0];
   if (tables.length !== 1 || table.componentName !== 'YoushuTable' || columns.length !== 2
     || columns[0].aggregateType !== 'NONE' || columns[1].aggregateType !== 'SUM'
-    || table.linkedFilters.length !== 1 || !link.filterKey || link.fieldCode !== columns[0].fieldCode) {
+    || table.linkedFilters.length !== 1 || !link.filterKey || link.dataSet !== target.dataSetKey || link.fieldCode !== columns[0].fieldCode
+    || sources.length !== 1 || source.node.componentName !== 'YoushuSelectFilter'
+    || source.page !== components.find(item => item.cid === cid)?.page
+    || !value?.cubeCode || value.cubeCode !== columns[0].cubeCode || value.fieldCode !== link.fieldCode) {
     throw reportE2EError('REPORT_E2E_FILTER_LINK_INVALID', 'e2e_filter_link_invalid');
   }
   target.prdId ||= await resolveReportPrdId(auth, appType, reportId, schema);

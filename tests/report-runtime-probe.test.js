@@ -169,14 +169,20 @@ describe('real report grouped filter scenario', () => {
       meta: [{ alias: 'group' }, { alias: 'sum' }] } };
   }
 
+  let schema, components;
   beforeEach(() => {
     jest.clearAllMocks();
-    const schema = reportSchema();
-    const table = schema.pages[0].componentsTree[0].children[0].children[0];
+    schema = reportSchema();
+    components = schema.pages[0].componentsTree[0].children[0].children;
+    const [table] = components;
+    components.push({
+      componentName: 'YoushuSelectFilter',
+      props: { cid: 'select', dataSetModelMap: { selectFilter: { valueField: [{ fieldCode: 'contract', cubeCode: 'orders' }] } } },
+    });
     table.componentName = 'YoushuTable';
     table.props.dataSetModelMap = { table: {
-      columnFields: [{ fieldCode: 'contract', aggregateType: 'NONE' }, { fieldCode: 'money', aggregateType: 'SUM' }],
-      filterList: [{ filterType: 'relate', paramId: 'select', filterKey: 'filter-live', fieldInfo: { fieldCode: 'contract' } }],
+      columnFields: [{ fieldCode: 'contract', cubeCode: 'orders', aggregateType: 'NONE' }, { fieldCode: 'money', aggregateType: 'SUM' }],
+      filterList: [{ filterType: 'relate', paramId: 'select-selectFilter', filterKey: 'filter-live', fieldInfo: { fieldCode: 'contract' } }],
     } };
     utils.httpGet.mockResolvedValue(schema);
     utils.httpPost.mockReset();
@@ -194,6 +200,22 @@ describe('real report grouped filter scenario', () => {
     });
     expect(requests.map(request => request.filterValueMap)).toEqual([{}, { 'filter-live': ['A'] }, {}]);
     expect(requests.every(request => request.needTotalCount && request.paging.limit > 1)).toBe(true);
+  });
+
+  test.each([
+    ['missing dropdown', () => components.pop()],
+    ['stale link', () => {components[0].props.dataSetModelMap.table.filterList[0].paramId = 'old-selectFilter';}],
+    ['different control', () => {components[1].componentName = 'YoushuTimeFilter';}],
+    ['empty dropdown', () => {components[1].props.dataSetModelMap.selectFilter.valueField = [];}],
+    ['wrong dataset', () => {components[0].props.dataSetModelMap = { other: components[0].props.dataSetModelMap.table };}],
+    ['wrong source field', () => {components[1].props.dataSetModelMap.selectFilter.valueField[0].fieldCode = 'region';}],
+    ['wrong source cube', () => {components[1].props.dataSetModelMap.selectFilter.valueField[0].cubeCode = 'other';}],
+    ['dropdown on another unnamed page', () => schema.pages.push({ componentsTree: [components.pop()] })],
+    ['ambiguous dropdown', () => components.push({ ...components[1] })],
+  ])('rejects %s before any chart query', async (_, invalidate) => {
+    invalidate();
+    await expect(runGroupedReport(config, { authRef, env })).rejects.toMatchObject({ code: 'REPORT_E2E_FILTER_LINK_INVALID' });
+    expect(utils.httpPost).not.toHaveBeenCalled();
   });
 
   test('requires both opt-in and the grouped expectations before a remote read', async () => {
