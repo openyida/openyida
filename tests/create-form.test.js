@@ -37,6 +37,49 @@ const { createDefinitionReaders } = require('../lib/app/create-form/definition-r
 const formCompiler = require('../lib/app/services/form-compiler');
 const { verifyFieldBindings } = require('../lib/app/services/field-bindings');
 
+describe('department selection mode', () => {
+  const field = { type: 'DepartmentSelectField', label: '部门', required: true };
+
+  test.each([
+    ['create-form', createForm._private.buildFormNodeComponent],
+    ['shared compiler', formCompiler.buildFieldComponent],
+  ])('%s matches the select mode to the department value shape', (_, build) => {
+    expect(build(field).props).toMatchObject({ multiple: false, mode: 'single', value: [] });
+    expect(build({ ...field, multiple: false }).props).toMatchObject({ multiple: false, mode: 'single' });
+    expect(build({ ...field, multiple: true }).props).toMatchObject({
+      multiple: true, mode: 'multiple', value: [], complexValue: { value: [] },
+    });
+    const value = [{ value: 'D1', text: '研发部' }, { value: 'D2', text: '销售部' }];
+    expect(build({ ...field, multiple: true, initialValue: { value } }).props)
+      .toMatchObject({ mode: 'multiple', value, complexValue: { value } });
+  });
+
+  test.each(['update', 'field-props'])('%s keeps department mode in sync with full paths enabled', action => {
+    const schema = createForm._private.buildFormSchema('目录', [field], 'FORM_TEST', 'corp', 'APP_TEST');
+    const form = findFormContainer(schema.pages[0].componentsTree[0]);
+    const read = () => findDirectChildByComponentName(form, field.type).props;
+    const original = JSON.parse(JSON.stringify(read()));
+    const fieldId = original.fieldId;
+    const change = props => {
+      if (action === 'update') {
+        createForm._private.applyChangesToSchema(schema, [{ action, fieldId, changes: props }]);
+      } else {
+        createForm._private.applySchemaPatchOperations(schema, [{ action, fieldId, props }]);
+      }
+    };
+    change({ multiple: true });
+    expect(read()).toEqual({ ...original, multiple: true, mode: 'multiple' });
+    // Older forms could have multiple=true with mode=single before full paths were enabled.
+    read().mode = 'single';
+    change({ hasClear: false });
+    expect(read().mode).toBe('single');
+    change({ isShowDeptFullName: true });
+    expect(read()).toEqual({ ...original, multiple: true, mode: 'multiple', isShowDeptFullName: true, hasClear: false });
+    change({ multiple: false });
+    expect(read()).toEqual({ ...original, isShowDeptFullName: true, hasClear: false });
+  });
+});
+
 describe('native rich text fields', () => {
   const title = { type: 'TextField', label: '缺陷标题' };
   const editor = { type: 'EditorField', label: '复现步骤', placeholder: '填写复现步骤', required: true };

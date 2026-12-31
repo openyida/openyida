@@ -361,7 +361,8 @@ OpenYida 支持以下 **23 个可见样式**，不接受 `none`（无分割线�
 | 属性 | 默认值 | 说明 |
 | --- | --- | --- |
 | `deptRangeType` | `"ALL"` | 部门范围 |
-| `mode` | `"single"` | 选择模式 |
+| `multiple` | `false` | 设为 `true` 可选择多个部门 |
+| `mode` | `"single"` | 随 `multiple` 自动设置，开启多选时为 `"multiple"`，关闭时为 `"single"` |
 | `isShowDeptFullName` | `false` | 显示部门全路径 |
 | `hasSelectAll` | `false` | 全选按钮 |
 
