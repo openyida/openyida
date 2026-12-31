@@ -1011,6 +1011,8 @@ module.exports = {
   },
   initial_value: require('../../lib/core/locales/en').initial_value,
   create_form: {
+    edit_blocked: '양식 변경 검사가 실패했습니다({0}). 대상과 범위를 확인하세요.',
+    edit_unverified: '양식 저장 결과를 확인하지 못했습니다({0}). 다시 제출하지 말고 설정을 조회하세요.',
     create_readback_mismatch: 'The created form does not contain all requested fields. Recover this existing form ID; do not create another form.',
     divider_type_invalid: '지원하지 않는 구분선 스타일: {0}. 지원 값: {1}',
     batch_invalid: '양식 일괄 설정이 잘못되었습니다. 오류 세부 정보를 확인하세요',

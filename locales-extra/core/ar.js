@@ -1011,6 +1011,8 @@ module.exports = {
   },
   initial_value: require('../../lib/core/locales/en').initial_value,
   create_form: {
+    edit_blocked: 'تعذر التحقق من تعديل النموذج ({0}). تحقق من الهدف والنطاق.',
+    edit_unverified: 'لم يتم التحقق من حفظ النموذج ({0}). اقرأ الإعدادات دون إعادة الإرسال.',
     create_readback_mismatch: 'The created form does not contain all requested fields. Recover this existing form ID; do not create another form.',
     divider_type_invalid: 'نمط فاصل غير مدعوم: {0}. القيم المدعومة: {1}',
     batch_invalid: 'دفعة النماذج غير صالحة؛ تحقق من تفاصيل الخطأ',

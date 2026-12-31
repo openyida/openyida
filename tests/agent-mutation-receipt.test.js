@@ -149,6 +149,16 @@ describe('managed mutation receipt', () => {
     }
   );
 
+  test.each(['update', 'patch'])('create-form %s separates preview and approved writes', action => {
+    const args = [action, 'APP_X', 'FORM_X', 'input.json'];
+    const preview = [...args, '--dry-run', '--json'];
+    expect(classifyManagedMutation('create-form', preview)).toBeNull();
+    expect(classifyManagedMutation('create-form', [...args, '--apply', 'a'.repeat(64)]))
+      .toMatchObject({ operation: 'update_form', formUuid: 'FORM_X' });
+    expect(() => assertManagedInvocation('create-form', [action, 'APP_OTHER', ...preview.slice(2)],
+      { env: managedEnvironment() })).toThrow();
+  });
+
   test('reports only explicit successful business results without refresh policy or secrets', () => {
     const fakeConsole = { log: jest.fn() };
     const capture = beginManagedMutationCapture({ command: 'create-page', args: ['APP_X', 'Page'],

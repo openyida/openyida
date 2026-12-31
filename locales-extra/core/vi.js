@@ -1011,6 +1011,8 @@ module.exports = {
   },
   initial_value: require('../../lib/core/locales/en').initial_value,
   create_form: {
+    edit_blocked: 'Kiểm tra thay đổi biểu mẫu thất bại ({0}). Kiểm tra mục tiêu và phạm vi.',
+    edit_unverified: 'Chưa xác minh kết quả lưu ({0}). Đọc lại cấu hình và không gửi lại.',
     create_readback_mismatch: 'The created form does not contain all requested fields. Recover this existing form ID; do not create another form.',
     divider_type_invalid: 'Kiểu đường phân cách không được hỗ trợ: {0}. Giá trị được hỗ trợ: {1}',
     batch_invalid: 'Lô biểu mẫu không hợp lệ; kiểm tra chi tiết lỗi',
