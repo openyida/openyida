@@ -243,7 +243,7 @@ create、update 和 resume 按[交付契约](../yida-design/references/ask-human
 
 ## update 模式
 
-修改已有表单的字段时，先核对组织、应用、表单、父路径和字段。主子表重名时用真实 fieldId 消歧，新增位置也要唯一。预览和提交按整批变更后的字段名检查，同一主表或同一子表内不得引入新的重名。不同子表可重名，已有重名不影响无关修改。表单更新用 compact changes，字段属性补丁用 `patch` 的 `field-props`。先核对当前 CLI 命令清单支持以下选项，旧版不得靠追加参数试探预览。
+修改已有表单的字段时，先核对组织、应用、表单、父路径和字段。主子表重名时用真实 fieldId 消歧，新增位置也要唯一。预览和提交按整批变更后的中文、英文、日文字段名分别检查，同一主表或同一子表内不得引入同一语言的新重名。不同子表可重名，已有重名不影响无关修改。表单更新用 compact changes，字段属性补丁用 `patch` 的 `field-props`。先核对当前 CLI 命令清单支持以下选项，旧版不得靠追加参数试探预览。
 
 ```bash
 openyida create-form update <appType> <formUuid> --data-file <changesJsonOrFile> --dry-run --json

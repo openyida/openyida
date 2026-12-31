@@ -280,6 +280,40 @@ describe('final field labels within a table', () => {
   const table = (id, children) => ({ ...field(id, '明细' + id), componentName: 'TableField', children });
   const conflict = { code: 'CREATE_FORM_EDIT_BLOCKED', details: { reason: 'DUPLICATE_LABEL', remoteWrites: 0 } };
 
+  const translate = (fieldId, label) => ({ action: 'field-props', fieldId, props: { label } });
+  const patchLabels = (ops, ...flags) => run(['patch', 'APP_A', 'FORM-A', JSON.stringify(ops), '--json', ...flags]);
+
+  test.each([['en_US', 'Customer'], ['ja_JP', '顧客']])('blocks a new %s duplicate before preview and apply', async (locale, label) => {
+    const ops = [translate('x', { [locale]: label }), translate('y', { [locale]: ' ' + label })];
+    const error = { details: { ...conflict.details, locale, label, tablePath: [] } };
+    await expect(patchLabels(ops, '--dry-run')).rejects.toMatchObject(error);
+    await expect(patchLabels(ops, '--apply', 'a'.repeat(64), '--force')).rejects.toMatchObject(error);
+    expect(httpPost).not.toHaveBeenCalled();
+  });
+
+  test('compares translations with unchanged siblings only in the same table and language', async () => {
+    const item = field('a1', '商品');
+    item.props.label.en_US = 'Item';
+    fields(current).push(table('a', [item, field('a2', '数量')]), table('b', [field('b1', '商品')]));
+    await expect(patchLabels([translate('a2', { en_US: 'Item' })], '--dry-run')).rejects.toMatchObject({
+      details: { ...conflict.details, locale: 'en_US', tablePath: ['a'] },
+    });
+    expect(httpPost).not.toHaveBeenCalled();
+    const ops = [translate('x', { en_US: 'Item' }), translate('b1', { en_US: 'Item' }), translate('a2', { ja_JP: 'Item' })];
+    const plan = await patchLabels(ops, '--dry-run');
+    expect(await patchLabels(ops, '--apply', plan.fingerprint)).toMatchObject({ readbackVerified: true, remoteWrites: 1 });
+  });
+
+  test('allows swapping translations and preserves unrelated historical duplicates', async () => {
+    const [x, y] = fields(current);
+    Object.assign(x.props.label, { en_US: 'Paid', ja_JP: '旧名' });
+    Object.assign(y.props.label, { en_US: 'Customer', ja_JP: '旧名' });
+    const ops = [translate('x', { en_US: 'Customer' }), translate('y', { en_US: 'Paid' })];
+    const plan = await patchLabels(ops, '--dry-run');
+    expect(await patchLabels(ops, '--apply', plan.fingerprint)).toMatchObject({ readbackVerified: true });
+    expect(fields(current).map(node => node.props.label.en_US)).toEqual(['Customer', 'Paid']);
+  });
+
   test.each([
     [[rename('x', '客户')]],
     [[rename('x', '新名称'), rename('y', '新名称')]],
