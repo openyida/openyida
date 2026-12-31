@@ -26,6 +26,15 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const { spawnSync } = require('child_process');
+
+// Only the standalone CLI owns user-level skill and plugin installation.
+// npm can hoist a wrapper's dependency to the local project's node_modules.
+const packageParent = path.resolve(__dirname, '../..');
+const globalInstall = process.env.npm_config_global === 'true' || process.env.npm_config_location === 'global';
+if (path.basename(packageParent) === 'node_modules'
+    && (!globalInstall || path.dirname(packageParent).split(path.sep).includes('node_modules'))) {
+  process.exit(0);
+}
 const {
   detectActiveTool,
   resolveProjectRoot,

@@ -143,7 +143,9 @@ const path = require('path');
 // Batch recovery, native Excel and approver changes together measure 3,152,677
 // packed bytes on Node 20. Allow room for small additions across releases.
 // Existing-app inspection and impact checks add a skill, a guide and two runtime modules.
-const MAX_TARBALL_BYTES = 3216 * 1024;
+// App editing, preview and regression skills plus detail-button verification:
+// 3,299,553 compressed bytes, 11,855,737 unpacked bytes and 944 files together on Node 20.
+const MAX_TARBALL_BYTES = 3232 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -365,7 +367,11 @@ const MAX_TARBALL_BYTES = 3216 * 1024;
 // Member permission probes, runtime approval actions and detail pages together
 // with automation editing, execution checks and form actions on Node 20.
 // Node 20.20.2 measured 11,749,538 bytes. Round up to the next 16 KiB.
-const MAX_UNPACKED_BYTES = 11520 * 1024;
+// With the authentication provider, Node 20.20.2 measures 11,803,577 unpacked bytes.
+// Instance comments measure 11,816,334 unpacked bytes on Node 22.
+// Comment attachment metadata and bounded downloads add 6,848 unpacked bytes.
+// Keep the tarball and per-file limits unchanged; allow 8 KiB for this capability.
+const MAX_UNPACKED_BYTES = 11584 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -442,9 +448,11 @@ const MAX_UNPACKED_BYTES = 11520 * 1024;
 // The combined build ships 906 files, including the seed receipt lock.
 // Batch processing adds three runtime modules and a guide. Aggregate queries
 // and form linkage add two modules, bringing the 917-file package to 923.
-// Incremental edits, form previews and regression checks bring the package to 937 entries.
 // Include the runtime modules and skill references measured together above.
-const MAX_ENTRY_COUNT = 938;
+// The external authentication provider adds one runtime module.
+// Instance comments add one runtime module, lib/app/comment.js.
+// One runtime module: lib/app/comment-attachments.js.
+const MAX_ENTRY_COUNT = 944;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [
@@ -490,6 +498,7 @@ const REQUIRED_PACKAGE_FILES = [
   'yida-skills/skills/yida-print-template/references/scenarios.md',
   'lib/app/custom-button.js',
   'yida-skills/skills/yida-custom-button/SKILL.md',
+  'lib/app/comment.js',
   'lib/app/form-message.js',
   'yida-skills/skills/yida-form-message/SKILL.md',
   'yida-skills/skills/yida-form-message/references/guide.md',

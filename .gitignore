@@ -74,6 +74,7 @@ project/pages/dist/*
 project/pages/src/*
 project/pages/assets/*
 project/pages/tmp/*
+/project/pages/specs/
 !project/pages/src/demo-*
 !project/pages/src/openyida-knowledge-doc.oyd.jsx
 
@@ -88,8 +89,5 @@ project/tmp/
 /tmp/
 /examples/
 
-# Local verification report
-/docs/verification/form-empty-query-20261013.md
-
-# Local plugin development plan
-/docs/plans/2026-10-26-plugin-lifecycle.md
+# Local documentation and verification reports
+/docs/

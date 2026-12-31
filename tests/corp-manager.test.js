@@ -56,33 +56,33 @@ describe('corp-manager api', () => {
         values: [
           {
             id: 'u1',
-            name: '余浩',
-            deptDesc: '宜搭体验中心组织',
-            depts: [{ id: 'd1', deptPathName: '宜搭体验中心组织' }],
+            name: '张三',
+            deptDesc: '示例公司,研发部',
+            depts: [{ id: 'd1', deptPathName: '示例公司,研发部' }],
           },
           {
             id: 'u2',
-            name: '余浩',
-            deptDesc: '宜搭,钉钉官方同学',
-            depts: [{ id: '848712658', deptPathName: '宜搭,钉钉官方同学' }],
+            name: '张三',
+            deptDesc: '示例公司,销售部',
+            depts: [{ id: 'd2', deptPathName: '示例公司,销售部' }],
           },
         ],
       },
     });
 
-    const result = await searchUsers({ keyword: '余浩', dept: '钉钉官方同学' });
+    const result = await searchUsers({ keyword: '张三', dept: '销售部' });
 
     expect(utils.httpGet).toHaveBeenCalledWith(
       'https://www.aliwork.com',
       '/query/userservice/searchUsersOrDepts.json',
-      expect.objectContaining({ key: '余浩', option: 'employee' }),
+      expect.objectContaining({ key: '张三', option: 'employee' }),
     );
     expect(result.users).toEqual([
       expect.objectContaining({
         userId: 'u2',
-        userName: '余浩',
-        departmentNamePath: '宜搭,钉钉官方同学',
-        departmentIds: ['848712658'],
+        userName: '张三',
+        departmentNamePath: '示例公司,销售部',
+        departmentIds: ['d2'],
       }),
     ]);
   });
@@ -95,8 +95,8 @@ describe('corp-manager api', () => {
         totalCount: 1,
         values: [{
           userId: 'u1',
-          userName: { zh_CN: '余浩' },
-          departmentNamePath: '钉钉官方同学',
+          userName: { zh_CN: '张三' },
+          departmentNamePath: '销售部',
           roleType: 'applicationCreateRole',
         }],
       },
@@ -111,7 +111,7 @@ describe('corp-manager api', () => {
     });
     expect(result.admins[0]).toMatchObject({
       userId: 'u1',
-      userName: '余浩',
+      userName: '张三',
       roleLabel: '应用管理员',
     });
   });
@@ -121,8 +121,8 @@ describe('corp-manager api', () => {
 
     const result = await saveAdmin({
       role: 'sub',
-      userId: '014734242419657712',
-      deptIds: ['848712658'],
+      userId: 'u2',
+      deptIds: ['d2'],
       scenes: ['appManage', 'bulletinBoard'],
     });
     const body = querystring.parse(utils.httpPost.mock.calls[0][2]);
@@ -131,10 +131,10 @@ describe('corp-manager api', () => {
     expect(result).toMatchObject({
       success: true,
       roleType: 'subCorpAdminRole',
-      userId: '014734242419657712',
+      userId: 'u2',
     });
     expect(config).toEqual({
-      deptList: ['848712658'],
+      deptList: ['d2'],
       scene: ['appManage', 'bulletinBoard'],
     });
   });

@@ -67,6 +67,8 @@ function expectSkillsPlugin() {
     .toBe(fs.readFileSync(path.join(ROOT, 'yida-skills', 'skills', 'yida-db-seq-fix', 'SKILL.md'), 'utf8'));
   expect(fs.existsSync(path.join(root, 'skills', 'openyida', 'SKILL.md'))).toBe(true);
   const entry = fs.readFileSync(path.join(root, 'skills', 'openyida', 'SKILL.md'), 'utf8');
+  expect(entry).not.toContain('auth_mode=external');
+  expect(entry).not.toContain('auth_runtime=external_provider');
   expect(entry).toContain('按 `yida-app` 的「本次搭建依据」');
   for (const name of ['yida-app', 'yida-design', 'yida-requirement-analysis', 'yida-digital-employee-approval']) {
     expect(fs.readFileSync(path.join(root, 'skills', name, 'SKILL.md'), 'utf8'))
@@ -163,4 +165,39 @@ test('upgrade removes legacy MCP registrations from owned plugin caches and pres
   expect(readJson(path.join(mixedCache, '.mcp.json'))).toEqual({ mcpServers: { other: otherServer } });
   expect(fs.readFileSync(userSkill, 'utf8')).toBe('user-owned skill');
   expect(fs.readFileSync(configPath, 'utf8').split('[plugins."openyida@openyida"]').length).toBe(2);
+});
+
+test.each([
+  ['node_modules/openyida', 'false'],
+  ['node_modules/example-wrapper/node_modules/openyida', 'true'],
+])('dependency install leaves host skills untouched at %s', (location, globalInstall) => {
+  const script = path.join(tempHome, location, 'scripts/postinstall.js');
+  fs.mkdirSync(path.dirname(script), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, 'scripts/postinstall.js'), script);
+  const result = spawnSync(process.execPath, [script], {
+    cwd: tempHome,
+    env: { HOME: tempHome, USERPROFILE: tempHome, npm_config_global: globalInstall, CI: '1' },
+    encoding: 'utf8',
+  });
+  expect(result.stderr).toBe('');
+  expect(result.status).toBe(0);
+  expect(fs.readdirSync(path.join(tempHome, '.codex'))).toEqual([]);
+  expect(fs.existsSync(path.join(tempHome, '.claude'))).toBe(false);
+  expect(fs.existsSync(pluginRoot())).toBe(false);
+});
+
+test('host-owned skills cannot be replaced through copy even with force', () => {
+  const result = spawnSync(process.execPath, [
+    path.join(ROOT, 'tests/fixtures/external-auth-provider-cli.js'), 'copy', '-skills', '--force', '--json',
+  ], {
+    cwd: tempHome,
+    env: {
+      PATH: process.env.PATH, HOME: tempHome, USERPROFILE: tempHome, CI: '1',
+      OPENYIDA_ENDPOINT: 'https://example.test', OPENYIDA_NO_AUTO_UPDATE: '1',
+    },
+    encoding: 'utf8',
+  });
+  expect(result.status).not.toBe(0);
+  expect(result.stdout + result.stderr).toContain('EXTERNAL_AUTH_PROVIDER_OWNED');
+  expect(fs.existsSync(path.join(tempHome, '.codex/skills'))).toBe(false);
 });

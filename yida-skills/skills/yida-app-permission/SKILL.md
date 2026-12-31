@@ -54,11 +54,13 @@ openyida app-permission set <appType> <main|data|dev> --users <userId1,userId2>
 openyida app-permission set <appType> <data|dev> --clear
 ```
 
-| CLI 角色 | 单应用含义 | 接口 adminType |
+| CLI 角色 | 单应用含义 | 角色标识 |
 |----------|------------|----------------|
 | `main` | 应用主管理员 | `MAIN` |
 | `data` | 数据管理员 | `DATA` |
 | `dev` | 开发成员 | `DEV` |
+
+查询结果的 `currentUserAdminType` 优先采用平台返回的角色。平台未返回时，按 `MAIN`、`DATA`、`DEV` 顺序展示当前用户命中的第一个角色。核对兼任情况时逐项检查 `roles` 下的 `userIds`。空值表示未识别到直接角色，不能据此判定用户没有权限。
 
 写命令的 JSON 输出包含写入结果和 `currentRole`。Agent 仍以独立 get 结果作为最终验证证据。
 

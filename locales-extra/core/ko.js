@@ -37,6 +37,11 @@ module.exports = {
     choice_required: '재생성 전에 최신 YiDA 테마(더 나은 사용 경험으로 권장, 모양이 달라질 수 있음)로 변경할지 기존 테마를 유지할지 물어보세요. 명확한 답변 후 --theme-mode modern 또는 확인된 기존 모드 modern/legacy를 지정하세요. 기존 모드를 모르면 먼저 확인하세요. 앱은 생성되지 않았습니다.',
     unverified: '앱은 생성되었지만 테마가 선택과 다르거나 확인되지 않았습니다. 반환된 앱 ID를 확인하고 다시 생성하지 마세요.',
   },
+  auth_provider: {
+    mismatch: '실행 환경의 ID가 지정한 사용자 또는 조직과 일치하지 않습니다.',
+    unavailable: '외부 인증을 사용할 수 없습니다. 실행 환경의 인증 설정을 확인하세요.',
+    owned: '현재 실행 환경에서 인증을 관리합니다. 해당 환경의 인증 설정을 사용하세요.',
+  },
   analysis_cli: require('../../lib/core/locales/en').analysis_cli,
   form_layout_upgrade: {'description':'기존 양식의 구분선 및 필드 권한 이전 준비 또는 실행','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'양식 이전이 완료되지 않았습니다({0}). 계획과 현재 설정을 확인하세요.'},
   chart_colors: require('../../lib/core/locales/en').chart_colors,
@@ -109,6 +114,8 @@ module.exports = {
     accepted: "The platform accepted the request. Checking for the application entry.",
     waiting: "Waiting for the application to appear. Only checking status; no new copy request is sent.",
     no_longer_visible: "This application was verified previously but is not visible in the current query. Creation history is preserved; current access is not confirmed.",
+    confirm_app_id: '사용자에게 앱 ID를 확인하세요. 이름으로 선택하거나 요청을 다시 보내지 마세요.',
+    incomplete_list: '생성한 앱 목록이 불완전하여 확인을 중지했습니다.',
     readback_failed: "The application query failed. The request and platform reason are preserved; check status again without resubmitting.",
   },
   print_template: {
@@ -206,6 +213,7 @@ module.exports = {
     cmd_form_detail: '양식 세부 정보 및 관련 목록 관리',
     form_detail_error: '양식 세부 정보 및 관련 목록 관리 · {0}',
     cmd_custom_button: "사용자 지정 버튼: 양식 편집, 자동화 흐름 및 페이지 링크 설정",
+    cmd_comment: "양식 및 워크플로 댓글 조회, 작성, 답글 및 삭제",
     cmd_form_message: "Native form notifications: triggers, recipients and templates",
     cmd_check_design: '디자인 문서, 테마 변수 및 PRD 인계 검증',
     subtitle: 'AI Yida 앱 개발 도구',
@@ -339,7 +347,7 @@ module.exports = {
     cmd_export_conversation: 'AI 대화 기록 내보내기',
     cmd_feedback: '피드백 제출, 로컬 보고서 작성 및 알림 관리',
     cmd_batch: 'OpenYida 명령 일괄 실행',
-    cmd_ai: 'Call Yida AI text and image recognition APIs',
+    cmd_ai: 'Yida AI로 이미지 인식',
     cmd_asset: '소재 기능 감지 / 이미지 URL 검증 / 소재 해결',
     cmd_cdn: 'CDN 이미지 관리 (설정/업로드/새로고침)',
     cmd_cdn_config: 'Configure CDN / OSS upload',
@@ -391,8 +399,8 @@ module.exports = {
       '  create-page <appType> "<pageName>" [--mode dashboard] [--hide-nav]        Create a custom page, output pageId\n' +
       '  create-form create <appType> "<formName>" <fieldsJSON> [--layout <layout>] [--theme <theme>] [--label-align <align>]  Create a form page\n' +
       '  create-form update <appType> <formUuid> <changesJSON>        Update a form page\n' +
-      '  list-forms <appType> [--keyword <text>]                      List forms/pages in an app\n' +
-      '  get-schema <appType> <formUuid|--all>                        Get one form Schema or all form Schemas\n' +
+      '  list-forms <appType> [--keyword <text>] [--require-complete]  List forms/pages in an app\n' +
+      '  get-schema <appType> <formUuid|--all [--require-complete]>   Get one form Schema or all form Schemas\n' +
       '  formula evaluate <formula|file> [--schema <schema.json>]      Static-check Yida formulas\n' +
       '  publish <sourceFile> <appType> <formUuid> [--health-check]   Compile and publish a custom page\n' +
       '  verify-short-url <appType> <formUuid> <url>                  Verify if a short URL is available\n' +
@@ -965,7 +973,7 @@ module.exports = {
   get_schema: {
     canvas_source_unavailable: '내보내려면 페이지에 YidaCodeCanvas 구성요소 하나와 편집 가능한 소스가 필요합니다. 디자이너에서 페이지 유형과 소스를 확인하세요.',
     title: '  get-schema - Yida 폼 스키마 조회 도구',
-    usage: '사용법: openyida get-schema <appType> <formUuid>',
+    usage: '사용법: openyida get-schema <appType> <formUuid|--all [--require-complete]>',
     example: '예시: openyida get-schema "APP_XXX" "FORM-XXX"',
     app_id: '\n  앱 ID:    {0}',
     form_uuid: '  폼 UUID: {0}',
@@ -988,7 +996,7 @@ module.exports = {
   },
   list_forms: {
     title: '  yidacli list-forms - App form/page list tool',
-    usage: 'Usage: openyida list-forms <appType> [--keyword <text>]',
+    usage: 'Usage: openyida list-forms <appType> [--keyword <text>] [--require-complete]',
     example1: 'Example: openyida list-forms APP_XXX',
     example2: '         openyida list-forms APP_XXX --keyword customer',
     app_id: '  App ID:      {0}',

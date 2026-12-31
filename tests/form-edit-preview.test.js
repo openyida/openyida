@@ -274,3 +274,54 @@ test('authentication loss during a write never calls the login replay helper', a
   });
   expect(httpPost).toHaveBeenCalledTimes(1);
 });
+
+describe('final field labels within a table', () => {
+  const rename = (fieldId, label) => ({ action: 'update', fieldId, changes: { label } });
+  const table = (id, children) => ({ ...field(id, '明细' + id), componentName: 'TableField', children });
+  const conflict = { code: 'CREATE_FORM_EDIT_BLOCKED', details: { reason: 'DUPLICATE_LABEL', remoteWrites: 0 } };
+
+  test.each([
+    [[rename('x', '客户')]],
+    [[rename('x', '新名称'), rename('y', '新名称')]],
+    [[add[0], rename('x', '备注')]],
+    [[rename('x', '备注'), add[0]]],
+    [[add[0], add[0]]],
+  ])('blocks new collisions before preview or apply %j', async ops => {
+    await expect(preview(ops)).rejects.toMatchObject(conflict);
+    await expect(apply(ops, 'a'.repeat(64), '--force')).rejects.toMatchObject(conflict);
+    expect(httpPost).not.toHaveBeenCalled();
+  });
+
+  test('checks merged patch labels across layout containers and within a subtable', async () => {
+    const [x] = fields(current).splice(0, 1);
+    fields(current).push({ componentName: 'Group', children: [x] },
+      table('a', [field('a1', '价格'), field('a2', '数量')]));
+    for (const [fieldId, label] of [['x', '客户'], ['a1', '数量']]) {
+      const ops = [{ action: 'field-props', fieldId, props: { label: { zh_CN: label } } }];
+      await expect(run(['patch', 'APP_A', 'FORM-A', JSON.stringify(ops), '--dry-run'])).rejects.toMatchObject(conflict);
+    }
+    expect(httpPost).not.toHaveBeenCalled();
+  });
+
+  test('main table and distinct subtables each have their own label scope', async () => {
+    fields(current).push(table('a', [field('a1', '原名称')]), table('b', [field('b1', '备注')]));
+    const ops = [rename('a1', '备注'), add[0]];
+    const plan = await preview(ops);
+    expect(await apply(ops, plan.fingerprint)).toMatchObject({ readbackVerified: true, remoteWrites: 1 });
+  });
+
+  test('keeps unrelated historical duplicates but blocks a new member of that group', async () => {
+    fields(current).push(field('legacy', '客户'));
+    await expect(preview(update)).resolves.toMatchObject({ changed: true });
+    await expect(preview([rename('y', '买家'), rename('x', '客户')])).rejects.toMatchObject(conflict);
+    expect(httpPost).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    [[rename('x', '客户'), rename('y', '已收款')]],
+    [[{ ...add[0], field: { ...add[0].field, label: '客户' } }, rename('y', '买家')]],
+  ])('accepts final unique labels even when intermediate labels collide %j', async ops => {
+    const plan = await preview(ops);
+    expect(await apply(ops, plan.fingerprint)).toMatchObject({ readbackVerified: true });
+  });
+});

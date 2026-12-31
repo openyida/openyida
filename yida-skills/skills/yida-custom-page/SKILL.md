@@ -276,7 +276,7 @@ openyida check-page pages/src/home.oyd.jsx --json      # 输出机器可读的�
 | [素材资源](references/assets-guide.md) | 图片/音乐/Icon 素材库、CDN 安全规范 | 需要引入图片、图标、音效时阅读 |
 | **全局共享文档** | | |
 | [宜搭 API](../../references/yida-api.md) | 表单/流程/工具 API 完整参数文档 | 复杂参数不确定、接口返回结构异常或正文速查不够时阅读 |
-| [大模型 API](../../references/model-api.md) | AI 文本生成接口参数 | 调用 `txtFromAI` 且参数不确定时阅读 |
+| [页面模型接入](../../references/model-api.md#自定义页面运行时) | 页面运行时的授权服务和连接器绑定 | 为页面接入模型服务时阅读 |
 
 ## 注意事项
 

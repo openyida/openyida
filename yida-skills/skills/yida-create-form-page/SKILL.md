@@ -5,6 +5,8 @@ description: 新建或修改宜搭普通表单，添加业务字段、富文本�
 
 # 表单页面创建与更新
 
+修改已有字段、选项或校验前，按[修改影响检查](../../references/change-impact.md)核实实际引用和兼容性。
+
 用户要求多语言时，通过 `use_skill` 加载 `yida-i18n` 核对权益和语言配置，由当前 Agent 为 label、placeholder、tips 等提供真实国际化对象；中英文基础能力可使用本地译文。额外原生语种启用和平台智能翻译沿用平台权益，未翻译的回退文案不算已完成翻译。
 
 新建表单用 `Divider` 组织章节，横向排布用 `ColumnContainer`。已有分组的结构升级通过 `use_skill` 加载 `yida-form-layout-upgrade`，先确认替换和权限迁移方案。
@@ -15,7 +17,7 @@ description: 新建或修改宜搭普通表单，添加业务字段、富文本�
 
 ## 原生表单详情及关联列表
 
-普通表或流程表已有记录的详情布局先用 `openyida form-detail inspect <appType> <formUuid> --json` 核对模板、草稿、正式版本及来源表。按节点 ID 修改用 `layout --config`，发布用 `publish`，停用与恢复用 `disable` 和 `enable`。表级反向关联用 `relations --config`，同表多列按 OR 匹配，保存立即影响默认与自定义详情。每项命令均在操作名后传应用和表单 ID，先 `--dry-run` 展示差异并向用户确认，再用该次 `--apply <fingerprint>`，失败先重新 inspect。用 `verify --instance` 配合已知实例与预期 ID 核验正式详情。配置示例见 docs/guides/form-detail.md。
+普通表或流程表已有记录的详情布局先用 `openyida form-detail inspect <appType> <formUuid> --json` 核对模板、草稿、正式版本及来源表。按节点 ID 修改用 `layout --config`，发布用 `publish`，停用与恢复用 `disable` 和 `enable`。表级反向关联用 `relations --config`，同表多列按 OR 匹配，保存立即影响默认与自定义详情。每项命令均在操作名后传应用和表单 ID，先 `--dry-run` 展示差异并向用户确认，再用该次 `--apply <fingerprint>`，失败先重新 inspect。用 `verify --instance` 配合已知实例与预期 ID 核验正式详情。
 
 ## Resource-First create/update 判定
 
@@ -241,7 +243,7 @@ create、update 和 resume 按[交付契约](../yida-design/references/ask-human
 
 ## update 模式
 
-修改已有表单的字段时，先核对组织、应用、表单、父路径和字段。主子表重名时用真实 fieldId 消歧，新增位置也要唯一。表单更新用 compact changes，字段属性补丁用 `patch` 的 `field-props`。先核对当前 CLI 命令清单支持以下选项，旧版不得靠追加参数试探预览。
+修改已有表单的字段时，先核对组织、应用、表单、父路径和字段。主子表重名时用真实 fieldId 消歧，新增位置也要唯一。预览和提交按整批变更后的字段名检查，同一主表或同一子表内不得引入新的重名。不同子表可重名，已有重名不影响无关修改。表单更新用 compact changes，字段属性补丁用 `patch` 的 `field-props`。先核对当前 CLI 命令清单支持以下选项，旧版不得靠追加参数试探预览。
 
 ```bash
 openyida create-form update <appType> <formUuid> --data-file <changesJsonOrFile> --dry-run --json

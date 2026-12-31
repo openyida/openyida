@@ -71,6 +71,34 @@ describe('app-permission api', () => {
     });
   });
 
+  test.each([
+    ['MAIN', { managerIdList: 'other, user-1' }],
+    ['DATA', { adminType: '', dataManagerUserIdList: 'user-1' }],
+    ['DEV', { adminType: null, devManagers: [{ emplId: 'user-1' }] }],
+    ['DATA', { dataManagerUserIdList: 'user-1', devManagerUserIdList: 'user-1' }],
+    ['DEV', { adminType: 'DEV', managerIdList: 'user-1' }],
+    ['', { creator: 'user-1', managerIdList: 'user-10,user-11' }],
+  ])('getAppPermission resolves %p from server role or exact membership %j', async (expected, content) => {
+    utils.httpGet.mockResolvedValueOnce({ success: true, content });
+    const result = await getAppPermission('APP_1');
+    expect(result.currentUserAdminType).toBe(expected);
+    expect(utils.httpPost).not.toHaveBeenCalled();
+  });
+
+  test('multiple direct roles keep all lists and prefer MAIN for the single role field', async () => {
+    const content = { managerIdList: '42', dataManagerUserIdList: '42', devManagerUserIdList: '42' };
+    utils.httpGet.mockResolvedValueOnce({ success: true, content });
+    const result = await getAppPermission('APP_1', { baseUrl: mockAuthData.base_url, userId: 42 });
+    expect(result.currentUserAdminType).toBe('MAIN');
+    expect(Object.values(result.roles).map(role => role.userIds)).toEqual([['42'], ['42'], ['42']]);
+  });
+
+  test('missing login user ID does not imply a role', async () => {
+    utils.httpGet.mockResolvedValueOnce({ success: true, content: { managerIdList: 'user-1' } });
+    const result = await getAppPermission('APP_1', { baseUrl: mockAuthData.base_url });
+    expect(result.currentUserAdminType).toBe('');
+  });
+
   test('saveRoleManagers maps role aliases and de-duplicates users', async () => {
     utils.httpPost.mockResolvedValueOnce({ success: true, content: true });
 

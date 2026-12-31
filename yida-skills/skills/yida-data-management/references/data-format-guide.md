@@ -98,7 +98,7 @@
   "textField_xxx": "文本",
   "numberField_xxx": 10,
   "dateField_xxx": 1719705600000,
-  "employeeField_xxx": ["2212173665758008"]
+  "employeeField_xxx": ["USER_ID"]
 }
 ```
 

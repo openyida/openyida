@@ -37,6 +37,11 @@ module.exports = {
     choice_required: 'Avant de recréer, demandez de choisir le dernier thème YiDA (recommandé pour une meilleure expérience ; apparence susceptible de changer) ou le mode original. Après une réponse explicite, passez --theme-mode modern ou le mode original vérifié, modern/legacy. Vérifiez d’abord tout mode original inconnu. Aucune application créée.',
     unverified: 'L’application a été créée, mais son thème diffère du choix ou reste non vérifié. Inspectez l’identifiant retourné ; ne la recréez pas.',
   },
+  auth_provider: {
+    mismatch: 'L’identité fournie par l’environnement ne correspond pas à l’utilisateur ou à l’organisation demandés.',
+    unavailable: 'L’authentification externe est indisponible. Vérifiez la configuration de l’environnement.',
+    owned: 'L’authentification est gérée par l’environnement actuel. Utilisez ses paramètres d’authentification.',
+  },
   analysis_cli: require('../../lib/core/locales/en').analysis_cli,
   form_layout_upgrade: {'description':'Préparer ou appliquer la migration des séparateurs et droits des champs','usage':'openyida form-layout-upgrade <prepare|apply> <appType> <formUuid> --output-dir <new-dir> [--divider-type <type> | --plan <plan.json> --plan-hash <sha256> --confirm] [--json]','failed':'Migration du formulaire incomplète ({0}). Vérifiez le plan et la configuration actuelle.'},
   chart_colors: require('../../lib/core/locales/en').chart_colors,
@@ -109,6 +114,8 @@ module.exports = {
     accepted: "The platform accepted the request. Checking for the application entry.",
     waiting: "Waiting for the application to appear. Only checking status; no new copy request is sent.",
     no_longer_visible: "This application was verified previously but is not visible in the current query. Creation history is preserved; current access is not confirmed.",
+    confirm_app_id: 'Confirmez l’identifiant de l’application avec l’utilisateur. Ne choisissez pas par nom et ne renvoyez pas la demande.',
+    incomplete_list: 'Vérification interrompue car la liste de vos applications créées est incomplète.',
     readback_failed: "The application query failed. The request and platform reason are preserved; check status again without resubmitting.",
   },
   print_template: {
@@ -206,6 +213,7 @@ module.exports = {
     cmd_form_detail: 'Gérer les détails du formulaire et les listes associées',
     form_detail_error: 'Gérer les détails du formulaire et les listes associées · {0}',
     cmd_custom_button: "Boutons personnalisés : formulaires, automatisations et liens",
+    cmd_comment: "Lister, publier, répondre et supprimer des commentaires de formulaire et de processus",
     cmd_form_message: "Native form notifications: triggers, recipients and templates",
     cmd_check_design: 'Valider les documents de design, les variables du thème et la transmission du PRD',
     subtitle: 'Outil de développement d’applications pour AI Yida',
@@ -339,7 +347,7 @@ module.exports = {
     cmd_export_conversation: 'Exporter les enregistrements de conversation IA',
     cmd_feedback: 'Envoyer un retour, préparer des rapports locaux et gérer les rappels',
     cmd_batch: 'Exécuter des commandes OpenYida en lot',
-    cmd_ai: 'Call Yida AI text and image recognition APIs',
+    cmd_ai: 'Reconnaître des images avec Yida AI',
     cmd_asset: "Détecter les capacités de ressources / vérifier les URL d'images / résoudre les assets",
     cmd_cdn: "Gestion d'images CDN (config/upload/rafraîchir)",
     cmd_cdn_config: "Configurer l'upload CDN / OSS",
@@ -391,8 +399,8 @@ module.exports = {
       '  create-page <appType> "<pageName>" [--mode dashboard] [--hide-nav]        Create a custom page, output pageId\n' +
       '  create-form create <appType> "<formName>" <fieldsJSON> [--layout <layout>] [--theme <theme>] [--label-align <align>]  Create a form page\n' +
       '  create-form update <appType> <formUuid> <changesJSON>        Update a form page\n' +
-      '  list-forms <appType> [--keyword <text>]                      List forms/pages in an app\n' +
-      '  get-schema <appType> <formUuid|--all>                        Get one form Schema or all form Schemas\n' +
+      '  list-forms <appType> [--keyword <text>] [--require-complete]  List forms/pages in an app\n' +
+      '  get-schema <appType> <formUuid|--all [--require-complete]>   Get one form Schema or all form Schemas\n' +
       '  formula evaluate <formula|file> [--schema <schema.json>]      Static-check Yida formulas\n' +
       '  publish <sourceFile> <appType> <formUuid> [--health-check]   Compile and publish a custom page\n' +
       '  verify-short-url <appType> <formUuid> <url>                  Verify if a short URL is available\n' +
@@ -965,7 +973,7 @@ module.exports = {
   get_schema: {
     canvas_source_unavailable: 'L’export exige une page contenant un seul composant YidaCodeCanvas et un code source modifiable. Vérifiez le type de page et le code dans le concepteur.',
     title: '  get-schema - Outil de récupération du schéma Yida',
-    usage: 'Utilisation : openyida get-schema <appType> <formUuid>',
+    usage: 'Utilisation : openyida get-schema <appType> <formUuid|--all [--require-complete]>',
     example: 'Example: openyida get-schema "APP_XXX" "FORM-XXX"; openyida get-schema "APP_XXX" --all --output-dir .cache/schemas',
     app_id: "\n  ID de l'app :    {0}",
     form_uuid: '  UUID du formulaire : {0}',
@@ -988,7 +996,7 @@ module.exports = {
   },
   list_forms: {
     title: '  yidacli list-forms - App form/page list tool',
-    usage: 'Usage: openyida list-forms <appType> [--keyword <text>]',
+    usage: 'Usage: openyida list-forms <appType> [--keyword <text>] [--require-complete]',
     example1: 'Example: openyida list-forms APP_XXX',
     example2: '         openyida list-forms APP_XXX --keyword customer',
     app_id: '  App ID:      {0}',

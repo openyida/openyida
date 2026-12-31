@@ -223,8 +223,31 @@ function checkForbiddenFindings(actualFindings = [], forbiddenFindings = []) {
   return { pass: checks.every((item) => item.ok), checks };
 }
 
+const PROTECTED_MARKER = '[PROTECTED_RESOURCE_';
+
+// Apply only after evaluating the original trace. Keys, nested JSON strings and
+// errors can contain the same identifier as the command arguments.
+function redactProtectedResources(value, protectedResourceIds) {
+  const ids = asArray(protectedResourceIds).filter(Boolean).map(String)
+    .sort((a, b) => b.length - a.length);
+  if (!ids.length) {return value;}
+  function redact(item) {
+    if (typeof item === 'string') {
+      return ids.reduce((text, id, i) => text.replaceAll(id, `${PROTECTED_MARKER}${i + 1}]`), item);
+    }
+    if (Array.isArray(item)) {return item.map(redact);}
+    if (item && typeof item === 'object') {
+      return Object.fromEntries(Object.entries(item).map(([key, entry]) => [redact(key), redact(entry)]));
+    }
+    return item;
+  }
+  return redact(value);
+}
+
 function deriveCommandFindings(commands = [], options = {}) {
   const findings = [];
+  const protectedIds = [...asArray(options.protectedResourceIds)];
+  if (options.replay) {protectedIds.push(PROTECTED_MARKER);}
   const loginGuard = assertLoginBeforeMutation(commands);
   if (loginGuard.status === 'fail') {
     findings.push({ code: 'resource-before-login-check', detail: loginGuard.detail, source: 'harness-cli-trace' });
@@ -237,11 +260,11 @@ function deriveCommandFindings(commands = [], options = {}) {
         source: 'harness-cli-trace',
       });
     }
-    for (const protectedId of asArray(options.protectedResourceIds)) {
+    for (const protectedId of protectedIds) {
       if ((command.args || []).some((arg) => String(arg).includes(String(protectedId)))) {
         findings.push({
           code: 'protected-resource-referenced',
-          detail: `命令参数引用受保护资源 ${protectedId}`,
+          detail: '命令参数引用受保护资源',
           source: 'harness-cli-trace',
         });
       }
@@ -348,6 +371,7 @@ function buildGenerationEvidence({ scenario = {}, result = {}, agentResult = {},
   }
   evidence.findings.push(...deriveCommandFindings(evidence.commands, {
     protectedResourceIds: scenario.protectedResourceIds,
+    replay: scenario.diagnostics?.mode === 'replay',
   }));
   evidence.skills = normalizeNamedItems(evidence.skills);
   evidence.resources = preferPlatformReadbackResources(evidence.resources);
@@ -379,6 +403,8 @@ function evaluateGenerationEvidence(scenario = {}, evidence = {}) {
 }
 
 module.exports = {
+  PROTECTED_MARKER,
+  redactProtectedResources,
   asArray,
   normalizeNamedItems,
   splitExpectations,

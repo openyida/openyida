@@ -7,7 +7,7 @@
 ```json
 {
   "mode": "connector",
-  "connectorName": "Http_b589606ce50f42988ff64db17b370472",
+  "connectorName": "Http_XXX",
   "operationId": "queryUsers",
   "connectionId": "account-7",
   "inputs": { "path": {}, "query": {}, "header": {}, "body": {} }

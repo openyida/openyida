@@ -94,7 +94,7 @@ trigger
     "appType": "APP_XXX",
     "toRoles": [],
     "toUsers": [
-      { "userId": "0162193625672514", "userName": "张三" }
+      { "userId": "USER_ID", "userName": "张三" }
     ],
     "userFields": ["employeeField_abc"]
   }

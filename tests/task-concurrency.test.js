@@ -11,6 +11,17 @@ const deferred = () => { let resolve; const promise = new Promise(done => { reso
 const task = (id, locks = [], barrier = false) => ({ id, tokens: [id], policy: { locks, barrier } });
 const success = id => ({ command: id, success: true, exitCode: 0 });
 
+test('only an explicit form batch preflight can skip login', () => {
+  const batch = ['create-form', 'batch', 'APP_X', 'plan.json'];
+  expect(describeTask([...batch, '--check', '--json'])).toMatchObject({ requiresLogin: false, barrier: true });
+  expect(describeTask(batch).requiresLogin).toBe(true);
+  expect(describeTask([...batch, '--check-only']).requiresLogin).toBe(true);
+  expect(describeTask(['create-form', 'create', 'APP_X', '--check']).requiresLogin).toBe(true);
+  expect(() => describeTask([...batch, '--concurrency', '--check', '--concurrency', '2']))
+    .toThrow(expect.objectContaining({ code: 'FORM_BATCH_INVALID' }));
+  expect(describeTask([...batch, '--concurrency', '2', '--check']).requiresLogin).toBe(false);
+});
+
 test('invalid scheduler limits fail instead of leaving a queued wave stuck', async () => {
   await expect(runTaskWave([task('0')], { concurrency: 0 }, () => success('0'))).rejects.toThrow(RangeError);
 });

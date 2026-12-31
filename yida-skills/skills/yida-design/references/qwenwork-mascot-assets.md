@@ -14,9 +14,7 @@
 
 ## 上传与验证
 
-用户指定内容平台时，在 [图片上传](https://content.alibaba-inc.com/work/internal-media-management/pic/upload?iframe=3) 使用现有登录态上传实际成图；选择原图质量并保留透明 PNG。等待页面出现本次文件，点击该文件的 **PC链接**，读取真实返回链接。上传完成前不猜 CDN 路径，也不把上传管理页、预览页面或本地路径当成图片直链。上传失败先核对记录，避免重复上传；权限或检测阻塞时保留本地成图与缺口，不自动关闭检测。
-
-宿主不能操作该平台时，已授权的宜搭应用可使用 [图片准备](../../yida-image-assets/SKILL.md) 的 `asset resolve --app-type <真实appType>` 上传链路。已取得允许外链的 PC 链接时，用它作为 `input`、显式设置 `hotlinkAllowed=true`，交给 `asset resolve` 验证格式与尺寸，无需重复上传。图片来源保持 `source=generated`、`isIllustrative=true`，上传位置不改变来源分类。
+在已授权的宜搭应用中，按[图片准备](../../yida-image-assets/SKILL.md)使用 `asset resolve --app-type <真实appType>` 上传生成的透明 PNG。已有允许外链的图片直链时，将其作为 `input`，设置 `hotlinkAllowed=true`，用 `asset resolve` 验证格式与尺寸，无需重复上传。生成图和兜底图均保留 `source=generated`、`isIllustrative=true`。
 
 ```json
 {
