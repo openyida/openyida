@@ -196,6 +196,8 @@ openyida formula contracts --json
 
 ## 检查结果怎么看
 
+修改字段计算后，按[修改后业务回归](../../references/edit-regression.md)对照改前样本。写后试算省略候选表达式，确保测试的是已保存的公式。
+
 ```bash
 openyida formula check formula.txt --contract field-value --schema schema.json --target-type NumberField --json
 ```

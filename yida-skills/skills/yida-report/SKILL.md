@@ -100,7 +100,7 @@ description: "创建或配置宜搭原生报表，支持图表、表格、指标
 
 ## 编辑已有原生报表
 
-1. 执行 `openyida report inspect <appType> <reportId> --json`，根据所属页、容器、标题、类型和位置确认唯一图表，记录其 `cid` 与报表 `revision`。遇到同名且不能确定目标时先澄清。
+1. 按[修改后业务回归](../../references/edit-regression.md#统计口径核对)确定保留项。普通 inspect 和保存后的探针会查询实际数据，先确认读取范围已获授权。执行 `openyida report inspect <appType> <reportId> --json`，根据所属页、容器、标题、类型和位置确认唯一图表，记录其 `cid` 与报表 `revision`。遇到同名且不能确定目标时先澄清。
 2. 将变更单保存到项目 `.cache/openyida/<任务名>/edits.json`。下例修改第一张图的中文标题并与第二张图交换位置。替换所有标识、版本和坐标。可修改已有语言的标题、`showComponentTitle` 和六列网格的 `x/y/w/h`。每个 cid 只出现一次，保留未指定属性。
 
 ```json

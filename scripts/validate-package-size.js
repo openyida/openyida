@@ -143,7 +143,9 @@ const path = require('path');
 // Batch recovery, native Excel and approver changes together measure 3,152,677
 // packed bytes on Node 20. Allow room for small additions across releases.
 // Existing-app inspection and impact checks add a skill, a guide and two runtime modules.
-const MAX_TARBALL_BYTES = 3216 * 1024;
+// App editing, preview and regression skills plus detail-button verification:
+// 3,299,553 compressed bytes, 11,855,737 unpacked bytes and 944 files together on Node 20.
+const MAX_TARBALL_BYTES = 3232 * 1024;
 // Round unpacked content to the next 16 KiB boundary.
 // Data-management UI adds 3 runtime/catalog files and 3 skill/reference files.
 // Measured 8,678,362 bytes / 654 entries; retain less than 32 KiB headroom.
@@ -369,7 +371,7 @@ const MAX_TARBALL_BYTES = 3216 * 1024;
 // Instance comments measure 11,816,334 unpacked bytes on Node 22.
 // Comment attachment metadata and bounded downloads add 6,848 unpacked bytes.
 // Keep the tarball and per-file limits unchanged; allow 8 KiB for this capability.
-const MAX_UNPACKED_BYTES = 11548 * 1024;
+const MAX_UNPACKED_BYTES = 11584 * 1024;
 // Plan confirmation payload and explicit part rebase add two runtime modules.
 // app-entry/fix-theme commands and the WAF-safe authoring guidance add three packaged files.
 // Shared source-repair diagnostics and their skill contract add two packaged files.
@@ -450,7 +452,7 @@ const MAX_UNPACKED_BYTES = 11548 * 1024;
 // The external authentication provider adds one runtime module.
 // Instance comments add one runtime module, lib/app/comment.js.
 // One runtime module: lib/app/comment-attachments.js.
-const MAX_ENTRY_COUNT = 941;
+const MAX_ENTRY_COUNT = 944;
 const MAX_SINGLE_FILE_BYTES = 512 * 1024;
 
 const REQUIRED_PACKAGE_FILES = [

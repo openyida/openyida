@@ -155,3 +155,95 @@ describe('report runtime query probe', () => {
     expect(repair).toMatchObject({ changed: 1, replacements: [{ cid: 'cid_status', from, to }] });
   });
 });
+
+describe('real report grouped filter scenario', () => {
+  const { runGroupedReport } = require('../scripts/e2e-real/report/runner');
+  const env = { OPENYIDA_E2E: '1', OPENYIDA_E2E_REPORT: '1', OPENYIDA_E2E_REPORT_RUNTIME: '1' };
+  const config = {
+    appType: 'APP_1', reportId: 'REPORT_1', cid: 'cid_status',
+    groups: { before: { A: 1000, B: 500 }, filtered: { A: 1000 } },
+  };
+  const both = [{ group: 'B', sum: 500 }, { group: 'A', sum: 1000 }];
+  function page(data) {
+    return { success: true, content: { data, totalCount: data.length,
+      meta: [{ alias: 'group' }, { alias: 'sum' }] } };
+  }
+
+  let schema, components;
+  beforeEach(() => {
+    jest.clearAllMocks();
+    schema = reportSchema();
+    components = schema.pages[0].componentsTree[0].children[0].children;
+    const [table] = components;
+    components.push({
+      componentName: 'YoushuSelectFilter',
+      props: { cid: 'select', dataSetModelMap: { selectFilter: { valueField: [{ fieldCode: 'contract', cubeCode: 'orders' }] } } },
+    });
+    table.componentName = 'YoushuTable';
+    table.props.dataSetModelMap = { table: {
+      columnFields: [{ fieldCode: 'contract', cubeCode: 'orders', aggregateType: 'NONE' }, { fieldCode: 'money', aggregateType: 'SUM' }],
+      filterList: [{ filterType: 'relate', paramId: 'select-selectFilter', filterKey: 'filter-live', fieldInfo: { fieldCode: 'contract' } }],
+    } };
+    utils.httpGet.mockResolvedValue(schema);
+    utils.httpPost.mockReset();
+  });
+
+  test('uses the bound filter key and clears it in a third uncached runtime query', async () => {
+    utils.httpPost.mockResolvedValueOnce(page(both)).mockResolvedValueOnce(page([both[1]])).mockResolvedValueOnce(page(both));
+    const result = await runGroupedReport(config, { authRef, env });
+    expect(result).toEqual({ status: 'passed', groupsMatched: true, groupsRestored: true });
+    const requests = utils.httpPost.mock.calls.map(([, url, body]) => {
+      expect(url).toContain('/visualizationDataRpc/getDataAsync.json');
+      const args = querystring.parse(body);
+      expect(args).toMatchObject({ pageId: 'REPORT_1', cid: 'cid_status', enabledCache: 'false' });
+      return JSON.parse(args.queryContext);
+    });
+    expect(requests.map(request => request.filterValueMap)).toEqual([{}, { 'filter-live': ['A'] }, {}]);
+    expect(requests.every(request => request.needTotalCount && request.paging.limit > 1)).toBe(true);
+  });
+
+  test.each([
+    ['missing dropdown', () => components.pop()],
+    ['stale link', () => {components[0].props.dataSetModelMap.table.filterList[0].paramId = 'old-selectFilter';}],
+    ['different control', () => {components[1].componentName = 'YoushuTimeFilter';}],
+    ['empty dropdown', () => {components[1].props.dataSetModelMap.selectFilter.valueField = [];}],
+    ['wrong dataset', () => {components[0].props.dataSetModelMap = { other: components[0].props.dataSetModelMap.table };}],
+    ['wrong source field', () => {components[1].props.dataSetModelMap.selectFilter.valueField[0].fieldCode = 'region';}],
+    ['wrong source cube', () => {components[1].props.dataSetModelMap.selectFilter.valueField[0].cubeCode = 'other';}],
+    ['dropdown on another unnamed page', () => schema.pages.push({ componentsTree: [components.pop()] })],
+    ['ambiguous dropdown', () => components.push({ ...components[1] })],
+  ])('rejects %s before any chart query', async (_, invalidate) => {
+    invalidate();
+    await expect(runGroupedReport(config, { authRef, env })).rejects.toMatchObject({ code: 'REPORT_E2E_FILTER_LINK_INVALID' });
+    expect(utils.httpPost).not.toHaveBeenCalled();
+  });
+
+  test('requires both opt-in and the grouped expectations before a remote read', async () => {
+    await expect(runGroupedReport(config, { authRef, env: {} })).rejects.toThrow();
+    await expect(runGroupedReport({ ...config, groups: undefined }, { authRef, env })).rejects.toThrow();
+    expect(utils.httpGet).not.toHaveBeenCalled();
+    expect(utils.httpPost).not.toHaveBeenCalled();
+  });
+
+  test('a stale cid fails before any chart query', async () => {
+    await expect(runGroupedReport({ ...config, cid: 'missing' }, { authRef, env }))
+      .rejects.toMatchObject({ code: 'REPORT_E2E_BINDING_MISSING' });
+    expect(utils.httpPost).not.toHaveBeenCalled();
+  });
+
+  test('pending chart results never count as a complete page even if all values match', async () => {
+    const pending = page(both);
+    pending.content.continuePolling = true;
+    utils.httpPost.mockResolvedValueOnce(pending).mockResolvedValueOnce(page([both[1]])).mockResolvedValueOnce(page(both));
+    await expect(runGroupedReport(config, { authRef, env })).rejects.toMatchObject({ code: 'REPORT_E2E_RUNTIME_INVALID' });
+  });
+
+  test.each([
+    ['filter ignored', [both, both, both]],
+    ['not cleared', [both, [both[1]], [both[1]]]],
+    ['same total, swapped groups', [both, [both[1]], [{ group: 'A', sum: 500 }, { group: 'B', sum: 1000 }]]],
+  ])('fails when %s', async (_, responses) => {
+    for (const rows of responses) {utils.httpPost.mockResolvedValueOnce(page(rows));}
+    await expect(runGroupedReport(config, { authRef, env })).rejects.toMatchObject({ code: 'REPORT_E2E_RUNTIME_INVALID' });
+  });
+});

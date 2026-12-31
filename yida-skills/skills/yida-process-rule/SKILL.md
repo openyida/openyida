@@ -80,7 +80,7 @@ openyida configure-process <appType> <formUuid> <processDefinitionFile> [process
 
 ## 局部修改
 
-先用 `openyida process edit <appType> <formUuid> --dry-run --json` 查询发布版节点 ID 和路径，再按[局部修改指南](references/edit.md)预览、确认、保存独立草稿和发布。不要把局部修改自动降级为整图替换。
+受管本地任务禁用 `process edit`，包括预览。可执行时，先用 `openyida process edit <appType> <formUuid> --dry-run --json` 查询发布版节点 ID 和路径，再按[局部修改指南](references/edit.md)预览、确认、保存独立草稿和发布。不要把局部修改自动降级为整图替换。按[修改后业务回归](../../references/edit-regression.md)核对分支边界和新旧实例。
 
 ## 命令参数与输出
 
