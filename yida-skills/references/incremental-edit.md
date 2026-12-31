@@ -13,7 +13,7 @@
 
 下列三项的可行性都要先查，再依次执行。命令示例省略 `openyida` 前缀。已满足且保留项一致的步骤跳过。
 
-- **表单**　用 `yida-create-form-page` 和 `get-schema APP FORM --json` 核实主表“已收款”的唯一位置、子表同名项、脚本和校验。已有“回款说明”先核实类型、路径、用途，禁止按首个同名项操作或退到末尾追加。按当前表单技能和命令清单执行 `create-form update` 的 add，在锚点后新增选填文本。使用支持的只读预览和对应提交参数，不能用直接写入试探或绕过校验。提交可能查询已有记录。遇到 `requiresConfirmation`，展示记录数与影响，明确获准并复核后才能加 `--force`。回读前后差异，确认只新增目标字段，按实际路径核实唯一 `fieldId`，不能猜 ID。
+- **表单**　用 `yida-create-form-page` 和 `get-schema APP FORM --json` 核实主表“已收款”的唯一位置、子表同名项、脚本和校验。已有“回款说明”先核实类型、路径、用途，禁止按首个同名项操作或退到末尾追加。按当前表单技能和命令清单执行 `create-form update` 的 add，在锚点后新增选填文本。先核实当前版本支持该操作的只读预览和对应提交参数。若缺少预览能力，整组停止，不用直接写入试探。提交可能查询已有记录。遇到 `requiresConfirmation`，展示记录数与影响，明确获准并复核后才能加 `--force`。回读前后差异，确认只新增目标字段，按实际路径核实唯一 `fieldId`，不能猜 ID。
 - **视图**　用 `yida-form-view` 的 `form-view list APP FORM --with-config --json` 检查所有视图。加字段前后均核对全部显示、未指定列、可用列限制及录入、详情和权限的默认可见性。隐藏列不限制访问。无法排除其他视图意外显列或越权可见时先停。加字段后重新 `form-view inspect APP FORM VIEW --json`，用真实 ID 在财务跟进原 `showFields` 的“已收款”后插入，数组整体替换，保留其他列、冻结、宽度、筛选、范围和按钮。核对差异后 `form-view save APP FORM VIEW --config patch.json --expected-hash HASH --json`，HASH 用本次 inspect 的 `configHash`。复查目标与对照视图，区分个人偏好与服务端配置。
 - **柱图**　用 `yida-report` 的 `report inspect APP REPORT --json` 核对唯一 `cid` 和现有中文静态标题。inspect 和保存后的运行查询需要数据查询授权。用 `expectedRevision` 固定版本，`report edit APP REPORT --file edits.json --dry-run --json` 预览仅将“合同金额”改成“合同回款概览”。确认后去掉 `--dry-run` 保存。核查标题、布局、统计口径、联动及运行查询，不能改页面名或替换动态表达式。
 

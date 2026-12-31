@@ -31,7 +31,7 @@ function detailResponse(overrides = {}) {
 }
 
 function appListResponse() {
-  return { success: true, content: { data: apps, totalCount: apps.length } };
+  return { success: true, content: { data: apps.map(app => ({ creator: 'user-1', ...app })), totalCount: apps.length } };
 }
 
 beforeEach(() => {
@@ -123,7 +123,15 @@ test('direct enable writes one request, records identity and verifies the create
   });
   expect(result).toMatchObject({ success: true, state: 'completed', applicationVerified: true,
     resultApp: { appType: 'APP_CREATED', appName: '合同管理测试' } });
-  expect(fs.existsSync(result.receiptFile)).toBe(true);
+  expect(JSON.parse(fs.readFileSync(result.receiptFile, 'utf8'))).toMatchObject({
+    version: 2, baselineScope: 'created-by-current-user', creator: 'user-1',
+    baselineAppTypes: ['APP_OLD'], targetAppType: 'APP_CREATED',
+  });
+  const queries = client.get.mock.calls.filter(([endpoint]) => endpoint.includes('getAppList'));
+  expect(queries).toHaveLength(2);
+  for (const [, params] of queries) {
+    expect(params(client.getAuthRef())).toMatchObject({ isAdmin: true, creator: 'user-1' });
+  }
 });
 
 test('timeout becomes uncertain and a repeated enable recovers instead of submitting again', async () => {
@@ -209,7 +217,8 @@ test('status rejects missing receipts and detects multiple same-name candidates 
   const directory = path.join(root, '.cache', 'openyida', 'solution-template');
   fs.mkdirSync(directory, { recursive: true });
   fs.writeFileSync(path.join(directory, `${requestId}.json`), JSON.stringify({
-    version: 1, requestId, state: 'uncertain', ...spec, baselineAppTypes: ['APP_OLD'],
+    version: 2, requestId, state: 'uncertain', ...spec, baselineAppTypes: ['APP_OLD'],
+    baselineScope: 'created-by-current-user', creator: 'user-1',
     baseUrl: 'https://tenant.aliwork.com', corpId: 'corp-1',
   }));
   apps.push(
@@ -219,6 +228,10 @@ test('status rejects missing receipts and detects multiple same-name candidates 
   const result = await execute(parseArgs(['status', requestId]), { client, root });
   expect(result).toMatchObject({ success: false, state: 'ambiguous', resubmissionBlocked: true });
   expect(result.ambiguousCandidates).toHaveLength(2);
+  apps.pop();
+  const later = await execute(parseArgs(['status', requestId]), { client, root });
+  expect(later).toMatchObject({ applicationVerified: false, state: 'ambiguous' });
+  expect(client.postFormOnce).not.toHaveBeenCalled();
 });
 
 test('status refuses to inspect a receipt under another environment or organization', async () => {
@@ -261,6 +274,8 @@ test('prepare summarizes the target and duplicates without submitting or predict
     },
   });
   expect(client.postFormOnce).not.toHaveBeenCalled();
+  const [, params] = client.get.mock.calls.find(([endpoint]) => endpoint.includes('getAppList'));
+  expect(params(client.getAuthRef())).toMatchObject({ isAdmin: true, creator: 'user-1' });
   expect(fs.existsSync(path.join(root, '.cache'))).toBe(false);
 });
 
@@ -443,5 +458,112 @@ test('historical completion and current visibility remain consistent when an app
   expect(result).toMatchObject({ success: false, state: 'completed', previouslyVerified: true,
     applicationVerified: false, lastReadback: { visibility: 'not-visible' },
     lastVerifiedAt: created.lastVerifiedAt, nextAction: { action: 'check-status' } });
+  expect(client.postFormOnce).toHaveBeenCalledTimes(1);
+});
+
+function saveReceipt(overrides) {
+  const { baseUrl, corpId } = client.getAuthRef();
+  const spec = { templateId: TEMPLATE_ID, appName: '已有应用', withData: 'n' };
+  const requestId = defaultRequestId(client.getAuthRef(), spec);
+  const directory = path.join(root, '.cache', 'openyida', 'solution-template');
+  fs.mkdirSync(directory, { recursive: true });
+  const filename = path.join(directory, requestId + '.json');
+  fs.writeFileSync(filename, JSON.stringify({
+    version: 1, requestId, baseUrl, corpId, ...spec, state: 'uncertain', baselineAppTypes: [], ...overrides,
+  }));
+  return { requestId, filename };
+}
+
+test.each([
+  { state: 'uncertain' },
+  { state: 'submitting' },
+  { state: 'accepted', targetAppType: 'invalid' },
+  { state: 'completed', resultApp: { appType: 'APP_OLD' }, lastReadback: { visibility: 'visible' } },
+  { version: 2, creator: 'user-1', baselineScope: 'other' },
+  { version: 2, creator: 'user-1', baselineScope: 'created-by-current-user', baselineAppTypes: null },
+])('incompatible baseline never claims an existing same-name app or replays a copy: %j', async receipt => {
+  const { requestId, filename } = saveReceipt(receipt);
+  const before = fs.readFileSync(filename, 'utf8');
+  for (const args of [
+    ['status', requestId],
+    ['enable', TEMPLATE_ID, '--name', '已有应用', '--with-data', 'n', '--retry'],
+  ]) {
+    const result = await execute(parseArgs(args), { client, root });
+    expect(result).toMatchObject({ success: false, applicationVerified: false, resultApp: null,
+      resubmissionBlocked: true, nextAction: { action: 'confirm-application-id' } });
+    expect(result.urls).toBeUndefined();
+  }
+  expect(fs.readFileSync(filename, 'utf8')).toBe(before);
+  expect(client.postFormOnce).not.toHaveBeenCalled();
+});
+
+test('legacy platform ID wins over names, even when the target was renamed', async () => {
+  const { requestId } = saveReceipt({ state: 'accepted', targetAppType: 'APP_TARGET' });
+  const parsed = parseArgs(['status', requestId]);
+  expect(await execute(parsed, { client, root })).toMatchObject({ applicationVerified: false });
+  apps.push({ appType: 'APP_TARGET', appName: { zh_CN: '新名称' } });
+  expect(await execute(parsed, { client, root })).toMatchObject({
+    applicationVerified: true, resultApp: { appType: 'APP_TARGET' },
+  });
+  expect(client.postFormOnce).not.toHaveBeenCalled();
+});
+
+test('same organization with a different login cannot reuse or retry another creator’s receipt', async () => {
+  const { requestId } = saveReceipt({ version: 2, creator: 'user-2', baselineScope: 'created-by-current-user' });
+  for (const args of [['status', requestId], ['enable', TEMPLATE_ID, '--name', '已有应用', '--with-data', 'n', '--retry']]) {
+    await expect(execute(parseArgs(args), { client, root })).rejects
+      .toMatchObject({ code: 'SOLUTION_TEMPLATE_REQUEST_TARGET_MISMATCH' });
+  }
+  expect(client.get).not.toHaveBeenCalled();
+  expect(client.postFormOnce).not.toHaveBeenCalled();
+});
+
+test('refuses to submit with a missing creator', async () => {
+  client.getAuthRef = () => ({ baseUrl: 'https://tenant.aliwork.com', corpId: 'corp-1', userId: ' ' });
+  await expect(execute(parseArgs(['enable', TEMPLATE_ID, '--name', 'x']), { client, root })).rejects.toThrow();
+  expect(client.postFormOnce).not.toHaveBeenCalled();
+});
+
+test.each(['truncated', 'duplicate', 'wrong creator'])('rejects an unsafe baseline: %s', async reason => {
+  const row = { appType: 'APP_A', creator: reason === 'wrong creator' ? 'someone' : 'user-1' };
+  const data = reason === 'duplicate' ? [row, row] : [row];
+  client.get.mockResolvedValueOnce(detailResponse()).mockResolvedValueOnce({
+    success: true, content: { data, totalCount: reason === 'truncated' ? 15 : data.length },
+  });
+  await expect(execute(parseArgs(['enable', TEMPLATE_ID, '--name', 'x']), { client, root })).rejects.toThrow();
+  expect(client.postFormOnce).not.toHaveBeenCalled();
+});
+
+test('a new baseline excludes existing names and pins the recovered ID on subsequent status', async () => {
+  client.postFormOnce.mockImplementationOnce(async () => {
+    apps.push({ appType: 'APP_NEW', appName: { zh_CN: '已有应用' } });
+    throw new Error('timeout');
+  });
+  const first = await execute(parseArgs(['enable', TEMPLATE_ID, '--name', '已有应用']), { client, root });
+  expect(first).toMatchObject({ applicationVerified: true, resultApp: { appType: 'APP_NEW' } });
+  apps.pop();
+  apps.push({ appType: 'APP_OTHER', appName: { zh_CN: '已有应用' } });
+  const after = await execute(parseArgs(['status', first.requestId]), { client, root });
+  expect(after).toMatchObject({ applicationVerified: false, resultApp: { appType: 'APP_NEW' } });
+  expect(client.postFormOnce).toHaveBeenCalledTimes(1);
+});
+
+test('the second page is included in the pre-copy baseline and never mistaken for a new app', async () => {
+  const first = Array.from({ length: 100 }, (_, i) => ({ appType: 'APP_' + i, creator: 'user-1' }));
+  const second = [{ appType: 'APP_OLD', creator: 'user-1', appName: { zh_CN: '已有应用' } }];
+  const pages = [];
+  client.get.mockImplementation(async (endpoint, params) => {
+    if (endpoint.includes('getAppTplComplexInfo')) { return detailResponse(); }
+    const { pageIndex, pageSize, creator, isAdmin } = params(client.getAuthRef());
+    expect({ pageSize, creator, isAdmin }).toEqual({ pageSize: 100, creator: 'user-1', isAdmin: true });
+    pages.push(pageIndex);
+    return { success: true, content: { data: pageIndex === 1 ? first : second, totalCount: 101 } };
+  });
+  client.postFormOnce.mockRejectedValueOnce(new Error('timeout'));
+  const parsed = parseArgs(['enable', TEMPLATE_ID, '--name', '已有应用', '--wait', '0']);
+  await expect(execute(parsed, { client, root })).rejects.toMatchObject({
+    code: 'SOLUTION_TEMPLATE_ENABLE_UNCERTAIN', details: { applicationVerified: false },
+  });
+  expect(pages).toEqual([1, 2, 1, 2]);
   expect(client.postFormOnce).toHaveBeenCalledTimes(1);
 });

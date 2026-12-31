@@ -122,9 +122,9 @@ describe('normalizeCubeCode', () => {
     expect(normalizeCubeCode(undefined)).toBe('');
   });
 
-  test('真实 formUuid 格式转换正确', () => {
-    const input = 'FORM-E4CA4FA5DC44463D85C0CAC3799DC27EEUS7';
-    const expected = 'FORM_E4CA4FA5DC44463D85C0CAC3799DC27EEUS7';
+  test('完整长度 formUuid 格式转换正确', () => {
+    const input = 'FORM-TEST00000000000000000000000000000001';
+    const expected = 'FORM_TEST00000000000000000000000000000001';
     expect(normalizeCubeCode(input)).toBe(expected);
   });
 });

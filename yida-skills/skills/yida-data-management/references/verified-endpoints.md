@@ -1,10 +1,6 @@
 # Verified Endpoints
 
-以下接口已在当前环境实际验证通过。
-
-环境：
-- baseUrl: `https://lvsumd.aliwork.com`
-- appType: `APP_AQGJYC78UTS6B66B7I80`
+请求前请核对当前登录环境和目标应用。以下路径中的 `{appType}` 使用目标应用标识，域名由当前环境配置提供。
 
 ## 表单实例
 

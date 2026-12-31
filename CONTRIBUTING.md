@@ -82,6 +82,23 @@ CI validation uses the Node.js version in `.nvmrc`. Without nvm, install that ve
 
 Local CLI login uses OAuth loopback and stores a token session. Use `openyida login`, then verify with `openyida login --check-only --json` or `openyida auth status`. In host-injected agent mode, `YIDA_AUTH_ENABLED=true` means the host provides token env; if the token is missing, fix the host injection rather than using QR/Codex/Playwright login flags.
 
+## Release archive checks
+
+The tag workflow builds the npm tarball and standalone Skills ZIP once, checks both before either upload, then publishes those same files. It downloads Gitleaks 8.30.1 and verifies the binary archive's SHA-256. Regular development and CLI installation do not require Gitleaks.
+
+To reproduce the check locally with Python 3 and Gitleaks 8.30.1 on your PATH, run these commands from the repository root with the two release artifacts.
+
+```bash
+python3 -B -m unittest discover -s tests -p 'test_package_security.py'
+npm run check:package-security -- /path/to/openyida.tgz /path/to/yida-skills.zip
+```
+
+Keep local docs, page specifications and user paths out of both archives. Use placeholders such as `APP_XXX`, `FORM-XXX`, `USER_ID` and `tenant.example.com` in examples. The checks flag resource IDs, numeric user and process IDs in context, tenant hosts and literal CSRF examples. Review other identifiers and configuration manually.
+
+Use placeholders for employee and department IDs, process codes, custom connector names, phone numbers and card numbers in examples. The release check scans both archives for concrete values in these contexts.
+
+The counts in `scripts/package-security-baseline.json` apply to exact files in each archive. Existing runtime bindings include the image recognition connector, feedback link, built-in efficiency report and chart samples. Reduce the counts when removing a binding. Retired interfaces and CLI commands are blocked in both archives regardless of the baseline. Never add credentials to the baseline. Keep reports local and omit matched values from issue and PR descriptions.
+
 ## PR Checklist
 
 - [ ] Relevant checks and actual results are documented; untested cases are clearly marked

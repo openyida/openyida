@@ -68,7 +68,7 @@ describe('local agent thin launcher', () => {
     expect(parseArgs(['diagnose', '--session', 'local_fixture', '--deep'])).toMatchObject({
       command: 'diagnose', diagnosticSession: 'local_fixture', diagnosticDeep: true,
     });
-    expect(parseDiagnosticSession('https://pre-yida-vpc.alibaba-inc.com/APP_TEST/admin/?sessionId=local_fixture&agentId=builder')).toEqual({
+    expect(parseDiagnosticSession('https://agent.example.test/APP_TEST/admin/?sessionId=local_fixture&agentId=builder')).toEqual({
       sessionId: 'local_fixture', appType: 'APP_TEST',
     });
     expect(() => parseDiagnosticSession('http://pre-yida.example/APP_TEST/admin/?sessionId=local_fixture')).toThrow(

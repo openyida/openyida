@@ -312,6 +312,40 @@ describe('dependency-aware form batches', () => {
     expect(execute.mock.calls.some(([args]) => ['create', 'resume'].includes(args[1]))).toBe(false);
   });
 
+  test.each(['--check', '0', '5', '1.5', 'invalid'])('a later concurrency cannot hide an invalid value %s', async value => {
+    write([form('a')]);
+    const execute = executor();
+    await expect(run(['APP_X', file, '--concurrency', value, '--concurrency', '2'], { execute }))
+      .rejects.toMatchObject({ code: 'FORM_BATCH_INVALID' });
+    expect(execute).not.toHaveBeenCalled();
+    expect(fs.existsSync(file + '.state.json')).toBe(false);
+    expect(fs.existsSync(file + '.state.json.lock')).toBe(false);
+  });
+
+  test('valid repeated concurrency keeps the last value and the actual check flag', () => {
+    const args = ['APP_X', file, '--concurrency', '1', '--concurrency', '2'];
+    expect(parseArgs(args)).toMatchObject({ concurrency: 2, check: false });
+    expect(parseArgs([...args, '--check'])).toMatchObject({ concurrency: 2, check: true });
+  });
+
+  test('an authenticated external parent can still run the form creation flow', async () => {
+    write([form('a')]);
+    const execute = executor();
+    await jest.isolateModulesAsync(async () => {
+      const auth = require('../lib/auth/auth-provider');
+      auth.registerAuthProvider({
+        id: 'test-runtime',
+        prepare: async () => ({ base_url: 'https://example.test', user_id: 'user-1', corp_id: 'corp-1' }),
+        getHeaders: async () => ({}),
+      });
+      const args = ['APP_X', file, '--concurrency', '2'];
+      await auth.prepareAuthProvider({ command: 'create-form', args: ['batch', ...args] });
+      const result = await require('../lib/app/create-form/batch').run(args, { execute });
+      expect(result.success).toBe(true);
+      expect(execute.mock.calls.filter(([argv]) => argv[1] === 'create')).toHaveLength(1);
+    });
+  });
+
   test('check performs local validation only and creates no checkpoint', async () => {
     write([form('a')]); const execute = executor();
     const output = await run(['APP_X', file, '--check'], { execute });

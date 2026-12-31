@@ -416,8 +416,8 @@
   "required": true,
   "multiple": false,
   "associationForm": {
-    "formUuid": "FORM-447E4C1A330B4D8E975A49D6B8514DBFCLT5",
-    "appType": "APP_U4PQPSBLV0DI311TCFY7",
+    "formUuid": "FORM-XXX",
+    "appType": "APP_XXX",
     "appName": "一群",
     "formTitle": "导购信息",
     "mainFieldId": "textField_mi2zgd95",

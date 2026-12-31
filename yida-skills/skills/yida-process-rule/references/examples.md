@@ -85,7 +85,7 @@ openyida configure-process APP_XXX FORM-EXPENSE .cache/openyida/expense/process/
 {
   "success": true,
   "processCode": "TPROC--XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
-  "processId": "83145794990",
+  "processId": "123456",
   "processVersion": 2,
   "appType": "APP_XXX",
   "formUuid": "FORM-EXPENSE"
@@ -281,8 +281,8 @@ openyida configure-process APP_XXX FORM-ORDER .cache/openyida/order/process/orde
 
 ```json
 {
-  "processDetailUrl": "https://mson55.aliwork.com/alibaba/web/APP_XXX/inst/taskDetail.htm?customPage=true&pageId=PAGE-YYY",
-  "processMobileDetailUrl": "https://mson55.aliwork.com/alibaba/mobile/APP_XXX/inst/detail/taskDetail/",
+  "processDetailUrl": "https://tenant.example.com/alibaba/web/APP_XXX/inst/taskDetail.htm?customPage=true&pageId=PAGE-YYY",
+  "processMobileDetailUrl": "https://tenant.example.com/alibaba/mobile/APP_XXX/inst/detail/taskDetail/",
   "nodes": [
     {
       "type": "approval",

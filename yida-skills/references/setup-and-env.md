@@ -99,7 +99,7 @@ openyida auth logout
 用户主动授权时，给出的目标入口 URL 或环境原样传入，并核对最终组织。千问办公同时要求 CLI 与客户端支持主动授权能力：
 
 ```bash
-openyida login https://yida-group.alibaba-inc.com/
+openyida login "<用户提供的宜搭入口 URL>"
 openyida login --alibaba
 openyida login --intl
 ```

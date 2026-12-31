@@ -20,6 +20,26 @@ describe('direct Node mutation receipts', () => {
   afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
   const entries = dir => fs.readdirSync(dir).map(name => JSON.parse(fs.readFileSync(path.join(dir, name))));
 
+  test('view results bypass the log size limit but still require a successful command and a write', () => {
+    const consoleObject = { log() {} };
+    const save = (exitCode, mutationPerformed) => {
+      const receipt = beginCommandReceipt({
+        command: 'form-view', args: ['save', 'APP_X', 'FORM_X', 'VIEW_A'], env, consoleObject,
+      });
+      consoleObject.log(JSON.stringify({ success: true, config: 'x'.repeat(70000) }));
+      receipt.recordResult({ success: true, formUuid: 'FORM_X', mutationPerformed });
+      receipt.finish(exitCode);
+      receipt.finish();
+    };
+    save(1, true);
+    save(0, false);
+    expect(entries(dir)).toEqual([]);
+    save(0, true);
+    expect(entries(dir)).toEqual([expect.objectContaining({
+      mutation: expect.objectContaining({ operation: 'update_form', formUuid: 'FORM_X' }),
+    })]);
+  });
+
   test('read-only CLI processes do not create mutation receipts', () => {
     for (let i = 0; i < 3; i++) {
       const result = spawnSync(process.execPath, [path.resolve(__dirname, '../bin/yida.js'), 'commands', '--json'], { env, encoding: 'utf8' });

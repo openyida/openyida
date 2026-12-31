@@ -832,13 +832,13 @@ export function closeDialog() {
 | `date` | `formatter('date', new Date(), 'YYYY/MM/DD')` | `2022/01/29` |
 | `date` | `formatter('date', new Date(), 'YYYY-MM-DD HH:mm:ss')` | `2022-01-29 13:01:02` |
 | `money` | `formatter('money', '10000.99', ', ')` | `10, 000.99` |
-| `cnmobile` | `formatter('cnmobile', '+8615652988282')` | `+86 1565 2988 282` |
-| `card` | `formatter('card', '1565298828212233')` | `1565 2988 2821 2233` |
+| `cnmobile` | `formatter('cnmobile', '+86XXXXXXXXXXX')` | `+86 XXXX XXXX XXX` |
+| `card` | `formatter('card', 'XXXXXXXXXXXXXXXX')` | `XXXX XXXX XXXX XXXX` |
 
 **请求示例**：
 
 ```javascript
-export function format() {
+export function format(phoneNumber, cardNumber) {
   // 格式化日期
   const date1 = this.utils.formatter('date', new Date(), 'YYYY-MM-DD');
   const date2 = this.utils.formatter('date', new Date(), 'YYYY/MM/DD');
@@ -848,10 +848,10 @@ export function format() {
   const money = this.utils.formatter('money', '10000.99', ', ');
 
   // 格式化手机号
-  const phone = this.utils.formatter('cnmobile', '+8615652988282');
+  const phone = this.utils.formatter('cnmobile', phoneNumber);
 
   // 格式化银行卡号
-  const card = this.utils.formatter('card', '1565298828212233');
+  const card = this.utils.formatter('card', cardNumber);
 }
 ```
 
@@ -914,7 +914,7 @@ export function locale() {
 ```javascript
 export function getUserInfo() {
   const userId = this.utils.getLoginUserId();
-  console.log(`用户ID: ${userId}`); // 输出：用户ID: 43314767738888
+  console.log(`用户ID: ${userId}`); // 输出：用户ID: USER_ID
 }
 ```
 
@@ -931,7 +931,7 @@ export function getUserInfo() {
 ```javascript
 export function getUserInfo() {
   const userName = this.utils.getLoginUserName();
-  console.log(`用户名: ${userName}`); // 输出：用户名: 韩火火
+  console.log(`用户名: ${userName}`); // 输出：用户名: 张三
 }
 ```
 

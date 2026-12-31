@@ -75,7 +75,8 @@ beforeEach(() => {
 });
 afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 
-test('managed view save refreshes the form once and a repeated patch neither writes nor refreshes', async () => {
+test.each([0, 70000])('managed save emits one receipt without truncating JSON (extra chars: %i)', async size => {
+  config.defaultConfig.unknownPlatformSetting = 'x'.repeat(size);
   const args = ['save', 'APP_TEST', 'FORM_TEST', 'VIEW_A', '--json', '--backup', backupPath,
     '--config', file({ defaultConfig: { widths: { name: 250 } } })];
   const log = jest.spyOn(console, 'log').mockImplementation(() => {});
@@ -85,12 +86,19 @@ test('managed view save refreshes the form once and a repeated patch neither wri
       env: { OPENYIDA_MANAGED_RUN: '1', OPENYIDA_AGENT_APP_TYPE: 'APP_TEST' },
     });
     try {
-      await run(args, { client });
+      const result = await run(args, { client, onResult: capture.recordResult });
+      expect(result.readbackVerified).toBe(true);
+      expect(log).toHaveBeenCalledTimes(1);
+      expect(log).toHaveBeenCalledWith(JSON.stringify(result, null, 2));
+      if (size) { expect(log.mock.calls[0][0].length).toBeGreaterThan(65536); }
+      log.mockClear();
       return capture.commit();
     } finally { capture.discard(); }
   }
   try {
-    expect(await managedSave('first')).toMatchObject({ formUuid: 'FORM_TEST', operation: 'update_form' });
+    const receipt = await managedSave('first');
+    expect(receipt).toMatchObject({ formUuid: 'FORM_TEST', operation: 'update_form' });
+    expect(JSON.stringify(receipt)).not.toContain('unknownPlatformSetting');
     expect(await managedSave('repeat')).toBeNull();
     expect(client.postFormOnce).toHaveBeenCalledTimes(1);
   } finally { log.mockRestore(); }

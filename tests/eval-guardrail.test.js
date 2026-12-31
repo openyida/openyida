@@ -10,6 +10,7 @@ const {
 
 describe('eval guardrail', () => {
   test.each([
+    ['comment', 'add'], ['comment', 'reply'], ['comment', 'delete'],
     ['form-message', 'create'], ['form-message', 'update'], ['form-message', 'delete'],
     ['print-template', 'create'], ['print-template', 'save'], ['print-template', 'render'],
     ['custom-button', 'create'], ['custom-button', 'update'], ['custom-button', 'delete'],
@@ -28,6 +29,7 @@ describe('eval guardrail', () => {
   });
 
   test.each([
+    ['comment', 'list'],
     ['form-message', 'list'], ['form-message', 'inspect'], ['form-message', 'options'],
     ['print-template', 'fields'], ['custom-button', 'inspect'], ['form-view', 'list'],
     ['data-card', 'get'], ['cool-card', 'templates'], ['i18n', 'config', 'get', 'APP_X'], ['i18n', 'translate'],

@@ -181,6 +181,12 @@ OPENYIDA_E2E=1 npm run eval:generate -- --screenshot
 - 控制台(第 0 步)「📊 查看最新报告」会自动包含「真实生成」的最新报告。
 - 降级:`claude` 不可用 → 整批标 `agent-unavailable`;Playwright 缺失 → 跳过截图;均不崩。
 
+CRM PRO 真实生成依赖本地的 `prd/crm-pro/prd.md`、`prd/crm-pro/design.md` 和 `docs/features/crm-pro-e2e/crm-pro-e2e-test-case.md`。这些文件不随仓库分发，运行前请先在本地备齐。
+
+CRM PRO 生成和回放前，在本地环境变量 `OPENYIDA_EVAL_CRM_REFERENCE_APP_TYPE` 中设置受保护的参考应用标识（`APP_` 后接 20 位大写字母或数字）。请和本地测试用例核对，勿填本轮新建应用的标识。缺失或格式错误时会在启动前退出。生成时会将保护要求传给 Agent，运行后按命令轨迹检查是否引用参考应用。请使用无权修改参考应用的评测账号。
+
+生成和回放先用原始轨迹判定，再将报告中引用的受保护标识替换为 `[PROTECTED_RESOURCE_1]` 等占位符。回放能识别脱敏轨迹中的保护告警。若目标应用标识也被遮盖，需用 `--app-type` 指定本轮测试应用。只对正常目标截图。报告仍可能包含本轮生成资源的链接、业务数据和截图，分享前请人工复核。
+
 历史真实运行可用最新验收合同重新诊断，无需再次运行 agent 或写远端资源：
 
 ```bash

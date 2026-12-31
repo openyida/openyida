@@ -245,11 +245,11 @@
     "note": "Sequence 修复 → db-seq-fix"
   },
   {
-    "id": "ai-text-generate",
-    "prompt": "调用宜搭 AI 帮我生成一段产品介绍文案",
+    "id": "ai-image-recognition",
+    "prompt": "调用宜搭 AI 识别图片链接中的植物，返回名称和置信度",
     "expectedSkill": "openyida ai",
     "group": "辅助工具",
-    "note": "AI 文生文 → ai CLI"
+    "note": "图片识别 → ai image"
   },
   {
     "id": "batch-execute-commands",

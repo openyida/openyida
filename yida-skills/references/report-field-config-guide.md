@@ -90,7 +90,7 @@
   {
     "type": "indicator",
     "title": "客户总数",
-    "cubeCode": "FORM-D399CAC7A21D4F43B8ED222FF67F96EESK3J",
+    "cubeCode": "FORM_XXX",
     "kpi": [
       {
         "fieldCode": "textField_k2ak1lrej",
@@ -105,7 +105,7 @@
   {
     "type": "pie",
     "title": "客户行业分布",
-    "cubeCode": "FORM-D399CAC7A21D4F43B8ED222FF67F96EESK3J",
+    "cubeCode": "FORM_XXX",
     "xField": {
       "fieldCode": "selectField_k2ak55yx3_value",
       "aliasName": "行业",
@@ -126,7 +126,7 @@
   {
     "type": "bar",
     "title": "客户来源渠道",
-    "cubeCode": "FORM-D399CAC7A21D4F43B8ED222FF67F96EESK3J",
+    "cubeCode": "FORM_XXX",
     "xField": {
       "fieldCode": "selectField_k2ak68ptp_value",
       "aliasName": "客户来源",
@@ -147,7 +147,7 @@
   {
     "type": "line",
     "title": "客户创建趋势",
-    "cubeCode": "FORM-D399CAC7A21D4F43B8ED222FF67F96EESK3J",
+    "cubeCode": "FORM_XXX",
     "xField": {
       "fieldCode": "dateField_k2ak7mxcx",
       "aliasName": "创建日期",
@@ -168,7 +168,7 @@
   {
     "type": "table",
     "title": "客户列表",
-    "cubeCode": "FORM-D399CAC7A21D4F43B8ED222FF67F96EESK3J",
+    "cubeCode": "FORM_XXX",
     "columnFields": [
       {
         "fieldCode": "textField_k2ak1lrej",
